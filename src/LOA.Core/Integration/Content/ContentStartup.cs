@@ -1,0 +1,73 @@
+using System.Linq;
+using LOA.Adapters;
+using LOA.Services;
+using LOA.Services.Content;
+
+namespace LOA.Integration.Content
+{
+    /// <summary>
+    /// Loads every content pack from the game's modules into LoaServices.Content, and logs the result.
+    /// Runs at campaign start and from loa.reload. Holds no state: the loaded set lives in LoaServices.
+    /// </summary>
+    internal static class ContentStartup
+    {
+        private const string SystemName = "Content";
+
+        public static ContentSet Reload()
+        {
+            // Other mods may add condition and effect types; register them before any XML names them.
+            foreach (var assembly in GameModules.AssembliesReferencingLoa())
+            {
+                foreach (var problem in LoaServices.ScriptTypes.RegisterAssembly(assembly))
+                {
+                    LoaLog.Warn(SystemName, problem);
+                }
+            }
+
+            var includeOthers = LoaServices.Settings.LoadContentPacks;
+            var sources = PackSource.Select(GameModules.PackSources(), includeOthers);
+            var set = new ContentLoader(LoaServices.ScriptTypes).Load(sources);
+            LoaServices.UseContent(set);
+            Log(set, includeOthers);
+            return set;
+        }
+
+        /// <summary>One line for the console and the log.</summary>
+        public static string Summary(ContentSet set) =>
+            $"Loaded {set.Packs.Count} pack(s) ({string.Join(", ", set.Packs.Select(p => p.Id))}): "
+            + $"{set.ScriptedConditions.Count} scripted condition(s), {set.ScriptedEffects.Count} scripted effect(s), "
+            + $"{set.Overrides.Count} override(s), {set.ErrorCount} error(s), {set.WarningCount} warning(s).";
+
+        private static void Log(ContentSet set, bool includeOthers)
+        {
+            if (!includeOthers)
+            {
+                LoaLog.Info(SystemName, "Content packs from other modules are switched off in the settings; loading LOA's own content only");
+            }
+
+            foreach (var pack in set.Packs)
+            {
+                LoaLog.Info(SystemName, $"Pack {pack.Id} (module {pack.Source.ModuleId}, API {pack.ApiVersion}): {pack.FileCount} file(s), {pack.DefinitionCount} definition(s)");
+            }
+
+            foreach (var line in set.Overrides)
+            {
+                LoaLog.Info(SystemName, "Override: " + line);
+            }
+
+            foreach (var issue in set.Issues)
+            {
+                if (issue.IsWarning)
+                {
+                    LoaLog.Warn(SystemName, issue.ToString());
+                }
+                else
+                {
+                    LoaLog.Error(SystemName, issue.ToString());
+                }
+            }
+
+            LoaLog.Info(SystemName, Summary(set));
+        }
+    }
+}

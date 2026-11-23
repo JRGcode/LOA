@@ -11,6 +11,9 @@ namespace LOA.Services
 
         /// <summary>With the lockdown on, also stop adventurers recruiting prisoners. Off is the "volunteers only" mode.</summary>
         bool LockdownIncludesPrisoners { get; }
+
+        /// <summary>Load LOA content packs from other modules. Off loads only LOA's own content.</summary>
+        bool LoadContentPacks { get; }
     }
 
     /// <summary>The design's defaults: full lockdown.</summary>
@@ -19,5 +22,7 @@ namespace LOA.Services
         public bool RecruitmentLockdown { get; set; } = true;
 
         public bool LockdownIncludesPrisoners { get; set; } = true;
+
+        public bool LoadContentPacks { get; set; } = true;
     }
 }

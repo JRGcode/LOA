@@ -28,5 +28,10 @@ namespace LOA.Integration.Settings
             HintText = "{=loa_settings_lockdown_prisoners_hint}With the lockdown on, adventurers' prisoners never become recruitable. Off closes volunteers only.")]
         [SettingPropertyGroup("{=loa_settings_group_recruitment}Recruitment", GroupOrder = 0)]
         public bool LockdownIncludesPrisoners { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_content_packs}Load content packs from other modules", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_content_packs_hint}Load LOA events, scripts and other content from other modules. Off loads only LOA's own content. Takes effect at the next campaign start or loa.reload.")]
+        [SettingPropertyGroup("{=loa_settings_group_content}Content packs", GroupOrder = 1)]
+        public bool LoadContentPacks { get; set; } = true;
     }
 }

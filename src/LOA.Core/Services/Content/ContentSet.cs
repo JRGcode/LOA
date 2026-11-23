@@ -1,0 +1,74 @@
+using System.Collections.Generic;
+using System.Linq;
+using LOA.Services.Scripting;
+
+namespace LOA.Services.Content
+{
+    /// <summary>
+    /// Everything one load of the content packs produced: the packs in load order, the registries, every
+    /// problem found and every override. Loading builds a new set, so loa.reload swaps the whole thing at once.
+    /// </summary>
+    public sealed class ContentSet : IScriptLibrary
+    {
+        private readonly List<LoadedPack> _packs = new List<LoadedPack>();
+        private readonly List<ContentIssue> _issues = new List<ContentIssue>();
+        private readonly List<string> _overrides = new List<string>();
+
+        public IReadOnlyList<LoadedPack> Packs => _packs;
+
+        /// <summary>Problems, in the order they were found. Warnings loaded anyway; errors were skipped.</summary>
+        public IReadOnlyList<ContentIssue> Issues => _issues;
+
+        /// <summary>One line per replace, merge or remove of an earlier definition, naming the winning pack.</summary>
+        public IReadOnlyList<string> Overrides => _overrides;
+
+        public int ErrorCount => _issues.Count(i => !i.IsWarning);
+
+        public int WarningCount => _issues.Count(i => i.IsWarning);
+
+        /// <summary>&lt;ScriptedCondition&gt; blocks, used as &lt;Condition type="scripted" id=".."/&gt;. Merge adds conditions.</summary>
+        public ContentRegistry<ScriptedBlock<ICondition>> ScriptedConditions { get; } =
+            new ContentRegistry<ScriptedBlock<ICondition>>("scripted condition", ScriptedBlock<ICondition>.Merge);
+
+        /// <summary>&lt;ScriptedEffect&gt; blocks, used as &lt;Effect type="scripted" id=".."/&gt;. Merge adds effects.</summary>
+        public ContentRegistry<ScriptedBlock<IEffect>> ScriptedEffects { get; } =
+            new ContentRegistry<ScriptedBlock<IEffect>>("scripted effect", ScriptedBlock<IEffect>.Merge);
+
+        public ICondition? FindCondition(string id)
+        {
+            var block = ScriptedConditions.Find(id);
+            return block == null ? null : new AllCondition(block.Items);
+        }
+
+        public IReadOnlyList<IEffect>? FindEffect(string id) => ScriptedEffects.Find(id)?.Items;
+
+        internal void AddPack(LoadedPack pack) => _packs.Add(pack);
+
+        internal void AddIssue(ContentIssue issue) => _issues.Add(issue);
+
+        internal void AddIssues(IEnumerable<ContentIssue> issues) => _issues.AddRange(issues);
+
+        internal void AddOverride(string message) => _overrides.Add(message);
+    }
+
+    /// <summary>
+    /// The body of a scripted condition or effect, and the scripted ids it refers to (checked once every pack
+    /// has loaded). Merging appends the second block's items after the first's.
+    /// </summary>
+    public sealed class ScriptedBlock<T>
+        where T : class
+    {
+        public ScriptedBlock(IReadOnlyList<T> items, IReadOnlyList<ScriptReference> references)
+        {
+            Items = items;
+            References = references;
+        }
+
+        public IReadOnlyList<T> Items { get; }
+
+        public IReadOnlyList<ScriptReference> References { get; }
+
+        public static ScriptedBlock<T> Merge(ScriptedBlock<T> existing, ScriptedBlock<T> added) =>
+            new ScriptedBlock<T>(existing.Items.Concat(added.Items).ToList(), existing.References.Concat(added.References).ToList());
+    }
+}

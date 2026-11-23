@@ -4,7 +4,15 @@ One XSD per content file type. A content file is checked against the schema name
 
 - A content file with no matching schema fails the XML check, so add the schema before the first file of a new type.
 - A new element or attribute needs a schema change first.
+- Pieces shared by several schemas live in `shared/` and are pulled in with `xs:include`. `shared/Scripting.xsd` holds the `<Condition>`, `<All>`, `<Any>`, `<Not>` and `<Effect>` elements that events, decisions and contracts reuse.
 - Schemas use no target namespace. Ids carry their namespace in the value instead, e.g. `id="loa:varek"`.
+
+Current schemas:
+
+| Schema | Root | For |
+| --- | --- | --- |
+| `LoaPack.xsd` | `<LoaPack>` | A pack's `pack.xml` manifest: its id and API version |
+| `Scripts.xsd` | `<Scripts>` | Named scripted conditions and effects that other content reuses |
 
 Check all content with:
 

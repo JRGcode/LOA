@@ -1,0 +1,114 @@
+using System;
+using System.Collections.Generic;
+using LOA.Services.Modifiers;
+using LOA.State;
+
+namespace LOA.Services.Scripting
+{
+    /// <summary>
+    /// Everything a condition or effect runs against: the game world, LOA's services, the named scopes and
+    /// who is running it. Made fresh for each run. Scopes hold hero ids, so a chain can save them later.
+    /// </summary>
+    public sealed class ScriptContext
+    {
+        /// <summary>The scope that means the player. A condition with no scope attribute uses it.</summary>
+        public const string Root = "root";
+
+        /// <summary>How deep scripted blocks may call each other before LOA assumes a loop.</summary>
+        public const int MaxDepth = 16;
+
+        private readonly Dictionary<string, string> _scopes = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        public ScriptContext(IGameWorld world, ModifierService modifiers, AdventurerState adventurers, IGameClock clock, string sourceId)
+        {
+            World = world ?? throw new ArgumentNullException(nameof(world));
+            Modifiers = modifiers ?? throw new ArgumentNullException(nameof(modifiers));
+            Adventurers = adventurers ?? throw new ArgumentNullException(nameof(adventurers));
+            Clock = clock ?? throw new ArgumentNullException(nameof(clock));
+            SourceId = string.IsNullOrWhiteSpace(sourceId) ? throw new ArgumentException("A source id is needed.", nameof(sourceId)) : sourceId;
+        }
+
+        public IGameWorld World { get; }
+
+        public ModifierService Modifiers { get; }
+
+        public AdventurerState Adventurers { get; }
+
+        public IGameClock Clock { get; }
+
+        /// <summary>Who is running the script, e.g. an event id. Effects use it as the default modifier source.</summary>
+        public string SourceId { get; }
+
+        /// <summary>Scripted conditions and effects loaded from content packs, or null when none are loaded.</summary>
+        public IScriptLibrary? Library { get; set; }
+
+        /// <summary>How many scripted blocks deep the current run is.</summary>
+        public int Depth { get; set; }
+
+        /// <summary>Strips the optional "scope:" prefix, so scope="scope:witness" and scope="witness" match.</summary>
+        public static string NormalizeScopeName(string? name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return Root;
+            }
+
+            var trimmed = name!.Trim();
+            return trimmed.StartsWith("scope:", StringComparison.Ordinal) ? trimmed.Substring("scope:".Length) : trimmed;
+        }
+
+        /// <summary>Points a named scope at a hero, e.g. "giver" for the lord who offered a contract.</summary>
+        public void SetScope(string name, string heroId)
+        {
+            var key = NormalizeScopeName(name);
+            if (key == Root)
+            {
+                throw new ArgumentException("The root scope is always the player.", nameof(name));
+            }
+
+            _scopes[key] = heroId ?? throw new ArgumentNullException(nameof(heroId));
+        }
+
+        /// <summary>Finds the hero a scope names. False, with a reason, if the scope is unset or the hero is gone.</summary>
+        public bool TryGetHero(string? scope, out string heroId, out string reason)
+        {
+            var key = NormalizeScopeName(scope);
+            string? id;
+            if (key == Root)
+            {
+                id = World.MainHeroId;
+                if (id == null)
+                {
+                    heroId = string.Empty;
+                    reason = "there is no player hero";
+                    return false;
+                }
+            }
+            else if (!_scopes.TryGetValue(key, out id))
+            {
+                heroId = string.Empty;
+                reason = $"scope \"{key}\" is not set here";
+                return false;
+            }
+
+            if (!World.HeroExists(id))
+            {
+                heroId = string.Empty;
+                reason = $"scope \"{key}\" points at hero \"{id}\", who no longer exists";
+                return false;
+            }
+
+            heroId = id;
+            reason = string.Empty;
+            return true;
+        }
+    }
+
+    /// <summary>Looks up scripted conditions and effects by id. The content loader provides it.</summary>
+    public interface IScriptLibrary
+    {
+        ICondition? FindCondition(string id);
+
+        IReadOnlyList<IEffect>? FindEffect(string id);
+    }
+}

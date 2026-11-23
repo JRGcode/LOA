@@ -16,6 +16,8 @@ namespace LOA.Integration.Settings
 
         public bool LockdownIncludesPrisoners => Current.LockdownIncludesPrisoners;
 
+        public bool LoadContentPacks => Current.LoadContentPacks;
+
         private ILoaSettings Current
         {
             get

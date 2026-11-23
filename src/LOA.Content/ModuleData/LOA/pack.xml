@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LOA's own content is a content pack like any other. Its ids start with "loa:". -->
+<LoaPack id="loa" apiVersion="1" />

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A test content pack for the human in-game check. Not shipped. Copy this folder to <game>/Modules/LOA.TestPack
+  and enable it after LOA in the launcher. It has no DLL: content packs are XML only.
+-->
+<Module>
+  <Id value="LOA.TestPack" />
+  <Name value="LOA Test Pack" />
+  <Version value="v0.1.0" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+  <DependedModules>
+    <DependedModule Id="LOA" />
+  </DependedModules>
+  <DependedModuleMetadatas>
+    <DependedModuleMetadata id="LOA" order="LoadBeforeThis" />
+  </DependedModuleMetadatas>
+  <SubModules />
+</Module>

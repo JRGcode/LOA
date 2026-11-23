@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Conditions and effects, shared by every content type that uses them. Include it with
+  <xs:include schemaLocation="shared/Scripting.xsd"/> and use the ConditionList and EffectList types.
+
+  Each condition or effect type reads its own attributes, which XSD can't tie to the type attribute, so this
+  schema allows every built-in attribute on every element. LOA's loader is the real check: it reports a
+  missing, unknown or badly formed attribute with file and line. Type names list LOA's built-ins for editor
+  completion, but any lower-case name is allowed, because other mods can add types in C#.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:simpleType name="ScriptTypeNamePattern">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z][a-z0-9_]*" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BuiltinConditionType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="is_adventurer">
+        <xs:annotation><xs:documentation>The scoped hero's clan is an adventurer company. Attributes: [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="gold_at_least">
+        <xs:annotation><xs:documentation>The scoped hero has at least this much gold. Attributes: value, [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="skill_at_least">
+        <xs:annotation><xs:documentation>The scoped hero's skill is at least value. Attributes: skill (the game's id, e.g. Leadership), value, [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="culture_is">
+        <xs:annotation><xs:documentation>The scoped hero's culture. Attributes: value ("vlandia" or "culture:vlandia"), [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="scripted">
+        <xs:annotation><xs:documentation>Runs a ScriptedCondition by id. Attributes: id.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="BuiltinEffectType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="add_gold">
+        <xs:annotation><xs:documentation>Gives the scoped hero gold, or takes it with a negative value (never below zero). Attributes: value, [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="add_modifier">
+        <xs:annotation><xs:documentation>Adds a bonus to the player's stack, shown in the stat's tooltip. Attributes: stat, value ("10%" for percent, else flat), [days], source (text with a {=id}), [sourceId].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="scripted">
+        <xs:annotation><xs:documentation>Runs a ScriptedEffect by id. Attributes: id.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ConditionTypeName">
+    <xs:union memberTypes="BuiltinConditionType ScriptTypeNamePattern" />
+  </xs:simpleType>
+
+  <xs:simpleType name="EffectTypeName">
+    <xs:union memberTypes="BuiltinEffectType ScriptTypeNamePattern" />
+  </xs:simpleType>
+
+  <xs:attributeGroup name="ScriptAttributes">
+    <xs:attribute name="value" type="xs:string" />
+    <xs:attribute name="scope" type="xs:string">
+      <xs:annotation><xs:documentation>The hero it applies to: a named scope such as "giver" or "scope:giver". Leave out for the player.</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="skill" type="xs:string" />
+    <xs:attribute name="stat" type="xs:string" />
+    <xs:attribute name="days" type="xs:decimal" />
+    <xs:attribute name="source" type="xs:string" />
+    <xs:attribute name="sourceId" type="xs:string" />
+    <xs:attribute name="id" type="xs:string" />
+    <xs:anyAttribute processContents="lax" />
+  </xs:attributeGroup>
+
+  <xs:complexType name="ConditionElement">
+    <xs:attribute name="type" type="ConditionTypeName" use="required" />
+    <xs:attributeGroup ref="ScriptAttributes" />
+  </xs:complexType>
+
+  <xs:complexType name="EffectElement">
+    <xs:attribute name="type" type="EffectTypeName" use="required" />
+    <xs:attributeGroup ref="ScriptAttributes" />
+  </xs:complexType>
+
+  <!-- A list of conditions that must all hold. All, Any and Not nest. -->
+  <xs:complexType name="ConditionList">
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
+      <xs:element name="Condition" type="ConditionElement" />
+      <xs:element name="All" type="ConditionList">
+        <xs:annotation><xs:documentation>Holds when every condition inside holds.</xs:documentation></xs:annotation>
+      </xs:element>
+      <xs:element name="Any" type="ConditionList">
+        <xs:annotation><xs:documentation>Holds when at least one condition inside holds.</xs:documentation></xs:annotation>
+      </xs:element>
+      <xs:element name="Not" type="ConditionList">
+        <xs:annotation><xs:documentation>Holds when the conditions inside do not all hold.</xs:documentation></xs:annotation>
+      </xs:element>
+    </xs:choice>
+  </xs:complexType>
+
+  <!-- Effects, applied in order. -->
+  <xs:complexType name="EffectList">
+    <xs:sequence>
+      <xs:element name="Effect" type="EffectElement" minOccurs="0" maxOccurs="unbounded" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Content ids: namespace:name in lower case with underscores, e.g. loa:varek. -->
+  <xs:simpleType name="ContentId">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z][a-z0-9_]*:[a-z0-9_]+" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ContentMode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="replace">
+        <xs:annotation><xs:documentation>Add the id, or replace an earlier definition. The default.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="merge">
+        <xs:annotation><xs:documentation>Add to an earlier definition, as the content type defines.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="remove">
+        <xs:annotation><xs:documentation>Delete an earlier definition.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+</xs:schema>

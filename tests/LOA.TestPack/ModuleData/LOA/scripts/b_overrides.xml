@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Loads second. Overrides of this pack's ids and of LOA's, each one logged. -->
+<Scripts>
+  <!-- Merge: the reward now also gives a 3-day party speed bonus, after the gold. -->
+  <ScriptedEffect id="loa_testpack:reward" mode="merge">
+    <Effect type="add_modifier" stat="party_speed" value="5%" days="3" source="{=loa_testpack_reward_source}Test pack reward" />
+  </ScriptedEffect>
+
+  <!-- Remove: loa_testpack:to_remove no longer exists. -->
+  <ScriptedEffect id="loa_testpack:to_remove" mode="remove" />
+
+  <!-- Replace another pack's id: adventurers OR anyone with 5000 gold now count. -->
+  <ScriptedCondition id="loa:is_adventurer">
+    <Any>
+      <Condition type="is_adventurer" />
+      <Condition type="gold_at_least" value="5000" />
+    </Any>
+  </ScriptedCondition>
+</Scripts>

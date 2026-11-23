@@ -1,0 +1,120 @@
+using System;
+
+namespace LOA.Services.Scripting.Builtins
+{
+    /// <summary>
+    /// The scoped hero's clan is an adventurer company. &lt;Condition type="is_adventurer" [scope=".."]/&gt;
+    /// </summary>
+    [LoaCondition("is_adventurer")]
+    public sealed class IsAdventurerCondition : ICondition
+    {
+        private readonly string? _scope;
+
+        public IsAdventurerCondition(ScriptArgs args)
+        {
+            _scope = args.Scope();
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (!context.TryGetHero(_scope, out var hero, out var reason))
+            {
+                return ConditionResult.Fail(reason);
+            }
+
+            var clan = context.World.GetClanId(hero);
+            return ConditionResult.Of(context.Adventurers.IsAdventurer(clan), clan == null
+                ? $"{hero} has no clan"
+                : $"{hero}'s clan {clan} is not an adventurer company");
+        }
+    }
+
+    /// <summary>The scoped hero has at least this much gold. &lt;Condition type="gold_at_least" value="500" [scope=".."]/&gt;</summary>
+    [LoaCondition("gold_at_least")]
+    public sealed class GoldAtLeastCondition : ICondition
+    {
+        private readonly int _value;
+        private readonly string? _scope;
+
+        public GoldAtLeastCondition(ScriptArgs args)
+        {
+            _value = args.RequireInt("value");
+            _scope = args.Scope();
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (!context.TryGetHero(_scope, out var hero, out var reason))
+            {
+                return ConditionResult.Fail(reason);
+            }
+
+            var gold = context.World.GetGold(hero);
+            return ConditionResult.Of(gold >= _value, $"{hero} has {gold} gold, needs {_value}");
+        }
+    }
+
+    /// <summary>
+    /// The scoped hero's skill is at least this value. Skill ids are the game's, e.g. "Leadership".
+    /// &lt;Condition type="skill_at_least" skill="Leadership" value="50" [scope=".."]/&gt;
+    /// </summary>
+    [LoaCondition("skill_at_least")]
+    public sealed class SkillAtLeastCondition : ICondition
+    {
+        private readonly string _skill;
+        private readonly int _value;
+        private readonly string? _scope;
+
+        public SkillAtLeastCondition(ScriptArgs args)
+        {
+            _skill = args.Require("skill");
+            _value = args.RequireInt("value");
+            _scope = args.Scope();
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (!context.TryGetHero(_scope, out var hero, out var reason))
+            {
+                return ConditionResult.Fail(reason);
+            }
+
+            if (!context.World.TryGetSkill(hero, _skill, out var value))
+            {
+                return ConditionResult.Fail($"there is no skill \"{_skill}\" in this game");
+            }
+
+            return ConditionResult.Of(value >= _value, $"{hero} has {_skill} {value}, needs {_value}");
+        }
+    }
+
+    /// <summary>
+    /// The scoped hero's culture. Takes "vlandia" or "culture:vlandia".
+    /// &lt;Condition type="culture_is" value="vlandia" [scope=".."]/&gt;
+    /// </summary>
+    [LoaCondition("culture_is")]
+    public sealed class CultureIsCondition : ICondition
+    {
+        private const string Prefix = "culture:";
+        private readonly string _culture;
+        private readonly string? _scope;
+
+        public CultureIsCondition(ScriptArgs args)
+        {
+            var value = args.Require("value");
+            _culture = value.StartsWith(Prefix, StringComparison.Ordinal) ? value.Substring(Prefix.Length) : value;
+            _scope = args.Scope();
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (!context.TryGetHero(_scope, out var hero, out var reason))
+            {
+                return ConditionResult.Fail(reason);
+            }
+
+            var culture = context.World.GetCultureId(hero);
+            return ConditionResult.Of(string.Equals(culture, _culture, StringComparison.Ordinal), $"{hero}'s culture is {culture ?? "none"}, not {_culture}");
+        }
+    }
+}

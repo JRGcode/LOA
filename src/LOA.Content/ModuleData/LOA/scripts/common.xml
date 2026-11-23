@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scripted conditions and effects that any LOA or pack content can reuse with type="scripted". -->
+<Scripts>
+  <!-- The player runs an adventurer company. Most adventurer-only content checks this. -->
+  <ScriptedCondition id="loa:is_adventurer">
+    <Condition type="is_adventurer" />
+  </ScriptedCondition>
+</Scripts>

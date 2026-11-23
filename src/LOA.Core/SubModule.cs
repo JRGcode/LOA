@@ -1,5 +1,6 @@
 using System;
 using LOA.Adapters;
+using LOA.Integration.Content;
 using LOA.Integration.Models;
 using LOA.Integration.Settings;
 using LOA.Services;
@@ -38,6 +39,8 @@ namespace LOA
             try
             {
                 LoaServices.Initialize(new MBRandomAdapter(), new CampaignClock());
+                LoaServices.UseWorld(new CampaignWorld());
+                ContentStartup.Reload();
                 RegisterModels(starter);
                 RegisterBehaviors(starter);
                 LoaLog.Info("Core", "LOA started for this campaign");

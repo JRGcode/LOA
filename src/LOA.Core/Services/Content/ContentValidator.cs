@@ -10,11 +10,12 @@ namespace LOA.Services.Content
     /// <summary>One problem found in a content or schema file.</summary>
     public sealed class ContentIssue
     {
-        public ContentIssue(string file, int line, string message)
+        public ContentIssue(string file, int line, string message, bool isWarning = false)
         {
             File = file;
             Line = line;
             Message = message;
+            IsWarning = isWarning;
         }
 
         public string File { get; }
@@ -24,7 +25,10 @@ namespace LOA.Services.Content
 
         public string Message { get; }
 
-        public override string ToString() => Line > 0 ? $"{File}({Line}): {Message}" : $"{File}: {Message}";
+        /// <summary>A warning still lets the content load; an error means the definition or file was skipped.</summary>
+        public bool IsWarning { get; }
+
+        public override string ToString() => (Line > 0 ? $"{File}({Line}): " : $"{File}: ") + (IsWarning ? "warning: " : string.Empty) + Message;
     }
 
     /// <summary>
@@ -140,7 +144,8 @@ namespace LOA.Services.Content
             {
                 try
                 {
-                    set = new XmlSchemaSet();
+                    // The resolver lets a schema include shared parts, e.g. shared/Scripting.xsd.
+                    set = new XmlSchemaSet { XmlResolver = new XmlUrlResolver() };
                     set.Add(null, schemaPath);
                     set.Compile();
                 }

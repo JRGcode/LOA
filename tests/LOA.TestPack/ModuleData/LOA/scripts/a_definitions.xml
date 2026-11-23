@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Loads first (files load in path order). New ids in the pack's own namespace. -->
+<Scripts>
+  <ScriptedCondition id="loa_testpack:rich">
+    <Condition type="gold_at_least" value="1000" />
+  </ScriptedCondition>
+
+  <!-- Uses LOA's own scripted condition, then this pack's. -->
+  <ScriptedCondition id="loa_testpack:rich_adventurer">
+    <Condition type="scripted" id="loa:is_adventurer" />
+    <Condition type="scripted" id="loa_testpack:rich" />
+  </ScriptedCondition>
+
+  <ScriptedEffect id="loa_testpack:reward">
+    <Effect type="add_gold" value="250" />
+  </ScriptedEffect>
+
+  <ScriptedEffect id="loa_testpack:to_remove">
+    <Effect type="add_gold" value="1" />
+  </ScriptedEffect>
+</Scripts>
