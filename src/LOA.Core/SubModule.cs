@@ -1,7 +1,9 @@
 using System;
 using LOA.Adapters;
+using LOA.Integration.Models;
 using LOA.Services;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
 
@@ -30,14 +32,23 @@ namespace LOA
 
             try
             {
-                LoaServices.Initialize(new MBRandomAdapter());
+                LoaServices.Initialize(new MBRandomAdapter(), new CampaignClock());
+                RegisterModels(starter);
                 RegisterBehaviors(starter);
+                LoaLog.Info("Core", "LOA started for this campaign");
             }
             catch (Exception ex)
             {
                 // LOA never throws into the game loop: log it and leave LOA switched off.
                 LoaLog.Error("Core", "Failed to start LOA for this campaign", ex);
             }
+        }
+
+        private static void RegisterModels(CampaignGameStarter starter)
+        {
+            // AddModel hands each model the one registered before it as BaseModel, so LOA wraps
+            // whatever vanilla or an overhaul set up (CampaignGameStarter.AddModel in refs/1.5.7).
+            starter.AddModel<PartySpeedModel>(new LoaPartySpeedModel());
         }
 
         private static void RegisterBehaviors(CampaignGameStarter starter)
