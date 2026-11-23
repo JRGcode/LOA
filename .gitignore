@@ -1,0 +1,9 @@
+# Decompiled game code (copyrighted, never committed)
+refs/
+
+# Per-machine build settings (GameFolder path)
+Directory.Build.user.props
+
+# Build output
+bin/
+obj/
