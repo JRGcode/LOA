@@ -1,0 +1,11 @@
+<Project>
+
+  <!--
+    Bannerlord.BuildResources warns when the BANNERLORD_*_DIR environment variables are not set.
+    LOA finds the game through GameFolder in Directory.Build.user.props instead, and builds never
+    need the game, so this replaces that target with an empty one. Directory.Build.targets is
+    imported after NuGet package targets, so this definition wins.
+  -->
+  <Target Name="WarningsForEnvs" />
+
+</Project>

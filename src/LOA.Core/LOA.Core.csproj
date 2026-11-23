@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>LOA</AssemblyName>
+    <RootNamespace>LOA</RootNamespace>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+
+    <!-- Read by Bannerlord.BuildResources to fill SubModule.xml and name the module folder. -->
+    <ModuleId>LOA</ModuleId>
+    <ModuleName>Life of Adventure</ModuleName>
+
+    <!-- Builds only copy the module into the game with -p:DeployToGame=true (needs GameFolder). -->
+    <DisableModuleCopy Condition="'$(DeployToGame)' != 'true'">true</DisableModuleCopy>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LOA.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Bannerlord.BuildResources" Version="1.1.0.129" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="Nullable" Version="1.3.1" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="IsExternalInit" Version="1.0.3" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+
+    <!-- Community libraries: compile only. Players get them from their own module installs. -->
+    <PackageReference Include="Lib.Harmony" Version="$(HarmonyVersion)" IncludeAssets="compile" />
+    <PackageReference Include="Bannerlord.ButterLib" Version="$(ButterLibVersion)" IncludeAssets="compile" />
+    <PackageReference Include="Bannerlord.UIExtenderEx" Version="$(UIExtenderExVersion)" IncludeAssets="compile" />
+    <PackageReference Include="Bannerlord.MCM" Version="$(MCMVersion)" IncludeAssets="compile" />
+
+    <!-- Game assemblies for the pinned version, so agents can build without the game installed. -->
+    <PackageReference Include="Bannerlord.ReferenceAssemblies.Core" Version="$(ReferenceAssembliesVersion)" PrivateAssets="all" />
+    <PackageReference Include="Bannerlord.ReferenceAssemblies.Native" Version="$(ReferenceAssembliesVersion)" PrivateAssets="all" />
+    <PackageReference Include="Bannerlord.ReferenceAssemblies.SandBox" Version="$(ReferenceAssembliesVersion)" PrivateAssets="all" />
+    <PackageReference Include="Bannerlord.ReferenceAssemblies.StoryMode" Version="$(ReferenceAssembliesVersion)" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

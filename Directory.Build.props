@@ -1,0 +1,36 @@
+<Project>
+
+  <!--
+    The Bannerlord version LOA targets. Reference assemblies, decompiled code in refs/
+    and every API claim use this version. Moving to a new game version is its own task.
+  -->
+  <PropertyGroup>
+    <GameVersion>1.5.7</GameVersion>
+    <GameVersionWithPrefix>v$(GameVersion)</GameVersionWithPrefix>
+    <ReferenceAssembliesVersion>1.5.7.125802</ReferenceAssembliesVersion>
+  </PropertyGroup>
+
+  <!--
+    Community libraries LOA compiles against. Bannerlord.BuildResources also writes these
+    into the $harmonyversion$-style placeholders in SubModule.xml, so the module's minimum
+    dependency versions always match what it was built with.
+  -->
+  <PropertyGroup>
+    <HarmonyVersion>2.4.2</HarmonyVersion>
+    <ButterLibVersion>2.11.1</ButterLibVersion>
+    <UIExtenderExVersion>2.13.3</UIExtenderExVersion>
+    <MCMVersion>5.12.3</MCMVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Per-machine settings such as GameFolder. Git-ignored; copy Directory.Build.user.props.example. -->
+  <Import Project="$(MSBuildThisFileDirectory)Directory.Build.user.props"
+          Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.user.props')" />
+
+</Project>

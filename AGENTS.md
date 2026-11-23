@@ -30,8 +30,11 @@ The repo builds one Bannerlord module, `LOA`, from two projects: `LOA.Core` (all
 ```text
 LOA/
   AGENTS.md, CLAUDE.md        this guide
-  Directory.Build.props       game version pin, shared build settings
-  Directory.Build.user.props  GameFolder path (git-ignored, per machine)
+  LOA.sln                     the solution: LOA.Core, LOA.Content, LOA.Tests, LOA.XmlCheck
+  Directory.Build.props       game version pin, package versions, shared build settings
+  Directory.Build.targets     build overrides that must load after NuGet package targets
+  Directory.Build.user.props  GameFolder path (git-ignored, per machine; copy the .example)
+  dotnet-tools.json           local .NET tools (ilspycmd), installed by dotnet tool restore
   src/
     LOA.Core/
       Services/               modifier service, registries, PartySpawner, conditions, effects
@@ -45,7 +48,7 @@ LOA/
       ModuleData/LOA/         events, chains, contracts, artifacts, starts, compat profiles
   schemas/                    XSD for every content file type
   tests/LOA.Tests/            unit tests (no game needed)
-  tools/                      XML validator, decompile script
+  tools/                      LOA.XmlCheck (XML validator), decompile.ps1
   refs/                       decompiled game code (git-ignored, never committed)
 ```
 
@@ -67,9 +70,9 @@ LOA/
 | Build and deploy to the game | `dotnet build -c Release -p:DeployToGame=true` (needs `GameFolder` set) |
 | Unit tests | `dotnet test tests/LOA.Tests` |
 | Validate all XML | `dotnet run --project tools/LOA.XmlCheck -- src/LOA.Content` |
-| Decompile the pinned game version into `refs/` | `pwsh tools/decompile.ps1` |
+| Decompile the pinned game version into `refs/` | `powershell -ExecutionPolicy Bypass -File tools/decompile.ps1` (add `-Assemblies a.dll,b.dll` for just some) |
 
-Agents can build, test and validate without the game installed. Only deploying and playing need a game install, and playing needs a human. The repo is still empty: this layout, the deploy switch and the two tools are what the Foundation phase creates first.
+Agents can build, test and validate without the game installed. Only deploying and playing need a game install, and playing needs a human. To set up a new machine, copy `Directory.Build.user.props.example` to `Directory.Build.user.props` and set `GameFolder`. A plain build never touches the game folder; only `-p:DeployToGame=true` copies the module there. The decompile script runs in Windows PowerShell 5.1 or PowerShell 7 and refuses to run if the installed game is not the pinned version.
 
 ## Working with Bannerlord's code
 

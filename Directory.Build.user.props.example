@@ -1,0 +1,11 @@
+<Project>
+
+  <!--
+    Copy this file to Directory.Build.user.props (git-ignored) and set your game folder.
+    Builds never touch the game unless you pass -p:DeployToGame=true.
+  -->
+  <PropertyGroup>
+    <GameFolder>C:\Program Files (x86)\Steam\steamapps\common\Mount &amp; Blade II Bannerlord</GameFolder>
+  </PropertyGroup>
+
+</Project>

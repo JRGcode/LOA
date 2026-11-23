@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.Build.NoTargets/3.7.134">
+
+  <!--
+    LOA's own content: XML only, in the same format content packs use. Nothing here compiles.
+    With -p:DeployToGame=true the build copies ModuleData into the game's Modules/LOA folder.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <LoaContentFile Include="ModuleData\**\*" Exclude="ModuleData\**\.gitkeep" />
+  </ItemGroup>
+
+  <Target Name="DeployContentToGame" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true'">
+    <Error Condition="!Exists('$(GameFolder)')" Text="DeployToGame needs GameFolder set to the game folder in Directory.Build.user.props." />
+    <Copy SourceFiles="@(LoaContentFile)"
+          DestinationFiles="@(LoaContentFile->'$(GameFolder)\Modules\LOA\ModuleData\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

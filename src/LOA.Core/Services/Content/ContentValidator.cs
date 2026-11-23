@@ -1,0 +1,159 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Xml;
+using System.Xml.Schema;
+
+namespace LOA.Services.Content
+{
+    /// <summary>One problem found in a content or schema file.</summary>
+    public sealed class ContentIssue
+    {
+        public ContentIssue(string file, int line, string message)
+        {
+            File = file;
+            Line = line;
+            Message = message;
+        }
+
+        public string File { get; }
+
+        /// <summary>1-based line number, or 0 when the problem is not tied to a line.</summary>
+        public int Line { get; }
+
+        public string Message { get; }
+
+        public override string ToString() => Line > 0 ? $"{File}({Line}): {Message}" : $"{File}: {Message}";
+    }
+
+    /// <summary>
+    /// Validates LOA content XML against the schemas in a folder. A file is matched to a schema by its
+    /// root element: a file whose root is &lt;Events&gt; is checked against Events.xsd. A file with no
+    /// matching schema is an error, so every content type needs a schema before content can use it.
+    /// Uses only System.Xml, so the XML check tool and tests can run it without the game.
+    /// </summary>
+    public sealed class ContentValidator
+    {
+        private readonly string _schemaDirectory;
+        private readonly Dictionary<string, XmlSchemaSet?> _schemas = new Dictionary<string, XmlSchemaSet?>(StringComparer.Ordinal);
+        private readonly List<ContentIssue> _schemaIssues = new List<ContentIssue>();
+
+        public ContentValidator(string schemaDirectory)
+        {
+            _schemaDirectory = schemaDirectory;
+        }
+
+        /// <summary>Validates every .xml file under <paramref name="directory"/>, including subfolders.</summary>
+        public IReadOnlyList<ContentIssue> ValidateDirectory(string directory, out int fileCount)
+        {
+            var files = Directory.Exists(directory)
+                ? Directory.GetFiles(directory, "*.xml", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).ToList()
+                : new List<string>();
+            fileCount = files.Count;
+
+            var issues = new List<ContentIssue>();
+            foreach (var file in files)
+            {
+                issues.AddRange(ValidateFile(file));
+            }
+
+            return issues;
+        }
+
+        /// <summary>Validates one content file.</summary>
+        public IReadOnlyList<ContentIssue> ValidateFile(string path)
+        {
+            var issues = new List<ContentIssue>();
+
+            string root;
+            try
+            {
+                root = ReadRootElementName(path);
+            }
+            catch (XmlException ex)
+            {
+                issues.Add(new ContentIssue(path, ex.LineNumber, ex.Message));
+                return issues;
+            }
+
+            var schemaSet = GetSchemaSet(root);
+            if (schemaSet == null)
+            {
+                issues.AddRange(_schemaIssues.Where(i => i.File.EndsWith(root + ".xsd", StringComparison.Ordinal)));
+                if (issues.Count == 0)
+                {
+                    issues.Add(new ContentIssue(path, 1, $"No schema for root element <{root}>. Add schemas/{root}.xsd first."));
+                }
+
+                return issues;
+            }
+
+            var settings = new XmlReaderSettings
+            {
+                ValidationType = ValidationType.Schema,
+                Schemas = schemaSet,
+                ValidationFlags = XmlSchemaValidationFlags.ReportValidationWarnings,
+            };
+            settings.ValidationEventHandler += (_, e) =>
+                issues.Add(new ContentIssue(path, e.Exception?.LineNumber ?? 0, e.Message));
+
+            try
+            {
+                using var reader = XmlReader.Create(path, settings);
+                while (reader.Read())
+                {
+                }
+            }
+            catch (XmlException ex)
+            {
+                issues.Add(new ContentIssue(path, ex.LineNumber, ex.Message));
+            }
+
+            return issues;
+        }
+
+        private static string ReadRootElementName(string path)
+        {
+            using var reader = XmlReader.Create(path, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit });
+            reader.MoveToContent();
+            var root = reader.LocalName;
+
+            // Read to the end so a badly formed file fails here, with its line number.
+            while (reader.Read())
+            {
+            }
+
+            return root;
+        }
+
+        private XmlSchemaSet? GetSchemaSet(string root)
+        {
+            if (_schemas.TryGetValue(root, out var cached))
+            {
+                return cached;
+            }
+
+            XmlSchemaSet? set = null;
+            var schemaPath = Path.Combine(_schemaDirectory, root + ".xsd");
+            if (File.Exists(schemaPath))
+            {
+                try
+                {
+                    set = new XmlSchemaSet();
+                    set.Add(null, schemaPath);
+                    set.Compile();
+                }
+                catch (Exception ex) when (ex is XmlSchemaException || ex is XmlException)
+                {
+                    var line = ex is XmlSchemaException schemaEx ? schemaEx.LineNumber : ((XmlException)ex).LineNumber;
+                    _schemaIssues.Add(new ContentIssue(schemaPath, line, "Schema error: " + ex.Message));
+                    set = null;
+                }
+            }
+
+            _schemas[root] = set;
+            return set;
+        }
+    }
+}
