@@ -1,10 +1,8 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using LOA.Services;
 using LOA.Services.Modifiers;
-using TaleWorlds.CampaignSystem;
 using TaleWorlds.Library;
 
 namespace LOA.Integration.Console
@@ -19,7 +17,7 @@ namespace LOA.Integration.Console
         private static int _nextConsoleSource = 1;
 
         [CommandLineFunctionality.CommandLineArgumentFunction("add_modifier", "loa")]
-        public static string AddModifier(List<string> args) => Run(() =>
+        public static string AddModifier(List<string> args) => ConsoleGuard.Run("Modifiers", () =>
         {
             var service = LoaServices.Modifiers;
             if (!ModifierCommand.TryParseAdd(args ?? new List<string>(), service, LoaServices.Clock.Now, _nextConsoleSource, out var modifier, out var error))
@@ -33,14 +31,14 @@ namespace LOA.Integration.Console
         });
 
         [CommandLineFunctionality.CommandLineArgumentFunction("remove_modifiers", "loa")]
-        public static string RemoveModifiers(List<string> args) => Run(() =>
+        public static string RemoveModifiers(List<string> args) => ConsoleGuard.Run("Modifiers", () =>
         {
             var removed = LoaServices.Modifiers.RemoveSourcesStartingWith(ModifierCommand.ConsoleSourcePrefix);
             return $"Removed {removed} console modifier(s).";
         });
 
         [CommandLineFunctionality.CommandLineArgumentFunction("bonuses", "loa")]
-        public static string Bonuses(List<string> args) => Run(() =>
+        public static string Bonuses(List<string> args) => ConsoleGuard.Run("Modifiers", () =>
         {
             var service = LoaServices.Modifiers;
             service.RemoveExpired();
@@ -64,28 +62,5 @@ namespace LOA.Integration.Console
 
             return text.ToString().TrimEnd();
         });
-
-        private static string Run(Func<string> command)
-        {
-            if (Campaign.Current == null)
-            {
-                return "Start or load a campaign first.";
-            }
-
-            if (!LoaServices.IsReady)
-            {
-                return "LOA did not start for this campaign. Check the LOA log.";
-            }
-
-            try
-            {
-                return command();
-            }
-            catch (Exception ex)
-            {
-                LoaLog.Error("Modifiers", "Console command failed", ex);
-                return $"Failed: {ex.Message}";
-            }
-        }
     }
 }

@@ -1,0 +1,40 @@
+using System;
+using LOA.Services;
+
+namespace LOA.Integration.Settings
+{
+    /// <summary>
+    /// Reads the live MCM values each time, so changes in Mod Options apply at once. If MCM can't be read
+    /// (not loaded yet, or broken), it logs once and uses the defaults, so LOA never throws into the game.
+    /// </summary>
+    internal sealed class McmSettingsSource : ILoaSettings
+    {
+        private static readonly DefaultLoaSettings Defaults = new DefaultLoaSettings();
+        private bool _loggedFailure;
+
+        public bool RecruitmentLockdown => Current.RecruitmentLockdown;
+
+        public bool LockdownIncludesPrisoners => Current.LockdownIncludesPrisoners;
+
+        private ILoaSettings Current
+        {
+            get
+            {
+                try
+                {
+                    return (ILoaSettings?)LoaMcmSettings.Instance ?? Defaults;
+                }
+                catch (Exception ex)
+                {
+                    if (!_loggedFailure)
+                    {
+                        _loggedFailure = true;
+                        LoaLog.Warn("Settings", $"Could not read MCM settings, using defaults: {ex.Message}");
+                    }
+
+                    return Defaults;
+                }
+            }
+        }
+    }
+}

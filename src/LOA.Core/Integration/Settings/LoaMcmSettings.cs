@@ -1,0 +1,32 @@
+using LOA.Services;
+using MCM.Abstractions.Attributes;
+using MCM.Abstractions.Attributes.v2;
+using MCM.Abstractions.Base.Global;
+
+namespace LOA.Integration.Settings
+{
+    /// <summary>
+    /// LOA's page in Mod Options (MCM). MCM finds this class itself. Every system adds its on/off switch here.
+    /// Checked against MCM 5.12.3: AttributeGlobalSettings&lt;T&gt;, SettingPropertyBool (v2), SettingPropertyGroup.
+    /// </summary>
+    public sealed class LoaMcmSettings : AttributeGlobalSettings<LoaMcmSettings>, ILoaSettings
+    {
+        public override string Id => "LOA_v1";
+
+        public override string DisplayName => "{=loa_settings_title}Life of Adventure";
+
+        public override string FolderName => "LOA";
+
+        public override string FormatType => "json2";
+
+        [SettingPropertyBool("{=loa_settings_lockdown}Recruitment lockdown", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_lockdown_hint}Adventurers can't recruit volunteers or prisoners, so gold and rewards are the only ways to grow an army. AI lords recruit as normal. Off restores vanilla recruitment.")]
+        [SettingPropertyGroup("{=loa_settings_group_recruitment}Recruitment", GroupOrder = 0)]
+        public bool RecruitmentLockdown { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_lockdown_prisoners}Also close prisoner recruitment", Order = 1, RequireRestart = false,
+            HintText = "{=loa_settings_lockdown_prisoners_hint}With the lockdown on, adventurers' prisoners never become recruitable. Off closes volunteers only.")]
+        [SettingPropertyGroup("{=loa_settings_group_recruitment}Recruitment", GroupOrder = 0)]
+        public bool LockdownIncludesPrisoners { get; set; } = true;
+    }
+}

@@ -1,7 +1,10 @@
 using System;
 using LOA.Adapters;
 using LOA.Integration.Models;
+using LOA.Integration.Settings;
 using LOA.Services;
+using LOA.Systems.Adventurer;
+using LOA.Systems.Recruitment;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.Core;
@@ -20,6 +23,7 @@ namespace LOA
             base.OnSubModuleLoad();
             LoaLog.Initialize(LoaPaths.LogFile);
             LoaLog.Info("Core", $"Life of Adventure {typeof(SubModule).Assembly.GetName().Version} loaded");
+            LoaServices.UseSettings(new McmSettingsSource());
         }
 
         protected override void OnGameStart(Game game, IGameStarter gameStarterObject)
@@ -36,6 +40,7 @@ namespace LOA
                 RegisterModels(starter);
                 RegisterBehaviors(starter);
                 LoaLog.Info("Core", "LOA started for this campaign");
+                LoaLog.Info("Recruitment", $"Recruitment lockdown: {RecruitmentLockdown.Describe(LoaServices.Settings)}");
             }
             catch (Exception ex)
             {
@@ -49,11 +54,16 @@ namespace LOA
             // AddModel hands each model the one registered before it as BaseModel, so LOA wraps
             // whatever vanilla or an overhaul set up (CampaignGameStarter.AddModel in refs/1.5.7).
             starter.AddModel<PartySpeedModel>(new LoaPartySpeedModel());
+            starter.AddModel<VolunteerModel>(new LoaVolunteerModel());
+            starter.AddModel<PrisonerRecruitmentCalculationModel>(new LoaPrisonerRecruitmentModel());
+            starter.AddModel<SettlementAccessModel>(new LoaSettlementAccessModel());
         }
 
         private static void RegisterBehaviors(CampaignGameStarter starter)
         {
-            // Each system adds its CampaignBehaviorBase here, e.g. starter.AddBehavior(new BandsBehavior());
+            // Each system adds its CampaignBehaviorBase here. The recruitment lockdown has no saved state,
+            // so it is models only; it reads adventurer state through LoaServices.
+            starter.AddBehavior(new AdventurerBehavior());
         }
     }
 }

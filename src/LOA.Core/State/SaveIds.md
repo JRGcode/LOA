@@ -11,3 +11,12 @@ Rules:
 | Number | Type | System | Added in | Status |
 | --- | --- | --- | --- | --- |
 | | *none yet* | | | |
+
+## Behaviour data keys
+
+Campaign behaviours also save base-game types (strings, bools, `List<string>`) under string keys through `SyncData`. These need no save ids, but the keys follow the same rule: never rename or reuse one.
+
+| Key | Type | Behaviour | Added in | Status |
+| --- | --- | --- | --- | --- |
+| `loa_adventurer_clans` | `List<string>` (clan string ids) | `AdventurerBehavior` | F03 | live |
+| `loa_adventurer_initialized` | `bool` | `AdventurerBehavior` | F03 | live |
