@@ -10,7 +10,13 @@ Rules:
 
 | Number | Type | System | Added in | Status |
 | --- | --- | --- | --- | --- |
-| | *none yet* | | | |
+| 1 | `SavedModifier` (fields 1 to 7) | Modifiers | F04 | live |
+
+Containers need no number, but list them here so nobody removes one an old save still uses.
+
+| Container | System | Added in | Status |
+| --- | --- | --- | --- |
+| `List<SavedModifier>` | Modifiers | F04 | live |
 
 ## Behaviour data keys
 
@@ -20,3 +26,4 @@ Campaign behaviours also save base-game types (strings, bools, `List<string>`) u
 | --- | --- | --- | --- | --- |
 | `loa_adventurer_clans` | `List<string>` (clan string ids) | `AdventurerBehavior` | F03 | live |
 | `loa_adventurer_initialized` | `bool` | `AdventurerBehavior` | F03 | live |
+| `loa_modifiers` | `List<SavedModifier>` | `ModifierBehavior` | F04 | live |

@@ -14,18 +14,15 @@ namespace LOA.Integration.Console
     /// </summary>
     internal static class LoaModifierCommands
     {
-        private static int _nextConsoleSource = 1;
-
         [CommandLineFunctionality.CommandLineArgumentFunction("add_modifier", "loa")]
         public static string AddModifier(List<string> args) => ConsoleGuard.Run("Modifiers", () =>
         {
             var service = LoaServices.Modifiers;
-            if (!ModifierCommand.TryParseAdd(args ?? new List<string>(), service, LoaServices.Clock.Now, _nextConsoleSource, out var modifier, out var error))
+            if (!ModifierCommand.TryParseAdd(args ?? new List<string>(), service, LoaServices.Clock.Now, ModifierCommand.NextSourceNumber(service), out var modifier, out var error))
             {
                 return error;
             }
 
-            _nextConsoleSource++;
             service.Add(modifier!);
             return $"Added {modifier}. Hover the party speed on the map to see it.";
         });

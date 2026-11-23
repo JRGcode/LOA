@@ -17,6 +17,26 @@ namespace LOA.Services.Modifiers
 
         public const string AddUsage = "Format is \"loa.add_modifier <stat> <value>[%] [days]\", e.g. \"loa.add_modifier party_speed 10% 30\".";
 
+        /// <summary>
+        /// The next free console source number: one above the highest console source in the stack. Worked out
+        /// from the stack, not a counter, so modifiers restored from a save are never overwritten.
+        /// </summary>
+        public static int NextSourceNumber(ModifierService service)
+        {
+            var highest = 0;
+            foreach (var modifier in service.GetActive())
+            {
+                if (modifier.SourceId.StartsWith(ConsoleSourcePrefix, StringComparison.Ordinal)
+                    && int.TryParse(modifier.SourceId.Substring(ConsoleSourcePrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+                    && number > highest)
+                {
+                    highest = number;
+                }
+            }
+
+            return highest + 1;
+        }
+
         public static bool TryParseAdd(IReadOnlyList<string> args, ModifierService service, double now, int sourceNumber, out Modifier? modifier, out string error)
         {
             modifier = null;

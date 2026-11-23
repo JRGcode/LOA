@@ -4,6 +4,7 @@ using LOA.Integration.Models;
 using LOA.Integration.Settings;
 using LOA.Services;
 using LOA.Systems.Adventurer;
+using LOA.Systems.Modifiers;
 using LOA.Systems.Recruitment;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
@@ -64,6 +65,7 @@ namespace LOA
             // Each system adds its CampaignBehaviorBase here. The recruitment lockdown has no saved state,
             // so it is models only; it reads adventurer state through LoaServices.
             starter.AddBehavior(new AdventurerBehavior());
+            starter.AddBehavior(new ModifierBehavior());
         }
     }
 }

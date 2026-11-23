@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TaleWorlds.SaveSystem;
 
 namespace LOA.State
@@ -19,12 +20,12 @@ namespace LOA.State
 
         protected override void DefineClassTypes()
         {
-            // AddClassDefinition(typeof(BandState), 1); and so on, as systems add saved state.
+            AddClassDefinition(typeof(SavedModifier), 1);
         }
 
         protected override void DefineContainerDefinitions()
         {
-            // ConstructContainerDefinition(typeof(List<BandState>)); and so on.
+            ConstructContainerDefinition(typeof(List<SavedModifier>));
         }
     }
 }

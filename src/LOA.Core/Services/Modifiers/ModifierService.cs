@@ -77,6 +77,32 @@ namespace LOA.Services.Modifiers
             return removed;
         }
 
+        /// <summary>
+        /// Replaces every modifier with a loaded set, e.g. from a save. The one-per-source-and-stat rule still
+        /// holds: a later duplicate replaces an earlier one. Raises <see cref="Changed"/> once.
+        /// </summary>
+        public void Restore(IEnumerable<Modifier> modifiers)
+        {
+            if (modifiers == null)
+            {
+                throw new ArgumentNullException(nameof(modifiers));
+            }
+
+            _modifiers.Clear();
+            foreach (var modifier in modifiers)
+            {
+                if (modifier == null)
+                {
+                    continue;
+                }
+
+                _modifiers.RemoveAll(m => m.SourceId == modifier.SourceId && m.Stat == modifier.Stat);
+                _modifiers.Add(modifier);
+            }
+
+            Changed?.Invoke();
+        }
+
         /// <summary>Every modifier still in effect, in the order added.</summary>
         public IReadOnlyList<Modifier> GetActive()
         {
