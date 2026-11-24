@@ -2,7 +2,7 @@ using LOA.Services.Content;
 
 namespace LOA.Systems.Bands
 {
-    /// <summary>A troop type as the band and market logic sees it.</summary>
+    /// <summary>A troop type as the band logic sees it.</summary>
     public sealed class TroopInfo
     {
         public TroopInfo(string id, string name, int tier, string? cultureId)
@@ -24,38 +24,9 @@ namespace LOA.Systems.Bands
         public string? CultureId { get; }
     }
 
-    /// <summary>A town as the market sees it.</summary>
-    public sealed class TownInfo
-    {
-        public TownInfo(string id, string name, string? cultureId, float prosperity, int ownerRelation, string? ownerName = null)
-        {
-            OwnerName = ownerName;
-            Id = id;
-            Name = name;
-            CultureId = cultureId;
-            Prosperity = prosperity;
-            OwnerRelation = ownerRelation;
-        }
-
-        /// <summary>The settlement's string id, e.g. "town_EN1".</summary>
-        public string Id { get; }
-
-        public string Name { get; }
-
-        public string? CultureId { get; }
-
-        public float Prosperity { get; }
-
-        /// <summary>The player's relation with the leader of the clan that owns the town, from -100 to 100.</summary>
-        public int OwnerRelation { get; }
-
-        /// <summary>The name of the owning clan's leader, for the price tooltip, or null.</summary>
-        public string? OwnerName { get; }
-    }
-
     /// <summary>
-    /// The game's troops, the player's party roster and towns, behind an interface so the band and market
-    /// logic runs in tests. In game it is Adapters/CampaignTroops.
+    /// The game's troops and the player's party roster, behind an interface so the band logic runs in tests.
+    /// In game it is Adapters/CampaignTroops.
     /// </summary>
     public interface ITroopWorld : ITroopCatalog
     {
@@ -73,11 +44,5 @@ namespace LOA.Systems.Bands
 
         /// <summary>The game's price to recruit one of this troop for the player (PartyWageModel), 0 or more.</summary>
         int GetRecruitCost(string troopId);
-
-        /// <summary>The town the player is in now, or null.</summary>
-        string? CurrentTownId { get; }
-
-        /// <summary>The town, or null if there is no town with this id.</summary>
-        TownInfo? GetTown(string townId);
     }
 }

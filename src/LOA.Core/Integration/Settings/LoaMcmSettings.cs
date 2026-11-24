@@ -34,8 +34,8 @@ namespace LOA.Integration.Settings
         [SettingPropertyGroup("{=loa_settings_group_content}Content packs", GroupOrder = 1)]
         public bool LoadContentPacks { get; set; } = true;
 
-        [SettingPropertyBool("{=loa_settings_bands}Bands and mercenary market", Order = 0, RequireRestart = false,
-            HintText = "{=loa_settings_bands_hint}Troops come in bands, bought and refilled at each town's mercenary market, which replaces tavern mercenaries for adventurers. Off hides the market and brings tavern mercenaries back; troops already in the party stay.")]
+        [SettingPropertyBool("{=loa_settings_bands_camp}Bands and camp recruitment", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_bands_camp_hint}Troops come in bands, recruited and refilled from your camp (press X on the map), in place of tavern mercenaries for adventurers. Off closes the camp and brings tavern mercenaries back; troops already in the party stay.")]
         [SettingPropertyGroup("{=loa_settings_group_bands}Bands", GroupOrder = 2)]
         public bool BandsEnabled { get; set; } = true;
     }

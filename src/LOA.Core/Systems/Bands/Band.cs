@@ -24,8 +24,10 @@ namespace LOA.Systems.Bands
             Source = source ?? string.Empty;
         }
 
-        /// <summary>The band's number in this campaign, from 1. Never reused while the band exists.</summary>
-        public int Number { get; }
+        /// <summary>
+        /// The band's place in the company, from 1. Numbers close up when a band leaves, so they always run 1 to n.
+        /// </summary>
+        public int Number { get; internal set; }
 
         /// <summary>The template it was made from, e.g. "loa:imperial_legionaries".</summary>
         public string TemplateId { get; }
@@ -39,7 +41,7 @@ namespace LOA.Systems.Bands
         /// <summary>The campaign day the band joined.</summary>
         public double AcquiredDay { get; }
 
-        /// <summary>Where it came from: "market:town_EN1", "console", a reward id.</summary>
+        /// <summary>Where it came from: "camp", "console", an event or reward id.</summary>
         public string Source { get; }
 
         /// <summary>How many of its men are in the roster, as of the last reconcile. Not saved.</summary>

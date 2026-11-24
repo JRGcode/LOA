@@ -1,5 +1,6 @@
 using System;
 using LOA.Adapters;
+using LOA.Integration;
 using LOA.Integration.Content;
 using LOA.Integration.Models;
 using LOA.Integration.Settings;
@@ -55,6 +56,12 @@ namespace LOA
                 // LOA never throws into the game loop: log it and leave LOA switched off.
                 LoaLog.Error("Core", "Failed to start LOA for this campaign", ex);
             }
+        }
+
+        protected override void OnApplicationTick(float dt)
+        {
+            base.OnApplicationTick(dt);
+            CampHotkey.Tick();
         }
 
         private static void RegisterModels(CampaignGameStarter starter)

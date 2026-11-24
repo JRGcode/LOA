@@ -15,7 +15,7 @@ namespace LOA.Services
         /// <summary>Load LOA content packs from other modules. Off loads only LOA's own content.</summary>
         bool LoadContentPacks { get; }
 
-        /// <summary>Bands and the mercenary market. Off hides the market and LOA's band bookkeeping, and reopens tavern mercenaries.</summary>
+        /// <summary>Bands and camp recruitment. Off closes the camp, hides LOA's band bookkeeping and reopens tavern mercenaries.</summary>
         bool BandsEnabled { get; }
     }
 

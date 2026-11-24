@@ -30,6 +30,9 @@
       <xs:enumeration value="culture_is">
         <xs:annotation><xs:documentation>The scoped hero's culture. Attributes: value ("vlandia" or "culture:vlandia"), [scope].</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="band_unlocked">
+        <xs:annotation><xs:documentation>The player has unlocked this band for camp recruitment. Attributes: band (a band id, e.g. "loa:khuzait_khans_guard").</xs:documentation></xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="scripted">
         <xs:annotation><xs:documentation>Runs a ScriptedCondition by id. Attributes: id.</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -43,6 +46,9 @@
       </xs:enumeration>
       <xs:enumeration value="add_modifier">
         <xs:annotation><xs:documentation>Adds a bonus to the player's stack, shown in the stat's tooltip. Attributes: stat, value ("10%" for percent, else flat), [days], source (text with a {=id}), [sourceId].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="unlock_band">
+        <xs:annotation><xs:documentation>Lets the player recruit this band from the camp from now on, whatever its culture or tier. Attributes: band (a band id, e.g. "loa:khuzait_khans_guard").</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="scripted">
         <xs:annotation><xs:documentation>Runs a ScriptedEffect by id. Attributes: id.</xs:documentation></xs:annotation>
@@ -69,6 +75,9 @@
     <xs:attribute name="source" type="xs:string" />
     <xs:attribute name="sourceId" type="xs:string" />
     <xs:attribute name="id" type="xs:string" />
+    <xs:attribute name="band" type="xs:string">
+      <xs:annotation><xs:documentation>A band id, for unlock_band and band_unlocked.</xs:documentation></xs:annotation>
+    </xs:attribute>
     <xs:anyAttribute processContents="lax" />
   </xs:attributeGroup>
 

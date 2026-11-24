@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Khuzait Khanate: LOA's starter bands. Sold in Khuzait Khanate towns (the troop's own culture). Tier 6 bands are rewards only (market="false").
-     Sizes by tier: T2 15, T3 12, T4 10, T5 8, T6 5. Market weights: T2-T3 10, T4 7, T5 4. -->
+<!-- Khuzait Khanate: LOA's starter bands. Recruited from the camp by Khuzait Khanate heroes (the troop's own culture). Tier 6 bands are rewards or unlocks only (recruitable="false").
+     Sizes by tier: T2 15, T3 12, T4 10, T5 8, T6 5. -->
 <Bands>
   <!-- Tier 2 -->
-  <Band id="loa:khuzait_footman" troop="troop:khuzait_footman" size="15" weight="10" setting="calradia" />
-  <Band id="loa:khuzait_tribal_warrior" troop="troop:khuzait_tribal_warrior" size="15" weight="10" setting="calradia" />
+  <Band id="loa:khuzait_footman" troop="troop:khuzait_footman" size="15" setting="calradia" />
+  <Band id="loa:khuzait_tribal_warrior" troop="troop:khuzait_tribal_warrior" size="15" setting="calradia" />
   <!-- Tier 3 -->
-  <Band id="loa:khuzait_hunter" troop="troop:khuzait_hunter" size="12" weight="10" setting="calradia" />
-  <Band id="loa:khuzait_spearman" troop="troop:khuzait_spearman" size="12" weight="10" setting="calradia" />
-  <Band id="loa:khuzait_raider" troop="troop:khuzait_raider" size="12" weight="10" setting="calradia" />
+  <Band id="loa:khuzait_hunter" troop="troop:khuzait_hunter" size="12" setting="calradia" />
+  <Band id="loa:khuzait_spearman" troop="troop:khuzait_spearman" size="12" setting="calradia" />
+  <Band id="loa:khuzait_raider" troop="troop:khuzait_raider" size="12" setting="calradia" />
   <!-- Tier 4 -->
-  <Band id="loa:khuzait_archer" troop="troop:khuzait_archer" size="10" weight="7" setting="calradia" />
-  <Band id="loa:khuzait_spear_infantry" troop="troop:khuzait_spear_infantry" size="10" weight="7" setting="calradia" />
-  <Band id="loa:khuzait_horse_archer" troop="troop:khuzait_horse_archer" size="10" weight="7" setting="calradia" />
-  <Band id="loa:khuzait_lancer" troop="troop:khuzait_lancer" size="10" weight="7" setting="calradia" />
+  <Band id="loa:khuzait_archer" troop="troop:khuzait_archer" size="10" setting="calradia" />
+  <Band id="loa:khuzait_spear_infantry" troop="troop:khuzait_spear_infantry" size="10" setting="calradia" />
+  <Band id="loa:khuzait_horse_archer" troop="troop:khuzait_horse_archer" size="10" setting="calradia" />
+  <Band id="loa:khuzait_lancer" troop="troop:khuzait_lancer" size="10" setting="calradia" />
   <!-- Tier 5 -->
-  <Band id="loa:khuzait_marksman" troop="troop:khuzait_marksman" size="8" weight="4" setting="calradia" />
-  <Band id="loa:khuzait_darkhan" troop="troop:khuzait_darkhan" size="8" weight="4" setting="calradia" />
-  <Band id="loa:khuzait_heavy_horse_archer" troop="troop:khuzait_heavy_horse_archer" size="8" weight="4" setting="calradia" />
+  <Band id="loa:khuzait_marksman" troop="troop:khuzait_marksman" size="8" setting="calradia" />
+  <Band id="loa:khuzait_darkhan" troop="troop:khuzait_darkhan" size="8" setting="calradia" />
+  <Band id="loa:khuzait_heavy_horse_archer" troop="troop:khuzait_heavy_horse_archer" size="8" setting="calradia" />
   <!-- Tier 6 -->
-  <Band id="loa:khuzait_khans_guard" troop="troop:khuzait_khans_guard" size="5" market="false" setting="calradia" />
+  <Band id="loa:khuzait_khans_guard" troop="troop:khuzait_khans_guard" size="5" recruitable="false" setting="calradia" />
 </Bands>

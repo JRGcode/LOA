@@ -23,7 +23,7 @@ namespace LOA.Services
         private static ContentSet? _content;
         private static ITroopWorld? _troops;
         private static BandLedger? _bandLedger;
-        private static MarketBoard? _marketBoard;
+        private static BandUnlocks? _bandUnlocks;
 
         /// <summary>The random source for system logic. Never call MBRandom directly.</summary>
         public static IRandom Random => _random ?? throw new InvalidOperationException("LoaServices is not initialized.");
@@ -54,22 +54,22 @@ namespace LOA.Services
 
         /// <summary>A fresh context for running conditions and effects, with the player as root.</summary>
         public static ScriptContext NewScriptContext(string sourceId) =>
-            new ScriptContext(World, Modifiers, Adventurers, Clock, sourceId) { Library = _content };
+            new ScriptContext(World, Modifiers, Adventurers, Clock, sourceId) { Library = _content, BandUnlocks = _bandUnlocks };
 
-        /// <summary>The game's troops, the player's roster and towns, as the band and market logic sees them.</summary>
+        /// <summary>The game's troops and the player's roster, as the band logic sees them.</summary>
         public static ITroopWorld Troops => _troops ?? throw new InvalidOperationException("LoaServices has no troop world.");
 
         /// <summary>The player's bands. Saved by BandsBehavior.</summary>
         public static BandLedger BandLedger => _bandLedger ?? throw new InvalidOperationException("LoaServices has no band ledger.");
 
-        /// <summary>Every town's market offers this week. Saved by BandsBehavior.</summary>
-        public static MarketBoard MarketBoard => _marketBoard ?? throw new InvalidOperationException("LoaServices has no market board.");
+        /// <summary>The bands the player has unlocked for camp recruitment. Saved by BandsBehavior.</summary>
+        public static BandUnlocks BandUnlocks => _bandUnlocks ?? throw new InvalidOperationException("LoaServices has no band unlocks.");
 
         /// <summary>Band rules over the ledger and the roster. A new, stateless service each time.</summary>
         public static BandService Bands => new BandService(BandLedger, Troops, World, Modifiers, Clock);
 
-        /// <summary>The mercenary market over this week's board. A new, stateless service each time.</summary>
-        public static MarketService Market => new MarketService(MarketBoard, Bands, Troops, World, Modifiers, Clock, Random, _content?.Bands);
+        /// <summary>Recruiting bands from the camp. A new, stateless service each time.</summary>
+        public static CampRecruitment Recruitment => new CampRecruitment(Bands, Troops, World, Modifiers, BandUnlocks, _content?.Bands);
 
         /// <summary>True once a campaign (or a test) has set up the full set of services.</summary>
         public static bool IsReady => _random != null && _clock != null && _modifiers != null && _adventurers != null;
@@ -91,7 +91,7 @@ namespace LOA.Services
             _modifiers = new ModifierService(clock);
             _adventurers = new AdventurerState();
             _bandLedger = new BandLedger();
-            _marketBoard = new MarketBoard();
+            _bandUnlocks = new BandUnlocks();
         }
 
         /// <summary>Sets the game world conditions and effects use. Called when a campaign starts, and by tests.</summary>
@@ -100,7 +100,7 @@ namespace LOA.Services
             _world = world ?? throw new ArgumentNullException(nameof(world));
         }
 
-        /// <summary>Sets the troop world bands and the market use. Called when a campaign starts, and by tests.</summary>
+        /// <summary>Sets the troop world the band logic uses. Called when a campaign starts, and by tests.</summary>
         public static void UseTroops(ITroopWorld troops)
         {
             _troops = troops ?? throw new ArgumentNullException(nameof(troops));

@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using LOA.Services;
 using LOA.Services.Content;
 using LOA.Services.Modifiers;
+using LOA.State;
 using LOA.Systems.Bands;
 
 namespace LOA.Tests
 {
-    /// <summary>Troops, a party roster and towns in memory, so the band and market logic runs without the game.</summary>
+    /// <summary>Troops and a party roster in memory, so the band and camp logic runs without the game.</summary>
     internal sealed class FakeTroopWorld : ITroopWorld
     {
         public Dictionary<string, TroopInfo> Troops { get; } = new Dictionary<string, TroopInfo>(StringComparer.Ordinal);
@@ -16,23 +17,13 @@ namespace LOA.Tests
 
         public Dictionary<string, int> RecruitCost { get; } = new Dictionary<string, int>(StringComparer.Ordinal);
 
-        public Dictionary<string, TownInfo> Towns { get; } = new Dictionary<string, TownInfo>(StringComparer.Ordinal);
-
         /// <summary>When set, AddToParty adds nothing, as if the roster refused the men.</summary>
         public bool RefuseMen { get; set; }
-
-        public string? CurrentTownId { get; set; }
 
         public FakeTroopWorld Troop(string id, int tier, string culture, int cost = 100)
         {
             Troops[id] = new TroopInfo(id, id + " name", tier, culture);
             RecruitCost[id] = cost;
-            return this;
-        }
-
-        public FakeTroopWorld Town(string id, string culture, float prosperity = 2000f, int relation = 0)
-        {
-            Towns[id] = new TownInfo(id, id + " name", culture, prosperity, relation, "Owner");
             return this;
         }
 
@@ -61,11 +52,9 @@ namespace LOA.Tests
         }
 
         public int GetRecruitCost(string troopId) => RecruitCost.TryGetValue(troopId, out var cost) ? cost : 0;
-
-        public TownInfo? GetTown(string townId) => Towns.TryGetValue(townId, out var town) ? town : null;
     }
 
-    /// <summary>One test's troops, gold, modifiers, ledger, board and band templates.</summary>
+    /// <summary>One test's troops, gold, culture, modifiers, ledger, unlocks and band templates.</summary>
     internal sealed class BandTestKit
     {
         public BandTestKit(int seed = 1)
@@ -87,13 +76,30 @@ namespace LOA.Tests
 
         public BandLedger Ledger { get; } = new BandLedger();
 
-        public MarketBoard Board { get; } = new MarketBoard();
+        public BandUnlocks Unlocks { get; } = new BandUnlocks();
 
         public ContentSet Content { get; } = new ContentSet();
 
         public BandService Bands => new BandService(Ledger, Troops, World, Modifiers, Clock);
 
-        public MarketService Market => new MarketService(Board, Bands, Troops, World, Modifiers, Clock, Random, Content.Bands);
+        public CampRecruitment Recruitment => new CampRecruitment(Bands, Troops, World, Modifiers, Unlocks, Content.Bands);
+
+        /// <summary>The player hero's culture id.</summary>
+        public string? Culture
+        {
+            get => World.GetCultureId("main_hero");
+            set
+            {
+                if (value == null)
+                {
+                    World.Cultures.Remove("main_hero");
+                }
+                else
+                {
+                    World.Cultures["main_hero"] = value;
+                }
+            }
+        }
 
         public int Gold
         {
@@ -101,8 +107,8 @@ namespace LOA.Tests
             set => World.Gold["main_hero"] = value;
         }
 
-        public static BandTemplate Template(string id, string troop, int size = 10, bool market = true, int weight = 10, params string[] cultures)
-            => new BandTemplate(id, troop, size, market, weight, cultures, null, null, "test.xml", 1);
+        public static BandTemplate Template(string id, string troop, int size = 10, bool recruitable = true, params string[] cultures)
+            => new BandTemplate(id, troop, size, recruitable, cultures, null, null, "test.xml", 1);
 
         /// <summary>Adds a template to the kit's registry, as a loaded pack would.</summary>
         public BandTemplate Add(BandTemplate template)

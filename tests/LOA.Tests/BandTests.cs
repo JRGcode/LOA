@@ -8,21 +8,34 @@ namespace LOA.Tests
     public class BandLedgerTests
     {
         [Fact]
-        public void BandsAreNumberedFromOneAndNumbersAreNotReusedWhileTheLedgerLives()
+        public void BandsAreNumberedOneToNAndCloseUpWhenOneLeaves()
         {
             var ledger = new BandLedger();
 
             var a = ledger.Add("test:a", "troop_a", 10, 5, "console", 10);
             var b = ledger.Add("test:b", "troop_b", 8, 6, "console", 8);
-            Assert.True(ledger.Remove(a.Number));
             var c = ledger.Add("test:c", "troop_c", 8, 7, "console", 8);
+            Assert.Equal(new[] { 1, 2, 3 }, new[] { a.Number, b.Number, c.Number });
 
-            Assert.Equal(1, a.Number);
-            Assert.Equal(2, b.Number);
-            Assert.Equal(3, c.Number);
-            Assert.Null(ledger.Find(1));
-            Assert.Same(c, ledger.Find(3));
-            Assert.False(ledger.Remove(1));
+            Assert.True(ledger.Remove(1));
+            var d = ledger.Add("test:d", "troop_d", 8, 8, "console", 8);
+
+            Assert.Equal(1, b.Number);
+            Assert.Equal(2, c.Number);
+            Assert.Equal(3, d.Number);
+            Assert.Same(b, ledger.Find(1));
+            Assert.Null(ledger.Find(4));
+            Assert.False(ledger.Remove(4));
+        }
+
+        [Fact]
+        public void TotalFullSizeSumsEveryBandWhateverItsCurrentStrength()
+        {
+            var ledger = new BandLedger();
+            ledger.Add("test:a", "t", 10, 0, "x", 0);
+            ledger.Add("test:b", "t", 12, 0, "x", 3);
+
+            Assert.Equal(22, ledger.TotalFullSize);
         }
 
         [Fact]
@@ -47,21 +60,22 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void RestoreSortsSkipsRepeatedNumbersAndContinuesAfterTheHighest()
+        public void RestoreKeepsTheSavedOrderAndRenumbersOneToN()
         {
             var ledger = new BandLedger();
 
+            // A C01 or C02 save can hold gaps and, in theory, repeats. Every band is kept.
             ledger.Restore(new[]
             {
                 new Band(7, "test:a", "t", 10, 1, "x"),
                 new Band(2, "test:b", "t", 10, 1, "x"),
                 new Band(7, "test:c", "t", 10, 1, "x"),
-            }, out var skipped);
+            });
 
-            Assert.Equal(new[] { 2, 7 }, ledger.Bands.Select(b => b.Number).ToArray());
-            Assert.Contains("test:c", Assert.Single(skipped));
+            Assert.Equal(new[] { "test:b", "test:a", "test:c" }, ledger.Bands.Select(b => b.TemplateId).ToArray());
+            Assert.Equal(new[] { 1, 2, 3 }, ledger.Bands.Select(b => b.Number).ToArray());
             Assert.All(ledger.Bands, b => Assert.Equal(0, b.Current));
-            Assert.Equal(8, ledger.Add("test:d", "t", 10, 1, "x", 10).Number);
+            Assert.Equal(4, ledger.Add("test:d", "t", 10, 1, "x", 10).Number);
         }
 
         [Fact]
@@ -70,10 +84,9 @@ namespace LOA.Tests
             var ledger = new BandLedger();
             ledger.Add("test:a", "t", 10, 0, "x", 10);
 
-            ledger.Restore(null!, out var skipped);
+            ledger.Restore(null!);
 
             Assert.Equal(0, ledger.Count);
-            Assert.Empty(skipped);
             Assert.Equal(1, ledger.Add("test:b", "t", 10, 0, "x", 10).Number);
         }
 
@@ -211,7 +224,7 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void RefillPaysTheRecruitPriceForEachMissingMan()
+        public void RefillPaysTheRecruitPriceForEachMissingManTimesTheCompanyFactor()
         {
             var kit = Kit();
             var band = kit.Bands.Give(BandTestKit.Template("test:legion", "legionary", 10), "console").Band!;
@@ -222,11 +235,14 @@ namespace LOA.Tests
             var quote = kit.Bands.QuoteRefill(band);
             var result = kit.Bands.Refill(band.Number);
 
-            Assert.Equal(400, quote.Total);
+            // 4 men × 100 × 1.05 (one band of 10).
+            Assert.Equal(400, quote.BaseCost);
+            Assert.Equal(1.05f, quote.CompanyFactor, 3);
+            Assert.Equal(420, quote.Total);
             Assert.True(result.Ok);
             Assert.Equal(4, result.Men);
-            Assert.Equal(400, result.Gold);
-            Assert.Equal(600, kit.Gold);
+            Assert.Equal(420, result.Gold);
+            Assert.Equal(580, kit.Gold);
             Assert.Equal(10, kit.Troops.Party["legionary"]);
             Assert.Equal(BandFailure.AlreadyFull, kit.Bands.Refill(band.Number).Failure);
         }
@@ -241,13 +257,13 @@ namespace LOA.Tests
 
             kit.AddModifier(StatKeys.BandRefillCost, -0.25f, ModifierKind.Percent, "test:quartermaster");
             var discounted = kit.Bands.QuoteRefill(band);
-            Assert.Equal(300, discounted.Total);
+            Assert.Equal(315, discounted.Total);
             Assert.False(discounted.FloorApplied);
             Assert.Equal("test:quartermaster", Assert.Single(discounted.Modifiers.Modifiers).SourceId);
 
             kit.AddModifier(StatKeys.BandRefillCost, -0.6f, ModifierKind.Percent, "test:blessing");
             var floored = kit.Bands.QuoteRefill(band);
-            Assert.Equal(200, floored.Total);
+            Assert.Equal(210, floored.Total);
             Assert.True(floored.FloorApplied);
         }
 
@@ -257,10 +273,10 @@ namespace LOA.Tests
             var kit = Kit();
             var band = kit.Bands.Give(BandTestKit.Template("test:legion", "legionary", 10), "console").Band!;
             kit.Troops.Party["legionary"] = 6;
-            kit.Gold = 399;
+            kit.Gold = 419;
 
             Assert.Equal(BandFailure.NotEnoughGold, kit.Bands.Refill(band.Number).Failure);
-            Assert.Equal(399, kit.Gold);
+            Assert.Equal(419, kit.Gold);
             Assert.Equal(6, kit.Troops.Party["legionary"]);
         }
 
@@ -284,38 +300,71 @@ namespace LOA.Tests
             kit.Bands.Give(template, "console");
             kit.Bands.Give(BandTestKit.Template("test:archers", "archer", 5), "console");
             kit.Troops.Party["legionary"] = 12; // band 1 full, band 2 has 2 of 10
-            kit.Gold = 1000;
+            kit.Gold = 1100;
 
+            // 3 bands, 25 men at full size: ×1.325. Band 2's 8 men are 800 × 1.325 = 1060.
             var cost = kit.Bands.QuoteRefillAll(out var men);
             var results = kit.Bands.RefillAll();
 
-            Assert.Equal(800, cost);
+            Assert.Equal(1060, cost);
             Assert.Equal(8, men);
             var only = Assert.Single(results);
             Assert.True(only.Ok);
             Assert.Equal(2, only.Band!.Number);
-            Assert.Equal(200, kit.Gold);
+            Assert.Equal(40, kit.Gold);
 
+            // Band 1 needs 663 and band 2 needs 1325, but the archers' 5 men are 200 × 1.325 = 265.
             kit.Troops.Party["legionary"] = 5;
             kit.Troops.Party["archer"] = 0;
+            kit.Gold = 265;
             var second = kit.Bands.RefillAll();
             Assert.Equal(new[] { BandFailure.NotEnoughGold, BandFailure.NotEnoughGold, BandFailure.None }, second.Select(r => r.Failure).ToArray());
             Assert.Equal(0, kit.Gold);
         }
 
         [Fact]
-        public void DisbandEmptyDropsOnlyBandsWithNoMenLeft()
+        public void EmptyBandsKeepTheirPlaceUntilDismissed()
         {
             var kit = Kit();
             kit.Bands.Give(BandTestKit.Template("test:legion", "legionary", 10), "console");
             kit.Bands.Give(BandTestKit.Template("test:archers", "archer", 5), "console");
+            kit.Troops.Party["legionary"] = 0;
             kit.Troops.Party["archer"] = 0;
-            kit.Troops.Party["legionary"] = 1;
 
-            var dropped = kit.Bands.DisbandEmpty();
+            kit.Bands.Reconcile();
 
-            Assert.Equal("test:archers", Assert.Single(dropped).TemplateId);
-            Assert.Equal("test:legion", Assert.Single(kit.Ledger.Bands).TemplateId);
+            Assert.Equal(2, kit.Ledger.Count);
+            Assert.All(kit.Ledger.Bands, b => Assert.Equal(0, b.Current));
+
+            var dismissed = kit.Bands.Dismiss(1);
+            Assert.True(dismissed.Ok);
+            Assert.Equal(0, dismissed.Men);
+            var left = Assert.Single(kit.Ledger.Bands);
+            Assert.Equal("test:archers", left.TemplateId);
+            Assert.Equal(1, left.Number);
+        }
+
+        [Theory]
+        [InlineData(0, 0, 1f)]
+        [InlineData(1, 10, 1.05f)]
+        [InlineData(3, 36, 1.38f)]
+        [InlineData(6, 60, 1.8f)]
+        public void CompanyFactorGrowsWithBandsAndMen(int bands, int fullSize, float expected)
+        {
+            Assert.Equal(expected, BandService.CompanyFactorFor(bands, fullSize), 3);
+        }
+
+        [Fact]
+        public void CompanyFactorReadsTheLedger()
+        {
+            var kit = Kit();
+            Assert.Equal(1f, kit.Bands.CompanyFactor, 3);
+
+            kit.Bands.Give(BandTestKit.Template("test:legion", "legionary", 12), "console");
+            kit.Bands.Give(BandTestKit.Template("test:legion", "legionary", 12), "console");
+            kit.Bands.Give(BandTestKit.Template("test:legion", "legionary", 12), "console");
+
+            Assert.Equal(1.38f, kit.Bands.CompanyFactor, 3);
         }
     }
 }

@@ -3,19 +3,19 @@ using LOA.Systems.Bands;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Roster;
-using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.Core;
+using TaleWorlds.Core.ImageIdentifiers;
 
 namespace LOA.Adapters
 {
     /// <summary>
-    /// The game behind the band and market logic. Checked against refs/1.5.7:
+    /// The game behind the band logic. Checked against refs/1.5.7:
     /// CharacterObject.cs (Find through MBObjectManager, Tier, Culture, Name), BasicCharacterObject.IsHero,
+    /// TaleWorlds.Core CharacterCode.CreateFrom and ImageIdentifiers/CharacterImageIdentifier,
     /// Roster/TroopRoster.cs (FindIndexOfTroop, GetElementNumber includes wounded, GetElementWoundedNumber,
     /// AddToCounts(character, count, insertAtFront, woundedCount): a negative count with a negative wounded
-    /// count removes that many men, that many of them wounded), Party/MobileParty.cs (MainParty, MemberRoster,
-    /// CurrentSettlement), ComponentInterfaces/PartyWageModel.cs (GetTroopRecruitmentCost), Settlements/
-    /// Settlement.cs (Find, IsTown, Town, Name), Settlements/Town.cs (Prosperity, Culture, OwnerClan) and
-    /// Hero.GetRelation.
+    /// count removes that many men, that many of them wounded), Party/MobileParty.cs (MainParty, MemberRoster)
+    /// and ComponentInterfaces/PartyWageModel.cs (GetTroopRecruitmentCost).
     /// </summary>
     internal sealed class CampaignTroops : ITroopWorld
     {
@@ -82,32 +82,11 @@ namespace LOA.Adapters
             return Math.Max(0, model.GetTroopRecruitmentCost(troop, Hero.MainHero, false).RoundedResultNumber);
         }
 
-        public string? CurrentTownId
+        /// <summary>The troop's portrait for an inquiry list (PrisonBreakCampaignBehavior builds the same), or null.</summary>
+        public static ImageIdentifier? ImageOf(string troopId)
         {
-            get
-            {
-                var settlement = Campaign.Current == null ? null : MobileParty.MainParty?.CurrentSettlement;
-                return settlement != null && settlement.IsTown ? settlement.StringId : null;
-            }
-        }
-
-        public TownInfo? GetTown(string townId)
-        {
-            if (Campaign.Current == null || string.IsNullOrEmpty(townId))
-            {
-                return null;
-            }
-
-            var settlement = Settlement.Find(townId);
-            var town = settlement?.IsTown == true ? settlement.Town : null;
-            if (town == null)
-            {
-                return null;
-            }
-
-            var leader = town.OwnerClan?.Leader;
-            var relation = leader == null || Hero.MainHero == null ? 0 : Hero.MainHero.GetRelation(leader);
-            return new TownInfo(settlement!.StringId, settlement.Name?.ToString() ?? settlement.StringId, town.Culture?.StringId, town.Prosperity, relation, leader?.Name?.ToString());
+            var troop = Find(troopId);
+            return troop == null ? null : new CharacterImageIdentifier(CharacterCode.CreateFrom(troop));
         }
 
         private static TroopRoster? Roster => Campaign.Current == null ? null : MobileParty.MainParty?.MemberRoster;

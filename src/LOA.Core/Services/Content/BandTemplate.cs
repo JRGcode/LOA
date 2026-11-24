@@ -10,22 +10,19 @@ namespace LOA.Services.Content
     /// </summary>
     public sealed class BandTemplate
     {
-        /// <summary>The value of cultures="any": the band is sold in towns of every culture.</summary>
+        /// <summary>The value of cultures="any": heroes of every culture can recruit the band.</summary>
         public const string AnyCulture = "any";
-
-        public const int DefaultWeight = 10;
 
         public const int MinSize = 1;
 
         public const int MaxSize = 50;
 
-        public BandTemplate(string id, string troopId, int size, bool market, int weight, IReadOnlyList<string> cultures, string? name, string? setting, string file, int line)
+        public BandTemplate(string id, string troopId, int size, bool recruitable, IReadOnlyList<string> cultures, string? name, string? setting, string file, int line)
         {
             Id = id;
             TroopId = troopId;
             Size = size;
-            Market = market;
-            Weight = weight;
+            Recruitable = recruitable;
             Cultures = cultures ?? Array.Empty<string>();
             Name = name;
             Setting = setting;
@@ -41,14 +38,14 @@ namespace LOA.Services.Content
         /// <summary>How many men the band has when full.</summary>
         public int Size { get; }
 
-        /// <summary>True if town markets may sell it. False for reward-only bands.</summary>
-        public bool Market { get; }
-
-        /// <summary>How likely a market is to offer it, against other eligible bands. 0 is never.</summary>
-        public int Weight { get; }
+        /// <summary>
+        /// True if heroes of its cultures can recruit it from the camp. False for bands that only rewards give or
+        /// unlocks open (unlock_band).
+        /// </summary>
+        public bool Recruitable { get; }
 
         /// <summary>
-        /// Culture ids (without "culture:") whose towns sell it, or "any". Empty means the troop's own culture.
+        /// Culture ids (without "culture:") whose heroes can recruit it, or "any". Empty means the troop's own culture.
         /// </summary>
         public IReadOnlyList<string> Cultures { get; }
 
@@ -62,20 +59,25 @@ namespace LOA.Services.Content
 
         public int Line { get; }
 
-        /// <summary>True if towns of this culture may sell the band, given the troop's own culture.</summary>
-        public bool SoldIn(string? townCultureId, string? troopCultureId)
+        /// <summary>True if the band is meant for heroes of this culture, given the troop's own culture.</summary>
+        public bool IsForCulture(string? heroCultureId, string? troopCultureId)
         {
-            if (string.IsNullOrEmpty(townCultureId))
+            if (Cultures.Contains(AnyCulture))
+            {
+                return true;
+            }
+
+            if (string.IsNullOrEmpty(heroCultureId))
             {
                 return false;
             }
 
             if (Cultures.Count == 0)
             {
-                return string.Equals(townCultureId, troopCultureId, StringComparison.Ordinal);
+                return string.Equals(heroCultureId, troopCultureId, StringComparison.Ordinal);
             }
 
-            return Cultures.Any(c => c == AnyCulture || string.Equals(c, townCultureId, StringComparison.Ordinal));
+            return Cultures.Any(c => string.Equals(c, heroCultureId, StringComparison.Ordinal));
         }
     }
 

@@ -12,7 +12,7 @@ Rules:
 | --- | --- | --- | --- | --- |
 | 1 | `SavedModifier` (fields 1 to 7) | Modifiers | F04 | live |
 | 2 | `SavedBand` (fields 1 to 6) | Bands | C01 | live |
-| 3 | `SavedMarketOffer` (fields 1 to 5) | Bands (market) | C02 | live |
+| 3 | `SavedMarketOffer` (fields 1 to 5) | Bands (market) | C02 | retired in C03, still registered so C02 saves load |
 
 Containers need no number, but list them here so nobody removes one an old save still uses.
 
@@ -20,7 +20,7 @@ Containers need no number, but list them here so nobody removes one an old save 
 | --- | --- | --- | --- |
 | `List<SavedModifier>` | Modifiers | F04 | live |
 | `List<SavedBand>` | Bands | C01 | live |
-| `List<SavedMarketOffer>` | Bands (market) | C02 | live |
+| `List<SavedMarketOffer>` | Bands (market) | C02 | retired in C03, still registered so C02 saves load |
 
 ## Behaviour data keys
 
@@ -32,4 +32,5 @@ Campaign behaviours also save base-game types (strings, bools, `List<string>`) u
 | `loa_adventurer_initialized` | `bool` | `AdventurerBehavior` | F03 | live |
 | `loa_modifiers` | `List<SavedModifier>` | `ModifierBehavior` | F04 | live |
 | `loa_bands` | `List<SavedBand>` | `BandsBehavior` | C01 | live |
-| `loa_market_offers` | `List<SavedMarketOffer>` (current week only) | `BandsBehavior` | C02 | live |
+| `loa_market_offers` | `List<SavedMarketOffer>` (current week only) | `BandsBehavior` | C02 | retired in C03: no longer synced, never reuse |
+| `loa_unlocked_bands` | `List<string>` (band template ids) | `BandsBehavior` | C03 | live |

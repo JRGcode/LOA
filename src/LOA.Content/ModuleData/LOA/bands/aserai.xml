@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Aserai: LOA's starter bands. Sold in Aserai towns (the troop's own culture). Tier 6 bands are rewards only (market="false").
-     Sizes by tier: T2 15, T3 12, T4 10, T5 8, T6 5. Market weights: T2-T3 10, T4 7, T5 4. -->
+<!-- Aserai: LOA's starter bands. Recruited from the camp by Aserai heroes (the troop's own culture). Tier 6 bands are rewards or unlocks only (recruitable="false").
+     Sizes by tier: T2 15, T3 12, T4 10, T5 8, T6 5. -->
 <Bands>
   <!-- Tier 2 -->
-  <Band id="loa:aserai_tribesman" troop="troop:aserai_tribesman" size="15" weight="10" setting="calradia" />
+  <Band id="loa:aserai_tribesman" troop="troop:aserai_tribesman" size="15" setting="calradia" />
   <!-- Tier 3 -->
-  <Band id="loa:aserai_footman" troop="troop:aserai_footman" size="12" weight="10" setting="calradia" />
-  <Band id="loa:aserai_skirmisher" troop="troop:aserai_skirmisher" size="12" weight="10" setting="calradia" />
-  <Band id="loa:aserai_tribal_horseman" troop="troop:aserai_tribal_horseman" size="12" weight="10" setting="calradia" />
+  <Band id="loa:aserai_footman" troop="troop:aserai_footman" size="12" setting="calradia" />
+  <Band id="loa:aserai_skirmisher" troop="troop:aserai_skirmisher" size="12" setting="calradia" />
+  <Band id="loa:aserai_tribal_horseman" troop="troop:aserai_tribal_horseman" size="12" setting="calradia" />
   <!-- Tier 4 -->
-  <Band id="loa:aserai_infantry" troop="troop:aserai_infantry" size="10" weight="7" setting="calradia" />
-  <Band id="loa:aserai_archer" troop="troop:aserai_archer" size="10" weight="7" setting="calradia" />
-  <Band id="loa:aserai_mameluke_cavalry" troop="troop:aserai_mameluke_cavalry" size="10" weight="7" setting="calradia" />
+  <Band id="loa:aserai_infantry" troop="troop:aserai_infantry" size="10" setting="calradia" />
+  <Band id="loa:aserai_archer" troop="troop:aserai_archer" size="10" setting="calradia" />
+  <Band id="loa:aserai_mameluke_cavalry" troop="troop:aserai_mameluke_cavalry" size="10" setting="calradia" />
   <!-- Tier 5 -->
-  <Band id="loa:aserai_veteran_infantry" troop="troop:aserai_veteran_infantry" size="8" weight="4" setting="calradia" />
-  <Band id="loa:aserai_master_archer" troop="troop:aserai_master_archer" size="8" weight="4" setting="calradia" />
-  <Band id="loa:aserai_mameluke_heavy_cavalry" troop="troop:aserai_mameluke_heavy_cavalry" size="8" weight="4" setting="calradia" />
+  <Band id="loa:aserai_veteran_infantry" troop="troop:aserai_veteran_infantry" size="8" setting="calradia" />
+  <Band id="loa:aserai_master_archer" troop="troop:aserai_master_archer" size="8" setting="calradia" />
+  <Band id="loa:aserai_mameluke_heavy_cavalry" troop="troop:aserai_mameluke_heavy_cavalry" size="8" setting="calradia" />
   <!-- Tier 6 -->
-  <Band id="loa:aserai_vanguard_faris" troop="troop:aserai_vanguard_faris" size="5" market="false" setting="calradia" />
+  <Band id="loa:aserai_vanguard_faris" troop="troop:aserai_vanguard_faris" size="5" recruitable="false" setting="calradia" />
 </Bands>

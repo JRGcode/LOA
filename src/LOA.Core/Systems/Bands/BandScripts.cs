@@ -1,0 +1,58 @@
+using LOA.Services.Scripting;
+
+namespace LOA.Systems.Bands
+{
+    /// <summary>
+    /// Lets the player recruit a band from the camp from now on, whatever its culture or tier.
+    /// Unlocks are the player's, so there is no scope. An id that no pack defines is still unlocked, so a
+    /// pack loaded later can supply the band; the camp list leaves it out until then.
+    /// &lt;Effect type="unlock_band" band="loa:khuzait_khans_guard"/&gt;
+    /// </summary>
+    [LoaEffect("unlock_band")]
+    public sealed class UnlockBandEffect : IEffect
+    {
+        private readonly string _band;
+
+        public UnlockBandEffect(ScriptArgs args)
+        {
+            _band = args.Require("band");
+        }
+
+        public EffectResult Apply(ScriptContext context)
+        {
+            if (context.BandUnlocks == null)
+            {
+                return EffectResult.Skipped("bands are not set up in this context");
+            }
+
+            return context.BandUnlocks.Unlock(_band)
+                ? EffectResult.Done($"unlocked band {_band}")
+                : EffectResult.Done($"band {_band} was already unlocked");
+        }
+    }
+
+    /// <summary>
+    /// Holds when the player has unlocked a band (unlock_band).
+    /// &lt;Condition type="band_unlocked" band="loa:khuzait_khans_guard"/&gt;
+    /// </summary>
+    [LoaCondition("band_unlocked")]
+    public sealed class BandUnlockedCondition : ICondition
+    {
+        private readonly string _band;
+
+        public BandUnlockedCondition(ScriptArgs args)
+        {
+            _band = args.Require("band");
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (context.BandUnlocks == null)
+            {
+                return ConditionResult.Fail("bands are not set up in this context");
+            }
+
+            return ConditionResult.Of(context.BandUnlocks.IsUnlocked(_band), $"band {_band} is not unlocked");
+        }
+    }
+}

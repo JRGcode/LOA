@@ -46,21 +46,19 @@ namespace LOA.Tests
         public void ABandLoadsWithPrefixesStrippedAndDefaults()
         {
             var set = Load(Pack("ModA", "a", "<Band id=\"a:legion\" troop=\"troop:imperial_legionary\" size=\"8\" setting=\"calradia\"/>"
-                + "<Band id=\"a:mixed\" troop=\"imperial_archer\" size=\"12\" market=\"false\" weight=\"3\" cultures=\"culture:empire, vlandia\" name=\"{=a_band_mixed}Mixed\"/>"));
+                + "<Band id=\"a:mixed\" troop=\"imperial_archer\" size=\"12\" recruitable=\"false\" cultures=\"culture:empire, vlandia\" name=\"{=a_band_mixed}Mixed\"/>"));
 
             Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
             var legion = set.Bands.Find("a:legion")!;
             Assert.Equal("imperial_legionary", legion.TroopId);
             Assert.Equal(8, legion.Size);
-            Assert.True(legion.Market);
-            Assert.Equal(BandTemplate.DefaultWeight, legion.Weight);
+            Assert.True(legion.Recruitable);
             Assert.Empty(legion.Cultures);
             Assert.Equal("calradia", legion.Setting);
             Assert.Equal(3, legion.Line);
 
             var mixed = set.Bands.Find("a:mixed")!;
-            Assert.False(mixed.Market);
-            Assert.Equal(3, mixed.Weight);
+            Assert.False(mixed.Recruitable);
             Assert.Equal(new[] { "empire", "vlandia" }, mixed.Cultures.ToArray());
             Assert.Equal("{=a_band_mixed}Mixed", mixed.Name);
             Assert.Equal(2, set.Packs[0].DefinitionCount);
@@ -72,8 +70,9 @@ namespace LOA.Tests
         [InlineData("<Band id=\"a:x\" troop=\"t\"/>", "needs a size")]
         [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"51\"/>", "size=\"51\"")]
         [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"ten\"/>", "size=\"ten\"")]
-        [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" weight=\"-1\"/>", "weight=\"-1\"")]
-        [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" market=\"yes\"/>", "market=\"yes\"")]
+        [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" recruitable=\"yes\"/>", "recruitable=\"yes\"")]
+        [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" market=\"false\"/>", "unknown attribute market")]
+        [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" weight=\"3\"/>", "unknown attribute weight")]
         [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" colour=\"red\"/>", "unknown attribute colour")]
         [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" mode=\"merge\"/>", "can't be merged")]
         [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" mode=\"add\"/>", "mode=\"add\"")]
@@ -197,13 +196,13 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void EliteBandsAreRewardsOnly()
+        public void EliteBandsAreUnlockOnly()
         {
-            var rewardOnly = Shipped.Bands.Entries.Where(e => !e.Value.Market).Select(e => e.Value).ToList();
+            var unlockOnly = Shipped.Bands.Entries.Where(e => !e.Value.Recruitable).Select(e => e.Value).ToList();
 
-            Assert.Equal(6, rewardOnly.Count);
-            Assert.All(rewardOnly, t => Assert.InRange(t.Size, 5, 6));
-            Assert.All(Shipped.Bands.Entries.Where(e => e.Value.Market), e => Assert.True(e.Value.Weight > 0, e.Id));
+            Assert.Equal(6, unlockOnly.Count);
+            Assert.All(unlockOnly, t => Assert.InRange(t.Size, 5, 6));
+            Assert.Contains(unlockOnly, t => t.Id == "loa:khuzait_khans_guard");
         }
 
         private static ContentSet LoadShipped()
@@ -226,13 +225,13 @@ namespace LOA.Tests
         [Fact]
         public void ABandRoundTrips()
         {
-            var original = new Band(4, "loa:imperial_legionary", "imperial_legionary", 8, 812.5, "market:town_EN1");
+            var original = new Band(4, "loa:imperial_legionary", "imperial_legionary", 8, 812.5, "camp");
 
             Assert.True(SavedBand.From(original).TryRestore(out var restored, out var error), error);
 
             Assert.Equal(original.ToString(), restored!.ToString());
             Assert.Equal(812.5, restored.AcquiredDay);
-            Assert.Equal("market:town_EN1", restored.Source);
+            Assert.Equal("camp", restored.Source);
         }
 
         [Fact]
@@ -265,31 +264,16 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void AnOfferRoundTripsWithItsSoldFlag()
+        public void TheRetiredOfferClassKeepsItsFiveSavedFields()
         {
-            var original = new MarketOffer("town_EN1", 14, 2, "loa:imperial_legionary", sold: true);
+            // C02 saves hold SavedMarketOffer records; the class must keep its saved fields for them to load.
+            var names = typeof(SavedMarketOffer)
+                .GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                .Select(f => f.Name)
+                .OrderBy(n => n, StringComparer.Ordinal)
+                .ToArray();
 
-            Assert.True(SavedMarketOffer.From(original).TryRestore(out var restored, out var error), error);
-
-            Assert.Equal(original.ToString(), restored!.ToString());
-            Assert.True(restored.Sold);
-        }
-
-        [Fact]
-        public void BadOffersAreSkippedWithAReason()
-        {
-            var offers = SavedMarketOffer.RestoreAll(new List<SavedMarketOffer?>
-            {
-                new SavedMarketOffer("town_a", 1, 0, "loa:a", false),
-                new SavedMarketOffer(null, 1, 1, "loa:a", false),
-                new SavedMarketOffer("town_a", 1, -1, "loa:a", false),
-                new SavedMarketOffer("town_a", -1, 2, "loa:a", false),
-                new SavedMarketOffer("town_a", 1, 3, "", false),
-                null,
-            }, out var skipped);
-
-            Assert.Single(offers);
-            Assert.Equal(5, skipped.Count);
+            Assert.Equal(new[] { "_slot", "_sold", "_templateId", "_townId", "_week" }, names);
         }
     }
 

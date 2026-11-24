@@ -8,11 +8,14 @@ using TaleWorlds.Localization;
 namespace LOA.Systems.Bands
 {
     /// <summary>
-    /// The player-facing text for bands and the market. Every string has a loa_ id so it can be translated.
+    /// The player-facing text for bands and the camp. Every string has a loa_ id so it can be translated.
     /// Console output is separate and plain English (Integration/Console/LoaBandCommands).
     /// </summary>
     internal static class BandTexts
     {
+        /// <summary>The coin icon, set on each text that shows a price, as GuardsCampaignBehavior does in refs/1.5.7.</summary>
+        public const string GoldIcon = "{=!}<img src=\"General\\Icons\\Coin@2x\" extend=\"6\">";
+
         /// <summary>The band's display name: the template's name if it has one, otherwise the troop's.</summary>
         public static string NameOf(string templateId, string troopId)
         {
@@ -26,6 +29,21 @@ namespace LOA.Systems.Bands
         }
 
         public static string NameOf(Band band) => NameOf(band.TemplateId, band.TroopId);
+
+        /// <summary>One band in the camp header and the disband list: number, name and strength.</summary>
+        public static TextObject BandLine(Band band) =>
+            new TextObject("{=loa_camp_band_line}#{NUMBER} {BAND}: {CURRENT}/{FULL}")
+                .SetTextVariable("NUMBER", band.Number)
+                .SetTextVariable("BAND", NameOf(band))
+                .SetTextVariable("CURRENT", band.Current)
+                .SetTextVariable("FULL", band.FullSize);
+
+        /// <summary>The company factor line in the camp header.</summary>
+        public static TextObject CompanyFactorLine(float factor, int bands, int fullSize) =>
+            new TextObject("{=loa_camp_factor}A company of {BANDS} band(s) and {MEN} men costs ×{FACTOR} to recruit for and refill. The bigger the company, the more each man costs.")
+                .SetTextVariable("BANDS", bands)
+                .SetTextVariable("MEN", fullSize)
+                .SetTextVariable("FACTOR", Factor(factor));
 
         public static TextObject Failure(BandFailure failure)
         {
@@ -42,20 +60,36 @@ namespace LOA.Systems.Bands
                 case BandFailure.NotEnoughGold:
                     return new TextObject("{=loa_band_fail_gold}You don't have enough gold.");
                 case BandFailure.OverCapacity:
-                    return new TextObject("{=loa_band_fail_capacity}Your company can't hold another band. Dismiss one, or raise your band capacity.");
-                case BandFailure.AlreadySold:
-                    return new TextObject("{=loa_band_fail_sold}This band has already been hired. The market restocks next week.");
-                case BandFailure.NotInTown:
-                    return new TextObject("{=loa_band_fail_town}You need to be in a town.");
-                case BandFailure.NoOffer:
-                    return new TextObject("{=loa_band_fail_no_offer}This band is no longer for sale.");
+                    return new TextObject("{=loa_band_fail_capacity}Your company can't hold another band. Disband one, or raise your band capacity.");
+                case BandFailure.UnknownBand:
+                    return new TextObject("{=loa_band_fail_unknown}No band with that id is loaded.");
+                case BandFailure.NotRecruitable:
+                    return new TextObject("{=loa_band_fail_not_recruitable}You can't recruit this band. Only your own people's bands, and bands won to your banner, march with you.");
                 default:
                     return new TextObject("{=loa_band_fail_other}That can't be done right now.");
             }
         }
 
-        /// <summary>A price's parts, one per line, for a menu tooltip.</summary>
-        public static TextObject PriceTooltip(PriceQuote quote, string? ownerName)
+        /// <summary>The hint for one band in the recruit list: why it is open, its price, or why it is greyed out.</summary>
+        public static TextObject ChoiceHint(RecruitChoice choice)
+        {
+            var lines = new StringBuilder();
+            if (choice.ByUnlock)
+            {
+                lines.Append(new TextObject("{=loa_camp_choice_unlocked}Won to your banner.")).Append('\n');
+            }
+
+            if (!choice.CanRecruit)
+            {
+                lines.Append(Failure(choice.Failure)).Append("\n\n");
+            }
+
+            lines.Append(PriceTooltip(choice.Quote));
+            return new TextObject("{=loa_camp_choice_hint}{LINES}").SetTextVariable("LINES", lines.ToString());
+        }
+
+        /// <summary>A price's parts, one per line, for a menu tooltip or list hint.</summary>
+        public static TextObject PriceTooltip(PriceQuote quote)
         {
             var lines = new StringBuilder();
             lines.Append(new TextObject("{=loa_price_base}Recruit price: {PER_MAN} per man × {MEN} = {BASE}")
@@ -63,11 +97,10 @@ namespace LOA.Systems.Bands
                 .SetTextVariable("MEN", quote.Men)
                 .SetTextVariable("BASE", quote.BaseCost));
 
-            if (quote.RelationFactor != 1f)
+            if (quote.CompanyFactor != 1f)
             {
-                lines.Append('\n').Append(new TextObject("{=loa_price_relation}Relation with {OWNER}: {PERCENT}")
-                    .SetTextVariable("OWNER", ownerName ?? "?")
-                    .SetTextVariable("PERCENT", Percent(quote.RelationFactor - 1f)));
+                lines.Append('\n').Append(new TextObject("{=loa_price_company}Company size: ×{FACTOR}")
+                    .SetTextVariable("FACTOR", Factor(quote.CompanyFactor)));
             }
 
             foreach (var modifier in quote.Modifiers.Modifiers)
@@ -89,7 +122,7 @@ namespace LOA.Systems.Bands
             return new TextObject("{=loa_price_tooltip}{LINES}").SetTextVariable("LINES", lines.ToString());
         }
 
-        /// <summary>The band capacity and its roster_capacity sources, for the market header.</summary>
+        /// <summary>The band capacity's roster_capacity sources, for the camp header.</summary>
         public static string CapacitySources(StatBreakdown breakdown)
         {
             if (breakdown.IsEmpty)
@@ -102,6 +135,8 @@ namespace LOA.Systems.Bands
                 .SetTextVariable("VALUE", m.Value.ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture))
                 .ToString()));
         }
+
+        public static string Factor(float factor) => factor.ToString("0.##", CultureInfo.InvariantCulture);
 
         private static string Percent(float fraction) =>
             (fraction * 100f).ToString("+0.#;-0.#;0", CultureInfo.InvariantCulture) + "%";

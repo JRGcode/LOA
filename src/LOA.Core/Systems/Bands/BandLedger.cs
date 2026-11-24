@@ -13,7 +13,6 @@ namespace LOA.Systems.Bands
     public sealed class BandLedger
     {
         private readonly List<Band> _bands = new List<Band>();
-        private int _nextNumber = 1;
 
         public IReadOnlyList<Band> Bands => _bands;
 
@@ -21,10 +20,13 @@ namespace LOA.Systems.Bands
 
         public Band? Find(int number) => _bands.FirstOrDefault(b => b.Number == number);
 
-        /// <summary>Adds a band with the next free number. Its Current starts at <paramref name="current"/>.</summary>
+        /// <summary>The bands' total full size: how many men the company has when every band is full.</summary>
+        public int TotalFullSize => _bands.Sum(b => b.FullSize);
+
+        /// <summary>Adds a band at the end, numbered after the last. Its Current starts at <paramref name="current"/>.</summary>
         public Band Add(string templateId, string troopId, int fullSize, double day, string source, int current)
         {
-            var band = new Band(_nextNumber++, templateId, troopId, fullSize, day, source)
+            var band = new Band(_bands.Count + 1, templateId, troopId, fullSize, day, source)
             {
                 Current = Math.Max(0, Math.Min(current, Math.Max(1, fullSize))),
             };
@@ -32,34 +34,29 @@ namespace LOA.Systems.Bands
             return band;
         }
 
-        public bool Remove(int number) => _bands.RemoveAll(b => b.Number == number) > 0;
-
-        public void Clear()
+        /// <summary>Drops a band. The bands after it move up a number, so numbers stay 1 to n.</summary>
+        public bool Remove(int number)
         {
-            _bands.Clear();
-            _nextNumber = 1;
-        }
-
-        /// <summary>
-        /// Replaces the ledger with saved bands. Bands with a repeated number are skipped and named in
-        /// <paramref name="skipped"/>. Current is 0 until the next reconcile.
-        /// </summary>
-        public void Restore(IEnumerable<Band> bands, out List<string> skipped)
-        {
-            skipped = new List<string>();
-            _bands.Clear();
-            foreach (var band in (bands ?? Enumerable.Empty<Band>()).OrderBy(b => b.Number))
+            if (_bands.RemoveAll(b => b.Number == number) == 0)
             {
-                if (_bands.Any(b => b.Number == band.Number))
-                {
-                    skipped.Add($"band #{band.Number} ({band.TemplateId}) has the same number as another band");
-                    continue;
-                }
-
-                _bands.Add(band);
+                return false;
             }
 
-            _nextNumber = _bands.Count == 0 ? 1 : _bands.Max(b => b.Number) + 1;
+            Renumber();
+            return true;
+        }
+
+        public void Clear() => _bands.Clear();
+
+        /// <summary>
+        /// Replaces the ledger with saved bands, in their saved order, numbered 1 to n. Current is 0 until the
+        /// next reconcile.
+        /// </summary>
+        public void Restore(IEnumerable<Band> bands)
+        {
+            _bands.Clear();
+            _bands.AddRange((bands ?? Enumerable.Empty<Band>()).OrderBy(b => b.Number));
+            Renumber();
         }
 
         /// <summary>
@@ -92,6 +89,14 @@ namespace LOA.Systems.Bands
             }
 
             return unbanded;
+        }
+
+        private void Renumber()
+        {
+            for (var i = 0; i < _bands.Count; i++)
+            {
+                _bands[i].Number = i + 1;
+            }
         }
     }
 }

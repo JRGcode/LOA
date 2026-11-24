@@ -6,13 +6,12 @@ using System.Text;
 using LOA.Services;
 using LOA.Services.Content;
 using LOA.Systems.Bands;
-using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Library;
 
 namespace LOA.Integration.Console
 {
     /// <summary>
-    /// Debug commands for bands and the mercenary market. Plain English, as console output is developer
+    /// Debug commands for bands and camp recruitment. Plain English, as console output is developer
     /// tooling. Pattern as in LoaModifierCommands (CommandLineFunctionality in refs/1.5.7).
     /// </summary>
     internal static class LoaBandCommands
@@ -27,10 +26,12 @@ namespace LOA.Integration.Console
             var service = LoaServices.Bands;
             var unbanded = service.Reconcile();
             var text = new StringBuilder($"Bands: {service.Ledger.Count} of {service.Capacity} (base {BandService.BaseCapacity}"
-                + string.Concat(service.CapacityBreakdown.Modifiers.Select(m => $", {m.SourceName} {m.Value:+0.##;-0.##;0}")) + ")");
+                + string.Concat(service.CapacityBreakdown.Modifiers.Select(m => $", {m.SourceName} {m.Value:+0.##;-0.##;0}")) + ")"
+                + $", company factor x{BandTexts.Factor(service.CompanyFactor)} ({service.Ledger.TotalFullSize} men at full size)"
+                + $", {LoaServices.BandUnlocks.Count} unlock(s)");
             if (!LoaServices.Settings.BandsEnabled)
             {
-                text.Append(". Bands are switched off in Mod Options, so nothing is reconciled or disbanded.");
+                text.Append(". Bands are switched off in Mod Options, so the camp is closed.");
             }
 
             foreach (var band in service.Ledger.Bands)
@@ -55,12 +56,9 @@ namespace LOA.Integration.Console
                 return "Usage: loa.give_band <band id> [count]. loa.packs lists the band ids, e.g. loa:imperial_legionary.";
             }
 
-            var templates = LoaServices.Content?.Bands;
-            var template = templates?.Find(args[0]);
-            if (template == null)
+            if (!TryTemplate(args[0], out var template, out var error))
             {
-                var similar = templates?.Entries.Select(e => e.Id).Where(id => id.IndexOf(args[0], StringComparison.OrdinalIgnoreCase) >= 0).Take(10).ToList() ?? new List<string>();
-                return $"No band \"{args[0]}\"." + (similar.Count > 0 ? " Did you mean: " + string.Join(", ", similar) : " loa.packs lists the band ids.");
+                return error;
             }
 
             var count = 1;
@@ -73,14 +71,14 @@ namespace LOA.Integration.Console
             var text = new StringBuilder();
             for (var i = 0; i < count; i++)
             {
-                var result = service.Give(template, "console");
+                var result = service.Give(template!, "console");
                 if (!result.Ok)
                 {
-                    text.Append($"Could not give {template.Id}: {Describe(result.Failure)}.");
+                    text.Append($"Could not give {template!.Id}: {Describe(result.Failure)}.");
                     break;
                 }
 
-                text.Append($"Gave band #{result.Band!.Number}: {result.Men} {template.TroopId}.").Append('\n');
+                text.Append($"Gave band #{result.Band!.Number}: {result.Men} {template!.TroopId}.").Append('\n');
                 if (result.OverCapacity)
                 {
                     text.Append($"  Warning: the party now holds {service.Ledger.Count} bands, over its capacity of {service.Capacity}.").Append('\n');
@@ -110,7 +108,7 @@ namespace LOA.Integration.Console
                 : $"Could not dismiss band #{number}: {Describe(result.Failure)}.";
         });
 
-        /// <summary>loa.refill_bands refills every band for gold, as the market's refill option does, from anywhere.</summary>
+        /// <summary>loa.refill_bands refills every band for gold, as the camp's refill option does.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("refill_bands", "loa")]
         public static string RefillBands(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {
@@ -131,91 +129,106 @@ namespace LOA.Integration.Console
             return text.ToString().TrimEnd();
         });
 
-        /// <summary>loa.market [town] lists a town's offers this week with prices. Defaults to the current town.</summary>
-        [CommandLineFunctionality.CommandLineArgumentFunction("market", "loa")]
-        public static string Market(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        /// <summary>loa.camp opens the camp menu, as the X hotkey does on the map.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("camp", "loa")]
+        public static string Camp(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {
-            if (!TryTown(args, out var town, out var error))
-            {
-                return error;
-            }
-
-            return DescribeMarket(town!, LoaServices.Market.OffersFor(town!.Id));
+            var reason = CampMenu.TryOpen();
+            return reason == null ? "Opened the camp menu. Close the console to see it." : "The camp can't open: " + reason;
         });
 
-        /// <summary>loa.market_reroll [town] rolls a town's offers again for this week.</summary>
-        [CommandLineFunctionality.CommandLineArgumentFunction("market_reroll", "loa")]
-        public static string MarketReroll(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        /// <summary>loa.recruitable lists every band the camp offers now, with prices, and why any is greyed out.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("recruitable", "loa")]
+        public static string Recruitable(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {
-            if (!TryTown(args, out var town, out var error))
+            var recruitment = LoaServices.Recruitment;
+            var service = LoaServices.Bands;
+            var choices = recruitment.Choices();
+            var text = new StringBuilder($"Hero culture {recruitment.HeroCultureId ?? "none"}; {service.Ledger.Count} of {service.Capacity} bands; "
+                + $"company factor now x{BandTexts.Factor(service.CompanyFactor)}; {LoaServices.BandUnlocks.Count} unlock(s). {choices.Count} band(s) on offer:");
+            foreach (var choice in choices)
             {
-                return error;
-            }
-
-            return "Rerolled. " + DescribeMarket(town!, LoaServices.Market.Roll(town!.Id));
-        });
-
-        private static string DescribeMarket(TownInfo town, IReadOnlyList<MarketOffer> offers)
-        {
-            var market = LoaServices.Market;
-            var text = new StringBuilder($"{town.Name} ({town.Id}), culture {town.CultureId}, prosperity {town.Prosperity:0}, owner relation {town.OwnerRelation}: "
-                + $"up to tier {MarketRules.MaxTier(town.Prosperity)}, week {market.CurrentWeek}, {offers.Count} offer(s).");
-            foreach (var offer in offers)
-            {
-                var template = market.TemplateOf(offer);
-                var quote = market.Quote(offer);
-                var failure = market.CanBuy(offer, out _);
-                text.Append('\n').Append($"  [{offer.Slot}] {offer.TemplateId}");
-                if (template == null || quote == null)
-                {
-                    text.Append("  (no longer loaded)");
-                    continue;
-                }
-
-                text.Append($"  {template.Size} {template.TroopId}, {quote.Total} gold (base {quote.BaseCost}, relation x{quote.RelationFactor:0.##}"
+                var quote = choice.Quote;
+                text.Append('\n').Append($"  {choice.Template.Id}  tier {choice.Troop.Tier}, {choice.Template.Size} {choice.Template.TroopId}, {quote.Total} gold "
+                    + $"(base {quote.BaseCost}, company x{BandTexts.Factor(quote.CompanyFactor)}"
                     + string.Concat(quote.Modifiers.Modifiers.Select(m => $", {m.SourceName} {m.Value:+0.##;-0.##;0}"))
                     + (quote.FloorApplied ? ", half-price floor" : string.Empty) + ")"
-                    + (failure == BandFailure.None ? string.Empty : $"  [{Describe(failure)}]"));
+                    + (choice.ByUnlock ? "  [unlocked]" : string.Empty)
+                    + (choice.CanRecruit ? string.Empty : $"  [{Describe(choice.Failure)}]"));
             }
 
             if (!LoaServices.Settings.BandsEnabled)
             {
-                text.Append('\n').Append("Note: Bands are switched off in Mod Options, so the market menu is hidden.");
+                text.Append('\n').Append("Note: Bands are switched off in Mod Options, so the camp is closed.");
             }
 
             return text.ToString();
-        }
+        });
 
-        private static bool TryTown(List<string>? args, out TownInfo? town, out string error)
+        /// <summary>loa.recruit_band &lt;id&gt; recruits a band as the camp does: same rules, same price.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("recruit_band", "loa")]
+        public static string RecruitBand(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {
-            town = null;
-            error = string.Empty;
-            var troops = LoaServices.Troops;
-            string? id;
             if (args == null || args.Count == 0)
             {
-                id = troops.CurrentTownId;
-                if (id == null)
-                {
-                    error = "You are not in a town. Usage: loa.market <town id or name>, e.g. loa.market town_EN1.";
-                    return false;
-                }
-            }
-            else
-            {
-                var wanted = string.Join(" ", args).Trim();
-                id = Settlement.All.FirstOrDefault(s => s.IsTown && (string.Equals(s.StringId, wanted, StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(s.Name?.ToString(), wanted, StringComparison.OrdinalIgnoreCase)))?.StringId;
+                return "Usage: loa.recruit_band <band id>. loa.recruitable lists what the camp offers.";
             }
 
-            town = id == null ? null : troops.GetTown(id);
-            if (town == null)
+            var result = LoaServices.Recruitment.Recruit(args[0]);
+            return result.Ok
+                ? $"Recruited band #{result.Band!.Number} ({result.Band.TemplateId}): {result.Men} {result.Band.TroopId} for {result.Gold} gold."
+                : $"Could not recruit {args[0]}: {Describe(result.Failure)}.";
+        });
+
+        /// <summary>loa.unlock_band [id] unlocks a band for camp recruitment, as the unlock_band effect does. No id lists the unlocks.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("unlock_band", "loa")]
+        public static string UnlockBand(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var unlocks = LoaServices.BandUnlocks;
+            if (args == null || args.Count == 0)
             {
-                error = $"No town \"{string.Join(" ", args ?? new List<string>())}\". Use a town id like town_EN1 or a town's name.";
-                return false;
+                return unlocks.Count == 0
+                    ? "No bands are unlocked. Usage: loa.unlock_band <band id>, e.g. loa.unlock_band loa:khuzait_khans_guard."
+                    : "Unlocked bands: " + string.Join(", ", unlocks.ToList());
             }
 
-            return true;
+            if (!TryTemplate(args[0], out var template, out var error))
+            {
+                return error;
+            }
+
+            return unlocks.Unlock(template!.Id)
+                ? $"Unlocked {template.Id}. The camp now offers it."
+                : $"{template.Id} was already unlocked.";
+        });
+
+        /// <summary>loa.lock_band &lt;id&gt; takes an unlock away again, for testing.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("lock_band", "loa")]
+        public static string LockBand(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count == 0)
+            {
+                return "Usage: loa.lock_band <band id>.";
+            }
+
+            return LoaServices.BandUnlocks.Lock(args[0])
+                ? $"Locked {args[0]} again. Bands already recruited stay."
+                : $"{args[0]} was not unlocked.";
+        });
+
+        private static bool TryTemplate(string id, out BandTemplate? template, out string error)
+        {
+            var templates = LoaServices.Content?.Bands;
+            template = templates?.Find(id);
+            error = string.Empty;
+            if (template != null)
+            {
+                return true;
+            }
+
+            var similar = templates?.Entries.Select(e => e.Id).Where(e => e.IndexOf(id, StringComparison.OrdinalIgnoreCase) >= 0).Take(10).ToList() ?? new List<string>();
+            error = $"No band \"{id}\"." + (similar.Count > 0 ? " Did you mean: " + string.Join(", ", similar) : " loa.packs lists the band ids.");
+            return false;
         }
 
         private static string Describe(BandFailure failure)
@@ -229,9 +242,8 @@ namespace LOA.Integration.Console
                 case BandFailure.NotEnoughGold: return "not enough gold";
                 case BandFailure.NoPlayer: return "there is no player hero";
                 case BandFailure.OverCapacity: return "the party is at band capacity";
-                case BandFailure.AlreadySold: return "sold";
-                case BandFailure.NotInTown: return "not in a town";
-                case BandFailure.NoOffer: return "no such offer";
+                case BandFailure.UnknownBand: return "no band with that id is loaded";
+                case BandFailure.NotRecruitable: return "not open to this hero (another culture, tier 6 or reward-only) and not unlocked";
                 default: return failure.ToString();
             }
         }

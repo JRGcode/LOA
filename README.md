@@ -17,7 +17,7 @@ When it's finished, the main systems will be:
 | System | What it adds |
 | --- | --- |
 | Camp | A mobile home with buildings, a purpose (mercenary, explorer, freebooter...), officers, follower mood and provisions |
-| Bands and market | Small troop bands bought with gold and refilled in towns, in place of vanilla recruitment |
+| Bands and camp recruitment | Small troop bands of your own culture, recruited and refilled from the camp, in place of vanilla recruitment. Other bands are won through events |
 | Contracts | A contract board with jobs that spawn their own parties and pay out in reward picks |
 | Rewards | Artifacts with slots and rarity, five Paths with perk trees, and spendable Prestige |
 | Decisions, events and chains | A decisions panel, pop-up events, and multi-step story chains |
@@ -37,7 +37,7 @@ The **Foundation** phase is built and passed its in-game checks:
 - conditions and effects
 - the content-pack loader
 
-The core loop has begun. Bands and the mercenary market (C01, C02) are built and passed their in-game check. Next, the town market gives way to recruiting from the camp, then provisions. Each later phase is in the design's roadmap.
+The core loop has begun. Bands (C01) passed their in-game check. The C02 town market gave way to recruiting from the camp (C03), which is built and waiting for its in-game check. Provisions come next. Each later phase is in the design's roadmap.
 
 ## Building
 

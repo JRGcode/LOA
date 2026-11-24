@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Empire: LOA's starter bands. Sold in Empire towns (the troop's own culture). Tier 6 bands are rewards only (market="false").
-     Sizes by tier: T2 15, T3 12, T4 10, T5 8, T6 5. Market weights: T2-T3 10, T4 7, T5 4. -->
+<!-- Empire: LOA's starter bands. Recruited from the camp by Empire heroes (the troop's own culture). Tier 6 bands are rewards or unlocks only (recruitable="false").
+     Sizes by tier: T2 15, T3 12, T4 10, T5 8, T6 5. -->
 <Bands>
   <!-- Tier 2 -->
-  <Band id="loa:imperial_infantryman" troop="troop:imperial_infantryman" size="15" weight="10" setting="calradia" />
-  <Band id="loa:imperial_archer" troop="troop:imperial_archer" size="15" weight="10" setting="calradia" />
+  <Band id="loa:imperial_infantryman" troop="troop:imperial_infantryman" size="15" setting="calradia" />
+  <Band id="loa:imperial_archer" troop="troop:imperial_archer" size="15" setting="calradia" />
   <!-- Tier 3 -->
-  <Band id="loa:imperial_trained_infantryman" troop="troop:imperial_trained_infantryman" size="12" weight="10" setting="calradia" />
-  <Band id="loa:imperial_trained_archer" troop="troop:imperial_trained_archer" size="12" weight="10" setting="calradia" />
-  <Band id="loa:imperial_equite" troop="troop:imperial_equite" size="12" weight="10" setting="calradia" />
+  <Band id="loa:imperial_trained_infantryman" troop="troop:imperial_trained_infantryman" size="12" setting="calradia" />
+  <Band id="loa:imperial_trained_archer" troop="troop:imperial_trained_archer" size="12" setting="calradia" />
+  <Band id="loa:imperial_equite" troop="troop:imperial_equite" size="12" setting="calradia" />
   <!-- Tier 4 -->
-  <Band id="loa:imperial_veteran_infantryman" troop="troop:imperial_veteran_infantryman" size="10" weight="7" setting="calradia" />
-  <Band id="loa:imperial_crossbowman" troop="troop:imperial_crossbowman" size="10" weight="7" setting="calradia" />
-  <Band id="loa:imperial_heavy_horseman" troop="troop:imperial_heavy_horseman" size="10" weight="7" setting="calradia" />
+  <Band id="loa:imperial_veteran_infantryman" troop="troop:imperial_veteran_infantryman" size="10" setting="calradia" />
+  <Band id="loa:imperial_crossbowman" troop="troop:imperial_crossbowman" size="10" setting="calradia" />
+  <Band id="loa:imperial_heavy_horseman" troop="troop:imperial_heavy_horseman" size="10" setting="calradia" />
   <!-- Tier 5 -->
-  <Band id="loa:imperial_legionary" troop="troop:imperial_legionary" size="8" weight="4" setting="calradia" />
-  <Band id="loa:imperial_palatine_guard" troop="troop:imperial_palatine_guard" size="8" weight="4" setting="calradia" />
-  <Band id="loa:imperial_cataphract" troop="troop:imperial_cataphract" size="8" weight="4" setting="calradia" />
+  <Band id="loa:imperial_legionary" troop="troop:imperial_legionary" size="8" setting="calradia" />
+  <Band id="loa:imperial_palatine_guard" troop="troop:imperial_palatine_guard" size="8" setting="calradia" />
+  <Band id="loa:imperial_cataphract" troop="troop:imperial_cataphract" size="8" setting="calradia" />
   <!-- Tier 6 -->
-  <Band id="loa:imperial_elite_cataphract" troop="troop:imperial_elite_cataphract" size="5" market="false" setting="calradia" />
+  <Band id="loa:imperial_elite_cataphract" troop="troop:imperial_elite_cataphract" size="5" recruitable="false" setting="calradia" />
 </Bands>

@@ -42,6 +42,9 @@ namespace LOA.Services.Scripting
         /// <summary>Scripted conditions and effects loaded from content packs, or null when none are loaded.</summary>
         public IScriptLibrary? Library { get; set; }
 
+        /// <summary>The player's unlocked bands, for unlock_band and band_unlocked, or null where bands aren't set up.</summary>
+        public BandUnlocks? BandUnlocks { get; set; }
+
         /// <summary>How many scripted blocks deep the current run is.</summary>
         public int Depth { get; set; }
 

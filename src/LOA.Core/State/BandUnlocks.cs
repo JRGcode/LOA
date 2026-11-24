@@ -1,0 +1,52 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace LOA.State
+{
+    /// <summary>
+    /// The band templates the player has unlocked for camp recruitment, whatever their culture or tier: a
+    /// dilemma that wins the Khan's Guard to an imperial captain, say. Set by the unlock_band effect, read by
+    /// the band_unlocked condition and the camp list. Saved by BandsBehavior under loa_unlocked_bands.
+    /// </summary>
+    public sealed class BandUnlocks
+    {
+        private readonly HashSet<string> _ids = new HashSet<string>(StringComparer.Ordinal);
+
+        public int Count => _ids.Count;
+
+        public bool IsUnlocked(string? templateId) => templateId != null && _ids.Contains(templateId);
+
+        /// <summary>Unlocks a band. Returns false if it was already unlocked.</summary>
+        public bool Unlock(string templateId)
+        {
+            if (string.IsNullOrWhiteSpace(templateId))
+            {
+                throw new ArgumentException("A band id is needed.", nameof(templateId));
+            }
+
+            return _ids.Add(templateId.Trim());
+        }
+
+        /// <summary>Takes an unlock away. Returns false if it wasn't unlocked.</summary>
+        public bool Lock(string templateId) => templateId != null && _ids.Remove(templateId.Trim());
+
+        public void Clear() => _ids.Clear();
+
+        /// <summary>Replaces the set with saved data. Blank ids are skipped.</summary>
+        public void Load(IEnumerable<string>? templateIds)
+        {
+            _ids.Clear();
+            foreach (var id in templateIds ?? Enumerable.Empty<string>())
+            {
+                if (!string.IsNullOrWhiteSpace(id))
+                {
+                    _ids.Add(id.Trim());
+                }
+            }
+        }
+
+        /// <summary>The ids in a stable order, for saving and for the console.</summary>
+        public List<string> ToList() => _ids.OrderBy(id => id, StringComparer.Ordinal).ToList();
+    }
+}

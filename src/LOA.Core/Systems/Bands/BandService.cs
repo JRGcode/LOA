@@ -19,9 +19,8 @@ namespace LOA.Systems.Bands
         NotEnoughGold,
         NoPlayer,
         OverCapacity,
-        AlreadySold,
-        NotInTown,
-        NoOffer,
+        UnknownBand,
+        NotRecruitable,
     }
 
     /// <summary>What a band action did: the band, men moved and gold paid, or why it failed.</summary>
@@ -42,7 +41,7 @@ namespace LOA.Systems.Bands
 
         public Band? Band { get; }
 
-        /// <summary>Men added (give, buy, refill) or removed (dismiss).</summary>
+        /// <summary>Men added (give, recruit, refill) or removed (dismiss).</summary>
         public int Men { get; }
 
         /// <summary>Gold paid, 0 or more.</summary>
@@ -57,14 +56,20 @@ namespace LOA.Systems.Bands
     }
 
     /// <summary>
-    /// Band rules over the ledger and the roster: capacity, giving, dismissing, refilling and disbanding.
-    /// Holds no state of its own, so LoaServices makes one on demand. Design: "Troops and rewards", Unit
-    /// acquisition. Decisions are in docs/tasks/C01-bands.md.
+    /// Band rules over the ledger and the roster: capacity, the company factor, giving, dismissing and
+    /// refilling. Holds no state of its own, so LoaServices makes one on demand. Design: "Troops and rewards",
+    /// Unit acquisition. Decisions are in docs/tasks/C01-bands.md and C03-camp-recruitment.md.
     /// </summary>
     public sealed class BandService
     {
         /// <summary>Bands the party holds before camp upgrades and Paths add to roster_capacity.</summary>
         public const int BaseCapacity = 3;
+
+        /// <summary>What each band beyond the first adds to the company factor.</summary>
+        public const float FactorPerExtraBand = 0.10f;
+
+        /// <summary>What each man of the bands' total full size adds to the company factor.</summary>
+        public const float FactorPerMan = 0.005f;
 
         private readonly BandLedger _ledger;
         private readonly ITroopWorld _troops;
@@ -97,6 +102,16 @@ namespace LOA.Systems.Bands
         public StatBreakdown CapacityBreakdown => _modifiers.Calculate(StatKeys.RosterCapacity);
 
         public bool HasRoom => _ledger.Count < Capacity;
+
+        /// <summary>
+        /// The multiplier on every recruit and refill price: 1 + 0.10 for each band beyond the first + 0.005 for
+        /// each man of full size. 3 bands of 12 is ×1.38; 6 bands of 10 is ×1.8.
+        /// </summary>
+        public static float CompanyFactorFor(int bands, int fullSize) =>
+            1f + (FactorPerExtraBand * Math.Max(0, bands - 1)) + (FactorPerMan * Math.Max(0, fullSize));
+
+        /// <summary>The company factor for the bands the party holds now.</summary>
+        public float CompanyFactor => CompanyFactorFor(_ledger.Count, _ledger.TotalFullSize);
 
         /// <summary>Brings each band's Current up to date with the roster. Returns unbanded men per troop id.</summary>
         public IReadOnlyDictionary<string, int> Reconcile() => _ledger.Reconcile(_troops.GetPartyCount);
@@ -145,7 +160,10 @@ namespace LOA.Systems.Bands
             return BandResult.Done(band, removed, 0);
         }
 
-        /// <summary>The price of refilling a band: the game's recruit price per missing man, then band_refill_cost.</summary>
+        /// <summary>
+        /// The price of refilling a band: the game's recruit price per missing man × the company factor, then
+        /// band_refill_cost.
+        /// </summary>
         public PriceQuote QuoteRefill(Band band)
         {
             if (band == null)
@@ -153,10 +171,10 @@ namespace LOA.Systems.Bands
                 throw new ArgumentNullException(nameof(band));
             }
 
-            return PriceQuote.Create(_troops.GetRecruitCost(band.TroopId), band.Missing, 1f, _modifiers.Calculate(StatKeys.BandRefillCost));
+            return PriceQuote.Create(_troops.GetRecruitCost(band.TroopId), band.Missing, CompanyFactor, _modifiers.Calculate(StatKeys.BandRefillCost));
         }
 
-        /// <summary>Refills one band to full for gold. Call it in a town; the menu checks that.</summary>
+        /// <summary>Refills one band to full for gold, from anywhere.</summary>
         public BandResult Refill(int number)
         {
             Reconcile();
@@ -195,19 +213,6 @@ namespace LOA.Systems.Bands
             }
 
             return (int)Math.Min(int.MaxValue, total);
-        }
-
-        /// <summary>Drops every band with no men left in the roster. Returns the bands dropped.</summary>
-        public IReadOnlyList<Band> DisbandEmpty()
-        {
-            Reconcile();
-            var empty = _ledger.Bands.Where(b => b.IsEmpty).ToList();
-            foreach (var band in empty)
-            {
-                _ledger.Remove(band.Number);
-            }
-
-            return empty;
         }
 
         /// <summary>Takes gold from the player. False if there is no player or not enough gold.</summary>

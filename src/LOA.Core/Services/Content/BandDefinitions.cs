@@ -8,11 +8,11 @@ using LOA.Services.Scripting;
 namespace LOA.Services.Content
 {
     /// <summary>
-    /// Reads a &lt;Bands&gt; file: the band templates the market sells and rewards hand out.
+    /// Reads a &lt;Bands&gt; file: the band templates heroes recruit from the camp and rewards hand out.
     /// <code>
     /// &lt;Bands&gt;
     ///   &lt;Band id="mypack:legionaries" troop="troop:imperial_legionary" size="8"
-    ///         [market="true|false"] [weight="10"] [cultures="empire vlandia|any"]
+    ///         [recruitable="true|false"] [cultures="empire vlandia|any"]
     ///         [name="{=mypack_band_legionaries}Legionaries"] [setting="calradia"] [mode="replace|remove"]/&gt;
     /// &lt;/Bands&gt;
     /// </code>
@@ -28,7 +28,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "troop", "size", "market", "weight", "cultures", "name", "setting",
+            "id", "mode", "troop", "size", "recruitable", "cultures", "name", "setting",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set)
@@ -128,18 +128,11 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"<Band id=\"{id}\">: size=\"{sizeText}\" must be a whole number from {BandTemplate.MinSize} to {BandTemplate.MaxSize}"));
             }
 
-            var market = true;
-            var marketText = Attr(element, "market");
-            if (marketText != null && !bool.TryParse(marketText, out market))
+            var recruitable = true;
+            var recruitableText = Attr(element, "recruitable");
+            if (recruitableText != null && !bool.TryParse(recruitableText, out recruitable))
             {
-                issues.Add(new ContentIssue(file, line, $"<Band id=\"{id}\">: market=\"{marketText}\" must be true or false"));
-            }
-
-            var weight = BandTemplate.DefaultWeight;
-            var weightText = Attr(element, "weight");
-            if (weightText != null && (!int.TryParse(weightText, NumberStyles.Integer, CultureInfo.InvariantCulture, out weight) || weight < 0))
-            {
-                issues.Add(new ContentIssue(file, line, $"<Band id=\"{id}\">: weight=\"{weightText}\" must be a whole number, 0 or more"));
+                issues.Add(new ContentIssue(file, line, $"<Band id=\"{id}\">: recruitable=\"{recruitableText}\" must be true or false"));
             }
 
             var cultures = new List<string>();
@@ -172,7 +165,7 @@ namespace LOA.Services.Content
                 return null;
             }
 
-            return new BandTemplate(id, troop!, size, market, weight, cultures, displayName, Attr(element, "setting"), file, line);
+            return new BandTemplate(id, troop!, size, recruitable, cultures, displayName, Attr(element, "setting"), file, line);
         }
 
         private static string? Attr(XElement element, string name)
