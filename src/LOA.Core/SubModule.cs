@@ -8,6 +8,7 @@ using LOA.Services;
 using LOA.Systems.Adventurer;
 using LOA.Systems.Bands;
 using LOA.Systems.Modifiers;
+using LOA.Systems.Provisions;
 using LOA.Systems.Recruitment;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
@@ -28,6 +29,17 @@ namespace LOA
             LoaLog.Initialize(LoaPaths.LogFile);
             LoaLog.Info("Core", $"Life of Adventure {typeof(SubModule).Assembly.GetName().Version} loaded");
             LoaServices.UseSettings(new McmSettingsSource());
+        }
+
+        public override void OnGameInitializationFinished(Game game)
+        {
+            base.OnGameInitializationFinished(game);
+
+            // Patches go in once a game exists, not at module load. Patching runs the patched class's static
+            // constructor, and CampaignUIHelper's calls GameTexts.FindText, which is null until Game.Initialize
+            // (refs/1.5.7: Game.Initialize, GameTexts.Initialize). Patching at load broke that class for the
+            // whole session and crashed character creation.
+            LOA.Integration.Patches.LoaPatches.Apply();
         }
 
         protected override void OnGameStart(Game game, IGameStarter gameStarterObject)
@@ -72,6 +84,9 @@ namespace LOA
             starter.AddModel<VolunteerModel>(new LoaVolunteerModel());
             starter.AddModel<PrisonerRecruitmentCalculationModel>(new LoaPrisonerRecruitmentModel());
             starter.AddModel<SettlementAccessModel>(new LoaSettlementAccessModel());
+            starter.AddModel<MobilePartyFoodConsumptionModel>(new LoaFoodConsumptionModel());
+            starter.AddModel<PartyWageModel>(new LoaPartyWageModel());
+            starter.AddModel<PartyMoraleModel>(new LoaPartyMoraleModel());
         }
 
         private static void RegisterBehaviors(CampaignGameStarter starter)
@@ -81,6 +96,7 @@ namespace LOA
             starter.AddBehavior(new AdventurerBehavior());
             starter.AddBehavior(new ModifierBehavior());
             starter.AddBehavior(new BandsBehavior());
+            starter.AddBehavior(new ProvisionsBehavior());
         }
     }
 }

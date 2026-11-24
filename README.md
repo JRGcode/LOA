@@ -37,7 +37,7 @@ The **Foundation** phase is built and passed its in-game checks:
 - conditions and effects
 - the content-pack loader
 
-The core loop has begun. Bands (C01) passed their in-game check. The C02 town market gave way to recruiting from the camp (C03), which is built and waiting for its in-game check. Provisions come next. Each later phase is in the design's roadmap.
+The core loop has begun. Bands (C01) passed their in-game check. The C02 town market gave way to recruiting from the camp (C03), which is built and waiting for its in-game check. Provisions (C04) are built and waiting for their in-game check: they replace food and troop wages for adventurers. Each later phase is in the design's roadmap.
 
 ## Building
 

@@ -16,6 +16,15 @@ namespace LOA.Services.Modifiers
 
         /// <summary>The price of refilling a band's missing men. Percent; read by BandService.</summary>
         public const string BandRefillCost = "band_refill_cost";
+
+        /// <summary>Provisions used on the march. Percent (-0.05 = 5% less); read by ProvisionService.</summary>
+        public const string ProvisionsUse = "provisions_use";
+
+        /// <summary>How many provisions the party can carry. Percent; flat adds provisions. Read by ProvisionService.</summary>
+        public const string ProvisionsCapacity = "provisions_capacity";
+
+        /// <summary>The extra cost of rough and hard ground. Percent (-0.25 = a quarter less); read by ProvisionService.</summary>
+        public const string ProvisionsTerrainCost = "provisions_terrain_cost";
     }
 
     /// <summary>A stat's rules. For now only the cap on LOA's summed percent bonus.</summary>
@@ -45,6 +54,9 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.RosterCapacity, null),
             new StatDefinition(StatKeys.BandRecruitCost, null),
             new StatDefinition(StatKeys.BandRefillCost, null),
+            new StatDefinition(StatKeys.ProvisionsUse, null),
+            new StatDefinition(StatKeys.ProvisionsCapacity, null),
+            new StatDefinition(StatKeys.ProvisionsTerrainCost, null),
         };
     }
 }

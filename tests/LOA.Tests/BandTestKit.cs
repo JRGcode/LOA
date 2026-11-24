@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LOA.Services;
 using LOA.Services.Content;
 using LOA.Services.Modifiers;
 using LOA.State;
 using LOA.Systems.Bands;
+using LOA.Systems.Provisions;
 
 namespace LOA.Tests
 {
@@ -20,9 +22,12 @@ namespace LOA.Tests
         /// <summary>When set, AddToParty adds nothing, as if the roster refused the men.</summary>
         public bool RefuseMen { get; set; }
 
-        public FakeTroopWorld Troop(string id, int tier, string culture, int cost = 100)
+        /// <summary>Heroes in the party, counted in PartyMenCount but never in PartyTroops.</summary>
+        public int Heroes { get; set; } = 1;
+
+        public FakeTroopWorld Troop(string id, int tier, string culture, int cost = 100, bool mounted = false)
         {
-            Troops[id] = new TroopInfo(id, id + " name", tier, culture);
+            Troops[id] = new TroopInfo(id, id + " name", tier, culture, mounted);
             RecruitCost[id] = cost;
             return this;
         }
@@ -52,6 +57,10 @@ namespace LOA.Tests
         }
 
         public int GetRecruitCost(string troopId) => RecruitCost.TryGetValue(troopId, out var cost) ? cost : 0;
+
+        public int PartyMenCount => Heroes + Party.Values.Sum();
+
+        public IReadOnlyList<KeyValuePair<string, int>> PartyTroops() => Party.Where(p => p.Value > 0).ToList();
     }
 
     /// <summary>One test's troops, gold, culture, modifiers, ledger, unlocks and band templates.</summary>
@@ -80,7 +89,11 @@ namespace LOA.Tests
 
         public ContentSet Content { get; } = new ContentSet();
 
-        public BandService Bands => new BandService(Ledger, Troops, World, Modifiers, Clock);
+        public ProvisionStore Store { get; } = new ProvisionStore();
+
+        public BandService Bands => new BandService(Ledger, Troops, World, Modifiers, Clock, Store);
+
+        public ProvisionService Provisions => new ProvisionService(Store, Troops, Modifiers);
 
         public CampRecruitment Recruitment => new CampRecruitment(Bands, Troops, World, Modifiers, Unlocks, Content.Bands);
 

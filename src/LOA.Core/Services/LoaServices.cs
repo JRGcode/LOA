@@ -4,6 +4,7 @@ using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
 using LOA.State;
 using LOA.Systems.Bands;
+using LOA.Systems.Provisions;
 
 namespace LOA.Services
 {
@@ -24,6 +25,7 @@ namespace LOA.Services
         private static ITroopWorld? _troops;
         private static BandLedger? _bandLedger;
         private static BandUnlocks? _bandUnlocks;
+        private static ProvisionStore? _provisionStore;
 
         /// <summary>The random source for system logic. Never call MBRandom directly.</summary>
         public static IRandom Random => _random ?? throw new InvalidOperationException("LoaServices is not initialized.");
@@ -66,7 +68,13 @@ namespace LOA.Services
         public static BandUnlocks BandUnlocks => _bandUnlocks ?? throw new InvalidOperationException("LoaServices has no band unlocks.");
 
         /// <summary>Band rules over the ledger and the roster. A new, stateless service each time.</summary>
-        public static BandService Bands => new BandService(BandLedger, Troops, World, Modifiers, Clock);
+        public static BandService Bands => new BandService(BandLedger, Troops, World, Modifiers, Clock, _provisionStore);
+
+        /// <summary>The player's provisions stockpile. Saved by ProvisionsBehavior.</summary>
+        public static ProvisionStore ProvisionStore => _provisionStore ?? throw new InvalidOperationException("LoaServices has no provision store.");
+
+        /// <summary>Provision rules over the store and the party. A new, stateless service each time.</summary>
+        public static ProvisionService Provisions => new ProvisionService(ProvisionStore, Troops, Modifiers);
 
         /// <summary>Recruiting bands from the camp. A new, stateless service each time.</summary>
         public static CampRecruitment Recruitment => new CampRecruitment(Bands, Troops, World, Modifiers, BandUnlocks, _content?.Bands);
@@ -92,6 +100,7 @@ namespace LOA.Services
             _adventurers = new AdventurerState();
             _bandLedger = new BandLedger();
             _bandUnlocks = new BandUnlocks();
+            _provisionStore = new ProvisionStore();
         }
 
         /// <summary>Sets the game world conditions and effects use. Called when a campaign starts, and by tests.</summary>

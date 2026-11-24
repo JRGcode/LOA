@@ -20,6 +20,10 @@ namespace LOA.Integration.Settings
 
         public bool BandsEnabled => Current.BandsEnabled;
 
+        public bool ProvisionsEnabled => Current.ProvisionsEnabled;
+
+        public bool AdventurerWagesOff => Current.AdventurerWagesOff;
+
         private ILoaSettings Current
         {
             get

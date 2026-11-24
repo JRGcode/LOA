@@ -63,6 +63,10 @@ namespace LOA.Systems.Bands
                     return new TextObject("{=loa_band_fail_capacity}Your company can't hold another band. Disband one, or raise your band capacity.");
                 case BandFailure.UnknownBand:
                     return new TextObject("{=loa_band_fail_unknown}No band with that id is loaded.");
+                case BandFailure.NotEnoughProvisions:
+                    return new TextObject("{=loa_band_fail_provisions}You don't have enough provisions.");
+                case BandFailure.NoProvisions:
+                    return new TextObject("{=loa_band_fail_no_provisions}Provisions are switched off.");
                 case BandFailure.NotRecruitable:
                     return new TextObject("{=loa_band_fail_not_recruitable}You can't recruit this band. Only your own people's bands, and bands won to your banner, march with you.");
                 default:
@@ -89,10 +93,13 @@ namespace LOA.Systems.Bands
         }
 
         /// <summary>A price's parts, one per line, for a menu tooltip or list hint.</summary>
-        public static TextObject PriceTooltip(PriceQuote quote)
+        public static TextObject PriceTooltip(PriceQuote quote, bool inProvisions = false)
         {
             var lines = new StringBuilder();
-            lines.Append(new TextObject("{=loa_price_base}Recruit price: {PER_MAN} per man × {MEN} = {BASE}")
+            var label = inProvisions
+                ? new TextObject("{=loa_price_base_provisions}Provisions: {PER_MAN} per man × {MEN} = {BASE}")
+                : new TextObject("{=loa_price_base}Recruit price: {PER_MAN} per man × {MEN} = {BASE}");
+            lines.Append(label
                 .SetTextVariable("PER_MAN", quote.PerMan)
                 .SetTextVariable("MEN", quote.Men)
                 .SetTextVariable("BASE", quote.BaseCost));

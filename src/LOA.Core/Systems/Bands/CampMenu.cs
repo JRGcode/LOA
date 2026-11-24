@@ -5,6 +5,7 @@ using System.Text;
 using LOA.Adapters;
 using LOA.Integration;
 using LOA.Services;
+using LOA.Systems.Provisions;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.GameMenus;
 using TaleWorlds.CampaignSystem.Party;
@@ -36,8 +37,12 @@ namespace LOA.Systems.Bands
                 args => Guard(ShowRecruitList));
 
             starter.AddGameMenuOption(MenuId, "loa_camp_refill", "{=loa_camp_refill_option}{LOA_CAMP_REFILL}",
-                args => Guard(() => RefillCondition(args)),
-                args => Guard(RefillAll));
+                args => Guard(() => RefillCondition(args, RefillPayment.Gold)),
+                args => Guard(() => RefillAll(RefillPayment.Gold)));
+
+            starter.AddGameMenuOption(MenuId, "loa_camp_refill_provisions", "{=loa_camp_refill_provisions_option}{LOA_CAMP_REFILL_PROVISIONS}",
+                args => Guard(() => RefillCondition(args, RefillPayment.Provisions)),
+                args => Guard(() => RefillAll(RefillPayment.Provisions)));
 
             starter.AddGameMenuOption(MenuId, "loa_camp_disband", "{=loa_camp_disband}Disband a band",
                 args => Guard(() => DisbandCondition(args)),
@@ -131,6 +136,11 @@ namespace LOA.Systems.Bands
                 text.Append("\n\n").Append(BandTexts.CompanyFactorLine(service.CompanyFactor, ledger.Count, ledger.TotalFullSize));
             }
 
+            if (Upkeep.ProvisionsApplyToPlayer())
+            {
+                text.Append("\n\n").Append(ProvisionTexts.CampLine(LoaServices.Provisions));
+            }
+
             MBTextManager.SetTextVariable("LOA_CAMP_TEXT", text.ToString());
         }
 
@@ -214,34 +224,42 @@ namespace LOA.Systems.Bands
 
         // ---- Refilling ----
 
-        private static bool RefillCondition(MenuCallbackArgs args)
+        private static bool RefillCondition(MenuCallbackArgs args, RefillPayment payment)
         {
-            if (!LoaServices.Settings.BandsEnabled || LoaServices.BandLedger.Count == 0)
+            var inProvisions = payment == RefillPayment.Provisions;
+            if (!LoaServices.Settings.BandsEnabled || LoaServices.BandLedger.Count == 0 || (inProvisions && !Upkeep.ProvisionsApplyToPlayer()))
             {
                 return false;
             }
 
+            var variable = inProvisions ? "LOA_CAMP_REFILL_PROVISIONS" : "LOA_CAMP_REFILL";
             args.optionLeaveType = GameMenuOption.LeaveType.Recruit;
             var service = LoaServices.Bands;
-            var cost = service.QuoteRefillAll(out var men);
+            var cost = service.QuoteRefillAll(payment, out var men);
             if (men <= 0)
             {
-                MBTextManager.SetTextVariable("LOA_CAMP_REFILL", new TextObject("{=loa_camp_refill_none}Refill your bands"));
+                MBTextManager.SetTextVariable(variable, inProvisions
+                    ? new TextObject("{=loa_camp_refill_provisions_none}Refill your bands with provisions")
+                    : new TextObject("{=loa_camp_refill_none}Refill your bands"));
                 args.IsEnabled = false;
                 args.Tooltip = new TextObject("{=loa_camp_refill_full}Every band is at full strength.");
                 return true;
             }
 
-            MBTextManager.SetTextVariable("LOA_CAMP_REFILL", new TextObject("{=loa_camp_refill}Refill your bands: {MEN} men for {COST}{GOLD_ICON}")
-                .SetTextVariable("MEN", men)
-                .SetTextVariable("COST", cost)
-                .SetTextVariable("GOLD_ICON", BandTexts.GoldIcon));
+            MBTextManager.SetTextVariable(variable, inProvisions
+                ? new TextObject("{=loa_camp_refill_provisions}Refill your bands with provisions: {MEN} men for {COST} provisions")
+                    .SetTextVariable("MEN", men)
+                    .SetTextVariable("COST", cost)
+                : new TextObject("{=loa_camp_refill}Refill your bands: {MEN} men for {COST}{GOLD_ICON}")
+                    .SetTextVariable("MEN", men)
+                    .SetTextVariable("COST", cost)
+                    .SetTextVariable("GOLD_ICON", BandTexts.GoldIcon));
 
             var lines = new StringBuilder();
             var cheapest = int.MaxValue;
             foreach (var band in service.Ledger.Bands.Where(b => !b.IsFull))
             {
-                var quote = service.QuoteRefill(band);
+                var quote = service.QuoteRefill(band, payment);
                 cheapest = Math.Min(cheapest, quote.Total);
                 if (lines.Length > 0)
                 {
@@ -249,30 +267,43 @@ namespace LOA.Systems.Bands
                 }
 
                 lines.Append(new TextObject("{=loa_camp_refill_band}{BAND}, {MISSING} missing:").SetTextVariable("BAND", BandTexts.NameOf(band)).SetTextVariable("MISSING", band.Missing))
-                    .Append('\n').Append(BandTexts.PriceTooltip(quote));
+                    .Append('\n').Append(BandTexts.PriceTooltip(quote, inProvisions));
             }
 
-            var gold = LoaServices.World.MainHeroId is string hero ? LoaServices.World.GetGold(hero) : 0;
-            if (gold < cheapest)
+            var funds = inProvisions
+                ? LoaServices.ProvisionStore.Whole
+                : LoaServices.World.MainHeroId is string hero ? LoaServices.World.GetGold(hero) : 0;
+            if (funds < cheapest)
             {
                 args.IsEnabled = false;
-                args.Tooltip = BandTexts.Failure(BandFailure.NotEnoughGold);
+                args.Tooltip = BandTexts.Failure(inProvisions ? BandFailure.NotEnoughProvisions : BandFailure.NotEnoughGold);
             }
             else
             {
-                args.Tooltip = new TextObject("{=loa_camp_refill_tooltip}Bands are refilled in order while your gold lasts.\n\n{LINES}").SetTextVariable("LINES", lines.ToString());
+                args.Tooltip = (inProvisions
+                        ? new TextObject("{=loa_camp_refill_provisions_tooltip}Bands are refilled in order while your provisions last. Provisions spent here are not there for the march.\n\n{LINES}")
+                        : new TextObject("{=loa_camp_refill_tooltip}Bands are refilled in order while your gold lasts.\n\n{LINES}"))
+                    .SetTextVariable("LINES", lines.ToString());
             }
 
             return true;
         }
 
-        private static void RefillAll()
+        private static void RefillAll(RefillPayment payment)
         {
-            var results = LoaServices.Bands.RefillAll();
+            var results = LoaServices.Bands.RefillAll(payment);
             var men = results.Where(r => r.Ok).Sum(r => r.Men);
-            var gold = results.Where(r => r.Ok).Sum(r => r.Gold);
-            if (men > 0)
+            if (men > 0 && payment == RefillPayment.Provisions)
             {
+                var provisions = results.Where(r => r.Ok).Sum(r => r.Provisions);
+                LoaLog.Info(SystemName, $"Refilled {results.Count(r => r.Ok)} band(s) at camp: {men} men for {provisions} provisions");
+                Message(new TextObject("{=loa_camp_refilled_provisions}{MEN} men join your bands for {PROVISIONS} provisions.")
+                    .SetTextVariable("MEN", men)
+                    .SetTextVariable("PROVISIONS", provisions));
+            }
+            else if (men > 0)
+            {
+                var gold = results.Where(r => r.Ok).Sum(r => r.Gold);
                 LoaLog.Info(SystemName, $"Refilled {results.Count(r => r.Ok)} band(s) at camp: {men} men for {gold} gold");
                 Message(new TextObject("{=loa_camp_refilled}{MEN} men join your bands for {GOLD}{GOLD_ICON}.").SetTextVariable("MEN", men).SetTextVariable("GOLD", gold).SetTextVariable("GOLD_ICON", BandTexts.GoldIcon));
             }

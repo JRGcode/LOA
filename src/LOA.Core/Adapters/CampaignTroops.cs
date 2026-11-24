@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using LOA.Systems.Bands;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
@@ -15,7 +16,8 @@ namespace LOA.Adapters
     /// Roster/TroopRoster.cs (FindIndexOfTroop, GetElementNumber includes wounded, GetElementWoundedNumber,
     /// AddToCounts(character, count, insertAtFront, woundedCount): a negative count with a negative wounded
     /// count removes that many men, that many of them wounded), Party/MobileParty.cs (MainParty, MemberRoster)
-    /// and ComponentInterfaces/PartyWageModel.cs (GetTroopRecruitmentCost).
+    /// ComponentInterfaces/PartyWageModel.cs (GetTroopRecruitmentCost), CharacterObject.IsMounted, and
+    /// TroopRoster.Count, TotalManCount and GetElementCopyAtIndex (TroopRosterElement.Character, Number).
     /// </summary>
     internal sealed class CampaignTroops : ITroopWorld
     {
@@ -24,7 +26,7 @@ namespace LOA.Adapters
         public TroopInfo? GetTroop(string troopId)
         {
             var troop = Find(troopId);
-            return troop == null ? null : new TroopInfo(troop.StringId, troop.Name?.ToString() ?? troop.StringId, troop.Tier, troop.Culture?.StringId);
+            return troop == null ? null : new TroopInfo(troop.StringId, troop.Name?.ToString() ?? troop.StringId, troop.Tier, troop.Culture?.StringId, troop.IsMounted);
         }
 
         public int GetPartyCount(string troopId)
@@ -80,6 +82,29 @@ namespace LOA.Adapters
             }
 
             return Math.Max(0, model.GetTroopRecruitmentCost(troop, Hero.MainHero, false).RoundedResultNumber);
+        }
+
+        public int PartyMenCount => Roster?.TotalManCount ?? 0;
+
+        public IReadOnlyList<KeyValuePair<string, int>> PartyTroops()
+        {
+            var list = new List<KeyValuePair<string, int>>();
+            var roster = Roster;
+            if (roster == null)
+            {
+                return list;
+            }
+
+            for (var i = 0; i < roster.Count; i++)
+            {
+                var element = roster.GetElementCopyAtIndex(i);
+                if (element.Character != null && !element.Character.IsHero && element.Number > 0)
+                {
+                    list.Add(new KeyValuePair<string, int>(element.Character.StringId, element.Number));
+                }
+            }
+
+            return list;
         }
 
         /// <summary>The troop's portrait for an inquiry list (PrisonBreakCampaignBehavior builds the same), or null.</summary>

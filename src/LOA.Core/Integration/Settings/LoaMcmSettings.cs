@@ -38,5 +38,15 @@ namespace LOA.Integration.Settings
             HintText = "{=loa_settings_bands_camp_hint}Troops come in bands, recruited and refilled from your camp (press X on the map), in place of tavern mercenaries for adventurers. Off closes the camp and brings tavern mercenaries back; troops already in the party stay.")]
         [SettingPropertyGroup("{=loa_settings_group_bands}Bands", GroupOrder = 2)]
         public bool BandsEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_provisions}Provisions replace food", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_provisions_hint}Your company lives on provisions, bought in towns and used up on the march: more on hard ground, less on roads. At zero your men starve and die. Off brings vanilla food back; your stockpile is kept for when you switch it on again.")]
+        [SettingPropertyGroup("{=loa_settings_group_upkeep}Upkeep", GroupOrder = 3)]
+        public bool ProvisionsEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_wages_off}No troop wages for adventurers", Order = 1, RequireRestart = false,
+            HintText = "{=loa_settings_wages_off_hint}Your party pays no daily wages. Men are paid in provisions, loot and glory instead. Off restores vanilla wages.")]
+        [SettingPropertyGroup("{=loa_settings_group_upkeep}Upkeep", GroupOrder = 3)]
+        public bool AdventurerWagesOff { get; set; } = true;
     }
 }

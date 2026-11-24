@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using LOA.Services.Content;
 
 namespace LOA.Systems.Bands
@@ -5,12 +6,13 @@ namespace LOA.Systems.Bands
     /// <summary>A troop type as the band logic sees it.</summary>
     public sealed class TroopInfo
     {
-        public TroopInfo(string id, string name, int tier, string? cultureId)
+        public TroopInfo(string id, string name, int tier, string? cultureId, bool isMounted = false)
         {
             Id = id;
             Name = name;
             Tier = tier;
             CultureId = cultureId;
+            IsMounted = isMounted;
         }
 
         public string Id { get; }
@@ -22,6 +24,9 @@ namespace LOA.Systems.Bands
 
         /// <summary>The troop's culture id, e.g. "empire", or null.</summary>
         public string? CultureId { get; }
+
+        /// <summary>True if the troop rides a horse. Mounted men cost more provisions to refill.</summary>
+        public bool IsMounted { get; }
     }
 
     /// <summary>
@@ -44,5 +49,11 @@ namespace LOA.Systems.Bands
 
         /// <summary>The game's price to recruit one of this troop for the player (PartyWageModel), 0 or more.</summary>
         int GetRecruitCost(string troopId);
+
+        /// <summary>Everyone in the player's party, heroes and wounded included.</summary>
+        int PartyMenCount { get; }
+
+        /// <summary>The regular (non-hero) troops in the player's party and how many of each, wounded included.</summary>
+        IReadOnlyList<KeyValuePair<string, int>> PartyTroops();
     }
 }

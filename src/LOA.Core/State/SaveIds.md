@@ -34,3 +34,5 @@ Campaign behaviours also save base-game types (strings, bools, `List<string>`) u
 | `loa_bands` | `List<SavedBand>` | `BandsBehavior` | C01 | live |
 | `loa_market_offers` | `List<SavedMarketOffer>` (current week only) | `BandsBehavior` | C02 | retired in C03: no longer synced, never reuse |
 | `loa_unlocked_bands` | `List<string>` (band template ids) | `BandsBehavior` | C03 | live |
+| `loa_provisions` | `float` (stockpile; missing in old saves, so 0) | `ProvisionsBehavior` | C04 | live |
+| `loa_provisions_converted` | `bool` (food already pooled into provisions) | `ProvisionsBehavior` | C04 | live |

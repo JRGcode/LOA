@@ -4,6 +4,7 @@ using System.Linq;
 using LOA.Services;
 using LOA.Services.Content;
 using LOA.Services.Modifiers;
+using LOA.Systems.Provisions;
 using LOA.Services.Scripting;
 
 namespace LOA.Systems.Bands
@@ -21,18 +22,28 @@ namespace LOA.Systems.Bands
         OverCapacity,
         UnknownBand,
         NotRecruitable,
+        NotEnoughProvisions,
+        NoProvisions,
     }
 
-    /// <summary>What a band action did: the band, men moved and gold paid, or why it failed.</summary>
+    /// <summary>What a refill is paid with. Design: lost men are refilled "for gold or provisions; the player picks".</summary>
+    public enum RefillPayment
+    {
+        Gold,
+        Provisions,
+    }
+
+    /// <summary>What a band action did: the band, men moved and gold or provisions paid, or why it failed.</summary>
     public sealed class BandResult
     {
-        private BandResult(BandFailure failure, Band? band, int men, int gold, bool overCapacity)
+        private BandResult(BandFailure failure, Band? band, int men, int gold, bool overCapacity, int provisions)
         {
             Failure = failure;
             Band = band;
             Men = men;
             Gold = gold;
             OverCapacity = overCapacity;
+            Provisions = provisions;
         }
 
         public bool Ok => Failure == BandFailure.None;
@@ -50,14 +61,18 @@ namespace LOA.Systems.Bands
         /// <summary>True if the action left the party holding more bands than its capacity.</summary>
         public bool OverCapacity { get; }
 
-        public static BandResult Fail(BandFailure failure, Band? band = null) => new BandResult(failure, band, 0, 0, false);
+        /// <summary>Provisions paid, 0 or more.</summary>
+        public int Provisions { get; }
 
-        public static BandResult Done(Band band, int men, int gold, bool overCapacity = false) => new BandResult(BandFailure.None, band, men, gold, overCapacity);
+        public static BandResult Fail(BandFailure failure, Band? band = null) => new BandResult(failure, band, 0, 0, false, 0);
+
+        public static BandResult Done(Band band, int men, int gold, bool overCapacity = false, int provisions = 0) =>
+            new BandResult(BandFailure.None, band, men, gold, overCapacity, provisions);
     }
 
     /// <summary>
     /// Band rules over the ledger and the roster: capacity, the company factor, giving, dismissing and
-    /// refilling. Holds no state of its own, so LoaServices makes one on demand. Design: "Troops and rewards",
+    /// refilling for gold or provisions. Holds no state of its own, so LoaServices makes one on demand. Design: "Troops and rewards",
     /// Unit acquisition. Decisions are in docs/tasks/C01-bands.md and C03-camp-recruitment.md.
     /// </summary>
     public sealed class BandService
@@ -76,9 +91,11 @@ namespace LOA.Systems.Bands
         private readonly IGameWorld _world;
         private readonly ModifierService _modifiers;
         private readonly IGameClock _clock;
+        private readonly ProvisionStore? _provisions;
 
-        public BandService(BandLedger ledger, ITroopWorld troops, IGameWorld world, ModifierService modifiers, IGameClock clock)
+        public BandService(BandLedger ledger, ITroopWorld troops, IGameWorld world, ModifierService modifiers, IGameClock clock, ProvisionStore? provisions = null)
         {
+            _provisions = provisions;
             _ledger = ledger ?? throw new ArgumentNullException(nameof(ledger));
             _troops = troops ?? throw new ArgumentNullException(nameof(troops));
             _world = world ?? throw new ArgumentNullException(nameof(world));
@@ -174,8 +191,31 @@ namespace LOA.Systems.Bands
             return PriceQuote.Create(_troops.GetRecruitCost(band.TroopId), band.Missing, CompanyFactor, _modifiers.Calculate(StatKeys.BandRefillCost));
         }
 
+        /// <summary>
+        /// The price of refilling a band in provisions: provisions per man by tier (ProvisionRules.RefillPerMan)
+        /// x missing men x the company factor, then band_refill_cost.
+        /// </summary>
+        public PriceQuote QuoteRefillInProvisions(Band band)
+        {
+            if (band == null)
+            {
+                throw new ArgumentNullException(nameof(band));
+            }
+
+            var troop = _troops.GetTroop(band.TroopId);
+            var perMan = troop == null ? 0 : ProvisionRules.RefillPerMan(troop.Tier, troop.IsMounted);
+            return PriceQuote.Create(perMan, band.Missing, CompanyFactor, _modifiers.Calculate(StatKeys.BandRefillCost));
+        }
+
+        /// <summary>The price of refilling a band, in gold or provisions.</summary>
+        public PriceQuote QuoteRefill(Band band, RefillPayment payment) =>
+            payment == RefillPayment.Provisions ? QuoteRefillInProvisions(band) : QuoteRefill(band);
+
         /// <summary>Refills one band to full for gold, from anywhere.</summary>
-        public BandResult Refill(int number)
+        public BandResult Refill(int number) => Refill(number, RefillPayment.Gold);
+
+        /// <summary>Refills one band to full, paid in gold or provisions.</summary>
+        public BandResult Refill(int number, RefillPayment payment)
         {
             Reconcile();
             var band = _ledger.Find(number);
@@ -184,24 +224,30 @@ namespace LOA.Systems.Bands
                 return BandResult.Fail(BandFailure.NotFound);
             }
 
-            return RefillReconciled(band);
+            return RefillReconciled(band, payment);
         }
 
         /// <summary>Refills every band that is short, in band order, while the gold lasts.</summary>
-        public IReadOnlyList<BandResult> RefillAll()
+        public IReadOnlyList<BandResult> RefillAll() => RefillAll(RefillPayment.Gold);
+
+        /// <summary>Refills every band that is short, in band order, while the gold or provisions last.</summary>
+        public IReadOnlyList<BandResult> RefillAll(RefillPayment payment)
         {
             Reconcile();
             var results = new List<BandResult>();
             foreach (var band in _ledger.Bands.Where(b => !b.IsFull).ToList())
             {
-                results.Add(RefillReconciled(band));
+                results.Add(RefillReconciled(band, payment));
             }
 
             return results;
         }
 
         /// <summary>The cost of refilling every band that is short, and how many men that is.</summary>
-        public int QuoteRefillAll(out int men)
+        public int QuoteRefillAll(out int men) => QuoteRefillAll(RefillPayment.Gold, out men);
+
+        /// <summary>The cost in gold or provisions of refilling every band that is short, and how many men that is.</summary>
+        public int QuoteRefillAll(RefillPayment payment, out int men)
         {
             Reconcile();
             men = 0;
@@ -209,7 +255,7 @@ namespace LOA.Systems.Bands
             foreach (var band in _ledger.Bands.Where(b => !b.IsFull))
             {
                 men += band.Missing;
-                total += QuoteRefill(band).Total;
+                total += QuoteRefill(band, payment).Total;
             }
 
             return (int)Math.Min(int.MaxValue, total);
@@ -240,7 +286,31 @@ namespace LOA.Systems.Bands
             return true;
         }
 
-        private BandResult RefillReconciled(Band band)
+        /// <summary>Takes whole provisions from the store. False if there is no store or not enough.</summary>
+        internal bool TryPayProvisions(int cost, out BandFailure failure)
+        {
+            if (_provisions == null)
+            {
+                failure = BandFailure.NoProvisions;
+                return false;
+            }
+
+            if (cost > 0 && _provisions.Amount < cost)
+            {
+                failure = BandFailure.NotEnoughProvisions;
+                return false;
+            }
+
+            if (cost > 0)
+            {
+                _provisions.Amount -= cost;
+            }
+
+            failure = BandFailure.None;
+            return true;
+        }
+
+        private BandResult RefillReconciled(Band band, RefillPayment payment)
         {
             if (band.IsFull)
             {
@@ -252,15 +322,20 @@ namespace LOA.Systems.Bands
                 return BandResult.Fail(BandFailure.NoTroop, band);
             }
 
-            var quote = QuoteRefill(band);
-            if (!TryPay(quote.Total, out var failure))
+            var quote = QuoteRefill(band, payment);
+            var paid = payment == RefillPayment.Provisions
+                ? TryPayProvisions(quote.Total, out var failure)
+                : TryPay(quote.Total, out failure);
+            if (!paid)
             {
                 return BandResult.Fail(failure, band);
             }
 
             var added = _troops.AddToParty(band.TroopId, band.Missing);
             Reconcile();
-            return BandResult.Done(band, added, quote.Total);
+            return payment == RefillPayment.Provisions
+                ? BandResult.Done(band, added, 0, provisions: quote.Total)
+                : BandResult.Done(band, added, quote.Total);
         }
     }
 }

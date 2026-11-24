@@ -17,6 +17,12 @@ namespace LOA.Services
 
         /// <summary>Bands and camp recruitment. Off closes the camp, hides LOA's band bookkeeping and reopens tavern mercenaries.</summary>
         bool BandsEnabled { get; }
+
+        /// <summary>Provisions replace food for the adventurer's party. Off brings vanilla food back; the stockpile is kept.</summary>
+        bool ProvisionsEnabled { get; }
+
+        /// <summary>The adventurer's party pays no daily troop wages. Off restores vanilla wages.</summary>
+        bool AdventurerWagesOff { get; }
     }
 
     /// <summary>The design's defaults: full lockdown.</summary>
@@ -29,5 +35,9 @@ namespace LOA.Services
         public bool LoadContentPacks { get; set; } = true;
 
         public bool BandsEnabled { get; set; } = true;
+
+        public bool ProvisionsEnabled { get; set; } = true;
+
+        public bool AdventurerWagesOff { get; set; } = true;
     }
 }
