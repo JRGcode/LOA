@@ -22,7 +22,8 @@ When it's finished, the main systems will be:
 | Rewards | Artifacts with slots and rarity, five Paths with perk trees, and spendable Prestige |
 | Decisions, events and chains | A decisions panel, pop-up events, and multi-step story chains |
 | Intrigue | Schemes, secrets and hooks, played out through dialogue scenes |
-| Start screen | A Life of Adventure menu entry: a featured character, a random one or your own, starting at a town you pick |
+| Start screen | A Life of Adventure card on the SandBox start screen: a featured character, a random one or your own, starting at a town you pick |
+| Adventurer menu | A new map-bar button that opens the camp and everything else the adventurer does |
 | Landing | Found a realm, or lose your last fief and become an adventurer again |
 | NPC adventurers | Rival companies that take contracts, roam the map and can be hired |
 
@@ -36,7 +37,7 @@ The **Foundation** phase is built and passed its in-game checks:
 - conditions and effects
 - the content-pack loader
 
-The core loop (market, bands, provisions, camp) is next. Each later phase is in the design's roadmap.
+The core loop has begun. Bands and the mercenary market (C01, C02) are built and passed their in-game check. Next, the town market gives way to recruiting from the camp, then provisions. Each later phase is in the design's roadmap.
 
 ## Building
 

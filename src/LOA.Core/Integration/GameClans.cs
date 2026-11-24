@@ -27,6 +27,9 @@ namespace LOA.Integration
         public static bool ClosesPrisoners(PartyBase? party)
             => Safe(() => RecruitmentLockdown.ClosesPrisoners(LoaServices.Settings, IsAdventurer(ClanOf(party))));
 
+        public static bool ClosesTavernMercenaries(Hero? buyer)
+            => Safe(() => RecruitmentLockdown.ClosesTavernMercenaries(LoaServices.Settings, IsAdventurer(buyer?.Clan)));
+
         private static bool Safe(Func<bool> check)
         {
             try

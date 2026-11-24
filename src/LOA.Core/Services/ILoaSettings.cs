@@ -14,6 +14,9 @@ namespace LOA.Services
 
         /// <summary>Load LOA content packs from other modules. Off loads only LOA's own content.</summary>
         bool LoadContentPacks { get; }
+
+        /// <summary>Bands and the mercenary market. Off hides the market and LOA's band bookkeeping, and reopens tavern mercenaries.</summary>
+        bool BandsEnabled { get; }
     }
 
     /// <summary>The design's defaults: full lockdown.</summary>
@@ -24,5 +27,7 @@ namespace LOA.Services
         public bool LockdownIncludesPrisoners { get; set; } = true;
 
         public bool LoadContentPacks { get; set; } = true;
+
+        public bool BandsEnabled { get; set; } = true;
     }
 }

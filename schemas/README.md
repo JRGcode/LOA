@@ -13,6 +13,7 @@ Current schemas:
 | --- | --- | --- |
 | `LoaPack.xsd` | `<LoaPack>` | A pack's `pack.xml` manifest: its id and API version |
 | `Scripts.xsd` | `<Scripts>` | Named scripted conditions and effects that other content reuses |
+| `Bands.xsd` | `<Bands>` | Band templates: the troop bands markets sell and rewards hand out |
 
 Check all content with:
 

@@ -5,6 +5,7 @@ using LOA.Integration.Models;
 using LOA.Integration.Settings;
 using LOA.Services;
 using LOA.Systems.Adventurer;
+using LOA.Systems.Bands;
 using LOA.Systems.Modifiers;
 using LOA.Systems.Recruitment;
 using TaleWorlds.CampaignSystem;
@@ -40,7 +41,10 @@ namespace LOA
             {
                 LoaServices.Initialize(new MBRandomAdapter(), new CampaignClock());
                 LoaServices.UseWorld(new CampaignWorld());
-                ContentStartup.Reload();
+                LoaServices.UseTroops(new CampaignTroops());
+
+                // Band troop ids are checked at session launch (BandsBehavior), once the game has loaded its troops.
+                ContentStartup.Reload(checkTroops: false);
                 RegisterModels(starter);
                 RegisterBehaviors(starter);
                 LoaLog.Info("Core", "LOA started for this campaign");
@@ -69,6 +73,7 @@ namespace LOA
             // so it is models only; it reads adventurer state through LoaServices.
             starter.AddBehavior(new AdventurerBehavior());
             starter.AddBehavior(new ModifierBehavior());
+            starter.AddBehavior(new BandsBehavior());
         }
     }
 }

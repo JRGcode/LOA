@@ -16,10 +16,14 @@ namespace LOA.Services.Content
     public sealed class ContentLoader
     {
         private readonly ScriptTypeRegistry _types;
+        private readonly ITroopCatalog? _troops;
 
-        public ContentLoader(ScriptTypeRegistry types)
+        /// <param name="types">Condition and effect types by XML name.</param>
+        /// <param name="troops">The game's troops, to check band troop ids. Null skips that check (tests, tools).</param>
+        public ContentLoader(ScriptTypeRegistry types, ITroopCatalog? troops = null)
         {
             _types = types ?? throw new ArgumentNullException(nameof(types));
+            _troops = troops;
         }
 
         public ContentSet Load(IEnumerable<PackSource> sources)
@@ -40,6 +44,11 @@ namespace LOA.Services.Content
             }
 
             CheckReferences(set);
+            if (_troops != null)
+            {
+                DropMissingTroops(set, _troops);
+            }
+
             return set;
         }
 
@@ -126,6 +135,9 @@ namespace LOA.Services.Content
                 case ScriptDefinitions.RootElement:
                     ScriptDefinitions.Load(root, file, pack, set, parser);
                     break;
+                case BandDefinitions.RootElement:
+                    BandDefinitions.Load(root, file, pack, set);
+                    break;
                 case PackManifest.RootElement:
                     set.AddIssue(new ContentIssue(file, 1, $"only the {PackManifest.FileName} at the top of ModuleData/LOA is a manifest; this one was ignored", isWarning: true));
                     break;
@@ -137,6 +149,50 @@ namespace LOA.Services.Content
 
         private static string RelativePath(string directory, string file) =>
             Path.GetFullPath(file).Substring(directory.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Replace('\\', '/');
+
+        /// <summary>
+        /// Drops bands whose troop the game doesn't have, once every pack has loaded (a later pack may have
+        /// replaced the band with a good one). Each one dropped is added to the set's issues with its file and
+        /// line. The game loads its troops after OnGameStart, so at campaign start this runs at session launch.
+        /// Returns the issues it added.
+        /// </summary>
+        public static IReadOnlyList<ContentIssue> DropMissingTroops(ContentSet set, ITroopCatalog troops)
+        {
+            if (set == null)
+            {
+                throw new ArgumentNullException(nameof(set));
+            }
+
+            if (troops == null)
+            {
+                throw new ArgumentNullException(nameof(troops));
+            }
+
+            var added = new List<ContentIssue>();
+            foreach (var entry in set.Bands.Entries.ToList())
+            {
+                bool exists;
+                try
+                {
+                    exists = troops.TroopExists(entry.Value.TroopId);
+                }
+                catch (Exception ex)
+                {
+                    added.Add(new ContentIssue(entry.File, entry.Line, $"band \"{entry.Id}\": could not check troop \"{entry.Value.TroopId}\": {ex.Message}", isWarning: true));
+                    continue;
+                }
+
+                if (!exists)
+                {
+                    set.Bands.Remove(entry.Id);
+                    added.Add(new ContentIssue(entry.File, entry.Line,
+                        $"band \"{entry.Id}\": there is no troop \"{entry.Value.TroopId}\" in this game, so the band was skipped. Check the id against the game's or the overhaul's troop XML"));
+                }
+            }
+
+            set.AddIssues(added);
+            return added;
+        }
 
         /// <summary>Checks every scripted reference now that all packs have loaded, and reports loops.</summary>
         private static void CheckReferences(ContentSet set)

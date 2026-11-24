@@ -18,6 +18,8 @@ namespace LOA.Integration.Settings
 
         public bool LoadContentPacks => Current.LoadContentPacks;
 
+        public bool BandsEnabled => Current.BandsEnabled;
+
         private ILoaSettings Current
         {
             get

@@ -21,11 +21,15 @@ namespace LOA.State
         protected override void DefineClassTypes()
         {
             AddClassDefinition(typeof(SavedModifier), 1);
+            AddClassDefinition(typeof(SavedBand), 2);
+            AddClassDefinition(typeof(SavedMarketOffer), 3);
         }
 
         protected override void DefineContainerDefinitions()
         {
             ConstructContainerDefinition(typeof(List<SavedModifier>));
+            ConstructContainerDefinition(typeof(List<SavedBand>));
+            ConstructContainerDefinition(typeof(List<SavedMarketOffer>));
         }
     }
 }

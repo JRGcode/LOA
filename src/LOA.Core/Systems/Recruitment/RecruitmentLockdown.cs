@@ -16,6 +16,13 @@ namespace LOA.Systems.Recruitment
         public static bool ClosesPrisoners(ILoaSettings settings, bool isAdventurer)
             => isAdventurer && settings.RecruitmentLockdown && settings.LockdownIncludesPrisoners;
 
+        /// <summary>
+        /// True when an adventurer may not hire tavern mercenaries: the LOA market replaces them. Needs both the
+        /// lockdown and the Bands switch on, so turning off either brings vanilla mercenaries back.
+        /// </summary>
+        public static bool ClosesTavernMercenaries(ILoaSettings settings, bool isAdventurer)
+            => isAdventurer && settings.RecruitmentLockdown && settings.BandsEnabled;
+
         /// <summary>One line for the console and the log.</summary>
         public static string Describe(ILoaSettings settings)
         {

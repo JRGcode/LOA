@@ -53,6 +53,7 @@ namespace LOA.Integration.Console
 
             AppendEntries(text, set.ScriptedConditions);
             AppendEntries(text, set.ScriptedEffects);
+            AppendEntries(text, set.Bands);
 
             text.Append('\n').Append($"Overrides ({set.Overrides.Count}):");
             foreach (var line in set.Overrides)

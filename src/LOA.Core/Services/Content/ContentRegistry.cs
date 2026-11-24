@@ -74,6 +74,9 @@ namespace LOA.Services.Content
 
         public bool Contains(string id) => _entries.ContainsKey(id);
 
+        /// <summary>Drops a definition found unusable after every pack loaded, e.g. a band whose troop doesn't exist.</summary>
+        internal bool Remove(string id) => _entries.Remove(id);
+
         /// <summary>
         /// Applies one definition from a pack. The value may be null only for a removal. Returns true if the
         /// registry changed. Problems go to the set's issues, and overrides to its override log.

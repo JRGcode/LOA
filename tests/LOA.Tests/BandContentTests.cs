@@ -1,0 +1,313 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using LOA.Services;
+using LOA.Services.Content;
+using LOA.Services.Scripting;
+using LOA.State;
+using LOA.Systems.Bands;
+using LOA.Systems.Recruitment;
+using Xunit;
+
+namespace LOA.Tests
+{
+    /// <summary>Band files read by the content loader, from a pack written to a temp directory.</summary>
+    public class BandDefinitionTests : IDisposable
+    {
+        private readonly string _root = Path.Combine(Path.GetTempPath(), "LOA.Tests", Guid.NewGuid().ToString("N"));
+
+        private sealed class FakeCatalog : ITroopCatalog
+        {
+            private readonly HashSet<string> _troops;
+
+            public FakeCatalog(params string[] troops)
+            {
+                _troops = new HashSet<string>(troops);
+            }
+
+            public bool Throws { get; set; }
+
+            public bool TroopExists(string troopId) => Throws ? throw new InvalidOperationException("not ready") : _troops.Contains(troopId);
+        }
+
+        public void Dispose()
+        {
+            try
+            {
+                Directory.Delete(_root, true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+
+        [Fact]
+        public void ABandLoadsWithPrefixesStrippedAndDefaults()
+        {
+            var set = Load(Pack("ModA", "a", "<Band id=\"a:legion\" troop=\"troop:imperial_legionary\" size=\"8\" setting=\"calradia\"/>"
+                + "<Band id=\"a:mixed\" troop=\"imperial_archer\" size=\"12\" market=\"false\" weight=\"3\" cultures=\"culture:empire, vlandia\" name=\"{=a_band_mixed}Mixed\"/>"));
+
+            Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
+            var legion = set.Bands.Find("a:legion")!;
+            Assert.Equal("imperial_legionary", legion.TroopId);
+            Assert.Equal(8, legion.Size);
+            Assert.True(legion.Market);
+            Assert.Equal(BandTemplate.DefaultWeight, legion.Weight);
+            Assert.Empty(legion.Cultures);
+            Assert.Equal("calradia", legion.Setting);
+            Assert.Equal(3, legion.Line);
+
+            var mixed = set.Bands.Find("a:mixed")!;
+            Assert.False(mixed.Market);
+            Assert.Equal(3, mixed.Weight);
+            Assert.Equal(new[] { "empire", "vlandia" }, mixed.Cultures.ToArray());
+            Assert.Equal("{=a_band_mixed}Mixed", mixed.Name);
+            Assert.Equal(2, set.Packs[0].DefinitionCount);
+        }
+
+        [Theory]
+        [InlineData("<Band id=\"a:x\" size=\"8\"/>", "needs a troop")]
+        [InlineData("<Band id=\"a:x\" troop=\"troop:\" size=\"8\"/>", "names no troop")]
+        [InlineData("<Band id=\"a:x\" troop=\"t\"/>", "needs a size")]
+        [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"51\"/>", "size=\"51\"")]
+        [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"ten\"/>", "size=\"ten\"")]
+        [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" weight=\"-1\"/>", "weight=\"-1\"")]
+        [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" market=\"yes\"/>", "market=\"yes\"")]
+        [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" colour=\"red\"/>", "unknown attribute colour")]
+        [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" mode=\"merge\"/>", "can't be merged")]
+        [InlineData("<Band id=\"a:x\" troop=\"t\" size=\"8\" mode=\"add\"/>", "mode=\"add\"")]
+        [InlineData("<Band id=\"Bad\" troop=\"t\" size=\"8\"/>", "namespace:name")]
+        [InlineData("<Band troop=\"t\" size=\"8\"/>", "needs an id")]
+        [InlineData("<Bandd id=\"a:x\"/>", "<Bandd> can't go in <Bands>")]
+        public void ABadBandIsReportedWithItsLineAndSkipped(string xml, string message)
+        {
+            var set = Load(Pack("ModA", "a", xml));
+
+            var issue = Assert.Single(set.Issues, i => !i.IsWarning);
+            Assert.Contains(message, issue.Message);
+            Assert.Equal(3, issue.Line);
+            Assert.EndsWith("bands.xml", issue.File);
+            Assert.Equal(0, set.Bands.Count);
+        }
+
+        [Theory]
+        [InlineData("name=\"Plain\"", "text id")]
+        [InlineData("cultures=\" , \"", "cultures is empty")]
+        public void SomeMistakesAreOnlyWarnings(string attribute, string message)
+        {
+            var set = Load(Pack("ModA", "a", $"<Band id=\"a:x\" troop=\"t\" size=\"8\" {attribute}/>"));
+
+            var issue = Assert.Single(set.Issues);
+            Assert.True(issue.IsWarning);
+            Assert.Contains(message, issue.Message);
+            Assert.True(set.Bands.Contains("a:x"));
+        }
+
+        [Fact]
+        public void ALaterPackReplacesOrRemovesABand()
+        {
+            var a = Pack("ModA", "a", "<Band id=\"a:x\" troop=\"t\" size=\"8\"/><Band id=\"a:y\" troop=\"t\" size=\"8\"/>");
+            var b = Pack("ModB", "b", "<Band id=\"a:x\" troop=\"u\" size=\"5\"/><Band id=\"a:y\" mode=\"remove\"/>");
+
+            var set = Load(a, b);
+
+            Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
+            Assert.Equal("u", set.Bands.Find("a:x")!.TroopId);
+            Assert.Equal("b", set.Bands.Get("a:x")!.PackId);
+            Assert.False(set.Bands.Contains("a:y"));
+            Assert.Equal(2, set.Overrides.Count);
+        }
+
+        [Fact]
+        public void WithATroopCatalogABandWithAMissingTroopIsDroppedAndReported()
+        {
+            var set = Load(new FakeCatalog("real"), Pack("ModA", "a", "<Band id=\"a:ok\" troop=\"real\" size=\"8\"/>\n<Band id=\"a:ghost\" troop=\"troop:ghost\" size=\"8\"/>"));
+
+            Assert.True(set.Bands.Contains("a:ok"));
+            Assert.False(set.Bands.Contains("a:ghost"));
+            var issue = Assert.Single(set.Issues);
+            Assert.False(issue.IsWarning);
+            Assert.Contains("\"ghost\"", issue.Message);
+            Assert.Equal(4, issue.Line);
+        }
+
+        [Fact]
+        public void WithoutACatalogTroopsAreNotChecked()
+        {
+            var set = Load(Pack("ModA", "a", "<Band id=\"a:ghost\" troop=\"ghost\" size=\"8\"/>"));
+
+            Assert.Empty(set.Issues);
+            Assert.True(set.Bands.Contains("a:ghost"));
+        }
+
+        [Fact]
+        public void DropMissingTroopsLaterRemovesBandsAndACatalogThatThrowsOnlyWarns()
+        {
+            var set = Load(Pack("ModA", "a", "<Band id=\"a:ghost\" troop=\"ghost\" size=\"8\"/>"));
+
+            var warned = ContentLoader.DropMissingTroops(set, new FakeCatalog { Throws = true });
+            Assert.True(Assert.Single(warned).IsWarning);
+            Assert.True(set.Bands.Contains("a:ghost"));
+
+            var dropped = ContentLoader.DropMissingTroops(set, new FakeCatalog());
+            Assert.False(Assert.Single(dropped).IsWarning);
+            Assert.False(set.Bands.Contains("a:ghost"));
+        }
+
+        private static ContentSet Load(params PackSource[] sources) => Load(null, sources);
+
+        private static ContentSet Load(ITroopCatalog? troops, params PackSource[] sources) =>
+            new ContentLoader(ScriptTypeRegistry.CreateDefault(), troops).Load(sources);
+
+        /// <summary>Writes a pack with one bands.xml. The body starts on line 3.</summary>
+        private PackSource Pack(string moduleId, string packId, string body)
+        {
+            var source = new PackSource(moduleId, Path.Combine(_root, moduleId, "ModuleData", "LOA"));
+            Directory.CreateDirectory(source.Directory);
+            File.WriteAllText(Path.Combine(source.Directory, PackManifest.FileName), $"<LoaPack id=\"{packId}\" apiVersion=\"1\"/>");
+            File.WriteAllText(Path.Combine(source.Directory, "bands.xml"), "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Bands>\n" + body + "\n</Bands>");
+            return source;
+        }
+    }
+
+    public class ShippedBandTests
+    {
+        private static readonly ContentSet Shipped = LoadShipped();
+
+        [Fact]
+        public void LoaShipsBandsForEveryCulture()
+        {
+            var troops = Shipped.Bands.Entries.Select(e => e.Value.TroopId).ToList();
+
+            foreach (var culture in new[] { "imperial_", "sturgian_", "aserai_", "battanian_", "khuzait_", "vlandian_" })
+            {
+                Assert.True(troops.Count(t => t.StartsWith(culture, StringComparison.Ordinal)) >= 9, culture);
+            }
+        }
+
+        [Fact]
+        public void EveryShippedBandIsTaggedCalradiaAndUnderLoasNamespace()
+        {
+            Assert.All(Shipped.Bands.Entries, e =>
+            {
+                Assert.StartsWith("loa:", e.Id);
+                Assert.Equal("calradia", e.Value.Setting);
+            });
+        }
+
+        [Fact]
+        public void EliteBandsAreRewardsOnly()
+        {
+            var rewardOnly = Shipped.Bands.Entries.Where(e => !e.Value.Market).Select(e => e.Value).ToList();
+
+            Assert.Equal(6, rewardOnly.Count);
+            Assert.All(rewardOnly, t => Assert.InRange(t.Size, 5, 6));
+            Assert.All(Shipped.Bands.Entries.Where(e => e.Value.Market), e => Assert.True(e.Value.Weight > 0, e.Id));
+        }
+
+        private static ContentSet LoadShipped()
+        {
+            for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+            {
+                if (File.Exists(Path.Combine(dir.FullName, "LOA.sln")))
+                {
+                    var source = new PackSource("LOA", Path.Combine(dir.FullName, "src", "LOA.Content", "ModuleData", "LOA"));
+                    return new ContentLoader(ScriptTypeRegistry.CreateDefault()).Load(new[] { source });
+                }
+            }
+
+            throw new InvalidOperationException("Could not find LOA.sln above " + AppContext.BaseDirectory);
+        }
+    }
+
+    public class SavedBandTests
+    {
+        [Fact]
+        public void ABandRoundTrips()
+        {
+            var original = new Band(4, "loa:imperial_legionary", "imperial_legionary", 8, 812.5, "market:town_EN1");
+
+            Assert.True(SavedBand.From(original).TryRestore(out var restored, out var error), error);
+
+            Assert.Equal(original.ToString(), restored!.ToString());
+            Assert.Equal(812.5, restored.AcquiredDay);
+            Assert.Equal("market:town_EN1", restored.Source);
+        }
+
+        [Fact]
+        public void BadRecordsAreSkippedWithAReason()
+        {
+            var saved = new List<SavedBand?>
+            {
+                new SavedBand(1, "loa:a", "t", 8, 1, "x"),
+                new SavedBand(0, "loa:b", "t", 8, 1, "x"),
+                new SavedBand(2, null, "t", 8, 1, "x"),
+                new SavedBand(3, "loa:c", " ", 8, 1, "x"),
+                new SavedBand(4, "loa:d", "t", 0, 1, "x"),
+                null,
+                new SavedBand(5, "loa:e", "t", 8, double.NaN, null),
+            };
+
+            var bands = SavedBand.RestoreAll(saved, out var skipped);
+
+            Assert.Equal(new[] { 1, 5 }, bands.Select(b => b.Number).ToArray());
+            Assert.Equal(0d, bands[1].AcquiredDay);
+            Assert.Equal(string.Empty, bands[1].Source);
+            Assert.Equal(5, skipped.Count);
+        }
+
+        [Fact]
+        public void NoSavedBandsIsAnEmptyList()
+        {
+            Assert.Empty(SavedBand.RestoreAll(null, out var skipped));
+            Assert.Empty(skipped);
+        }
+
+        [Fact]
+        public void AnOfferRoundTripsWithItsSoldFlag()
+        {
+            var original = new MarketOffer("town_EN1", 14, 2, "loa:imperial_legionary", sold: true);
+
+            Assert.True(SavedMarketOffer.From(original).TryRestore(out var restored, out var error), error);
+
+            Assert.Equal(original.ToString(), restored!.ToString());
+            Assert.True(restored.Sold);
+        }
+
+        [Fact]
+        public void BadOffersAreSkippedWithAReason()
+        {
+            var offers = SavedMarketOffer.RestoreAll(new List<SavedMarketOffer?>
+            {
+                new SavedMarketOffer("town_a", 1, 0, "loa:a", false),
+                new SavedMarketOffer(null, 1, 1, "loa:a", false),
+                new SavedMarketOffer("town_a", 1, -1, "loa:a", false),
+                new SavedMarketOffer("town_a", -1, 2, "loa:a", false),
+                new SavedMarketOffer("town_a", 1, 3, "", false),
+                null,
+            }, out var skipped);
+
+            Assert.Single(offers);
+            Assert.Equal(5, skipped.Count);
+        }
+    }
+
+    public class TavernLockdownTests
+    {
+        [Theory]
+        [InlineData(true, true, true, true)]
+        [InlineData(true, true, false, false)]
+        [InlineData(true, false, true, false)]
+        [InlineData(false, true, true, false)]
+        public void TavernMercenariesCloseOnlyForAdventurersUnderLockdownWithBandsOn(bool lockdown, bool bands, bool adventurer, bool closed)
+        {
+            var settings = new DefaultLoaSettings { RecruitmentLockdown = lockdown, BandsEnabled = bands };
+
+            Assert.Equal(closed, RecruitmentLockdown.ClosesTavernMercenaries(settings, adventurer));
+        }
+
+        [Fact]
+        public void BandsAreOnByDefault() => Assert.True(new DefaultLoaSettings().BandsEnabled);
+    }
+}

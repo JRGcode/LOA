@@ -13,7 +13,11 @@ namespace LOA.Integration.Content
     {
         private const string SystemName = "Content";
 
-        public static ContentSet Reload()
+        /// <param name="checkTroops">
+        /// Check band troop ids against the game. False at campaign start (OnGameStart), where the game hasn't
+        /// loaded its troops yet; <see cref="CheckBandTroops"/> runs at session launch instead.
+        /// </param>
+        public static ContentSet Reload(bool checkTroops = true)
         {
             // Other mods may add condition and effect types; register them before any XML names them.
             foreach (var assembly in GameModules.AssembliesReferencingLoa())
@@ -26,17 +30,35 @@ namespace LOA.Integration.Content
 
             var includeOthers = LoaServices.Settings.LoadContentPacks;
             var sources = PackSource.Select(GameModules.PackSources(), includeOthers);
-            var set = new ContentLoader(LoaServices.ScriptTypes).Load(sources);
+            var set = new ContentLoader(LoaServices.ScriptTypes, checkTroops ? new CampaignTroops() : null).Load(sources);
             LoaServices.UseContent(set);
             Log(set, includeOthers);
             return set;
+        }
+
+        /// <summary>Drops loaded bands whose troop the game doesn't have, and logs each one. Runs at session launch.</summary>
+        public static void CheckBandTroops()
+        {
+            var set = LoaServices.Content;
+            if (set == null)
+            {
+                return;
+            }
+
+            var issues = ContentLoader.DropMissingTroops(set, new CampaignTroops());
+            foreach (var issue in issues)
+            {
+                LoaLog.Error(SystemName, issue.ToString());
+            }
+
+            LoaLog.Info(SystemName, $"Checked band troops: {set.Bands.Count} band(s) usable, {issues.Count} dropped or not checked");
         }
 
         /// <summary>One line for the console and the log.</summary>
         public static string Summary(ContentSet set) =>
             $"Loaded {set.Packs.Count} pack(s) ({string.Join(", ", set.Packs.Select(p => p.Id))}): "
             + $"{set.ScriptedConditions.Count} scripted condition(s), {set.ScriptedEffects.Count} scripted effect(s), "
-            + $"{set.Overrides.Count} override(s), {set.ErrorCount} error(s), {set.WarningCount} warning(s).";
+            + $"{set.Bands.Count} band(s), {set.Overrides.Count} override(s), {set.ErrorCount} error(s), {set.WarningCount} warning(s).";
 
         private static void Log(ContentSet set, bool includeOthers)
         {

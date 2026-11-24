@@ -11,12 +11,16 @@ Rules:
 | Number | Type | System | Added in | Status |
 | --- | --- | --- | --- | --- |
 | 1 | `SavedModifier` (fields 1 to 7) | Modifiers | F04 | live |
+| 2 | `SavedBand` (fields 1 to 6) | Bands | C01 | live |
+| 3 | `SavedMarketOffer` (fields 1 to 5) | Bands (market) | C02 | live |
 
 Containers need no number, but list them here so nobody removes one an old save still uses.
 
 | Container | System | Added in | Status |
 | --- | --- | --- | --- |
 | `List<SavedModifier>` | Modifiers | F04 | live |
+| `List<SavedBand>` | Bands | C01 | live |
+| `List<SavedMarketOffer>` | Bands (market) | C02 | live |
 
 ## Behaviour data keys
 
@@ -27,3 +31,5 @@ Campaign behaviours also save base-game types (strings, bools, `List<string>`) u
 | `loa_adventurer_clans` | `List<string>` (clan string ids) | `AdventurerBehavior` | F03 | live |
 | `loa_adventurer_initialized` | `bool` | `AdventurerBehavior` | F03 | live |
 | `loa_modifiers` | `List<SavedModifier>` | `ModifierBehavior` | F04 | live |
+| `loa_bands` | `List<SavedBand>` | `BandsBehavior` | C01 | live |
+| `loa_market_offers` | `List<SavedMarketOffer>` (current week only) | `BandsBehavior` | C02 | live |

@@ -34,6 +34,9 @@ namespace LOA.Services.Content
         public ContentRegistry<ScriptedBlock<IEffect>> ScriptedEffects { get; } =
             new ContentRegistry<ScriptedBlock<IEffect>>("scripted effect", ScriptedBlock<IEffect>.Merge);
 
+        /// <summary>&lt;Band&gt; templates: what markets sell and rewards hand out. Bands can't be merged.</summary>
+        public ContentRegistry<BandTemplate> Bands { get; } = new ContentRegistry<BandTemplate>("band", null);
+
         public ICondition? FindCondition(string id)
         {
             var block = ScriptedConditions.Find(id);

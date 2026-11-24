@@ -1,0 +1,261 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LOA.Services;
+using LOA.Services.Content;
+using LOA.Services.Modifiers;
+using LOA.Services.Scripting;
+
+namespace LOA.Systems.Bands
+{
+    /// <summary>Why a band action didn't happen. The menus and console turn these into text.</summary>
+    public enum BandFailure
+    {
+        None,
+        NoTroop,
+        NoMenAdded,
+        NotFound,
+        AlreadyFull,
+        NotEnoughGold,
+        NoPlayer,
+        OverCapacity,
+        AlreadySold,
+        NotInTown,
+        NoOffer,
+    }
+
+    /// <summary>What a band action did: the band, men moved and gold paid, or why it failed.</summary>
+    public sealed class BandResult
+    {
+        private BandResult(BandFailure failure, Band? band, int men, int gold, bool overCapacity)
+        {
+            Failure = failure;
+            Band = band;
+            Men = men;
+            Gold = gold;
+            OverCapacity = overCapacity;
+        }
+
+        public bool Ok => Failure == BandFailure.None;
+
+        public BandFailure Failure { get; }
+
+        public Band? Band { get; }
+
+        /// <summary>Men added (give, buy, refill) or removed (dismiss).</summary>
+        public int Men { get; }
+
+        /// <summary>Gold paid, 0 or more.</summary>
+        public int Gold { get; }
+
+        /// <summary>True if the action left the party holding more bands than its capacity.</summary>
+        public bool OverCapacity { get; }
+
+        public static BandResult Fail(BandFailure failure, Band? band = null) => new BandResult(failure, band, 0, 0, false);
+
+        public static BandResult Done(Band band, int men, int gold, bool overCapacity = false) => new BandResult(BandFailure.None, band, men, gold, overCapacity);
+    }
+
+    /// <summary>
+    /// Band rules over the ledger and the roster: capacity, giving, dismissing, refilling and disbanding.
+    /// Holds no state of its own, so LoaServices makes one on demand. Design: "Troops and rewards", Unit
+    /// acquisition. Decisions are in docs/tasks/C01-bands.md.
+    /// </summary>
+    public sealed class BandService
+    {
+        /// <summary>Bands the party holds before camp upgrades and Paths add to roster_capacity.</summary>
+        public const int BaseCapacity = 3;
+
+        private readonly BandLedger _ledger;
+        private readonly ITroopWorld _troops;
+        private readonly IGameWorld _world;
+        private readonly ModifierService _modifiers;
+        private readonly IGameClock _clock;
+
+        public BandService(BandLedger ledger, ITroopWorld troops, IGameWorld world, ModifierService modifiers, IGameClock clock)
+        {
+            _ledger = ledger ?? throw new ArgumentNullException(nameof(ledger));
+            _troops = troops ?? throw new ArgumentNullException(nameof(troops));
+            _world = world ?? throw new ArgumentNullException(nameof(world));
+            _modifiers = modifiers ?? throw new ArgumentNullException(nameof(modifiers));
+            _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        }
+
+        public BandLedger Ledger => _ledger;
+
+        /// <summary>How many bands the party can hold: 3 plus roster_capacity, never below 0.</summary>
+        public int Capacity
+        {
+            get
+            {
+                var value = CapacityBreakdown.ApplyTo(BaseCapacity);
+                return float.IsNaN(value) ? BaseCapacity : Math.Max(0, (int)Math.Round(value, MidpointRounding.AwayFromZero));
+            }
+        }
+
+        /// <summary>The roster_capacity modifiers, for the capacity tooltip.</summary>
+        public StatBreakdown CapacityBreakdown => _modifiers.Calculate(StatKeys.RosterCapacity);
+
+        public bool HasRoom => _ledger.Count < Capacity;
+
+        /// <summary>Brings each band's Current up to date with the roster. Returns unbanded men per troop id.</summary>
+        public IReadOnlyDictionary<string, int> Reconcile() => _ledger.Reconcile(_troops.GetPartyCount);
+
+        /// <summary>
+        /// Adds a full band from a template to the party: the men join the roster and the band joins the
+        /// ledger. Capacity is not checked: rewards and the console may go over it (the result says so).
+        /// </summary>
+        public BandResult Give(BandTemplate template, string source)
+        {
+            if (template == null)
+            {
+                throw new ArgumentNullException(nameof(template));
+            }
+
+            if (_troops.GetTroop(template.TroopId) == null)
+            {
+                return BandResult.Fail(BandFailure.NoTroop);
+            }
+
+            Reconcile();
+            var added = _troops.AddToParty(template.TroopId, template.Size);
+            if (added <= 0)
+            {
+                return BandResult.Fail(BandFailure.NoMenAdded);
+            }
+
+            var band = _ledger.Add(template.Id, template.TroopId, template.Size, _clock.Now, source, added);
+            Reconcile();
+            return BandResult.Done(band, added, 0, _ledger.Count > Capacity);
+        }
+
+        /// <summary>Sends a band's men away and drops it from the ledger.</summary>
+        public BandResult Dismiss(int number)
+        {
+            Reconcile();
+            var band = _ledger.Find(number);
+            if (band == null)
+            {
+                return BandResult.Fail(BandFailure.NotFound);
+            }
+
+            var removed = band.Current > 0 ? _troops.RemoveFromParty(band.TroopId, band.Current) : 0;
+            _ledger.Remove(number);
+            Reconcile();
+            return BandResult.Done(band, removed, 0);
+        }
+
+        /// <summary>The price of refilling a band: the game's recruit price per missing man, then band_refill_cost.</summary>
+        public PriceQuote QuoteRefill(Band band)
+        {
+            if (band == null)
+            {
+                throw new ArgumentNullException(nameof(band));
+            }
+
+            return PriceQuote.Create(_troops.GetRecruitCost(band.TroopId), band.Missing, 1f, _modifiers.Calculate(StatKeys.BandRefillCost));
+        }
+
+        /// <summary>Refills one band to full for gold. Call it in a town; the menu checks that.</summary>
+        public BandResult Refill(int number)
+        {
+            Reconcile();
+            var band = _ledger.Find(number);
+            if (band == null)
+            {
+                return BandResult.Fail(BandFailure.NotFound);
+            }
+
+            return RefillReconciled(band);
+        }
+
+        /// <summary>Refills every band that is short, in band order, while the gold lasts.</summary>
+        public IReadOnlyList<BandResult> RefillAll()
+        {
+            Reconcile();
+            var results = new List<BandResult>();
+            foreach (var band in _ledger.Bands.Where(b => !b.IsFull).ToList())
+            {
+                results.Add(RefillReconciled(band));
+            }
+
+            return results;
+        }
+
+        /// <summary>The cost of refilling every band that is short, and how many men that is.</summary>
+        public int QuoteRefillAll(out int men)
+        {
+            Reconcile();
+            men = 0;
+            var total = 0L;
+            foreach (var band in _ledger.Bands.Where(b => !b.IsFull))
+            {
+                men += band.Missing;
+                total += QuoteRefill(band).Total;
+            }
+
+            return (int)Math.Min(int.MaxValue, total);
+        }
+
+        /// <summary>Drops every band with no men left in the roster. Returns the bands dropped.</summary>
+        public IReadOnlyList<Band> DisbandEmpty()
+        {
+            Reconcile();
+            var empty = _ledger.Bands.Where(b => b.IsEmpty).ToList();
+            foreach (var band in empty)
+            {
+                _ledger.Remove(band.Number);
+            }
+
+            return empty;
+        }
+
+        /// <summary>Takes gold from the player. False if there is no player or not enough gold.</summary>
+        internal bool TryPay(int cost, out BandFailure failure)
+        {
+            var hero = _world.MainHeroId;
+            if (string.IsNullOrEmpty(hero))
+            {
+                failure = BandFailure.NoPlayer;
+                return false;
+            }
+
+            if (cost > 0 && _world.GetGold(hero!) < cost)
+            {
+                failure = BandFailure.NotEnoughGold;
+                return false;
+            }
+
+            if (cost > 0)
+            {
+                _world.ChangeGold(hero!, -cost);
+            }
+
+            failure = BandFailure.None;
+            return true;
+        }
+
+        private BandResult RefillReconciled(Band band)
+        {
+            if (band.IsFull)
+            {
+                return BandResult.Fail(BandFailure.AlreadyFull, band);
+            }
+
+            if (_troops.GetTroop(band.TroopId) == null)
+            {
+                return BandResult.Fail(BandFailure.NoTroop, band);
+            }
+
+            var quote = QuoteRefill(band);
+            if (!TryPay(quote.Total, out var failure))
+            {
+                return BandResult.Fail(failure, band);
+            }
+
+            var added = _troops.AddToParty(band.TroopId, band.Missing);
+            Reconcile();
+            return BandResult.Done(band, added, quote.Total);
+        }
+    }
+}

@@ -33,5 +33,10 @@ namespace LOA.Integration.Settings
             HintText = "{=loa_settings_content_packs_hint}Load LOA events, scripts and other content from other modules. Off loads only LOA's own content. Takes effect at the next campaign start or loa.reload.")]
         [SettingPropertyGroup("{=loa_settings_group_content}Content packs", GroupOrder = 1)]
         public bool LoadContentPacks { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_bands}Bands and mercenary market", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_bands_hint}Troops come in bands, bought and refilled at each town's mercenary market, which replaces tavern mercenaries for adventurers. Off hides the market and brings tavern mercenaries back; troops already in the party stay.")]
+        [SettingPropertyGroup("{=loa_settings_group_bands}Bands", GroupOrder = 2)]
+        public bool BandsEnabled { get; set; } = true;
     }
 }
