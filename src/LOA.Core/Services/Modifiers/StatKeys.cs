@@ -25,6 +25,21 @@ namespace LOA.Services.Modifiers
 
         /// <summary>The extra cost of rough and hard ground. Percent (-0.25 = a quarter less); read by ProvisionService.</summary>
         public const string ProvisionsTerrainCost = "provisions_terrain_cost";
+
+        /// <summary>The party's daily healing, regulars and heroes. Percent; read by LoaPartyHealingModel.</summary>
+        public const string PartyHealing = "party_healing";
+
+        /// <summary>The chance a wounded man dies instead of being wounded. Percent (-0.10 = 10% fewer deaths); read by LoaPartyHealingModel.</summary>
+        public const string BattleDeaths = "battle_deaths";
+
+        /// <summary>How far the party sees on the map. Flat (map units, 12 by day); read by LoaMapVisibilityModel.</summary>
+        public const string MapSight = "map_sight";
+
+        /// <summary>The party's share of gold plundered from beaten parties. Percent; read by LoaBattleRewardModel.</summary>
+        public const string BattleGold = "battle_gold";
+
+        /// <summary>The value of items looted from the fallen after a battle. Percent; read by LoaBattleRewardModel.</summary>
+        public const string BattleLoot = "battle_loot";
     }
 
     /// <summary>A stat's rules. For now only the cap on LOA's summed percent bonus.</summary>
@@ -57,6 +72,11 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.ProvisionsUse, null),
             new StatDefinition(StatKeys.ProvisionsCapacity, null),
             new StatDefinition(StatKeys.ProvisionsTerrainCost, null),
+            new StatDefinition(StatKeys.PartyHealing, null),
+            new StatDefinition(StatKeys.BattleDeaths, null),
+            new StatDefinition(StatKeys.MapSight, null),
+            new StatDefinition(StatKeys.BattleGold, null),
+            new StatDefinition(StatKeys.BattleLoot, null),
         };
     }
 }

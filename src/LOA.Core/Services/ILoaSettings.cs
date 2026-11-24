@@ -23,6 +23,9 @@ namespace LOA.Services
 
         /// <summary>The adventurer's party pays no daily troop wages. Off restores vanilla wages.</summary>
         bool AdventurerWagesOff { get; }
+
+        /// <summary>Camp upgrades and the company purpose. Off removes their bonuses and hides them from the camp; what was built is kept.</summary>
+        bool CampEnabled { get; }
     }
 
     /// <summary>The design's defaults: full lockdown.</summary>
@@ -39,5 +42,7 @@ namespace LOA.Services
         public bool ProvisionsEnabled { get; set; } = true;
 
         public bool AdventurerWagesOff { get; set; } = true;
+
+        public bool CampEnabled { get; set; } = true;
     }
 }

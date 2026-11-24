@@ -14,6 +14,7 @@ Current schemas:
 | `LoaPack.xsd` | `<LoaPack>` | A pack's `pack.xml` manifest: its id and API version |
 | `Scripts.xsd` | `<Scripts>` | Named scripted conditions and effects that other content reuses |
 | `Bands.xsd` | `<Bands>` | Band templates: the troop bands the camp recruits and rewards hand out |
+| `Camp.xsd` | `<Camp>` | Camp upgrades and their tiers, and the company purposes |
 
 Check all content with:
 

@@ -48,5 +48,10 @@ namespace LOA.Integration.Settings
             HintText = "{=loa_settings_wages_off_hint}Your party pays no daily wages. Men are paid in provisions, loot and glory instead. Off restores vanilla wages.")]
         [SettingPropertyGroup("{=loa_settings_group_upkeep}Upkeep", GroupOrder = 3)]
         public bool AdventurerWagesOff { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_camp}Camp upgrades and purpose", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_camp_hint}Build upgrades at your camp with gold and days, and choose what your company is for. Each gives standing bonuses. Off removes those bonuses and hides them from the camp; what you built is kept for when you switch it on again.")]
+        [SettingPropertyGroup("{=loa_settings_group_camp}Camp", GroupOrder = 4)]
+        public bool CampEnabled { get; set; } = true;
     }
 }

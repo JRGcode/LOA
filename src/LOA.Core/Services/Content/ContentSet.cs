@@ -37,6 +37,12 @@ namespace LOA.Services.Content
         /// <summary>&lt;Band&gt; templates: what the camp recruits and rewards hand out. Bands can't be merged.</summary>
         public ContentRegistry<BandTemplate> Bands { get; } = new ContentRegistry<BandTemplate>("band", null);
 
+        /// <summary>&lt;Upgrade&gt;s the camp can build. Upgrades can't be merged.</summary>
+        public ContentRegistry<CampUpgradeTemplate> CampUpgrades { get; } = new ContentRegistry<CampUpgradeTemplate>("camp upgrade", null);
+
+        /// <summary>&lt;Purpose&gt;s the company can choose. Purposes can't be merged.</summary>
+        public ContentRegistry<CampPurposeTemplate> CampPurposes { get; } = new ContentRegistry<CampPurposeTemplate>("purpose", null);
+
         public ICondition? FindCondition(string id)
         {
             var block = ScriptedConditions.Find(id);

@@ -1,0 +1,439 @@
+using System;
+using System.IO;
+using System.Linq;
+using LOA.Services.Content;
+using LOA.Services.Modifiers;
+using LOA.Services.Scripting;
+using LOA.Systems.Camp;
+using Xunit;
+
+namespace LOA.Tests
+{
+    /// <summary>Writes camp content to a temp pack and loads it.</summary>
+    internal sealed class CampPack : IDisposable
+    {
+        private readonly string _root = Path.Combine(Path.GetTempPath(), "loa_camp_tests_" + Guid.NewGuid().ToString("N"));
+
+        /// <summary>Loads one camp.xml whose body starts on line 3.</summary>
+        public ContentSet Load(string body)
+        {
+            var source = new PackSource("ModA", Path.Combine(_root, "ModA", "ModuleData", "LOA"));
+            Directory.CreateDirectory(source.Directory);
+            File.WriteAllText(Path.Combine(source.Directory, PackManifest.FileName), "<LoaPack id=\"a\" apiVersion=\"1\"/>");
+            File.WriteAllText(Path.Combine(source.Directory, "camp.xml"), "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Camp>\n" + body + "\n</Camp>");
+            return new ContentLoader(ScriptTypeRegistry.CreateDefault(), null).Load(new[] { source });
+        }
+
+        public void Dispose()
+        {
+            try
+            {
+                Directory.Delete(_root, true);
+            }
+            catch (IOException)
+            {
+            }
+        }
+    }
+
+    public class CampDefinitionTests : IDisposable
+    {
+        private readonly CampPack _pack = new CampPack();
+
+        public void Dispose() => _pack.Dispose();
+
+        [Fact]
+        public void AnUpgradeLoadsWithTiersAndDefaults()
+        {
+            var set = _pack.Load(
+                "<Upgrade id=\"a:wagons\" order=\"5\" name=\"{=a_w}Wagons\">\n"
+                + "  <Tier gold=\"100\" days=\"2\"><Modifier stat=\"provisions_capacity\" value=\"0.25\"/></Tier>\n"
+                + "  <Tier gold=\"300\" days=\"0\"><Modifier stat=\"roster_capacity\" value=\"1\" kind=\"flat\"/></Tier>\n"
+                + "</Upgrade>");
+
+            Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
+            var upgrade = set.CampUpgrades.Find("a:wagons")!;
+            Assert.Equal(5, upgrade.Order);
+            Assert.Equal(2, upgrade.Tiers.Count);
+            Assert.Equal(ModifierKind.Percent, upgrade.Tier(1)!.Modifiers[0].Kind);
+            Assert.Equal(ModifierKind.Flat, upgrade.Tier(2)!.Modifiers[0].Kind);
+            Assert.Equal(300, upgrade.Tier(2)!.Gold);
+            Assert.Null(upgrade.Tier(0));
+            Assert.Null(upgrade.Tier(3));
+        }
+
+        [Fact]
+        public void APurposeLoadsAndUpcomingIsRead()
+        {
+            var set = _pack.Load(
+                "<Purpose id=\"a:merc\" name=\"{=a_m}Mercenary\" contracts=\"{=a_mc}War\"><Modifier stat=\"party_speed\" value=\"0.05\"/></Purpose>\n"
+                + "<Purpose id=\"a:scholar\" name=\"{=a_s}Scholar\" upcoming=\"true\"/>");
+
+            Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
+            Assert.False(set.CampPurposes.Find("a:merc")!.Upcoming);
+            Assert.Single(set.CampPurposes.Find("a:merc")!.Modifiers);
+            Assert.True(set.CampPurposes.Find("a:scholar")!.Upcoming);
+        }
+
+        [Theory]
+        [InlineData("<Upgrade id=\"a:x\" name=\"{=a}X\"><Tier gold=\"-1\" days=\"1\"/></Upgrade>")]
+        [InlineData("<Upgrade id=\"a:x\" name=\"{=a}X\"><Tier gold=\"1\" days=\"400\"/></Upgrade>")]
+        [InlineData("<Upgrade id=\"a:x\" name=\"{=a}X\" colour=\"red\"><Tier gold=\"1\" days=\"1\"/></Upgrade>")]
+        [InlineData("<Upgrade id=\"a:x\" name=\"{=a}X\"/>")]
+        [InlineData("<Upgrade id=\"a:x\" name=\"{=a}X\"><Tier gold=\"1\" days=\"1\"><Modifier stat=\"party_speed\" value=\"abc\"/></Tier></Upgrade>")]
+        public void BadUpgradesAreErrorsAndSkipped(string body)
+        {
+            var set = _pack.Load(body);
+
+            Assert.Contains(set.Issues, i => !i.IsWarning);
+            Assert.Null(set.CampUpgrades.Find("a:x"));
+        }
+
+        [Fact]
+        public void AnUnknownStatIsAWarningNotAnError()
+        {
+            var set = _pack.Load("<Upgrade id=\"a:x\" name=\"{=a}X\"><Tier gold=\"1\" days=\"1\"><Modifier stat=\"made_up\" value=\"1\"/></Tier></Upgrade>");
+
+            Assert.All(set.Issues, i => Assert.True(i.IsWarning));
+            Assert.Contains(set.Issues, i => i.IsWarning);
+            Assert.NotNull(set.CampUpgrades.Find("a:x"));
+        }
+    }
+
+    public class CampStateTests
+    {
+        [Fact]
+        public void SaveAndLoadRoundTrips()
+        {
+            var state = new CampState();
+            state.SetTier("loa:b", 2);
+            state.SetTier("loa:a", 1);
+
+            var saved = state.SaveTiers();
+            Assert.Equal(new[] { "loa:a=1", "loa:b=2" }, saved.ToArray());
+
+            var loaded = new CampState();
+            Assert.Equal(0, loaded.Load(saved, "loa:c", 1, 3, 500, "loa:merc", 42));
+            Assert.Equal(2, loaded.TierOf("loa:b"));
+            Assert.Equal("loa:c", loaded.Build!.UpgradeId);
+            Assert.Equal(3, loaded.Build.DaysLeft);
+            Assert.Equal(500, loaded.Build.GoldPaid);
+            Assert.Equal("loa:merc", loaded.PurposeId);
+            Assert.Equal(42, loaded.PurposeDay);
+        }
+
+        [Fact]
+        public void DamagedEntriesAreSkippedAndCounted()
+        {
+            var state = new CampState();
+            var skipped = state.Load(new[] { "loa:a=1", "nonsense", "=2", "loa:b=x", "loa:c=0" }, "loa:d", 0, 1, 1, "", 10);
+
+            Assert.Equal(5, skipped);
+            Assert.Equal(1, state.TierOf("loa:a"));
+            Assert.Single(state.Tiers);
+            Assert.Null(state.Build);
+            Assert.Null(state.PurposeId);
+            Assert.Null(state.PurposeDay);
+        }
+
+        [Fact]
+        public void ASaveFromBeforeTheCampLoadsEmpty()
+        {
+            var state = new CampState();
+            state.SetTier("loa:a", 3);
+
+            Assert.Equal(0, state.Load(null, null, 0, 0, 0, null, -1));
+            Assert.Empty(state.Tiers);
+            Assert.Null(state.Build);
+            Assert.Null(state.PurposeId);
+        }
+    }
+
+    public class CampServiceTests : IDisposable
+    {
+        private const string Content =
+            "<Upgrade id=\"a:wagons\" order=\"10\" name=\"{=a_w}Wagons\">\n"
+            + "  <Tier gold=\"1000\" days=\"2\"><Modifier stat=\"provisions_capacity\" value=\"0.25\"/></Tier>\n"
+            + "  <Tier gold=\"2500\" days=\"3\"><Modifier stat=\"provisions_capacity\" value=\"0.5\"/></Tier>\n"
+            + "</Upgrade>\n"
+            + "<Upgrade id=\"a:lodge\" order=\"20\" name=\"{=a_l}Lodge\">\n"
+            + "  <Tier gold=\"0\" days=\"0\"><Modifier stat=\"map_sight\" value=\"1\" kind=\"flat\"/></Tier>\n"
+            + "</Upgrade>\n"
+            + "<Purpose id=\"a:merc\" order=\"1\" name=\"{=a_m}Mercenary\"><Modifier stat=\"band_recruit_cost\" value=\"-0.15\"/></Purpose>\n"
+            + "<Purpose id=\"a:explorer\" order=\"2\" name=\"{=a_e}Explorer\"><Modifier stat=\"party_speed\" value=\"0.05\"/></Purpose>\n"
+            + "<Purpose id=\"a:scholar\" order=\"3\" name=\"{=a_s}Scholar\" upcoming=\"true\"><Modifier stat=\"party_speed\" value=\"0.5\"/></Purpose>";
+
+        private const double Year = 84;
+
+        private readonly CampPack _pack = new CampPack();
+        private readonly ScriptTestKit _kit = new ScriptTestKit();
+        private readonly CampState _state = new CampState();
+        private readonly CampService _camp;
+
+        public CampServiceTests()
+        {
+            var set = _pack.Load(Content);
+            Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
+            _camp = new CampService(_state, set.CampUpgrades, set.CampPurposes, _kit.World, _kit.Modifiers, _kit.Clock, Year);
+            _kit.World.Gold["main_hero"] = 5000;
+        }
+
+        public void Dispose() => _pack.Dispose();
+
+        private float Percent(string stat) => _kit.Modifiers.Calculate(stat).PercentTotal;
+
+        [Fact]
+        public void UpgradesAndPurposesComeInOrder()
+        {
+            Assert.Equal(new[] { "a:wagons", "a:lodge" }, _camp.Upgrades.Select(u => u.Id).ToArray());
+            Assert.Equal(new[] { "a:merc", "a:explorer", "a:scholar" }, _camp.Purposes.Select(p => p.Id).ToArray());
+        }
+
+        [Fact]
+        public void BuildingPaysUpFrontAndFinishesAfterItsDays()
+        {
+            var result = _camp.StartBuild("a:wagons");
+
+            Assert.True(result.Ok);
+            Assert.False(result.Finished);
+            Assert.Equal(4000, _kit.World.Gold["main_hero"]);
+            Assert.Equal(0, _camp.TierOf("a:wagons"));
+            Assert.Equal(0f, Percent(StatKeys.ProvisionsCapacity));
+
+            Assert.Null(_camp.AdvanceDay());
+            Assert.Equal(1, _state.Build!.DaysLeft);
+
+            var done = _camp.AdvanceDay();
+            Assert.NotNull(done);
+            Assert.True(done!.Finished);
+            Assert.Null(_state.Build);
+            Assert.Equal(1, _camp.TierOf("a:wagons"));
+            Assert.Equal(0.25f, Percent(StatKeys.ProvisionsCapacity), 3);
+        }
+
+        [Fact]
+        public void TheBonusShowsWithTheUpgradesName()
+        {
+            _camp.StartBuild("a:wagons");
+            _camp.FinishNow();
+
+            var modifier = Assert.Single(_kit.Modifiers.Calculate(StatKeys.ProvisionsCapacity).Modifiers);
+            Assert.Equal("{=a_w}Wagons", modifier.SourceName);
+            Assert.Equal(CampService.UpgradeSource("a:wagons"), modifier.SourceId);
+        }
+
+        [Fact]
+        public void TheNextTierReplacesTheLastOne()
+        {
+            _camp.SetTier("a:wagons", 1);
+            _camp.StartBuild("a:wagons");
+            _camp.FinishNow();
+
+            Assert.Equal(2, _camp.TierOf("a:wagons"));
+            Assert.Equal(0.5f, Percent(StatKeys.ProvisionsCapacity), 3);
+            Assert.Equal(5000 - 2500, _kit.World.Gold["main_hero"]);
+        }
+
+        [Fact]
+        public void OnlyOneBuildAtATime()
+        {
+            _camp.StartBuild("a:wagons");
+
+            var second = _camp.StartBuild("a:lodge");
+
+            Assert.Equal(CampFailure.BuildInProgress, second.Failure);
+            Assert.Equal(CampFailure.BuildInProgress, _camp.Choice(_camp.FindUpgrade("a:lodge")!).Failure);
+        }
+
+        [Fact]
+        public void NotEnoughGoldIsRefusedAndNothingIsTaken()
+        {
+            _kit.World.Gold["main_hero"] = 999;
+
+            Assert.Equal(CampFailure.NotEnoughGold, _camp.StartBuild("a:wagons").Failure);
+            Assert.Equal(999, _kit.World.Gold["main_hero"]);
+            Assert.Null(_state.Build);
+        }
+
+        [Fact]
+        public void CancellingRefundsEveryDenar()
+        {
+            _camp.StartBuild("a:wagons");
+            _camp.AdvanceDay();
+
+            var result = _camp.CancelBuild();
+
+            Assert.True(result.Ok);
+            Assert.Equal(1000, result.Gold);
+            Assert.Equal(5000, _kit.World.Gold["main_hero"]);
+            Assert.Null(_state.Build);
+            Assert.Equal(0, _camp.TierOf("a:wagons"));
+            Assert.Equal(CampFailure.NoBuild, _camp.CancelBuild().Failure);
+        }
+
+        [Fact]
+        public void AZeroDayTierIsBuiltAtOnce()
+        {
+            var result = _camp.StartBuild("a:lodge");
+
+            Assert.True(result.Finished);
+            Assert.Null(_state.Build);
+            Assert.Equal(1f, _kit.Modifiers.Calculate(StatKeys.MapSight).FlatTotal, 3);
+        }
+
+        [Fact]
+        public void AFullyBuiltUpgradeCantBeBuiltAgain()
+        {
+            _camp.SetTier("a:lodge", 1);
+
+            Assert.Equal(CampFailure.MaxTier, _camp.StartBuild("a:lodge").Failure);
+            Assert.Equal(CampFailure.NotFound, _camp.StartBuild("a:ghost").Failure);
+        }
+
+        [Fact]
+        public void SetTierIsClampedAndDropsABuildOfThatUpgrade()
+        {
+            _camp.StartBuild("a:wagons");
+
+            var result = _camp.SetTier("a:wagons", 9);
+
+            Assert.Equal(2, result.Tier);
+            Assert.Null(_state.Build);
+            Assert.Equal(0.5f, Percent(StatKeys.ProvisionsCapacity), 3);
+
+            _camp.SetTier("a:wagons", 0);
+            Assert.Equal(0f, Percent(StatKeys.ProvisionsCapacity));
+        }
+
+        [Fact]
+        public void ABuildWhoseContentIsGoneIsRefunded()
+        {
+            _state.Build = new CampBuild("a:ghost", 1, 2, 700);
+
+            var result = _camp.AdvanceDay();
+
+            Assert.NotNull(result);
+            Assert.False(result!.Finished);
+            Assert.Equal(700, result.Gold);
+            Assert.Equal(5700, _kit.World.Gold["main_hero"]);
+            Assert.Null(_state.Build);
+        }
+
+        [Fact]
+        public void TheFirstPurposeIsFreeAndLaterOnesCostGoldOncePerYear()
+        {
+            Assert.Equal(0, _camp.PurposeCost);
+            Assert.True(_camp.ChoosePurpose("a:merc").Ok);
+            Assert.Equal(5000, _kit.World.Gold["main_hero"]);
+            Assert.Equal(-0.15f, Percent(StatKeys.BandRecruitCost), 3);
+
+            Assert.Equal(CampService.PurposeChangeGold, _camp.PurposeCost);
+            Assert.Equal(CampFailure.SamePurpose, _camp.ChoosePurpose("a:merc").Failure);
+            Assert.Equal(CampFailure.PurposeCooldown, _camp.ChoosePurpose("a:explorer").Failure);
+            Assert.Equal(Year, _camp.PurposeCooldownLeft, 3);
+
+            _kit.Clock.Now += Year;
+            Assert.Equal(0, _camp.PurposeCooldownLeft);
+            Assert.True(_camp.ChoosePurpose("a:explorer").Ok);
+            Assert.Equal(5000 - CampService.PurposeChangeGold, _kit.World.Gold["main_hero"]);
+            Assert.Equal(0f, Percent(StatKeys.BandRecruitCost));
+            Assert.Equal(0.05f, Percent(StatKeys.PartySpeed), 3);
+        }
+
+        [Fact]
+        public void AChangeOfPurposeNeedsTheGold()
+        {
+            _camp.ChoosePurpose("a:merc");
+            _kit.Clock.Now += Year;
+            _kit.World.Gold["main_hero"] = 100;
+
+            Assert.Equal(CampFailure.NotEnoughGold, _camp.ChoosePurpose("a:explorer").Failure);
+            Assert.Equal("a:merc", _state.PurposeId);
+        }
+
+        [Fact]
+        public void ResettingTheCooldownLetsThePurposeChangeNow()
+        {
+            _camp.ChoosePurpose("a:merc");
+
+            _camp.ResetPurposeCooldown();
+
+            Assert.Equal(0, _camp.PurposeCooldownLeft);
+            Assert.True(_camp.ChoosePurpose("a:explorer").Ok);
+        }
+
+        [Fact]
+        public void AnUpcomingPurposeGivesNoBonusYet()
+        {
+            Assert.True(_camp.ChoosePurpose("a:scholar").Ok);
+
+            Assert.Equal(0f, Percent(StatKeys.PartySpeed));
+            Assert.Equal("a:scholar", _camp.Purpose!.Id);
+        }
+
+        [Fact]
+        public void ApplyingTwiceDoesntStackAndClearingTakesOnlyCampBonuses()
+        {
+            _kit.Modifiers.Add(new Modifier(StatKeys.PartySpeed, 0.1f, ModifierKind.Percent, "other:source", "Other"));
+            _camp.SetTier("a:wagons", 1);
+            _camp.ChoosePurpose("a:explorer");
+
+            _camp.ApplyModifiers();
+            _camp.ApplyModifiers();
+
+            Assert.Equal(0.25f, Percent(StatKeys.ProvisionsCapacity), 3);
+            Assert.Equal(0.15f, Percent(StatKeys.PartySpeed), 3);
+
+            Assert.Equal(2, _camp.ClearModifiers());
+            Assert.Equal(0.1f, Percent(StatKeys.PartySpeed), 3);
+            Assert.Equal(0f, Percent(StatKeys.ProvisionsCapacity));
+        }
+    }
+
+    public class CampMathTests
+    {
+        [Theory]
+        [InlineData(0.9f, 0f, 0.9f)]
+        [InlineData(0.9f, -0.5f, 0.95f)]
+        [InlineData(0.9f, -1f, 1f)]
+        [InlineData(0.9f, -2f, 1f)]
+        [InlineData(0.9f, 1f, 0.8f)]
+        [InlineData(1f, -0.5f, 1f)]
+        [InlineData(0f, 0.5f, 0f)]
+        public void BattleDeathsScaleTheChanceOfDying(float survival, float percent, float expected)
+        {
+            Assert.Equal(expected, CampMath.SurvivalWithDeaths(survival, percent), 4);
+        }
+
+        [Theory]
+        [InlineData(100f, 0.2f, 120f)]
+        [InlineData(100f, 0f, 100f)]
+        [InlineData(100f, -2f, 0f)]
+        public void ScaledNeverGoesBelowZero(float value, float percent, float expected)
+        {
+            Assert.Equal(expected, CampMath.Scaled(value, percent), 4);
+        }
+    }
+
+    public class ShippedCampTests
+    {
+        [Fact]
+        public void LoaShipsFiveUpgradesAndSixPurposes()
+        {
+            var repo = AppContext.BaseDirectory;
+            while (repo != null && !File.Exists(Path.Combine(repo, "LOA.sln")))
+            {
+                repo = Path.GetDirectoryName(repo);
+            }
+
+            var set = new ContentLoader(ScriptTypeRegistry.CreateDefault(), null)
+                .Load(new[] { new PackSource("LOA", Path.Combine(repo!, "src", "LOA.Content", "ModuleData", "LOA")) });
+
+            Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
+            Assert.Equal(5, set.CampUpgrades.Entries.Count());
+            Assert.Equal(6, set.CampPurposes.Entries.Count());
+            Assert.Equal(3, set.CampPurposes.Entries.Count(e => e.Value.Upcoming));
+            Assert.All(set.CampUpgrades.Entries, e => Assert.All(e.Value.Tiers, t => Assert.NotEmpty(t.Modifiers)));
+        }
+    }
+}

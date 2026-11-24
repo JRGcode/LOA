@@ -24,6 +24,8 @@ namespace LOA.Integration.Settings
 
         public bool AdventurerWagesOff => Current.AdventurerWagesOff;
 
+        public bool CampEnabled => Current.CampEnabled;
+
         private ILoaSettings Current
         {
             get

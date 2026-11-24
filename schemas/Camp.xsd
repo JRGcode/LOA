@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The camp: upgrades the company builds with gold and days, and the company purposes it can choose.
+  Each <Tier> lists the upgrade's whole effect at that tier; it replaces the tier before rather than adding
+  to it. An upgrade or purpose can't be merged: replace it whole, or remove it with mode="remove".
+  Stats are the modifier service's stat keys (party_speed, roster_capacity, provisions_use and so on). An
+  unknown stat loads with a warning and does nothing.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:include schemaLocation="shared/Scripting.xsd" />
+
+  <xs:simpleType name="CampMode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="replace">
+        <xs:annotation><xs:documentation>Add it, or replace an earlier one with the same id. The default.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="remove">
+        <xs:annotation><xs:documentation>Remove an earlier one. Needs only the id.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CampModifierKind">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="percent">
+        <xs:annotation><xs:documentation>A fraction: 0.10 is +10%, -0.15 is 15% less. The default.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="flat">
+        <xs:annotation><xs:documentation>Added to the stat before percentages, e.g. +1 band.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CampStatKey">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z][a-z0-9_]*" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CampGold">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="0" />
+      <xs:maxInclusive value="1000000" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CampDays">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="0" />
+      <xs:maxInclusive value="365" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="CampModifier">
+    <xs:attribute name="stat" type="CampStatKey" use="required">
+      <xs:annotation><xs:documentation>The stat key, e.g. "provisions_capacity".</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="value" type="xs:float" use="required" />
+    <xs:attribute name="kind" type="CampModifierKind" />
+  </xs:complexType>
+
+  <xs:element name="Camp">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="Upgrade">
+          <xs:annotation><xs:documentation>A camp upgrade, built one tier at a time.</xs:documentation></xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Tier" minOccurs="0" maxOccurs="5">
+                <xs:annotation><xs:documentation>One tier: its gold price, its building time in days, and the upgrade's whole effect once built. At least one unless mode="remove".</xs:documentation></xs:annotation>
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Modifier" type="CampModifier" minOccurs="0" maxOccurs="unbounded" />
+                  </xs:sequence>
+                  <xs:attribute name="gold" type="CampGold" use="required" />
+                  <xs:attribute name="days" type="CampDays" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="id" type="ContentId" use="required" />
+            <xs:attribute name="mode" type="CampMode" />
+            <xs:attribute name="name" type="xs:string">
+              <xs:annotation><xs:documentation>Display name with a text id, e.g. "{=mypack_camp_wagons}Wagons".</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="description" type="xs:string" />
+            <xs:attribute name="order" type="xs:int">
+              <xs:annotation><xs:documentation>Where it sits in the camp's list: lower first, then by id. Default 100.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="setting" type="xs:string" />
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Purpose">
+          <xs:annotation><xs:documentation>A company purpose: a standing bonus and the contracts it favours.</xs:documentation></xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Modifier" type="CampModifier" minOccurs="0" maxOccurs="unbounded" />
+            </xs:sequence>
+            <xs:attribute name="id" type="ContentId" use="required" />
+            <xs:attribute name="mode" type="CampMode" />
+            <xs:attribute name="name" type="xs:string" />
+            <xs:attribute name="description" type="xs:string" />
+            <xs:attribute name="contracts" type="xs:string">
+              <xs:annotation><xs:documentation>The contracts it favours, as text for the tooltip.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="upcoming" type="xs:boolean">
+              <xs:annotation><xs:documentation>true if its bonus comes with a later system (contracts); the tooltip says so.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="order" type="xs:int" />
+            <xs:attribute name="setting" type="xs:string" />
+          </xs:complexType>
+        </xs:element>
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

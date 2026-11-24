@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LOA's camp upgrades and company purposes (C05). Each tier lists the upgrade's whole effect at that tier.
+     Gold only for now; Prestige prices come with the Prestige system. Drill yard, workshop and shrine come
+     with the systems they feed. Purposes marked upcoming="true" get their bonus with contracts. -->
+<Camp>
+  <!-- Upgrades -->
+  <Upgrade id="loa:quartermasters_wagons" order="10"
+           name="{=loa_camp_quartermasters_wagons_name}Quartermaster's wagons"
+           description="{=loa_camp_quartermasters_wagons_text}More wagons and a quartermaster to run them: the company carries more provisions and wastes fewer.">
+    <Tier gold="1000" days="3">
+      <Modifier stat="provisions_capacity" value="0.25" />
+      <Modifier stat="provisions_use" value="-0.05" />
+    </Tier>
+    <Tier gold="2500" days="5">
+      <Modifier stat="provisions_capacity" value="0.50" />
+      <Modifier stat="provisions_use" value="-0.10" />
+    </Tier>
+    <Tier gold="5000" days="7">
+      <Modifier stat="provisions_capacity" value="0.75" />
+      <Modifier stat="provisions_use" value="-0.15" />
+    </Tier>
+  </Upgrade>
+
+  <Upgrade id="loa:barracks_tents" order="20"
+           name="{=loa_camp_barracks_tents_name}Barracks tents"
+           description="{=loa_camp_barracks_tents_text}Room under canvas for another band.">
+    <Tier gold="1500" days="4">
+      <Modifier stat="roster_capacity" value="1" kind="flat" />
+    </Tier>
+    <Tier gold="4000" days="6">
+      <Modifier stat="roster_capacity" value="2" kind="flat" />
+    </Tier>
+    <Tier gold="8000" days="8">
+      <Modifier stat="roster_capacity" value="3" kind="flat" />
+    </Tier>
+  </Upgrade>
+
+  <Upgrade id="loa:surgeons_tent" order="30"
+           name="{=loa_camp_surgeons_tent_name}Surgeon's tent"
+           description="{=loa_camp_surgeons_tent_text}Clean linen, sharp knives and someone who knows how to use them: the wounded heal faster and fewer of the fallen die.">
+    <Tier gold="1000" days="3">
+      <Modifier stat="party_healing" value="0.15" />
+      <Modifier stat="battle_deaths" value="-0.10" />
+    </Tier>
+    <Tier gold="2500" days="5">
+      <Modifier stat="party_healing" value="0.30" />
+      <Modifier stat="battle_deaths" value="-0.20" />
+    </Tier>
+    <Tier gold="5000" days="7">
+      <Modifier stat="party_healing" value="0.45" />
+      <Modifier stat="battle_deaths" value="-0.30" />
+    </Tier>
+  </Upgrade>
+
+  <Upgrade id="loa:scouts_lodge" order="40"
+           name="{=loa_camp_scouts_lodge_name}Scouts' lodge"
+           description="{=loa_camp_scouts_lodge_text}Outriders who range ahead of the march: the company sees further on the map.">
+    <Tier gold="800" days="2">
+      <Modifier stat="map_sight" value="1" kind="flat" />
+    </Tier>
+    <Tier gold="2000" days="4">
+      <Modifier stat="map_sight" value="2" kind="flat" />
+    </Tier>
+    <Tier gold="4000" days="6">
+      <Modifier stat="map_sight" value="3" kind="flat" />
+    </Tier>
+  </Upgrade>
+
+  <Upgrade id="loa:war_chest" order="50"
+           name="{=loa_camp_war_chest_name}War chest"
+           description="{=loa_camp_war_chest_text}A locked chest and a paymaster to count what goes in it: the company keeps more of the gold it takes from beaten enemies.">
+    <Tier gold="1500" days="4">
+      <Modifier stat="battle_gold" value="0.10" />
+    </Tier>
+    <Tier gold="3500" days="6">
+      <Modifier stat="battle_gold" value="0.20" />
+    </Tier>
+    <Tier gold="7000" days="8">
+      <Modifier stat="battle_gold" value="0.30" />
+    </Tier>
+  </Upgrade>
+
+  <!-- Purposes -->
+  <Purpose id="loa:mercenary" order="10"
+           name="{=loa_purpose_mercenary_name}Mercenary"
+           description="{=loa_purpose_mercenary_text}The company sells its swords. Bands know a paying employer when they see one."
+           contracts="{=loa_purpose_mercenary_contracts}Escorts, garrison duty and battles for hire">
+    <Modifier stat="band_recruit_cost" value="-0.15" />
+    <Modifier stat="band_refill_cost" value="-0.15" />
+  </Purpose>
+
+  <Purpose id="loa:explorer" order="20"
+           name="{=loa_purpose_explorer_name}Explorer"
+           description="{=loa_purpose_explorer_text}The company goes where the maps run out, travelling light and fast."
+           contracts="{=loa_purpose_explorer_contracts}Surveys, lost ruins and long journeys">
+    <Modifier stat="party_speed" value="0.05" />
+    <Modifier stat="provisions_use" value="-0.10" />
+  </Purpose>
+
+  <Purpose id="loa:freebooter" order="30"
+           name="{=loa_purpose_freebooter_name}Freebooter"
+           description="{=loa_purpose_freebooter_text}The company fights for what it can carry off the field."
+           contracts="{=loa_purpose_freebooter_contracts}Raids, bounties and plunder">
+    <Modifier stat="battle_loot" value="0.20" />
+  </Purpose>
+
+  <Purpose id="loa:scholar" order="40" upcoming="true"
+           name="{=loa_purpose_scholar_name}Scholar"
+           description="{=loa_purpose_scholar_text}The company seeks old knowledge and the relics that hold it."
+           contracts="{=loa_purpose_scholar_contracts}Artifact hunts and expeditions to ruins" />
+
+  <Purpose id="loa:legitimist" order="50" upcoming="true"
+           name="{=loa_purpose_legitimist_name}Legitimist"
+           description="{=loa_purpose_legitimist_text}The company serves a claim, and means to see it crowned."
+           contracts="{=loa_purpose_legitimist_contracts}Intrigue, envoys and service to claimants" />
+
+  <Purpose id="loa:brigand" order="60" upcoming="true"
+           name="{=loa_purpose_brigand_name}Brigand"
+           description="{=loa_purpose_brigand_text}The company answers to no one, and the roads pay its way."
+           contracts="{=loa_purpose_brigand_contracts}Smuggling, extortion and ambushes" />
+</Camp>

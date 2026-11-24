@@ -36,3 +36,10 @@ Campaign behaviours also save base-game types (strings, bools, `List<string>`) u
 | `loa_unlocked_bands` | `List<string>` (band template ids) | `BandsBehavior` | C03 | live |
 | `loa_provisions` | `float` (stockpile; missing in old saves, so 0) | `ProvisionsBehavior` | C04 | live |
 | `loa_provisions_converted` | `bool` (food already pooled into provisions) | `ProvisionsBehavior` | C04 | live |
+| `loa_camp_upgrades` | `List<string>` (`upgrade id=tier`) | `CampBehavior` | C05 | live |
+| `loa_camp_build` | `string` (upgrade id being built, empty for none) | `CampBehavior` | C05 | live |
+| `loa_camp_build_tier` | `int` | `CampBehavior` | C05 | live |
+| `loa_camp_build_days_left` | `int` | `CampBehavior` | C05 | live |
+| `loa_camp_build_paid` | `int` (gold refunded on cancel) | `CampBehavior` | C05 | live |
+| `loa_camp_purpose` | `string` (purpose id, empty for none) | `CampBehavior` | C05 | live |
+| `loa_camp_purpose_day` | `double` (campaign day of the last choice, -1 for none) | `CampBehavior` | C05 | live |

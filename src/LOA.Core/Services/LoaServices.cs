@@ -4,6 +4,7 @@ using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
 using LOA.State;
 using LOA.Systems.Bands;
+using LOA.Systems.Camp;
 using LOA.Systems.Provisions;
 
 namespace LOA.Services
@@ -26,6 +27,11 @@ namespace LOA.Services
         private static BandLedger? _bandLedger;
         private static BandUnlocks? _bandUnlocks;
         private static ProvisionStore? _provisionStore;
+        private static CampState? _campState;
+        private static double _daysInYear = DefaultDaysInYear;
+
+        /// <summary>Days in a campaign year in 1.5.7 (CampaignTime.DaysInYear), until the campaign sets it.</summary>
+        public const double DefaultDaysInYear = 84;
 
         /// <summary>The random source for system logic. Never call MBRandom directly.</summary>
         public static IRandom Random => _random ?? throw new InvalidOperationException("LoaServices is not initialized.");
@@ -79,6 +85,12 @@ namespace LOA.Services
         /// <summary>Recruiting bands from the camp. A new, stateless service each time.</summary>
         public static CampRecruitment Recruitment => new CampRecruitment(Bands, Troops, World, Modifiers, BandUnlocks, _content?.Bands);
 
+        /// <summary>The player's camp: upgrades, the build under way and the purpose. Saved by CampBehavior.</summary>
+        public static CampState CampState => _campState ?? throw new InvalidOperationException("LoaServices has no camp state.");
+
+        /// <summary>Camp rules over the state and the content. A new, stateless service each time.</summary>
+        public static CampService Camp => new CampService(CampState, _content?.CampUpgrades, _content?.CampPurposes, World, Modifiers, Clock, _daysInYear);
+
         /// <summary>True once a campaign (or a test) has set up the full set of services.</summary>
         public static bool IsReady => _random != null && _clock != null && _modifiers != null && _adventurers != null;
 
@@ -101,6 +113,7 @@ namespace LOA.Services
             _bandLedger = new BandLedger();
             _bandUnlocks = new BandUnlocks();
             _provisionStore = new ProvisionStore();
+            _campState = new CampState();
         }
 
         /// <summary>Sets the game world conditions and effects use. Called when a campaign starts, and by tests.</summary>
@@ -119,6 +132,12 @@ namespace LOA.Services
         public static void UseContent(ContentSet? content)
         {
             _content = content;
+        }
+
+        /// <summary>Sets the campaign's days in a year, the purpose cooldown. Called at session launch.</summary>
+        public static void UseDaysInYear(double days)
+        {
+            _daysInYear = days > 0 ? days : DefaultDaysInYear;
         }
 
         /// <summary>Sets where settings come from. Called once at module load, and by tests.</summary>

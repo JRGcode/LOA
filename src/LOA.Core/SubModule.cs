@@ -7,6 +7,7 @@ using LOA.Integration.Settings;
 using LOA.Services;
 using LOA.Systems.Adventurer;
 using LOA.Systems.Bands;
+using LOA.Systems.Camp;
 using LOA.Systems.Modifiers;
 using LOA.Systems.Provisions;
 using LOA.Systems.Recruitment;
@@ -87,6 +88,9 @@ namespace LOA
             starter.AddModel<MobilePartyFoodConsumptionModel>(new LoaFoodConsumptionModel());
             starter.AddModel<PartyWageModel>(new LoaPartyWageModel());
             starter.AddModel<PartyMoraleModel>(new LoaPartyMoraleModel());
+            starter.AddModel<PartyHealingModel>(new LoaPartyHealingModel());
+            starter.AddModel<MapVisibilityModel>(new LoaMapVisibilityModel());
+            starter.AddModel<BattleRewardModel>(new LoaBattleRewardModel());
         }
 
         private static void RegisterBehaviors(CampaignGameStarter starter)
@@ -97,6 +101,7 @@ namespace LOA
             starter.AddBehavior(new ModifierBehavior());
             starter.AddBehavior(new BandsBehavior());
             starter.AddBehavior(new ProvisionsBehavior());
+            starter.AddBehavior(new CampBehavior());
         }
     }
 }

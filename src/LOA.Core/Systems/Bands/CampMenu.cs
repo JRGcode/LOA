@@ -5,6 +5,7 @@ using System.Text;
 using LOA.Adapters;
 using LOA.Integration;
 using LOA.Services;
+using LOA.Systems.Camp;
 using LOA.Systems.Provisions;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.GameMenus;
@@ -16,9 +17,9 @@ using TaleWorlds.Localization;
 namespace LOA.Systems.Bands
 {
     /// <summary>
-    /// The camp menu, loa_camp: recruit, refill and disband bands from anywhere on the map. The Bands system
-    /// registers it for now; the Camp system takes it over when it is built, and the Gauntlet camp screen
-    /// replaces it later. Opened from the map with the camp hotkey (Integration/CampHotkey) or loa.camp, and
+    /// The camp menu, loa_camp: recruit, refill and disband bands from anywhere on the map, and (C05) build
+    /// upgrades and choose the purpose through Systems/Camp/CampUpgradeMenu. The Bands system registers it
+    /// for now; the Gauntlet camp screen replaces it later. Opened from the map with the camp hotkey (Integration/CampHotkey) or loa.camp, and
     /// left with GameMenu.ExitToLast, as BattleWreckageCampaignBehavior does in refs/1.5.7. Lists use
     /// MultiSelectionInquiryData and InquiryElement (TaleWorlds.Core), as PrisonBreakCampaignBehavior does.
     /// </summary>
@@ -47,6 +48,9 @@ namespace LOA.Systems.Bands
             starter.AddGameMenuOption(MenuId, "loa_camp_disband", "{=loa_camp_disband}Disband a band",
                 args => Guard(() => DisbandCondition(args)),
                 args => Guard(ShowDisbandList));
+
+            // Camp upgrades and purpose (C05), before "Break camp".
+            CampUpgradeMenu.AddOptions(starter, MenuId);
 
             starter.AddGameMenuOption(MenuId, "loa_camp_leave", "{=loa_camp_leave}Break camp",
                 args => Guard(() =>
@@ -139,6 +143,12 @@ namespace LOA.Systems.Bands
             if (Upkeep.ProvisionsApplyToPlayer())
             {
                 text.Append("\n\n").Append(ProvisionTexts.CampLine(LoaServices.Provisions));
+            }
+
+            var camp = CampUpgradeMenu.HeaderLines();
+            if (camp != null)
+            {
+                text.Append("\n\n").Append(camp);
             }
 
             MBTextManager.SetTextVariable("LOA_CAMP_TEXT", text.ToString());
@@ -415,7 +425,7 @@ namespace LOA.Systems.Bands
         // ---- Helpers ----
 
         /// <summary>Re-runs the menu's init and conditions, so the header and options show the new state.</summary>
-        private static void Refresh()
+        internal static void Refresh()
         {
             if (Campaign.Current?.CurrentMenuContext?.GameMenu?.StringId == MenuId)
             {
@@ -423,9 +433,9 @@ namespace LOA.Systems.Bands
             }
         }
 
-        private static void Message(TextObject text) => InformationManager.DisplayMessage(new InformationMessage(text.ToString()));
+        internal static void Message(TextObject text) => InformationManager.DisplayMessage(new InformationMessage(text.ToString()));
 
-        private static bool Guard(Func<bool> check)
+        internal static bool Guard(Func<bool> check)
         {
             try
             {
@@ -438,7 +448,7 @@ namespace LOA.Systems.Bands
             }
         }
 
-        private static void Guard(Action action)
+        internal static void Guard(Action action)
         {
             try
             {

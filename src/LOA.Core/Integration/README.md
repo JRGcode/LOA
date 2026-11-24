@@ -19,6 +19,14 @@ Prefer campaign events, then game models, then behaviours. A Harmony patch is th
 
 All three wrap BaseModel and use `Integration/Upkeep.cs` to decide whether they apply: the main party only, an adventurer clan, and the MCM switch on.
 
+## Game models (C05)
+
+- `LoaPartyHealingModel`: adds `party_healing` to the player party's daily healing for regulars and heroes (not prisoners), one tooltip line per source, and scales the chance a struck-down man dies by `battle_deaths`.
+- `LoaMapVisibilityModel`: adds `map_sight` to the player party's spotting range, then caps it at the game's maximum seeing range.
+- `LoaBattleRewardModel`: scales the player's share of plundered gold by `battle_gold` and the value of battle loot by `battle_loot`. Vanilla shows no tooltip for either, so the bonus is listed in the camp's upgrade and purpose hints and in `loa.camp_state` / `loa.bonuses`.
+
+These apply to the main party only, and only carry a value while the camp's modifiers are in the modifier service (Camp switch on, an adventurer). All three wrap BaseModel.
+
 ## Harmony patches
 
 `Patches/LoaPatches.Apply()` runs once in `SubModule.OnGameInitializationFinished`, with Harmony id `loa`. It must not run at module load. Patching runs the target class's static constructor, and `CampaignUIHelper`'s constructor calls `GameTexts.FindText`, which is null until a game exists. Patching at load broke that class and crashed character creation. Each patch looks up its target with AccessTools first. If the target is missing, LOA logs it and switches that feature off.

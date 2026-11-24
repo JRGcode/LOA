@@ -138,6 +138,9 @@ namespace LOA.Services.Content
                 case BandDefinitions.RootElement:
                     BandDefinitions.Load(root, file, pack, set);
                     break;
+                case CampDefinitions.RootElement:
+                    CampDefinitions.Load(root, file, pack, set);
+                    break;
                 case PackManifest.RootElement:
                     set.AddIssue(new ContentIssue(file, 1, $"only the {PackManifest.FileName} at the top of ModuleData/LOA is a manifest; this one was ignored", isWarning: true));
                     break;
