@@ -23,6 +23,7 @@ namespace LOA.State
             AddClassDefinition(typeof(SavedModifier), 1);
             AddClassDefinition(typeof(SavedBand), 2);
             AddClassDefinition(typeof(SavedMarketOffer), 3);
+            AddClassDefinition(typeof(LOA.Systems.Contracts.LoaContractQuest), 4);
         }
 
         protected override void DefineContainerDefinitions()

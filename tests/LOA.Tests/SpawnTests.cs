@@ -658,7 +658,7 @@ namespace LOA.Tests
     public class ShippedSpawnTests
     {
         [Fact]
-        public void LoaShipsOneSpawnPerBehaviour()
+        public void LoaShipsASpawnForEveryBehaviourAndEveryContract()
         {
             var repo = AppContext.BaseDirectory;
             while (repo != null && !File.Exists(Path.Combine(repo, "LOA.sln")))
@@ -671,8 +671,19 @@ namespace LOA.Tests
 
             Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
             var spawns = set.Spawns.Entries.Select(e => e.Value).ToList();
-            Assert.Equal(Enum.GetValues(typeof(SpawnBehaviour)).Cast<SpawnBehaviour>().OrderBy(b => b), spawns.Select(s => s.Behaviour).OrderBy(b => b));
+            Assert.Equal(Enum.GetValues(typeof(SpawnBehaviour)).Cast<SpawnBehaviour>().OrderBy(b => b), spawns.Select(s => s.Behaviour).Distinct().OrderBy(b => b));
             Assert.All(spawns, s => Assert.StartsWith("{=loa_spawn_", s.Name));
+
+            // C07: every shipped contract spawns a party LOA ships, and every tier is in reach of the board.
+            var contracts = set.Contracts.Entries.Select(e => e.Value).ToList();
+            Assert.NotEmpty(contracts);
+            Assert.All(contracts, c =>
+            {
+                Assert.NotNull(set.Spawns.Find(c.SpawnId));
+                Assert.StartsWith("{=loa_contract_", c.Title);
+                Assert.StartsWith("{=loa_contract_", c.Description);
+                Assert.Contains(c.Tiers, t => t.Renown == 0);
+            });
         }
     }
 }

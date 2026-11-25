@@ -16,6 +16,7 @@ Current schemas:
 | `Bands.xsd` | `<Bands>` | Band templates: the troop bands the camp recruits and rewards hand out |
 | `Camp.xsd` | `<Camp>` | Camp upgrades and their tiers, and the company purposes |
 | `Spawns.xsd` | `<Spawns>` | Spawn templates: the parties contracts, events and schemes put on the map, their troops, size and behaviour |
+| `Contracts.xsd` | `<Contracts>` | Contracts town notables post on the board: their type, spawn, time and pay by tier |
 
 Check all content with:
 

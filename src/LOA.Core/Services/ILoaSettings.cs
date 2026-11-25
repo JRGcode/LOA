@@ -29,6 +29,9 @@ namespace LOA.Services
 
         /// <summary>The PartySpawner puts contract and event parties on the map. Off removes every spawned party and spawns no more.</summary>
         bool SpawnerEnabled { get; }
+
+        /// <summary>The town contract board and contracts. Off cancels every contract with no penalty and hides the board; Prestige earned is kept.</summary>
+        bool ContractsEnabled { get; }
     }
 
     /// <summary>The design's defaults: full lockdown.</summary>
@@ -49,5 +52,7 @@ namespace LOA.Services
         public bool CampEnabled { get; set; } = true;
 
         public bool SpawnerEnabled { get; set; } = true;
+
+        public bool ContractsEnabled { get; set; } = true;
     }
 }

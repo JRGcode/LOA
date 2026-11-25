@@ -6,6 +6,7 @@ using LOA.Adapters;
 using LOA.Integration;
 using LOA.Services;
 using LOA.Systems.Camp;
+using LOA.Systems.Contracts;
 using LOA.Systems.Provisions;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.GameMenus;
@@ -51,6 +52,9 @@ namespace LOA.Systems.Bands
 
             // Camp upgrades and purpose (C05), before "Break camp".
             CampUpgradeMenu.AddOptions(starter, MenuId);
+
+            // Contracts (C07).
+            ContractBoardMenu.AddCampOptions(starter, MenuId);
 
             starter.AddGameMenuOption(MenuId, "loa_camp_leave", "{=loa_camp_leave}Break camp",
                 args => Guard(() =>
@@ -149,6 +153,12 @@ namespace LOA.Systems.Bands
             if (camp != null)
             {
                 text.Append("\n\n").Append(camp);
+            }
+
+            var contracts = ContractBoardMenu.HeaderLines();
+            if (contracts != null)
+            {
+                text.Append("\n\n").Append(contracts);
             }
 
             MBTextManager.SetTextVariable("LOA_CAMP_TEXT", text.ToString());

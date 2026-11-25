@@ -6,6 +6,8 @@ using LOA.Services.Spawning;
 using LOA.State;
 using LOA.Systems.Bands;
 using LOA.Systems.Camp;
+using LOA.Systems.Contracts;
+using LOA.Systems.Prestige;
 using LOA.Systems.Provisions;
 
 namespace LOA.Services
@@ -31,6 +33,10 @@ namespace LOA.Services
         private static CampState? _campState;
         private static SpawnRegistry? _spawnRegistry;
         private static IPartyWorld? _parties;
+        private static PrestigeStore? _prestige;
+        private static ContractState? _contractState;
+        private static IContractWorld? _contractWorld;
+        private static IContractJournal? _contractJournal;
         private static double _daysInYear = DefaultDaysInYear;
 
         /// <summary>Days in a campaign year in 1.5.7 (CampaignTime.DaysInYear), until the campaign sets it.</summary>
@@ -65,7 +71,7 @@ namespace LOA.Services
 
         /// <summary>A fresh context for running conditions and effects, with the player as root.</summary>
         public static ScriptContext NewScriptContext(string sourceId) =>
-            new ScriptContext(World, Modifiers, Adventurers, Clock, sourceId) { Library = _content, BandUnlocks = _bandUnlocks };
+            new ScriptContext(World, Modifiers, Adventurers, Clock, sourceId) { Library = _content, BandUnlocks = _bandUnlocks, Prestige = _prestige };
 
         /// <summary>The game's troops and the player's roster, as the band logic sees them.</summary>
         public static ITroopWorld Troops => _troops ?? throw new InvalidOperationException("LoaServices has no troop world.");
@@ -103,6 +109,22 @@ namespace LOA.Services
         /// <summary>Spawning, driving and removing template parties. A new, stateless service each time.</summary>
         public static PartySpawner Spawner => new PartySpawner(SpawnRegistry, _content?.Spawns, Parties, Random, Clock);
 
+        /// <summary>The player's Prestige. Saved by PrestigeBehavior.</summary>
+        public static PrestigeStore Prestige => _prestige ?? throw new InvalidOperationException("LoaServices has no Prestige store.");
+
+        /// <summary>The contract board's offers and the player's contracts. Saved by ContractsBehavior.</summary>
+        public static ContractState ContractState => _contractState ?? throw new InvalidOperationException("LoaServices has no contract state.");
+
+        /// <summary>Notables, villages, relations and gold, as contracts see them.</summary>
+        public static IContractWorld ContractWorld => _contractWorld ?? throw new InvalidOperationException("LoaServices has no contract world.");
+
+        /// <summary>The quest log entries for contracts.</summary>
+        public static IContractJournal ContractJournal => _contractJournal ?? throw new InvalidOperationException("LoaServices has no contract journal.");
+
+        /// <summary>Contract rules over the state, the spawner and the quest log. A new, stateless service each time.</summary>
+        public static ContractService Contracts => new ContractService(ContractState, _content?.Contracts, ContractWorld, ContractJournal, Spawner,
+            Prestige, Modifiers, Random, Clock, _campState?.PurposeId);
+
         /// <summary>True once a campaign (or a test) has set up the full set of services.</summary>
         public static bool IsReady => _random != null && _clock != null && _modifiers != null && _adventurers != null;
 
@@ -127,6 +149,8 @@ namespace LOA.Services
             _provisionStore = new ProvisionStore();
             _campState = new CampState();
             _spawnRegistry = new SpawnRegistry();
+            _prestige = new PrestigeStore();
+            _contractState = new ContractState();
         }
 
         /// <summary>Sets the game world conditions and effects use. Called when a campaign starts, and by tests.</summary>
@@ -145,6 +169,13 @@ namespace LOA.Services
         public static void UseParties(IPartyWorld parties)
         {
             _parties = parties ?? throw new ArgumentNullException(nameof(parties));
+        }
+
+        /// <summary>Sets the notables, villages and quest log contracts use. Called when a campaign starts, and by tests.</summary>
+        public static void UseContracts(IContractWorld world, IContractJournal journal)
+        {
+            _contractWorld = world ?? throw new ArgumentNullException(nameof(world));
+            _contractJournal = journal ?? throw new ArgumentNullException(nameof(journal));
         }
 
         /// <summary>Swaps in newly loaded content. Called at campaign start, by loa.reload, and by tests.</summary>

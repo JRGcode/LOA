@@ -28,6 +28,8 @@ namespace LOA.Integration.Settings
 
         public bool SpawnerEnabled => Current.SpawnerEnabled;
 
+        public bool ContractsEnabled => Current.ContractsEnabled;
+
         private ILoaSettings Current
         {
             get

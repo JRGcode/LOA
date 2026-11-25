@@ -18,7 +18,7 @@ When it's finished, the main systems will be:
 | --- | --- |
 | Camp | A mobile home with buildings, a purpose (mercenary, explorer, freebooter...), officers, follower mood and provisions |
 | Bands and camp recruitment | Small troop bands of your own culture, recruited and refilled from the camp, in place of vanilla recruitment. Other bands are won through events |
-| Contracts | A contract board with jobs that spawn their own parties and pay out in reward picks |
+| Contracts | A contract board with jobs that spawn their own parties and pay gold, Prestige and the giver's favour (reward picks later) |
 | Rewards | Artifacts with slots and rarity, five Paths with perk trees, and spendable Prestige |
 | Decisions, events and chains | A decisions panel, pop-up events, and multi-step story chains |
 | Intrigue | Schemes, secrets and hooks, played out through dialogue scenes |
@@ -37,7 +37,7 @@ The **Foundation** phase is built and passed its in-game checks:
 - conditions and effects
 - the content-pack loader
 
-The core loop has begun. Bands (C01) passed their in-game check. The C02 town market gave way to recruiting from the camp (C03), which is built and waiting for its in-game check. Provisions (C04) are built and waiting for their in-game check: they replace food and troop wages for adventurers. Camp upgrades and the company purpose (C05) passed their in-game check, which closes the core loop; balancing comes later. The Contracts phase has begun with the PartySpawner (C06), which puts quest parties on the map and cleans them up; it passed its in-game check, including the fixes for troop upgrades, spawn points and the party size limit. Each later phase is in the design's roadmap.
+The core loop has begun. Bands (C01) passed their in-game check. The C02 town market gave way to recruiting from the camp (C03), which is built and waiting for its in-game check. Provisions (C04) are built and waiting for their in-game check: they replace food and troop wages for adventurers. Camp upgrades and the company purpose (C05) passed their in-game check, which closes the core loop; balancing comes later. The Contracts phase has begun with the PartySpawner (C06), which puts quest parties on the map and cleans them up; it passed its in-game check, including the fixes for troop upgrades, spawn points and the party size limit. Contracts (C07) are built and waiting for their in-game check: town notables post jobs on a contract board, starting with Clear the road, which pay gold, Prestige and relation. Each later phase is in the design's roadmap.
 
 ## Building
 

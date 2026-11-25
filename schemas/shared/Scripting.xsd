@@ -30,6 +30,9 @@
       <xs:enumeration value="culture_is">
         <xs:annotation><xs:documentation>The scoped hero's culture. Attributes: value ("vlandia" or "culture:vlandia"), [scope].</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="prestige_at_least">
+        <xs:annotation><xs:documentation>The player has at least this much Prestige. Attributes: value.</xs:documentation></xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="band_unlocked">
         <xs:annotation><xs:documentation>The player has unlocked this band for camp recruitment. Attributes: band (a band id, e.g. "loa:khuzait_khans_guard").</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -46,6 +49,9 @@
       </xs:enumeration>
       <xs:enumeration value="add_modifier">
         <xs:annotation><xs:documentation>Adds a bonus to the player's stack, shown in the stat's tooltip. Attributes: stat, value ("10%" for percent, else flat), [days], source (text with a {=id}), [sourceId].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="add_prestige">
+        <xs:annotation><xs:documentation>Gives the player Prestige, raised by prestige_gain bonuses, or spends it with a negative value (never below zero). Attributes: value.</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="unlock_band">
         <xs:annotation><xs:documentation>Lets the player recruit this band from the camp from now on, whatever its culture or tier. Attributes: band (a band id, e.g. "loa:khuzait_khans_guard").</xs:documentation></xs:annotation>

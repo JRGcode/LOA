@@ -15,6 +15,12 @@ Prefer campaign events, then game models, then behaviours. A Harmony patch is th
 
 The PartySpawner (`Services/Spawning`, `Systems/Spawning/SpawnBehavior.cs`) creates bandit parties through `Adapters/CampaignParties.cs`, the same way vanilla quest parties are made in `CaravanAmbushIssueBehavior`: `BanditPartyComponent.CreateBanditParty`, `SetPartyUsedByQuest`, `IgnoreByOtherPartiesTill` and `Ai.SetDoNotMakeNewDecisions`, then LOA gives the move orders. No vanilla menu, model or patch is touched. Every spawned party's id starts with `loa_spawn_`, so after a load LOA can remove any it no longer owns.
 
+## Contracts (C07)
+
+- **Town menu: Contract board** (`Systems/Contracts/ContractBoardMenu.cs`). LOA adds `loa_town_contract_board` to the vanilla `town` menu. It shows only for adventurers while Contracts and Spawned quest parties are on. The board is a `MultiSelectionInquiry`; no vanilla screen is changed.
+- **Camp menu**: a contracts header and `loa_camp_abandon_contract`, in LOA's own `loa_camp` menu.
+- **Quest log**: each contract is a `LoaContractQuest : QuestBase` (save id 4), made and closed through `ContractJournal`. LOA's own saved state (`loa_contracts`) is the truth; after a load `Reconcile` reopens missing quests and cancels quests with no contract. No vanilla quest or issue is touched.
+
 ## Game models (C04)
 
 - `LoaFoodConsumptionModel`: the adventurer's party eats no food items while provisions apply.

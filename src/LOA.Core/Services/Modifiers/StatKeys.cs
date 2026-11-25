@@ -40,6 +40,12 @@ namespace LOA.Services.Modifiers
 
         /// <summary>The value of items looted from the fallen after a battle. Percent; read by LoaBattleRewardModel.</summary>
         public const string BattleLoot = "battle_loot";
+
+        /// <summary>The gold a finished contract pays. Percent; read by ContractService.</summary>
+        public const string ContractGold = "contract_gold";
+
+        /// <summary>Prestige gained from any source. Percent; read by PrestigeStore.</summary>
+        public const string PrestigeGain = "prestige_gain";
     }
 
     /// <summary>A stat's rules. For now only the cap on LOA's summed percent bonus.</summary>
@@ -77,6 +83,8 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.MapSight, null),
             new StatDefinition(StatKeys.BattleGold, null),
             new StatDefinition(StatKeys.BattleLoot, null),
+            new StatDefinition(StatKeys.ContractGold, null),
+            new StatDefinition(StatKeys.PrestigeGain, null),
         };
     }
 }

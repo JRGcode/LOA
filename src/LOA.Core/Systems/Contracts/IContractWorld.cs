@@ -1,0 +1,59 @@
+using System.Collections.Generic;
+using LOA.Services.Content;
+using LOA.Services.Spawning;
+
+namespace LOA.Systems.Contracts
+{
+    /// <summary>
+    /// The game behind contracts: towns, notables, villages, relations and gold. The campaign version is
+    /// Adapters/CampaignContracts. Tests use a fake. Ids are the game's string ids, without prefixes.
+    /// </summary>
+    public interface IContractWorld
+    {
+        bool IsTown(string settlementId);
+
+        /// <summary>The town's living notables, in a stable order.</summary>
+        IReadOnlyList<string> TownNotables(string townId);
+
+        /// <summary>The villages bound to the town that aren't raided or looted now.</summary>
+        IReadOnlyList<string> TownVillages(string townId);
+
+        bool HeroAlive(string heroId);
+
+        /// <summary>The hero's relation with the player, -100 to 100.</summary>
+        int RelationWithPlayer(string heroId);
+
+        void ChangeRelationWithPlayer(string heroId, int change);
+
+        /// <summary>The player clan's renown.</summary>
+        float PlayerRenown { get; }
+
+        /// <summary>Everyone in the player's party, heroes and wounded included.</summary>
+        int PlayerPartySize { get; }
+
+        void GivePlayerGold(int amount);
+
+        /// <summary>The settlement's gate, or null if there is no such settlement.</summary>
+        MapPoint? SettlementPosition(string settlementId);
+    }
+
+    /// <summary>
+    /// The quest log behind contracts. The campaign version keeps one LoaContractQuest per contract. Closing
+    /// an entry that is already closed, or was never opened, does nothing.
+    /// </summary>
+    public interface IContractJournal
+    {
+        void Open(ActiveContract contract, ContractTemplate? template);
+
+        /// <summary>The contract's progress changed: a party was beaten.</summary>
+        void Progress(ActiveContract contract);
+
+        void Close(ActiveContract contract, ContractOutcome outcome);
+
+        /// <summary>The contract ids that have an open quest.</summary>
+        IReadOnlyList<string> OpenIds();
+
+        /// <summary>Closes a quest whose contract is gone, e.g. after a damaged save.</summary>
+        void CloseOrphan(string contractId);
+    }
+}

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Contracts: the work town notables post on the contract board. Each contract has a type, which decides how it
+  is won (clear_the_road: beat every party it spawns), and up to five tiers, opened by the player's renown.
+  A contract can't be merged: replace it whole, or remove it with mode="remove".
+  Title and description can use {GIVER}, {TOWN}, {VILLAGE} and {PARTIES}.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:include schemaLocation="shared/Scripting.xsd" />
+
+  <xs:simpleType name="ContractMode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="replace">
+        <xs:annotation><xs:documentation>Add it, or replace an earlier one with the same id. The default.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="remove">
+        <xs:annotation><xs:documentation>Remove an earlier one. Needs only the id.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ContractType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="clear_the_road">
+        <xs:annotation><xs:documentation>Spawns raider parties near one of the town's villages; beat them all before the time runs out.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ContractParties">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[1-6](-[1-6])?" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ContractTierLevel">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="1" />
+      <xs:maxInclusive value="5" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:element name="Contracts">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Contract" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Tier" minOccurs="0" maxOccurs="5">
+                <xs:annotation><xs:documentation>One tier: when it opens, what it pays and how many parties it spawns. At least one unless mode="remove".</xs:documentation></xs:annotation>
+                <xs:complexType>
+                  <xs:attribute name="level" type="ContractTierLevel" use="required" />
+                  <xs:attribute name="renown" type="xs:nonNegativeInteger">
+                    <xs:annotation><xs:documentation>The clan renown that opens this tier on the board. Default 0.</xs:documentation></xs:annotation>
+                  </xs:attribute>
+                  <xs:attribute name="gold" type="xs:nonNegativeInteger" use="required">
+                    <xs:annotation><xs:documentation>Gold on success, before contract_gold bonuses.</xs:documentation></xs:annotation>
+                  </xs:attribute>
+                  <xs:attribute name="prestige" type="xs:nonNegativeInteger">
+                    <xs:annotation><xs:documentation>Prestige on success, before prestige_gain bonuses.</xs:documentation></xs:annotation>
+                  </xs:attribute>
+                  <xs:attribute name="relation" type="xs:nonNegativeInteger">
+                    <xs:annotation><xs:documentation>Relation with the giver on success.</xs:documentation></xs:annotation>
+                  </xs:attribute>
+                  <xs:attribute name="failRelation" type="xs:nonPositiveInteger">
+                    <xs:annotation><xs:documentation>Relation with the giver on failing or abandoning it, e.g. -5.</xs:documentation></xs:annotation>
+                  </xs:attribute>
+                  <xs:attribute name="parties" type="ContractParties" use="required">
+                    <xs:annotation><xs:documentation>How many parties spawn: "2", or a range "2-3". At most 6.</xs:documentation></xs:annotation>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="id" type="ContentId" use="required" />
+            <xs:attribute name="mode" type="ContractMode" />
+            <xs:attribute name="type" type="ContractType" />
+            <xs:attribute name="spawn" type="ContentId">
+              <xs:annotation><xs:documentation>The spawn template of the parties to beat, e.g. "loa:road_raiders".</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="title" type="xs:string">
+              <xs:annotation><xs:documentation>The board and quest title, with a text id.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="description" type="xs:string">
+              <xs:annotation><xs:documentation>The board tooltip and first quest log line, with a text id.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="weight" type="xs:positiveInteger">
+              <xs:annotation><xs:documentation>How often the board posts it against other contracts. Default 10.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="days" type="xs:decimal">
+              <xs:annotation><xs:documentation>Days the player has once it is taken, 1 to 120. Default 12.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="purposes" type="xs:string">
+              <xs:annotation><xs:documentation>Company purposes that see it three times as often, space separated, e.g. "loa:mercenary loa:freebooter".</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="setting" type="xs:string" />
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

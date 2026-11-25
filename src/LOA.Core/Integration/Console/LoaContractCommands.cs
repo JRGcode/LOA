@@ -1,0 +1,156 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using LOA.Adapters;
+using LOA.Services;
+using LOA.Systems.Contracts;
+using TaleWorlds.Library;
+
+namespace LOA.Integration.Console
+{
+    /// <summary>
+    /// Debug commands for contracts and Prestige (C07). Plain English, as console output is developer tooling.
+    /// Pattern as in LoaSpawnCommands (CommandLineFunctionality in refs/1.5.7).
+    /// </summary>
+    internal static class LoaContractCommands
+    {
+        private const string SystemName = ContractService.SystemName;
+
+        /// <summary>loa.contracts lists the active contracts and the boards.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("contracts", "loa")]
+        public static string Contracts(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var service = LoaServices.Contracts;
+            var now = LoaServices.Clock.Now;
+            var text = new StringBuilder($"Contracts switch {LoaServices.Settings.ContractsEnabled}, spawner switch {LoaServices.Settings.SpawnerEnabled}. Prestige {LoaServices.Prestige.Amount:0.#}.");
+            text.Append($"\nActive contracts: {service.State.Active.Count} of {ContractService.MaxActive}");
+            foreach (var c in service.State.Active)
+            {
+                text.Append($"\n  {c.Id}: {c.TemplateId} tier {c.Tier}, giver {c.GiverId} of {c.TownId}, near {c.TargetId}, beaten {c.Defeated}/{c.Parties}, ")
+                    .Append($"{(c.DueDay - now).ToString("0.#", CultureInfo.InvariantCulture)} day(s) left, pays {c.Gold} gold, {c.Prestige} Prestige, ")
+                    .Append($"+{c.Relation}/{c.FailRelation} relation, parties [{string.Join(", ", c.PartyIds)}]");
+            }
+
+            text.Append($"\nOffers: {service.State.Offers.Count}");
+            foreach (var o in service.State.Offers)
+            {
+                text.Append($"\n  {o.Id}: {o.TemplateId} tier {o.Tier} in {o.TownId}, giver {o.GiverId}, near {o.TargetId}, {o.Parties} parties");
+            }
+
+            text.Append("\nTemplates: ").Append(string.Join(", ", service.Templates.Select(t => $"{t.Id} (tiers {string.Join("/", t.Tiers.Select(x => x.Level))})")));
+            return text.ToString();
+        });
+
+        /// <summary>loa.spawn_contract &lt;id&gt; [tier] starts a contract in the player's town, or the nearest one.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("spawn_contract", "loa")]
+        public static string SpawnContract(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var service = LoaServices.Contracts;
+            if (args == null || args.Count < 1)
+            {
+                return "Usage: loa.spawn_contract <contract id> [tier]. Contracts: " + string.Join(", ", service.Templates.Select(t => t.Id));
+            }
+
+            if (!ContractsBehavior.Running)
+            {
+                return "Contracts or the spawner is switched off in Mod Options.";
+            }
+
+            var tier = 1;
+            if (args.Count >= 2 && (!int.TryParse(args[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out tier) || tier < 1))
+            {
+                return $"Tier \"{args[1]}\" must be a whole number, 1 or more.";
+            }
+
+            var town = CampaignContracts.PlayerTownId();
+            if (town == null)
+            {
+                return "No campaign is running.";
+            }
+
+            var result = service.StartDirect(args[0], tier, town);
+            var text = new StringBuilder();
+            foreach (var warning in result.Warnings)
+            {
+                LoaLog.Warn(SystemName, warning);
+                text.Append("Warning: ").Append(warning).Append('\n');
+            }
+
+            if (result.Contract is not ActiveContract c)
+            {
+                LoaLog.Warn(SystemName, $"Could not start {args[0]}: {result.Error}");
+                return text.Append("Could not start: ").Append(result.Error).ToString();
+            }
+
+            LoaLog.Info(SystemName, $"Started {c.Id} ({c.TemplateId} tier {c.Tier}) from the console in {c.TownId}");
+            return text.Append($"Started {c.Id}: {c.Parties} part(ies) near {c.TargetId} for {c.GiverId} of {c.TownId}, pays {c.Gold} gold and {c.Prestige} Prestige.").ToString();
+        });
+
+        /// <summary>loa.contract_end &lt;id&gt; success|fail|cancel ends a contract now.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("contract_end", "loa")]
+        public static string ContractEnd(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count < 2)
+            {
+                return "Usage: loa.contract_end <contract id> success|fail|cancel. See loa.contracts for ids.";
+            }
+
+            ContractOutcome outcome;
+            switch (args[1].ToLowerInvariant())
+            {
+                case "success": outcome = ContractOutcome.Succeeded; break;
+                case "fail": outcome = ContractOutcome.Failed; break;
+                case "cancel": outcome = ContractOutcome.Cancelled; break;
+                default: return $"\"{args[1]}\" must be success, fail or cancel.";
+            }
+
+            return LoaServices.Contracts.End(args[0], outcome)
+                ? $"Ended {args[0]}: {outcome}."
+                : $"There is no active contract \"{args[0]}\". See loa.contracts.";
+        });
+
+        /// <summary>loa.contract_board posts a fresh board in the town the player is in.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("contract_board", "loa")]
+        public static string ContractBoard(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var here = TaleWorlds.CampaignSystem.Settlements.Settlement.CurrentSettlement;
+            if (here == null || !here.IsTown)
+            {
+                return "Enter a town first.";
+            }
+
+            var offers = LoaServices.Contracts.Refresh(here.StringId);
+            return $"Posted {offers.Count} offer(s) in {here.StringId}: "
+                + string.Join(", ", offers.Select(o => $"{o.TemplateId} tier {o.Tier} from {o.GiverId}"));
+        });
+
+        /// <summary>loa.prestige [amount] shows the player's Prestige, or adds (or with a minus, spends) some.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("prestige", "loa")]
+        public static string Prestige(List<string> args) => ConsoleGuard.Run("Prestige", () =>
+        {
+            var store = LoaServices.Prestige;
+            if (args == null || args.Count < 1)
+            {
+                return $"Prestige: {store.Amount:0.#}.";
+            }
+
+            if (!float.TryParse(args[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var amount) || amount == 0)
+            {
+                return $"\"{args[0]}\" must be a number other than 0.";
+            }
+
+            var before = store.Amount;
+            if (amount > 0)
+            {
+                store.Gain(amount, null);
+            }
+            else if (!store.TrySpend(-amount))
+            {
+                return $"Can't spend {-amount:0.#}: you have {store.Amount:0.#} Prestige.";
+            }
+
+            return $"Prestige {before:0.#} -> {store.Amount:0.#}.";
+        });
+    }
+}

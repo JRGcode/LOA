@@ -8,7 +8,9 @@ using LOA.Services;
 using LOA.Systems.Adventurer;
 using LOA.Systems.Bands;
 using LOA.Systems.Camp;
+using LOA.Systems.Contracts;
 using LOA.Systems.Modifiers;
+using LOA.Systems.Prestige;
 using LOA.Systems.Provisions;
 using LOA.Systems.Recruitment;
 using LOA.Systems.Spawning;
@@ -65,6 +67,7 @@ namespace LOA
                 LoaServices.UseWorld(new CampaignWorld());
                 LoaServices.UseTroops(new CampaignTroops());
                 LoaServices.UseParties(new CampaignParties());
+                LoaServices.UseContracts(new CampaignContracts(), new ContractJournal());
 
                 // Band troop ids are checked at session launch (BandsBehavior), once the game has loaded its troops.
                 ContentStartup.Reload(checkTroops: false);
@@ -113,6 +116,10 @@ namespace LOA
             starter.AddBehavior(new ProvisionsBehavior());
             starter.AddBehavior(new CampBehavior());
             starter.AddBehavior(new SpawnBehavior());
+
+            // After the spawner, so its parties are loaded before contracts look for theirs.
+            starter.AddBehavior(new PrestigeBehavior());
+            starter.AddBehavior(new ContractsBehavior());
         }
     }
 }

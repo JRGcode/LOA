@@ -30,6 +30,9 @@ namespace LOA.Services.Spawning
 
         /// <summary>Overrides the template's behaviour, e.g. for testing from the console.</summary>
         public SpawnBehaviour? Behaviour { get; set; }
+
+        /// <summary>Overrides the template's lifetime in days, e.g. so a contract's parties outlast the contract.</summary>
+        public double? LifetimeDays { get; set; }
     }
 
     /// <summary>The spawner's answer: the party it made, or why it couldn't.</summary>
@@ -188,7 +191,8 @@ namespace LOA.Services.Spawning
             var size = SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, request.Tier);
             var troops = SpawnMath.RollTroops(pool, size, _random);
             var now = _clock.Now;
-            var expires = now + template.LifetimeDays;
+            var lifetime = request.LifetimeDays is double days && days > 0 ? days : template.LifetimeDays;
+            var expires = now + lifetime;
             var order = new PartyOrder(PartyIdPrefix + LocalName(template.Id), template.ClanId, template.Name, troops, position,
                 template.Tracked, expires, behaviour);
             var partyId = _world.CreateBanditParty(order, out var error);
@@ -201,6 +205,18 @@ namespace LOA.Services.Spawning
             _registry.Add(record);
             Drive(record);
             return SpawnResult.Success(record, troops.Sum(t => t.Value), warnings);
+        }
+
+        /// <summary>
+        /// How many men the template would spawn at this tier against the player's party now, or null if there is
+        /// no such template. The troop roll doesn't change the count, so this is exact for an owner's quote.
+        /// </summary>
+        public int? PreviewSize(string templateId, int tier)
+        {
+            var template = _templates?.Find(templateId);
+            return template == null
+                ? (int?)null
+                : SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, tier);
         }
 
         /// <summary>

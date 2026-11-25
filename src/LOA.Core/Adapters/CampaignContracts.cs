@@ -1,0 +1,113 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LOA.Services.Spawning;
+using LOA.Systems.Contracts;
+using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.Library;
+
+namespace LOA.Adapters
+{
+    /// <summary>
+    /// The campaign behind contracts. Checked against refs/1.5.7: Settlement.cs (Find, IsTown, Notables,
+    /// BoundVillages, IsRaided, IsUnderRaid, GatePosition), Village.cs (VillageState), Hero.cs (Find, IsAlive,
+    /// GetRelationWithPlayer), Clan.cs (PlayerClan.Renown), ChangeRelationAction.ApplyPlayerRelation and
+    /// GiveGoldAction.ApplyBetweenCharacters.
+    /// </summary>
+    internal sealed class CampaignContracts : IContractWorld
+    {
+        public bool IsTown(string settlementId) => FindSettlement(settlementId)?.IsTown == true;
+
+        public IReadOnlyList<string> TownNotables(string townId)
+        {
+            var town = FindSettlement(townId);
+            return town?.Notables == null
+                ? Array.Empty<string>()
+                : town.Notables.Where(h => h != null && h.IsAlive).Select(h => h.StringId).OrderBy(id => id, StringComparer.Ordinal).ToList();
+        }
+
+        public IReadOnlyList<string> TownVillages(string townId)
+        {
+            var town = FindSettlement(townId);
+            return town?.BoundVillages == null
+                ? Array.Empty<string>()
+                : town.BoundVillages
+                    .Where(v => v?.Settlement != null && v.VillageState == Village.VillageStates.Normal && !v.Settlement.IsUnderRaid && !v.Settlement.IsRaided)
+                    .Select(v => v.Settlement.StringId)
+                    .OrderBy(id => id, StringComparer.Ordinal)
+                    .ToList();
+        }
+
+        public bool HeroAlive(string heroId) => FindHero(heroId)?.IsAlive == true;
+
+        public int RelationWithPlayer(string heroId)
+        {
+            var hero = FindHero(heroId);
+            return hero == null || Hero.MainHero == null ? 0 : (int)Math.Round(hero.GetRelationWithPlayer());
+        }
+
+        public void ChangeRelationWithPlayer(string heroId, int change)
+        {
+            var hero = FindHero(heroId);
+            if (hero != null && hero.IsAlive && change != 0 && Hero.MainHero != null)
+            {
+                ChangeRelationAction.ApplyPlayerRelation(hero, change, affectRelatives: false, showQuickNotification: true);
+            }
+        }
+
+        public float PlayerRenown => Campaign.Current == null ? 0f : Clan.PlayerClan?.Renown ?? 0f;
+
+        public int PlayerPartySize => Campaign.Current == null ? 0 : MobileParty.MainParty?.MemberRoster?.TotalManCount ?? 0;
+
+        public void GivePlayerGold(int amount)
+        {
+            if (amount > 0 && Hero.MainHero != null)
+            {
+                GiveGoldAction.ApplyBetweenCharacters(null, Hero.MainHero, amount);
+            }
+        }
+
+        public MapPoint? SettlementPosition(string settlementId)
+        {
+            var settlement = FindSettlement(settlementId);
+            return settlement == null ? (MapPoint?)null : ToPoint(settlement.GatePosition);
+        }
+
+        private static MapPoint ToPoint(CampaignVec2 position)
+        {
+            var vec = position.ToVec2();
+            return new MapPoint(vec.x, vec.y);
+        }
+
+        /// <summary>The town the player is in, else the nearest town to the player's party (Town.AllTowns), for the console.</summary>
+        internal static string? PlayerTownId()
+        {
+            if (Campaign.Current == null || MobileParty.MainParty == null)
+            {
+                return null;
+            }
+
+            var here = Settlement.CurrentSettlement;
+            if (here != null && here.IsTown)
+            {
+                return here.StringId;
+            }
+
+            var position = MobileParty.MainParty.Position;
+            return Town.AllTowns?
+                .Where(t => t?.Settlement != null)
+                .OrderBy(t => t.Settlement.GatePosition.Distance(position))
+                .Select(t => t.Settlement.StringId)
+                .FirstOrDefault();
+        }
+
+        internal static Settlement? FindSettlement(string id) =>
+            Campaign.Current == null || string.IsNullOrEmpty(id) ? null : Settlement.Find(id);
+
+        internal static Hero? FindHero(string id) =>
+            Campaign.Current == null || string.IsNullOrEmpty(id) ? null : Hero.Find(id);
+    }
+}

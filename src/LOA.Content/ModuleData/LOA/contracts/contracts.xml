@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LOA's contracts (C07): work that town notables post on the contract board. Each tier opens once the
+     player's clan has that much renown and fixes the pay, the Prestige, the relation won and lost, and how
+     many parties spawn. Gold goes through contract_gold and Prestige through prestige_gain, so bonuses show
+     in their tooltips. Title and description can use {GIVER}, {TOWN}, {VILLAGE} and {PARTIES}. -->
+<Contracts>
+  <Contract id="loa:clear_the_road" type="clear_the_road" spawn="loa:road_raiders" days="12" weight="10"
+            purposes="loa:mercenary loa:freebooter"
+            title="{=loa_contract_clear_the_road_title}Clear the road to {VILLAGE}"
+            description="{=loa_contract_clear_the_road_text}{GIVER} of {TOWN} says raiders have been robbing everyone on the road to {VILLAGE}. Beat the {PARTIES} bands of them before they move on, and {GIVER} will pay you well.">
+    <Tier level="1" renown="0" gold="600" prestige="50" relation="5" failRelation="-5" parties="2" />
+    <Tier level="2" renown="150" gold="1400" prestige="120" relation="8" failRelation="-8" parties="2-3" />
+    <Tier level="3" renown="350" gold="2600" prestige="250" relation="12" failRelation="-12" parties="3" />
+  </Contract>
+</Contracts>

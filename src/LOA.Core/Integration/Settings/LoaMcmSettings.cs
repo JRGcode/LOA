@@ -58,5 +58,10 @@ namespace LOA.Integration.Settings
             HintText = "{=loa_settings_spawner_hint}Contracts and events put their own parties on the map: raiders, smugglers, bounty riders. Off removes every such party within the hour and spawns no more; what they belonged to may fail.")]
         [SettingPropertyGroup("{=loa_settings_group_spawner}Quest parties", GroupOrder = 5)]
         public bool SpawnerEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_contracts}Contracts", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_contracts_hint}Town notables post work on a contract board: clear the road, and more to come. Contracts pay gold, Prestige and the giver's favour. Off cancels every contract with no penalty and hides the board; Prestige you earned is kept. Contracts need Spawned quest parties on.")]
+        [SettingPropertyGroup("{=loa_settings_group_contracts}Contracts", GroupOrder = 6)]
+        public bool ContractsEnabled { get; set; } = true;
     }
 }
