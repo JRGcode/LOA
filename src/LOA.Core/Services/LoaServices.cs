@@ -2,6 +2,7 @@ using System;
 using LOA.Services.Content;
 using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
+using LOA.Services.Spawning;
 using LOA.State;
 using LOA.Systems.Bands;
 using LOA.Systems.Camp;
@@ -11,7 +12,7 @@ namespace LOA.Services
 {
     /// <summary>
     /// Where systems reach shared services. Apart from the log, this is LOA's only static mutable state.
-    /// Services are added here as their systems are built; the party spawner is still to come.
+    /// Services are added here as their systems are built.
     /// </summary>
     public static class LoaServices
     {
@@ -28,6 +29,8 @@ namespace LOA.Services
         private static BandUnlocks? _bandUnlocks;
         private static ProvisionStore? _provisionStore;
         private static CampState? _campState;
+        private static SpawnRegistry? _spawnRegistry;
+        private static IPartyWorld? _parties;
         private static double _daysInYear = DefaultDaysInYear;
 
         /// <summary>Days in a campaign year in 1.5.7 (CampaignTime.DaysInYear), until the campaign sets it.</summary>
@@ -91,6 +94,15 @@ namespace LOA.Services
         /// <summary>Camp rules over the state and the content. A new, stateless service each time.</summary>
         public static CampService Camp => new CampService(CampState, _content?.CampUpgrades, _content?.CampPurposes, World, Modifiers, Clock, _daysInYear);
 
+        /// <summary>The parties the spawner put on the map. Saved by SpawnBehavior.</summary>
+        public static SpawnRegistry SpawnRegistry => _spawnRegistry ?? throw new InvalidOperationException("LoaServices has no spawn registry.");
+
+        /// <summary>The game's parties, as the spawner sees them.</summary>
+        public static IPartyWorld Parties => _parties ?? throw new InvalidOperationException("LoaServices has no party world.");
+
+        /// <summary>Spawning, driving and removing template parties. A new, stateless service each time.</summary>
+        public static PartySpawner Spawner => new PartySpawner(SpawnRegistry, _content?.Spawns, Parties, Random, Clock);
+
         /// <summary>True once a campaign (or a test) has set up the full set of services.</summary>
         public static bool IsReady => _random != null && _clock != null && _modifiers != null && _adventurers != null;
 
@@ -114,6 +126,7 @@ namespace LOA.Services
             _bandUnlocks = new BandUnlocks();
             _provisionStore = new ProvisionStore();
             _campState = new CampState();
+            _spawnRegistry = new SpawnRegistry();
         }
 
         /// <summary>Sets the game world conditions and effects use. Called when a campaign starts, and by tests.</summary>
@@ -126,6 +139,12 @@ namespace LOA.Services
         public static void UseTroops(ITroopWorld troops)
         {
             _troops = troops ?? throw new ArgumentNullException(nameof(troops));
+        }
+
+        /// <summary>Sets the party world the spawner uses. Called when a campaign starts, and by tests.</summary>
+        public static void UseParties(IPartyWorld parties)
+        {
+            _parties = parties ?? throw new ArgumentNullException(nameof(parties));
         }
 
         /// <summary>Swaps in newly loaded content. Called at campaign start, by loa.reload, and by tests.</summary>

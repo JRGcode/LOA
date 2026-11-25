@@ -1,0 +1,94 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LOA.Services.Content;
+
+namespace LOA.Services.Spawning
+{
+    /// <summary>The spawner's sums: party size, troop rolls and where to go. No game code, so tests reach it.</summary>
+    public static class SpawnMath
+    {
+        /// <summary>Each owner tier above 1 adds this share of the base size.</summary>
+        public const float TierStep = 0.25f;
+
+        /// <summary>
+        /// Men in the party: the player's party size x strength, raised by the tier, kept between min and max.
+        /// Design: "strength scales with the player's party strength x contract tier, between a min and a max".
+        /// LOA counts men for now, not the game's strength rating.
+        /// </summary>
+        public static int Size(float strength, int min, int max, int playerPartySize, int tier)
+        {
+            var scale = 1f + (TierStep * (Math.Max(1, tier) - 1));
+            var raw = Math.Max(0, playerPartySize) * strength * scale;
+            var size = (int)Math.Round(raw, MidpointRounding.AwayFromZero);
+            return Math.Max(min, Math.Min(max, size));
+        }
+
+        /// <summary>Rolls each man from the pool by weight. Returns troop ids and counts, most first, then by id.</summary>
+        public static IReadOnlyList<KeyValuePair<string, int>> RollTroops(IReadOnlyList<SpawnTroop> pool, int size, IRandom random)
+        {
+            if (pool == null)
+            {
+                throw new ArgumentNullException(nameof(pool));
+            }
+
+            if (random == null)
+            {
+                throw new ArgumentNullException(nameof(random));
+            }
+
+            var weighted = pool.Where(t => t.Weight > 0).ToList();
+            var total = weighted.Sum(t => t.Weight);
+            var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+            if (total <= 0 || size <= 0)
+            {
+                return new List<KeyValuePair<string, int>>();
+            }
+
+            for (var i = 0; i < size; i++)
+            {
+                var roll = random.Next(total);
+                foreach (var troop in weighted)
+                {
+                    roll -= troop.Weight;
+                    if (roll < 0)
+                    {
+                        counts.TryGetValue(troop.TroopId, out var count);
+                        counts[troop.TroopId] = count + 1;
+                        break;
+                    }
+                }
+            }
+
+            return counts.OrderByDescending(c => c.Value).ThenBy(c => c.Key, StringComparer.Ordinal).ToList();
+        }
+
+        /// <summary>A point the given distance from the centre, in a random direction.</summary>
+        public static MapPoint PointAround(MapPoint centre, float distance, IRandom random)
+        {
+            if (distance <= 0)
+            {
+                return centre;
+            }
+
+            var angle = random.NextFloat() * 2 * Math.PI;
+            return new MapPoint(centre.X + (float)(Math.Cos(angle) * distance), centre.Y + (float)(Math.Sin(angle) * distance));
+        }
+
+        /// <summary>The point the given distance from where the party stands, straight away from the threat.</summary>
+        public static MapPoint FleePoint(MapPoint from, MapPoint threat, float distance)
+        {
+            var dx = from.X - threat.X;
+            var dy = from.Y - threat.Y;
+            var length = (float)Math.Sqrt((dx * dx) + (dy * dy));
+            if (length < 0.01f)
+            {
+                dx = 1f;
+                dy = 0f;
+                length = 1f;
+            }
+
+            return new MapPoint(from.X + (dx / length * distance), from.Y + (dy / length * distance));
+        }
+    }
+}

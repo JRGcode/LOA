@@ -15,6 +15,7 @@ Current schemas:
 | `Scripts.xsd` | `<Scripts>` | Named scripted conditions and effects that other content reuses |
 | `Bands.xsd` | `<Bands>` | Band templates: the troop bands the camp recruits and rewards hand out |
 | `Camp.xsd` | `<Camp>` | Camp upgrades and their tiers, and the company purposes |
+| `Spawns.xsd` | `<Spawns>` | Spawn templates: the parties contracts, events and schemes put on the map, their troops, size and behaviour |
 
 Check all content with:
 

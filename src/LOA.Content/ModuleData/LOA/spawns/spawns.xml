@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LOA's spawn templates (C06): the parties contracts, events and schemes will put on the map through the
+     PartySpawner. One per behaviour for now, so a tester can reach each with loa.spawn_party. The contracts
+     add their own as they are built. Every party belongs to a vanilla bandit clan. -->
+<Spawns>
+  <Spawn id="loa:roaming_looters" behaviour="patrol" clan="clan:looters" template="party_template:looters_template"
+         strength="0.6" min="5" max="30" lifetime="5"
+         name="{=loa_spawn_roaming_looters_name}Roaming looters" />
+
+  <Spawn id="loa:road_ambushers" behaviour="ambush" clan="clan:forest_bandits" template="party_template:forest_bandits_template"
+         strength="0.8" min="8" max="40" radius="4" lifetime="4" tracked="true" setting="calradia"
+         name="{=loa_spawn_road_ambushers_name}Road ambushers" />
+
+  <Spawn id="loa:smugglers_band" behaviour="travel" clan="clan:desert_bandits" template="party_template:desert_bandits_template"
+         strength="0.5" min="6" max="25" distance="4" lifetime="6" tracked="true" setting="calradia"
+         name="{=loa_spawn_smugglers_band_name}Smugglers" />
+
+  <Spawn id="loa:fleeing_thieves" behaviour="flee" clan="clan:looters"
+         strength="0.3" min="4" max="15" radius="6" distance="5" lifetime="3" tracked="true"
+         name="{=loa_spawn_fleeing_thieves_name}Thieves on the run">
+    <Troop id="troop:looter" />
+  </Spawn>
+
+  <Spawn id="loa:hill_camp" behaviour="hold" clan="clan:mountain_bandits" template="party_template:mountain_bandits_template"
+         strength="1" min="10" max="50" distance="4" lifetime="7" tracked="true" setting="calradia"
+         name="{=loa_spawn_hill_camp_name}Hill camp" />
+
+  <Spawn id="loa:bounty_riders" behaviour="hunt" clan="clan:steppe_bandits" template="party_template:steppe_bandits_template"
+         strength="0.7" min="8" max="40" distance="6" lifetime="3" setting="calradia"
+         name="{=loa_spawn_bounty_riders_name}Bounty riders" />
+</Spawns>

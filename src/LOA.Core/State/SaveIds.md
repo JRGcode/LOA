@@ -43,3 +43,4 @@ Campaign behaviours also save base-game types (strings, bools, `List<string>`) u
 | `loa_camp_build_paid` | `int` (gold refunded on cancel) | `CampBehavior` | C05 | live |
 | `loa_camp_purpose` | `string` (purpose id, empty for none) | `CampBehavior` | C05 | live |
 | `loa_camp_purpose_day` | `double` (campaign day of the last choice, -1 for none) | `CampBehavior` | C05 | live |
+| `loa_spawn_records` | `List<string>` (one `party|template|owner|behaviour|spawned|expires|x|y|target|radius|sprung|releasing` line per spawned party) | `SpawnBehavior` | C06 | live |

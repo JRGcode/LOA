@@ -11,6 +11,7 @@ using LOA.Systems.Camp;
 using LOA.Systems.Modifiers;
 using LOA.Systems.Provisions;
 using LOA.Systems.Recruitment;
+using LOA.Systems.Spawning;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.Core;
@@ -41,6 +42,13 @@ namespace LOA
             // (refs/1.5.7: Game.Initialize, GameTexts.Initialize). Patching at load broke that class for the
             // whole session and crashed character creation.
             LOA.Integration.Patches.LoaPatches.Apply();
+
+            // The campaign makes its GameStateManager after OnGameStart (Campaign.OnInitialize calls
+            // CreateGameManager after GameManager.OnGameStart, refs/1.5.7), so the party screen listener goes in here.
+            if (game.GameType is Campaign && LoaServices.IsReady)
+            {
+                PartyScreenGuard.Register(game);
+            }
         }
 
         protected override void OnGameStart(Game game, IGameStarter gameStarterObject)
@@ -56,6 +64,7 @@ namespace LOA
                 LoaServices.Initialize(new MBRandomAdapter(), new CampaignClock());
                 LoaServices.UseWorld(new CampaignWorld());
                 LoaServices.UseTroops(new CampaignTroops());
+                LoaServices.UseParties(new CampaignParties());
 
                 // Band troop ids are checked at session launch (BandsBehavior), once the game has loaded its troops.
                 ContentStartup.Reload(checkTroops: false);
@@ -91,6 +100,7 @@ namespace LOA
             starter.AddModel<PartyHealingModel>(new LoaPartyHealingModel());
             starter.AddModel<MapVisibilityModel>(new LoaMapVisibilityModel());
             starter.AddModel<BattleRewardModel>(new LoaBattleRewardModel());
+            starter.AddModel<PartySizeLimitModel>(new LoaPartySizeLimitModel());
         }
 
         private static void RegisterBehaviors(CampaignGameStarter starter)
@@ -102,6 +112,7 @@ namespace LOA
             starter.AddBehavior(new BandsBehavior());
             starter.AddBehavior(new ProvisionsBehavior());
             starter.AddBehavior(new CampBehavior());
+            starter.AddBehavior(new SpawnBehavior());
         }
     }
 }

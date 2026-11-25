@@ -1,0 +1,438 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LOA.Services.Content;
+
+namespace LOA.Services.Spawning
+{
+    /// <summary>What an owner asks the spawner for.</summary>
+    public sealed class SpawnRequest
+    {
+        public SpawnRequest(string templateId, string ownerId)
+        {
+            TemplateId = templateId;
+            OwnerId = ownerId;
+        }
+
+        public string TemplateId { get; }
+
+        /// <summary>Who ends the party: "console", "contract:&lt;id&gt;" and so on. It mustn't hold '|'.</summary>
+        public string OwnerId { get; }
+
+        /// <summary>The owner's tier, 1 or more. Each tier above 1 makes the party a quarter bigger.</summary>
+        public int Tier { get; set; } = 1;
+
+        /// <summary>Where to spawn around. Null for the player's party.</summary>
+        public MapPoint? Near { get; set; }
+
+        /// <summary>The settlement a travelling party heads for. Null for the town nearest where it spawns.</summary>
+        public string? TargetSettlementId { get; set; }
+
+        /// <summary>Overrides the template's behaviour, e.g. for testing from the console.</summary>
+        public SpawnBehaviour? Behaviour { get; set; }
+    }
+
+    /// <summary>The spawner's answer: the party it made, or why it couldn't.</summary>
+    public sealed class SpawnResult
+    {
+        private SpawnResult(SpawnRecord? record, int size, string? error, IReadOnlyList<string> warnings)
+        {
+            Record = record;
+            Size = size;
+            Error = error;
+            Warnings = warnings;
+        }
+
+        public bool Ok => Record != null;
+
+        public SpawnRecord? Record { get; }
+
+        public int Size { get; }
+
+        public string? Error { get; }
+
+        /// <summary>Problems that didn't stop the spawn, e.g. a troop the game doesn't have.</summary>
+        public IReadOnlyList<string> Warnings { get; }
+
+        internal static SpawnResult Success(SpawnRecord record, int size, IReadOnlyList<string> warnings) => new SpawnResult(record, size, null, warnings);
+
+        internal static SpawnResult Fail(string error, IReadOnlyList<string>? warnings = null) =>
+            new SpawnResult(null, 0, error, warnings ?? Array.Empty<string>());
+    }
+
+    /// <summary>
+    /// Puts template parties on the map for an owner, drives their behaviour every hour, and takes them off
+    /// when their lifetime ends, their owner releases them or they are beaten. Nothing is left orphaned: on
+    /// load, LOA parties the registry doesn't know are removed. Every game call goes through
+    /// <see cref="IPartyWorld"/>. A new, stateless service each time; the state is the <see cref="SpawnRegistry"/>.
+    /// Design: "Quests and story", Spawnable quest parties.
+    /// </summary>
+    public sealed class PartySpawner
+    {
+        /// <summary>Every spawned party's id starts with this, so orphans can be found after a load.</summary>
+        public const string PartyIdPrefix = "loa_spawn_";
+
+        /// <summary>A travelling party this close to its settlement's gate has arrived.</summary>
+        public const float ArrivalDistance = 1.5f;
+
+        /// <summary>A fleeing party runs this many times its radius from where it stands.</summary>
+        public const float FleeFactor = 2f;
+
+        public const string SystemName = "Spawner";
+
+        /// <summary>
+        /// How far from a settlement's centre a party must spawn. Closer than this it can stand inside the
+        /// settlement's footprint, where the player can't reach it.
+        /// </summary>
+        public const float SettlementClearance = 3f;
+
+        /// <summary>How many points the spawner tries before settling for the one furthest from any settlement.</summary>
+        public const int SpawnPointTries = 12;
+
+        /// <summary>How much further out each failed try looks, in map units.</summary>
+        public const float SpawnPointStep = 0.5f;
+
+        private readonly SpawnRegistry _registry;
+        private readonly ContentRegistry<SpawnTemplate>? _templates;
+        private readonly IPartyWorld _world;
+        private readonly IRandom _random;
+        private readonly IGameClock _clock;
+
+        public PartySpawner(SpawnRegistry registry, ContentRegistry<SpawnTemplate>? templates, IPartyWorld world, IRandom random, IGameClock clock)
+        {
+            _registry = registry ?? throw new ArgumentNullException(nameof(registry));
+            _templates = templates;
+            _world = world ?? throw new ArgumentNullException(nameof(world));
+            _random = random ?? throw new ArgumentNullException(nameof(random));
+            _clock = clock ?? throw new ArgumentNullException(nameof(clock));
+        }
+
+        public SpawnRegistry Registry => _registry;
+
+        /// <summary>Every template, by id.</summary>
+        public IReadOnlyList<SpawnTemplate> Templates => _templates?.Entries.Select(e => e.Value).ToList() ?? new List<SpawnTemplate>();
+
+        public SpawnResult Spawn(SpawnRequest request)
+        {
+            if (request == null)
+            {
+                throw new ArgumentNullException(nameof(request));
+            }
+
+            if (!SpawnRegistry.IsSaveableId(request.OwnerId))
+            {
+                return SpawnResult.Fail($"owner \"{request.OwnerId}\" must be a non-empty id without '|'");
+            }
+
+            var template = _templates?.Find(request.TemplateId);
+            if (template == null)
+            {
+                return SpawnResult.Fail($"there is no spawn template \"{request.TemplateId}\"");
+            }
+
+            if (!_world.BanditClanExists(template.ClanId))
+            {
+                return SpawnResult.Fail($"{template.Id}: there is no bandit clan \"{template.ClanId}\" in this game ({Where(template)})");
+            }
+
+            var warnings = new List<string>();
+            var pool = new List<SpawnTroop>();
+            if (template.PartyTemplateId != null)
+            {
+                var stacks = _world.PartyTemplateTroops(template.PartyTemplateId);
+                if (stacks == null)
+                {
+                    warnings.Add($"{template.Id}: there is no party template \"{template.PartyTemplateId}\" in this game ({Where(template)})");
+                }
+                else
+                {
+                    pool.AddRange(stacks);
+                }
+            }
+
+            foreach (var troop in template.Troops)
+            {
+                if (_world.TroopExists(troop.TroopId))
+                {
+                    pool.Add(troop);
+                }
+                else
+                {
+                    warnings.Add($"{template.Id}: there is no troop \"{troop.TroopId}\" in this game ({Where(template)})");
+                }
+            }
+
+            if (pool.Count == 0)
+            {
+                return SpawnResult.Fail($"{template.Id} has no troops this game has", warnings);
+            }
+
+            var centre = request.Near ?? _world.PlayerPosition;
+            if (centre == null)
+            {
+                return SpawnResult.Fail("there is no player party to spawn near", warnings);
+            }
+
+            var behaviour = request.Behaviour ?? template.Behaviour;
+            var position = ClearSpawnPoint(centre.Value, template, warnings);
+            string? target = null;
+            if (behaviour == SpawnBehaviour.Travel)
+            {
+                target = request.TargetSettlementId ?? _world.NearestTown(position);
+                if (target == null || _world.SettlementPosition(target) == null)
+                {
+                    return SpawnResult.Fail($"{template.Id} travels, but there is no settlement \"{target ?? "(nearest town)"}\" to travel to", warnings);
+                }
+            }
+
+            var size = SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, request.Tier);
+            var troops = SpawnMath.RollTroops(pool, size, _random);
+            var now = _clock.Now;
+            var expires = now + template.LifetimeDays;
+            var order = new PartyOrder(PartyIdPrefix + LocalName(template.Id), template.ClanId, template.Name, troops, position,
+                template.Tracked, expires, behaviour);
+            var partyId = _world.CreateBanditParty(order, out var error);
+            if (partyId == null)
+            {
+                return SpawnResult.Fail($"{template.Id}: the game couldn't create the party: {error ?? "no reason given"}", warnings);
+            }
+
+            var record = new SpawnRecord(partyId, template.Id, request.OwnerId, behaviour, now, expires, position, target, template.Radius);
+            _registry.Add(record);
+            Drive(record);
+            return SpawnResult.Success(record, troops.Sum(t => t.Value), warnings);
+        }
+
+        /// <summary>
+        /// Run every hour: takes off parties that are gone, out of time or released, and gives the rest their
+        /// orders. A party in a battle is left alone until the battle ends.
+        /// </summary>
+        public void Tick()
+        {
+            var now = _clock.Now;
+            foreach (var record in _registry.Records)
+            {
+                if (!_world.PartyExists(record.PartyId))
+                {
+                    _registry.End(record.PartyId, SpawnEndReason.Missing);
+                    continue;
+                }
+
+                if (_world.IsInBattle(record.PartyId))
+                {
+                    continue;
+                }
+
+                if (record.Releasing || now >= record.ExpiresDay)
+                {
+                    _world.Destroy(record.PartyId);
+                    _registry.End(record.PartyId, record.Releasing ? SpawnEndReason.Released : SpawnEndReason.Expired);
+                    continue;
+                }
+
+                Drive(record);
+            }
+        }
+
+        /// <summary>Takes off every party the owner has. Parties in a battle leave once it ends. Returns how many.</summary>
+        public int Release(string ownerId) => ReleaseAll(_registry.OwnedBy(ownerId));
+
+        /// <summary>Takes off one party. False if the spawner doesn't own it.</summary>
+        public bool ReleaseParty(string partyId)
+        {
+            var record = _registry.Find(partyId);
+            return record != null && ReleaseAll(new[] { record }) == 1;
+        }
+
+        /// <summary>Takes off every spawned party, e.g. when the spawner is switched off. Returns how many.</summary>
+        public int ReleaseEverything() => ReleaseAll(_registry.Records);
+
+        /// <summary>The game says the party was destroyed (MobilePartyDestroyed). False if the spawner doesn't own it.</summary>
+        public bool OnPartyDestroyed(string partyId) => _registry.End(partyId, SpawnEndReason.Defeated);
+
+        /// <summary>The game says a party entered a settlement. A travelling party at its target has arrived.</summary>
+        public bool OnSettlementEntered(string partyId, string settlementId)
+        {
+            var record = _registry.Find(partyId);
+            if (record == null || record.Behaviour != SpawnBehaviour.Travel || record.TargetSettlementId != settlementId)
+            {
+                return false;
+            }
+
+            _world.Destroy(partyId);
+            return _registry.End(partyId, SpawnEndReason.Arrived);
+        }
+
+        /// <summary>
+        /// After a load: drops records whose party is gone, and removes LOA parties no record owns, so nothing
+        /// is left orphaned. Returns how many of each.
+        /// </summary>
+        public (int MissingRecords, int OrphansRemoved) Reconcile()
+        {
+            var missing = 0;
+            foreach (var record in _registry.Records)
+            {
+                if (!_world.PartyExists(record.PartyId))
+                {
+                    _registry.End(record.PartyId, SpawnEndReason.Missing);
+                    missing++;
+                }
+            }
+
+            var orphans = 0;
+            foreach (var partyId in _world.PartiesWithPrefix(PartyIdPrefix))
+            {
+                if (_registry.Find(partyId) == null && !_world.IsInBattle(partyId))
+                {
+                    _world.Destroy(partyId);
+                    orphans++;
+                }
+            }
+
+            return (missing, orphans);
+        }
+
+        private int ReleaseAll(IEnumerable<SpawnRecord> records)
+        {
+            var count = 0;
+            var now = _clock.Now;
+            foreach (var record in records.ToList())
+            {
+                count++;
+                if (_world.PartyExists(record.PartyId) && _world.IsInBattle(record.PartyId))
+                {
+                    record.Releasing = true;
+                    record.ExpiresDay = Math.Min(record.ExpiresDay, now);
+                    continue;
+                }
+
+                _world.Destroy(record.PartyId);
+                _registry.End(record.PartyId, SpawnEndReason.Released);
+            }
+
+            return count;
+        }
+
+        /// <summary>Gives the party its orders. Standing orders are given once a session; reactive ones every hour.</summary>
+        private void Drive(SpawnRecord record)
+        {
+            var first = !record.Ordered;
+            record.Ordered = true;
+            switch (record.Behaviour)
+            {
+                case SpawnBehaviour.Patrol:
+                    if (first)
+                    {
+                        _world.Patrol(record.PartyId, record.Anchor);
+                    }
+
+                    break;
+                case SpawnBehaviour.Hold:
+                    if (first)
+                    {
+                        _world.Hold(record.PartyId);
+                    }
+
+                    break;
+                case SpawnBehaviour.Hunt:
+                    _world.EngagePlayer(record.PartyId);
+                    break;
+                case SpawnBehaviour.Ambush:
+                    if (!record.Sprung && PlayerWithin(record))
+                    {
+                        record.Sprung = true;
+                    }
+
+                    if (record.Sprung)
+                    {
+                        _world.EngagePlayer(record.PartyId);
+                    }
+                    else if (first)
+                    {
+                        _world.Hold(record.PartyId);
+                    }
+
+                    break;
+                case SpawnBehaviour.Flee:
+                    var player = _world.PlayerPosition;
+                    var position = _world.PartyPosition(record.PartyId);
+                    if (player != null && position != null && position.Value.DistanceTo(player.Value) <= record.Radius)
+                    {
+                        _world.GoTo(record.PartyId, _world.AccessiblePoint(SpawnMath.FleePoint(position.Value, player.Value, record.Radius * FleeFactor)));
+                    }
+                    else if (first)
+                    {
+                        _world.Hold(record.PartyId);
+                    }
+
+                    break;
+                case SpawnBehaviour.Travel:
+                    var gate = record.TargetSettlementId == null ? null : _world.SettlementPosition(record.TargetSettlementId);
+                    var at = _world.PartyPosition(record.PartyId);
+                    if (gate == null)
+                    {
+                        // The settlement is gone (another mod, a new map): its owner decides; until then it waits.
+                        if (first)
+                        {
+                            _world.Hold(record.PartyId);
+                        }
+                    }
+                    else if (at != null && at.Value.DistanceTo(gate.Value) <= ArrivalDistance)
+                    {
+                        _world.Destroy(record.PartyId);
+                        _registry.End(record.PartyId, SpawnEndReason.Arrived);
+                    }
+                    else if (first)
+                    {
+                        _world.GoToSettlement(record.PartyId, record.TargetSettlementId!);
+                    }
+
+                    break;
+            }
+        }
+
+        private bool PlayerWithin(SpawnRecord record)
+        {
+            var player = _world.PlayerPosition;
+            var position = _world.PartyPosition(record.PartyId);
+            return player != null && position != null && position.Value.DistanceTo(player.Value) <= record.Radius;
+        }
+
+        /// <summary>
+        /// A standable point at the template's distance from the centre, clear of every settlement. Each failed try
+        /// turns to a new angle and looks a little further out. If none is clear it takes the furthest from any
+        /// settlement and warns.
+        /// </summary>
+        private MapPoint ClearSpawnPoint(MapPoint centre, SpawnTemplate template, List<string> warnings)
+        {
+            var best = centre;
+            var bestClearance = float.MinValue;
+            for (var i = 0; i < SpawnPointTries; i++)
+            {
+                var point = _world.AccessiblePoint(SpawnMath.PointAround(centre, template.Distance + (i * SpawnPointStep), _random));
+                var clearance = _world.DistanceToNearestSettlement(point);
+                if (clearance >= SettlementClearance)
+                {
+                    return point;
+                }
+
+                if (clearance > bestClearance)
+                {
+                    best = point;
+                    bestClearance = clearance;
+                }
+            }
+
+            warnings.Add($"{template.Id}: found no spawn point clear of settlements near {centre}; using the clearest");
+            return best;
+        }
+
+        private static string LocalName(string id)
+        {
+            var colon = id.IndexOf(':');
+            return colon >= 0 ? id.Substring(colon + 1) : id;
+        }
+
+        private static string Where(SpawnTemplate template) => $"{template.File}({template.Line})";
+    }
+}

@@ -11,6 +11,10 @@ Prefer campaign events, then game models, then behaviours. A Harmony patch is th
 - **Camp hotkey** (C03, `Integration/CampHotkey.cs`). `SubModule.OnApplicationTick` checks for X while the map's scene layer has focus and no menu, battle or conversation is open, then opens `loa_camp` with `GameMenu.ActivateGameMenu`. No vanilla map hotkey uses X in 1.5.7.
 - **Town menu: Buy provisions** (C04, `Systems/Provisions/ProvisionsBehavior.cs`). LOA adds `loa_town_buy_provisions` to the vanilla `town` menu. It shows only while provisions apply to the player.
 
+## Spawned quest parties (C06)
+
+The PartySpawner (`Services/Spawning`, `Systems/Spawning/SpawnBehavior.cs`) creates bandit parties through `Adapters/CampaignParties.cs`, the same way vanilla quest parties are made in `CaravanAmbushIssueBehavior`: `BanditPartyComponent.CreateBanditParty`, `SetPartyUsedByQuest`, `IgnoreByOtherPartiesTill` and `Ai.SetDoNotMakeNewDecisions`, then LOA gives the move orders. No vanilla menu, model or patch is touched. Every spawned party's id starts with `loa_spawn_`, so after a load LOA can remove any it no longer owns.
+
 ## Game models (C04)
 
 - `LoaFoodConsumptionModel`: the adventurer's party eats no food items while provisions apply.
@@ -26,6 +30,13 @@ All three wrap BaseModel and use `Integration/Upkeep.cs` to decide whether they 
 - `LoaBattleRewardModel`: scales the player's share of plundered gold by `battle_gold` and the value of battle loot by `battle_loot`. Vanilla shows no tooltip for either, so the bonus is listed in the camp's upgrade and purpose hints and in `loa.camp_state` / `loa.bonuses`.
 
 These apply to the main party only, and only carry a value while the camp's modifiers are in the modifier service (Camp switch on, an adventurer). All three wrap BaseModel.
+
+## Bands over vanilla's party rules (after C06)
+
+Bands decide an adventurer's troops, so two vanilla party rules step aside while bands shape the player's party (`Upkeep.BandsShape`: the main party, an adventurer clan, Bands switched on).
+
+- `LoaPartySizeLimitModel` wraps BaseModel. When the bands carry more men than vanilla's limit, one line, "Adventurer: your bands set the company's size", raises the limit to the men in the party. The party screen then shows no over-limit warning, and vanilla's over-limit morale penalty and desertion never start.
+- `PartyScreenGuard` stops troop upgrades. No model can: the party screen offers an upgrade as soon as a troop has the experience. It is an `IGameStateManagerListener`, registered in `SubModule.OnGameInitializationFinished` (the campaign makes its state manager after `OnGameStart`). When the party screen's `PartyState` is pushed for the main party, it sets vanilla's own `PartyScreenLogic.IsTroopUpgradesDisabled` through its private setter, before the screen is built. Upgrade buttons then show vanilla's "Troop upgrades are currently disabled." Troops still earn experience. If the setter is missing in another game version, LOA logs a warning and upgrades stay vanilla. This is not a Harmony patch.
 
 ## Harmony patches
 

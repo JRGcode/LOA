@@ -6,7 +6,7 @@ using TaleWorlds.CampaignSystem.Party;
 namespace LOA.Integration
 {
     /// <summary>
-    /// Whether provisions and the no-wages rule apply to a party: only the player's own party, only while the
+    /// Whether provisions, the no-wages rule and the bands' party rules apply to a party: only the player's own party, only while the
     /// player's clan is an adventurer clan, and only with the switch on. Every check fails closed (vanilla
     /// food and wages win) on any error. Checked against refs/1.5.7: MobileParty.IsMainParty, Clan.PlayerClan.
     /// </summary>
@@ -24,6 +24,16 @@ namespace LOA.Integration
         /// <summary>True while this party pays no troop wages.</summary>
         public static bool WagesOff(MobileParty? party) =>
             Safe(() => party != null && party.IsMainParty && LoaServices.Settings.AdventurerWagesOff && IsAdventurerPlayer());
+
+        /// <summary>
+        /// True while bands, not vanilla, shape this party: the player's party, an adventurer, Bands switched on.
+        /// Vanilla's party size limit and troop upgrades step aside for it.
+        /// </summary>
+        public static bool BandsShape(MobileParty? party) =>
+            Safe(() => party != null && party.IsMainParty && LoaServices.Settings.BandsEnabled && IsAdventurerPlayer());
+
+        /// <summary>True while bands shape the player's party.</summary>
+        public static bool BandsShapePlayer() => BandsShape(Campaign.Current == null ? null : MobileParty.MainParty);
 
         private static bool IsAdventurerPlayer() => LoaServices.IsReady && GameClans.IsAdventurer(Clan.PlayerClan);
 

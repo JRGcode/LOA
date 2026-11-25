@@ -26,6 +26,8 @@ namespace LOA.Integration.Settings
 
         public bool CampEnabled => Current.CampEnabled;
 
+        public bool SpawnerEnabled => Current.SpawnerEnabled;
+
         private ILoaSettings Current
         {
             get

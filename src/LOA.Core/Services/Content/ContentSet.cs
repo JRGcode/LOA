@@ -43,6 +43,9 @@ namespace LOA.Services.Content
         /// <summary>&lt;Purpose&gt;s the company can choose. Purposes can't be merged.</summary>
         public ContentRegistry<CampPurposeTemplate> CampPurposes { get; } = new ContentRegistry<CampPurposeTemplate>("purpose", null);
 
+        /// <summary>&lt;Spawn&gt; templates: parties the PartySpawner puts on the map. Spawns can't be merged.</summary>
+        public ContentRegistry<SpawnTemplate> Spawns { get; } = new ContentRegistry<SpawnTemplate>("spawn", null);
+
         public ICondition? FindCondition(string id)
         {
             var block = ScriptedConditions.Find(id);

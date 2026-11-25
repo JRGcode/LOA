@@ -53,5 +53,10 @@ namespace LOA.Integration.Settings
             HintText = "{=loa_settings_camp_hint}Build upgrades at your camp with gold and days, and choose what your company is for. Each gives standing bonuses. Off removes those bonuses and hides them from the camp; what you built is kept for when you switch it on again.")]
         [SettingPropertyGroup("{=loa_settings_group_camp}Camp", GroupOrder = 4)]
         public bool CampEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_spawner}Spawned quest parties", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_spawner_hint}Contracts and events put their own parties on the map: raiders, smugglers, bounty riders. Off removes every such party within the hour and spawns no more; what they belonged to may fail.")]
+        [SettingPropertyGroup("{=loa_settings_group_spawner}Quest parties", GroupOrder = 5)]
+        public bool SpawnerEnabled { get; set; } = true;
     }
 }

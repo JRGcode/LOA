@@ -26,6 +26,9 @@ namespace LOA.Services
 
         /// <summary>Camp upgrades and the company purpose. Off removes their bonuses and hides them from the camp; what was built is kept.</summary>
         bool CampEnabled { get; }
+
+        /// <summary>The PartySpawner puts contract and event parties on the map. Off removes every spawned party and spawns no more.</summary>
+        bool SpawnerEnabled { get; }
     }
 
     /// <summary>The design's defaults: full lockdown.</summary>
@@ -44,5 +47,7 @@ namespace LOA.Services
         public bool AdventurerWagesOff { get; set; } = true;
 
         public bool CampEnabled { get; set; } = true;
+
+        public bool SpawnerEnabled { get; set; } = true;
     }
 }
