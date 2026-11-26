@@ -28,6 +28,10 @@ namespace LOA.Systems.Contracts
                 args => CampMenu.Guard(() => BoardCondition(args)),
                 args => CampMenu.Guard(ShowBoard),
                 index: 5);
+            starter.AddGameMenuOption(TownMenuId, "loa_town_contract_deliver", "{=loa_contract_deliver_label}{LOA_CONTRACT_DELIVER}",
+                args => CampMenu.Guard(() => DeliverCondition(args)),
+                args => CampMenu.Guard(DeliverAll),
+                index: 6);
         }
 
         /// <summary>The camp menu's contract options. CampMenu.Add calls it, before "Break camp".</summary>
@@ -97,11 +101,11 @@ namespace LOA.Systems.Contracts
             else if (offers.Count == 0)
             {
                 args.IsEnabled = false;
-                args.Tooltip = new TextObject("{=loa_contract_board_empty}No one here has work for your company this week.");
+                args.Tooltip = new TextObject("{=loa_contract_board_none}No one here has work for your company now. Work is rare: look for it in other towns.");
             }
             else
             {
-                args.Tooltip = new TextObject("{=loa_contract_board_tooltip}The town's notables post work for hired swords: clear raiders off the roads, for gold, Prestige and their favour.");
+                args.Tooltip = new TextObject("{=loa_contract_board_tooltip_c08}The town's notables and its lord post work when the town needs it, for gold, Prestige and their favour. The pay depends on how powerful or wealthy the giver is.");
             }
 
             return true;
@@ -127,13 +131,13 @@ namespace LOA.Systems.Contracts
 
             if (elements.Count == 0)
             {
-                CampMenu.Message(new TextObject("{=loa_contract_board_empty}No one here has work for your company this week."));
+                CampMenu.Message(new TextObject("{=loa_contract_board_none}No one here has work for your company now. Work is rare: look for it in other towns."));
                 return;
             }
 
             MBInformationManager.ShowMultiSelectionInquiry(new MultiSelectionInquiryData(
                 new TextObject("{=loa_contract_board_title}Contract board").ToString(),
-                new TextObject("{=loa_contract_board_text}Notices pinned up by the town's notables. Hover over one to see the pay, the time and the danger.").ToString(),
+                new TextObject("{=loa_contract_board_text_c08}Work posted by the town's notables and its lord. Hover over a notice to see what it pays, what it does for the town, the time and the danger.").ToString(),
                 elements,
                 isExitShown: true,
                 minSelectableOptionCount: 1,
@@ -163,6 +167,61 @@ namespace LOA.Systems.Contracts
             LoaLog.Info(ContractService.SystemName, $"Took {contract.Id} ({contract.TemplateId} tier {contract.Tier}) from {contract.GiverId} in {contract.TownId}");
             InformationManager.DisplayMessage(new InformationMessage(
                 ContractTexts.Accepted(contract, service.Template(contract.TemplateId)).ToString(), Colors.Green));
+            if (Campaign.Current?.CurrentMenuContext?.GameMenu?.StringId == TownMenuId)
+            {
+                GameMenu.SwitchToMenu(TownMenuId);
+            }
+        }
+
+        // ---- Handing over deliveries ----
+
+        private static bool DeliverCondition(MenuCallbackArgs args)
+        {
+            if (!Applies() || CurrentTown() is not Settlement town)
+            {
+                return false;
+            }
+
+            var service = LoaServices.Contracts;
+            var deliveries = service.DeliveriesIn(town.StringId);
+            if (deliveries.Count == 0)
+            {
+                return false;
+            }
+
+            args.optionLeaveType = GameMenuOption.LeaveType.Trade;
+            MBTextManager.SetTextVariable("LOA_CONTRACT_DELIVER", ContractTexts.DeliverOption(deliveries.Count));
+            var hint = new StringBuilder();
+            var ready = false;
+            foreach (var contract in deliveries)
+            {
+                var have = service.Carried(contract);
+                ready |= have >= contract.Parties;
+                hint.Append(hint.Length > 0 ? "\n" : string.Empty).Append(ContractTexts.DeliverNeed(contract, service.Template(contract.TemplateId), have));
+            }
+
+            args.IsEnabled = ready;
+            args.Tooltip = new TextObject(hint.ToString());
+            return true;
+        }
+
+        private static void DeliverAll()
+        {
+            if (CurrentTown() is not Settlement town)
+            {
+                return;
+            }
+
+            var service = LoaServices.Contracts;
+            foreach (var contract in service.DeliveriesIn(town.StringId))
+            {
+                var error = service.Deliver(contract.Id);
+                if (error != null)
+                {
+                    LoaLog.Info(ContractService.SystemName, $"Could not hand over {contract.Id}: {error}");
+                }
+            }
+
             if (Campaign.Current?.CurrentMenuContext?.GameMenu?.StringId == TownMenuId)
             {
                 GameMenu.SwitchToMenu(TownMenuId);

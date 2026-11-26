@@ -33,6 +33,10 @@ namespace LOA
             LoaLog.Initialize(LoaPaths.LogFile);
             LoaLog.Info("Core", $"Life of Adventure {typeof(SubModule).Assembly.GetName().Version} loaded");
             LoaServices.UseSettings(new McmSettingsSource());
+
+            // C09: the contract map icons are a map view, added when the map screen is pushed. The event fires after
+            // the screen is initialised (refs/1.5.7 ScreenManager.PushScreen), so MapScreen.AddMapView can build it.
+            TaleWorlds.ScreenSystem.ScreenManager.OnPushScreen += LOA.UI.Contracts.ContractMapIconsView.AttachTo;
         }
 
         public override void OnGameInitializationFinished(Game game)
@@ -68,6 +72,7 @@ namespace LOA
                 LoaServices.UseTroops(new CampaignTroops());
                 LoaServices.UseParties(new CampaignParties());
                 LoaServices.UseContracts(new CampaignContracts(), new ContractJournal());
+                LoaServices.UseSettlements(new CampaignSettlements());
 
                 // Band troop ids are checked at session launch (BandsBehavior), once the game has loaded its troops.
                 ContentStartup.Reload(checkTroops: false);

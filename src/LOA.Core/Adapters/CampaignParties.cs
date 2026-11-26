@@ -8,6 +8,7 @@ using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Party.PartyComponents;
+using TaleWorlds.CampaignSystem.Roster;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Library;
 using TaleWorlds.Localization;
@@ -128,13 +129,9 @@ namespace LOA.Adapters
                 return null;
             }
 
-            var troops = order.Troops
-                .Select(t => (Troop: CharacterObject.Find(t.Key), Count: t.Value))
-                .Where(t => t.Troop != null && !t.Troop.IsHero && t.Count > 0)
-                .ToList();
-            if (troops.Count == 0)
+            var troops = Troops(order, out error);
+            if (troops == null)
             {
-                error = "none of the rolled troops exist";
                 return null;
             }
 
@@ -145,6 +142,84 @@ namespace LOA.Adapters
                 return null;
             }
 
+            return Finish(party, order, troops, bandit: true);
+        }
+
+        /// <summary>
+        /// A party of the settlement owner clan, led by nobody and owned by the clan leader, as the guards' party in
+        /// refs/1.5.7 Issues/GangLeaderNeedsWeaponsIssueQuestBehavior.cs (CustomPartyComponent.CreateCustomPartyWithTroopRoster
+        /// with Settlement.OwnerClan and OwnerClan.Leader, TroopRoster.CreateDummyTroopRoster). The game picks the id
+        /// ("quest_party_template_N"), so it doesn't carry LOA's prefix; the registry tracks it by that id.
+        /// </summary>
+        public string? CreateFactionParty(PartyOrder order, string settlementId, out string? error)
+        {
+            error = null;
+            var settlement = FindSettlement(settlementId);
+            var clan = settlement?.OwnerClan;
+            if (settlement == null || clan == null || clan.IsEliminated || clan.Leader == null)
+            {
+                error = $"{settlementId} has no owner clan with a leader to send the party";
+                return null;
+            }
+
+            var troops = Troops(order, out error);
+            if (troops == null)
+            {
+                return null;
+            }
+
+            var name = new TextObject(order.Name ?? "{=loa_spawn_faction_patrol_name}Patrol");
+            var party = CustomPartyComponent.CreateCustomPartyWithTroopRoster(ToVec(order.Position), 1f, settlement, name, clan,
+                TroopRoster.CreateDummyTroopRoster(), TroopRoster.CreateDummyTroopRoster(), clan.Leader);
+            if (party == null)
+            {
+                error = "CreateCustomPartyWithTroopRoster returned nothing";
+                return null;
+            }
+
+            return Finish(party, order, troops, bandit: false);
+        }
+
+        public IReadOnlyList<SpawnTroop>? SettlementCultureTroops(string settlementId)
+        {
+            var culture = FindSettlement(settlementId)?.Culture;
+            if (culture == null)
+            {
+                return null;
+            }
+
+            var troops = new List<SpawnTroop>();
+            if (culture.BasicTroop != null)
+            {
+                troops.Add(new SpawnTroop(culture.BasicTroop.StringId, 3));
+            }
+
+            if (culture.EliteBasicTroop != null)
+            {
+                troops.Add(new SpawnTroop(culture.EliteBasicTroop.StringId, 1));
+            }
+
+            return troops;
+        }
+
+        private static List<(CharacterObject Troop, int Count)>? Troops(PartyOrder order, out string? error)
+        {
+            error = null;
+            var troops = order.Troops
+                .Select(t => (Troop: CharacterObject.Find(t.Key), Count: t.Value))
+                .Where(t => t.Troop != null && !t.Troop.IsHero && t.Count > 0)
+                .ToList();
+            if (troops.Count == 0)
+            {
+                error = "none of the rolled troops exist";
+                return null;
+            }
+
+            return troops;
+        }
+
+        private string Finish(MobileParty party, PartyOrder order, List<(CharacterObject Troop, int Count)> troops, bool bandit)
+        {
             try
             {
                 if (order.Name != null)
@@ -160,9 +235,14 @@ namespace LOA.Adapters
 
                 MobileParty.UpdateLocator(party);
                 party.SetPartyUsedByQuest(true);
-                party.IgnoreByOtherPartiesTill(CampaignTime.DaysFromNow((float)Math.Max(0, order.IgnoredUntilDay - CampaignTime.Now.ToDays)));
                 party.Ai.SetDoNotMakeNewDecisions(true);
-                party.InitializePartyTrade(QuestHelper.CalculateInitialGoldForBanditQuestParty(party));
+                if (bandit)
+                {
+                    // A faction patrol is there to fight bandits, so only bandit parties are left alone by the AI.
+                    party.IgnoreByOtherPartiesTill(CampaignTime.DaysFromNow((float)Math.Max(0, order.IgnoredUntilDay - CampaignTime.Now.ToDays)));
+                    party.InitializePartyTrade(QuestHelper.CalculateInitialGoldForBanditQuestParty(party));
+                }
+
                 switch (order.Behaviour)
                 {
                     case SpawnBehaviour.Ambush:

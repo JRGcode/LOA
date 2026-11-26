@@ -4,6 +4,7 @@ using System.Linq;
 using LOA.Services;
 using LOA.Services.Content;
 using LOA.Services.Modifiers;
+using LOA.Services.Scripting;
 using LOA.Services.Spawning;
 using LOA.Systems.Prestige;
 
@@ -21,8 +22,12 @@ namespace LOA.Systems.Contracts
     /// <summary>What an offer pays and how hard it looks, for the board's tooltip.</summary>
     public sealed class ContractQuote
     {
-        public ContractQuote(ContractTemplate template, ContractTier tier, int gold, int prestige, int enemyMen, int playerMen, ContractDanger danger)
+        public ContractQuote(ContractTemplate template, ContractTier tier, int gold, int prestige, int enemyMen, int playerMen, ContractDanger danger,
+            float payFactor = 1f, bool lordGiver = false, int have = 0)
         {
+            PayFactor = payFactor;
+            LordGiver = lordGiver;
+            Have = have;
             Template = template;
             Tier = tier;
             Gold = gold;
@@ -48,6 +53,15 @@ namespace LOA.Systems.Contracts
         public int PlayerMen { get; }
 
         public ContractDanger Danger { get; }
+
+        /// <summary>What the giver's power (a notable) or wealth (a lord) does to the base gold, before contract_gold.</summary>
+        public float PayFactor { get; }
+
+        /// <summary>True if a lord gives it, so PayFactor comes from their clan's wealth.</summary>
+        public bool LordGiver { get; }
+
+        /// <summary>For a delivery, how many of the item the player carries now.</summary>
+        public int Have { get; }
     }
 
     /// <summary>The answer to accepting an offer: the contract, or why not.</summary>
@@ -81,10 +95,17 @@ namespace LOA.Systems.Contracts
     }
 
     /// <summary>
-    /// Contract rules (C07): the town boards, what an offer pays, accepting, progress through the spawned
-    /// parties' fate, success, failure and cancelling. Every game call goes through <see cref="IContractWorld"/>,
-    /// <see cref="IContractJournal"/> and the <see cref="PartySpawner"/>, so this runs in tests. A new, stateless
-    /// service each time; the state is the <see cref="ContractState"/>. Design: "Quests and story", Contracts.
+    /// Contract rules (C07, C08): posting offers in towns, what an offer pays, accepting, progress through the
+    /// spawned parties' fate or a delivery, success, failure, cancelling and the effects on the world. Every game
+    /// call goes through <see cref="IContractWorld"/>, <see cref="IContractJournal"/>, the <see cref="PartySpawner"/>
+    /// and the script context, so this runs in tests. A new, stateless service each time; the state is the
+    /// <see cref="ContractState"/>. Design: "Quests and story", Contracts.
+    /// <para>
+    /// Offers are rare (C08), so the player has to travel to find work. Each day, towns without an offer may post
+    /// one: each contract whose &lt;Post&gt; condition the town meets rolls its chance, and one that hits is
+    /// picked by weight. A town holds one offer at a time, the whole map at most <see cref="MapCap"/>, and an
+    /// offer lapses after <see cref="OfferDays"/>.
+    /// </para>
     /// </summary>
     public sealed class ContractService
     {
@@ -96,11 +117,20 @@ namespace LOA.Systems.Contracts
         public const string ContractIdPrefix = "loa_contract_";
         public const string OfferIdPrefix = "loa_offer_";
 
-        /// <summary>A board is filled again after this many days.</summary>
-        public const double BoardDays = 7;
+        /// <summary>An offer nobody takes lapses after this many days.</summary>
+        public const double OfferDays = 10;
 
-        /// <summary>Offers on a board, at most one per notable.</summary>
-        public const int OffersPerBoard = 3;
+        /// <summary>The map holds at least this many offers at once, whatever its size.</summary>
+        public const int MinMapOffers = 2;
+
+        /// <summary>The map holds one offer for this many towns.</summary>
+        public const int TownsPerOffer = 5;
+
+        /// <summary>Scope names the contract's effects can use.</summary>
+        public const string GiverScope = "giver";
+        public const string TownScope = "town";
+        public const string TargetScope = "target";
+        public const string VillageScope = "village";
 
         /// <summary>Contracts the player can hold at once.</summary>
         public const int MaxActive = 3;
@@ -121,10 +151,14 @@ namespace LOA.Systems.Contracts
         private readonly IRandom _random;
         private readonly IGameClock _clock;
         private readonly string? _purposeId;
+        private readonly Func<string, ScriptContext>? _scripts;
 
+        /// <param name="scripts">Makes a script context for a contract template id, for its post condition and effects. Without it a contract with either is never posted, and effects are skipped.</param>
         public ContractService(ContractState state, ContentRegistry<ContractTemplate>? templates, IContractWorld world, IContractJournal journal,
-            PartySpawner spawner, PrestigeStore prestige, ModifierService modifiers, IRandom random, IGameClock clock, string? purposeId)
+            PartySpawner spawner, PrestigeStore prestige, ModifierService modifiers, IRandom random, IGameClock clock, string? purposeId,
+            Func<string, ScriptContext>? scripts = null)
         {
+            _scripts = scripts;
             _state = state ?? throw new ArgumentNullException(nameof(state));
             _templates = templates;
             _world = world ?? throw new ArgumentNullException(nameof(world));
@@ -145,9 +179,12 @@ namespace LOA.Systems.Contracts
 
         public AcceptBlock CanAccept() => _state.Active.Count >= MaxActive ? AcceptBlock.TooMany : AcceptBlock.None;
 
+        /// <summary>The most offers the whole map holds at once: one for every <see cref="TownsPerOffer"/> towns, at least <see cref="MinMapOffers"/>.</summary>
+        public int MapCap => Math.Max(MinMapOffers, _world.AllTowns().Count / TownsPerOffer);
+
         /// <summary>
-        /// The town's board: its offers, filled again when a week has passed. Offers whose giver died or whose
-        /// village is raided are dropped. An empty list if this isn't a town.
+        /// The offers posted in the town, after dropping any that lapsed or whose giver, content or target is
+        /// gone. An empty list if this isn't a town. Posting happens in <see cref="PostDaily"/>, not here.
         /// </summary>
         public IReadOnlyList<ContractOffer> Board(string townId)
         {
@@ -156,16 +193,9 @@ namespace LOA.Systems.Contracts
                 return Array.Empty<ContractOffer>();
             }
 
-            var day = _state.BoardDay(townId);
-            if (day == null || _clock.Now - day.Value >= BoardDays)
-            {
-                return Refresh(townId);
-            }
-
-            var villages = _world.TownVillages(townId);
             foreach (var offer in _state.OffersIn(townId))
             {
-                if (!_world.HeroAlive(offer.GiverId) || Template(offer.TemplateId)?.Tier(offer.Tier) == null || !villages.Contains(offer.TargetId))
+                if (!OfferValid(offer))
                 {
                     _state.RemoveOffer(offer.Id);
                 }
@@ -175,41 +205,74 @@ namespace LOA.Systems.Contracts
         }
 
         /// <summary>
-        /// Fills the town's board now: up to <see cref="OffersPerBoard"/> offers, each from a different notable.
-        /// Notables who like the player more are picked first more often; contracts that fit the camp's purpose
-        /// come up more often; the player's renown sets the tiers on offer.
+        /// Run every day: drops offers that are no longer valid, then lets towns without an offer post one, in a
+        /// random order, until the map holds <see cref="MapCap"/>. Returns how many were posted.
+        /// </summary>
+        public int PostDaily()
+        {
+            foreach (var offer in _state.Offers.ToList())
+            {
+                if (!OfferValid(offer))
+                {
+                    _state.RemoveOffer(offer.Id);
+                }
+            }
+
+            var cap = MapCap;
+            var taken = new HashSet<string>(_state.Offers.Select(o => o.TownId), StringComparer.Ordinal);
+            var towns = _world.AllTowns().Where(t => !taken.Contains(t)).ToList();
+            Shuffle(towns);
+
+            var posted = 0;
+            foreach (var town in towns)
+            {
+                if (_state.Offers.Count >= cap)
+                {
+                    break;
+                }
+
+                if (TryPost(town, force: false) != null)
+                {
+                    posted++;
+                }
+            }
+
+            return posted;
+        }
+
+        /// <summary>
+        /// For the console: replaces the town's offer with a new one now, skipping the daily chance and the map cap.
+        /// Contracts the town needs come first; if it needs none, any contract can be posted.
         /// </summary>
         public IReadOnlyList<ContractOffer> Refresh(string townId)
         {
-            var offers = new List<ContractOffer>();
             if (string.IsNullOrEmpty(townId) || !_world.IsTown(townId))
             {
-                return offers;
+                return Array.Empty<ContractOffer>();
             }
 
-            var templates = Templates.Where(Offerable).ToList();
-            var villages = _world.TownVillages(townId);
-            var notables = _world.TownNotables(townId).Where(_world.HeroAlive).ToList();
-            while (offers.Count < OffersPerBoard && notables.Count > 0 && templates.Count > 0 && villages.Count > 0)
-            {
-                var giver = PickWeighted(notables, n => Math.Max(1, 20 + _world.RelationWithPlayer(n)));
-                notables.Remove(giver);
-
-                var template = PickWeighted(templates, t => t.Weight * (FitsPurpose(t) ? PurposeWeightFactor : 1));
-                var tier = PickTier(template);
-                if (tier == null)
-                {
-                    continue;
-                }
-
-                var village = villages[_random.Next(villages.Count)];
-                var parties = _random.Next(tier.MinParties, tier.MaxParties + 1);
-                offers.Add(new ContractOffer(OfferIdPrefix + _state.TakeId(), townId, template.Id, tier.Level, giver, village, parties, _clock.Now));
-            }
-
-            _state.SetBoard(townId, _clock.Now, offers);
-            return offers;
+            _state.RemoveOffersIn(townId);
+            TryPost(townId, force: true);
+            return _state.OffersIn(townId);
         }
+
+        /// <summary>Why the town would or wouldn't post each contract today, for the console.</summary>
+        public IReadOnlyList<(ContractTemplate Template, bool Needed, string Reason)> Needs(string townId) =>
+            Templates.Select(t =>
+            {
+                var reason = NeedReason(t, townId);
+                return (t, reason == null, reason ?? "needed");
+            }).ToList();
+
+        /// <summary>The pay factor for a notable's power: 0.6 at none, 1.0 at 100, at most 1.8.</summary>
+        public static float NotablePay(float power) => Clamp(0.6f + power / 250f, 0.6f, 1.8f);
+
+        /// <summary>The pay factor for a lord's clan gold: 0.8 when poor, 1.0 at 10,000, at most 2.0.</summary>
+        public static float LordPay(int clanGold) => Clamp(0.8f + clanGold / 50000f, 0.8f, 2f);
+
+        /// <summary>What the giver's standing does to a contract's base gold.</summary>
+        public float PayFactor(string giverId) =>
+            _world.IsLord(giverId) ? LordPay(_world.ClanGold(giverId)) : NotablePay(_world.HeroPower(giverId));
 
         /// <summary>What the offer pays and how hard it looks against the player's party now, or null if its content is gone.</summary>
         public ContractQuote? Quote(ContractOffer offer)
@@ -221,10 +284,19 @@ namespace LOA.Systems.Contracts
                 return null;
             }
 
+            var factor = PayFactor(offer.GiverId);
+            var player = _world.PlayerPartySize;
+            var prestige = (int)PrestigeStore.Raised(tier.Prestige, _modifiers);
+            if (template.Type == ContractType.Deliver)
+            {
+                return new ContractQuote(template, tier, RaisedGold(tier.Gold * factor), prestige, 0, player, ContractDanger.Low,
+                    factor, _world.IsLord(offer.GiverId), _world.PlayerItemCount(template.ItemId!));
+            }
+
             var perParty = _spawner.PreviewSize(template.SpawnId, tier.Level) ?? 0;
             var enemy = perParty * offer.Parties;
-            var player = _world.PlayerPartySize;
-            return new ContractQuote(template, tier, RaisedGold(tier.Gold), (int)PrestigeStore.Raised(tier.Prestige, _modifiers), enemy, player, DangerOf(enemy, player));
+            return new ContractQuote(template, tier, RaisedGold(tier.Gold * factor), prestige, enemy, player, DangerOf(enemy, player),
+                factor, _world.IsLord(offer.GiverId));
         }
 
         /// <summary>Danger from the enemy's men against the player's: under 0.75 Low, under 1.25 Moderate, under 2 High, else Deadly.</summary>
@@ -250,8 +322,8 @@ namespace LOA.Systems.Contracts
         }
 
         /// <summary>
-        /// Starts a contract without a board offer, for the console. The giver is the town's first notable and the
-        /// target a random village of the town.
+        /// Starts a contract without an offer, for the console. The giver is the town's first notable, or its lord
+        /// if the contract only takes lords; the target follows the contract's target.
         /// </summary>
         public AcceptResult StartDirect(string templateId, int tierLevel, string townId)
         {
@@ -272,20 +344,19 @@ namespace LOA.Systems.Contracts
                 return AcceptResult.Fail($"\"{townId}\" is not a town");
             }
 
-            var giver = _world.TownNotables(townId).FirstOrDefault(_world.HeroAlive);
-            var villages = _world.TownVillages(townId);
+            var giver = Givers(template, townId).FirstOrDefault();
             if (giver == null)
             {
-                return AcceptResult.Fail($"{townId} has no living notable to give the contract");
+                return AcceptResult.Fail($"{townId} has no one who can give {templateId} ({template.Givers})");
             }
 
-            if (villages.Count == 0)
+            var target = PickTarget(template, townId);
+            if (target == null)
             {
                 return AcceptResult.Fail($"{townId} has no village that isn't raided");
             }
 
-            var parties = _random.Next(tier.MinParties, tier.MaxParties + 1);
-            return Start(templateId, tierLevel, giver, townId, villages[_random.Next(villages.Count)], parties, null);
+            return Start(templateId, tierLevel, giver, townId, target, tier.Size(template.Type, _random), null);
         }
 
         /// <summary>
@@ -313,7 +384,7 @@ namespace LOA.Systems.Contracts
                     contract.Defeated = Math.Min(contract.Parties, contract.Defeated + 1);
                     if (contract.Defeated >= contract.Parties)
                     {
-                        Succeed(contract);
+                        Succeed(contract, "every party was beaten");
                     }
                     else
                     {
@@ -328,6 +399,46 @@ namespace LOA.Systems.Contracts
                     Cancel(contract, $"a party left the map ({reason})");
                     break;
             }
+        }
+
+        /// <summary>The player's active deliveries that are handed over in this town.</summary>
+        public IReadOnlyList<ActiveContract> DeliveriesIn(string townId) =>
+            _state.Active.Where(c => c.TownId == townId && Template(c.TemplateId)?.Type == ContractType.Deliver).ToList();
+
+        /// <summary>How many of the delivery's item the player carries now, or 0 if it isn't a delivery.</summary>
+        public int Carried(ActiveContract contract)
+        {
+            var template = Template(contract.TemplateId);
+            return template?.Type == ContractType.Deliver ? _world.PlayerItemCount(template.ItemId!) : 0;
+        }
+
+        /// <summary>
+        /// Hands over a delivery's goods: takes them from the player and succeeds. The caller checks the player is
+        /// in the contract's town. Returns null on success, else why not.
+        /// </summary>
+        public string? Deliver(string contractId)
+        {
+            var contract = _state.Find(contractId);
+            var template = contract == null ? null : Template(contract.TemplateId);
+            if (contract == null || template == null)
+            {
+                return $"there is no contract \"{contractId}\"";
+            }
+
+            if (template.Type != ContractType.Deliver)
+            {
+                return $"{contractId} is not a delivery";
+            }
+
+            var have = _world.PlayerItemCount(template.ItemId!);
+            if (have < contract.Parties || !_world.TakePlayerItems(template.ItemId!, contract.Parties))
+            {
+                return $"the party carries {have} of {contract.Parties} {template.ItemId}";
+            }
+
+            contract.Defeated = contract.Parties;
+            Succeed(contract, "the goods were delivered");
+            return null;
         }
 
         /// <summary>Run every day: fails contracts past their due day and cancels those whose giver died.</summary>
@@ -392,7 +503,7 @@ namespace LOA.Systems.Contracts
             {
                 case ContractOutcome.Succeeded:
                     contract.Defeated = contract.Parties;
-                    Succeed(contract);
+                    Succeed(contract, "ended from the console");
                     break;
                 case ContractOutcome.Failed:
                     Fail(contract, "ended from the console");
@@ -405,7 +516,7 @@ namespace LOA.Systems.Contracts
             return true;
         }
 
-        /// <summary>Cancels every contract with no penalty and empties the boards, e.g. when Contracts is switched off. Returns how many contracts.</summary>
+        /// <summary>Cancels every contract with no penalty and drops every offer, e.g. when Contracts is switched off. Returns how many contracts.</summary>
         public int CancelAll(string reason)
         {
             var contracts = _state.Active.ToList();
@@ -414,10 +525,7 @@ namespace LOA.Systems.Contracts
                 Cancel(contract, reason);
             }
 
-            foreach (var town in _state.Offers.Select(o => o.TownId).Distinct().ToList())
-            {
-                _state.SetBoard(town, double.MinValue, Array.Empty<ContractOffer>());
-            }
+            _state.ClearOffers();
 
             return contracts.Count;
         }
@@ -442,7 +550,8 @@ namespace LOA.Systems.Contracts
                     }
                 }
 
-                if (contract.PartyIds.Count == 0 && contract.Defeated < contract.Parties)
+                var isDelivery = Template(contract.TemplateId)?.Type == ContractType.Deliver;
+                if (!isDelivery && contract.PartyIds.Count == 0 && contract.Defeated < contract.Parties)
                 {
                     Cancel(contract, "its parties were gone after loading");
                     cancelled++;
@@ -503,10 +612,11 @@ namespace LOA.Systems.Contracts
             var now = _clock.Now;
             var id = ContractIdPrefix + _state.TakeId();
             var contract = new ActiveContract(id, template.Id, tier.Level, giverId, townId, targetId, parties, now, now + template.Days,
-                RaisedGold(tier.Gold), (int)PrestigeStore.Raised(tier.Prestige, _modifiers), tier.Relation, tier.FailRelation);
+                RaisedGold(tier.Gold * PayFactor(giverId)), (int)PrestigeStore.Raised(tier.Prestige, _modifiers), tier.Relation, tier.FailRelation);
 
             var warnings = new List<string>();
-            for (var i = 0; i < parties; i++)
+            var spawns = template.Type == ContractType.Deliver ? 0 : parties;
+            for (var i = 0; i < spawns; i++)
             {
                 var result = _spawner.Spawn(new SpawnRequest(template.SpawnId, contract.SpawnOwner)
                 {
@@ -534,7 +644,7 @@ namespace LOA.Systems.Contracts
             return AcceptResult.Success(contract, warnings);
         }
 
-        private void Succeed(ActiveContract contract)
+        private void Succeed(ActiveContract contract, string reason)
         {
             if (!_state.Remove(contract))
             {
@@ -550,8 +660,9 @@ namespace LOA.Systems.Contracts
                 _world.ChangeRelationWithPlayer(contract.GiverId, contract.Relation);
             }
 
+            RunEffects(contract, t => t.OnSuccess);
             _journal.Close(contract, ContractOutcome.Succeeded);
-            _state.RaiseEnded(new ContractEnd(contract, ContractOutcome.Succeeded, contract.Gold, prestige, contract.Relation, "every party was beaten"));
+            _state.RaiseEnded(new ContractEnd(contract, ContractOutcome.Succeeded, contract.Gold, prestige, contract.Relation, reason));
         }
 
         private void Fail(ActiveContract contract, string reason)
@@ -567,6 +678,7 @@ namespace LOA.Systems.Contracts
                 _world.ChangeRelationWithPlayer(contract.GiverId, contract.FailRelation);
             }
 
+            RunEffects(contract, t => t.OnFail);
             _journal.Close(contract, ContractOutcome.Failed);
             _state.RaiseEnded(new ContractEnd(contract, ContractOutcome.Failed, 0, 0f, contract.FailRelation, reason));
         }
@@ -584,7 +696,157 @@ namespace LOA.Systems.Contracts
         }
 
         private bool Offerable(ContractTemplate template) =>
-            template.Tiers.Count > 0 && _spawner.PreviewSize(template.SpawnId, 1) != null;
+            template.Tiers.Count > 0 && (template.Type == ContractType.Deliver
+                ? template.ItemId != null && _world.ItemExists(template.ItemId)
+                : _spawner.PreviewSize(template.SpawnId, 1) != null);
+
+        private bool OfferValid(ContractOffer offer)
+        {
+            var template = Template(offer.TemplateId);
+            if (template?.Tier(offer.Tier) == null || _clock.Now - offer.CreatedDay >= OfferDays || !_world.HeroAlive(offer.GiverId))
+            {
+                return false;
+            }
+
+            return template.Target == ContractTarget.Town ? offer.TargetId == offer.TownId : _world.TownVillages(offer.TownId).Contains(offer.TargetId);
+        }
+
+        /// <summary>
+        /// Posts one offer in the town, or returns null. Without force, each contract the town needs rolls its daily
+        /// chance first. With force, the chance is skipped, and if the town needs nothing any contract can come up.
+        /// </summary>
+        private ContractOffer? TryPost(string townId, bool force)
+        {
+            var offerable = Templates.Where(Offerable).ToList();
+            var candidates = offerable.Where(t => NeedReason(t, townId) == null).ToList();
+            if (force && candidates.Count == 0)
+            {
+                candidates = offerable.Where(t => t.PostCondition == null || _scripts != null).ToList();
+            }
+
+            if (!force)
+            {
+                candidates = candidates.Where(t => _random.NextFloat() < t.PostChance).ToList();
+            }
+
+            while (candidates.Count > 0)
+            {
+                var template = PickWeighted(candidates, t => t.Weight * (FitsPurpose(t) ? PurposeWeightFactor : 1));
+                candidates.Remove(template);
+
+                var givers = Givers(template, townId);
+                var tier = PickTier(template);
+                var target = PickTarget(template, townId);
+                if (givers.Count == 0 || tier == null || target == null)
+                {
+                    continue;
+                }
+
+                var giver = PickWeighted(givers, g => Math.Max(1, 20 + _world.RelationWithPlayer(g)));
+                var offer = new ContractOffer(OfferIdPrefix + _state.TakeId(), townId, template.Id, tier.Level, giver, target,
+                    tier.Size(template.Type, _random), _clock.Now);
+                _state.AddOffer(offer);
+                return offer;
+            }
+
+            return null;
+        }
+
+        /// <summary>Null if the town needs the contract now (its post condition passes, or it has none), else why not.</summary>
+        private string? NeedReason(ContractTemplate template, string townId)
+        {
+            if (template.PostCondition == null)
+            {
+                return null;
+            }
+
+            if (_scripts == null)
+            {
+                return "scripts are not set up";
+            }
+
+            var context = _scripts(template.Id);
+            context.SetSettlementScope(TownScope, townId);
+            var result = EffectRunner.Check(template.PostCondition, context, SystemName);
+            return result.Passed ? null : result.Reason;
+        }
+
+        /// <summary>Everyone in the town who may give the contract: its living notables, its lord, or both.</summary>
+        private List<string> Givers(ContractTemplate template, string townId)
+        {
+            var givers = new List<string>();
+            if ((template.Givers & ContractGivers.Notable) != 0)
+            {
+                givers.AddRange(_world.TownNotables(townId).Where(_world.HeroAlive));
+            }
+
+            if ((template.Givers & ContractGivers.Lord) != 0)
+            {
+                var lord = _world.TownLord(townId);
+                if (lord != null && _world.HeroAlive(lord) && !givers.Contains(lord))
+                {
+                    givers.Add(lord);
+                }
+            }
+
+            return givers.Where(ContractState.IsSaveableId).ToList();
+        }
+
+        private string? PickTarget(ContractTemplate template, string townId)
+        {
+            if (template.Target == ContractTarget.Town)
+            {
+                return townId;
+            }
+
+            var villages = _world.TownVillages(townId);
+            return villages.Count == 0 ? null : villages[_random.Next(villages.Count)];
+        }
+
+        /// <summary>Runs the contract's success or failure effects with the giver, town and target scopes. Skipped without scripts.</summary>
+        private void RunEffects(ActiveContract contract, Func<ContractTemplate, IReadOnlyList<IEffect>> pick)
+        {
+            var template = Template(contract.TemplateId);
+            if (template == null || _scripts == null)
+            {
+                return;
+            }
+
+            var effects = pick(template);
+            if (effects.Count == 0)
+            {
+                return;
+            }
+
+            var context = _scripts(template.Id);
+            if (_world.HeroAlive(contract.GiverId))
+            {
+                context.SetScope(GiverScope, contract.GiverId);
+            }
+
+            context.SetSettlementScope(TownScope, contract.TownId);
+            context.SetSettlementScope(TargetScope, contract.TargetId);
+            if (contract.TargetId != contract.TownId)
+            {
+                context.SetSettlementScope(VillageScope, contract.TargetId);
+            }
+
+            foreach (var result in EffectRunner.Run(effects, context, SystemName).Where(r => r.Applied))
+            {
+                LoaLog.Info(SystemName, $"{contract.Id}: {result.Message}");
+            }
+        }
+
+        private void Shuffle<T>(IList<T> items)
+        {
+            for (var i = items.Count - 1; i > 0; i--)
+            {
+                var j = _random.Next(i + 1);
+                (items[i], items[j]) = (items[j], items[i]);
+            }
+        }
+
+        private static float Clamp(float value, float min, float max) => value < min ? min : value > max ? max : value;
 
         private bool FitsPurpose(ContractTemplate template) => _purposeId != null && template.Purposes.Contains(_purposeId);
 
@@ -596,7 +858,7 @@ namespace LOA.Systems.Contracts
             return open.Count == 0 ? null : PickWeighted(open, t => t.Level);
         }
 
-        private int RaisedGold(int gold) => (int)Math.Max(0, Math.Round(_modifiers.Calculate(StatKeys.ContractGold).ApplyTo(gold)));
+        private int RaisedGold(float gold) => (int)Math.Max(0, Math.Round(_modifiers.Calculate(StatKeys.ContractGold).ApplyTo(gold)));
 
         private T PickWeighted<T>(IReadOnlyList<T> items, Func<T, int> weight)
         {

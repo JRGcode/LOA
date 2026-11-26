@@ -1,15 +1,107 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- LOA's contracts (C07): work that town notables post on the contract board. Each tier opens once the
-     player's clan has that much renown and fixes the pay, the Prestige, the relation won and lost, and how
-     many parties spawn. Gold goes through contract_gold and Prestige through prestige_gain, so bonuses show
-     in their tooltips. Title and description can use {GIVER}, {TOWN}, {VILLAGE} and {PARTIES}. -->
+<!-- LOA's contracts (C07, C08): work that town notables and lords post when their town needs it. Work is rare
+     so the player travels to find it: each day a town without an offer may post one, if it meets the contract's
+     <Post> conditions and the chance hits. A town holds one offer at a time and an offer lapses after 10 days.
+     Each tier opens once the player's clan has that much renown and fixes the base pay, the Prestige, the
+     relation won and lost, and how many parties spawn (or, for a delivery, how much to bring). The giver's power
+     (a notable) or clan wealth (a lord) scales the gold, then contract_gold applies; Prestige goes through
+     prestige_gain, so bonuses show in their tooltips. Texts can use {GIVER}, {TOWN}, {TARGET}, {VILLAGE},
+     {PARTIES}, {AMOUNT} and {ITEM}. Effects can use the scopes giver (hero), town and target (settlements). -->
 <Contracts>
-  <Contract id="loa:clear_the_road" type="clear_the_road" spawn="loa:road_raiders" days="12" weight="10"
+  <!-- Always possible, rarely posted: no <Post>, so the default 2% a day. -->
+  <Contract id="loa:clear_the_road" type="beat_parties" spawn="loa:road_raiders" days="12" weight="10"
             purposes="loa:mercenary loa:freebooter"
             title="{=loa_contract_clear_the_road_title}Clear the road to {VILLAGE}"
-            description="{=loa_contract_clear_the_road_text}{GIVER} of {TOWN} says raiders have been robbing everyone on the road to {VILLAGE}. Beat the {PARTIES} bands of them before they move on, and {GIVER} will pay you well.">
+            description="{=loa_contract_clear_the_road_text}{GIVER} of {TOWN} says raiders have been robbing everyone on the road to {VILLAGE}. Beat the {PARTIES} bands of them before they move on, and {GIVER} will pay you well."
+            outcome="{=loa_contract_clear_the_road_outcome}If you do it, {VILLAGE} grows and {GIVER} gains power in town. If you fail, {VILLAGE} suffers.">
     <Tier level="1" renown="0" gold="600" prestige="50" relation="5" failRelation="-5" parties="2" />
     <Tier level="2" renown="150" gold="1400" prestige="120" relation="8" failRelation="-8" parties="2-3" />
     <Tier level="3" renown="350" gold="2600" prestige="250" relation="12" failRelation="-12" parties="3" />
+    <OnSuccess>
+      <Effect type="change_settlement" stat="hearth" value="20" settlement="target" />
+      <Effect type="change_power" value="5" scope="giver" />
+    </OnSuccess>
+    <OnFail>
+      <Effect type="change_settlement" stat="hearth" value="-10" settlement="target" />
+    </OnFail>
+  </Contract>
+
+  <!-- Need: low security. Thugs hold the streets around the town. -->
+  <Contract id="loa:restore_order" type="beat_parties" icon="SPGeneral\MapOverlay\Settlement\icon_security" spawn="loa:town_thugs" target="town" givers="notable lord" days="10" weight="12"
+            purposes="loa:mercenary"
+            title="{=loa_contract_restore_order_title}Restore order in {TOWN}"
+            description="{=loa_contract_restore_order_text}{TOWN} has grown lawless. Gangs of thugs rob travellers at the gates and the guard can't stop them. {GIVER} wants the {PARTIES} gangs beaten."
+            outcome="{=loa_contract_restore_order_outcome}If you do it, security and loyalty in {TOWN} rise. If you fail, security falls further.">
+    <Post chance="0.15">
+      <Condition type="settlement_stat" stat="security" below="35" />
+    </Post>
+    <Tier level="1" renown="0" gold="700" prestige="60" relation="5" failRelation="-5" parties="2" />
+    <Tier level="2" renown="150" gold="1500" prestige="130" relation="8" failRelation="-8" parties="3" />
+    <OnSuccess>
+      <Effect type="change_settlement" stat="security" value="15" />
+      <Effect type="change_settlement" stat="loyalty" value="5" />
+      <Effect type="change_power" value="5" scope="giver" />
+    </OnSuccess>
+    <OnFail>
+      <Effect type="change_settlement" stat="security" value="-5" />
+    </OnFail>
+  </Contract>
+
+  <!-- Need: low food. The player buys or brings grain and hands it over in town. -->
+  <Contract id="loa:supply_run" type="deliver" icon="General\Icons\Food" item="item:grain" target="town" givers="notable lord" days="15" weight="12"
+            purposes="loa:legitimist"
+            title="{=loa_contract_supply_run_title}Grain for {TOWN}"
+            description="{=loa_contract_supply_run_text}{TOWN}'s granaries are nearly empty. {GIVER} will pay you to bring {AMOUNT} {ITEM} to the town before the people go hungry."
+            outcome="{=loa_contract_supply_run_outcome}If you do it, {TOWN}'s food stores fill and its people are grateful. If you fail, they grow restless.">
+    <Post chance="0.2">
+      <Condition type="settlement_stat" stat="food" below="40" />
+    </Post>
+    <Tier level="1" renown="0" gold="900" prestige="40" relation="6" failRelation="-4" amount="20" />
+    <Tier level="2" renown="150" gold="1800" prestige="90" relation="9" failRelation="-6" amount="40" />
+    <OnSuccess>
+      <Effect type="change_settlement" stat="food" value="40" />
+      <Effect type="change_settlement" stat="loyalty" value="5" />
+    </OnSuccess>
+    <OnFail>
+      <Effect type="change_settlement" stat="loyalty" value="-3" />
+    </OnFail>
+  </Contract>
+
+  <!-- Need: raided villages. Raiders threaten the villages still standing. -->
+  <Contract id="loa:defend_villages" type="beat_parties" icon="General\Icons\Militia" spawn="loa:village_raiders" givers="lord" days="12" weight="12"
+            purposes="loa:mercenary loa:freebooter"
+            title="{=loa_contract_defend_villages_title}Defend {VILLAGE}"
+            description="{=loa_contract_defend_villages_text}Villages around {TOWN} have been burned, and raiders are gathering near {VILLAGE}. {GIVER} wants the {PARTIES} bands of raiders beaten before {VILLAGE} burns too."
+            outcome="{=loa_contract_defend_villages_outcome}If you do it, {VILLAGE} grows, its militia is strengthened and {TOWN} grows more loyal. If you fail, {VILLAGE} suffers.">
+    <Post chance="0.15">
+      <Condition type="villages_raided" at_least="1" />
+    </Post>
+    <Tier level="1" renown="50" gold="900" prestige="80" relation="6" failRelation="-6" parties="2" />
+    <Tier level="2" renown="200" gold="1900" prestige="160" relation="10" failRelation="-10" parties="3" />
+    <OnSuccess>
+      <Effect type="change_settlement" stat="hearth" value="30" settlement="target" />
+      <Effect type="change_settlement" stat="militia" value="10" settlement="target" />
+      <Effect type="change_settlement" stat="loyalty" value="5" />
+    </OnSuccess>
+    <OnFail>
+      <Effect type="change_settlement" stat="hearth" value="-15" settlement="target" />
+    </OnFail>
+  </Contract>
+
+  <!-- Need: bandits near the town. Beating the worst of them lets the lord send out a patrol to keep the roads. -->
+  <Contract id="loa:hunt_bandits" type="beat_parties" icon="General\Icons\quest_target_icon" spawn="loa:bandit_gang" target="town" givers="lord" days="12" weight="10"
+            purposes="loa:mercenary loa:freebooter"
+            title="{=loa_contract_hunt_bandits_title}Hunt the bandits around {TOWN}"
+            description="{=loa_contract_hunt_bandits_text}Bandits swarm the roads around {TOWN}. {GIVER} wants the {PARTIES} worst gangs broken, and will send out a patrol to keep the roads once they are."
+            outcome="{=loa_contract_hunt_bandits_outcome}If you do it, security in {TOWN} rises and {GIVER} sends a patrol out to guard the roads for ten days.">
+    <Post chance="0.1">
+      <Condition type="bandits_near" at_least="2" distance="8" />
+    </Post>
+    <Tier level="1" renown="50" gold="800" prestige="70" relation="6" failRelation="-6" parties="2" />
+    <Tier level="2" renown="200" gold="1700" prestige="150" relation="10" failRelation="-10" parties="3" />
+    <OnSuccess>
+      <Effect type="change_settlement" stat="security" value="10" />
+      <Effect type="spawn_patrol" spawn="loa:faction_patrol" days="10" />
+    </OnSuccess>
   </Contract>
 </Contracts>

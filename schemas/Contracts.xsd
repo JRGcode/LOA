@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Contracts: the work town notables post on the contract board. Each contract has a type, which decides how it
-  is won (clear_the_road: beat every party it spawns), and up to five tiers, opened by the player's renown.
+  Contracts: the work town notables and lords post when their town needs it (C07, C08). Each contract has a
+  type, which decides how it is won (beat_parties: beat every party it spawns; deliver: hand over goods in the
+  town), up to five tiers opened by the player's renown, an optional <Post> that says when a town posts it,
+  and optional <OnSuccess> and <OnFail> effects on the world.
   A contract can't be merged: replace it whole, or remove it with mode="remove".
-  Title and description can use {GIVER}, {TOWN}, {VILLAGE} and {PARTIES}.
+  Texts can use {GIVER}, {TOWN}, {TARGET}, {VILLAGE}, {PARTIES}, {AMOUNT} and {ITEM}.
+  Effects and post conditions can use the scopes giver (a hero), town and target (settlements).
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
   <xs:include schemaLocation="shared/Scripting.xsd" />
@@ -21,9 +24,53 @@
 
   <xs:simpleType name="ContractType">
     <xs:restriction base="xs:string">
-      <xs:enumeration value="clear_the_road">
-        <xs:annotation><xs:documentation>Spawns raider parties near one of the town's villages; beat them all before the time runs out.</xs:documentation></xs:annotation>
+      <xs:enumeration value="beat_parties">
+        <xs:annotation><xs:documentation>Spawns parties near the target; beat them all before the time runs out. Needs spawn and each tier's parties.</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="clear_the_road">
+        <xs:annotation><xs:documentation>The C07 name for beat_parties. Kept so older packs still load.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="deliver">
+        <xs:annotation><xs:documentation>Bring goods to the town and hand them over from the town menu. Needs item and each tier's amount.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ContractTarget">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="village">
+        <xs:annotation><xs:documentation>One of the town's villages that isn't raided. The default.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="town">
+        <xs:annotation><xs:documentation>The town itself.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ContractGivers">
+    <xs:annotation><xs:documentation>Who may give it, space separated: notable (paid by their power), lord (the town owner's clan leader, paid by their clan's wealth), or both. Default notable.</xs:documentation></xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:pattern value="(notable|lord)( (notable|lord))?" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ContractItem">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="item:[A-Za-z0-9_.\-]+" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="SpriteName">
+    <xs:annotation><xs:documentation>A Gauntlet sprite name, e.g. General\Icons\Food: letters, digits, _, @, ., - and \ only.</xs:documentation></xs:annotation>
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z0-9_@.\\-]{1,200}" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PostChance">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="0.001" />
+      <xs:maxInclusive value="1" />
     </xs:restriction>
   </xs:simpleType>
 
@@ -46,6 +93,18 @@
         <xs:element name="Contract" minOccurs="0" maxOccurs="unbounded">
           <xs:complexType>
             <xs:sequence>
+              <xs:element name="Post" minOccurs="0">
+                <xs:annotation><xs:documentation>When a town posts it: the conditions the town must meet, checked each day with the town as settlement "town", and the daily chance once they pass. Without it, any town may post it at a chance of 0.02 a day.</xs:documentation></xs:annotation>
+                <xs:complexType>
+                  <xs:complexContent>
+                    <xs:extension base="ConditionList">
+                      <xs:attribute name="chance" type="PostChance">
+                        <xs:annotation><xs:documentation>The daily chance a town without an offer posts it, 0.001 to 1. Default 0.02.</xs:documentation></xs:annotation>
+                      </xs:attribute>
+                    </xs:extension>
+                  </xs:complexContent>
+                </xs:complexType>
+              </xs:element>
               <xs:element name="Tier" minOccurs="0" maxOccurs="5">
                 <xs:annotation><xs:documentation>One tier: when it opens, what it pays and how many parties it spawns. At least one unless mode="remove".</xs:documentation></xs:annotation>
                 <xs:complexType>
@@ -65,17 +124,37 @@
                   <xs:attribute name="failRelation" type="xs:nonPositiveInteger">
                     <xs:annotation><xs:documentation>Relation with the giver on failing or abandoning it, e.g. -5.</xs:documentation></xs:annotation>
                   </xs:attribute>
-                  <xs:attribute name="parties" type="ContractParties" use="required">
-                    <xs:annotation><xs:documentation>How many parties spawn: "2", or a range "2-3". At most 6.</xs:documentation></xs:annotation>
+                  <xs:attribute name="parties" type="ContractParties">
+                    <xs:annotation><xs:documentation>For beat_parties: how many parties spawn, "2", or a range "2-3". At most 6.</xs:documentation></xs:annotation>
+                  </xs:attribute>
+                  <xs:attribute name="amount" type="xs:positiveInteger">
+                    <xs:annotation><xs:documentation>For deliver: how many of the item to bring, 1 to 10000.</xs:documentation></xs:annotation>
                   </xs:attribute>
                 </xs:complexType>
+              </xs:element>
+              <xs:element name="OnSuccess" type="EffectList" minOccurs="0">
+                <xs:annotation><xs:documentation>Effects when the player succeeds, e.g. change_settlement, change_power, spawn_patrol.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element name="OnFail" type="EffectList" minOccurs="0">
+                <xs:annotation><xs:documentation>Effects when the player fails or abandons it.</xs:documentation></xs:annotation>
               </xs:element>
             </xs:sequence>
             <xs:attribute name="id" type="ContentId" use="required" />
             <xs:attribute name="mode" type="ContractMode" />
             <xs:attribute name="type" type="ContractType" />
             <xs:attribute name="spawn" type="ContentId">
-              <xs:annotation><xs:documentation>The spawn template of the parties to beat, e.g. "loa:road_raiders".</xs:documentation></xs:annotation>
+              <xs:annotation><xs:documentation>For beat_parties: the spawn template of the parties to beat, e.g. "loa:road_raiders".</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="item" type="ContractItem">
+              <xs:annotation><xs:documentation>For deliver: the game item to bring, e.g. "item:grain".</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="givers" type="ContractGivers" />
+            <xs:attribute name="target" type="ContractTarget" />
+            <xs:attribute name="outcome" type="xs:string">
+              <xs:annotation><xs:documentation>What doing it does for the town, shown in the offer's tooltip, with a text id. Write it to match the effects.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="icon" type="SpriteName">
+              <xs:annotation><xs:documentation>The sprite of its big map icon above the town (C09). Default: a coin for deliver, a soldier for beat_parties.</xs:documentation></xs:annotation>
             </xs:attribute>
             <xs:attribute name="title" type="xs:string">
               <xs:annotation><xs:documentation>The board and quest title, with a text id.</xs:documentation></xs:annotation>
@@ -84,7 +163,7 @@
               <xs:annotation><xs:documentation>The board tooltip and first quest log line, with a text id.</xs:documentation></xs:annotation>
             </xs:attribute>
             <xs:attribute name="weight" type="xs:positiveInteger">
-              <xs:annotation><xs:documentation>How often the board posts it against other contracts. Default 10.</xs:documentation></xs:annotation>
+              <xs:annotation><xs:documentation>How likely it is to be picked against other contracts whose chance hit on the same day. Default 10.</xs:documentation></xs:annotation>
             </xs:attribute>
             <xs:attribute name="days" type="xs:decimal">
               <xs:annotation><xs:documentation>Days the player has once it is taken, 1 to 120. Default 12.</xs:documentation></xs:annotation>

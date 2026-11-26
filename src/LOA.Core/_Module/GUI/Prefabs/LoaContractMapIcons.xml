@@ -1,0 +1,28 @@
+<!-- C09: LOA's contract icons above towns. Bound to LOA.UI.Contracts.ContractMapIconsVM by ContractMapIconsView.
+     Placeholder art: vanilla sprites until LOA ships its own sprite sheet (docs/art-needed.md). -->
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+      <Children>
+        <Widget DataSource="{Icons}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+          <ItemTemplate>
+            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="90"
+                          HorizontalAlignment="Left" VerticalAlignment="Top"
+                          ScaledPositionXOffset="@X" ScaledPositionYOffset="@Y" IsVisible="@IsVisible"
+                          DoNotPassEventsToChildren="true" UpdateChildrenStates="true"
+                          Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" Command.Click="ExecuteGoTo">
+              <Children>
+                <!-- Placeholder badge: a dark disc in a gold ring. -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteCircle" Color="#1A1410E6" DoNotAcceptEvents="true" />
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteCircleOutlined" Color="#D4AF5AFF" DoNotAcceptEvents="true" />
+                <!-- The kind of work: the contract's icon="" sprite, or its type's default. -->
+                <ImageWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="56" SuggestedHeight="56"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="@Sprite" DoNotAcceptEvents="true" />
+              </Children>
+            </ButtonWidget>
+          </ItemTemplate>
+        </Widget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

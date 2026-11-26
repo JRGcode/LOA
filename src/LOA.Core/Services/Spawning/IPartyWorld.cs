@@ -104,6 +104,15 @@ namespace LOA.Services.Spawning
         /// <summary>Creates the party, locks its AI and returns its id, or null with the reason.</summary>
         string? CreateBanditParty(PartyOrder order, out string? error);
 
+        /// <summary>
+        /// Creates a party of the settlement owner clan's faction (C08), locks its AI and returns its id, or null with
+        /// the reason, e.g. the settlement has no owner clan. The order's clan id is ignored.
+        /// </summary>
+        string? CreateFactionParty(PartyOrder order, string settlementId, out string? error);
+
+        /// <summary>The settlement culture's basic troops, weighted, or null if there is no such settlement.</summary>
+        IReadOnlyList<SpawnTroop>? SettlementCultureTroops(string settlementId);
+
         bool PartyExists(string partyId);
 
         MapPoint? PartyPosition(string partyId);

@@ -62,6 +62,7 @@ namespace LOA.Tests
 
         public Dictionary<string, MapPoint> Positions { get; } = new Dictionary<string, MapPoint>
         {
+            ["town_a"] = new MapPoint(0, 0),
             ["village_1"] = new MapPoint(50, 50),
             ["village_2"] = new MapPoint(-50, 50),
         };
@@ -76,7 +77,44 @@ namespace LOA.Tests
 
         public IReadOnlyList<string> TownVillages(string townId) => Villages.TryGetValue(townId, out var v) ? v : new List<string>();
 
-        public bool HeroAlive(string heroId) => !Dead.Contains(heroId) && Notables.Values.Any(n => n.Contains(heroId));
+        public bool HeroAlive(string heroId) =>
+            !Dead.Contains(heroId) && (Notables.Values.Any(n => n.Contains(heroId)) || Lords.ContainsValue(heroId));
+
+        /// <summary>Each town's lord, if it has one the player can work for.</summary>
+        public Dictionary<string, string> Lords { get; } = new Dictionary<string, string>();
+
+        public Dictionary<string, float> Power { get; } = new Dictionary<string, float>();
+
+        public Dictionary<string, int> ClanGolds { get; } = new Dictionary<string, int>();
+
+        public HashSet<string> KnownItems { get; } = new HashSet<string> { "grain" };
+
+        public Dictionary<string, int> Items { get; } = new Dictionary<string, int>();
+
+        public IReadOnlyList<string> AllTowns() => Notables.Keys.ToList();
+
+        public string? TownLord(string townId) => Lords.TryGetValue(townId, out var lord) ? lord : null;
+
+        public bool IsLord(string heroId) => Lords.ContainsValue(heroId);
+
+        public float HeroPower(string heroId) => Power.TryGetValue(heroId, out var p) ? p : 100;
+
+        public int ClanGold(string heroId) => ClanGolds.TryGetValue(heroId, out var g) ? g : 10000;
+
+        public bool ItemExists(string itemId) => KnownItems.Contains(itemId);
+
+        public int PlayerItemCount(string itemId) => Items.TryGetValue(itemId, out var n) ? n : 0;
+
+        public bool TakePlayerItems(string itemId, int amount)
+        {
+            if (PlayerItemCount(itemId) < amount)
+            {
+                return false;
+            }
+
+            Items[itemId] -= amount;
+            return true;
+        }
 
         public int RelationWithPlayer(string heroId) => Relations.TryGetValue(heroId, out var r) ? r : 0;
 
@@ -137,7 +175,7 @@ namespace LOA.Tests
 
             Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
             var contract = set.Contracts.Find("a:clear")!;
-            Assert.Equal(ContractType.ClearTheRoad, contract.Type);
+            Assert.Equal(ContractType.BeatParties, contract.Type);
             Assert.Equal("a:raiders", contract.SpawnId);
             Assert.Equal(ContractTemplate.DefaultWeight, contract.Weight);
             Assert.Equal(ContractTemplate.DefaultDays, contract.Days);
@@ -167,6 +205,118 @@ namespace LOA.Tests
             Assert.All(set.Issues.Where(i => !i.IsWarning), i => Assert.EndsWith("contracts.xml", i.File));
             Assert.Contains(set.Issues, i => i.Line == 3);
             Assert.Contains(set.Issues, i => i.Line == 9);
+        }
+
+        [Fact]
+        public void ADeliveryAndItsPostAndEffectsLoad()
+        {
+            var set = _pack.Load("<Contract id=\"a:grain\" type=\"deliver\" item=\"item:grain\" target=\"town\" givers=\"notable lord\" title=\"{=a_t}T\" description=\"{=a_d}D\" outcome=\"{=a_o}O\">\n"
+                + "  <Post chance=\"0.25\"><Condition type=\"settlement_stat\" stat=\"food\" below=\"40\"/></Post>\n"
+                + "  <Tier level=\"1\" gold=\"100\" amount=\"20\"/>\n"
+                + "  <OnSuccess><Effect type=\"change_settlement\" stat=\"food\" value=\"40\"/></OnSuccess>\n"
+                + "  <OnFail><Effect type=\"change_settlement\" stat=\"loyalty\" value=\"-3\"/></OnFail>\n"
+                + "</Contract>");
+
+            Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
+            var contract = set.Contracts.Find("a:grain")!;
+            Assert.Equal(ContractType.Deliver, contract.Type);
+            Assert.Equal("grain", contract.ItemId);
+            Assert.Equal(ContractTarget.Town, contract.Target);
+            Assert.Equal(ContractGivers.Notable | ContractGivers.Lord, contract.Givers);
+            Assert.Equal(0.25f, contract.PostChance, 3);
+            Assert.NotNull(contract.PostCondition);
+            Assert.Equal(20, contract.Tier(1)!.Amount);
+            Assert.Single(contract.OnSuccess);
+            Assert.Single(contract.OnFail);
+            Assert.Equal("{=a_o}O", contract.Outcome);
+        }
+
+        [Fact]
+        public void TheDefaultsAreNotablesAVillageAndARareChance()
+        {
+            var set = _pack.Load("<Contract id=\"a:clear\" type=\"beat_parties\" spawn=\"a:raiders\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" parties=\"2\"/></Contract>");
+
+            var contract = set.Contracts.Find("a:clear")!;
+            Assert.Equal(ContractGivers.Notable, contract.Givers);
+            Assert.Equal(ContractTarget.Village, contract.Target);
+            Assert.Equal(ContractTemplate.DefaultPostChance, contract.PostChance);
+            Assert.Null(contract.PostCondition);
+            Assert.Empty(contract.OnSuccess);
+        }
+
+        [Theory]
+        [InlineData("type=\"deliver\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" amount=\"5\"/>")]
+        [InlineData("type=\"deliver\" item=\"item:grain\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" parties=\"2\"/>")]
+        [InlineData("type=\"deliver\" item=\"item:grain\" spawn=\"a:raiders\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" amount=\"5\"/>")]
+        [InlineData("type=\"deliver\" item=\"grain\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" amount=\"5\"/>")]
+        [InlineData("type=\"beat_parties\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" parties=\"2\"/>")]
+        [InlineData("type=\"beat_parties\" spawn=\"a:raiders\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" amount=\"5\"/>")]
+        [InlineData("type=\"beat_parties\" spawn=\"a:raiders\" givers=\"king\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" parties=\"2\"/>")]
+        [InlineData("type=\"beat_parties\" spawn=\"a:raiders\" target=\"castle\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" parties=\"2\"/>")]
+        [InlineData("type=\"beat_parties\" spawn=\"a:raiders\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Post/><Post/><Tier level=\"1\" gold=\"1\" parties=\"2\"/>")]
+        [InlineData("type=\"beat_parties\" spawn=\"a:raiders\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Post chance=\"2\"/><Tier level=\"1\" gold=\"1\" parties=\"2\"/>")]
+        [InlineData("type=\"beat_parties\" spawn=\"a:raiders\" icon=\"General/Icons/Food\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" parties=\"2\"/>")]
+        [InlineData("type=\"beat_parties\" spawn=\"a:raiders\" icon=\"General Icons\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" parties=\"2\"/>")]
+        public void BadC08ContractsAreSkipped(string rest)
+        {
+            var set = _pack.Load("<Contract id=\"a:bad\" " + rest + "</Contract>");
+
+            Assert.Null(set.Contracts.Find("a:bad"));
+            Assert.True(set.ErrorCount >= 1, string.Join(Environment.NewLine, set.Issues));
+        }
+
+        [Fact]
+        public void AContractsMapIconLoadsAndFallsBackToItsTypesIcon()
+        {
+            var set = _pack.Load(
+                "<Contract id=\"a:food\" type=\"deliver\" item=\"item:grain\" icon=\"General\\Icons\\Food\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" amount=\"5\"/></Contract>"
+                + "<Contract id=\"a:coin\" type=\"deliver\" item=\"item:grain\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" amount=\"5\"/></Contract>"
+                + "<Contract id=\"a:fight\" type=\"beat_parties\" spawn=\"a:raiders\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" parties=\"2\"/></Contract>");
+
+            Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
+            Assert.Equal("General\\Icons\\Food", set.Contracts.Find("a:food")!.MapIcon);
+            Assert.Null(set.Contracts.Find("a:coin")!.Icon);
+            Assert.Equal(ContractTemplate.DefaultIcon(ContractType.Deliver), set.Contracts.Find("a:coin")!.MapIcon);
+            Assert.Equal(ContractTemplate.DefaultIcon(ContractType.BeatParties), set.Contracts.Find("a:fight")!.MapIcon);
+            Assert.NotEqual(ContractTemplate.DefaultIcon(ContractType.Deliver), ContractTemplate.DefaultIcon(ContractType.BeatParties));
+        }
+
+        [Fact]
+        public void TheMapShowsOneIconPerTownWithWork()
+        {
+            var set = _pack.Load(
+                "<Contract id=\"a:food\" type=\"deliver\" item=\"item:grain\" icon=\"General\\Icons\\Food\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" amount=\"5\"/></Contract>"
+                + "<Contract id=\"a:fight\" type=\"beat_parties\" spawn=\"a:raiders\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" parties=\"2\"/></Contract>");
+            var offers = new[]
+            {
+                new ContractOffer("o1", "town_b", "a:fight", 1, "n1", "v1", 2, 0),
+                new ContractOffer("o2", "town_a", "a:food", 1, "n2", "town_a", 5, 0),
+                new ContractOffer("o3", "town_b", "a:food", 1, "n3", "town_b", 5, 0),
+                new ContractOffer("o4", "town_c", "a:gone", 1, "n4", "v4", 2, 0),
+            };
+
+            var markers = ContractMapMarkers.Build(offers, set.Contracts.Find);
+
+            Assert.Equal(new[] { "town_a", "town_b" }, markers.Select(m => m.TownId));
+            Assert.Equal("General\\Icons\\Food", markers[0].Sprite);
+            Assert.Equal("o1", markers[1].OfferId);
+            Assert.Equal(ContractTemplate.DefaultIcon(ContractType.BeatParties), markers[1].Sprite);
+            Assert.Empty(ContractMapMarkers.Build(Array.Empty<ContractOffer>(), set.Contracts.Find));
+        }
+
+        [Fact]
+        public void TheIconsRebuildOnlyWhenTheOffersChange()
+        {
+            var a = new ContractMarker("town_a", "o1", "a:x", "S1");
+            var b = new ContractMarker("town_b", "o2", "a:y", "S2");
+            var none = Array.Empty<ContractMarker>();
+
+            Assert.False(ContractMapMarkers.Changed(new[] { a, b }, new[] { new ContractMarker("town_a", "o1", "a:x", "S1"), b }));
+            Assert.False(ContractMapMarkers.Changed(none, none));
+            Assert.True(ContractMapMarkers.Changed(none, new[] { a }));
+            Assert.True(ContractMapMarkers.Changed(new[] { a, b }, new[] { a }));
+            Assert.True(ContractMapMarkers.Changed(new[] { a }, new[] { new ContractMarker("town_a", "o9", "a:x", "S1") }));
+            Assert.True(ContractMapMarkers.Changed(new[] { a }, new[] { new ContractMarker("town_a", "o1", "a:x", "S9") }));
         }
 
         [Fact]
@@ -248,49 +398,49 @@ namespace LOA.Tests
 
         private void Beat(string partyId) => Spawner().OnPartyDestroyed(partyId);
 
+        private ContractOffer Post(string town = "town_a") => Assert.Single(Service().Refresh(town));
+
         [Fact]
-        public void ABoardPostsUpToThreeOffersFromDifferentNotables()
+        public void ATownHoldsOneOfferFromANotable()
         {
             Use();
 
-            var offers = Service().Board("town_a");
+            var offer = Post();
 
-            Assert.Equal(ContractService.OffersPerBoard, offers.Count);
-            Assert.Equal(offers.Count, offers.Select(o => o.GiverId).Distinct().Count());
-            Assert.All(offers, o =>
-            {
-                Assert.Equal("a:clear", o.TemplateId);
-                Assert.Equal(1, o.Tier); // renown 0 opens tier 1 only
-                Assert.Equal(2, o.Parties);
-                Assert.Contains(o.TargetId, _world.Villages["town_a"]);
-            });
+            Assert.Equal("a:clear", offer.TemplateId);
+            Assert.Equal(1, offer.Tier); // renown 0 opens tier 1 only
+            Assert.Equal(2, offer.Parties);
+            Assert.Contains(offer.TargetId, _world.Villages["town_a"]);
+            Assert.Contains(offer.GiverId, _world.Notables["town_a"]);
+            Assert.Single(Service().Board("town_a"));
+            Assert.Single(Service().Refresh("town_a"));
         }
 
         [Fact]
-        public void TheBoardStaysForAWeekThenRefreshes()
+        public void AnOfferLapsesAfterTenDays()
         {
             Use();
-            var first = Service().Board("town_a").Select(o => o.Id).ToList();
+            var first = Post();
 
-            _clock.Now += ContractService.BoardDays - 1;
-            Assert.Equal(first, Service().Board("town_a").Select(o => o.Id));
+            _clock.Now += ContractService.OfferDays - 1;
+            Assert.Equal(first.Id, Assert.Single(Service().Board("town_a")).Id);
 
             _clock.Now += 1;
-            Assert.Empty(Service().Board("town_a").Select(o => o.Id).Intersect(first));
+            Assert.Empty(Service().Board("town_a"));
         }
 
         [Fact]
         public void OffersFromDeadGiversOrRaidedVillagesAreDropped()
         {
             Use();
-            var offers = Service().Board("town_a");
-            _world.Dead.Add(offers[0].GiverId);
-            _world.Villages["town_a"].Remove(offers[1].TargetId);
+            var offer = Post();
+            _world.Dead.Add(offer.GiverId);
+            Assert.Empty(Service().Board("town_a"));
 
-            var left = Service().Board("town_a");
-
-            Assert.DoesNotContain(left, o => o.GiverId == offers[0].GiverId);
-            Assert.DoesNotContain(left, o => o.TargetId == offers[1].TargetId);
+            _world.Dead.Clear();
+            offer = Post();
+            _world.Villages["town_a"].Remove(offer.TargetId);
+            Assert.Empty(Service().Board("town_a"));
         }
 
         [Fact]
@@ -298,8 +448,209 @@ namespace LOA.Tests
         {
             Use();
             Assert.Empty(Service().Board("village_1"));
+            Assert.Empty(Service().Refresh("village_1"));
             _world.Villages["town_a"].Clear();
-            Assert.Empty(Service().Board("town_a"));
+            Assert.Empty(Service().Refresh("town_a"));
+        }
+
+        private const string Always = "<Contract id=\"a:always\" type=\"beat_parties\" spawn=\"a:raiders\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Post chance=\"1\"/><Tier level=\"1\" gold=\"1\" parties=\"2\"/></Contract>";
+
+        private void Towns(int count)
+        {
+            _world.Notables.Clear();
+            _world.Villages.Clear();
+            for (var i = 0; i < count; i++)
+            {
+                _world.Notables["town_" + i] = new List<string> { "notable_" + i };
+                _world.Villages["town_" + i] = new List<string> { "village_1" };
+            }
+        }
+
+        [Theory]
+        [InlineData(3, 2)]
+        [InlineData(10, 2)]
+        [InlineData(15, 3)]
+        [InlineData(52, 10)]
+        public void TheMapHoldsOneOfferForEveryFiveTownsAndAtLeastTwo(int towns, int cap)
+        {
+            Use(Always);
+            Towns(towns);
+            Assert.Equal(cap, Service().MapCap);
+        }
+
+        [Fact]
+        public void PostingStopsAtTheMapCapWithOneOfferPerTown()
+        {
+            Use(Always);
+            Towns(12);
+
+            Assert.Equal(2, Service().PostDaily());
+            Assert.Equal(0, Service().PostDaily());
+
+            Assert.Equal(2, _state.Offers.Count);
+            Assert.Equal(2, _state.Offers.Select(o => o.TownId).Distinct().Count());
+
+            // Once they lapse, other towns get their turn.
+            _clock.Now += ContractService.OfferDays;
+            Assert.Equal(2, Service().PostDaily());
+            Assert.Equal(2, _state.Offers.Count);
+        }
+
+        [Fact]
+        public void WithoutANeedWorkIsRare()
+        {
+            Use();
+            Towns(1);
+            var posted = 0;
+            for (var i = 0; i < 2000; i++)
+            {
+                posted += Service().PostDaily();
+                _state.ClearOffers();
+            }
+
+            // The default chance is 2% a day.
+            Assert.InRange(posted / 2000.0, 0.01, 0.032);
+        }
+
+        private readonly FakeSettlementWorld _settlements = new FakeSettlementWorld();
+        private readonly ScriptTestKit _kit = new ScriptTestKit();
+
+        private ContractService Scripted() =>
+            new ContractService(_state, _set.Contracts, _world, _journal, Spawner(), _prestige, _modifiers, new SeededRandom(_seed++), _clock, _purpose,
+                id =>
+                {
+                    var context = _kit.Context(id);
+                    context.Settlements = _settlements;
+                    return context;
+                });
+
+        private const string Hungry = "<Contract id=\"a:grain\" type=\"deliver\" item=\"item:grain\" target=\"town\" givers=\"notable lord\" days=\"15\" title=\"{=a_t}T\" description=\"{=a_d}D\">\n"
+            + "  <Post chance=\"1\"><Condition type=\"settlement_stat\" stat=\"food\" below=\"40\"/></Post>\n"
+            + "  <Tier level=\"1\" gold=\"500\" prestige=\"40\" relation=\"6\" failRelation=\"-4\" amount=\"20\"/>\n"
+            + "  <OnSuccess><Effect type=\"change_settlement\" stat=\"food\" value=\"40\"/><Effect type=\"change_power\" value=\"5\" scope=\"giver\"/></OnSuccess>\n"
+            + "  <OnFail><Effect type=\"change_settlement\" stat=\"loyalty\" value=\"-3\"/></OnFail>\n"
+            + "</Contract>";
+
+        [Fact]
+        public void ATownPostsWorkItNeeds()
+        {
+            Use(Hungry);
+
+            // town_a's food is 20, below 40.
+            Assert.Equal(1, Scripted().PostDaily());
+            var offer = Assert.Single(_state.Offers);
+            Assert.Equal("town_a", offer.TargetId);
+            Assert.Equal(20, offer.Parties);
+
+            _state.ClearOffers();
+            _settlements.Stats["town_a"][SettlementStat.Food] = 60;
+            Assert.Equal(0, Scripted().PostDaily());
+            Assert.False(Assert.Single(Scripted().Needs("town_a")).Needed);
+
+            // Without scripts a contract with a need is never posted.
+            _settlements.Stats["town_a"][SettlementStat.Food] = 20;
+            Assert.Equal(0, Service().PostDaily());
+            Assert.Equal("scripts are not set up", Assert.Single(Service().Needs("town_a")).Reason);
+        }
+
+        [Fact]
+        public void TheTownsLordCanGiveWorkAndPaysByClanWealth()
+        {
+            Use("<Contract id=\"a:lord\" type=\"beat_parties\" spawn=\"a:raiders\" givers=\"lord\" target=\"town\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"500\" parties=\"2\"/></Contract>");
+            Assert.Empty(Service().Refresh("town_a")); // no lord to give it
+            _world.Lords["town_a"] = "lord_1";
+            _world.ClanGolds["lord_1"] = 60000;
+
+            var offer = Post();
+            var quote = Service().Quote(offer)!;
+
+            Assert.Equal("lord_1", offer.GiverId);
+            Assert.Equal("town_a", offer.TargetId);
+            Assert.True(quote.LordGiver);
+            Assert.Equal(2f, quote.PayFactor, 3);
+            Assert.Equal(1000, quote.Gold);
+            var started = Service().Accept(offer.Id);
+            Assert.Equal(1000, started.Contract!.Gold);
+        }
+
+        [Fact]
+        public void APowerfulNotablePaysMore()
+        {
+            Use();
+            _world.Notables["town_a"] = new List<string> { "rich" };
+            _world.Power["rich"] = 300;
+
+            var quote = Service().Quote(Post())!;
+
+            Assert.False(quote.LordGiver);
+            Assert.Equal(1.8f, quote.PayFactor, 3);
+            Assert.Equal(900, quote.Gold);
+        }
+
+        [Theory]
+        [InlineData(0f, 0.6f)]
+        [InlineData(100f, 1f)]
+        [InlineData(200f, 1.4f)]
+        [InlineData(1000f, 1.8f)]
+        public void NotablePayFollowsPower(float power, float factor) => Assert.Equal(factor, ContractService.NotablePay(power), 3);
+
+        [Theory]
+        [InlineData(-5000, 0.8f)]
+        [InlineData(0, 0.8f)]
+        [InlineData(10000, 1f)]
+        [InlineData(35000, 1.5f)]
+        [InlineData(900000, 2f)]
+        public void LordPayFollowsClanGold(int gold, float factor) => Assert.Equal(factor, ContractService.LordPay(gold), 3);
+
+        [Fact]
+        public void ADeliveryIsWonByHandingOverTheGoods()
+        {
+            Use(Hungry);
+            var offer = Assert.Single(Scripted().Refresh("town_a"));
+            var contract = Scripted().Accept(offer.Id).Contract!;
+
+            Assert.Empty(contract.PartyIds);
+            Assert.Equal(0, _registry.Count);
+            Assert.Single(Scripted().DeliveriesIn("town_a"));
+            Assert.Empty(Scripted().DeliveriesIn("town_b"));
+
+            _world.Items["grain"] = 12;
+            Assert.Equal(12, Scripted().Carried(contract));
+            Assert.Contains("12 of 20", Scripted().Deliver(contract.Id));
+            Assert.Equal(12, _world.Items["grain"]);
+
+            // A delivery has no parties, so reconciling a save leaves it alone.
+            Assert.Equal((0, 0, 0), Scripted().Reconcile());
+
+            _world.Items["grain"] = 25;
+            Assert.Null(Scripted().Deliver(contract.Id));
+
+            Assert.Equal(5, _world.Items["grain"]);
+            Assert.Equal(ContractOutcome.Succeeded, Assert.Single(_ends).Outcome);
+            Assert.Equal(500, _world.Gold);
+            Assert.Equal(60f, _settlements.Stats["town_a"][SettlementStat.Food], 3);
+            Assert.NotNull(Scripted().Deliver(contract.Id));
+        }
+
+        [Fact]
+        public void FailingRunsTheFailEffects()
+        {
+            Use(Hungry);
+            var offer = Assert.Single(Scripted().Refresh("town_a"));
+            var contract = Scripted().Accept(offer.Id).Contract!;
+
+            Assert.True(Scripted().Abandon(contract.Id));
+
+            Assert.Equal(57f, _settlements.Stats["town_a"][SettlementStat.Loyalty], 3);
+            Assert.Equal(20f, _settlements.Stats["town_a"][SettlementStat.Food], 3);
+        }
+
+        [Fact]
+        public void ADeliveryOfAnItemTheGameLacksIsNeverPosted()
+        {
+            Use(Hungry);
+            _world.KnownItems.Clear();
+            Assert.Empty(Scripted().Refresh("town_a"));
         }
 
         [Fact]
@@ -346,7 +697,7 @@ namespace LOA.Tests
             Use();
             _modifiers.Add(new Modifier(StatKeys.ContractGold, 0.2f, ModifierKind.Percent, "test:gold", "Test"));
             _modifiers.Add(new Modifier(StatKeys.PrestigeGain, 0.5f, ModifierKind.Percent, "test:prestige", "Test"));
-            var offer = Service().Board("town_a")[0];
+            var offer = Post();
 
             var quote = Service().Quote(offer)!;
 
@@ -370,7 +721,7 @@ namespace LOA.Tests
         public void AcceptingSpawnsThePartiesNearTheVillageAndOpensTheQuest()
         {
             Use();
-            var offer = Service().Board("town_a")[0];
+            var offer = Post();
 
             var result = Service().Accept(offer.Id);
 
@@ -389,7 +740,7 @@ namespace LOA.Tests
         public void AFailedSpawnRemovesThePartiesAndKeepsTheOffer()
         {
             Use();
-            var offer = Service().Board("town_a")[0];
+            var offer = Post();
             _parties.CreateFailure = "no room";
 
             var result = Service().Accept(offer.Id);
@@ -528,7 +879,7 @@ namespace LOA.Tests
         public void CancelAllEndsEveryContractAndClearsTheBoards()
         {
             Use();
-            Service().Board("town_a");
+            Post();
             StartOk();
             StartOk();
 
@@ -584,17 +935,18 @@ namespace LOA.Tests
         public void StateSurvivesASaveAndLoad()
         {
             Use();
-            Service().Board("town_a");
+            Post();
             var contract = StartOk(1);
             Beat(contract.PartyIds[0]);
 
             var lines = _state.Save();
             var loaded = new ContractState();
-            Assert.Equal(0, loaded.Load(lines.Concat(new[] { "A|broken", "X|what" })) - 2);
+            Assert.Equal(0, loaded.Load(lines.Concat(new[] { "A|broken", "X|what", "B|town_a|3" })) - 2);
 
             Assert.Equal(_state.NextId, loaded.NextId);
             Assert.Equal(_state.Offers.Select(o => o.Id), loaded.Offers.Select(o => o.Id));
-            Assert.Equal(_state.BoardDay("town_a"), loaded.BoardDay("town_a"));
+            // C07 board lines ("B") still load, and are dropped.
+            Assert.DoesNotContain(_state.Save(), l => l.StartsWith("B|", StringComparison.Ordinal));
             var copy = loaded.Find(contract.Id)!;
             Assert.Equal(contract.Defeated, copy.Defeated);
             Assert.Equal(contract.PartyIds, copy.PartyIds);

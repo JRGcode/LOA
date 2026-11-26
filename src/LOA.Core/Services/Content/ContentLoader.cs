@@ -145,7 +145,7 @@ namespace LOA.Services.Content
                     SpawnDefinitions.Load(root, file, pack, set);
                     break;
                 case ContractDefinitions.RootElement:
-                    ContractDefinitions.Load(root, file, pack, set);
+                    ContractDefinitions.Load(root, file, pack, set, parser);
                     break;
                 case PackManifest.RootElement:
                     set.AddIssue(new ContentIssue(file, 1, $"only the {PackManifest.FileName} at the top of ModuleData/LOA is a manifest; this one was ignored", isWarning: true));

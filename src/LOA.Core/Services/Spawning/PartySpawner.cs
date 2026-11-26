@@ -33,6 +33,9 @@ namespace LOA.Services.Spawning
 
         /// <summary>Overrides the template's lifetime in days, e.g. so a contract's parties outlast the contract.</summary>
         public double? LifetimeDays { get; set; }
+
+        /// <summary>For a faction party: the settlement whose owner clan it serves. Ignored for bandits.</summary>
+        public string? FactionSettlementId { get; set; }
     }
 
     /// <summary>The spawner's answer: the party it made, or why it couldn't.</summary>
@@ -115,6 +118,11 @@ namespace LOA.Services.Spawning
         /// <summary>Every template, by id.</summary>
         public IReadOnlyList<SpawnTemplate> Templates => _templates?.Entries.Select(e => e.Value).ToList() ?? new List<SpawnTemplate>();
 
+        public SpawnTemplate? Template(string templateId) => _templates?.Find(templateId);
+
+        /// <summary>The settlement's gate, or null if there is no such settlement.</summary>
+        public MapPoint? SettlementPosition(string settlementId) => _world.SettlementPosition(settlementId);
+
         public SpawnResult Spawn(SpawnRequest request)
         {
             if (request == null)
@@ -133,7 +141,13 @@ namespace LOA.Services.Spawning
                 return SpawnResult.Fail($"there is no spawn template \"{request.TemplateId}\"");
             }
 
-            if (!_world.BanditClanExists(template.ClanId))
+            var faction = template.Allegiance == SpawnAllegiance.Faction;
+            if (faction && string.IsNullOrEmpty(request.FactionSettlementId))
+            {
+                return SpawnResult.Fail($"{template.Id} is a faction party, so it needs the settlement whose clan it serves");
+            }
+
+            if (!faction && !_world.BanditClanExists(template.ClanId))
             {
                 return SpawnResult.Fail($"{template.Id}: there is no bandit clan \"{template.ClanId}\" in this game ({Where(template)})");
             }
@@ -163,6 +177,12 @@ namespace LOA.Services.Spawning
                 {
                     warnings.Add($"{template.Id}: there is no troop \"{troop.TroopId}\" in this game ({Where(template)})");
                 }
+            }
+
+            if (pool.Count == 0 && faction)
+            {
+                // A faction party with no troops of its own takes the settlement culture's.
+                pool.AddRange(_world.SettlementCultureTroops(request.FactionSettlementId!) ?? Array.Empty<SpawnTroop>());
             }
 
             if (pool.Count == 0)
@@ -195,7 +215,9 @@ namespace LOA.Services.Spawning
             var expires = now + lifetime;
             var order = new PartyOrder(PartyIdPrefix + LocalName(template.Id), template.ClanId, template.Name, troops, position,
                 template.Tracked, expires, behaviour);
-            var partyId = _world.CreateBanditParty(order, out var error);
+            var partyId = faction
+                ? _world.CreateFactionParty(order, request.FactionSettlementId!, out var error)
+                : _world.CreateBanditParty(order, out error);
             if (partyId == null)
             {
                 return SpawnResult.Fail($"{template.Id}: the game couldn't create the party: {error ?? "no reason given"}", warnings);

@@ -33,4 +33,23 @@
   <Spawn id="loa:road_raiders" behaviour="patrol" clan="clan:looters" template="party_template:looters_template"
          strength="0.5" min="8" max="60" radius="4" lifetime="14" tracked="true"
          name="{=loa_spawn_road_raiders_name}Road raiders" />
+
+  <!-- Contracts (C08). -->
+  <Spawn id="loa:town_thugs" behaviour="patrol" clan="clan:looters" template="party_template:looters_template"
+         strength="0.4" min="6" max="40" radius="3" lifetime="12" tracked="true"
+         name="{=loa_spawn_town_thugs_name}Town thugs" />
+
+  <Spawn id="loa:village_raiders" behaviour="patrol" clan="clan:mountain_bandits" template="party_template:mountain_bandits_template"
+         strength="0.6" min="8" max="60" radius="3" lifetime="14" tracked="true" setting="calradia"
+         name="{=loa_spawn_village_raiders_name}Village raiders" />
+
+  <Spawn id="loa:bandit_gang" behaviour="patrol" clan="clan:forest_bandits" template="party_template:forest_bandits_template"
+         strength="0.6" min="8" max="60" radius="6" lifetime="14" tracked="true" setting="calradia"
+         name="{=loa_spawn_bandit_gang_name}Bandit gang" />
+
+  <!-- A patrol of the town's own faction, raised by its lord after a contract. Its troops are the town's
+       culture's basic and elite troops. Its clan is the town's owner, so no clan attribute. -->
+  <Spawn id="loa:faction_patrol" allegiance="faction" behaviour="patrol"
+         strength="0.8" min="15" max="50" radius="8" lifetime="10"
+         name="{=loa_spawn_faction_patrol_name}Patrol" />
 </Spawns>

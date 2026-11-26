@@ -35,6 +35,33 @@ namespace LOA.Systems.Contracts
 
         /// <summary>The settlement's gate, or null if there is no such settlement.</summary>
         MapPoint? SettlementPosition(string settlementId);
+
+        /// <summary>Every town on the map, in a stable order (C08).</summary>
+        IReadOnlyList<string> AllTowns();
+
+        /// <summary>
+        /// The leader of the clan that owns the town, if they can give work: alive, not the player, not a
+        /// prisoner and not at war with the player. Null otherwise.
+        /// </summary>
+        string? TownLord(string townId);
+
+        /// <summary>True if the hero is a lord (a clan member), not a notable.</summary>
+        bool IsLord(string heroId);
+
+        /// <summary>A notable's power, 0 or more. 0 for anyone else.</summary>
+        float HeroPower(string heroId);
+
+        /// <summary>The gold of the hero's clan (its leader's purse). 0 if there is none.</summary>
+        int ClanGold(string heroId);
+
+        /// <summary>True if the game has the item, by its string id without "item:".</summary>
+        bool ItemExists(string itemId);
+
+        /// <summary>How many of the item the player's party carries.</summary>
+        int PlayerItemCount(string itemId);
+
+        /// <summary>Takes the items from the player's party. False, taking nothing, if they don't have that many.</summary>
+        bool TakePlayerItems(string itemId, int amount);
     }
 
     /// <summary>

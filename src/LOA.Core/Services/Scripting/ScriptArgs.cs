@@ -128,6 +128,13 @@ namespace LOA.Services.Scripting
             return value == null ? null : ScriptContext.NormalizeScopeName(value);
         }
 
+        /// <summary>The settlement attribute, normalized: a settlement scope, "town" when missing.</summary>
+        public string SettlementScope()
+        {
+            var value = Optional("settlement");
+            return value == null ? ScriptContext.DefaultSettlementScope : ScriptContext.NormalizeScopeName(value);
+        }
+
         /// <summary>Records a reference to a scripted block, checked once everything has loaded.</summary>
         public void Reference(ScriptReferenceKind kind, string id)
         {

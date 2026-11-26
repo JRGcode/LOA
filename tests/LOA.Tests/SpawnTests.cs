@@ -99,6 +99,31 @@ namespace LOA.Tests
             return id;
         }
 
+        /// <summary>Faction parties made, with the settlement each serves.</summary>
+        public List<KeyValuePair<string, PartyOrder>> FactionCreated { get; } = new List<KeyValuePair<string, PartyOrder>>();
+
+        /// <summary>Settlements with no owner clan, where a faction party can't be made.</summary>
+        public HashSet<string> Unowned { get; } = new HashSet<string>();
+
+        public Dictionary<string, List<SpawnTroop>> CultureTroops { get; } = new Dictionary<string, List<SpawnTroop>>();
+
+        public string? CreateFactionParty(PartyOrder order, string settlementId, out string? error)
+        {
+            error = CreateFailure ?? (Unowned.Contains(settlementId) ? "no owner clan" : null);
+            if (error != null)
+            {
+                return null;
+            }
+
+            var id = "quest_party_template_" + _next++;
+            FactionCreated.Add(new KeyValuePair<string, PartyOrder>(settlementId, order));
+            Parties[id] = order.Position;
+            return id;
+        }
+
+        public IReadOnlyList<SpawnTroop>? SettlementCultureTroops(string settlementId) =>
+            CultureTroops.TryGetValue(settlementId, out var troops) ? troops : null;
+
         public bool PartyExists(string partyId) => Parties.ContainsKey(partyId);
 
         public MapPoint? PartyPosition(string partyId) => Parties.TryGetValue(partyId, out var p) ? p : (MapPoint?)null;
@@ -674,16 +699,32 @@ namespace LOA.Tests
             Assert.Equal(Enum.GetValues(typeof(SpawnBehaviour)).Cast<SpawnBehaviour>().OrderBy(b => b), spawns.Select(s => s.Behaviour).Distinct().OrderBy(b => b));
             Assert.All(spawns, s => Assert.StartsWith("{=loa_spawn_", s.Name));
 
-            // C07: every shipped contract spawns a party LOA ships, and every tier is in reach of the board.
+            // C07, C08: every shipped contract spawns a party LOA ships (or delivers an item), has an outcome text,
+            // and its first tier is in reach early on.
             var contracts = set.Contracts.Entries.Select(e => e.Value).ToList();
             Assert.NotEmpty(contracts);
             Assert.All(contracts, c =>
             {
-                Assert.NotNull(set.Spawns.Find(c.SpawnId));
+                if (c.Type == ContractType.Deliver)
+                {
+                    Assert.NotNull(c.ItemId);
+                }
+                else
+                {
+                    Assert.NotNull(set.Spawns.Find(c.SpawnId));
+                }
+
                 Assert.StartsWith("{=loa_contract_", c.Title);
                 Assert.StartsWith("{=loa_contract_", c.Description);
-                Assert.Contains(c.Tiers, t => t.Renown == 0);
+                Assert.StartsWith("{=loa_contract_", c.Outcome);
+                Assert.Contains(c.Tiers, t => t.Renown <= 50);
+
+                // C09: every map icon is a sprite name (placeholders must be in a sprite category vanilla always loads).
+                Assert.Matches(@"^[A-Za-z0-9_@.\\-]{1,200}$", c.MapIcon);
             });
+            Assert.Contains(contracts, c => c.Tiers.Any(t => t.Renown == 0));
+            Assert.Contains(contracts, c => c.Type == ContractType.Deliver);
+            Assert.Contains(contracts, c => c.OnSuccess.Count > 0);
         }
     }
 }

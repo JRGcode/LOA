@@ -18,7 +18,7 @@ namespace LOA.Systems.Contracts
         Cancelled,
     }
 
-    /// <summary>A contract on a town's board, not yet taken.</summary>
+    /// <summary>A contract posted in a town, not yet taken. Parties is the amount to bring for a delivery.</summary>
     public sealed class ContractOffer
     {
         public ContractOffer(string id, string townId, string templateId, int tier, string giverId, string targetId, int parties, double createdDay)
@@ -41,13 +41,13 @@ namespace LOA.Systems.Contracts
 
         public int Tier { get; }
 
-        /// <summary>The notable offering it.</summary>
+        /// <summary>The notable or lord offering it.</summary>
         public string GiverId { get; }
 
-        /// <summary>The settlement it is about: for Clear the road, the village whose road is raided.</summary>
+        /// <summary>The settlement it is about: a village of the town, or the town itself.</summary>
         public string TargetId { get; }
 
-        /// <summary>How many parties it spawns.</summary>
+        /// <summary>How many parties it spawns, or how many items a delivery needs.</summary>
         public int Parties { get; }
 
         public double CreatedDay { get; }
@@ -87,10 +87,10 @@ namespace LOA.Systems.Contracts
 
         public string TargetId { get; }
 
-        /// <summary>Parties to beat.</summary>
+        /// <summary>Parties to beat, or for a delivery the items to bring.</summary>
         public int Parties { get; }
 
-        /// <summary>Parties beaten so far.</summary>
+        /// <summary>Parties beaten so far. A delivery sets it to Parties when the goods are handed over.</summary>
         public int Defeated { get; internal set; }
 
         public double StartDay { get; }
@@ -140,7 +140,7 @@ namespace LOA.Systems.Contracts
     }
 
     /// <summary>
-    /// The boards' offers and the player's contracts. Saved by ContractsBehavior as lines under one key,
+    /// The posted offers and the player's contracts. Saved by ContractsBehavior as lines under one key,
     /// see <see cref="Save"/>. The key is in State/SaveIds.md.
     /// </summary>
     public sealed class ContractState
@@ -148,7 +148,6 @@ namespace LOA.Systems.Contracts
         private const char Separator = '|';
         private const char ListSeparator = ',';
 
-        private readonly Dictionary<string, double> _boards = new Dictionary<string, double>(StringComparer.Ordinal);
         private readonly List<ContractOffer> _offers = new List<ContractOffer>();
         private readonly List<ActiveContract> _active = new List<ActiveContract>();
 
@@ -168,17 +167,13 @@ namespace LOA.Systems.Contracts
 
         public ActiveContract? Find(string contractId) => _active.FirstOrDefault(c => c.Id == contractId);
 
-        /// <summary>The day the town's board was last filled, or null if never.</summary>
-        public double? BoardDay(string townId) => _boards.TryGetValue(townId, out var day) ? day : (double?)null;
-
         internal int TakeId() => NextId++;
 
-        internal void SetBoard(string townId, double day, IEnumerable<ContractOffer> offers)
-        {
-            _offers.RemoveAll(o => o.TownId == townId);
-            _offers.AddRange(offers);
-            _boards[townId] = day;
-        }
+        internal void AddOffer(ContractOffer offer) => _offers.Add(offer);
+
+        internal int RemoveOffersIn(string townId) => _offers.RemoveAll(o => o.TownId == townId);
+
+        internal void ClearOffers() => _offers.Clear();
 
         internal bool RemoveOffer(string offerId) => _offers.RemoveAll(o => o.Id == offerId) > 0;
 
@@ -200,7 +195,6 @@ namespace LOA.Systems.Contracts
 
         public void Clear()
         {
-            _boards.Clear();
             _offers.Clear();
             _active.Clear();
             NextId = 1;
@@ -209,15 +203,14 @@ namespace LOA.Systems.Contracts
         /// <summary>
         /// One line per entry:
         /// N|next id;
-        /// B|town|day;
         /// O|id|town|template|tier|giver|target|parties|created;
         /// A|id|template|tier|giver|town|target|parties|defeated|start|due|gold|prestige|relation|failRelation|party,party.
         /// Ids can't hold '|' or ',' (content ids are checked, game ids don't use them), so the split is safe.
+        /// C07 saves also have B|town|day lines, the day a board was filled; C08 posts offers one at a time, so they are read and dropped.
         /// </summary>
         public List<string> Save()
         {
             var lines = new List<string> { Join("N", NextId.ToString(CultureInfo.InvariantCulture)) };
-            lines.AddRange(_boards.OrderBy(b => b.Key, StringComparer.Ordinal).Select(b => Join("B", b.Key, D(b.Value))));
             lines.AddRange(_offers.Select(o => Join("O", o.Id, o.TownId, o.TemplateId, I(o.Tier), o.GiverId, o.TargetId, I(o.Parties), D(o.CreatedDay))));
             lines.AddRange(_active.Select(c => Join("A", c.Id, c.TemplateId, I(c.Tier), c.GiverId, c.TownId, c.TargetId, I(c.Parties), I(c.Defeated),
                 D(c.StartDay), D(c.DueDay), I(c.Gold), I(c.Prestige), I(c.Relation), I(c.FailRelation), string.Join(ListSeparator.ToString(), c.PartyIds))));
@@ -260,8 +253,7 @@ namespace LOA.Systems.Contracts
                     NextId = Math.Max(NextId, next);
                     return true;
 
-                case "B" when p.Length == 3 && p[1].Length > 0 && TryD(p[2], out var day):
-                    _boards[p[1]] = day;
+                case "B" when p.Length == 3 && p[1].Length > 0 && TryD(p[2], out _):
                     return true;
 
                 case "O" when p.Length == 9 && p.Skip(1).Take(3).All(s => s.Length > 0) && p[5].Length > 0 && p[6].Length > 0

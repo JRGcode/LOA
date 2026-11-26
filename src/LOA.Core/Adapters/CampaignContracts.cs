@@ -5,9 +5,11 @@ using LOA.Services.Spawning;
 using LOA.Systems.Contracts;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.Core;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Library;
+using TaleWorlds.ObjectSystem;
 
 namespace LOA.Adapters
 {
@@ -15,7 +17,9 @@ namespace LOA.Adapters
     /// The campaign behind contracts. Checked against refs/1.5.7: Settlement.cs (Find, IsTown, Notables,
     /// BoundVillages, IsRaided, IsUnderRaid, GatePosition), Village.cs (VillageState), Hero.cs (Find, IsAlive,
     /// GetRelationWithPlayer), Clan.cs (PlayerClan.Renown), ChangeRelationAction.ApplyPlayerRelation and
-    /// GiveGoldAction.ApplyBetweenCharacters.
+    /// GiveGoldAction.ApplyBetweenCharacters. C08 adds: Town.AllTowns, Settlement.OwnerClan, Clan.Leader and
+    /// Clan.Gold (the leader's gold), Hero.IsLord, IsPrisoner, IsNotable and Power, FactionManager.IsAtWarAgainstFaction,
+    /// MBObjectManager.GetObject&lt;ItemObject&gt;, and ItemRoster.GetItemNumber and AddToCounts (as Give10GrainCheat uses).
     /// </summary>
     internal sealed class CampaignContracts : IContractWorld
     {
@@ -75,6 +79,70 @@ namespace LOA.Adapters
             var settlement = FindSettlement(settlementId);
             return settlement == null ? (MapPoint?)null : ToPoint(settlement.GatePosition);
         }
+
+        public IReadOnlyList<string> AllTowns() =>
+            Campaign.Current == null || Town.AllTowns == null
+                ? (IReadOnlyList<string>)Array.Empty<string>()
+                : Town.AllTowns.Where(t => t?.Settlement != null).Select(t => t.Settlement.StringId).OrderBy(id => id, StringComparer.Ordinal).ToList();
+
+        public string? TownLord(string townId)
+        {
+            var settlement = FindSettlement(townId);
+            var clan = settlement?.OwnerClan;
+            var lord = clan?.Leader;
+            if (lord == null || clan!.IsEliminated || !lord.IsAlive || lord.IsPrisoner || lord == Hero.MainHero || clan == Clan.PlayerClan)
+            {
+                return null;
+            }
+
+            var playerFaction = Clan.PlayerClan?.MapFaction;
+            if (playerFaction != null && settlement!.MapFaction != null && FactionManager.IsAtWarAgainstFaction(playerFaction, settlement.MapFaction))
+            {
+                return null;
+            }
+
+            return lord.StringId;
+        }
+
+        public bool IsLord(string heroId) => FindHero(heroId)?.IsLord == true;
+
+        public float HeroPower(string heroId)
+        {
+            var hero = FindHero(heroId);
+            return hero != null && hero.IsNotable ? Math.Max(0f, hero.Power) : 0f;
+        }
+
+        public int ClanGold(string heroId) => Math.Max(0, FindHero(heroId)?.Clan?.Gold ?? 0);
+
+        public bool ItemExists(string itemId) => FindItem(itemId) != null;
+
+        public int PlayerItemCount(string itemId)
+        {
+            var item = FindItem(itemId);
+            var roster = MobileParty.MainParty?.ItemRoster;
+            return item == null || roster == null ? 0 : roster.GetItemNumber(item);
+        }
+
+        public bool TakePlayerItems(string itemId, int amount)
+        {
+            var item = FindItem(itemId);
+            var roster = MobileParty.MainParty?.ItemRoster;
+            if (item == null || roster == null || amount <= 0 || roster.GetItemNumber(item) < amount)
+            {
+                return false;
+            }
+
+            roster.AddToCounts(item, -amount);
+            return true;
+        }
+
+        /// <summary>The item's name, for contract texts. Null if the game has no such item.</summary>
+        internal static TaleWorlds.Localization.TextObject? ItemName(string? itemId) => itemId == null ? null : FindItem(itemId)?.Name;
+
+        private static ItemObject? FindItem(string itemId) =>
+            Campaign.Current == null || string.IsNullOrEmpty(itemId) || MBObjectManager.Instance == null
+                ? null
+                : MBObjectManager.Instance.GetObject<ItemObject>(itemId);
 
         private static MapPoint ToPoint(CampaignVec2 position)
         {

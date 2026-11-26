@@ -23,7 +23,10 @@
   <xs:simpleType name="SpawnAllegiance">
     <xs:restriction base="xs:string">
       <xs:enumeration value="bandit">
-        <xs:annotation><xs:documentation>Hostile to everyone, in a vanilla bandit clan. The default, and the only one for now.</xs:documentation></xs:annotation>
+        <xs:annotation><xs:documentation>Hostile to everyone, in a vanilla bandit clan. The default.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="faction">
+        <xs:annotation><xs:documentation>A party of the clan that owns a settlement, e.g. a patrol a lord sends out after a contract. Spawned by spawn_patrol, which names the settlement. Takes no clan; with no template or troops it uses the settlement culture's basic troops.</xs:documentation></xs:annotation>
       </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>

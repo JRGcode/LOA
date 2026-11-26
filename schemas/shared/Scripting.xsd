@@ -36,6 +36,18 @@
       <xs:enumeration value="band_unlocked">
         <xs:annotation><xs:documentation>The player has unlocked this band for camp recruitment. Attributes: band (a band id, e.g. "loa:khuzait_khans_guard").</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="settlement_stat">
+        <xs:annotation><xs:documentation>A settlement stat is below a value or at least a value. Attributes: stat (security, loyalty, food, prosperity, hearth or militia), below or at_least, [settlement] (a settlement scope, "town" by default).</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="bandits_near">
+        <xs:annotation><xs:documentation>At least this many bandit parties are near a settlement. Attributes: [at_least] (1), [distance] (6 map units), [settlement].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="villages_raided">
+        <xs:annotation><xs:documentation>At least this many of a town's or castle's villages are raided or being raided. Attributes: [at_least] (1), [settlement].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="settlement_at_war">
+        <xs:annotation><xs:documentation>The settlement's faction is at war. Attributes: [settlement].</xs:documentation></xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="scripted">
         <xs:annotation><xs:documentation>Runs a ScriptedCondition by id. Attributes: id.</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -55,6 +67,15 @@
       </xs:enumeration>
       <xs:enumeration value="unlock_band">
         <xs:annotation><xs:documentation>Lets the player recruit this band from the camp from now on, whatever its culture or tier. Attributes: band (a band id, e.g. "loa:khuzait_khans_guard").</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="change_settlement">
+        <xs:annotation><xs:documentation>Changes a settlement stat within the game's limits. Attributes: stat, value, [settlement].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="change_power">
+        <xs:annotation><xs:documentation>Adds to a notable's power, or takes it with a negative value. Attributes: value, [scope] (e.g. giver).</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="spawn_patrol">
+        <xs:annotation><xs:documentation>Sends out a faction party (a spawn with allegiance="faction") from a settlement for its owner clan. Attributes: spawn, [settlement], [days], [tier].</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="scripted">
         <xs:annotation><xs:documentation>Runs a ScriptedEffect by id. Attributes: id.</xs:documentation></xs:annotation>
@@ -84,6 +105,14 @@
     <xs:attribute name="band" type="xs:string">
       <xs:annotation><xs:documentation>A band id, for unlock_band and band_unlocked.</xs:documentation></xs:annotation>
     </xs:attribute>
+    <xs:attribute name="settlement" type="xs:string">
+      <xs:annotation><xs:documentation>The settlement it applies to: a named settlement scope such as "town" (the default) or "target".</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="below" type="xs:decimal" />
+    <xs:attribute name="at_least" type="xs:decimal" />
+    <xs:attribute name="distance" type="xs:decimal" />
+    <xs:attribute name="spawn" type="xs:string" />
+    <xs:attribute name="tier" type="xs:positiveInteger" />
     <xs:anyAttribute processContents="lax" />
   </xs:attributeGroup>
 

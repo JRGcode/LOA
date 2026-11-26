@@ -32,6 +32,9 @@ namespace LOA.Services
 
         /// <summary>The town contract board and contracts. Off cancels every contract with no penalty and hides the board; Prestige earned is kept.</summary>
         bool ContractsEnabled { get; }
+
+        /// <summary>C09: big icons above towns that have contract work on offer. Off hides them; the boards still work.</summary>
+        bool ContractMapIcons { get; }
     }
 
     /// <summary>The design's defaults: full lockdown.</summary>
@@ -54,5 +57,7 @@ namespace LOA.Services
         public bool SpawnerEnabled { get; set; } = true;
 
         public bool ContractsEnabled { get; set; } = true;
+
+        public bool ContractMapIcons { get; set; } = true;
     }
 }

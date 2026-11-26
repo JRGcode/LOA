@@ -16,31 +16,46 @@ namespace LOA.Systems.Contracts
         public static TextObject SettlementName(string settlementId) =>
             CampaignContracts.FindSettlement(settlementId)?.Name ?? new TextObject("{=loa_contract_somewhere}somewhere");
 
-        /// <summary>A content text with the contract's variables filled in.</summary>
-        public static TextObject Fill(string text, string giverId, string townId, string targetId, int parties) =>
+        public static TextObject ItemName(ContractTemplate? template) =>
+            CampaignContracts.ItemName(template?.ItemId) ?? new TextObject("{=loa_contract_goods}goods");
+
+        /// <summary>
+        /// A content text with the contract's variables filled in: {GIVER}, {TOWN}, {TARGET} and {VILLAGE} (both the
+        /// target), {PARTIES} and {AMOUNT} (both the size), and {ITEM} for a delivery.
+        /// </summary>
+        public static TextObject Fill(string text, ContractTemplate? template, string giverId, string townId, string targetId, int size) =>
             new TextObject(text)
                 .SetTextVariable("GIVER", HeroName(giverId))
                 .SetTextVariable("TOWN", SettlementName(townId))
                 .SetTextVariable("VILLAGE", SettlementName(targetId))
-                .SetTextVariable("PARTIES", parties);
+                .SetTextVariable("TARGET", SettlementName(targetId))
+                .SetTextVariable("PARTIES", size)
+                .SetTextVariable("AMOUNT", size)
+                .SetTextVariable("ITEM", ItemName(template));
 
         public static TextObject Title(ContractTemplate? template, ActiveContract contract) =>
             template == null
                 ? new TextObject("{=loa_contract_quest_title}Contract")
-                : Fill(template.Title, contract.GiverId, contract.TownId, contract.TargetId, contract.Parties);
+                : Fill(template.Title, template, contract.GiverId, contract.TownId, contract.TargetId, contract.Parties);
 
         public static TextObject Title(ContractTemplate template, ContractOffer offer) =>
-            Fill(template.Title, offer.GiverId, offer.TownId, offer.TargetId, offer.Parties);
+            Fill(template.Title, template, offer.GiverId, offer.TownId, offer.TargetId, offer.Parties);
 
         public static TextObject Description(ContractTemplate? template, ActiveContract contract) =>
             template == null
                 ? new TextObject("{=loa_contract_quest_no_text}This contract's content is no longer loaded.")
-                : Fill(template.Description, contract.GiverId, contract.TownId, contract.TargetId, contract.Parties);
+                : Fill(template.Description, template, contract.GiverId, contract.TownId, contract.TargetId, contract.Parties);
 
-        public static TextObject Task(ActiveContract contract) =>
-            new TextObject("{=loa_contract_quest_task_text}Beat the {PARTIES} raider parties near {VILLAGE}.")
-                .SetTextVariable("PARTIES", contract.Parties)
-                .SetTextVariable("VILLAGE", SettlementName(contract.TargetId));
+        public static TextObject Task(ActiveContract contract, ContractTemplate? template) =>
+            template?.Type == ContractType.Deliver
+                ? new TextObject("{=loa_contract_quest_task_deliver}Bring {AMOUNT} {ITEM} to {GIVER} in {TOWN}, and hand them over from the town menu.")
+                    .SetTextVariable("AMOUNT", contract.Parties)
+                    .SetTextVariable("ITEM", ItemName(template))
+                    .SetTextVariable("GIVER", HeroName(contract.GiverId))
+                    .SetTextVariable("TOWN", SettlementName(contract.TownId))
+                : new TextObject("{=loa_contract_quest_task_beat}Beat the {PARTIES} hostile parties near {TARGET}.")
+                    .SetTextVariable("PARTIES", contract.Parties)
+                    .SetTextVariable("TARGET", SettlementName(contract.TargetId));
 
         public static TextObject Danger(ContractDanger danger)
         {
@@ -53,34 +68,60 @@ namespace LOA.Systems.Contracts
             }
         }
 
-        /// <summary>The board entry's title line: who, what, the tier and the danger.</summary>
+        /// <summary>The board entry's title line: who, what, the tier and the danger (or the goods, for a delivery).</summary>
         public static string OfferLine(ContractOffer offer, ContractQuote quote) =>
-            new TextObject("{=loa_contract_offer_line}{GIVER}: {TITLE} (tier {TIER}, {DANGER})")
+            (quote.Template.Type == ContractType.Deliver
+                ? new TextObject("{=loa_contract_offer_line_deliver}{GIVER}: {TITLE} (tier {TIER}, {HAVE} of {AMOUNT} carried)")
+                    .SetTextVariable("HAVE", quote.Have)
+                    .SetTextVariable("AMOUNT", offer.Parties)
+                : new TextObject("{=loa_contract_offer_line}{GIVER}: {TITLE} (tier {TIER}, {DANGER})")
+                    .SetTextVariable("DANGER", Danger(quote.Danger)))
                 .SetTextVariable("GIVER", HeroName(offer.GiverId))
                 .SetTextVariable("TITLE", Title(quote.Template, offer))
                 .SetTextVariable("TIER", offer.Tier)
-                .SetTextVariable("DANGER", Danger(quote.Danger))
                 .ToString();
 
         /// <summary>The board entry's tooltip: the job, the pay, the time and the risk.</summary>
         public static string OfferHint(ContractOffer offer, ContractQuote quote)
         {
+            var template = quote.Template;
             var text = new StringBuilder();
-            text.Append(Fill(quote.Template.Description, offer.GiverId, offer.TownId, offer.TargetId, offer.Parties));
+            text.Append(Fill(template.Description, template, offer.GiverId, offer.TownId, offer.TargetId, offer.Parties));
+            if (template.Outcome != null)
+            {
+                text.Append("\n\n").Append(Fill(template.Outcome, template, offer.GiverId, offer.TownId, offer.TargetId, offer.Parties));
+            }
+
             text.Append("\n\n").Append(new TextObject("{=loa_contract_offer_pay}Pay: {GOLD}{GOLD_ICON}, {PRESTIGE} Prestige, +{RELATION} relation with {GIVER}.")
                 .SetTextVariable("GOLD", quote.Gold)
                 .SetTextVariable("GOLD_ICON", BandTexts.GoldIcon)
                 .SetTextVariable("PRESTIGE", quote.Prestige)
                 .SetTextVariable("RELATION", quote.Tier.Relation)
                 .SetTextVariable("GIVER", HeroName(offer.GiverId)));
+            text.Append('\n').Append((quote.LordGiver
+                    ? new TextObject("{=loa_contract_offer_pay_lord}The wealth of {GIVER}'s clan sets the pay at {PERCENT}% of the usual.")
+                    : new TextObject("{=loa_contract_offer_pay_notable}{GIVER}'s power in town sets the pay at {PERCENT}% of the usual."))
+                .SetTextVariable("GIVER", HeroName(offer.GiverId))
+                .SetTextVariable("PERCENT", ((int)System.Math.Round(quote.PayFactor * 100)).ToString(CultureInfo.InvariantCulture)));
             text.Append('\n').Append(new TextObject("{=loa_contract_offer_fail}Failing or abandoning it: {RELATION} relation.")
                 .SetTextVariable("RELATION", quote.Tier.FailRelation.ToString(CultureInfo.InvariantCulture)));
             text.Append('\n').Append(new TextObject("{=loa_contract_offer_days}Time: {DAYS} days.")
                 .SetTextVariable("DAYS", quote.Template.Days.ToString("0.#", CultureInfo.InvariantCulture)));
-            text.Append('\n').Append(new TextObject("{=loa_contract_offer_danger}Danger: {DANGER}. About {ENEMY} raiders in all, against your {PLAYER} men.")
-                .SetTextVariable("DANGER", Danger(quote.Danger))
-                .SetTextVariable("ENEMY", quote.EnemyMen)
-                .SetTextVariable("PLAYER", quote.PlayerMen));
+            if (template.Type == ContractType.Deliver)
+            {
+                text.Append('\n').Append(new TextObject("{=loa_contract_offer_goods}Goods: {AMOUNT} {ITEM}. You carry {HAVE}.")
+                    .SetTextVariable("AMOUNT", offer.Parties)
+                    .SetTextVariable("ITEM", ItemName(template))
+                    .SetTextVariable("HAVE", quote.Have));
+            }
+            else
+            {
+                text.Append('\n').Append(new TextObject("{=loa_contract_offer_danger_men}Danger: {DANGER}. About {ENEMY} men in all, against your {PLAYER}.")
+                    .SetTextVariable("DANGER", Danger(quote.Danger))
+                    .SetTextVariable("ENEMY", quote.EnemyMen)
+                    .SetTextVariable("PLAYER", quote.PlayerMen));
+            }
+
             return text.ToString();
         }
 
@@ -124,10 +165,25 @@ namespace LOA.Systems.Contracts
                 .SetTextVariable("MAX", max);
 
         public static TextObject ContractLine(ActiveContract contract, ContractTemplate? template, double now) =>
-            new TextObject("{=loa_contract_camp_entry}{TITLE}: {DONE} of {ALL} beaten, {DAYS} day(s) left.")
+            (template?.Type == ContractType.Deliver
+                ? new TextObject("{=loa_contract_camp_entry_deliver}{TITLE}: carrying {DONE} of {ALL} {ITEM}, {DAYS} day(s) left.")
+                    .SetTextVariable("DONE", new CampaignContracts().PlayerItemCount(template.ItemId!))
+                    .SetTextVariable("ITEM", ItemName(template))
+                : new TextObject("{=loa_contract_camp_entry}{TITLE}: {DONE} of {ALL} beaten, {DAYS} day(s) left.")
+                    .SetTextVariable("DONE", contract.Defeated))
                 .SetTextVariable("TITLE", Title(template, contract))
-                .SetTextVariable("DONE", contract.Defeated)
                 .SetTextVariable("ALL", contract.Parties)
                 .SetTextVariable("DAYS", ((int)System.Math.Max(0, System.Math.Ceiling(contract.DueDay - now))).ToString(CultureInfo.InvariantCulture));
+
+        public static TextObject DeliverOption(int count) =>
+            new TextObject("{=loa_contract_deliver_option}Hand over contract goods ({COUNT})").SetTextVariable("COUNT", count);
+
+        /// <summary>A line of the hand-over tooltip: what the delivery needs and what the party carries.</summary>
+        public static TextObject DeliverNeed(ActiveContract contract, ContractTemplate? template, int have) =>
+            new TextObject("{=loa_contract_deliver_need}{TITLE}: {HAVE} of {AMOUNT} {ITEM}.")
+                .SetTextVariable("TITLE", Title(template, contract))
+                .SetTextVariable("HAVE", have)
+                .SetTextVariable("AMOUNT", contract.Parties)
+                .SetTextVariable("ITEM", ItemName(template));
     }
 }

@@ -30,7 +30,7 @@ namespace LOA.Systems.Contracts
 
             var due = CampaignTime.Days((float)contract.DueDay);
             var quest = new LoaContractQuest(contract.Id, giver, ContractTexts.Title(template, contract), due);
-            quest.Begin(ContractTexts.Description(template, contract), ContractTexts.Task(contract), contract.Parties,
+            quest.Begin(ContractTexts.Description(template, contract), ContractTexts.Task(contract, template), contract.Parties,
                 CampaignContracts.FindSettlement(contract.TargetId));
             quest.SetProgress(contract.Defeated);
         }
@@ -53,7 +53,7 @@ namespace LOA.Systems.Contracts
             switch (outcome)
             {
                 case ContractOutcome.Succeeded:
-                    quest.AddLog(new TextObject("{=loa_contract_quest_succeeded}You beat every raider party. The road is clear, and you are paid."));
+                    quest.AddLog(new TextObject("{=loa_contract_quest_done}You did the job, and you are paid."));
                     quest.CompleteQuestWithSuccess();
                     break;
                 case ContractOutcome.Failed:

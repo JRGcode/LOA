@@ -102,10 +102,19 @@ namespace LOA.Services.Content
                     return null;
             }
 
+            var allegiance = SpawnAllegiance.Bandit;
             var allegianceText = Attr(element, "allegiance");
-            if (allegianceText != null && allegianceText != "bandit")
+            if (allegianceText == "faction")
             {
-                issues.Add(new ContentIssue(file, line, $"{where}: allegiance=\"{allegianceText}\" must be bandit. Friendly parties come with a later version"));
+                allegiance = SpawnAllegiance.Faction;
+                if (Attr(element, "clan") != null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where}: a faction party serves its settlement's clan, so it takes no clan attribute"));
+                }
+            }
+            else if (allegianceText != null && allegianceText != "bandit")
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: allegiance=\"{allegianceText}\" must be bandit or faction"));
             }
 
             var clan = StripPrefix(Attr(element, "clan"), "clan:") ?? SpawnTemplate.DefaultClan;
@@ -148,7 +157,7 @@ namespace LOA.Services.Content
                 troops.Add(new SpawnTroop(troop!, weight));
             }
 
-            if (partyTemplate == null && troops.Count == 0)
+            if (partyTemplate == null && troops.Count == 0 && allegiance == SpawnAllegiance.Bandit)
             {
                 issues.Add(new ContentIssue(file, line, $"{where} needs a template=\"party_template:...\", <Troop> entries or both"));
             }
@@ -194,7 +203,7 @@ namespace LOA.Services.Content
                 return null;
             }
 
-            return new SpawnTemplate(id, displayName, SpawnAllegiance.Bandit, clan, partyTemplate, troops, strength, min!.Value, max!.Value,
+            return new SpawnTemplate(id, displayName, allegiance, clan, partyTemplate, troops, strength, min!.Value, max!.Value,
                 behaviour, radius, distance, lifetime, tracked, Attr(element, "setting"), file, line);
         }
 

@@ -16,6 +16,8 @@ What has passed so far:
   - Prestige.
 - The XML validation.
 
+> **Changed by C08:** boards are now rare and need-driven. A town holds at most 1 offer, many towns hold none, and offers lapse after 10 days. Steps 3, 4, 13 and 17 assume a full board, so use `loa.contract_board` in a town to post an offer there. `docs/tasks/C08-C09-in-game-check.md` covers the new posting.
+
 ## Setup
 
 1. Deploy with `dotnet build -c Release -p:DeployToGame=true`.

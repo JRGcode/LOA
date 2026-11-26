@@ -37,6 +37,7 @@ namespace LOA.Services
         private static ContractState? _contractState;
         private static IContractWorld? _contractWorld;
         private static IContractJournal? _contractJournal;
+        private static ISettlementWorld? _settlements;
         private static double _daysInYear = DefaultDaysInYear;
 
         /// <summary>Days in a campaign year in 1.5.7 (CampaignTime.DaysInYear), until the campaign sets it.</summary>
@@ -71,7 +72,14 @@ namespace LOA.Services
 
         /// <summary>A fresh context for running conditions and effects, with the player as root.</summary>
         public static ScriptContext NewScriptContext(string sourceId) =>
-            new ScriptContext(World, Modifiers, Adventurers, Clock, sourceId) { Library = _content, BandUnlocks = _bandUnlocks, Prestige = _prestige };
+            new ScriptContext(World, Modifiers, Adventurers, Clock, sourceId)
+            {
+                Library = _content,
+                BandUnlocks = _bandUnlocks,
+                Prestige = _prestige,
+                Settlements = _settlements,
+                Spawner = _parties == null || _spawnRegistry == null ? null : Spawner,
+            };
 
         /// <summary>The game's troops and the player's roster, as the band logic sees them.</summary>
         public static ITroopWorld Troops => _troops ?? throw new InvalidOperationException("LoaServices has no troop world.");
@@ -123,7 +131,7 @@ namespace LOA.Services
 
         /// <summary>Contract rules over the state, the spawner and the quest log. A new, stateless service each time.</summary>
         public static ContractService Contracts => new ContractService(ContractState, _content?.Contracts, ContractWorld, ContractJournal, Spawner,
-            Prestige, Modifiers, Random, Clock, _campState?.PurposeId);
+            Prestige, Modifiers, Random, Clock, _campState?.PurposeId, NewScriptContext);
 
         /// <summary>True once a campaign (or a test) has set up the full set of services.</summary>
         public static bool IsReady => _random != null && _clock != null && _modifiers != null && _adventurers != null;
@@ -176,6 +184,12 @@ namespace LOA.Services
         {
             _contractWorld = world ?? throw new ArgumentNullException(nameof(world));
             _contractJournal = journal ?? throw new ArgumentNullException(nameof(journal));
+        }
+
+        /// <summary>Sets the settlements the settlement scripts use. Called when a campaign starts, and by tests.</summary>
+        public static void UseSettlements(ISettlementWorld settlements)
+        {
+            _settlements = settlements ?? throw new ArgumentNullException(nameof(settlements));
         }
 
         /// <summary>Swaps in newly loaded content. Called at campaign start, by loa.reload, and by tests.</summary>

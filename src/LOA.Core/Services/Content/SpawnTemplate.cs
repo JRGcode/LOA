@@ -25,10 +25,14 @@ namespace LOA.Services.Content
         Hunt,
     }
 
-    /// <summary>Whose side a spawned party is on. Only bandits for now; friendly parties come with the contracts.</summary>
+    /// <summary>Whose side a spawned party is on.</summary>
     public enum SpawnAllegiance
     {
+        /// <summary>A bandit clan's party, hostile to everyone.</summary>
         Bandit,
+
+        /// <summary>A party of the clan that owns a settlement (C08), e.g. a patrol a lord sends out after a contract.</summary>
+        Faction,
     }
 
     /// <summary>One troop a spawn template can roll, and how likely it is against the others.</summary>
@@ -91,13 +95,13 @@ namespace LOA.Services.Content
 
         public SpawnAllegiance Allegiance { get; }
 
-        /// <summary>The game's bandit clan id, without the "clan:" prefix.</summary>
+        /// <summary>The game's bandit clan id, without the "clan:" prefix. Unused by faction parties.</summary>
         public string ClanId { get; }
 
         /// <summary>The game's party template to roll troops from, without the prefix, or null.</summary>
         public string? PartyTemplateId { get; }
 
-        /// <summary>Troops rolled alongside the party template's. At least one of the two is set.</summary>
+        /// <summary>Troops rolled alongside the party template's. At least one of the two is set, except for a faction party, which falls back to its settlement's culture troops.</summary>
         public IReadOnlyList<SpawnTroop> Troops { get; }
 
         /// <summary>Men per man in the player's party at tier 1.</summary>

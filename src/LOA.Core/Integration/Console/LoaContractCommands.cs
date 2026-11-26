@@ -10,7 +10,7 @@ using TaleWorlds.Library;
 namespace LOA.Integration.Console
 {
     /// <summary>
-    /// Debug commands for contracts and Prestige (C07). Plain English, as console output is developer tooling.
+    /// Debug commands for contracts and Prestige (C07, C08). Plain English, as console output is developer tooling.
     /// Pattern as in LoaSpawnCommands (CommandLineFunctionality in refs/1.5.7).
     /// </summary>
     internal static class LoaContractCommands
@@ -32,10 +32,12 @@ namespace LOA.Integration.Console
                     .Append($"+{c.Relation}/{c.FailRelation} relation, parties [{string.Join(", ", c.PartyIds)}]");
             }
 
-            text.Append($"\nOffers: {service.State.Offers.Count}");
+            text.Append($"\nOffers on the map: {service.State.Offers.Count} of {service.MapCap}");
             foreach (var o in service.State.Offers)
             {
-                text.Append($"\n  {o.Id}: {o.TemplateId} tier {o.Tier} in {o.TownId}, giver {o.GiverId}, near {o.TargetId}, {o.Parties} parties");
+                var left = ContractService.OfferDays - (now - o.CreatedDay);
+                text.Append($"\n  {o.Id}: {o.TemplateId} tier {o.Tier} in {o.TownId}, giver {o.GiverId}, at {o.TargetId}, size {o.Parties}, ")
+                    .Append($"pay x{service.PayFactor(o.GiverId).ToString("0.##", CultureInfo.InvariantCulture)}, lapses in {left.ToString("0.#", CultureInfo.InvariantCulture)} day(s)");
             }
 
             text.Append("\nTemplates: ").Append(string.Join(", ", service.Templates.Select(t => $"{t.Id} (tiers {string.Join("/", t.Tiers.Select(x => x.Level))})")));
@@ -110,7 +112,38 @@ namespace LOA.Integration.Console
                 : $"There is no active contract \"{args[0]}\". See loa.contracts.";
         });
 
-        /// <summary>loa.contract_board posts a fresh board in the town the player is in.</summary>
+        /// <summary>loa.contract_needs [town id] says which contracts the town (default: the one the player is in, or nearest) needs today, and why not.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("contract_needs", "loa")]
+        public static string ContractNeeds(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var town = args != null && args.Count > 0 ? args[0] : CampaignContracts.PlayerTownId();
+            if (town == null)
+            {
+                return "No campaign is running.";
+            }
+
+            var needs = LoaServices.Contracts.Needs(town);
+            return $"Needs in {town}: " + (needs.Count == 0
+                ? "no contracts are loaded."
+                : string.Join("; ", needs.Select(n => $"{n.Template.Id} {(n.Needed ? $"NEEDED (chance {n.Template.PostChance:0.###}/day)" : "not needed: " + n.Reason)}")));
+        });
+
+        /// <summary>loa.contract_post runs one day's posting now, as the daily tick does.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("contract_post", "loa")]
+        public static string ContractPost(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (!ContractsBehavior.Running)
+            {
+                return "Contracts or the spawner is switched off in Mod Options.";
+            }
+
+            var service = LoaServices.Contracts;
+            var posted = service.PostDaily();
+            return $"Posted {posted} offer(s). The map now holds {service.State.Offers.Count} of {service.MapCap}: "
+                + string.Join(", ", service.State.Offers.Select(o => $"{o.TemplateId} in {o.TownId}"));
+        });
+
+        /// <summary>loa.contract_board replaces the offer in the town the player is in, skipping the daily chance and the map cap.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("contract_board", "loa")]
         public static string ContractBoard(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {
@@ -121,7 +154,7 @@ namespace LOA.Integration.Console
             }
 
             var offers = LoaServices.Contracts.Refresh(here.StringId);
-            return $"Posted {offers.Count} offer(s) in {here.StringId}: "
+            return $"Posted {offers.Count} offer(s) in {here.StringId} (work it needs comes first): "
                 + string.Join(", ", offers.Select(o => $"{o.TemplateId} tier {o.Tier} from {o.GiverId}"));
         });
 

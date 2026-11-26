@@ -17,7 +17,11 @@ namespace LOA.Services.Scripting
         /// <summary>How deep scripted blocks may call each other before LOA assumes a loop.</summary>
         public const int MaxDepth = 16;
 
+        /// <summary>The settlement scope a settlement script uses when it names none: the town a contract is in.</summary>
+        public const string DefaultSettlementScope = "town";
+
         private readonly Dictionary<string, string> _scopes = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> _settlements = new Dictionary<string, string>(StringComparer.Ordinal);
 
         public ScriptContext(IGameWorld world, ModifierService modifiers, AdventurerState adventurers, IGameClock clock, string sourceId)
         {
@@ -47,6 +51,12 @@ namespace LOA.Services.Scripting
 
         /// <summary>The player's Prestige, for add_prestige and prestige_at_least, or null where it isn't set up.</summary>
         public LOA.Systems.Prestige.PrestigeStore? Prestige { get; set; }
+
+        /// <summary>Settlements, for the settlement scripts, or null where they aren't set up.</summary>
+        public ISettlementWorld? Settlements { get; set; }
+
+        /// <summary>The party spawner, for spawn_patrol, or null where it isn't set up.</summary>
+        public LOA.Services.Spawning.PartySpawner? Spawner { get; set; }
 
         /// <summary>How many scripted blocks deep the current run is.</summary>
         public int Depth { get; set; }
@@ -105,6 +115,40 @@ namespace LOA.Services.Scripting
             }
 
             heroId = id;
+            reason = string.Empty;
+            return true;
+        }
+
+        /// <summary>Points a named settlement scope at a settlement, e.g. "town" for the town a contract is in.</summary>
+        public void SetSettlementScope(string name, string settlementId)
+        {
+            _settlements[NormalizeScopeName(name)] = settlementId ?? throw new ArgumentNullException(nameof(settlementId));
+        }
+
+        /// <summary>Finds the settlement a settlement scope names. False, with a reason, if it is unset or gone.</summary>
+        public bool TryGetSettlement(string? scope, out string settlementId, out string reason)
+        {
+            settlementId = string.Empty;
+            var key = string.IsNullOrWhiteSpace(scope) ? DefaultSettlementScope : NormalizeScopeName(scope);
+            if (Settlements == null)
+            {
+                reason = "settlements are not set up in this context";
+                return false;
+            }
+
+            if (!_settlements.TryGetValue(key, out var id))
+            {
+                reason = $"settlement scope \"{key}\" is not set here";
+                return false;
+            }
+
+            if (!Settlements.SettlementExists(id))
+            {
+                reason = $"settlement scope \"{key}\" points at \"{id}\", which doesn't exist";
+                return false;
+            }
+
+            settlementId = id;
             reason = string.Empty;
             return true;
         }

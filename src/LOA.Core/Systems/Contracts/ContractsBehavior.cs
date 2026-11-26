@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LOA.Integration;
 using LOA.Services;
 using LOA.Services.Spawning;
 using TaleWorlds.CampaignSystem;
@@ -110,6 +111,14 @@ namespace LOA.Systems.Contracts
                 else
                 {
                     service.DailyTick();
+                    if (Clan.PlayerClan != null && GameClans.IsAdventurer(Clan.PlayerClan))
+                    {
+                        var posted = service.PostDaily();
+                        if (posted > 0)
+                        {
+                            LoaLog.Info(ContractService.SystemName, $"Posted {posted} offer(s); {service.State.Offers.Count} of {service.MapCap} on the map");
+                        }
+                    }
                 }
 
                 _wasRunning = running;

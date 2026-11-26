@@ -30,6 +30,8 @@ namespace LOA.Integration.Settings
 
         public bool ContractsEnabled => Current.ContractsEnabled;
 
+        public bool ContractMapIcons => Current.ContractMapIcons;
+
         private ILoaSettings Current
         {
             get

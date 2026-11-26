@@ -63,5 +63,10 @@ namespace LOA.Integration.Settings
             HintText = "{=loa_settings_contracts_hint}Town notables post work on a contract board: clear the road, and more to come. Contracts pay gold, Prestige and the giver's favour. Off cancels every contract with no penalty and hides the board; Prestige you earned is kept. Contracts need Spawned quest parties on.")]
         [SettingPropertyGroup("{=loa_settings_group_contracts}Contracts", GroupOrder = 6)]
         public bool ContractsEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_contract_icons}Contract icons on the map", Order = 1, RequireRestart = false,
+            HintText = "{=loa_settings_contract_icons_hint}Shows a large icon above every town that has contract work on offer, picked by the kind of work. Hover over it to read the offer. Off hides the icons; the boards still work.")]
+        [SettingPropertyGroup("{=loa_settings_group_contracts}Contracts", GroupOrder = 6)]
+        public bool ContractMapIcons { get; set; } = true;
     }
 }

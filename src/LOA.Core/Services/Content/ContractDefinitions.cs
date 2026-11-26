@@ -4,21 +4,28 @@ using System.Globalization;
 using System.Linq;
 using System.Xml.Linq;
 using LOA.Services.Scripting;
+using LOA.Systems.Contracts;
 
 namespace LOA.Services.Content
 {
     /// <summary>
-    /// Reads a &lt;Contracts&gt; file: the work town notables offer on the contract board.
+    /// Reads a &lt;Contracts&gt; file: the work town notables and lords post for adventurers.
     /// <code>
     /// &lt;Contracts&gt;
-    ///   &lt;Contract id="mypack:clear_the_road" type="clear_the_road" spawn="mypack:road_raiders"
+    ///   &lt;Contract id="mypack:clear_the_road" type="beat_parties|deliver" [spawn="mypack:road_raiders"] [item="item:grain"]
+    ///             [givers="notable lord"] [target="village|town"] [outcome="{=mypack_contract_outcome}What it does for the town"]
+    ///             [icon="General\Icons\Food"]
     ///             title="{=mypack_contract_title}Clear the road to {VILLAGE}"
     ///             description="{=mypack_contract_description}..." [weight="10"] [days="12"]
     ///             [purposes="loa:mercenary loa:freebooter"] [setting="calradia"] [mode="replace|remove"]&gt;
-    ///     &lt;Tier level="1" [renown="0"] gold="600" [prestige="50"] [relation="5"] [failRelation="-5"] parties="2-3"/&gt;
+    ///     &lt;Post chance="0.15"&gt; conditions, checked with settlement="town" &lt;/Post&gt;
+    ///     &lt;Tier level="1" [renown="0"] gold="600" [prestige="50"] [relation="5"] [failRelation="-5"] parties="2-3" | amount="20"/&gt;
+    ///     &lt;OnSuccess&gt; effects &lt;/OnSuccess&gt;
+    ///     &lt;OnFail&gt; effects &lt;/OnFail&gt;
     ///   &lt;/Contract&gt;
     /// &lt;/Contracts&gt;
     /// </code>
+    /// beat_parties needs spawn and each tier's parties; deliver needs item and each tier's amount.
     /// Contracts can't be merged: replace the whole contract. The spawn id is checked when the board offers it,
     /// as spawns may load after contracts.
     /// </summary>
@@ -27,18 +34,22 @@ namespace LOA.Services.Content
         public const string RootElement = "Contracts";
         public const string ContractElement = "Contract";
         public const string TierElement = "Tier";
+        public const string PostElement = "Post";
+        public const string SuccessElement = "OnSuccess";
+        public const string FailElement = "OnFail";
+        public const string ItemPrefix = "item:";
 
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "type", "spawn", "title", "description", "weight", "days", "purposes", "setting",
+            "id", "mode", "type", "spawn", "title", "description", "weight", "days", "purposes", "setting", "givers", "target", "item", "outcome", "icon",
         };
 
         private static readonly HashSet<string> KnownTierAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "level", "renown", "gold", "prestige", "relation", "failRelation", "parties",
+            "level", "renown", "gold", "prestige", "relation", "failRelation", "parties", "amount",
         };
 
-        public static void Load(XElement root, string file, LoadedPack pack, ContentSet set)
+        public static void Load(XElement root, string file, LoadedPack pack, ContentSet set, ScriptParser parser)
         {
             foreach (var element in root.Elements())
             {
@@ -51,7 +62,7 @@ namespace LOA.Services.Content
                 }
 
                 var issues = new List<ContentIssue>();
-                var template = Read(element, file, line, issues, out var id, out var mode);
+                var template = Read(element, file, line, issues, parser, out var id, out var mode);
                 set.AddIssues(issues);
                 if (id.Length == 0 || (template == null && mode != ContentMode.Remove) || issues.Any(i => !i.IsWarning))
                 {
@@ -70,12 +81,20 @@ namespace LOA.Services.Content
         {
             switch (text)
             {
-                case "clear_the_road": type = ContractType.ClearTheRoad; return true;
-                default: type = ContractType.ClearTheRoad; return false;
+                case "beat_parties":
+                case "clear_the_road":
+                    type = ContractType.BeatParties;
+                    return true;
+                case "deliver":
+                    type = ContractType.Deliver;
+                    return true;
+                default:
+                    type = ContractType.BeatParties;
+                    return false;
             }
         }
 
-        private static ContractTemplate? Read(XElement element, string file, int line, List<ContentIssue> issues, out string id, out ContentMode mode)
+        private static ContractTemplate? Read(XElement element, string file, int line, List<ContentIssue> issues, ScriptParser parser, out string id, out ContentMode mode)
         {
             id = Attr(element, "id") ?? string.Empty;
             mode = ContentMode.Replace;
@@ -116,29 +135,89 @@ namespace LOA.Services.Content
                     return null;
             }
 
-            var type = ContractType.ClearTheRoad;
+            var type = ContractType.BeatParties;
             var typeText = Attr(element, "type");
             if (typeText == null)
             {
-                issues.Add(new ContentIssue(file, line, $"{where} needs a type. This version knows clear_the_road"));
+                issues.Add(new ContentIssue(file, line, $"{where} needs a type: beat_parties or deliver"));
             }
             else if (!TryType(typeText, out type))
             {
-                issues.Add(new ContentIssue(file, line, $"{where}: type=\"{typeText}\" is not a contract type this version knows. It knows clear_the_road"));
+                issues.Add(new ContentIssue(file, line, $"{where}: type=\"{typeText}\" is not a contract type this version knows. It knows beat_parties and deliver"));
             }
 
             var spawn = Attr(element, "spawn");
-            if (spawn == null)
+            var item = Attr(element, "item");
+            if (type == ContractType.Deliver)
             {
-                issues.Add(new ContentIssue(file, line, $"{where} needs spawn=\"...\", the spawn template its parties come from"));
+                if (spawn != null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where}: a deliver contract takes no spawn"));
+                }
+
+                if (item == null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where} needs item=\"item:...\", the goods to bring"));
+                }
+                else if (!item.StartsWith(ItemPrefix, StringComparison.Ordinal) || item.Length == ItemPrefix.Length || !ContractState.IsSaveableId(item))
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where}: item=\"{item}\" must be a game item id, e.g. \"item:grain\""));
+                }
             }
-            else if (!ContentIds.IsValid(spawn))
+            else
             {
-                issues.Add(new ContentIssue(file, line, $"{where}: spawn=\"{spawn}\" must be a spawn id, e.g. \"loa:road_raiders\""));
+                if (item != null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where}: only a deliver contract takes an item"));
+                }
+
+                if (spawn == null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where} needs spawn=\"...\", the spawn template its parties come from"));
+                }
+                else if (!ContentIds.IsValid(spawn))
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where}: spawn=\"{spawn}\" must be a spawn id, e.g. \"loa:road_raiders\""));
+                }
+            }
+
+            var givers = ContractGivers.None;
+            foreach (var giver in (Attr(element, "givers") ?? "notable").Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                switch (giver)
+                {
+                    case "notable": givers |= ContractGivers.Notable; break;
+                    case "lord": givers |= ContractGivers.Lord; break;
+                    default:
+                        issues.Add(new ContentIssue(file, line, $"{where}: givers holds \"{giver}\". Use notable, lord or both"));
+                        break;
+                }
+            }
+
+            if (givers == ContractGivers.None)
+            {
+                givers = ContractGivers.Notable;
+            }
+
+            var target = ContractTarget.Village;
+            var targetText = Attr(element, "target");
+            if (targetText == "town")
+            {
+                target = ContractTarget.Town;
+            }
+            else if (targetText != null && targetText != "village")
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: target=\"{targetText}\" must be village or town"));
             }
 
             var title = Text(element, "title", where, file, line, issues);
             var description = Text(element, "description", where, file, line, issues);
+            var outcome = Attr(element, "outcome") == null ? null : Text(element, "outcome", where, file, line, issues);
+            var icon = Attr(element, "icon");
+            if (icon != null && !IsSpriteName(icon))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: icon=\"{icon}\" must be a sprite name: letters, digits, _, @, . and \\ only"));
+            }
 
             var weight = ReadInt(element, "weight", ContractTemplate.DefaultWeight, 1, 1000, where, file, line, issues);
             var days = ReadFloat(element, "days", ContractTemplate.DefaultDays, 1f, 120f, where, file, line, issues);
@@ -157,16 +236,52 @@ namespace LOA.Services.Content
             }
 
             var tiers = new List<ContractTier>();
+            var postChance = ContractTemplate.DefaultPostChance;
+            ICondition? postCondition = null;
+            IReadOnlyList<IEffect>? onSuccess = null;
+            IReadOnlyList<IEffect>? onFail = null;
+            var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var child in element.Elements())
             {
                 var childLine = ScriptParser.LineOf(child);
-                if (child.Name.LocalName != TierElement)
+                var childName = child.Name.LocalName;
+                if (childName == PostElement || childName == SuccessElement || childName == FailElement)
                 {
-                    issues.Add(new ContentIssue(file, childLine, $"<{child.Name.LocalName}> can't go in <{ContractElement}>. Use <{TierElement}>"));
+                    if (!seen.Add(childName))
+                    {
+                        issues.Add(new ContentIssue(file, childLine, $"{where} has <{childName}> twice"));
+                        continue;
+                    }
+
+                    if (childName == PostElement)
+                    {
+                        foreach (var attribute in child.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.LocalName != "chance"))
+                        {
+                            issues.Add(new ContentIssue(file, childLine, $"{where}: <{PostElement}> has an unknown attribute {attribute.Name.LocalName}"));
+                        }
+
+                        postChance = ReadFloat(child, "chance", ContractTemplate.DefaultPostChance, 0.001f, 1f, $"{where} <{PostElement}>", file, childLine, issues);
+                        postCondition = parser.ParseConditionBlock(child, file, issues);
+                    }
+                    else if (childName == SuccessElement)
+                    {
+                        onSuccess = parser.ParseEffectBlock(child, file, issues);
+                    }
+                    else
+                    {
+                        onFail = parser.ParseEffectBlock(child, file, issues);
+                    }
+
                     continue;
                 }
 
-                var tier = ReadTier(child, where, file, childLine, issues);
+                if (childName != TierElement)
+                {
+                    issues.Add(new ContentIssue(file, childLine, $"<{childName}> can't go in <{ContractElement}>. Use <{TierElement}>, <{PostElement}>, <{SuccessElement}> or <{FailElement}>"));
+                    continue;
+                }
+
+                var tier = ReadTier(child, type, where, file, childLine, issues);
                 if (tier == null)
                 {
                     continue;
@@ -183,7 +298,9 @@ namespace LOA.Services.Content
 
             if (tiers.Count == 0)
             {
-                issues.Add(new ContentIssue(file, line, $"{where} needs at least one <Tier level=\"1\" gold=\"...\" parties=\"...\"/>"));
+                issues.Add(new ContentIssue(file, line, type == ContractType.Deliver
+                    ? $"{where} needs at least one <Tier level=\"1\" gold=\"...\" amount=\"...\"/>"
+                    : $"{where} needs at least one <Tier level=\"1\" gold=\"...\" parties=\"...\"/>"));
             }
 
             if (issues.Any(i => !i.IsWarning))
@@ -191,10 +308,25 @@ namespace LOA.Services.Content
                 return null;
             }
 
-            return new ContractTemplate(id, type, title!, description!, spawn!, weight, days, purposes, tiers, Attr(element, "setting"), file, line);
+            return new ContractTemplate(id, type, title!, description!, spawn ?? string.Empty, weight, days, purposes, tiers, Attr(element, "setting"), file, line)
+            {
+                Givers = givers,
+                Target = target,
+                Outcome = outcome,
+                Icon = icon,
+                ItemId = item?.Substring(ItemPrefix.Length),
+                PostChance = postChance,
+                PostCondition = postCondition is AllCondition all && all.Children.Count == 0 ? null : postCondition,
+                OnSuccess = onSuccess ?? Array.Empty<IEffect>(),
+                OnFail = onFail ?? Array.Empty<IEffect>(),
+            };
         }
 
-        private static ContractTier? ReadTier(XElement element, string where, string file, int line, List<ContentIssue> issues)
+        /// <summary>A Gauntlet sprite name, such as General\Icons\Food: no spaces, quotes or slashes the other way.</summary>
+        internal static bool IsSpriteName(string name) =>
+            name.Length > 0 && name.Length <= 200 && name.All(c => char.IsLetterOrDigit(c) || c == '_' || c == '@' || c == '.' || c == '\\' || c == '-');
+
+        private static ContractTier? ReadTier(XElement element, ContractType type, string where, string file, int line, List<ContentIssue> issues)
         {
             var count = issues.Count;
             foreach (var attribute in element.Attributes().Where(a => !a.IsNamespaceDeclaration))
@@ -225,8 +357,27 @@ namespace LOA.Services.Content
 
             var minParties = 0;
             var maxParties = 0;
+            var amount = 0;
             var partiesText = Attr(element, "parties");
-            if (partiesText == null)
+            if (type == ContractType.Deliver)
+            {
+                if (partiesText != null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{tierWhere}: a deliver contract takes amount, not parties"));
+                }
+
+                if (Attr(element, "amount") == null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{tierWhere} needs amount=\"...\", how many of the item to bring"));
+                }
+
+                amount = ReadInt(element, "amount", 1, 1, 10000, tierWhere, file, line, issues);
+            }
+            else if (Attr(element, "amount") != null)
+            {
+                issues.Add(new ContentIssue(file, line, $"{tierWhere}: only a deliver contract takes an amount"));
+            }
+            else if (partiesText == null)
             {
                 issues.Add(new ContentIssue(file, line, $"{tierWhere} needs parties=\"2\" or parties=\"2-3\""));
             }
@@ -237,7 +388,7 @@ namespace LOA.Services.Content
 
             return issues.Count > count && issues.Skip(count).Any(i => !i.IsWarning)
                 ? null
-                : new ContractTier(level, renown, gold, prestige, relation, failRelation, minParties, maxParties);
+                : new ContractTier(level, renown, gold, prestige, relation, failRelation, minParties, maxParties, amount);
         }
 
         private static bool TryRange(string text, out int min, out int max)
