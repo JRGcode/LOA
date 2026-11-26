@@ -137,6 +137,9 @@ namespace LOA.Systems.Contracts
 
         /// <summary>Why, for the log.</summary>
         public string Reason { get; }
+
+        /// <summary>The reward pick a success offered (C11), or null for none.</summary>
+        public LOA.Systems.Rewards.PendingPick? Pick { get; internal set; }
     }
 
     /// <summary>

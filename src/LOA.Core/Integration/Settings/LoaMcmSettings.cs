@@ -68,5 +68,15 @@ namespace LOA.Integration.Settings
             HintText = "{=loa_settings_contract_icons_hint}Shows a large icon above every town that has contract work on offer, picked by the kind of work. Hover over it to read the offer. Off hides the icons; the boards still work.")]
         [SettingPropertyGroup("{=loa_settings_group_contracts}Contracts", GroupOrder = 6)]
         public bool ContractMapIcons { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_reward_picks}Reward picks", Order = 2, RequireRestart = false,
+            HintText = "{=loa_settings_reward_picks_hint}A finished contract lets you choose one of three rewards: gold, Prestige, a band, a timed bonus, a skill or character points. Off pays only the contract's base gold and Prestige; picks you were already offered wait until it is back on.")]
+        [SettingPropertyGroup("{=loa_settings_group_contracts}Contracts", GroupOrder = 6)]
+        public bool RewardPicksEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_contract_colours}Contract party colours", Order = 3, RequireRestart = false,
+            HintText = "{=loa_settings_contract_colours_hint}Parties spawned for contracts get their own name colour on the map: gold for caravans and other friendly parties, violet for raiders, outlaws and other enemies. Off keeps the game's usual colours.")]
+        [SettingPropertyGroup("{=loa_settings_group_contracts}Contracts", GroupOrder = 6)]
+        public bool ContractPartyColours { get; set; } = true;
     }
 }

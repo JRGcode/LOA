@@ -1,7 +1,6 @@
 using System;
 using LOA.Services;
 using TaleWorlds.CampaignSystem;
-using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Localization;
 using TaleWorlds.SaveSystem;
 
@@ -47,11 +46,11 @@ namespace LOA.Systems.Contracts
         public override string SpecialQuestType => QuestType;
 
         /// <summary>Starts the quest and writes its first log lines.</summary>
-        internal void Begin(TextObject description, TextObject task, int parties, Settlement? target)
+        internal void Begin(TextObject description, TextObject task, TextObject progressName, int parties, ITrackableCampaignObject? target)
         {
             StartQuest();
             AddLog(description);
-            _progressLog = AddDiscreteLog(task, new TextObject("{=loa_contract_quest_task}Parties beaten"), 0, parties);
+            _progressLog = AddDiscreteLog(task, progressName, 0, parties);
             if (target != null)
             {
                 AddTrackedObject(target);

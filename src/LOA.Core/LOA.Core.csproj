@@ -10,7 +10,8 @@
     <ModuleId>LOA</ModuleId>
     <ModuleName>Life of Adventure</ModuleName>
 
-    <!-- Builds only copy the module into the game with -p:DeployToGame=true (needs GameFolder). -->
+    <!-- Builds only copy the module into the game with -p:DeployToGame=true (needs GameFolder).
+         Directory.Build.targets clears GameFolder otherwise, which stops every BuildResources copy. -->
     <DisableModuleCopy Condition="'$(DeployToGame)' != 'true'">true</DisableModuleCopy>
   </PropertyGroup>
 

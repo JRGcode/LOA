@@ -25,7 +25,12 @@ namespace LOA.Systems.Camp
             [StatKeys.MapSight] = "{=loa_stat_map_sight}Map sight",
             [StatKeys.BattleGold] = "{=loa_stat_battle_gold}Share of plundered gold",
             [StatKeys.BattleLoot] = "{=loa_stat_battle_loot}Value of battle loot",
+            [StatKeys.ContractGold] = "{=loa_stat_contract_gold}Contract pay",
+            [StatKeys.PrestigeGain] = "{=loa_stat_prestige_gain}Prestige gained",
         };
+
+        /// <summary>A stat's player-facing name, or its key when it has none.</summary>
+        public static string StatName(string stat) => StatNames.TryGetValue(stat, out var text) ? new TextObject(text).ToString() : stat;
 
         public static string NameOf(CampUpgradeTemplate upgrade) => upgrade.Name == null ? upgrade.Id : new TextObject(upgrade.Name).ToString();
 

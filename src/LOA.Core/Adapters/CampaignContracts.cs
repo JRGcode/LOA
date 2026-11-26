@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Helpers;
+using LOA.Services;
 using LOA.Services.Spawning;
 using LOA.Systems.Contracts;
 using TaleWorlds.CampaignSystem;
@@ -20,6 +22,9 @@ namespace LOA.Adapters
     /// GiveGoldAction.ApplyBetweenCharacters. C08 adds: Town.AllTowns, Settlement.OwnerClan, Clan.Leader and
     /// Clan.Gold (the leader's gold), Hero.IsLord, IsPrisoner, IsNotable and Power, FactionManager.IsAtWarAgainstFaction,
     /// MBObjectManager.GetObject&lt;ItemObject&gt;, and ItemRoster.GetItemNumber and AddToCounts (as Give10GrainCheat uses).
+    /// C10 adds: Hero.AllAliveHeroes, GetCampaignPosition (CampaignVec2.Invalid when unknown), IsClanLeader, IsActive,
+    /// IsChild, MapFaction, Clan.IsNoble, IsMinorFaction, IsEliminated, MobileParty.MainParty.Position and
+    /// SettlementHelper.FindNearestSettlementToPoint.
     /// </summary>
     internal sealed class CampaignContracts : IContractWorld
     {
@@ -134,6 +139,68 @@ namespace LOA.Adapters
 
             roster.AddToCounts(item, -amount);
             return true;
+        }
+
+        public MapPoint? PlayerPosition =>
+            Campaign.Current == null || MobileParty.MainParty == null ? (MapPoint?)null : ToPoint(MobileParty.MainParty.Position);
+
+        public MapPoint? PartyPosition(string partyId)
+        {
+            try
+            {
+                return LoaServices.Parties.PartyPosition(partyId);
+            }
+            catch (InvalidOperationException)
+            {
+                return null;
+            }
+        }
+
+        public MapPoint? HeroPosition(string heroId)
+        {
+            var hero = FindHero(heroId);
+            if (hero == null || !hero.IsAlive)
+            {
+                return null;
+            }
+
+            var position = hero.GetCampaignPosition();
+            return position.IsValid() ? ToPoint(position) : (MapPoint?)null;
+        }
+
+        public string? NearestSettlement(MapPoint point)
+        {
+            if (Campaign.Current == null)
+            {
+                return null;
+            }
+
+            var position = new CampaignVec2(new Vec2(point.X, point.Y), true);
+            return SettlementHelper.FindNearestSettlementToPoint(in position, s => s.IsTown || s.IsCastle || s.IsVillage)?.StringId;
+        }
+
+        public bool HostileToPlayer(string settlementId)
+        {
+            var settlement = FindSettlement(settlementId);
+            var playerFaction = Clan.PlayerClan?.MapFaction;
+            return settlement?.MapFaction != null && playerFaction != null && FactionManager.IsAtWarAgainstFaction(playerFaction, settlement.MapFaction);
+        }
+
+        public IReadOnlyList<string> MissiveRecipients()
+        {
+            if (Campaign.Current == null || Hero.AllAliveHeroes == null)
+            {
+                return Array.Empty<string>();
+            }
+
+            var playerFaction = Clan.PlayerClan?.MapFaction;
+            return Hero.AllAliveHeroes
+                .Where(h => h != null && h != Hero.MainHero && h.IsLord && h.IsClanLeader && h.IsActive && !h.IsPrisoner && !h.IsChild
+                    && h.Clan != null && h.Clan != Clan.PlayerClan && h.Clan.IsNoble && !h.Clan.IsMinorFaction && !h.Clan.IsEliminated
+                    && (playerFaction == null || h.MapFaction == null || !FactionManager.IsAtWarAgainstFaction(playerFaction, h.MapFaction)))
+                .Select(h => h.StringId)
+                .OrderBy(id => id, StringComparer.Ordinal)
+                .ToList();
         }
 
         /// <summary>The item's name, for contract texts. Null if the game has no such item.</summary>

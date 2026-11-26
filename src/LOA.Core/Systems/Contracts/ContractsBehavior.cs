@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LOA.Integration;
 using LOA.Services;
 using LOA.Services.Spawning;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
+using TaleWorlds.Localization;
 
 namespace LOA.Systems.Contracts
 {
@@ -65,10 +67,76 @@ namespace LOA.Systems.Contracts
                 state.Ended += OnContractEnded;
                 LoaServices.SpawnRegistry.Ended += OnSpawnEnded;
                 ContractBoardMenu.Add(starter);
+                AddMissiveDialogue(starter);
             }
             catch (Exception ex)
             {
                 LoaLog.Error(ContractService.SystemName, "Failed to start contracts", ex);
+            }
+        }
+
+        private string? _missiveId;
+
+        /// <summary>
+        /// The missive hand-over (C10): a player line for a lord the player carries a missive for, off
+        /// hero_main_options and back to lord_pretalk, as vanilla quest lines do (HeadmanNeedsToDeliverAHerdIssueBehavior).
+        /// </summary>
+        private void AddMissiveDialogue(CampaignGameStarter starter)
+        {
+            starter.AddPlayerLine("loa_contract_missive_give", "hero_main_options", "loa_contract_missive_reply",
+                ContractTexts.MissiveGiveLine, MissiveCondition, null, 125);
+            starter.AddDialogLine("loa_contract_missive_reply", "loa_contract_missive_reply", "lord_pretalk",
+                ContractTexts.MissiveReplyLine, null, MissiveConsequence);
+        }
+
+        private bool MissiveCondition()
+        {
+            try
+            {
+                _missiveId = null;
+                var hero = Hero.OneToOneConversationHero;
+                if (!Running || hero == null)
+                {
+                    return false;
+                }
+
+                var contract = LoaServices.Contracts.MissivesFor(hero.StringId).FirstOrDefault();
+                if (contract == null)
+                {
+                    return false;
+                }
+
+                _missiveId = contract.Id;
+                MBTextManager.SetTextVariable("LOA_MISSIVE_GIVER", ContractTexts.HeroName(contract.GiverId));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to check for a missive", ex);
+                return false;
+            }
+        }
+
+        private void MissiveConsequence()
+        {
+            try
+            {
+                if (_missiveId == null)
+                {
+                    return;
+                }
+
+                var error = LoaServices.Contracts.HandOverMissive(_missiveId);
+                if (error != null)
+                {
+                    LoaLog.Warn(ContractService.SystemName, $"Could not hand over the missive: {error}");
+                }
+
+                _missiveId = null;
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to hand over a missive", ex);
             }
         }
 

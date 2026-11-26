@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- LOA's contracts (C07, C08): work that town notables and lords post when their town needs it. Work is rare
+<!-- LOA's contracts (C07, C08, C10): work that town notables and lords post when their town needs it. Work is rare
      so the player travels to find it: each day a town without an offer may post one, if it meets the contract's
      <Post> conditions and the chance hits. A town holds one offer at a time and an offer lapses after 10 days.
      Each tier opens once the player's clan has that much renown and fixes the base pay, the Prestige, the
      relation won and lost, and how many parties spawn (or, for a delivery, how much to bring). The giver's power
      (a notable) or clan wealth (a lord) scales the gold, then contract_gold applies; Prestige goes through
      prestige_gain, so bonuses show in their tooltips. Texts can use {GIVER}, {TOWN}, {TARGET}, {VILLAGE},
-     {PARTIES}, {AMOUNT} and {ITEM}. Effects can use the scopes giver (hero), town and target (settlements). -->
+     {PARTIES}, {AMOUNT}, {ITEM} and, for a missive, {LORD}. Effects can use the scopes giver (hero), town and
+     target (a settlement, or the lord for a missive). -->
 <Contracts>
   <!-- Always possible, rarely posted: no <Post>, so the default 2% a day. -->
   <Contract id="loa:clear_the_road" type="beat_parties" spawn="loa:road_raiders" days="12" weight="10"
@@ -14,9 +15,9 @@
             title="{=loa_contract_clear_the_road_title}Clear the road to {VILLAGE}"
             description="{=loa_contract_clear_the_road_text}{GIVER} of {TOWN} says raiders have been robbing everyone on the road to {VILLAGE}. Beat the {PARTIES} bands of them before they move on, and {GIVER} will pay you well."
             outcome="{=loa_contract_clear_the_road_outcome}If you do it, {VILLAGE} grows and {GIVER} gains power in town. If you fail, {VILLAGE} suffers.">
-    <Tier level="1" renown="0" gold="600" prestige="50" relation="5" failRelation="-5" parties="2" />
-    <Tier level="2" renown="150" gold="1400" prestige="120" relation="8" failRelation="-8" parties="2-3" />
-    <Tier level="3" renown="350" gold="2600" prestige="250" relation="12" failRelation="-12" parties="3" />
+    <Tier level="1" renown="0" gold="600" prestige="50" relation="5" failRelation="-5" parties="2" rewards="loa:contract_small" />
+    <Tier level="2" renown="150" gold="1400" prestige="120" relation="8" failRelation="-8" parties="2-3" rewards="loa:contract_medium" />
+    <Tier level="3" renown="350" gold="2600" prestige="250" relation="12" failRelation="-12" parties="3" rewards="loa:contract_large" />
     <OnSuccess>
       <Effect type="change_settlement" stat="hearth" value="20" settlement="target" />
       <Effect type="change_power" value="5" scope="giver" />
@@ -35,8 +36,8 @@
     <Post chance="0.15">
       <Condition type="settlement_stat" stat="security" below="35" />
     </Post>
-    <Tier level="1" renown="0" gold="700" prestige="60" relation="5" failRelation="-5" parties="2" />
-    <Tier level="2" renown="150" gold="1500" prestige="130" relation="8" failRelation="-8" parties="3" />
+    <Tier level="1" renown="0" gold="700" prestige="60" relation="5" failRelation="-5" parties="2" rewards="loa:contract_small" />
+    <Tier level="2" renown="150" gold="1500" prestige="130" relation="8" failRelation="-8" parties="3" rewards="loa:contract_medium" />
     <OnSuccess>
       <Effect type="change_settlement" stat="security" value="15" />
       <Effect type="change_settlement" stat="loyalty" value="5" />
@@ -56,8 +57,8 @@
     <Post chance="0.2">
       <Condition type="settlement_stat" stat="food" below="40" />
     </Post>
-    <Tier level="1" renown="0" gold="900" prestige="40" relation="6" failRelation="-4" amount="20" />
-    <Tier level="2" renown="150" gold="1800" prestige="90" relation="9" failRelation="-6" amount="40" />
+    <Tier level="1" renown="0" gold="900" prestige="40" relation="6" failRelation="-4" amount="20" rewards="loa:contract_small" />
+    <Tier level="2" renown="150" gold="1800" prestige="90" relation="9" failRelation="-6" amount="40" rewards="loa:contract_medium" />
     <OnSuccess>
       <Effect type="change_settlement" stat="food" value="40" />
       <Effect type="change_settlement" stat="loyalty" value="5" />
@@ -76,8 +77,8 @@
     <Post chance="0.15">
       <Condition type="villages_raided" at_least="1" />
     </Post>
-    <Tier level="1" renown="50" gold="900" prestige="80" relation="6" failRelation="-6" parties="2" />
-    <Tier level="2" renown="200" gold="1900" prestige="160" relation="10" failRelation="-10" parties="3" />
+    <Tier level="1" renown="50" gold="900" prestige="80" relation="6" failRelation="-6" parties="2" rewards="loa:contract_small" />
+    <Tier level="2" renown="200" gold="1900" prestige="160" relation="10" failRelation="-10" parties="3" rewards="loa:contract_medium" />
     <OnSuccess>
       <Effect type="change_settlement" stat="hearth" value="30" settlement="target" />
       <Effect type="change_settlement" stat="militia" value="10" settlement="target" />
@@ -97,11 +98,54 @@
     <Post chance="0.1">
       <Condition type="bandits_near" at_least="2" distance="8" />
     </Post>
-    <Tier level="1" renown="50" gold="800" prestige="70" relation="6" failRelation="-6" parties="2" />
-    <Tier level="2" renown="200" gold="1700" prestige="150" relation="10" failRelation="-10" parties="3" />
+    <Tier level="1" renown="50" gold="800" prestige="70" relation="6" failRelation="-6" parties="2" rewards="loa:contract_small" />
+    <Tier level="2" renown="200" gold="1700" prestige="150" relation="10" failRelation="-10" parties="3" rewards="loa:contract_medium" />
     <OnSuccess>
       <Effect type="change_settlement" stat="security" value="10" />
       <Effect type="spawn_patrol" spawn="loa:faction_patrol" days="10" />
     </OnSuccess>
+  </Contract>
+
+  <!-- C10. Escort: a caravan leaves for a nearby town and the player rides with it. Raiders may strike. -->
+  <Contract id="loa:escort_caravan" type="escort" spawn="loa:escort_caravan" givers="notable" days="8" weight="10"
+            purposes="loa:mercenary loa:explorer"
+            title="{=loa_contract_escort_caravan_title}Escort a caravan to {TARGET}"
+            description="{=loa_contract_escort_caravan_text}{GIVER} of {TOWN} is sending a caravan to {TARGET} and fears for it on the road. Ride with it and see it safely inside the gates."
+            outcome="{=loa_contract_escort_caravan_outcome}If the caravan arrives with you, {TOWN}'s trade prospers and {GIVER} gains power. If it is lost, {GIVER} loses faith in you.">
+    <Ambush spawn="loa:caravan_raiders" chance="0.3" />
+    <Tier level="1" renown="0" gold="500" prestige="40" relation="5" failRelation="-5" rewards="loa:contract_small" />
+    <Tier level="2" renown="150" gold="1100" prestige="90" relation="8" failRelation="-8" rewards="loa:contract_medium" />
+    <Tier level="3" renown="350" gold="2000" prestige="180" relation="10" failRelation="-10" rewards="loa:contract_large" />
+    <OnSuccess>
+      <Effect type="change_settlement" stat="prosperity" value="30" />
+      <Effect type="change_power" value="5" scope="giver" />
+    </OnSuccess>
+  </Contract>
+
+  <!-- C10. Bounty hunt: a named band of outlaws roams far from town, off the map. Scouts report where it was seen. -->
+  <Contract id="loa:bounty_hunt" type="beat_parties" icon="General\Icons\quest_target_icon" spawn="loa:outlaw_band" target="town" givers="lord" days="14" weight="8"
+            reportDays="2" purposes="loa:mercenary loa:explorer loa:brigand"
+            title="{=loa_contract_bounty_hunt_title}A bounty on outlaws near {TOWN}"
+            description="{=loa_contract_bounty_hunt_text}{GIVER} has put a price on a band of outlaws who have plagued {TOWN} for months. No one knows where they camp, but scouts will send word of where they are seen. Find them and break them."
+            outcome="{=loa_contract_bounty_hunt_outcome}If you do it, security in {TOWN} rises and your name spreads. If you fail, the outlaws grow bolder.">
+    <Tier level="1" renown="50" gold="1200" prestige="120" relation="6" failRelation="-4" parties="1" rewards="loa:contract_small" />
+    <Tier level="2" renown="300" gold="2500" prestige="240" relation="10" failRelation="-6" parties="1" rewards="loa:contract_medium" />
+    <OnSuccess>
+      <Effect type="change_settlement" stat="security" value="15" />
+    </OnSuccess>
+    <OnFail>
+      <Effect type="change_settlement" stat="security" value="-5" />
+    </OnFail>
+  </Contract>
+
+  <!-- C10. Missive: carry a letter to a lord and hand it over in conversation. Rivals send riders after the player. -->
+  <Contract id="loa:deliver_missive" type="missive" givers="lord" days="12" weight="10"
+            reportDays="3" purposes="loa:legitimist loa:scholar"
+            title="{=loa_contract_deliver_missive_title}A missive for {LORD}"
+            description="{=loa_contract_deliver_missive_text}{GIVER} needs a letter carried to {LORD}, by someone no one will think to stop. Find {LORD} and hand it over in person. Scouts will send word of where {LORD} was last seen."
+            outcome="{=loa_contract_deliver_missive_outcome}If you do it, {GIVER} thinks better of you. If you fail, {GIVER} remembers.">
+    <Ambush spawn="loa:missive_interceptors" chance="0.2" />
+    <Tier level="1" renown="50" gold="400" prestige="60" relation="6" failRelation="-6" rewards="loa:contract_small" />
+    <Tier level="2" renown="250" gold="900" prestige="130" relation="10" failRelation="-10" rewards="loa:contract_medium" />
   </Contract>
 </Contracts>

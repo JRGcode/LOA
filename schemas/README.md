@@ -17,6 +17,7 @@ Current schemas:
 | `Camp.xsd` | `<Camp>` | Camp upgrades and their tiers, and the company purposes |
 | `Spawns.xsd` | `<Spawns>` | Spawn templates: the parties contracts, events and schemes put on the map, their troops, size and behaviour |
 | `Contracts.xsd` | `<Contracts>` | Contracts town notables post on the board: their type, spawn, time and pay by tier |
+| `Rewards.xsd` | `<Rewards>` | Reward tables: the weighted rewards a pick of three draws from when a contract pays out |
 
 Check all content with:
 

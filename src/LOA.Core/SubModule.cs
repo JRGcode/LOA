@@ -13,6 +13,7 @@ using LOA.Systems.Modifiers;
 using LOA.Systems.Prestige;
 using LOA.Systems.Provisions;
 using LOA.Systems.Recruitment;
+using LOA.Systems.Rewards;
 using LOA.Systems.Spawning;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
@@ -73,6 +74,7 @@ namespace LOA
                 LoaServices.UseParties(new CampaignParties());
                 LoaServices.UseContracts(new CampaignContracts(), new ContractJournal());
                 LoaServices.UseSettlements(new CampaignSettlements());
+                LoaServices.UseRewards(new CampaignRewards());
 
                 // Band troop ids are checked at session launch (BandsBehavior), once the game has loaded its troops.
                 ContentStartup.Reload(checkTroops: false);
@@ -125,6 +127,7 @@ namespace LOA
             // After the spawner, so its parties are loaded before contracts look for theirs.
             starter.AddBehavior(new PrestigeBehavior());
             starter.AddBehavior(new ContractsBehavior());
+            starter.AddBehavior(new RewardsBehavior());
         }
     }
 }

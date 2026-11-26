@@ -32,6 +32,10 @@ namespace LOA.Integration.Settings
 
         public bool ContractMapIcons => Current.ContractMapIcons;
 
+        public bool RewardPicksEnabled => Current.RewardPicksEnabled;
+
+        public bool ContractPartyColours => Current.ContractPartyColours;
+
         private ILoaSettings Current
         {
             get

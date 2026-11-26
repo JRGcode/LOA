@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  C11 reward tables. A finished contract names one per tier (rewards="..." on its <Tier>), and the player
+  chooses one of three different rewards drawn from it by weight. Design: "Troops and rewards", Reward picks.
+  Ranges follow the design's reward table: gold 500 to 3,000, Prestige 50 to 300, a band, a timed bonus,
+  a skill gain, or attribute and focus points. Higher tiers name better tables.
+  Packs can add rewards to these tables with mode="merge".
+-->
+<Rewards>
+  <!-- Tier 1 work. -->
+  <RewardTable id="loa:contract_small">
+    <Reward kind="gold" min="500" max="1000" weight="10" />
+    <Reward kind="prestige" min="50" max="100" weight="8" />
+    <Reward kind="band" band="loa:sturgian_soldier" />
+    <Reward kind="band" band="loa:vlandian_crossbowman" />
+    <Reward kind="band" band="loa:imperial_equite" />
+    <Reward kind="band" band="loa:battanian_skirmisher" />
+    <Reward kind="band" band="loa:khuzait_raider" />
+    <Reward kind="band" band="loa:aserai_skirmisher" />
+    <Reward kind="bonus" stat="party_speed" value="10%" days="30" weight="3" />
+    <Reward kind="bonus" stat="map_sight" value="15%" days="30" weight="2" />
+    <Reward kind="skill" skill="any" min="10" weight="4" />
+    <Reward kind="focus" min="1" weight="2" />
+  </RewardTable>
+
+  <!-- Tier 2 work. -->
+  <RewardTable id="loa:contract_medium">
+    <Reward kind="gold" min="1000" max="2000" weight="10" />
+    <Reward kind="prestige" min="100" max="200" weight="8" />
+    <Reward kind="band" band="loa:sturgian_spearman" />
+    <Reward kind="band" band="loa:vlandian_cavalry" />
+    <Reward kind="band" band="loa:imperial_crossbowman" />
+    <Reward kind="band" band="loa:battanian_falxman" />
+    <Reward kind="band" band="loa:khuzait_horse_archer" />
+    <Reward kind="band" band="loa:aserai_archer" />
+    <Reward kind="bonus" stat="party_speed" value="10%" days="30" weight="3" />
+    <Reward kind="bonus" stat="party_healing" value="20%" days="30" weight="2" />
+    <Reward kind="skill" skill="any" min="15" weight="4" />
+    <Reward kind="focus" min="1" weight="3" />
+    <Reward kind="attribute" min="1" weight="1" />
+  </RewardTable>
+
+  <!-- Tier 3 work. -->
+  <RewardTable id="loa:contract_large">
+    <Reward kind="gold" min="2000" max="3000" weight="10" />
+    <Reward kind="prestige" min="200" max="300" weight="8" />
+    <Reward kind="band" band="loa:sturgian_veteran_warrior" />
+    <Reward kind="band" band="loa:vlandian_sergeant" />
+    <Reward kind="band" band="loa:imperial_legionary" />
+    <Reward kind="band" band="loa:battanian_oathsworn" />
+    <Reward kind="band" band="loa:khuzait_heavy_horse_archer" />
+    <Reward kind="band" band="loa:aserai_veteran_infantry" />
+    <Reward kind="bonus" stat="party_speed" value="15%" days="45" weight="2" />
+    <Reward kind="bonus" stat="battle_loot" value="20%" days="30" weight="2" />
+    <Reward kind="skill" skill="any" min="20" weight="4" />
+    <Reward kind="focus" min="2" weight="3" />
+    <Reward kind="attribute" min="1" weight="2" />
+  </RewardTable>
+</Rewards>

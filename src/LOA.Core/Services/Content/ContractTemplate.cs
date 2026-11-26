@@ -15,6 +15,12 @@ namespace LOA.Services.Content
 
         /// <summary>Bring goods to the giver's town and hand them over there (C08).</summary>
         Deliver,
+
+        /// <summary>Ride with a caravan from the giver's town to a nearby town; it must arrive with the player near (C10).</summary>
+        Escort,
+
+        /// <summary>Carry a letter to a lord and hand it over in conversation (C10).</summary>
+        Missive,
     }
 
     /// <summary>Who may give a contract.</summary>
@@ -38,6 +44,12 @@ namespace LOA.Services.Content
 
         /// <summary>The town itself.</summary>
         Town,
+
+        /// <summary>A nearby town that isn't hostile to the player, for an escort (C10). Implied by the escort type.</summary>
+        OtherTown,
+
+        /// <summary>A lord to carry a missive to (C10). Implied by the missive type. The target id is a hero id.</summary>
+        Lord,
     }
 
     /// <summary>One tier of a contract: who can take it, how hard it is and what it pays.</summary>
@@ -81,9 +93,14 @@ namespace LOA.Services.Content
         /// <summary>For a delivery, how many of the item to bring. Zero for other types.</summary>
         public int Amount { get; }
 
-        /// <summary>A roll for the contract's size: the party count, or the amount for a delivery.</summary>
+        /// <summary>The reward table the player picks one of three rewards from on success (C11), or null for none.</summary>
+        public string? RewardTableId { get; internal set; }
+
+        /// <summary>A roll for the contract's size: the party count, the amount for a delivery, or 1 for an escort or missive.</summary>
         internal int Size(ContractType type, IRandom random) =>
-            type == ContractType.Deliver ? Amount : random.Next(MinParties, MaxParties + 1);
+            type == ContractType.Deliver ? Amount
+            : type == ContractType.Escort || type == ContractType.Missive ? 1
+            : random.Next(MinParties, MaxParties + 1);
     }
 
     /// <summary>
@@ -157,8 +174,34 @@ namespace LOA.Services.Content
         public string MapIcon => Icon ?? DefaultIcon(Type);
 
         /// <summary>The placeholder map icon of a contract type: vanilla sprites until LOA's own art lands.</summary>
-        public static string DefaultIcon(ContractType type) =>
-            type == ContractType.Deliver ? "General\\Icons\\Coin@2x" : "General\\TroopTypeIcons\\icon_troop_type_infantry";
+        public static string DefaultIcon(ContractType type)
+        {
+            switch (type)
+            {
+                case ContractType.Deliver: return "General\\Icons\\Coin@2x";
+                case ContractType.Escort: return "General\\TroopTypeIcons\\icon_troop_type_cavalry";
+                case ContractType.Missive: return "General\\Icons\\quest_target_icon";
+                default: return "General\\TroopTypeIcons\\icon_troop_type_infantry";
+            }
+        }
+
+        /// <summary>True for types whose main spawn must be beaten to win: beat_parties.</summary>
+        public bool BeatsParties => Type == ContractType.BeatParties;
+
+        /// <summary>True for types that spawn main parties when taken: beat_parties and escort.</summary>
+        public bool SpawnsParties => Type == ContractType.BeatParties || Type == ContractType.Escort;
+
+        /// <summary>
+        /// C10: a spawn template that may waylay the player while the contract runs, or null. It never counts towards
+        /// success. Each day without a live ambush party, <see cref="AmbushChance"/> is rolled.
+        /// </summary>
+        public string? AmbushSpawnId { get; internal set; }
+
+        /// <summary>The daily chance of an ambush, 0 to 1.</summary>
+        public float AmbushChance { get; internal set; }
+
+        /// <summary>C10: every this many days the quest log says where the contract's quarry was last seen. 0: no reports.</summary>
+        public int ReportDays { get; internal set; }
 
         /// <summary>The daily chance a town without an offer posts it, once its post condition passes.</summary>
         public float PostChance { get; internal set; }

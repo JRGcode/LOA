@@ -7,6 +7,7 @@ using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
 using LOA.Services.Spawning;
 using LOA.Systems.Prestige;
+using LOA.Systems.Rewards;
 
 namespace LOA.Systems.Contracts
 {
@@ -141,6 +142,15 @@ namespace LOA.Systems.Contracts
         /// <summary>Spawned parties outlast their contract by this many days, so the contract always ends first.</summary>
         public const double PartyExtraDays = 2;
 
+        /// <summary>An escort succeeds if the player is this close to the target town's gate when the caravan arrives (C10).</summary>
+        public const float EscortRange = 8f;
+
+        /// <summary>An escort goes to one of this many towns nearest the giver's (C10).</summary>
+        public const int NearbyTownCount = 4;
+
+        /// <summary>A missive goes to one of this many lords nearest the giver's town (C10).</summary>
+        public const int NearbyLordCount = 5;
+
         private readonly ContractState _state;
         private readonly ContentRegistry<ContractTemplate>? _templates;
         private readonly IContractWorld _world;
@@ -152,13 +162,16 @@ namespace LOA.Systems.Contracts
         private readonly IGameClock _clock;
         private readonly string? _purposeId;
         private readonly Func<string, ScriptContext>? _scripts;
+        private readonly RewardService? _rewards;
 
+        /// <param name="rewards">Offers the tier's reward pick on success (C11). Null when reward picks are switched off.</param>
         /// <param name="scripts">Makes a script context for a contract template id, for its post condition and effects. Without it a contract with either is never posted, and effects are skipped.</param>
         public ContractService(ContractState state, ContentRegistry<ContractTemplate>? templates, IContractWorld world, IContractJournal journal,
             PartySpawner spawner, PrestigeStore prestige, ModifierService modifiers, IRandom random, IGameClock clock, string? purposeId,
-            Func<string, ScriptContext>? scripts = null)
+            Func<string, ScriptContext>? scripts = null, RewardService? rewards = null)
         {
             _scripts = scripts;
+            _rewards = rewards;
             _state = state ?? throw new ArgumentNullException(nameof(state));
             _templates = templates;
             _world = world ?? throw new ArgumentNullException(nameof(world));
@@ -293,8 +306,10 @@ namespace LOA.Systems.Contracts
                     factor, _world.IsLord(offer.GiverId), _world.PlayerItemCount(template.ItemId!));
             }
 
-            var perParty = _spawner.PreviewSize(template.SpawnId, tier.Level) ?? 0;
-            var enemy = perParty * offer.Parties;
+            // An escort's caravan and a missive's letter are the player's charge, so their danger is the ambushers.
+            var enemy = template.BeatsParties
+                ? (_spawner.PreviewSize(template.SpawnId, tier.Level) ?? 0) * offer.Parties
+                : template.AmbushSpawnId == null ? 0 : _spawner.PreviewSize(template.AmbushSpawnId, tier.Level) ?? 0;
             return new ContractQuote(template, tier, RaisedGold(tier.Gold * factor), prestige, enemy, player, DangerOf(enemy, player),
                 factor, _world.IsLord(offer.GiverId));
         }
@@ -353,7 +368,9 @@ namespace LOA.Systems.Contracts
             var target = PickTarget(template, townId);
             if (target == null)
             {
-                return AcceptResult.Fail($"{townId} has no village that isn't raided");
+                return AcceptResult.Fail(template.Target == ContractTarget.Village ? $"{townId} has no village that isn't raided"
+                    : template.Target == ContractTarget.OtherTown ? $"{townId} has no nearby town that isn't hostile, or is hostile itself"
+                    : $"there is no lord to carry a missive to from {townId}");
             }
 
             return Start(templateId, tierLevel, giver, townId, target, tier.Size(template.Type, _random), null);
@@ -378,6 +395,19 @@ namespace LOA.Systems.Contracts
             }
 
             contract.PartyIds.Remove(record.PartyId);
+            var template = Template(contract.TemplateId);
+            if (template != null && record.TemplateId != template.SpawnId)
+            {
+                // An ambusher (C10): whatever became of it, the contract goes on.
+                return;
+            }
+
+            if (template?.Type == ContractType.Escort)
+            {
+                EscortEnded(contract, reason);
+                return;
+            }
+
             switch (reason)
             {
                 case SpawnEndReason.Defeated:
@@ -441,6 +471,63 @@ namespace LOA.Systems.Contracts
             return null;
         }
 
+        /// <summary>The player's missives for this lord (C10), for the conversation line.</summary>
+        public IReadOnlyList<ActiveContract> MissivesFor(string heroId) =>
+            string.IsNullOrEmpty(heroId)
+                ? (IReadOnlyList<ActiveContract>)Array.Empty<ActiveContract>()
+                : _state.Active.Where(c => c.TargetId == heroId && Template(c.TemplateId)?.Type == ContractType.Missive).ToList();
+
+        /// <summary>
+        /// Hands over a missive (C10): it succeeds. The caller checks the player is talking to the lord. Returns null
+        /// on success, else why not.
+        /// </summary>
+        public string? HandOverMissive(string contractId)
+        {
+            var contract = _state.Find(contractId);
+            var template = contract == null ? null : Template(contract.TemplateId);
+            if (contract == null || template == null)
+            {
+                return $"there is no contract \"{contractId}\"";
+            }
+
+            if (template.Type != ContractType.Missive)
+            {
+                return $"{contractId} is not a missive";
+            }
+
+            contract.Defeated = contract.Parties;
+            Succeed(contract, "the missive was handed over");
+            return null;
+        }
+
+        /// <summary>
+        /// True if a scout report is due today: every <paramref name="reportDays"/> whole days after the start. The
+        /// first report comes when the contract is taken.
+        /// </summary>
+        public static bool ReportDue(double startDay, double now, int reportDays)
+        {
+            if (reportDays <= 0)
+            {
+                return false;
+            }
+
+            var elapsed = now - startDay;
+            return elapsed >= 1 && Math.Floor(elapsed / reportDays) > Math.Floor((elapsed - 1) / reportDays);
+        }
+
+        /// <summary>True if the spawn record is one of the contract's ambushers, not a party it must beat or guard (C10).</summary>
+        public bool IsAmbusher(SpawnRecord record)
+        {
+            if (record?.OwnerId == null || !record.OwnerId.StartsWith(SpawnOwnerPrefix, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            var contract = _state.Find(record.OwnerId.Substring(SpawnOwnerPrefix.Length));
+            var template = contract == null ? null : Template(contract.TemplateId);
+            return template != null && record.TemplateId != template.SpawnId;
+        }
+
         /// <summary>Run every day: fails contracts past their due day and cancels those whose giver died.</summary>
         public void DailyTick()
         {
@@ -454,6 +541,26 @@ namespace LOA.Systems.Contracts
                 else if (now >= contract.DueDay)
                 {
                     Fail(contract, "time ran out");
+                }
+                else
+                {
+                    var template = Template(contract.TemplateId);
+                    if (template == null)
+                    {
+                        continue;
+                    }
+
+                    if (template.Type == ContractType.Missive && !_world.HeroAlive(contract.TargetId))
+                    {
+                        Cancel(contract, "the lord the missive was for is dead");
+                        continue;
+                    }
+
+                    TryAmbush(contract, template);
+                    if (ReportDue(contract.StartDay, now, template.ReportDays))
+                    {
+                        Report(contract, template);
+                    }
                 }
             }
         }
@@ -550,8 +657,13 @@ namespace LOA.Systems.Contracts
                     }
                 }
 
-                var isDelivery = Template(contract.TemplateId)?.Type == ContractType.Deliver;
-                if (!isDelivery && contract.PartyIds.Count == 0 && contract.Defeated < contract.Parties)
+                // Only the main parties count: a contract left with nothing but ambushers has nothing to beat or guard.
+                var template = Template(contract.TemplateId);
+                var needsParties = template?.SpawnsParties ?? true;
+                var mains = template == null
+                    ? contract.PartyIds.Count
+                    : contract.PartyIds.Count(id => _spawner.Registry.Find(id)?.TemplateId == template.SpawnId);
+                if (needsParties && mains == 0 && contract.Defeated < contract.Parties)
                 {
                     Cancel(contract, "its parties were gone after loading");
                     cancelled++;
@@ -603,10 +715,31 @@ namespace LOA.Systems.Contracts
                 return AcceptResult.Fail("the giver, town or target has an id LOA can't save");
             }
 
-            var near = _world.SettlementPosition(targetId);
-            if (near == null)
+            MapPoint? near = null;
+            if (template.Target == ContractTarget.Lord)
             {
-                return AcceptResult.Fail($"there is no settlement \"{targetId}\"");
+                if (!_world.HeroAlive(targetId))
+                {
+                    return AcceptResult.Fail($"the lord {targetId} the missive is for is dead");
+                }
+            }
+            else
+            {
+                near = _world.SettlementPosition(targetId);
+                if (near == null)
+                {
+                    return AcceptResult.Fail($"there is no settlement \"{targetId}\"");
+                }
+
+                if (template.Type == ContractType.Escort)
+                {
+                    // The caravan sets out from the giver's town.
+                    near = _world.SettlementPosition(townId);
+                    if (near == null)
+                    {
+                        return AcceptResult.Fail($"there is no settlement \"{townId}\"");
+                    }
+                }
             }
 
             var now = _clock.Now;
@@ -615,7 +748,8 @@ namespace LOA.Systems.Contracts
                 RaisedGold(tier.Gold * PayFactor(giverId)), (int)PrestigeStore.Raised(tier.Prestige, _modifiers), tier.Relation, tier.FailRelation);
 
             var warnings = new List<string>();
-            var spawns = template.Type == ContractType.Deliver ? 0 : parties;
+            var escort = template.Type == ContractType.Escort;
+            var spawns = template.SpawnsParties ? parties : 0;
             for (var i = 0; i < spawns; i++)
             {
                 var result = _spawner.Spawn(new SpawnRequest(template.SpawnId, contract.SpawnOwner)
@@ -623,6 +757,9 @@ namespace LOA.Systems.Contracts
                     Tier = tier.Level,
                     Near = near,
                     LifetimeDays = template.Days + PartyExtraDays,
+                    FactionSettlementId = townId,
+                    Behaviour = escort ? SpawnBehaviour.Travel : (SpawnBehaviour?)null,
+                    TargetSettlementId = escort ? targetId : null,
                 });
                 warnings.AddRange(result.Warnings);
                 if (!result.Ok)
@@ -641,7 +778,96 @@ namespace LOA.Systems.Contracts
             }
 
             _journal.Open(contract, template);
+            if (template.ReportDays > 0)
+            {
+                Report(contract, template);
+            }
+
             return AcceptResult.Success(contract, warnings);
+        }
+
+        /// <summary>An escort's caravan left the map (C10): it arrived, with or without the player, or it was lost.</summary>
+        private void EscortEnded(ActiveContract contract, SpawnEndReason reason)
+        {
+            switch (reason)
+            {
+                case SpawnEndReason.Arrived:
+                    var gate = _world.SettlementPosition(contract.TargetId);
+                    var player = _world.PlayerPosition;
+                    if (gate != null && player != null && player.Value.DistanceTo(gate.Value) <= EscortRange)
+                    {
+                        contract.Defeated = contract.Parties;
+                        Succeed(contract, "the caravan arrived with the player");
+                    }
+                    else
+                    {
+                        Fail(contract, "the caravan arrived without the player");
+                    }
+
+                    break;
+                case SpawnEndReason.Defeated:
+                    Fail(contract, "the caravan was destroyed");
+                    break;
+                case SpawnEndReason.Expired:
+                    Fail(contract, "the caravan ran out of time");
+                    break;
+                default:
+                    Cancel(contract, $"the caravan left the map ({reason})");
+                    break;
+            }
+        }
+
+        /// <summary>Each day without a live ambusher, rolls the contract's ambush chance and spawns one near the player (C10).</summary>
+        private void TryAmbush(ActiveContract contract, ContractTemplate template)
+        {
+            if (template.AmbushSpawnId == null || template.AmbushChance <= 0f
+                || _spawner.Registry.OwnedBy(contract.SpawnOwner).Any(r => r.TemplateId == template.AmbushSpawnId && !r.Releasing)
+                || _random.NextFloat() >= template.AmbushChance)
+            {
+                return;
+            }
+
+            var result = _spawner.Spawn(new SpawnRequest(template.AmbushSpawnId, contract.SpawnOwner)
+            {
+                Tier = contract.Tier,
+                FactionSettlementId = contract.TownId,
+            });
+            foreach (var warning in result.Warnings)
+            {
+                LoaLog.Warn(SystemName, $"{contract.Id}: {warning}");
+            }
+
+            if (result.Ok)
+            {
+                contract.PartyIds.Add(result.Record!.PartyId);
+                LoaLog.Info(SystemName, $"{contract.Id}: {template.AmbushSpawnId} ambushes the player ({result.Size} men)");
+            }
+            else
+            {
+                LoaLog.Warn(SystemName, $"{contract.Id}: no ambush: {result.Error}");
+            }
+        }
+
+        /// <summary>Writes a scout report (C10): the settlement nearest the contract's quarry, the lord for a missive or its first main party.</summary>
+        private void Report(ActiveContract contract, ContractTemplate template)
+        {
+            MapPoint? position;
+            if (template.Target == ContractTarget.Lord)
+            {
+                position = _world.HeroPosition(contract.TargetId);
+            }
+            else
+            {
+                var party = contract.PartyIds.FirstOrDefault(id => _spawner.Registry.Find(id)?.TemplateId == template.SpawnId);
+                position = party == null ? null : _world.PartyPosition(party);
+            }
+
+            var settlement = position == null ? null : _world.NearestSettlement(position.Value);
+            if (settlement != null)
+            {
+                var from = _world.SettlementPosition(settlement);
+                _journal.Sighted(contract, settlement, from == null ? null : MapDirections.From(from.Value, position!.Value));
+            }
         }
 
         private void Succeed(ActiveContract contract, string reason)
@@ -661,8 +887,10 @@ namespace LOA.Systems.Contracts
             }
 
             RunEffects(contract, t => t.OnSuccess);
+            var tableId = Template(contract.TemplateId)?.Tier(contract.Tier)?.RewardTableId;
+            var pick = tableId == null || _rewards == null ? null : _rewards.Offer(tableId, contract.TemplateId, _journal.Title(contract));
             _journal.Close(contract, ContractOutcome.Succeeded);
-            _state.RaiseEnded(new ContractEnd(contract, ContractOutcome.Succeeded, contract.Gold, prestige, contract.Relation, reason));
+            _state.RaiseEnded(new ContractEnd(contract, ContractOutcome.Succeeded, contract.Gold, prestige, contract.Relation, reason) { Pick = pick });
         }
 
         private void Fail(ActiveContract contract, string reason)
@@ -698,7 +926,7 @@ namespace LOA.Systems.Contracts
         private bool Offerable(ContractTemplate template) =>
             template.Tiers.Count > 0 && (template.Type == ContractType.Deliver
                 ? template.ItemId != null && _world.ItemExists(template.ItemId)
-                : _spawner.PreviewSize(template.SpawnId, 1) != null);
+                : template.Type == ContractType.Missive || _spawner.PreviewSize(template.SpawnId, 1) != null);
 
         private bool OfferValid(ContractOffer offer)
         {
@@ -708,7 +936,18 @@ namespace LOA.Systems.Contracts
                 return false;
             }
 
-            return template.Target == ContractTarget.Town ? offer.TargetId == offer.TownId : _world.TownVillages(offer.TownId).Contains(offer.TargetId);
+            switch (template.Target)
+            {
+                case ContractTarget.Town:
+                    return offer.TargetId == offer.TownId;
+                case ContractTarget.OtherTown:
+                    return offer.TargetId != offer.TownId && _world.IsTown(offer.TargetId)
+                        && !_world.HostileToPlayer(offer.TownId) && !_world.HostileToPlayer(offer.TargetId);
+                case ContractTarget.Lord:
+                    return _world.HeroAlive(offer.TargetId) && _world.IsLord(offer.TargetId);
+                default:
+                    return _world.TownVillages(offer.TownId).Contains(offer.TargetId);
+            }
         }
 
         /// <summary>
@@ -799,8 +1038,53 @@ namespace LOA.Systems.Contracts
                 return townId;
             }
 
+            if (template.Target == ContractTarget.OtherTown || template.Target == ContractTarget.Lord)
+            {
+                var near = template.Target == ContractTarget.OtherTown ? NearbyTowns(townId) : NearbyLords(townId);
+                return near.Count == 0 ? null : near[_random.Next(near.Count)];
+            }
+
             var villages = _world.TownVillages(townId);
             return villages.Count == 0 ? null : villages[_random.Next(villages.Count)];
+        }
+
+        /// <summary>The towns nearest this one that aren't hostile to the player, for an escort. Empty if this town is hostile.</summary>
+        private List<string> NearbyTowns(string townId)
+        {
+            var here = _world.SettlementPosition(townId);
+            if (here == null || _world.HostileToPlayer(townId))
+            {
+                return new List<string>();
+            }
+
+            return _world.AllTowns()
+                .Where(t => t != townId && ContractState.IsSaveableId(t) && !_world.HostileToPlayer(t))
+                .Select(t => (Id: t, Position: _world.SettlementPosition(t)))
+                .Where(t => t.Position != null)
+                .OrderBy(t => t.Position!.Value.DistanceTo(here.Value))
+                .Take(NearbyTownCount)
+                .Select(t => t.Id)
+                .ToList();
+        }
+
+        /// <summary>The lords nearest the town who can take a missive, not the town's own lord, who may be the giver.</summary>
+        private List<string> NearbyLords(string townId)
+        {
+            var here = _world.SettlementPosition(townId);
+            if (here == null)
+            {
+                return new List<string>();
+            }
+
+            var own = _world.TownLord(townId);
+            return _world.MissiveRecipients()
+                .Where(h => h != own && ContractState.IsSaveableId(h) && _world.HeroAlive(h))
+                .Select(h => (Id: h, Position: _world.HeroPosition(h)))
+                .Where(h => h.Position != null)
+                .OrderBy(h => h.Position!.Value.DistanceTo(here.Value))
+                .Take(NearbyLordCount)
+                .Select(h => h.Id)
+                .ToList();
         }
 
         /// <summary>Runs the contract's success or failure effects with the giver, town and target scopes. Skipped without scripts.</summary>
@@ -825,8 +1109,20 @@ namespace LOA.Systems.Contracts
             }
 
             context.SetSettlementScope(TownScope, contract.TownId);
-            context.SetSettlementScope(TargetScope, contract.TargetId);
-            if (contract.TargetId != contract.TownId)
+            if (template.Target == ContractTarget.Lord)
+            {
+                // A missive's target is the lord, a hero scope.
+                if (_world.HeroAlive(contract.TargetId))
+                {
+                    context.SetScope(TargetScope, contract.TargetId);
+                }
+            }
+            else
+            {
+                context.SetSettlementScope(TargetScope, contract.TargetId);
+            }
+
+            if (template.Target == ContractTarget.Village)
             {
                 context.SetSettlementScope(VillageScope, contract.TargetId);
             }

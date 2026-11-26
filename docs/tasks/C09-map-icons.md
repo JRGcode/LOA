@@ -48,4 +48,4 @@ None. The icons are drawn from saved offers.
 - **Fixed size.** The icons don't shrink or grow with map zoom. They also don't fade when the camera is far away.
 - **Icons can overlap.** Icons over nearby towns can overlap. There is no clustering.
 - **The lift is a guess.** The offset above the gate needs tuning in game so the icon clears the nameplate.
-- **Build side effect.** A plain `dotnet build` copies the `_Module` files (SubModule.xml, ModuleData, now GUI) into the game's `Modules/LOA` folder. `DisableModuleCopy` stops only the binaries. This was already true before C09, and this guide says plain builds never touch the game. It needs its own fix.
+- **Build side effect (fixed after C09).** A plain `dotnet build` used to copy the module into the game's `Modules/LOA` folder, because each BuildResources copy target checks only that `GameFolder` exists. `Directory.Build.targets` now clears `GameFolder` unless `-p:DeployToGame=true`.

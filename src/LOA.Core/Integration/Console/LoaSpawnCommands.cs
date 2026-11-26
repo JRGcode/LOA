@@ -77,7 +77,7 @@ namespace LOA.Integration.Console
                 .ToString();
         });
 
-        /// <summary>loa.spawned lists every spawned party, its owner, behaviour and time left.</summary>
+        /// <summary>loa.spawned lists every spawned party, its owner, behaviour, time left, position, nearest town and distance from you.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("spawned", "loa")]
         public static string Spawned(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {
@@ -85,6 +85,7 @@ namespace LOA.Integration.Console
             var now = LoaServices.Clock.Now;
             var parties = LoaServices.Parties;
             var records = spawner.Registry.Records;
+            var player = parties.PlayerPosition;
             var text = new StringBuilder($"Spawner switch {LoaServices.Settings.SpawnerEnabled}. Spawned parties: {records.Count}");
             foreach (var r in records)
             {
@@ -94,7 +95,10 @@ namespace LOA.Integration.Console
                     .Append(r.Sprung ? ", sprung" : string.Empty)
                     .Append(r.Releasing ? ", leaving after its battle" : string.Empty)
                     .Append($", {(r.ExpiresDay - now).ToString("0.#", CultureInfo.InvariantCulture)} day(s) left")
-                    .Append(position == null ? ", not on the map" : $", at {position}");
+                    .Append(position == null ? ", not on the map" : $", at {position}")
+                    .Append(position == null ? string.Empty : $", nearest town {parties.NearestTown(position.Value) ?? "none"}")
+                    .Append(position == null || player == null ? string.Empty
+                        : $", {player.Value.DistanceTo(position.Value).ToString("0.#", CultureInfo.InvariantCulture)} from you");
             }
 
             return text.ToString();

@@ -8,4 +8,22 @@
   -->
   <Target Name="WarningsForEnvs" />
 
+  <!--
+    Only -p:DeployToGame=true may touch the game folder. BuildResources copies into
+    GameFolder/Modules/LOA from several targets (CopyBinariesWindows, CopyBinariesWindowsStore,
+    CopyModule with its SubModule.xml rewrite, PostBuildCopyToModules), and each one checks only
+    Exists($(GameFolder)); DisableModuleCopy stops just the last. Target conditions are read when
+    the target runs, after this file, so clearing GameFolder here switches every copy off.
+    tools/decompile.ps1 reads GameFolder from Directory.Build.user.props itself, so it still works.
+  -->
+  <PropertyGroup Condition="'$(DeployToGame)' != 'true'">
+    <GameFolder></GameFolder>
+  </PropertyGroup>
+
+  <!--
+    BuildResources' check warns when GameFolder doesn't exist, which is now every plain build.
+    A deploy without GameFolder fails in LOA.Content's DeployContentToGame instead.
+  -->
+  <Target Name="PostBuildCheckForVariables" />
+
 </Project>

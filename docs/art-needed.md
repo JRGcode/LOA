@@ -25,6 +25,11 @@ The icons are drawn by `src/LOA.Core/_Module/GUI/Prefabs/LoaContractMapIcons.xml
 | 9 | Work icon: Grain for the town (`loa:supply_run`) | `General\Icons\Food` | contracts.xml `icon=` | 56 x 56 | A sheaf of grain or a sack |
 | 10 | Work icon: Defend a village (`loa:defend_villages`) | `General\Icons\Militia` | contracts.xml `icon=` | 56 x 56 | A shield in front of a hut |
 | 11 | Work icon: Hunt the bandits (`loa:hunt_bandits`) | `General\Icons\quest_target_icon` | contracts.xml `icon=` | 56 x 56 | A bounty notice or a target over a mask |
+| 12 | Work icon: escort (the default for `escort`, C10) | `General\TroopTypeIcons\icon_troop_type_cavalry` | `ContractTemplate.DefaultIcon` | 56 x 56 | A wagon with a rider beside it |
+| 13 | Work icon: missive (the default for `missive`, C10) | `General\Icons\quest_target_icon` | `ContractTemplate.DefaultIcon` | 56 x 56 | A sealed letter with a wax seal |
+| 14 | Work icon: Escort a caravan (`loa:escort_caravan`, C10) | the escort default | contracts.xml, `icon=""` (not set) | 56 x 56 | Can share row 12's art |
+| 15 | Work icon: Bounty hunt (`loa:bounty_hunt`, C10) | `General\Icons\quest_target_icon` | contracts.xml `icon=` | 56 x 56 | A "wanted" poster. Should differ from row 11 |
+| 16 | Work icon: A missive for a lord (`loa:deliver_missive`, C10) | the missive default | contracts.xml, `icon=""` (not set) | 56 x 56 | Can share row 13's art |
 
 New contracts need a row here too, unless the type's default suits them.
 

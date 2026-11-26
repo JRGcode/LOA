@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using LOA.Adapters;
+using LOA.Services;
 using LOA.Services.Content;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Localization;
@@ -30,15 +31,30 @@ namespace LOA.Systems.Contracts
 
             var due = CampaignTime.Days((float)contract.DueDay);
             var quest = new LoaContractQuest(contract.Id, giver, ContractTexts.Title(template, contract), due);
-            quest.Begin(ContractTexts.Description(template, contract), ContractTexts.Task(contract, template), contract.Parties,
-                CampaignContracts.FindSettlement(contract.TargetId));
+            ITrackableCampaignObject? tracked = template?.Target == ContractTarget.Lord
+                ? (ITrackableCampaignObject?)CampaignContracts.FindHero(contract.TargetId)
+                : CampaignContracts.FindSettlement(contract.TargetId);
+            quest.Begin(ContractTexts.Description(template, contract), ContractTexts.Task(contract, template), ContractTexts.ProgressName(template),
+                contract.Parties, tracked);
             quest.SetProgress(contract.Defeated);
         }
+
+        public string Title(ActiveContract contract) =>
+            ContractTexts.Title(LoaServices.Contracts.Template(contract.TemplateId), contract).ToString();
 
         public void Progress(ActiveContract contract)
         {
             var quest = Find(contract.Id);
             quest?.SetProgress(contract.Defeated);
+        }
+
+        public void Sighted(ActiveContract contract, string settlementId, MapDirection? direction)
+        {
+            var text = direction == null
+                ? new TextObject("{=loa_contract_quest_sighted}Scouts report your quarry was last seen near {SETTLEMENT}.")
+                : new TextObject("{=loa_contract_quest_sighted_dir}Scouts report your quarry was last seen {DIRECTION} of {SETTLEMENT}.")
+                    .SetTextVariable("DIRECTION", ContractTexts.DirectionName(direction.Value));
+            Find(contract.Id)?.AddLog(text.SetTextVariable("SETTLEMENT", ContractTexts.SettlementName(settlementId)));
         }
 
         public void Close(ActiveContract contract, ContractOutcome outcome)

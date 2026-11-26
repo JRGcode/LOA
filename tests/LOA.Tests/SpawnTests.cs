@@ -298,6 +298,45 @@ namespace LOA.Tests
     public class SpawnRegistryTests
     {
         [Fact]
+        public void TheRegistryAnnouncesNewPartiesButNotLoadedOnes()
+        {
+            var registry = new SpawnRegistry();
+            var added = new List<string>();
+            registry.Added += r => added.Add(r.PartyId);
+            registry.Add(new SpawnRecord("loa_spawn_x_1", "a:x", "console", SpawnBehaviour.Hold, 1, 2, new MapPoint(0, 0), null, 1f));
+
+            var loaded = new SpawnRegistry();
+            loaded.Added += r => added.Add("loaded:" + r.PartyId);
+            loaded.Load(registry.Save());
+
+            Assert.Equal(new[] { "loa_spawn_x_1" }, added);
+        }
+
+        [Theory]
+        [InlineData(true, true, false, SpawnedPartyColours.Friendly)]
+        [InlineData(true, true, true, SpawnedPartyColours.Hostile)]
+        public void SpawnedPartiesGetTheirOwnColour(bool enabled, bool spawned, bool hostile, uint expected)
+        {
+            Assert.Equal(expected, SpawnedPartyColours.Pick(enabled, spawned, hostile));
+        }
+
+        [Theory]
+        [InlineData(false, true, true)]
+        [InlineData(false, true, false)]
+        [InlineData(true, false, true)]
+        [InlineData(true, false, false)]
+        public void OtherPartiesAndTheSwitchOffKeepTheGamesColour(bool enabled, bool spawned, bool hostile)
+        {
+            Assert.Null(SpawnedPartyColours.Pick(enabled, spawned, hostile));
+        }
+
+        [Fact]
+        public void TheTwoColoursDifferFromEachOther()
+        {
+            Assert.NotEqual(SpawnedPartyColours.Friendly, SpawnedPartyColours.Hostile);
+        }
+
+        [Fact]
         public void RecordsSaveAndLoadWithEveryField()
         {
             var registry = new SpawnRegistry();
@@ -699,8 +738,8 @@ namespace LOA.Tests
             Assert.Equal(Enum.GetValues(typeof(SpawnBehaviour)).Cast<SpawnBehaviour>().OrderBy(b => b), spawns.Select(s => s.Behaviour).Distinct().OrderBy(b => b));
             Assert.All(spawns, s => Assert.StartsWith("{=loa_spawn_", s.Name));
 
-            // C07, C08: every shipped contract spawns a party LOA ships (or delivers an item), has an outcome text,
-            // and its first tier is in reach early on.
+            // C07, C08, C10: every shipped contract spawns a party LOA ships (or delivers an item, or carries a
+            // missive), its ambush is a spawn LOA ships, it has an outcome text, and its first tier is in reach early on.
             var contracts = set.Contracts.Entries.Select(e => e.Value).ToList();
             Assert.NotEmpty(contracts);
             Assert.All(contracts, c =>
@@ -709,9 +748,14 @@ namespace LOA.Tests
                 {
                     Assert.NotNull(c.ItemId);
                 }
-                else
+                else if (c.Type != ContractType.Missive)
                 {
                     Assert.NotNull(set.Spawns.Find(c.SpawnId));
+                }
+
+                if (c.AmbushSpawnId != null)
+                {
+                    Assert.NotNull(set.Spawns.Find(c.AmbushSpawnId));
                 }
 
                 Assert.StartsWith("{=loa_contract_", c.Title);
@@ -724,6 +768,9 @@ namespace LOA.Tests
             });
             Assert.Contains(contracts, c => c.Tiers.Any(t => t.Renown == 0));
             Assert.Contains(contracts, c => c.Type == ContractType.Deliver);
+            Assert.Contains(contracts, c => c.Type == ContractType.Escort);
+            Assert.Contains(contracts, c => c.Type == ContractType.Missive);
+            Assert.Contains(contracts, c => c.ReportDays > 0);
             Assert.Contains(contracts, c => c.OnSuccess.Count > 0);
         }
     }

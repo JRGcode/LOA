@@ -56,7 +56,10 @@ namespace LOA.Systems.Spawning
             try
             {
                 var registry = LoaServices.SpawnRegistry;
+                registry.Ended -= OnEnded;
                 registry.Ended += OnEnded;
+                registry.Added -= OnSpawned;
+                registry.Added += OnSpawned;
                 var skipped = registry.Load(_savedRecords);
                 if (skipped > 0)
                 {
@@ -121,8 +124,10 @@ namespace LOA.Systems.Spawning
         {
             try
             {
-                if (party?.StringId != null && party.StringId.StartsWith(PartySpawner.PartyIdPrefix, StringComparison.Ordinal))
+                // Faction parties (caravans, patrols) carry a game id, not the LOA prefix, so the registry decides.
+                if (party?.StringId != null && LoaServices.SpawnRegistry.Find(party.StringId) != null)
                 {
+                    LoaLog.Info(SystemName, $"{party.StringId} was destroyed by {destroyer?.Name?.ToString() ?? "nobody"}");
                     LoaServices.Spawner.OnPartyDestroyed(party.StringId);
                 }
             }
@@ -136,7 +141,7 @@ namespace LOA.Systems.Spawning
         {
             try
             {
-                if (party?.StringId != null && settlement != null && party.StringId.StartsWith(PartySpawner.PartyIdPrefix, StringComparison.Ordinal))
+                if (party?.StringId != null && settlement != null && LoaServices.SpawnRegistry.Find(party.StringId) != null)
                 {
                     LoaServices.Spawner.OnSettlementEntered(party.StringId, settlement.StringId);
                 }
@@ -146,6 +151,10 @@ namespace LOA.Systems.Spawning
                 LoaLog.Error(SystemName, "Failed to handle a party entering a settlement", ex);
             }
         }
+
+        private static void OnSpawned(SpawnRecord record) =>
+            LoaLog.Info(SystemName, $"{record.PartyId} ({record.TemplateId}, owner {record.OwnerId}) spawned at {record.Anchor}"
+                + (record.TargetSettlementId == null ? string.Empty : $", travelling to {record.TargetSettlementId}"));
 
         private static void OnEnded(SpawnRecord record, SpawnEndReason reason) =>
             LoaLog.Info(SystemName, $"{record.PartyId} ({record.TemplateId}, owner {record.OwnerId}) left the map: {reason}");

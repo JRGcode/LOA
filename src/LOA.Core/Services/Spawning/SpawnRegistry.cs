@@ -88,6 +88,9 @@ namespace LOA.Services.Spawning
         /// <summary>Raised once for each party that leaves the map, after it is taken out of the registry.</summary>
         public event Action<SpawnRecord, SpawnEndReason>? Ended;
 
+        /// <summary>Raised once for each newly spawned party, after it is registered. Not raised for parties loaded from a save.</summary>
+        public event Action<SpawnRecord>? Added;
+
         public int Count => _records.Count;
 
         /// <summary>Every record, oldest first.</summary>
@@ -105,6 +108,7 @@ namespace LOA.Services.Spawning
             }
 
             _records[record.PartyId] = record;
+            Added?.Invoke(record);
         }
 
         /// <summary>Takes the party out and tells its owner why. False if it wasn't registered.</summary>

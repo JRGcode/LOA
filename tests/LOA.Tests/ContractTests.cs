@@ -78,7 +78,31 @@ namespace LOA.Tests
         public IReadOnlyList<string> TownVillages(string townId) => Villages.TryGetValue(townId, out var v) ? v : new List<string>();
 
         public bool HeroAlive(string heroId) =>
-            !Dead.Contains(heroId) && (Notables.Values.Any(n => n.Contains(heroId)) || Lords.ContainsValue(heroId));
+            !Dead.Contains(heroId) && (Notables.Values.Any(n => n.Contains(heroId)) || Lords.ContainsValue(heroId) || Recipients.Contains(heroId));
+
+        /// <summary>Lords who can take a missive (C10), with their places in <see cref="HeroPositions"/>.</summary>
+        public List<string> Recipients { get; } = new List<string>();
+
+        public Dictionary<string, MapPoint> HeroPositions { get; } = new Dictionary<string, MapPoint>();
+
+        public Dictionary<string, MapPoint> PartyPositions { get; } = new Dictionary<string, MapPoint>();
+
+        public HashSet<string> Hostile { get; } = new HashSet<string>();
+
+        public MapPoint? PlayerPos { get; set; } = new MapPoint(0, 0);
+
+        public MapPoint? PlayerPosition => PlayerPos;
+
+        public MapPoint? PartyPosition(string partyId) => PartyPositions.TryGetValue(partyId, out var p) ? p : (MapPoint?)null;
+
+        public MapPoint? HeroPosition(string heroId) => HeroPositions.TryGetValue(heroId, out var p) ? p : (MapPoint?)null;
+
+        public string? NearestSettlement(MapPoint point) =>
+            Positions.Count == 0 ? null : Positions.OrderBy(p => p.Value.DistanceTo(point)).First().Key;
+
+        public bool HostileToPlayer(string settlementId) => Hostile.Contains(settlementId);
+
+        public IReadOnlyList<string> MissiveRecipients() => Recipients;
 
         /// <summary>Each town's lord, if it has one the player can work for.</summary>
         public Dictionary<string, string> Lords { get; } = new Dictionary<string, string>();
@@ -95,7 +119,7 @@ namespace LOA.Tests
 
         public string? TownLord(string townId) => Lords.TryGetValue(townId, out var lord) ? lord : null;
 
-        public bool IsLord(string heroId) => Lords.ContainsValue(heroId);
+        public bool IsLord(string heroId) => Lords.ContainsValue(heroId) || Recipients.Contains(heroId);
 
         public float HeroPower(string heroId) => Power.TryGetValue(heroId, out var p) ? p : 100;
 
@@ -143,6 +167,16 @@ namespace LOA.Tests
         }
 
         public void Progress(ActiveContract contract) => Calls.Add($"progress:{contract.Id}:{contract.Defeated}");
+
+        public List<MapDirection?> SightedDirections { get; } = new List<MapDirection?>();
+
+        public void Sighted(ActiveContract contract, string settlementId, MapDirection? direction)
+        {
+            Calls.Add($"sighted:{contract.Id}:{settlementId}");
+            SightedDirections.Add(direction);
+        }
+
+        public string Title(ActiveContract contract) => "{=!}Title of " + contract.Id;
 
         public void Close(ActiveContract contract, ContractOutcome outcome)
         {

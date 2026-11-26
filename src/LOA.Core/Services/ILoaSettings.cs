@@ -35,6 +35,12 @@ namespace LOA.Services
 
         /// <summary>C09: big icons above towns that have contract work on offer. Off hides them; the boards still work.</summary>
         bool ContractMapIcons { get; }
+
+        /// <summary>C11: a finished contract offers a pick of three rewards. Off pays only the base gold and Prestige; picks already offered wait.</summary>
+        bool RewardPicksEnabled { get; }
+
+        /// <summary>Parties LOA spawned get their own nameplate colour on the map: gold when friendly, violet when hostile. Off keeps the game's colours.</summary>
+        bool ContractPartyColours { get; }
     }
 
     /// <summary>The design's defaults: full lockdown.</summary>
@@ -59,5 +65,9 @@ namespace LOA.Services
         public bool ContractsEnabled { get; set; } = true;
 
         public bool ContractMapIcons { get; set; } = true;
+
+        public bool RewardPicksEnabled { get; set; } = true;
+
+        public bool ContractPartyColours { get; set; } = true;
     }
 }

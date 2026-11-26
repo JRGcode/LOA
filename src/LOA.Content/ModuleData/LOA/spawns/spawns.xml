@@ -52,4 +52,23 @@
   <Spawn id="loa:faction_patrol" allegiance="faction" behaviour="patrol"
          strength="0.8" min="15" max="50" radius="8" lifetime="10"
          name="{=loa_spawn_faction_patrol_name}Patrol" />
+
+  <!-- Contracts (C10). The caravan belongs to the giver's town's owner clan and travels to the contract's
+       target town. Ambushers hunt the player; the outlaw band roams far from the town, untracked, so the
+       player follows the scouts' reports. -->
+  <Spawn id="loa:escort_caravan" allegiance="faction" behaviour="travel"
+         strength="0.3" min="10" max="30" radius="1" distance="1" lifetime="14"
+         name="{=loa_spawn_escort_caravan_name}Caravan" />
+
+  <Spawn id="loa:caravan_raiders" behaviour="hunt" clan="clan:forest_bandits" template="party_template:forest_bandits_template"
+         strength="0.6" min="8" max="45" distance="5" lifetime="3" tracked="true" setting="calradia"
+         name="{=loa_spawn_caravan_raiders_name}Caravan raiders" />
+
+  <Spawn id="loa:outlaw_band" behaviour="patrol" clan="clan:mountain_bandits" template="party_template:mountain_bandits_template"
+         strength="0.9" min="12" max="70" radius="6" distance="10" lifetime="16" setting="calradia"
+         name="{=loa_spawn_outlaw_band_name}Wanted outlaws" />
+
+  <Spawn id="loa:missive_interceptors" behaviour="hunt" clan="clan:steppe_bandits" template="party_template:steppe_bandits_template"
+         strength="0.5" min="6" max="35" distance="5" lifetime="3" tracked="true" setting="calradia"
+         name="{=loa_spawn_missive_interceptors_name}Hired riders" />
 </Spawns>

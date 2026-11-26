@@ -46,4 +46,5 @@ Campaign behaviours also save base-game types (strings, bools, `List<string>`) u
 | `loa_camp_purpose_day` | `double` (campaign day of the last choice, -1 for none) | `CampBehavior` | C05 | live |
 | `loa_contracts` | `List<string>` (`N|next id`, `B|town|day` per board, `O|...` per offer, `A|...|party ids` per active contract; see `ContractState.Save`) | `ContractsBehavior` | C07 | live |
 | `loa_prestige` | `float` (the player's Prestige; missing in old saves, so 0) | `PrestigeBehavior` | C07 | live |
+| `loa_reward_picks` | `List<string>` (`N|next id`, then one `P|id|source id|table id|options|source name` line per waiting pick; see `RewardState.Save`) | `RewardsBehavior` | C11 | live |
 | `loa_spawn_records` | `List<string>` (one `party|template|owner|behaviour|spawned|expires|x|y|target|radius|sprung|releasing` line per spawned party) | `SpawnBehavior` | C06 | live |

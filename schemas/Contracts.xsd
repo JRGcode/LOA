@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Contracts: the work town notables and lords post when their town needs it (C07, C08). Each contract has a
+  Contracts: the work town notables and lords post when their town needs it (C07, C08, C10). Each contract has a
   type, which decides how it is won (beat_parties: beat every party it spawns; deliver: hand over goods in the
-  town), up to five tiers opened by the player's renown, an optional <Post> that says when a town posts it,
-  and optional <OnSuccess> and <OnFail> effects on the world.
+  town; escort: see a caravan to a nearby town; missive: hand a letter to a lord), up to five tiers opened by
+  the player's renown, an optional <Post> that says when a town posts it, an optional <Ambush> of parties that
+  hunt the player while it runs, and optional <OnSuccess> and <OnFail> effects on the world.
   A contract can't be merged: replace it whole, or remove it with mode="remove".
-  Texts can use {GIVER}, {TOWN}, {TARGET}, {VILLAGE}, {PARTIES}, {AMOUNT} and {ITEM}.
-  Effects and post conditions can use the scopes giver (a hero), town and target (settlements).
+  Texts can use {GIVER}, {TOWN}, {TARGET}, {VILLAGE}, {PARTIES}, {AMOUNT}, {ITEM} and {LORD}.
+  Effects and post conditions can use the scopes giver (a hero), town and target (a settlement, or the lord
+  for a missive).
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
   <xs:include schemaLocation="shared/Scripting.xsd" />
@@ -32,6 +34,12 @@
       </xs:enumeration>
       <xs:enumeration value="deliver">
         <xs:annotation><xs:documentation>Bring goods to the town and hand them over from the town menu. Needs item and each tier's amount.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="escort">
+        <xs:annotation><xs:documentation>A caravan (the spawn, a faction party that travels) leaves for one of the nearest towns not hostile to the player. It succeeds if the caravan arrives with the player near, fails if it arrives alone or is destroyed. Needs spawn; takes no target, parties or amount.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="missive">
+        <xs:annotation><xs:documentation>Carry a letter to a lord near the town and hand it over in conversation. Cancelled if the lord dies. Takes no spawn, item, target, parties or amount; use Ambush for parties that try to stop the player.</xs:documentation></xs:annotation>
       </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
@@ -105,6 +113,17 @@
                   </xs:complexContent>
                 </xs:complexType>
               </xs:element>
+              <xs:element name="Ambush" minOccurs="0">
+                <xs:annotation><xs:documentation>Parties that hunt the player while the contract runs (C10). Each day with none alive, the chance is rolled and on a hit one spawns near the player. They never count towards success.</xs:documentation></xs:annotation>
+                <xs:complexType>
+                  <xs:attribute name="spawn" type="ContentId" use="required">
+                    <xs:annotation><xs:documentation>The spawn template of the ambushers. It must differ from the contract's spawn.</xs:documentation></xs:annotation>
+                  </xs:attribute>
+                  <xs:attribute name="chance" type="PostChance">
+                    <xs:annotation><xs:documentation>The daily chance, 0.001 to 1. Default 0.25.</xs:documentation></xs:annotation>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
               <xs:element name="Tier" minOccurs="0" maxOccurs="5">
                 <xs:annotation><xs:documentation>One tier: when it opens, what it pays and how many parties it spawns. At least one unless mode="remove".</xs:documentation></xs:annotation>
                 <xs:complexType>
@@ -130,6 +149,9 @@
                   <xs:attribute name="amount" type="xs:positiveInteger">
                     <xs:annotation><xs:documentation>For deliver: how many of the item to bring, 1 to 10000.</xs:documentation></xs:annotation>
                   </xs:attribute>
+                  <xs:attribute name="rewards" type="ContentId">
+                    <xs:annotation><xs:documentation>C11: the reward table (Rewards.xsd) the player picks one of three rewards from on success, on top of the gold and Prestige. Leave it out for no pick.</xs:documentation></xs:annotation>
+                  </xs:attribute>
                 </xs:complexType>
               </xs:element>
               <xs:element name="OnSuccess" type="EffectList" minOccurs="0">
@@ -143,7 +165,7 @@
             <xs:attribute name="mode" type="ContractMode" />
             <xs:attribute name="type" type="ContractType" />
             <xs:attribute name="spawn" type="ContentId">
-              <xs:annotation><xs:documentation>For beat_parties: the spawn template of the parties to beat, e.g. "loa:road_raiders".</xs:documentation></xs:annotation>
+              <xs:annotation><xs:documentation>For beat_parties: the spawn template of the parties to beat, e.g. "loa:road_raiders". For escort: the caravan.</xs:documentation></xs:annotation>
             </xs:attribute>
             <xs:attribute name="item" type="ContractItem">
               <xs:annotation><xs:documentation>For deliver: the game item to bring, e.g. "item:grain".</xs:documentation></xs:annotation>
@@ -154,7 +176,7 @@
               <xs:annotation><xs:documentation>What doing it does for the town, shown in the offer's tooltip, with a text id. Write it to match the effects.</xs:documentation></xs:annotation>
             </xs:attribute>
             <xs:attribute name="icon" type="SpriteName">
-              <xs:annotation><xs:documentation>The sprite of its big map icon above the town (C09). Default: a coin for deliver, a soldier for beat_parties.</xs:documentation></xs:annotation>
+              <xs:annotation><xs:documentation>The sprite of its big map icon above the town (C09). Default: a coin for deliver, a rider for escort, a target for missive, a soldier for beat_parties.</xs:documentation></xs:annotation>
             </xs:attribute>
             <xs:attribute name="title" type="xs:string">
               <xs:annotation><xs:documentation>The board and quest title, with a text id.</xs:documentation></xs:annotation>
@@ -170,6 +192,15 @@
             </xs:attribute>
             <xs:attribute name="purposes" type="xs:string">
               <xs:annotation><xs:documentation>Company purposes that see it three times as often, space separated, e.g. "loa:mercenary loa:freebooter".</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="reportDays">
+              <xs:annotation><xs:documentation>Scouts report in the quest log where the first party (or a missive's lord) was last seen: at the start and every this many days, 1 to 30. Default 0, no reports.</xs:documentation></xs:annotation>
+              <xs:simpleType>
+                <xs:restriction base="xs:int">
+                  <xs:minInclusive value="0" />
+                  <xs:maxInclusive value="30" />
+                </xs:restriction>
+              </xs:simpleType>
             </xs:attribute>
             <xs:attribute name="setting" type="xs:string" />
           </xs:complexType>

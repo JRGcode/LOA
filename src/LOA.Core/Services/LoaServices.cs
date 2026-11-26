@@ -9,6 +9,7 @@ using LOA.Systems.Camp;
 using LOA.Systems.Contracts;
 using LOA.Systems.Prestige;
 using LOA.Systems.Provisions;
+using LOA.Systems.Rewards;
 
 namespace LOA.Services
 {
@@ -38,6 +39,8 @@ namespace LOA.Services
         private static IContractWorld? _contractWorld;
         private static IContractJournal? _contractJournal;
         private static ISettlementWorld? _settlements;
+        private static RewardState? _rewardState;
+        private static IRewardWorld? _rewardWorld;
         private static double _daysInYear = DefaultDaysInYear;
 
         /// <summary>Days in a campaign year in 1.5.7 (CampaignTime.DaysInYear), until the campaign sets it.</summary>
@@ -111,6 +114,13 @@ namespace LOA.Services
         /// <summary>The parties the spawner put on the map. Saved by SpawnBehavior.</summary>
         public static SpawnRegistry SpawnRegistry => _spawnRegistry ?? throw new InvalidOperationException("LoaServices has no spawn registry.");
 
+        /// <summary>The spawn registry without throwing, for code that runs every frame outside a campaign (the nameplate patch).</summary>
+        public static bool TryGetSpawnRegistry(out SpawnRegistry registry)
+        {
+            registry = _spawnRegistry!;
+            return _spawnRegistry != null;
+        }
+
         /// <summary>The game's parties, as the spawner sees them.</summary>
         public static IPartyWorld Parties => _parties ?? throw new InvalidOperationException("LoaServices has no party world.");
 
@@ -131,7 +141,18 @@ namespace LOA.Services
 
         /// <summary>Contract rules over the state, the spawner and the quest log. A new, stateless service each time.</summary>
         public static ContractService Contracts => new ContractService(ContractState, _content?.Contracts, ContractWorld, ContractJournal, Spawner,
-            Prestige, Modifiers, Random, Clock, _campState?.PurposeId, NewScriptContext);
+            Prestige, Modifiers, Random, Clock, _campState?.PurposeId, NewScriptContext, _settings.RewardPicksEnabled ? RewardsOrNull : null);
+
+        /// <summary>The reward picks waiting for the player (C11). Saved by RewardsBehavior.</summary>
+        public static RewardState RewardState => _rewardState ?? throw new InvalidOperationException("LoaServices has no reward state.");
+
+        /// <summary>Reward tables, draws and grants. A new, stateless service each time. Band rewards need Bands on.</summary>
+        public static RewardService Rewards => new RewardService(RewardState, _content?.RewardTables, _content?.Bands,
+            _rewardWorld ?? throw new InvalidOperationException("LoaServices has no reward world."), World,
+            _settings.BandsEnabled && _troops != null && _bandLedger != null ? Bands : null, Prestige, Modifiers, Random, Clock);
+
+        /// <summary><see cref="Rewards"/>, or null when the reward world isn't set (tests that don't use rewards).</summary>
+        public static RewardService? RewardsOrNull => _rewardWorld == null || _world == null ? null : Rewards;
 
         /// <summary>True once a campaign (or a test) has set up the full set of services.</summary>
         public static bool IsReady => _random != null && _clock != null && _modifiers != null && _adventurers != null;
@@ -159,6 +180,7 @@ namespace LOA.Services
             _spawnRegistry = new SpawnRegistry();
             _prestige = new PrestigeStore();
             _contractState = new ContractState();
+            _rewardState = new RewardState();
         }
 
         /// <summary>Sets the game world conditions and effects use. Called when a campaign starts, and by tests.</summary>
@@ -184,6 +206,12 @@ namespace LOA.Services
         {
             _contractWorld = world ?? throw new ArgumentNullException(nameof(world));
             _contractJournal = journal ?? throw new ArgumentNullException(nameof(journal));
+        }
+
+        /// <summary>Sets the hero development reward picks use. Called when a campaign starts, and by tests.</summary>
+        public static void UseRewards(IRewardWorld world)
+        {
+            _rewardWorld = world ?? throw new ArgumentNullException(nameof(world));
         }
 
         /// <summary>Sets the settlements the settlement scripts use. Called when a campaign starts, and by tests.</summary>

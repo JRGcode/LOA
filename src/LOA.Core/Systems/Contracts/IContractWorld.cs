@@ -62,6 +62,27 @@ namespace LOA.Systems.Contracts
 
         /// <summary>Takes the items from the player's party. False, taking nothing, if they don't have that many.</summary>
         bool TakePlayerItems(string itemId, int amount);
+
+        /// <summary>The player's party on the map, or null (C10).</summary>
+        MapPoint? PlayerPosition { get; }
+
+        /// <summary>The party's position on the map, or null if it is gone (C10).</summary>
+        MapPoint? PartyPosition(string partyId);
+
+        /// <summary>Where the hero is on the map, or null if the game doesn't know (C10).</summary>
+        MapPoint? HeroPosition(string heroId);
+
+        /// <summary>The nearest town, castle or village to the point, or null (C10).</summary>
+        string? NearestSettlement(MapPoint point);
+
+        /// <summary>True if the settlement's faction is at war with the player's (C10).</summary>
+        bool HostileToPlayer(string settlementId);
+
+        /// <summary>
+        /// Lords a missive can go to (C10): living, free, adult leaders of noble clans that aren't the player's clan
+        /// or at war with it, in a stable order.
+        /// </summary>
+        IReadOnlyList<string> MissiveRecipients();
     }
 
     /// <summary>
@@ -75,7 +96,13 @@ namespace LOA.Systems.Contracts
         /// <summary>The contract's progress changed: a party was beaten.</summary>
         void Progress(ActiveContract contract);
 
+        /// <summary>A scout report (C10): the contract's quarry was last seen near the settlement, or in that direction from it.</summary>
+        void Sighted(ActiveContract contract, string settlementId, MapDirection? direction);
+
         void Close(ActiveContract contract, ContractOutcome outcome);
+
+        /// <summary>The contract's title with its places and people filled in, as the player reads it (C11: a reward bonus's source).</summary>
+        string Title(ActiveContract contract);
 
         /// <summary>The contract ids that have an open quest.</summary>
         IReadOnlyList<string> OpenIds();

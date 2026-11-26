@@ -12,20 +12,23 @@ namespace LOA.Services.Content
     /// Reads a &lt;Contracts&gt; file: the work town notables and lords post for adventurers.
     /// <code>
     /// &lt;Contracts&gt;
-    ///   &lt;Contract id="mypack:clear_the_road" type="beat_parties|deliver" [spawn="mypack:road_raiders"] [item="item:grain"]
+    ///   &lt;Contract id="mypack:clear_the_road" type="beat_parties|deliver|escort|missive" [spawn="mypack:road_raiders"] [item="item:grain"]
     ///             [givers="notable lord"] [target="village|town"] [outcome="{=mypack_contract_outcome}What it does for the town"]
-    ///             [icon="General\Icons\Food"]
+    ///             [icon="General\Icons\Food"] [reportDays="2"]
     ///             title="{=mypack_contract_title}Clear the road to {VILLAGE}"
     ///             description="{=mypack_contract_description}..." [weight="10"] [days="12"]
     ///             [purposes="loa:mercenary loa:freebooter"] [setting="calradia"] [mode="replace|remove"]&gt;
     ///     &lt;Post chance="0.15"&gt; conditions, checked with settlement="town" &lt;/Post&gt;
-    ///     &lt;Tier level="1" [renown="0"] gold="600" [prestige="50"] [relation="5"] [failRelation="-5"] parties="2-3" | amount="20"/&gt;
+    ///     &lt;Ambush spawn="mypack:road_ambushers" [chance="0.25"]/&gt;
+    ///     &lt;Tier level="1" [renown="0"] gold="600" [prestige="50"] [relation="5"] [failRelation="-5"] parties="2-3" | amount="20" [rewards="loa:contract_small"]/&gt;
     ///     &lt;OnSuccess&gt; effects &lt;/OnSuccess&gt;
     ///     &lt;OnFail&gt; effects &lt;/OnFail&gt;
     ///   &lt;/Contract&gt;
     /// &lt;/Contracts&gt;
     /// </code>
-    /// beat_parties needs spawn and each tier's parties; deliver needs item and each tier's amount.
+    /// beat_parties needs spawn and each tier's parties; deliver needs item and each tier's amount. escort (C10) needs
+    /// spawn, the caravan, and its target is always a nearby town; missive (C10) takes no spawn and its target is
+    /// always a lord. Neither takes parties or amount on its tiers. Any type may have an &lt;Ambush&gt;.
     /// Contracts can't be merged: replace the whole contract. The spawn id is checked when the board offers it,
     /// as spawns may load after contracts.
     /// </summary>
@@ -37,16 +40,20 @@ namespace LOA.Services.Content
         public const string PostElement = "Post";
         public const string SuccessElement = "OnSuccess";
         public const string FailElement = "OnFail";
+        public const string AmbushElement = "Ambush";
+        public const float DefaultAmbushChance = 0.25f;
+        public const int MaxReportDays = 30;
         public const string ItemPrefix = "item:";
 
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
             "id", "mode", "type", "spawn", "title", "description", "weight", "days", "purposes", "setting", "givers", "target", "item", "outcome", "icon",
+            "reportDays",
         };
 
         private static readonly HashSet<string> KnownTierAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "level", "renown", "gold", "prestige", "relation", "failRelation", "parties", "amount",
+            "level", "renown", "gold", "prestige", "relation", "failRelation", "parties", "amount", "rewards",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set, ScriptParser parser)
@@ -87,6 +94,12 @@ namespace LOA.Services.Content
                     return true;
                 case "deliver":
                     type = ContractType.Deliver;
+                    return true;
+                case "escort":
+                    type = ContractType.Escort;
+                    return true;
+                case "missive":
+                    type = ContractType.Missive;
                     return true;
                 default:
                     type = ContractType.BeatParties;
@@ -139,11 +152,11 @@ namespace LOA.Services.Content
             var typeText = Attr(element, "type");
             if (typeText == null)
             {
-                issues.Add(new ContentIssue(file, line, $"{where} needs a type: beat_parties or deliver"));
+                issues.Add(new ContentIssue(file, line, $"{where} needs a type: beat_parties, deliver, escort or missive"));
             }
             else if (!TryType(typeText, out type))
             {
-                issues.Add(new ContentIssue(file, line, $"{where}: type=\"{typeText}\" is not a contract type this version knows. It knows beat_parties and deliver"));
+                issues.Add(new ContentIssue(file, line, $"{where}: type=\"{typeText}\" is not a contract type this version knows. It knows beat_parties, deliver, escort and missive"));
             }
 
             var spawn = Attr(element, "spawn");
@@ -162,6 +175,18 @@ namespace LOA.Services.Content
                 else if (!item.StartsWith(ItemPrefix, StringComparison.Ordinal) || item.Length == ItemPrefix.Length || !ContractState.IsSaveableId(item))
                 {
                     issues.Add(new ContentIssue(file, line, $"{where}: item=\"{item}\" must be a game item id, e.g. \"item:grain\""));
+                }
+            }
+            else if (type == ContractType.Missive)
+            {
+                if (spawn != null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where}: a missive contract takes no spawn. Use <{AmbushElement}> for parties that try to stop the player"));
+                }
+
+                if (item != null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where}: only a deliver contract takes an item"));
                 }
             }
             else
@@ -201,7 +226,18 @@ namespace LOA.Services.Content
 
             var target = ContractTarget.Village;
             var targetText = Attr(element, "target");
-            if (targetText == "town")
+            if (type == ContractType.Escort || type == ContractType.Missive)
+            {
+                // The type sets the target: a nearby town for an escort, a lord for a missive.
+                target = type == ContractType.Escort ? ContractTarget.OtherTown : ContractTarget.Lord;
+                if (targetText != null)
+                {
+                    issues.Add(new ContentIssue(file, line, type == ContractType.Escort
+                        ? $"{where}: an escort's target is always a nearby town, so it takes no target"
+                        : $"{where}: a missive's target is always a lord, so it takes no target"));
+                }
+            }
+            else if (targetText == "town")
             {
                 target = ContractTarget.Town;
             }
@@ -209,6 +245,8 @@ namespace LOA.Services.Content
             {
                 issues.Add(new ContentIssue(file, line, $"{where}: target=\"{targetText}\" must be village or town"));
             }
+
+            var reportDays = ReadInt(element, "reportDays", 0, 0, MaxReportDays, where, file, line, issues);
 
             var title = Text(element, "title", where, file, line, issues);
             var description = Text(element, "description", where, file, line, issues);
@@ -240,11 +278,25 @@ namespace LOA.Services.Content
             ICondition? postCondition = null;
             IReadOnlyList<IEffect>? onSuccess = null;
             IReadOnlyList<IEffect>? onFail = null;
+            string? ambushSpawn = null;
+            var ambushChance = 0f;
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var child in element.Elements())
             {
                 var childLine = ScriptParser.LineOf(child);
                 var childName = child.Name.LocalName;
+                if (childName == AmbushElement)
+                {
+                    if (!seen.Add(childName))
+                    {
+                        issues.Add(new ContentIssue(file, childLine, $"{where} has <{childName}> twice"));
+                        continue;
+                    }
+
+                    ReadAmbush(child, spawn, where, file, childLine, issues, out ambushSpawn, out ambushChance);
+                    continue;
+                }
+
                 if (childName == PostElement || childName == SuccessElement || childName == FailElement)
                 {
                     if (!seen.Add(childName))
@@ -277,7 +329,7 @@ namespace LOA.Services.Content
 
                 if (childName != TierElement)
                 {
-                    issues.Add(new ContentIssue(file, childLine, $"<{childName}> can't go in <{ContractElement}>. Use <{TierElement}>, <{PostElement}>, <{SuccessElement}> or <{FailElement}>"));
+                    issues.Add(new ContentIssue(file, childLine, $"<{childName}> can't go in <{ContractElement}>. Use <{TierElement}>, <{PostElement}>, <{AmbushElement}>, <{SuccessElement}> or <{FailElement}>"));
                     continue;
                 }
 
@@ -300,7 +352,9 @@ namespace LOA.Services.Content
             {
                 issues.Add(new ContentIssue(file, line, type == ContractType.Deliver
                     ? $"{where} needs at least one <Tier level=\"1\" gold=\"...\" amount=\"...\"/>"
-                    : $"{where} needs at least one <Tier level=\"1\" gold=\"...\" parties=\"...\"/>"));
+                    : type == ContractType.BeatParties
+                        ? $"{where} needs at least one <Tier level=\"1\" gold=\"...\" parties=\"...\"/>"
+                        : $"{where} needs at least one <Tier level=\"1\" gold=\"...\"/>"));
             }
 
             if (issues.Any(i => !i.IsWarning))
@@ -319,7 +373,42 @@ namespace LOA.Services.Content
                 PostCondition = postCondition is AllCondition all && all.Children.Count == 0 ? null : postCondition,
                 OnSuccess = onSuccess ?? Array.Empty<IEffect>(),
                 OnFail = onFail ?? Array.Empty<IEffect>(),
+                AmbushSpawnId = ambushSpawn,
+                AmbushChance = ambushChance,
+                ReportDays = reportDays,
             };
+        }
+
+        /// <summary>Reads &lt;Ambush spawn="..." [chance="0.25"]/&gt;. Its spawn must differ from the main spawn, so the two can be told apart.</summary>
+        private static void ReadAmbush(XElement element, string? mainSpawn, string where, string file, int line, List<ContentIssue> issues, out string? spawn, out float chance)
+        {
+            var ambushWhere = $"{where} <{AmbushElement}>";
+            foreach (var attribute in element.Attributes().Where(a => !a.IsNamespaceDeclaration && a.Name.LocalName != "spawn" && a.Name.LocalName != "chance"))
+            {
+                issues.Add(new ContentIssue(file, line, $"{ambushWhere} has an unknown attribute {attribute.Name.LocalName}"));
+            }
+
+            if (element.HasElements)
+            {
+                issues.Add(new ContentIssue(file, line, $"{ambushWhere} takes no children"));
+            }
+
+            chance = ReadFloat(element, "chance", DefaultAmbushChance, 0.001f, 1f, ambushWhere, file, line, issues);
+            spawn = Attr(element, "spawn");
+            if (spawn == null)
+            {
+                issues.Add(new ContentIssue(file, line, $"{ambushWhere} needs spawn=\"...\", the spawn template of the ambushers"));
+            }
+            else if (!ContentIds.IsValid(spawn))
+            {
+                issues.Add(new ContentIssue(file, line, $"{ambushWhere}: spawn=\"{spawn}\" must be a spawn id, e.g. \"loa:road_ambushers\""));
+                spawn = null;
+            }
+            else if (spawn == mainSpawn)
+            {
+                issues.Add(new ContentIssue(file, line, $"{ambushWhere}: spawn=\"{spawn}\" is the contract's own spawn. Ambushers need a spawn of their own"));
+                spawn = null;
+            }
         }
 
         /// <summary>A Gauntlet sprite name, such as General\Icons\Food: no spaces, quotes or slashes the other way.</summary>
@@ -377,6 +466,15 @@ namespace LOA.Services.Content
             {
                 issues.Add(new ContentIssue(file, line, $"{tierWhere}: only a deliver contract takes an amount"));
             }
+            else if (type == ContractType.Escort || type == ContractType.Missive)
+            {
+                if (partiesText != null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{tierWhere}: an escort or missive takes no parties"));
+                }
+
+                minParties = maxParties = 1;
+            }
             else if (partiesText == null)
             {
                 issues.Add(new ContentIssue(file, line, $"{tierWhere} needs parties=\"2\" or parties=\"2-3\""));
@@ -386,9 +484,15 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{tierWhere}: parties=\"{partiesText}\" must be a number or a range like 2-3, from 1 to {ContractTemplate.MaxParties}"));
             }
 
+            var rewards = Attr(element, "rewards");
+            if (rewards != null && !ContentIds.IsValid(rewards))
+            {
+                issues.Add(new ContentIssue(file, line, $"{tierWhere}: rewards=\"{rewards}\" must be a reward table id, e.g. \"loa:contract_small\""));
+            }
+
             return issues.Count > count && issues.Skip(count).Any(i => !i.IsWarning)
                 ? null
-                : new ContractTier(level, renown, gold, prestige, relation, failRelation, minParties, maxParties, amount);
+                : new ContractTier(level, renown, gold, prestige, relation, failRelation, minParties, maxParties, amount) { RewardTableId = rewards };
         }
 
         private static bool TryRange(string text, out int min, out int max)

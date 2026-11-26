@@ -49,6 +49,9 @@ namespace LOA.Services.Content
         /// <summary>&lt;Contract&gt; templates: work the town notables offer on the contract board. Contracts can't be merged.</summary>
         public ContentRegistry<ContractTemplate> Contracts { get; } = new ContentRegistry<ContractTemplate>("contract", null);
 
+        /// <summary>&lt;RewardTable&gt;s reward picks draw from (C11). Merge adds entries.</summary>
+        public ContentRegistry<RewardTable> RewardTables { get; } = new ContentRegistry<RewardTable>("reward table", RewardDefinitions.Merge);
+
         public ICondition? FindCondition(string id)
         {
             var block = ScriptedConditions.Find(id);
