@@ -18,7 +18,7 @@ When it's finished, the main systems will be:
 | --- | --- |
 | Camp | A mobile home with buildings, a purpose (mercenary, explorer, freebooter...), officers, follower mood and provisions |
 | Bands and camp recruitment | Small troop bands of your own culture, recruited and refilled from the camp, in place of vanilla recruitment. Other bands are won through events |
-| Contracts | A contract board with jobs that spawn their own parties and pay gold, Prestige and the giver's favour (reward picks later) |
+| Contracts | A contract board with jobs that spawn their own parties and pay gold, Prestige, the giver's favour and a reward pick |
 | Rewards | Artifacts with slots and rarity, five Paths with perk trees, and spendable Prestige |
 | Decisions, events and chains | A decisions panel, pop-up events, and multi-step story chains |
 | Intrigue | Schemes, secrets and hooks, played out through dialogue scenes |
@@ -37,7 +37,30 @@ The **Foundation** phase is built and passed its in-game checks:
 - conditions and effects
 - the content-pack loader
 
-The core loop has begun. Bands (C01) passed their in-game check. The C02 town market gave way to recruiting from the camp (C03), which is built and waiting for its in-game check. Provisions (C04) are built and waiting for their in-game check: they replace food and troop wages for adventurers. Camp upgrades and the company purpose (C05) passed their in-game check, which closes the core loop; balancing comes later. The Contracts phase has begun with the PartySpawner (C06), which puts quest parties on the map and cleans them up; it passed its in-game check, including the fixes for troop upgrades, spawn points and the party size limit. Contracts (C07) are built and waiting for their in-game check: town notables post jobs on a contract board, starting with Clear the road, which pay gold, Prestige and relation. Each later phase is in the design's roadmap.
+The **core loop** and the **Contracts** phase are well under way. Each task has its notes and an in-game check script in [docs/tasks](docs/tasks).
+
+| Task | What it adds | State |
+| --- | --- | --- |
+| C01 | Bands: small troop units of your own culture | Passed its in-game check |
+| C02, C03 | Recruiting bands from the camp, in place of the town mercenary market | Built, in-game check open |
+| C04 | Provisions, which replace food and troop wages for adventurers | Built, in-game check open |
+| C05 | Camp upgrades and the company purpose | Passed its in-game check |
+| C06 | The PartySpawner, which puts quest parties on the map and cleans them up | Passed its in-game check |
+| C07 | The contract board: town notables and lords post jobs that pay gold, Prestige and relation | Built, in-game check open |
+| C08, C09 | Rarer, need-driven contracts with world effects, and contract icons above towns on the map | Built, in-game check open |
+| C10, C11 | Escort, bounty and missive contracts, and reward picks on success | Built, in-game check open |
+| U01 | The camp screen | Built, in-game check under way |
+
+**The camp screen (U01)** is a full window opened with X on the map, laid out after Crusader Kings 3's holding screen. It has four tabs:
+
+- **Camp:** the camp's buildings on a scene. Clicking a building shows one level at a time, its attachments, and a picker that slides out to build new ones.
+- **Bands:** grow, shrink and refill bands. Every bonus that applies is listed with its source.
+- **Purpose:** choose the company's purpose. Each purpose shows its bonuses and the contracts it favours.
+- **Officers:** appoint companions to camp posts by aptitude.
+
+**The contract map icons** now use LOA's own art: a badge with a symbol for each kind of work and one star per tier. Hovering over an icon shows the offer, and clicking it moves the camera to the town.
+
+The art is LOA's own PNG files under `LoaArt/`. [docs/art-needed.md](docs/art-needed.md) lists which pieces are finished and which are still placeholders. Balancing comes later. Each later phase is in the design's roadmap.
 
 ## Building
 
