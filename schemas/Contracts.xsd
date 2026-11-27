@@ -176,7 +176,15 @@
               <xs:annotation><xs:documentation>What doing it does for the town, shown in the offer's tooltip, with a text id. Write it to match the effects.</xs:documentation></xs:annotation>
             </xs:attribute>
             <xs:attribute name="icon" type="SpriteName">
-              <xs:annotation><xs:documentation>The sprite of its big map icon above the town (C09). Default: a coin for deliver, a rider for escort, a target for missive, a soldier for beat_parties.</xs:documentation></xs:annotation>
+              <xs:annotation><xs:documentation>The fallback sprite of its map icon above the town (C09), drawn only when its art PNG is missing. Default: a coin for deliver, a rider for escort, a target for missive, a soldier for beat_parties.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="art">
+              <xs:annotation><xs:documentation>The PNG work symbol of its map icon: a path under the Modules folder without .png, such as "MyPack/Art/clear_the_road". 112 x 112, light on transparent. Default: LOA's fight, delivery, escort or missive symbol for its type.</xs:documentation></xs:annotation>
+              <xs:simpleType>
+                <xs:restriction base="xs:string">
+                  <xs:pattern value="[A-Za-z0-9_\-]+(/[A-Za-z0-9_\-]+)+" />
+                </xs:restriction>
+              </xs:simpleType>
             </xs:attribute>
             <xs:attribute name="title" type="xs:string">
               <xs:annotation><xs:documentation>The board and quest title, with a text id.</xs:documentation></xs:annotation>

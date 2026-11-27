@@ -14,7 +14,7 @@ namespace LOA.Services.Content
     /// &lt;Contracts&gt;
     ///   &lt;Contract id="mypack:clear_the_road" type="beat_parties|deliver|escort|missive" [spawn="mypack:road_raiders"] [item="item:grain"]
     ///             [givers="notable lord"] [target="village|town"] [outcome="{=mypack_contract_outcome}What it does for the town"]
-    ///             [icon="General\Icons\Food"] [reportDays="2"]
+    ///             [icon="General\Icons\Food"] [art="MyPack/Art/clear_the_road"] [reportDays="2"]
     ///             title="{=mypack_contract_title}Clear the road to {VILLAGE}"
     ///             description="{=mypack_contract_description}..." [weight="10"] [days="12"]
     ///             [purposes="loa:mercenary loa:freebooter"] [setting="calradia"] [mode="replace|remove"]&gt;
@@ -48,7 +48,7 @@ namespace LOA.Services.Content
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
             "id", "mode", "type", "spawn", "title", "description", "weight", "days", "purposes", "setting", "givers", "target", "item", "outcome", "icon",
-            "reportDays",
+            "reportDays", "art",
         };
 
         private static readonly HashSet<string> KnownTierAttributes = new HashSet<string>(StringComparer.Ordinal)
@@ -257,6 +257,8 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{where}: icon=\"{icon}\" must be a sprite name: letters, digits, _, @, . and \\ only"));
             }
 
+            var art = ContentArt.Read(element, where, file, line, issues);
+
             var weight = ReadInt(element, "weight", ContractTemplate.DefaultWeight, 1, 1000, where, file, line, issues);
             var days = ReadFloat(element, "days", ContractTemplate.DefaultDays, 1f, 120f, where, file, line, issues);
 
@@ -368,6 +370,7 @@ namespace LOA.Services.Content
                 Target = target,
                 Outcome = outcome,
                 Icon = icon,
+                Art = art,
                 ItemId = item?.Substring(ItemPrefix.Length),
                 PostChance = postChance,
                 PostCondition = postCondition is AllCondition all && all.Children.Count == 0 ? null : postCondition,

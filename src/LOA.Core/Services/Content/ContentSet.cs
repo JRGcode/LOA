@@ -43,6 +43,9 @@ namespace LOA.Services.Content
         /// <summary>&lt;Purpose&gt;s the company can choose. Purposes can't be merged.</summary>
         public ContentRegistry<CampPurposeTemplate> CampPurposes { get; } = new ContentRegistry<CampPurposeTemplate>("purpose", null);
 
+        /// <summary>Officer posts heroes in the party can fill (U01). Posts cannot be merged.</summary>
+        public ContentRegistry<CampOfficerTemplate> CampOfficers { get; } = new ContentRegistry<CampOfficerTemplate>("officer post", null);
+
         /// <summary>&lt;Spawn&gt; templates: parties the PartySpawner puts on the map. Spawns can't be merged.</summary>
         public ContentRegistry<SpawnTemplate> Spawns { get; } = new ContentRegistry<SpawnTemplate>("spawn", null);
 

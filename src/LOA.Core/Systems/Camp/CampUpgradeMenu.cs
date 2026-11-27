@@ -95,11 +95,15 @@ namespace LOA.Systems.Camp
 
         private static void Build(List<InquiryElement> selected)
         {
-            if (selected == null || selected.Count == 0 || !(selected[0].Identifier is string id))
+            if (selected != null && selected.Count > 0 && selected[0].Identifier is string id)
             {
-                return;
+                Build(id);
             }
+        }
 
+        /// <summary>Starts building an upgrade, with the message and log line. The camp screen calls it too.</summary>
+        internal static void Build(string id)
+        {
             var camp = LoaServices.Camp;
             var result = camp.StartBuild(id);
             if (!result.Ok)
@@ -109,7 +113,7 @@ namespace LOA.Systems.Camp
             else if (result.Finished)
             {
                 LoaLog.Info(SystemName, $"Built {id} tier {result.Tier} at once for {result.Gold} gold");
-                CampMenu.Message(Finished(camp, id, result.Tier));
+                CampMenu.Message(Finished(camp, new CampBuild(id, result.Tier, 0, result.Gold)));
             }
             else
             {
@@ -124,10 +128,146 @@ namespace LOA.Systems.Camp
             CampMenu.Refresh();
         }
 
-        public static TextObject Finished(CampService camp, string upgradeId, int tier) =>
-            new TextObject("{=loa_camp_build_finished}Your camp finishes {UPGRADE}, tier {TIER}.")
-                .SetTextVariable("UPGRADE", CampTexts.NameOfUpgrade(upgradeId, camp))
-                .SetTextVariable("TIER", tier);
+        public static TextObject Finished(CampService camp, CampBuild build) => build.IsAttachment
+            ? new TextObject("{=loa_camp_att_finished}Your camp finishes {ATTACHMENT} at the {UPGRADE}.")
+                .SetTextVariable("ATTACHMENT", CampTexts.NameOfAttachment(build.AttachmentId!, camp))
+                .SetTextVariable("UPGRADE", CampTexts.NameOfUpgrade(build.UpgradeId, camp))
+            : new TextObject("{=loa_camp_build_finished}Your camp finishes {UPGRADE}, tier {TIER}.")
+                .SetTextVariable("UPGRADE", CampTexts.NameOfUpgrade(build.UpgradeId, camp))
+                .SetTextVariable("TIER", build.Tier);
+
+        // ---- Attachments (U01) ----
+
+        /// <summary>Starts building an attachment, with the message and log line. The camp screen and loa.build_attachment call it.</summary>
+        internal static void BuildAttachment(string id)
+        {
+            var camp = LoaServices.Camp;
+            var result = camp.StartAttachment(id);
+            if (!result.Ok)
+            {
+                CampMenu.Message(CampTexts.AttachmentFailure(result.Failure, camp.FindAttachment(id), camp));
+            }
+            else if (result.Finished)
+            {
+                LoaLog.Info(SystemName, $"Built attachment {id} at once for {result.Gold} gold");
+                var attachment = camp.FindAttachment(id);
+                CampMenu.Message(Finished(camp, new CampBuild(attachment?.UpgradeId ?? id, 0, 0, result.Gold, id)));
+            }
+            else
+            {
+                LoaLog.Info(SystemName, $"Started building attachment {id} for {result.Gold} gold");
+                CampMenu.Message(new TextObject("{=loa_camp_att_started}You pay {GOLD} denars and work begins on {ATTACHMENT}. It will take {DAYS} day(s).")
+                    .SetTextVariable("GOLD", result.Gold)
+                    .SetTextVariable("ATTACHMENT", CampTexts.NameOfAttachment(id, camp))
+                    .SetTextVariable("DAYS", camp.State.Build?.DaysLeft ?? 0));
+            }
+
+            CampMenu.Refresh();
+        }
+
+        /// <summary>Asks, then takes down a built attachment for half its price back. <paramref name="after"/> runs once settled.</summary>
+        internal static void ConfirmTakeDown(string id, System.Action? after)
+        {
+            var camp = LoaServices.Camp;
+            var attachment = camp.FindAttachment(id);
+            if (attachment == null || !camp.IsAttachmentBuilt(id))
+            {
+                after?.Invoke();
+                return;
+            }
+
+            var post = attachment.Officer == null ? null : camp.FindOfficer(attachment.Officer);
+            var text = new TextObject("{=loa_camp_att_take_down_text}Take down {ATTACHMENT}? You get {GOLD} denars back, half what it cost, and its place is free for another.")
+                .SetTextVariable("ATTACHMENT", CampTexts.NameOf(attachment))
+                .SetTextVariable("GOLD", CampService.TakeDownRefund(attachment));
+            if (post != null && camp.OfficerOf(post.Id) != null)
+            {
+                text = new TextObject("{=loa_camp_att_take_down_officer}{TEXT} Unless something else opens it, the {POST} post closes and its officer stands down.")
+                    .SetTextVariable("TEXT", text.ToString())
+                    .SetTextVariable("POST", CampTexts.NameOf(post));
+            }
+
+            InformationManager.ShowInquiry(new InquiryData(
+                new TextObject("{=loa_camp_att_take_down_title}Take down").ToString(),
+                text.ToString(),
+                isAffirmativeOptionShown: true,
+                isNegativeOptionShown: true,
+                affirmativeText: new TextObject("{=loa_camp_att_take_down_yes}Take it down").ToString(),
+                negativeText: new TextObject("{=loa_camp_cancel}Cancel").ToString(),
+                affirmativeAction: () => CampMenu.Guard(() =>
+                {
+                    TakeDown(id);
+                    after?.Invoke();
+                }),
+                negativeAction: () => CampMenu.Guard(() => after?.Invoke())));
+        }
+
+        /// <summary>Takes down an attachment now, with the message and log line.</summary>
+        internal static void TakeDown(string id)
+        {
+            var camp = LoaServices.Camp;
+            var result = camp.TakeDownAttachment(id);
+            if (result.Ok)
+            {
+                LoaLog.Info(SystemName, $"Took down attachment {id}; refunded {result.Gold} gold");
+                CampMenu.Message(new TextObject("{=loa_camp_att_taken_down}{ATTACHMENT} is taken down. {GOLD} denars are returned to you.")
+                    .SetTextVariable("ATTACHMENT", CampTexts.NameOfAttachment(id, camp))
+                    .SetTextVariable("GOLD", result.Gold));
+            }
+            else
+            {
+                CampMenu.Message(CampTexts.AttachmentFailure(result.Failure, camp.FindAttachment(id), camp));
+            }
+
+            CampMenu.Refresh();
+        }
+
+        // ---- Officers (U01) ----
+
+        /// <summary>Puts a hero in a post, with the message and log line. The camp screen and loa.assign_officer call it.</summary>
+        internal static void AssignOfficer(string postId, string heroId)
+        {
+            var camp = LoaServices.Camp;
+            var post = camp.FindOfficer(postId);
+            var result = camp.AssignOfficer(postId, heroId);
+            if (result.Ok && post != null)
+            {
+                var aptitude = camp.Aptitude(post, heroId);
+                LoaLog.Info(SystemName, $"{heroId} is now {postId}, aptitude {aptitude.Total}");
+                CampMenu.Message(new TextObject("{=loa_camp_officer_assigned}{HERO} is now your {POST} (aptitude {APTITUDE}).")
+                    .SetTextVariable("HERO", camp.Heroes?.NameOf(heroId) ?? heroId)
+                    .SetTextVariable("POST", CampTexts.NameOf(post))
+                    .SetTextVariable("APTITUDE", aptitude.Total));
+            }
+            else
+            {
+                CampMenu.Message(CampTexts.OfficerFailure(result.Failure, post, camp));
+            }
+
+            CampMenu.Refresh();
+        }
+
+        /// <summary>Empties a post, with the message and log line.</summary>
+        internal static void RemoveOfficer(string postId)
+        {
+            var camp = LoaServices.Camp;
+            var post = camp.FindOfficer(postId);
+            var hero = camp.OfficerOf(postId);
+            var result = camp.RemoveOfficer(postId);
+            if (result.Ok && hero != null)
+            {
+                LoaLog.Info(SystemName, $"{hero} stood down as {postId}");
+                CampMenu.Message(new TextObject("{=loa_camp_officer_removed}{HERO} stands down as {POST}.")
+                    .SetTextVariable("HERO", camp.Heroes?.NameOf(hero) ?? hero)
+                    .SetTextVariable("POST", post == null ? postId : CampTexts.NameOf(post)));
+            }
+            else
+            {
+                CampMenu.Message(CampTexts.OfficerFailure(result.Failure, post, camp));
+            }
+
+            CampMenu.Refresh();
+        }
 
         private static bool CancelCondition(MenuCallbackArgs args)
         {
@@ -145,12 +285,15 @@ namespace LOA.Systems.Camp
 
             args.optionLeaveType = GameMenuOption.LeaveType.Manage;
             MBTextManager.SetTextVariable("LOA_CAMP_CANCEL_BUILD", new TextObject("{=loa_camp_cancel_build}Stop building {UPGRADE} ({GOLD} denars back)")
-                .SetTextVariable("UPGRADE", CampTexts.NameOfUpgrade(build.UpgradeId, camp))
+                .SetTextVariable("UPGRADE", CampTexts.NameOfBuild(build, camp))
                 .SetTextVariable("GOLD", build.GoldPaid));
             return true;
         }
 
-        private static void ConfirmCancel()
+        private static void ConfirmCancel() => ConfirmCancel(null);
+
+        /// <summary>Asks before stopping the build. <paramref name="after"/> runs once the answer is in.</summary>
+        internal static void ConfirmCancel(System.Action? after)
         {
             var camp = LoaServices.Camp;
             var build = camp.State.Build;
@@ -161,7 +304,7 @@ namespace LOA.Systems.Camp
             }
 
             var text = new TextObject("{=loa_camp_cancel_build_confirm}Stop building {UPGRADE}? The work so far is lost, and your {GOLD} denars are returned.")
-                .SetTextVariable("UPGRADE", CampTexts.NameOfUpgrade(build.UpgradeId, camp))
+                .SetTextVariable("UPGRADE", CampTexts.NameOfBuild(build, camp))
                 .SetTextVariable("GOLD", build.GoldPaid);
             InformationManager.ShowInquiry(new InquiryData(
                 new TextObject("{=loa_camp_cancel_build_title}Stop building").ToString(),
@@ -170,14 +313,19 @@ namespace LOA.Systems.Camp
                 isNegativeOptionShown: true,
                 affirmativeText: new TextObject("{=loa_camp_cancel_build_yes}Stop building").ToString(),
                 negativeText: new TextObject("{=loa_camp_cancel}Cancel").ToString(),
-                affirmativeAction: () => CampMenu.Guard(() => Cancel(build.UpgradeId)),
-                negativeAction: () => { }));
+                affirmativeAction: () => CampMenu.Guard(() =>
+                {
+                    Cancel(build);
+                    after?.Invoke();
+                }),
+                negativeAction: () => CampMenu.Guard(() => after?.Invoke())));
         }
 
-        private static void Cancel(string upgradeId)
+        private static void Cancel(CampBuild asked)
         {
             var camp = LoaServices.Camp;
-            if (camp.State.Build?.UpgradeId != upgradeId)
+            var build = camp.State.Build;
+            if (build == null || build.UpgradeId != asked.UpgradeId || build.AttachmentId != asked.AttachmentId)
             {
                 CampMenu.Refresh();
                 return;
@@ -186,9 +334,9 @@ namespace LOA.Systems.Camp
             var result = camp.CancelBuild();
             if (result.Ok)
             {
-                LoaLog.Info(SystemName, $"Cancelled building {upgradeId} tier {result.Tier}; refunded {result.Gold} gold");
+                LoaLog.Info(SystemName, $"Cancelled building {build.AttachmentId ?? build.UpgradeId} tier {result.Tier}; refunded {result.Gold} gold");
                 CampMenu.Message(new TextObject("{=loa_camp_build_cancelled}Work on {UPGRADE} stops. {GOLD} denars are returned to you.")
-                    .SetTextVariable("UPGRADE", CampTexts.NameOfUpgrade(upgradeId, camp))
+                    .SetTextVariable("UPGRADE", CampTexts.NameOfBuild(build, camp))
                     .SetTextVariable("GOLD", result.Gold));
             }
 
@@ -252,11 +400,48 @@ namespace LOA.Systems.Camp
 
         private static void ChoosePurpose(List<InquiryElement> selected)
         {
-            if (selected == null || selected.Count == 0 || !(selected[0].Identifier is string id))
+            if (selected != null && selected.Count > 0 && selected[0].Identifier is string id)
             {
+                ChoosePurpose(id);
+            }
+        }
+
+        /// <summary>
+        /// The camp screen's purpose button: asks first when the change costs gold, as one click should not spend
+        /// it unasked. A free first choice goes straight through. <paramref name="after"/> runs once it is settled.
+        /// </summary>
+        internal static void ConfirmPurpose(string id, System.Action? after)
+        {
+            var camp = LoaServices.Camp;
+            var purpose = camp.FindPurpose(id);
+            if (purpose == null || camp.State.PurposeId == null || camp.PurposeCost <= 0)
+            {
+                ChoosePurpose(id);
+                after?.Invoke();
                 return;
             }
 
+            var text = new TextObject("{=loa_camp_purpose_confirm_text}Make your company {PURPOSE}? It costs {GOLD} denars, and your company can't change its purpose again for a year.")
+                .SetTextVariable("PURPOSE", CampTexts.NameOf(purpose))
+                .SetTextVariable("GOLD", camp.PurposeCost);
+            InformationManager.ShowInquiry(new InquiryData(
+                new TextObject("{=loa_camp_purpose_title}Your company's purpose").ToString(),
+                text.ToString(),
+                isAffirmativeOptionShown: true,
+                isNegativeOptionShown: true,
+                affirmativeText: new TextObject("{=loa_camp_purpose_confirm}Choose").ToString(),
+                negativeText: new TextObject("{=loa_camp_cancel}Cancel").ToString(),
+                affirmativeAction: () => CampMenu.Guard(() =>
+                {
+                    ChoosePurpose(id);
+                    after?.Invoke();
+                }),
+                negativeAction: () => CampMenu.Guard(() => after?.Invoke())));
+        }
+
+        /// <summary>Sets the purpose, with the message and log line.</summary>
+        internal static void ChoosePurpose(string id)
+        {
             var camp = LoaServices.Camp;
             var result = camp.ChoosePurpose(id);
             if (result.Ok)

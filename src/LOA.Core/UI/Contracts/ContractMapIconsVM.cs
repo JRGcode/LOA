@@ -1,5 +1,6 @@
 using System;
 using LOA.Systems.Contracts;
+using LOA.UI.Camp;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
 
@@ -25,7 +26,10 @@ namespace LOA.UI.Contracts
         }
     }
 
-    /// <summary>One town's icon: where it sits on screen, the sprite for the kind of work, and its hover text.</summary>
+    /// <summary>
+    /// One town's icon: where it sits on screen, the work symbol (LOA's PNG, or the sprite if the PNG is missing),
+    /// one star per tier, the hover badge and its hover text.
+    /// </summary>
     public sealed class ContractMapIconVM : ViewModel
     {
         private readonly Func<string> _hint;
@@ -34,6 +38,7 @@ namespace LOA.UI.Contracts
         private float _y = -5000f;
         private bool _isVisible;
         private string _sprite;
+        private bool _isHovered;
 
         public ContractMapIconVM(ContractMarker marker, Func<string> hint, Action goTo)
         {
@@ -41,6 +46,12 @@ namespace LOA.UI.Contracts
             _sprite = marker.Sprite;
             _hint = hint;
             _goTo = goTo;
+            HasArt = LoaArtCache.Exists(marker.Art);
+            Art = HasArt ? marker.Art! : string.Empty;
+            for (var i = 0; i < marker.Tier; i++)
+            {
+                Stars.Add(new ContractMapStarVM());
+            }
         }
 
         public ContractMarker Marker { get; }
@@ -101,8 +112,36 @@ namespace LOA.UI.Contracts
             }
         }
 
+        /// <summary>The work symbol PNG path, empty when it is missing.</summary>
+        [DataSourceProperty]
+        public string Art { get; }
+
+        /// <summary>True when the PNG is there; false draws <see cref="Sprite"/> instead.</summary>
+        [DataSourceProperty]
+        public bool HasArt { get; }
+
+        /// <summary>One star per tier of the offer.</summary>
+        [DataSourceProperty]
+        public MBBindingList<ContractMapStarVM> Stars { get; } = new MBBindingList<ContractMapStarVM>();
+
+        /// <summary>True while the cursor is over the icon: the badge brightens.</summary>
+        [DataSourceProperty]
+        public bool IsHovered
+        {
+            get => _isHovered;
+            set
+            {
+                if (value != _isHovered)
+                {
+                    _isHovered = value;
+                    OnPropertyChangedWithValue(value, nameof(IsHovered));
+                }
+            }
+        }
+
         public void ExecuteBeginHint()
         {
+            IsHovered = true;
             var text = _hint();
             if (!string.IsNullOrEmpty(text))
             {
@@ -110,8 +149,17 @@ namespace LOA.UI.Contracts
             }
         }
 
-        public void ExecuteEndHint() => MBInformationManager.HideInformations();
+        public void ExecuteEndHint()
+        {
+            IsHovered = false;
+            MBInformationManager.HideInformations();
+        }
 
         public void ExecuteGoTo() => _goTo();
+    }
+
+    /// <summary>One star of a map icon's tier row. It has nothing to bind: the prefab draws the star.</summary>
+    public sealed class ContractMapStarVM : ViewModel
+    {
     }
 }

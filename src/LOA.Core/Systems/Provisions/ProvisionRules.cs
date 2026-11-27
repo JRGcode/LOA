@@ -20,6 +20,21 @@ namespace LOA.Systems.Provisions
     /// </summary>
     public static class ProvisionRules
     {
+        /// <summary>
+        /// U01: a provision's town price after LOA's provisions_price modifiers (the Sutler's cart), from the
+        /// grain price the town asks. Never below MinTownPrice.
+        /// </summary>
+        public static int TownPrice(int grainPrice, LOA.Services.Modifiers.StatBreakdown? price)
+        {
+            var raw = Math.Max(MinTownPrice, grainPrice);
+            if (price == null || price.IsEmpty)
+            {
+                return raw;
+            }
+
+            return Math.Max(MinTownPrice, (int)Math.Round(price.ApplyTo(raw)));
+        }
+
         /// <summary>Provisions one man uses for each map unit marched on open ground, before modifiers.</summary>
         public const float UsePerManPerUnit = 0.002f;
 

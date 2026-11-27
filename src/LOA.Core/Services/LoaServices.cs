@@ -109,7 +109,19 @@ namespace LOA.Services
         public static CampState CampState => _campState ?? throw new InvalidOperationException("LoaServices has no camp state.");
 
         /// <summary>Camp rules over the state and the content. A new, stateless service each time.</summary>
-        public static CampService Camp => new CampService(CampState, _content?.CampUpgrades, _content?.CampPurposes, World, Modifiers, Clock, _daysInYear);
+        public static CampService Camp => new CampService(CampState, _content?.CampUpgrades, _content?.CampPurposes, World, Modifiers, Clock, _daysInYear,
+            _content?.CampOfficers, _partyHeroes, Settings.OfficersEnabled);
+
+        private static LOA.Systems.Camp.IPartyHeroes? _partyHeroes;
+
+        /// <summary>The heroes in the party who can hold officer posts (U01), or null outside a campaign.</summary>
+        public static LOA.Systems.Camp.IPartyHeroes? PartyHeroes => _partyHeroes;
+
+        /// <summary>Sets the party heroes officer posts read. Called when a campaign starts, and by tests.</summary>
+        public static void UsePartyHeroes(LOA.Systems.Camp.IPartyHeroes? heroes)
+        {
+            _partyHeroes = heroes;
+        }
 
         /// <summary>The parties the spawner put on the map. Saved by SpawnBehavior.</summary>
         public static SpawnRegistry SpawnRegistry => _spawnRegistry ?? throw new InvalidOperationException("LoaServices has no spawn registry.");

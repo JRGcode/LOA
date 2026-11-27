@@ -28,7 +28,9 @@ namespace LOA.Integration.Console
             var text = new StringBuilder($"Bands: {service.Ledger.Count} of {service.Capacity} (base {BandService.BaseCapacity}"
                 + string.Concat(service.CapacityBreakdown.Modifiers.Select(m => $", {m.SourceName} {m.Value:+0.##;-0.##;0}")) + ")"
                 + $", company factor x{BandTexts.Factor(service.CompanyFactor)} ({service.Ledger.TotalFullSize} men at full size)"
-                + $", {LoaServices.BandUnlocks.Count} unlock(s)");
+                + $", {LoaServices.BandUnlocks.Count} unlock(s)"
+                + $", unit cap {service.UnitCap} (base {BandService.BaseUnitCap}"
+                + string.Concat(service.UnitCapBreakdown.Modifiers.Select(m => $", {m.SourceName} {m.Value:+0.##;-0.##;0}")) + ")");
             if (!LoaServices.Settings.BandsEnabled)
             {
                 text.Append(". Bands are switched off in Mod Options, so the camp is closed.");
@@ -36,7 +38,7 @@ namespace LOA.Integration.Console
 
             foreach (var band in service.Ledger.Bands)
             {
-                text.Append('\n').Append($"  #{band.Number} {BandTexts.NameOf(band)}  {band.Current}/{band.FullSize} {band.TroopId}  template {band.TemplateId}, from {band.Source}, day {band.AcquiredDay:0}");
+                text.Append('\n').Append($"  #{band.Number} {BandTexts.NameOf(band)}  {band.Current}/{band.FullSize} (base {band.BaseSize}, max {service.MaxSizeOf(band)}) {band.TroopId}  template {band.TemplateId}, from {band.Source}, day {band.AcquiredDay:0}");
             }
 
             foreach (var pair in unbanded)
@@ -108,6 +110,21 @@ namespace LOA.Integration.Console
                 : $"Could not dismiss band #{number}: {Describe(result.Failure)}.";
         });
 
+        /// <summary>loa.grow_band &lt;number&gt; grows a band by its base size for the fee, as the camp screen's Grow button does.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("grow_band", "loa")]
+        public static string GrowBand(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count == 0 || !int.TryParse(args[0].TrimStart('#'), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number))
+            {
+                return "Usage: loa.grow_band <band number>. loa.bands lists the numbers. Then loa.refill_bands fills the new places.";
+            }
+
+            var result = LoaServices.Bands.Grow(number);
+            return result.Ok
+                ? $"Band #{number} grew by {result.Men} places to {result.Band!.FullSize} (max {LoaServices.Bands.MaxSizeOf(result.Band)}) for {result.Gold} gold."
+                : $"Could not grow band #{number}: {Describe(result.Failure)}.";
+        });
+
         /// <summary>loa.refill_bands refills every band for gold, as the camp's refill option does.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("refill_bands", "loa")]
         public static string RefillBands(List<string> args) => ConsoleGuard.Run(SystemName, () =>
@@ -135,6 +152,23 @@ namespace LOA.Integration.Console
         {
             var reason = CampMenu.TryOpen();
             return reason == null ? "Opened the camp menu. Close the console to see it." : "The camp can't open: " + reason;
+        });
+
+        /// <summary>loa.camp_screen opens the camp and bands screen (U01) straight from the map.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("camp_screen", "loa")]
+        public static string CampScreen(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var reason = UI.Camp.CampScreenView.TryOpen();
+            return reason == null ? "Opened the camp screen. Close the console to see it." : "The camp screen can't open: " + reason;
+        });
+
+        /// <summary>loa.purpose_prompt shows the prompt to choose a purpose now, whatever the company's purpose.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("purpose_prompt", "loa")]
+        public static string PurposePromptNow(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            Integration.PurposePrompt.Show();
+            return "Showing the purpose prompt. Close the console to see it. It would come up by itself now: "
+                + (Integration.PurposePrompt.Wanted() ? "yes" : "no (a purpose is chosen, or the camp or its screen is off)") + ".";
         });
 
         /// <summary>loa.recruitable lists every band the camp offers now, with prices, and why any is greyed out.</summary>
@@ -243,6 +277,7 @@ namespace LOA.Integration.Console
                 case BandFailure.NoPlayer: return "there is no player hero";
                 case BandFailure.OverCapacity: return "the party is at band capacity";
                 case BandFailure.UnknownBand: return "no band with that id is loaded";
+                case BandFailure.AtUnitCap: return "the band is at the unit cap";
                 case BandFailure.NotRecruitable: return "not open to this hero (another culture, tier 6 or reward-only) and not unlocked";
                 default: return failure.ToString();
             }

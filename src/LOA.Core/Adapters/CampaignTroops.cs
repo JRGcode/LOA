@@ -114,6 +114,13 @@ namespace LOA.Adapters
             return troop == null ? null : new CharacterImageIdentifier(CharacterCode.CreateFrom(troop));
         }
 
+        /// <summary>The troop's character code for a CharacterImageIdentifierVM (the camp screen's portraits), or null.</summary>
+        public static CharacterCode? CodeOf(string troopId)
+        {
+            var troop = Find(troopId);
+            return troop == null ? null : CharacterCode.CreateFrom(troop);
+        }
+
         private static TroopRoster? Roster => Campaign.Current == null ? null : MobileParty.MainParty?.MemberRoster;
 
         private static CharacterObject? Find(string troopId)

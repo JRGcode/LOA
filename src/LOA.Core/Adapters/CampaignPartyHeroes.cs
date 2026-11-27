@@ -1,0 +1,94 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LOA.Systems.Camp;
+using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.CharacterDevelopment;
+using TaleWorlds.CampaignSystem.Extensions;
+using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.Core;
+using TaleWorlds.Localization;
+
+namespace LOA.Adapters
+{
+    /// <summary>
+    /// The game side of IPartyHeroes (U01): the heroes in the player's party who can hold camp officer posts.
+    /// Checked against refs/1.5.7: Party/MobileParty.cs (MainParty, MemberRoster), Roster/TroopRoster.cs
+    /// (GetTroopRoster), CharacterObject.cs (HeroObject), Hero.cs (Find, IsActive, IsPrisoner, Name,
+    /// GetSkillValue, GetTraitLevel, MainHero), Extensions/Skills.cs (All), CharacterDevelopment/TraitObject.cs (All).
+    /// </summary>
+    internal sealed class CampaignPartyHeroes : IPartyHeroes
+    {
+        public IReadOnlyList<string> HeroIds()
+        {
+            var roster = Campaign.Current == null ? null : MobileParty.MainParty?.MemberRoster;
+            if (roster == null)
+            {
+                return Array.Empty<string>();
+            }
+
+            var ids = new List<string>();
+            foreach (var element in roster.GetTroopRoster())
+            {
+                var hero = element.Character?.HeroObject;
+                if (Serves(hero))
+                {
+                    ids.Add(hero!.StringId);
+                }
+            }
+
+            return ids;
+        }
+
+        public bool IsAvailable(string heroId)
+        {
+            var hero = Find(heroId);
+            return Serves(hero) && hero!.PartyBelongedTo == MobileParty.MainParty;
+        }
+
+        public string NameOf(string heroId) => Find(heroId)?.Name?.ToString() ?? heroId;
+
+        public int SkillOf(string heroId, string skillId)
+        {
+            var hero = Find(heroId);
+            var skill = Skill(skillId);
+            return hero == null || skill == null ? 0 : hero.GetSkillValue(skill);
+        }
+
+        public int TraitOf(string heroId, string traitId)
+        {
+            var hero = Find(heroId);
+            var trait = Trait(traitId);
+            return hero == null || trait == null ? 0 : hero.GetTraitLevel(trait);
+        }
+
+        public string SkillName(string skillId) => Skill(skillId)?.Name?.ToString() ?? skillId;
+
+        public string TraitName(string traitId) => Trait(traitId)?.Name?.ToString() ?? traitId;
+
+        public string SourceName(string postName, string heroId) =>
+            new TextObject("{=loa_camp_officer_source}{POST}: {HERO}")
+                .SetTextVariable("POST", new TextObject(postName).ToString())
+                .SetTextVariable("HERO", NameOf(heroId))
+                .ToString();
+
+        /// <summary>A hero's character code for a portrait on the camp screen, or null. CharacterCode.CreateFrom in refs/1.5.7 TaleWorlds.Core.</summary>
+        public static CharacterCode? CodeOf(string heroId)
+        {
+            var hero = Find(heroId);
+            return hero?.CharacterObject == null ? null : CharacterCode.CreateFrom(hero.CharacterObject);
+        }
+
+        private static bool Serves(Hero? hero) =>
+            hero != null && hero != Hero.MainHero && hero.IsActive && !hero.IsPrisoner;
+
+        private static Hero? Find(string heroId) =>
+            Campaign.Current == null || string.IsNullOrEmpty(heroId) ? null : Hero.Find(heroId);
+
+        private static SkillObject? Skill(string skillId) =>
+            Campaign.Current == null ? null : Skills.All.FirstOrDefault(s => s.StringId == skillId);
+
+        private static TraitObject? Trait(string traitId) =>
+            Campaign.Current == null ? null : TraitObject.All.FirstOrDefault(t => t.StringId == traitId);
+    }
+}

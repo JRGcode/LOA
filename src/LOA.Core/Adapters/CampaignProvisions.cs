@@ -78,7 +78,10 @@ namespace LOA.Adapters
         {
             var grain = DefaultItems.Grain;
             var price = grain == null ? 0 : town.GetItemPrice(grain, MobileParty.MainParty);
-            return Math.Max(ProvisionRules.MinTownPrice, price);
+            var modifiers = LOA.Services.LoaServices.IsReady
+                ? LOA.Services.LoaServices.Modifiers.Calculate(LOA.Services.Modifiers.StatKeys.ProvisionsPrice)
+                : null;
+            return ProvisionRules.TownPrice(price, modifiers);
         }
 
         /// <summary>The main hero pays a settlement, which shows the game's own gold message.</summary>

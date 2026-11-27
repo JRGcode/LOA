@@ -1,23 +1,42 @@
 <!-- C09: LOA's contract icons above towns. Bound to LOA.UI.Contracts.ContractMapIconsVM by ContractMapIconsView.
-     Placeholder art: vanilla sprites until LOA ships its own sprite sheet (docs/art-needed.md). -->
+     The art is PNG files under LoaArt/contracts, drawn by LoaArtWidget (docs/art-needed.md rows 17 to 19b).
+     Each icon is 90 x 114: the badge (brighter on hover), the work symbol, one star per tier across the badge's
+     lower half, and the tail under it pointing at the town. A contract whose PNG is missing shows its sprite. -->
 <Prefab>
   <Window>
     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
       <Children>
         <Widget DataSource="{Icons}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
           <ItemTemplate>
-            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="90"
+            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="114"
                           HorizontalAlignment="Left" VerticalAlignment="Top"
                           ScaledPositionXOffset="@X" ScaledPositionYOffset="@Y" IsVisible="@IsVisible"
                           DoNotPassEventsToChildren="true" UpdateChildrenStates="true"
                           Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" Command.Click="ExecuteGoTo">
               <Children>
-                <!-- Placeholder badge: a dark disc in a gold ring. -->
-                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteCircle" Color="#1A1410E6" DoNotAcceptEvents="true" />
-                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteCircleOutlined" Color="#D4AF5AFF" DoNotAcceptEvents="true" />
-                <!-- The kind of work: the contract's icon="" sprite, or its type's default. -->
-                <ImageWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="56" SuggestedHeight="56"
-                             HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="@Sprite" DoNotAcceptEvents="true" />
+                <!-- The tail, under the badge, pointing down at the town -->
+                <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="20" SuggestedHeight="24" HorizontalAlignment="Center" MarginTop="88"
+                              ImagePath="LOA/LoaArt/contracts/tail" DoNotAcceptEvents="true" />
+                <!-- The badge, and its brighter version while the cursor is over it -->
+                <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="90"
+                              ImagePath="LOA/LoaArt/contracts/badge" IsHidden="@IsHovered" DoNotAcceptEvents="true" />
+                <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="90"
+                              ImagePath="LOA/LoaArt/contracts/badge_hover" IsVisible="@IsHovered" DoNotAcceptEvents="true" />
+                <!-- The kind of work: the contract's art="" PNG or its type's, else its icon="" sprite -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="50" SuggestedHeight="50" HorizontalAlignment="Center" MarginTop="14" DoNotAcceptEvents="true">
+                  <Children>
+                    <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@Art" IsVisible="@HasArt" DoNotAcceptEvents="true" />
+                    <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="@Sprite" IsHidden="@HasArt" DoNotAcceptEvents="true" />
+                  </Children>
+                </Widget>
+                <!-- The tier: one star each, centred under the symbol inside the rim -->
+                <ListPanel DataSource="{Stars}" WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="13" HorizontalAlignment="Center" MarginTop="66"
+                           StackLayout.LayoutMethod="HorizontalLeftToRight" DoNotAcceptEvents="true">
+                  <ItemTemplate>
+                    <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="13" SuggestedHeight="13" MarginLeft="1" MarginRight="1"
+                                  ImagePath="LOA/LoaArt/contracts/star" DoNotAcceptEvents="true" />
+                  </ItemTemplate>
+                </ListPanel>
               </Children>
             </ButtonWidget>
           </ItemTemplate>

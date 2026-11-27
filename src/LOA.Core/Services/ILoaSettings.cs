@@ -18,6 +18,12 @@ namespace LOA.Services
         /// <summary>Bands and camp recruitment. Off closes the camp, hides LOA's band bookkeeping and reopens tavern mercenaries.</summary>
         bool BandsEnabled { get; }
 
+        /// <summary>U01: the camp menu offers the Gauntlet camp and bands screen. Off leaves only the menu's own lists.</summary>
+        bool CampScreenEnabled { get; }
+
+        /// <summary>U01: camp officer posts give their bonuses. Off keeps who holds each post but stops the bonuses.</summary>
+        bool OfficersEnabled { get; }
+
         /// <summary>Provisions replace food for the adventurer's party. Off brings vanilla food back; the stockpile is kept.</summary>
         bool ProvisionsEnabled { get; }
 
@@ -53,6 +59,10 @@ namespace LOA.Services
         public bool LoadContentPacks { get; set; } = true;
 
         public bool BandsEnabled { get; set; } = true;
+
+        public bool CampScreenEnabled { get; set; } = true;
+
+        public bool OfficersEnabled { get; set; } = true;
 
         public bool ProvisionsEnabled { get; set; } = true;
 

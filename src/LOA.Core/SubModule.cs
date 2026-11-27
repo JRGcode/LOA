@@ -70,6 +70,7 @@ namespace LOA
             {
                 LoaServices.Initialize(new MBRandomAdapter(), new CampaignClock());
                 LoaServices.UseWorld(new CampaignWorld());
+                LoaServices.UsePartyHeroes(new CampaignPartyHeroes());
                 LoaServices.UseTroops(new CampaignTroops());
                 LoaServices.UseParties(new CampaignParties());
                 LoaServices.UseContracts(new CampaignContracts(), new ContractJournal());
@@ -94,6 +95,7 @@ namespace LOA
         {
             base.OnApplicationTick(dt);
             CampHotkey.Tick();
+            PurposePrompt.Tick(dt);
         }
 
         private static void RegisterModels(CampaignGameStarter starter)
@@ -111,6 +113,8 @@ namespace LOA
             starter.AddModel<MapVisibilityModel>(new LoaMapVisibilityModel());
             starter.AddModel<BattleRewardModel>(new LoaBattleRewardModel());
             starter.AddModel<PartySizeLimitModel>(new LoaPartySizeLimitModel());
+            starter.AddModel<RansomValueCalculationModel>(new LoaRansomValueModel());
+            starter.AddModel<CombatXpModel>(new LoaCombatXpModel());
         }
 
         private static void RegisterBehaviors(CampaignGameStarter starter)

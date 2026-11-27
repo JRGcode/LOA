@@ -11,7 +11,7 @@ Rules:
 | Number | Type | System | Added in | Status |
 | --- | --- | --- | --- | --- |
 | 1 | `SavedModifier` (fields 1 to 7) | Modifiers | F04 | live |
-| 2 | `SavedBand` (fields 1 to 6) | Bands | C01 | live |
+| 2 | `SavedBand` (fields 1 to 7; field 7, the base size, added in U01) | Bands | C01 | live |
 | 3 | `SavedMarketOffer` (fields 1 to 5) | Bands (market) | C02 | retired in C03, still registered so C02 saves load |
 | 4 | `LoaContractQuest` (a `QuestBase`; its own fields 1 `_contractId`, 2 `_title`, 3 `_progressLog`) | Contracts | C07 | live |
 
@@ -44,6 +44,9 @@ Campaign behaviours also save base-game types (strings, bools, `List<string>`) u
 | `loa_camp_build_paid` | `int` (gold refunded on cancel) | `CampBehavior` | C05 | live |
 | `loa_camp_purpose` | `string` (purpose id, empty for none) | `CampBehavior` | C05 | live |
 | `loa_camp_purpose_day` | `double` (campaign day of the last choice, -1 for none) | `CampBehavior` | C05 | live |
+| `loa_camp_attachments` | `List<string>` (attachment ids built; missing in old saves, so none) | `CampBehavior` | U01 | live |
+| `loa_camp_build_attachment` | `string` (attachment id being built, empty when the build is a tier or there is none; missing in old saves, so empty) | `CampBehavior` | U01 | live |
+| `loa_camp_officers` | `List<string>` (`post id=hero string id`; missing in old saves, so none) | `CampBehavior` | U01 | live |
 | `loa_contracts` | `List<string>` (`N|next id`, `B|town|day` per board, `O|...` per offer, `A|...|party ids` per active contract; see `ContractState.Save`) | `ContractsBehavior` | C07 | live |
 | `loa_prestige` | `float` (the player's Prestige; missing in old saves, so 0) | `PrestigeBehavior` | C07 | live |
 | `loa_reward_picks` | `List<string>` (`N|next id`, then one `P|id|source id|table id|options|source name` line per waiting pick; see `RewardState.Save`) | `RewardsBehavior` | C11 | live |

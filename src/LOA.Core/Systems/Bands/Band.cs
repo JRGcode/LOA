@@ -9,7 +9,9 @@ namespace LOA.Systems.Bands
     /// </summary>
     public sealed class Band
     {
-        public Band(int number, string templateId, string troopId, int fullSize, double acquiredDay, string source)
+        /// <param name="baseSize">The template's size when the band was made. 0 or less means the full size, as for
+        /// a band that has never grown.</param>
+        public Band(int number, string templateId, string troopId, int fullSize, double acquiredDay, string source, int baseSize = 0)
         {
             if (number <= 0)
             {
@@ -20,6 +22,7 @@ namespace LOA.Systems.Bands
             TemplateId = templateId ?? throw new ArgumentNullException(nameof(templateId));
             TroopId = troopId ?? throw new ArgumentNullException(nameof(troopId));
             FullSize = Math.Max(1, fullSize);
+            BaseSize = baseSize <= 0 ? FullSize : Math.Min(baseSize, FullSize);
             AcquiredDay = acquiredDay;
             Source = source ?? string.Empty;
         }
@@ -35,8 +38,17 @@ namespace LOA.Systems.Bands
         /// <summary>The game's troop id, copied from the template when the band was made.</summary>
         public string TroopId { get; }
 
-        /// <summary>How many men the band has when full, copied from the template when the band was made.</summary>
-        public int FullSize { get; }
+        /// <summary>
+        /// How many men the band has when full: the base size when it was made, and one base size more each
+        /// time it grows (BandService.Grow).
+        /// </summary>
+        public int FullSize { get; internal set; }
+
+        /// <summary>The template's size when the band was made: one step of growth.</summary>
+        public int BaseSize { get; }
+
+        /// <summary>How many base sizes the band holds when full: 1 for a band that has never grown.</summary>
+        public int SizeLevel => Math.Max(1, FullSize / BaseSize);
 
         /// <summary>The campaign day the band joined.</summary>
         public double AcquiredDay { get; }

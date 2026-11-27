@@ -216,7 +216,14 @@ namespace LOA.Systems.Provisions
             }
             else
             {
-                args.Tooltip = new TextObject("{=loa_provisions_buy_tooltip}{LINES}").SetTextVariable("LINES", ProvisionTexts.UseLines(service));
+                var lines = ProvisionTexts.UseLines(service);
+                var priceBreakdown = LoaServices.Modifiers.Calculate(LOA.Services.Modifiers.StatKeys.ProvisionsPrice);
+                if (!priceBreakdown.IsEmpty)
+                {
+                    lines += "\n" + ProvisionTexts.PriceLines(priceBreakdown);
+                }
+
+                args.Tooltip = new TextObject("{=loa_provisions_buy_tooltip}{LINES}").SetTextVariable("LINES", lines);
             }
 
             return true;

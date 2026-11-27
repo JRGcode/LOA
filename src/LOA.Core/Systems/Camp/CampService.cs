@@ -32,19 +32,47 @@ namespace LOA.Systems.Camp
 
         /// <summary>The purpose was changed less than a year ago.</summary>
         PurposeCooldown,
+
+        /// <summary>A new building needs a slot, and every slot is taken. The central building's tiers give more.</summary>
+        NoFreeSlot,
+
+        /// <summary>The attachment is already built (U01).</summary>
+        AlreadyBuilt,
+
+        /// <summary>The building the attachment belongs to isn't built, or the attachment to take down isn't.</summary>
+        NotBuilt,
+
+        /// <summary>The attachment needs a purpose the company doesn't have.</summary>
+        WrongPurpose,
+
+        /// <summary>The building holds as many attachments as its tier. A higher tier makes room.</summary>
+        NoAttachmentSlot,
+
+        /// <summary>The officer post isn't open: what opens it isn't built, or its purpose isn't the company's.</summary>
+        PostClosed,
+
+        /// <summary>The hero isn't in the party, or can't serve.</summary>
+        HeroUnavailable,
+
+        /// <summary>No one holds that post.</summary>
+        NoOfficer,
     }
 
     /// <summary>What a camp action did: ok or why not, plus the gold and tier involved.</summary>
     public sealed class CampResult
     {
-        private CampResult(CampFailure failure, string? id, int tier, int gold, bool finished)
+        private CampResult(CampFailure failure, string? id, int tier, int gold, bool finished, bool attachment = false)
         {
             Failure = failure;
             Id = id;
             Tier = tier;
             Gold = gold;
             Finished = finished;
+            Attachment = attachment;
         }
+
+        /// <summary>True when Id is an attachment's (U01); Tier is then 0.</summary>
+        public bool Attachment { get; }
 
         public bool Ok => Failure == CampFailure.None;
 
@@ -64,6 +92,13 @@ namespace LOA.Systems.Camp
         public static CampResult Fail(CampFailure failure, string? id = null) => new CampResult(failure, id, 0, 0, false);
 
         public static CampResult Success(string id, int tier, int gold, bool finished = false) => new CampResult(CampFailure.None, id, tier, gold, finished);
+
+        public static CampResult AttachmentSuccess(string id, int gold, bool finished = false) => new CampResult(CampFailure.None, id, 0, gold, finished, attachment: true);
+
+        /// <summary>The result for a build, whichever kind it is.</summary>
+        public static CampResult ForBuild(CampBuild build, int gold, bool finished) => build.IsAttachment
+            ? AttachmentSuccess(build.AttachmentId!, gold, finished)
+            : Success(build.UpgradeId, build.Tier, gold, finished);
     }
 
     /// <summary>One upgrade as the camp menu lists it: where it stands and what its next tier costs.</summary>
@@ -104,6 +139,9 @@ namespace LOA.Systems.Camp
         /// <summary>The gold price of changing purpose after the first, free, choice. Prestige replaces it later.</summary>
         public const int PurposeChangeGold = 2000;
 
+        /// <summary>Building slots a camp has before its central building gives more (camp_slots).</summary>
+        public const int BaseSlots = 1;
+
         private readonly CampState _state;
         private readonly ContentRegistry<CampUpgradeTemplate>? _upgrades;
         private readonly ContentRegistry<CampPurposeTemplate>? _purposes;
@@ -111,10 +149,17 @@ namespace LOA.Systems.Camp
         private readonly ModifierService _modifiers;
         private readonly IGameClock _clock;
         private readonly double _purposeCooldownDays;
+        private readonly ContentRegistry<CampOfficerTemplate>? _officers;
+        private readonly IPartyHeroes? _heroes;
+        private readonly bool _officersEnabled;
 
         public CampService(CampState state, ContentRegistry<CampUpgradeTemplate>? upgrades, ContentRegistry<CampPurposeTemplate>? purposes,
-            IGameWorld world, ModifierService modifiers, IGameClock clock, double purposeCooldownDays)
+            IGameWorld world, ModifierService modifiers, IGameClock clock, double purposeCooldownDays,
+            ContentRegistry<CampOfficerTemplate>? officers = null, IPartyHeroes? heroes = null, bool officersEnabled = true)
         {
+            _officers = officers;
+            _heroes = heroes;
+            _officersEnabled = officersEnabled;
             _state = state ?? throw new ArgumentNullException(nameof(state));
             _upgrades = upgrades;
             _purposes = purposes;
@@ -156,6 +201,42 @@ namespace LOA.Systems.Camp
 
         private int Gold => _world.MainHeroId == null ? 0 : _world.GetGold(_world.MainHeroId);
 
+        // ---- Slots (U01) ----
+
+        /// <summary>The camp's central building: the first loaded upgrade marked central, or null if no content has one.</summary>
+        public CampUpgradeTemplate? Central => Upgrades.FirstOrDefault(u => u.Central);
+
+        /// <summary>
+        /// True when buildings need slots. That is only when the content has a central building to give them, so
+        /// a pack without one keeps the C05 rule of no limit.
+        /// </summary>
+        public bool UsesSlots => Central != null;
+
+        /// <summary>The camp_slots modifiers, for the slot tooltip.</summary>
+        public StatBreakdown SlotBreakdown => _modifiers.Calculate(StatKeys.CampSlots);
+
+        /// <summary>How many buildings other than the central one the camp has room for: 1 plus camp_slots, never below 0.</summary>
+        public int SlotCount
+        {
+            get
+            {
+                var value = SlotBreakdown.ApplyTo(BaseSlots);
+                return float.IsNaN(value) ? BaseSlots : Math.Max(0, (int)Math.Round(value, MidpointRounding.AwayFromZero));
+            }
+        }
+
+        /// <summary>
+        /// The buildings in slots, in camp order: every non-central upgrade built to tier 1 or more, and one whose
+        /// first tier is being built. A camp from an old save may hold more than <see cref="SlotCount"/>; they all
+        /// stay, and only new buildings are refused.
+        /// </summary>
+        public IReadOnlyList<CampUpgradeTemplate> SlottedUpgrades =>
+            Upgrades.Where(u => !u.Central && (TierOf(u.Id) > 0 || _state.Build?.UpgradeId == u.Id)).ToList();
+
+        public int UsedSlots => SlottedUpgrades.Count;
+
+        public bool HasFreeSlot => !UsesSlots || UsedSlots < SlotCount;
+
         // ---- Upgrades ----
 
         public IReadOnlyList<CampUpgradeChoice> UpgradeChoices() => Upgrades.Select(Choice).ToList();
@@ -168,6 +249,10 @@ namespace LOA.Systems.Camp
             if (next == null)
             {
                 failure = CampFailure.MaxTier;
+            }
+            else if (tier == 0 && !template.Central && _state.Build?.UpgradeId != template.Id && !HasFreeSlot)
+            {
+                failure = CampFailure.NoFreeSlot;
             }
             else if (_state.Build != null)
             {
@@ -232,12 +317,12 @@ namespace LOA.Systems.Camp
                 _world.ChangeGold(_world.MainHeroId, build.GoldPaid);
             }
 
-            return CampResult.Success(build.UpgradeId, build.Tier, build.GoldPaid);
+            return CampResult.ForBuild(build, build.GoldPaid, finished: false);
         }
 
         /// <summary>
         /// One day of building, wherever the party is. Returns the result when the build finishes, or null.
-        /// A build whose upgrade or tier has left the content is cancelled and refunded (Finished is false).
+        /// A build whose upgrade, tier or attachment has left the content is cancelled and refunded (Finished is false).
         /// </summary>
         public CampResult? AdvanceDay()
         {
@@ -247,8 +332,7 @@ namespace LOA.Systems.Camp
                 return null;
             }
 
-            var template = FindUpgrade(build.UpgradeId);
-            if (template == null || template.Tier(build.Tier) == null)
+            if (build.IsAttachment ? FindAttachment(build.AttachmentId!) == null : FindUpgrade(build.UpgradeId)?.Tier(build.Tier) == null)
             {
                 return CancelBuild();
             }
@@ -260,7 +344,7 @@ namespace LOA.Systems.Camp
             }
 
             Complete();
-            return CampResult.Success(build.UpgradeId, build.Tier, build.GoldPaid, finished: true);
+            return CampResult.ForBuild(build, build.GoldPaid, finished: true);
         }
 
         /// <summary>Finishes the build under way now (loa.finish_build). Null if there is none.</summary>
@@ -273,10 +357,10 @@ namespace LOA.Systems.Camp
             }
 
             Complete();
-            return CampResult.Success(build.UpgradeId, build.Tier, build.GoldPaid, finished: true);
+            return CampResult.ForBuild(build, build.GoldPaid, finished: true);
         }
 
-        /// <summary>Sets an upgrade's tier directly (loa.set_upgrade), clamped to its tiers. Drops a build of it without refund.</summary>
+        /// <summary>Sets an upgrade's tier directly (loa.set_upgrade), clamped to its tiers. Drops a build of its tiers without refund.</summary>
         public CampResult SetTier(string upgradeId, int tier)
         {
             var template = FindUpgrade(upgradeId);
@@ -286,12 +370,13 @@ namespace LOA.Systems.Camp
             }
 
             tier = Math.Max(0, Math.Min(tier, template.Tiers.Count));
-            if (_state.Build?.UpgradeId == upgradeId)
+            if (_state.Build?.UpgradeId == upgradeId && !_state.Build.IsAttachment)
             {
                 _state.Build = null;
             }
 
             _state.SetTier(upgradeId, tier);
+            DropUnopenedOfficers();
             ApplyModifiers();
             return CampResult.Success(upgradeId, tier, 0);
         }
@@ -300,8 +385,320 @@ namespace LOA.Systems.Camp
         {
             var build = _state.Build!;
             _state.Build = null;
-            _state.SetTier(build.UpgradeId, Math.Max(build.Tier, _state.TierOf(build.UpgradeId)));
+            if (build.IsAttachment)
+            {
+                _state.SetAttachment(build.AttachmentId!, true);
+            }
+            else
+            {
+                _state.SetTier(build.UpgradeId, Math.Max(build.Tier, _state.TierOf(build.UpgradeId)));
+            }
+
             ApplyModifiers();
+        }
+
+        // ---- Attachments (U01) ----
+
+        /// <summary>Every loaded attachment, building by building in camp order.</summary>
+        public IReadOnlyList<CampAttachmentTemplate> Attachments => Upgrades.SelectMany(u => u.Attachments).ToList();
+
+        /// <summary>An attachment by id: the first in camp order, should two buildings use one id.</summary>
+        public CampAttachmentTemplate? FindAttachment(string id) => Attachments.FirstOrDefault(a => a.Id == id);
+
+        public bool IsAttachmentBuilt(string attachmentId) => _state.HasAttachment(attachmentId);
+
+        /// <summary>How many attachments a building holds at once: its tier. None for the central building.</summary>
+        public int AttachmentSlots(string upgradeId)
+        {
+            var upgrade = FindUpgrade(upgradeId);
+            return upgrade == null || upgrade.Central ? 0 : TierOf(upgradeId);
+        }
+
+        /// <summary>The building's attachments built, plus one being built.</summary>
+        public int UsedAttachmentSlots(string upgradeId)
+        {
+            var upgrade = FindUpgrade(upgradeId);
+            if (upgrade == null)
+            {
+                return 0;
+            }
+
+            return upgrade.Attachments.Count(a => _state.HasAttachment(a.Id) || _state.Build?.AttachmentId == a.Id);
+        }
+
+        /// <summary>True while its bonus counts: it is built, its building stands and the company has the purpose it needs.</summary>
+        public bool IsAttachmentActive(CampAttachmentTemplate attachment) =>
+            _state.HasAttachment(attachment.Id) && TierOf(attachment.UpgradeId) > 0
+            && (attachment.Purpose == null || attachment.Purpose == _state.PurposeId);
+
+        /// <summary>Why the attachment can't be started now, or None.</summary>
+        public CampFailure WhyNotAttachment(CampAttachmentTemplate attachment)
+        {
+            if (_state.HasAttachment(attachment.Id))
+            {
+                return CampFailure.AlreadyBuilt;
+            }
+
+            if (_state.Build?.AttachmentId == attachment.Id)
+            {
+                return CampFailure.BuildInProgress;
+            }
+
+            if (TierOf(attachment.UpgradeId) < 1)
+            {
+                return CampFailure.NotBuilt;
+            }
+
+            if (attachment.Purpose != null && attachment.Purpose != _state.PurposeId)
+            {
+                return CampFailure.WrongPurpose;
+            }
+
+            if (UsedAttachmentSlots(attachment.UpgradeId) >= AttachmentSlots(attachment.UpgradeId))
+            {
+                return CampFailure.NoAttachmentSlot;
+            }
+
+            if (_state.Build != null)
+            {
+                return CampFailure.BuildInProgress;
+            }
+
+            return Gold < attachment.Gold ? CampFailure.NotEnoughGold : CampFailure.None;
+        }
+
+        /// <summary>Pays for an attachment and starts building it, in the camp's one build queue. A 0-day one is built at once.</summary>
+        public CampResult StartAttachment(string attachmentId)
+        {
+            var attachment = FindAttachment(attachmentId);
+            if (attachment == null)
+            {
+                return CampResult.Fail(CampFailure.NotFound, attachmentId);
+            }
+
+            var failure = WhyNotAttachment(attachment);
+            if (failure != CampFailure.None)
+            {
+                return CampResult.Fail(failure, attachmentId);
+            }
+
+            if (attachment.Gold > 0)
+            {
+                _world.ChangeGold(_world.MainHeroId!, -attachment.Gold);
+            }
+
+            _state.Build = new CampBuild(attachment.UpgradeId, 0, attachment.Days, attachment.Gold, attachment.Id);
+            if (attachment.Days <= 0)
+            {
+                Complete();
+                return CampResult.AttachmentSuccess(attachment.Id, attachment.Gold, finished: true);
+            }
+
+            return CampResult.AttachmentSuccess(attachment.Id, attachment.Gold);
+        }
+
+        /// <summary>The gold taking an attachment down gives back: half its price.</summary>
+        public static int TakeDownRefund(CampAttachmentTemplate attachment) => attachment.Gold / 2;
+
+        /// <summary>
+        /// Takes down a built attachment, refunding half its price, and frees its slot. A hero in a post that
+        /// nothing built opens any more leaves it.
+        /// </summary>
+        public CampResult TakeDownAttachment(string attachmentId)
+        {
+            var attachment = FindAttachment(attachmentId);
+            if (attachment == null)
+            {
+                return CampResult.Fail(CampFailure.NotFound, attachmentId);
+            }
+
+            if (!_state.HasAttachment(attachmentId))
+            {
+                return CampResult.Fail(CampFailure.NotBuilt, attachmentId);
+            }
+
+            _state.SetAttachment(attachmentId, false);
+            var refund = TakeDownRefund(attachment);
+            if (refund > 0 && _world.MainHeroId != null)
+            {
+                _world.ChangeGold(_world.MainHeroId, refund);
+            }
+
+            DropUnopenedOfficers();
+            ApplyModifiers();
+            return CampResult.AttachmentSuccess(attachmentId, refund);
+        }
+
+        /// <summary>Builds or removes an attachment at no cost (loa.set_attachment). Drops a build of it without refund.</summary>
+        public CampResult SetAttachment(string attachmentId, bool built)
+        {
+            if (FindAttachment(attachmentId) == null)
+            {
+                return CampResult.Fail(CampFailure.NotFound, attachmentId);
+            }
+
+            if (_state.Build?.AttachmentId == attachmentId)
+            {
+                _state.Build = null;
+            }
+
+            _state.SetAttachment(attachmentId, built);
+            DropUnopenedOfficers();
+            ApplyModifiers();
+            return CampResult.AttachmentSuccess(attachmentId, 0);
+        }
+
+        // ---- Officers (U01) ----
+
+        /// <summary>True when officer bonuses count: the Officers switch is on and the game's party can be read.</summary>
+        public bool OfficersApply => _officersEnabled && _heroes != null;
+
+        public IPartyHeroes? Heroes => _heroes;
+
+        /// <summary>Every loaded officer post, in camp order.</summary>
+        public IReadOnlyList<CampOfficerTemplate> Officers =>
+            (_officers?.Entries.Select(e => e.Value) ?? Enumerable.Empty<CampOfficerTemplate>())
+                .OrderBy(o => o.Order).ThenBy(o => o.Id, StringComparer.Ordinal).ToList();
+
+        public CampOfficerTemplate? FindOfficer(string id) => _officers?.Find(id);
+
+        /// <summary>The attachments that open a post.</summary>
+        public IReadOnlyList<CampAttachmentTemplate> OpenersOf(CampOfficerTemplate post) => Attachments.Where(a => a.Officer == post.Id).ToList();
+
+        private bool HasOpener(CampOfficerTemplate post) => post.UpgradeId != null || Attachments.Any(a => a.Officer == post.Id);
+
+        private bool UpgradeOpens(CampOfficerTemplate post) => post.UpgradeId != null && TierOf(post.UpgradeId) >= Math.Max(1, post.Tier);
+
+        /// <summary>
+        /// True when something built opens the post, whether or not its bonus counts now. A post with nothing to
+        /// open it always is. A hero keeps a post while this holds.
+        /// </summary>
+        public bool IsPostAvailable(CampOfficerTemplate post) =>
+            !HasOpener(post) || UpgradeOpens(post) || OpenersOf(post).Any(a => _state.HasAttachment(a.Id));
+
+        /// <summary>
+        /// True when the post can be filled and its bonus counts: an opener is active. An attachment under the
+        /// wrong purpose keeps its post filled (<see cref="IsPostAvailable"/>) but closes it.
+        /// </summary>
+        public bool IsPostOpen(CampOfficerTemplate post) =>
+            !HasOpener(post) || UpgradeOpens(post) || OpenersOf(post).Any(IsAttachmentActive);
+
+        /// <summary>The hero holding a post, or null.</summary>
+        public string? OfficerOf(string postId) => _state.OfficerOf(postId);
+
+        /// <summary>The post a hero holds, or null.</summary>
+        public string? PostOf(string heroId) => _state.Officers.FirstOrDefault(o => o.Value == heroId).Key;
+
+        /// <summary>A hero's aptitude for a post, 0 if the party can't be read.</summary>
+        public OfficerAptitude Aptitude(CampOfficerTemplate post, string heroId)
+        {
+            var heroes = _heroes;
+            return heroes == null
+                ? OfficerAptitude.Of(post, _ => 0, _ => 0)
+                : OfficerAptitude.Of(post, skill => heroes.SkillOf(heroId, skill), trait => heroes.TraitOf(heroId, trait));
+        }
+
+        /// <summary>The heroes who could hold a post, best aptitude first, then by name.</summary>
+        public IReadOnlyList<OfficerCandidate> Candidates(CampOfficerTemplate post)
+        {
+            var heroes = _heroes;
+            if (heroes == null)
+            {
+                return Array.Empty<OfficerCandidate>();
+            }
+
+            return heroes.HeroIds().Where(heroes.IsAvailable)
+                .Select(h => new OfficerCandidate(h, Aptitude(post, h), PostOf(h)))
+                .OrderByDescending(c => c.Aptitude.Total).ThenBy(c => heroes.NameOf(c.HeroId), StringComparer.CurrentCulture)
+                .ToList();
+        }
+
+        /// <summary>Why a hero can't take a post now, or None.</summary>
+        public CampFailure WhyNotAssign(string postId, string heroId)
+        {
+            var post = FindOfficer(postId);
+            if (post == null)
+            {
+                return CampFailure.NotFound;
+            }
+
+            if (!IsPostOpen(post))
+            {
+                return CampFailure.PostClosed;
+            }
+
+            return _heroes == null || string.IsNullOrEmpty(heroId) || !_heroes.IsAvailable(heroId) ? CampFailure.HeroUnavailable : CampFailure.None;
+        }
+
+        /// <summary>Puts a hero in a post, free. They leave any other post, and whoever held this one leaves it.</summary>
+        public CampResult AssignOfficer(string postId, string heroId)
+        {
+            var failure = WhyNotAssign(postId, heroId);
+            if (failure != CampFailure.None)
+            {
+                return CampResult.Fail(failure, postId);
+            }
+
+            var held = PostOf(heroId);
+            if (held != null)
+            {
+                _state.SetOfficer(held, null);
+            }
+
+            _state.SetOfficer(postId, heroId);
+            ApplyModifiers();
+            return CampResult.Success(postId, 0, 0);
+        }
+
+        /// <summary>Empties a post.</summary>
+        public CampResult RemoveOfficer(string postId)
+        {
+            if (_state.OfficerOf(postId) == null)
+            {
+                return CampResult.Fail(CampFailure.NoOfficer, postId);
+            }
+
+            _state.SetOfficer(postId, null);
+            ApplyModifiers();
+            return CampResult.Success(postId, 0, 0);
+        }
+
+        /// <summary>
+        /// Takes out of their posts the heroes who have left the party, been captured or died. Returns each
+        /// (post, hero) removed. Does nothing when the party can't be read.
+        /// </summary>
+        public IReadOnlyList<KeyValuePair<string, string>> DropMissingOfficers()
+        {
+            if (_heroes == null)
+            {
+                return Array.Empty<KeyValuePair<string, string>>();
+            }
+
+            var gone = _state.Officers.Where(o => !_heroes.IsAvailable(o.Value)).ToList();
+            foreach (var entry in gone)
+            {
+                _state.SetOfficer(entry.Key, null);
+            }
+
+            if (gone.Count > 0)
+            {
+                ApplyModifiers();
+            }
+
+            return gone;
+        }
+
+        /// <summary>Empties the posts nothing built opens any more. A post whose content is gone keeps its holder, in case it comes back.</summary>
+        private void DropUnopenedOfficers()
+        {
+            foreach (var entry in _state.Officers.ToList())
+            {
+                var post = FindOfficer(entry.Key);
+                if (post != null && !IsPostAvailable(post))
+                {
+                    _state.SetOfficer(entry.Key, null);
+                }
+            }
         }
 
         // ---- Purpose ----
@@ -380,9 +777,14 @@ namespace LOA.Systems.Camp
 
         public static string PurposeSource(string purposeId) => SourcePrefix + "purpose:" + purposeId;
 
+        public static string AttachmentSource(string attachmentId) => SourcePrefix + "attachment:" + attachmentId;
+
+        public static string OfficerSource(string postId) => SourcePrefix + "officer:" + postId;
+
         /// <summary>
-        /// Puts the camp's bonuses in the modifier service to match the state: each built upgrade's tier, and
-        /// the purpose unless it is upcoming. Clears the old ones first, so calling it again is safe.
+        /// Puts the camp's bonuses in the modifier service to match the state: each built upgrade's tier, each
+        /// active attachment, the purpose unless it is upcoming, and each open post's officer by their aptitude.
+        /// Clears the old ones first, so calling it again is safe.
         /// </summary>
         public void ApplyModifiers()
         {
@@ -411,6 +813,43 @@ namespace LOA.Systems.Camp
                 foreach (var m in purpose.Modifiers)
                 {
                     _modifiers.Add(new Modifier(m.Stat, m.Value, m.Kind, source, name));
+                }
+            }
+
+            foreach (var attachment in Attachments)
+            {
+                if (!IsAttachmentActive(attachment))
+                {
+                    continue;
+                }
+
+                var source = AttachmentSource(attachment.Id);
+                var name = attachment.Name ?? attachment.Id;
+                foreach (var m in attachment.Modifiers)
+                {
+                    _modifiers.Add(new Modifier(m.Stat, m.Value, m.Kind, source, name));
+                }
+            }
+
+            if (!OfficersApply)
+            {
+                return;
+            }
+
+            foreach (var post in Officers)
+            {
+                var hero = _state.OfficerOf(post.Id);
+                if (hero == null || !IsPostOpen(post) || !_heroes!.IsAvailable(hero))
+                {
+                    continue;
+                }
+
+                var aptitude = Aptitude(post, hero).Total;
+                var source = OfficerSource(post.Id);
+                var name = _heroes.SourceName(post.Name ?? post.Id, hero);
+                foreach (var m in post.Modifiers)
+                {
+                    _modifiers.Add(new Modifier(m.Stat, m.At(aptitude), m.Kind, source, name));
                 }
             }
         }

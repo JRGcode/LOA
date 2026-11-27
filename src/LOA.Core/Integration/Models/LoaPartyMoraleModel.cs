@@ -40,6 +40,16 @@ namespace LOA.Integration.Models
             var result = BaseModel.GetEffectivePartyMorale(party, includeDescription);
             try
             {
+                // U01: the camp's party_morale modifiers (Guard posts, Captain of the guard), whether or not provisions apply.
+                if (party.IsMainParty && LoaServices.IsReady)
+                {
+                    var camp = LoaServices.Modifiers.Calculate(LOA.Services.Modifiers.StatKeys.PartyMorale);
+                    if (!camp.IsEmpty)
+                    {
+                        LoaExplained.AddTo(ref result, camp);
+                    }
+                }
+
                 if (!Upkeep.ProvisionsApply(party))
                 {
                     return result;

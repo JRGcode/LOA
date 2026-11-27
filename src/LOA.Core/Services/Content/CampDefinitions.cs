@@ -12,25 +12,44 @@ namespace LOA.Services.Content
     /// Reads a &lt;Camp&gt; file: the camp's upgrades and the company purposes.
     /// <code>
     /// &lt;Camp&gt;
-    ///   &lt;Upgrade id="mypack:wagons" name="{=..}Wagons" [description="{=..}.."] [order="10"] [setting="calradia"] [mode="replace|remove"]&gt;
+    ///   &lt;Upgrade id="mypack:wagons" name="{=..}Wagons" [description="{=..}.."] [order="10"] [setting="calradia"] [mode="replace|remove"]
+    ///            [central="true"] [art="mypack/Art/wagons"]&gt;
     ///     &lt;Tier gold="1000" days="3"&gt;
     ///       &lt;Modifier stat="provisions_capacity" value="0.25" [kind="percent|flat"]/&gt;
     ///     &lt;/Tier&gt;
+    ///     &lt;Attachment id="mypack:spare_axles" name="{=..}Spare axles" gold="600" days="2" [description=".."] [purpose="mypack:mercenary"]
+    ///                 [officer="mypack:chief_forager"] [order="10"] [art="mypack/Art/axles"]&gt;
+    ///       &lt;Modifier stat="party_speed" value="0.02"/&gt;
+    ///     &lt;/Attachment&gt;
     ///   &lt;/Upgrade&gt;
-    ///   &lt;Purpose id="mypack:mercenary" name="{=..}Mercenary" [description=".."] [contracts=".."] [upcoming="true"] [order="10"]&gt;
+    ///   &lt;Purpose id="mypack:mercenary" name="{=..}Mercenary" [description=".."] [contracts=".."] [upcoming="true"] [order="10"]
+    ///            [art="mypack/Art/mercenary"]&gt;
     ///     &lt;Modifier stat="band_recruit_cost" value="-0.15"/&gt;
     ///   &lt;/Purpose&gt;
+    ///   &lt;Officer id="mypack:paymaster" name="{=..}Paymaster" skill="Trade" [second_skill="Steward"] [traits="Calculating,-Generosity"]
+    ///            [upgrade="mypack:war_chest" tier="2"] [description=".."] [order="10"] [art=".."] [setting=".."] [mode="replace|remove"]&gt;
+    ///     &lt;Modifier stat="contract_gold" min="0.02" max="0.15" [kind="percent|flat"]/&gt;
+    ///   &lt;/Officer&gt;
     /// &lt;/Camp&gt;
     /// </code>
+    /// central marks the building in the middle of the camp screen: it takes no slot, and its camp_slots modifiers
+    /// set how many other buildings the camp holds (at most one central building). art names a PNG, module id
+    /// first, without ".png"; "_building" is added while it is being built. A purpose's art is its icon.
     /// Each tier lists the upgrade's whole effect at that tier. Upgrades and purposes can't be merged: replace
     /// the whole one instead. kind defaults to percent; unknown stats load with a warning, as a later version
     /// or another pack may read them.
+    /// An attachment belongs to its building: the building's tier is how many it holds, and replacing the building
+    /// replaces its attachments. An officer post is opened by an attachment that names it, by upgrade and tier, or
+    /// is always open with neither. Skills and traits are the game's ids (DefaultSkills, DefaultTraits in
+    /// refs/1.5.7); a "-" before a trait makes it count against the post.
     /// </summary>
     internal static class CampDefinitions
     {
         public const string RootElement = "Camp";
         public const string UpgradeElement = "Upgrade";
         public const string PurposeElement = "Purpose";
+        public const string AttachmentElement = "Attachment";
+        public const string OfficerElement = "Officer";
         public const string TierElement = "Tier";
         public const string ModifierElement = "Modifier";
 
@@ -40,12 +59,35 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> UpgradeAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "name", "description", "order", "setting",
+            "id", "mode", "name", "description", "order", "setting", "central", "art",
         };
 
         private static readonly HashSet<string> PurposeAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "name", "description", "contracts", "upcoming", "order", "setting",
+            "id", "mode", "name", "description", "contracts", "upcoming", "order", "setting", "art",
+        };
+
+        private static readonly HashSet<string> AttachmentAttributes = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "id", "name", "description", "gold", "days", "purpose", "officer", "order", "art",
+        };
+
+        private static readonly HashSet<string> OfficerAttributes = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "id", "mode", "name", "description", "skill", "second_skill", "traits", "upgrade", "tier", "order", "art", "setting",
+        };
+
+        /// <summary>The game's skill ids in 1.5.7 (TaleWorlds.Core DefaultSkills).</summary>
+        public static readonly IReadOnlyCollection<string> KnownSkills = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "OneHanded", "TwoHanded", "Polearm", "Bow", "Crossbow", "Throwing", "Riding", "Athletics", "Crafting",
+            "Tactics", "Scouting", "Roguery", "Charm", "Trade", "Leadership", "Steward", "Medicine", "Engineering",
+        };
+
+        /// <summary>The game's personality trait ids in 1.5.7 (DefaultTraits: Mercy, Valor, Honor, Generosity, Calculating).</summary>
+        public static readonly IReadOnlyCollection<string> KnownTraits = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Mercy", "Valor", "Honor", "Generosity", "Calculating",
         };
 
         private static readonly HashSet<string> KnownStats = new HashSet<string>(StatCatalog.Defaults.Select(s => s.Key), StringComparer.Ordinal);
@@ -76,8 +118,16 @@ namespace LOA.Services.Content
                         break;
                     }
 
+                    case OfficerElement:
+                    {
+                        var officer = ReadOfficer(element, file, line, issues, out var id, out var mode);
+                        set.AddIssues(issues);
+                        applied = Usable(id, officer, mode, issues) && set.CampOfficers.Apply(set, pack, id, mode, officer, file, line);
+                        break;
+                    }
+
                     default:
-                        set.AddIssue(new ContentIssue(file, line, $"<{name}> can't go in <{RootElement}>. Use <{UpgradeElement}> or <{PurposeElement}>"));
+                        set.AddIssue(new ContentIssue(file, line, $"<{name}> can't go in <{RootElement}>. Use <{UpgradeElement}>, <{PurposeElement}> or <{OfficerElement}>"));
                         continue;
                 }
 
@@ -100,12 +150,31 @@ namespace LOA.Services.Content
 
             var label = $"<{UpgradeElement} id=\"{id}\">";
             var tiers = new List<CampTier>();
+            var attachments = new List<CampAttachmentTemplate>();
             foreach (var child in element.Elements())
             {
                 var childLine = ScriptParser.LineOf(child);
+                if (child.Name.LocalName == AttachmentElement)
+                {
+                    var attachment = ReadAttachment(child, id, label, file, childLine, issues);
+                    if (attachment != null)
+                    {
+                        if (attachments.Any(a => a.Id == attachment.Id))
+                        {
+                            issues.Add(new ContentIssue(file, childLine, $"{label}: a second <{AttachmentElement} id=\"{attachment.Id}\">; attachment ids must be different"));
+                        }
+                        else
+                        {
+                            attachments.Add(attachment);
+                        }
+                    }
+
+                    continue;
+                }
+
                 if (child.Name.LocalName != TierElement)
                 {
-                    issues.Add(new ContentIssue(file, childLine, $"{label}: <{child.Name.LocalName}> can't go here. Use <{TierElement}>"));
+                    issues.Add(new ContentIssue(file, childLine, $"{label}: <{child.Name.LocalName}> can't go here. Use <{TierElement}> or <{AttachmentElement}>"));
                     continue;
                 }
 
@@ -128,12 +197,222 @@ namespace LOA.Services.Content
             var order = ReadOrder(element, label, file, line, issues);
             var name = ReadText(element, "name", label, "mypack_camp_wagons", file, line, issues);
             var description = ReadText(element, "description", label, "mypack_camp_wagons_text", file, line, issues);
+            var central = false;
+            var centralText = Attr(element, "central");
+            if (centralText != null && !bool.TryParse(centralText, out central))
+            {
+                issues.Add(new ContentIssue(file, line, $"{label}: central=\"{centralText}\" must be true or false"));
+            }
+
+            var art = ReadArt(element, label, file, line, issues);
+            if (central && attachments.Count > 0)
+            {
+                issues.Add(new ContentIssue(file, line, $"{label}: the central building holds no attachments, so they are left out", isWarning: true));
+                attachments.Clear();
+            }
+
             if (issues.Any(i => !i.IsWarning))
             {
                 return null;
             }
 
-            return new CampUpgradeTemplate(id, name, description, order, tiers, Attr(element, "setting"), file, line);
+            var ordered = attachments.Select((a, i) => (a, i)).OrderBy(p => p.a.Order).ThenBy(p => p.i).Select(p => p.a).ToList();
+            return new CampUpgradeTemplate(id, name, description, order, tiers, Attr(element, "setting"), file, line, central, art, ordered);
+        }
+
+        private static CampAttachmentTemplate? ReadAttachment(XElement element, string upgradeId, string upgradeLabel, string file, int line, List<ContentIssue> issues)
+        {
+            var before = issues.Count(i => !i.IsWarning);
+            var id = Attr(element, "id") ?? string.Empty;
+            if (id.Length == 0 || !ContentIds.IsValid(id))
+            {
+                issues.Add(new ContentIssue(file, line, $"{upgradeLabel}: <{AttachmentElement}> needs an id, namespace:name in lower case with underscores, e.g. id=\"mypack:spare_axles\""));
+                return null;
+            }
+
+            var label = $"<{AttachmentElement} id=\"{id}\">";
+            foreach (var attribute in element.Attributes().Where(a => !a.IsNamespaceDeclaration))
+            {
+                if (!AttachmentAttributes.Contains(attribute.Name.LocalName))
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label}: unknown attribute {attribute.Name.LocalName}"));
+                }
+            }
+
+            var gold = ReadInt(element, "gold", 0, MaxGold, label, file, line, issues);
+            var days = ReadInt(element, "days", 0, MaxDays, label, file, line, issues);
+            var modifiers = ReadModifiers(element, label, file, issues, allowOthers: false);
+            if (modifiers.Count == 0)
+            {
+                issues.Add(new ContentIssue(file, line, $"{label} grants nothing: add a <{ModifierElement}>", isWarning: true));
+            }
+
+            var purpose = ReadIdRef(element, "purpose", label, "mypack:mercenary", file, line, issues);
+            var officer = ReadIdRef(element, "officer", label, "mypack:chief_forager", file, line, issues);
+            var order = ReadOrder(element, label, file, line, issues);
+            var name = ReadText(element, "name", label, "mypack_camp_spare_axles", file, line, issues);
+            var description = ReadText(element, "description", label, "mypack_camp_spare_axles_text", file, line, issues);
+            var art = ReadArt(element, label, file, line, issues);
+            return issues.Count(i => !i.IsWarning) > before
+                ? null
+                : new CampAttachmentTemplate(id, upgradeId, name, description, gold, days, purpose, officer, order, modifiers, art, file, line);
+        }
+
+        private static CampOfficerTemplate? ReadOfficer(XElement element, string file, int line, List<ContentIssue> issues, out string id, out ContentMode mode)
+        {
+            if (!ReadHead(element, OfficerElement, OfficerAttributes, "mypack:paymaster", file, line, issues, out id, out mode))
+            {
+                return null;
+            }
+
+            var label = $"<{OfficerElement} id=\"{id}\">";
+            var skill = ReadSkill(element, "skill", label, file, line, issues);
+            if (skill == null)
+            {
+                issues.Add(new ContentIssue(file, line, $"{label} needs a skill, the game's skill id, e.g. skill=\"Leadership\""));
+            }
+
+            var second = ReadSkill(element, "second_skill", label, file, line, issues);
+            var traits = new List<CampOfficerTrait>();
+            foreach (var part in (Attr(element, "traits") ?? string.Empty).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var text = part.Trim();
+                var reversed = text.StartsWith("-", StringComparison.Ordinal);
+                var trait = reversed ? text.Substring(1).Trim() : text;
+                if (trait.Length == 0)
+                {
+                    continue;
+                }
+
+                if (!KnownTraits.Contains(trait))
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label}: trait \"{trait}\" is not one of {string.Join(", ", KnownTraits)}, so it counts for nothing", isWarning: true));
+                }
+
+                traits.Add(new CampOfficerTrait(trait, reversed));
+            }
+
+            var upgrade = ReadIdRef(element, "upgrade", label, "mypack:war_chest", file, line, issues);
+            var tier = 0;
+            if (Attr(element, "tier") != null)
+            {
+                tier = ReadInt(element, "tier", 1, CampUpgradeTemplate.MaxTiers, label, file, line, issues);
+                if (upgrade == null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label}: tier needs an upgrade, e.g. upgrade=\"mypack:command_tent\" tier=\"2\""));
+                }
+            }
+            else if (upgrade != null)
+            {
+                tier = 1;
+            }
+
+            var modifiers = ReadOfficerModifiers(element, label, file, issues);
+            if (modifiers.Count == 0)
+            {
+                issues.Add(new ContentIssue(file, line, $"{label} grants nothing: add a <{ModifierElement} stat=\"..\" min=\"..\" max=\"..\">", isWarning: true));
+            }
+
+            var order = ReadOrder(element, label, file, line, issues);
+            var name = ReadText(element, "name", label, "mypack_officer_paymaster", file, line, issues);
+            var description = ReadText(element, "description", label, "mypack_officer_paymaster_text", file, line, issues);
+            var art = ReadArt(element, label, file, line, issues);
+            if (issues.Any(i => !i.IsWarning))
+            {
+                return null;
+            }
+
+            return new CampOfficerTemplate(id, name, description, skill ?? string.Empty, second, traits, upgrade, tier, order, modifiers, art,
+                Attr(element, "setting"), file, line);
+        }
+
+        /// <summary>A skill id. An unknown one is kept with a warning, as it then counts as 0.</summary>
+        private static string? ReadSkill(XElement element, string attribute, string label, string file, int line, List<ContentIssue> issues)
+        {
+            var skill = Attr(element, attribute);
+            if (skill != null && !KnownSkills.Contains(skill))
+            {
+                issues.Add(new ContentIssue(file, line, $"{label}: {attribute}=\"{skill}\" is not a skill id, such as Leadership or Steward, so it counts as 0", isWarning: true));
+            }
+
+            return skill;
+        }
+
+        /// <summary>Another definition's id. A badly formed one is an error; whether it exists is checked when the camp uses it.</summary>
+        private static string? ReadIdRef(XElement element, string attribute, string label, string example, string file, int line, List<ContentIssue> issues)
+        {
+            var value = Attr(element, attribute);
+            if (value != null && !ContentIds.IsValid(value))
+            {
+                issues.Add(new ContentIssue(file, line, $"{label}: {attribute}=\"{value}\" must be an id such as \"{example}\""));
+                return null;
+            }
+
+            return value;
+        }
+
+        private static List<CampOfficerModifier> ReadOfficerModifiers(XElement parent, string label, string file, List<ContentIssue> issues)
+        {
+            var modifiers = new List<CampOfficerModifier>();
+            foreach (var child in parent.Elements())
+            {
+                var line = ScriptParser.LineOf(child);
+                if (child.Name.LocalName != ModifierElement)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label}: <{child.Name.LocalName}> can't go here. Use <{ModifierElement}>"));
+                    continue;
+                }
+
+                foreach (var attribute in child.Attributes().Where(a => !a.IsNamespaceDeclaration))
+                {
+                    var attributeName = attribute.Name.LocalName;
+                    if (attributeName != "stat" && attributeName != "min" && attributeName != "max" && attributeName != "kind")
+                    {
+                        issues.Add(new ContentIssue(file, line, $"{label} <{ModifierElement}>: unknown attribute {attributeName}; a post's bonus has min and max, not value"));
+                    }
+                }
+
+                var stat = Attr(child, "stat");
+                if (stat == null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label} <{ModifierElement}> needs a stat, e.g. stat=\"contract_gold\""));
+                    continue;
+                }
+
+                if (!KnownStats.Contains(stat))
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label}: stat \"{stat}\" is not one this version of LOA reads, so it does nothing yet", isWarning: true));
+                }
+
+                if (!ReadFloat(child, "min", out var min) || !ReadFloat(child, "max", out var max))
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label} <{ModifierElement} stat=\"{stat}\">: min and max must be numbers, the bonus at aptitude 0 and 100, e.g. min=\"0.02\" max=\"0.15\""));
+                    continue;
+                }
+
+                var kind = ModifierKind.Percent;
+                var kindText = Attr(child, "kind");
+                if (kindText == "flat")
+                {
+                    kind = ModifierKind.Flat;
+                }
+                else if (kindText != null && kindText != "percent")
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label} <{ModifierElement} stat=\"{stat}\">: kind=\"{kindText}\" must be percent or flat"));
+                    continue;
+                }
+
+                modifiers.Add(new CampOfficerModifier(stat, min, max, kind));
+            }
+
+            return modifiers;
+        }
+
+        private static bool ReadFloat(XElement element, string attribute, out float value)
+        {
+            value = 0f;
+            var text = Attr(element, attribute);
+            return text != null && float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && !float.IsNaN(value) && !float.IsInfinity(value);
         }
 
         private static CampTier? ReadTier(XElement element, string label, int number, string file, int line, List<ContentIssue> issues)
@@ -184,13 +463,18 @@ namespace LOA.Services.Content
             var name = ReadText(element, "name", label, "mypack_purpose_name", file, line, issues);
             var description = ReadText(element, "description", label, "mypack_purpose_text", file, line, issues);
             var contracts = ReadText(element, "contracts", label, "mypack_purpose_contracts", file, line, issues);
+            var art = ReadArt(element, label, file, line, issues);
             if (issues.Any(i => !i.IsWarning))
             {
                 return null;
             }
 
-            return new CampPurposeTemplate(id, name, description, contracts, upcoming, order, modifiers, Attr(element, "setting"), file, line);
+            return new CampPurposeTemplate(id, name, description, contracts, upcoming, order, modifiers, Attr(element, "setting"), file, line, art);
         }
+
+        /// <summary>An art path: under the Modules folder, without ".png". A bad one is dropped with a warning.</summary>
+        private static string? ReadArt(XElement element, string label, string file, int line, List<ContentIssue> issues) =>
+            ContentArt.Read(element, label, file, line, issues);
 
         /// <summary>Reads id, mode and unknown attributes. False when there is nothing more to read.</summary>
         private static bool ReadHead(XElement element, string elementName, HashSet<string> known, string example, string file, int line,

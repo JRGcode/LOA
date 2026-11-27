@@ -24,6 +24,8 @@ namespace LOA.Systems.Bands
         NotRecruitable,
         NotEnoughProvisions,
         NoProvisions,
+        AtUnitCap,
+        AtBaseSize,
     }
 
     /// <summary>What a refill is paid with. Design: lost men are refilled "for gold or provisions; the player picks".</summary>
@@ -80,6 +82,12 @@ namespace LOA.Systems.Bands
         /// <summary>Bands the party holds before camp upgrades and Paths add to roster_capacity.</summary>
         public const int BaseCapacity = 3;
 
+        /// <summary>How many times its base size a band can grow to before camp upgrades and Paths add to band_unit_cap.</summary>
+        public const int BaseUnitCap = 2;
+
+        /// <summary>The growth fee per man already in the band at full size, as a share of his recruit price.</summary>
+        public const float GrowFeeShare = 0.5f;
+
         /// <summary>What each band beyond the first adds to the company factor.</summary>
         public const float FactorPerExtraBand = 0.10f;
 
@@ -119,6 +127,114 @@ namespace LOA.Systems.Bands
         public StatBreakdown CapacityBreakdown => _modifiers.Calculate(StatKeys.RosterCapacity);
 
         public bool HasRoom => _ledger.Count < Capacity;
+
+        /// <summary>
+        /// The band unit cap: how many times its base size a band can grow to. 2 plus band_unit_cap, never below 1.
+        /// A band of 10 under a cap of 10 can grow to 100.
+        /// </summary>
+        public int UnitCap
+        {
+            get
+            {
+                var value = UnitCapBreakdown.ApplyTo(BaseUnitCap);
+                return float.IsNaN(value) ? BaseUnitCap : Math.Max(1, (int)Math.Round(value, MidpointRounding.AwayFromZero));
+            }
+        }
+
+        /// <summary>The band_unit_cap modifiers, for the unit cap tooltip.</summary>
+        public StatBreakdown UnitCapBreakdown => _modifiers.Calculate(StatKeys.BandUnitCap);
+
+        /// <summary>The most men a band can hold when full: its base size × the unit cap.</summary>
+        public int MaxSizeOf(Band band) => (band ?? throw new ArgumentNullException(nameof(band))).BaseSize * UnitCap;
+
+        /// <summary>True if the band is below the unit cap and can grow by another base size.</summary>
+        public bool CanGrowInSize(Band band) => (band ?? throw new ArgumentNullException(nameof(band))).FullSize + band.BaseSize <= MaxSizeOf(band);
+
+        /// <summary>
+        /// The fee to grow a band by one base size: half the recruit price for each man of its full size now ×
+        /// the company factor, then band_grow_cost. Each step costs more than the last. The new men are then
+        /// paid for with a normal refill.
+        /// </summary>
+        public PriceQuote QuoteGrow(Band band)
+        {
+            if (band == null)
+            {
+                throw new ArgumentNullException(nameof(band));
+            }
+
+            var perMan = (int)Math.Ceiling(_troops.GetRecruitCost(band.TroopId) * GrowFeeShare);
+            return PriceQuote.Create(perMan, band.FullSize, CompanyFactor, _modifiers.Calculate(StatKeys.BandGrowCost));
+        }
+
+        /// <summary>
+        /// Grows a band by one base size for a fee in gold. No men join: the band's new places are filled by a
+        /// refill. Fails at the unit cap. Result.Men is the new places.
+        /// </summary>
+        public BandResult Grow(int number)
+        {
+            Reconcile();
+            var band = _ledger.Find(number);
+            if (band == null)
+            {
+                return BandResult.Fail(BandFailure.NotFound);
+            }
+
+            if (!CanGrowInSize(band))
+            {
+                return BandResult.Fail(BandFailure.AtUnitCap, band);
+            }
+
+            if (_troops.GetTroop(band.TroopId) == null)
+            {
+                return BandResult.Fail(BandFailure.NoTroop, band);
+            }
+
+            var quote = QuoteGrow(band);
+            if (!TryPay(quote.Total, out var failure))
+            {
+                return BandResult.Fail(failure, band);
+            }
+
+            band.FullSize += band.BaseSize;
+            Reconcile();
+            return BandResult.Done(band, band.BaseSize, quote.Total);
+        }
+
+        /// <summary>True if the band has grown and can shrink by one base size.</summary>
+        public bool CanShrink(Band band) => (band ?? throw new ArgumentNullException(nameof(band))).FullSize - band.BaseSize >= band.BaseSize;
+
+        /// <summary>
+        /// Shrinks a band by one base size, never below its base size. Men above the new full size leave the party;
+        /// men who were outside any band before stay. The growth fee is not paid back. Result.Men is the men who left.
+        /// </summary>
+        public BandResult Shrink(int number)
+        {
+            Reconcile();
+            var band = _ledger.Find(number);
+            if (band == null)
+            {
+                return BandResult.Fail(BandFailure.NotFound);
+            }
+
+            if (!CanShrink(band))
+            {
+                return BandResult.Fail(BandFailure.AtBaseSize, band);
+            }
+
+            var before = band.Current;
+            band.FullSize -= band.BaseSize;
+            var letGo = Math.Max(0, before - band.FullSize);
+            var unbanded = Reconcile();
+            var removed = 0;
+            if (letGo > 0 && unbanded.TryGetValue(band.TroopId, out var spare) && spare > 0)
+            {
+                // A later band of the same troop that is short keeps the men it can take; the rest leave.
+                removed = _troops.RemoveFromParty(band.TroopId, Math.Min(spare, letGo));
+            }
+
+            Reconcile();
+            return BandResult.Done(band, removed, 0);
+        }
 
         /// <summary>
         /// The multiplier on every recruit and refill price: 1 + 0.10 for each band beyond the first + 0.005 for

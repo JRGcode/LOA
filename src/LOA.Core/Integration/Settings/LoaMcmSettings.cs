@@ -39,6 +39,16 @@ namespace LOA.Integration.Settings
         [SettingPropertyGroup("{=loa_settings_group_bands}Bands", GroupOrder = 2)]
         public bool BandsEnabled { get; set; } = true;
 
+        [SettingPropertyBool("{=loa_settings_camp_screen}Camp screen", Order = 1, RequireRestart = false,
+            HintText = "{=loa_settings_camp_screen_hint}X opens the camp screen: the camp's buildings, your bands and the company purpose in one window. Off, X opens the camp menu instead, whose lists do the same things.")]
+        [SettingPropertyGroup("{=loa_settings_group_bands}Bands", GroupOrder = 2)]
+        public bool CampScreenEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_officers}Camp officers", Order = 2, RequireRestart = false,
+            HintText = "{=loa_settings_officers_hint}Companions and family in your party can hold camp posts, such as Paymaster or Physician, and give a bonus that grows with their aptitude. Off stops the bonuses; who holds each post is kept.")]
+        [SettingPropertyGroup("{=loa_settings_group_bands}Bands", GroupOrder = 2)]
+        public bool OfficersEnabled { get; set; } = true;
+
         [SettingPropertyBool("{=loa_settings_provisions}Provisions replace food", Order = 0, RequireRestart = false,
             HintText = "{=loa_settings_provisions_hint}Your company lives on provisions, bought in towns and used up on the march: more on hard ground, less on roads. At zero your men starve and die. Off brings vanilla food back; your stockpile is kept for when you switch it on again.")]
         [SettingPropertyGroup("{=loa_settings_group_upkeep}Upkeep", GroupOrder = 3)]

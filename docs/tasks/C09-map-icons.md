@@ -37,6 +37,7 @@ Towns with contract work show a big icon above them on the campaign map. The ico
 - **When icons show:** only for an adventurer, while contracts and the spawner are on and **Mod Options → Contracts → Contract icons on the map** is on.
 - **Failures:** any error is logged once and switches the icons off for the session. The map keeps working.
 - **Content:** a new optional `icon=""` attribute on `<Contract>` takes a sprite name. Without it, the type's default is used (`ContractTemplate.DefaultIcon`). The XSD type is `SpriteName`.
+- **Art pass (after the U01 tests):** the icons now use LOA's own PNGs under `LoaArt/contracts`, drawn by `LoaArtWidget` (the camp screen's PNG loader). A new optional `art=""` attribute on `<Contract>` names the work symbol, a path under the Modules folder without `.png`. Without it, the type's default is used (`ContractTemplate.DefaultArt`). The `icon=""` sprite is now only a fallback, drawn when the PNG is missing. The badge swaps for `badge_hover` while the cursor is over it (`ContractMapIconVM.IsHovered`), a tail under it points at the town, and a row of stars shows the offer's tier (`ContractMarker.Tier`, at most 5). The art path check is shared with the camp (`ContentArt.Read`).
 - **Texts:** `loa_contract_map_icon_title`, `loa_contract_map_icon_go`, `loa_settings_contract_icons` and `loa_settings_contract_icons_hint`.
 
 ## Save ids

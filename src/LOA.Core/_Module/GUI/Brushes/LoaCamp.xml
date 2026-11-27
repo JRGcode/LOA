@@ -1,0 +1,79 @@
+<!-- U01: brushes for the camp screen (GUI/Prefabs/LoaCampScreen.xml). The game loads every module's GUI/Brushes
+     files. Fonts and sprites are vanilla's: the arrows are SPGeneral\SPScoreboard\arrow_up and arrow_down from
+     ui_group1, which is always loaded (Native/GUI/NativeSpriteData.xml). The text styles follow vanilla's
+     Popup.Tuple.Text (Native/GUI/Brushes/Popup.xml) with a heavier outline and glow, so names read over the camp art
+     without a box behind them. -->
+<Brushes>
+  <!-- A building's name over the scene -->
+  <Brush Name="Loa.Camp.Plate.Text" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Left">
+    <Styles>
+      <Style Name="Default" FontColor="#F4E1C4FF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0.12" TextGlowRadius="0.3" TextBlur="0" FontSize="19" />
+    </Styles>
+  </Brush>
+
+  <!-- A building's level or days left, under its name -->
+  <Brush Name="Loa.Camp.Plate.SubText" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Left">
+    <Styles>
+      <Style Name="Default" FontColor="#E8C56FFF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0.12" TextGlowRadius="0.3" TextBlur="0" FontSize="16" />
+    </Styles>
+  </Brush>
+
+  <!-- The size level against the unit cap ("1/2") on a band's portrait -->
+  <Brush Name="Loa.Camp.Thumb.Text" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Right">
+    <Styles>
+      <Style Name="Default" FontColor="#FFFFFFFF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0.15" TextGlowRadius="0.3" TextBlur="0" FontSize="18" />
+    </Styles>
+  </Brush>
+
+  <!-- A bonus that helps, and one that hurts -->
+  <Brush Name="Loa.Camp.Bonus.Good" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Left">
+    <Styles>
+      <Style Name="Default" FontColor="#8FD18BFF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0.05" TextGlowRadius="0" TextBlur="0" FontSize="15" />
+    </Styles>
+  </Brush>
+  <Brush Name="Loa.Camp.Bonus.Bad" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Left">
+    <Styles>
+      <Style Name="Default" FontColor="#E06A4BFF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0.05" TextGlowRadius="0" TextBlur="0" FontSize="15" />
+    </Styles>
+  </Brush>
+
+  <!-- Grow and shrink a band. ButtonWidget sets Disabled when the button can't be used. -->
+  <Brush Name="Loa.Camp.Arrow.Up">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="SPGeneral\SPScoreboard\arrow_up" Color="#E8C56FFF" />
+    </Layers>
+    <Styles>
+      <Style Name="Default">
+        <BrushLayer Name="Default" ColorFactor="1" />
+      </Style>
+      <Style Name="Hovered">
+        <BrushLayer Name="Default" ColorFactor="1.5" />
+      </Style>
+      <Style Name="Pressed">
+        <BrushLayer Name="Default" ColorFactor="0.8" />
+      </Style>
+      <Style Name="Disabled">
+        <BrushLayer Name="Default" AlphaFactor="0.3" />
+      </Style>
+    </Styles>
+  </Brush>
+  <Brush Name="Loa.Camp.Arrow.Down">
+    <Layers>
+      <BrushLayer Name="Default" Sprite="SPGeneral\SPScoreboard\arrow_down" Color="#E8C56FFF" />
+    </Layers>
+    <Styles>
+      <Style Name="Default">
+        <BrushLayer Name="Default" ColorFactor="1" />
+      </Style>
+      <Style Name="Hovered">
+        <BrushLayer Name="Default" ColorFactor="1.5" />
+      </Style>
+      <Style Name="Pressed">
+        <BrushLayer Name="Default" ColorFactor="0.8" />
+      </Style>
+      <Style Name="Disabled">
+        <BrushLayer Name="Default" AlphaFactor="0.3" />
+      </Style>
+    </Styles>
+  </Brush>
+</Brushes>

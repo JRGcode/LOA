@@ -10,7 +10,7 @@
      target (a settlement, or the lord for a missive). -->
 <Contracts>
   <!-- Always possible, rarely posted: no <Post>, so the default 2% a day. -->
-  <Contract id="loa:clear_the_road" type="beat_parties" spawn="loa:road_raiders" days="12" weight="10"
+  <Contract id="loa:clear_the_road" art="LOA/LoaArt/contracts/clear_the_road" type="beat_parties" spawn="loa:road_raiders" days="12" weight="10"
             purposes="loa:mercenary loa:freebooter"
             title="{=loa_contract_clear_the_road_title}Clear the road to {VILLAGE}"
             description="{=loa_contract_clear_the_road_text}{GIVER} of {TOWN} says raiders have been robbing everyone on the road to {VILLAGE}. Beat the {PARTIES} bands of them before they move on, and {GIVER} will pay you well."
@@ -28,7 +28,7 @@
   </Contract>
 
   <!-- Need: low security. Thugs hold the streets around the town. -->
-  <Contract id="loa:restore_order" type="beat_parties" icon="SPGeneral\MapOverlay\Settlement\icon_security" spawn="loa:town_thugs" target="town" givers="notable lord" days="10" weight="12"
+  <Contract id="loa:restore_order" art="LOA/LoaArt/contracts/restore_order" type="beat_parties" icon="SPGeneral\MapOverlay\Settlement\icon_security" spawn="loa:town_thugs" target="town" givers="notable lord" days="10" weight="12"
             purposes="loa:mercenary"
             title="{=loa_contract_restore_order_title}Restore order in {TOWN}"
             description="{=loa_contract_restore_order_text}{TOWN} has grown lawless. Gangs of thugs rob travellers at the gates and the guard can't stop them. {GIVER} wants the {PARTIES} gangs beaten."
@@ -49,7 +49,7 @@
   </Contract>
 
   <!-- Need: low food. The player buys or brings grain and hands it over in town. -->
-  <Contract id="loa:supply_run" type="deliver" icon="General\Icons\Food" item="item:grain" target="town" givers="notable lord" days="15" weight="12"
+  <Contract id="loa:supply_run" art="LOA/LoaArt/contracts/supply_run" type="deliver" icon="General\Icons\Food" item="item:grain" target="town" givers="notable lord" days="15" weight="12"
             purposes="loa:legitimist"
             title="{=loa_contract_supply_run_title}Grain for {TOWN}"
             description="{=loa_contract_supply_run_text}{TOWN}'s granaries are nearly empty. {GIVER} will pay you to bring {AMOUNT} {ITEM} to the town before the people go hungry."
@@ -69,7 +69,7 @@
   </Contract>
 
   <!-- Need: raided villages. Raiders threaten the villages still standing. -->
-  <Contract id="loa:defend_villages" type="beat_parties" icon="General\Icons\Militia" spawn="loa:village_raiders" givers="lord" days="12" weight="12"
+  <Contract id="loa:defend_villages" art="LOA/LoaArt/contracts/defend_villages" type="beat_parties" icon="General\Icons\Militia" spawn="loa:village_raiders" givers="lord" days="12" weight="12"
             purposes="loa:mercenary loa:freebooter"
             title="{=loa_contract_defend_villages_title}Defend {VILLAGE}"
             description="{=loa_contract_defend_villages_text}Villages around {TOWN} have been burned, and raiders are gathering near {VILLAGE}. {GIVER} wants the {PARTIES} bands of raiders beaten before {VILLAGE} burns too."
@@ -90,7 +90,7 @@
   </Contract>
 
   <!-- Need: bandits near the town. Beating the worst of them lets the lord send out a patrol to keep the roads. -->
-  <Contract id="loa:hunt_bandits" type="beat_parties" icon="General\Icons\quest_target_icon" spawn="loa:bandit_gang" target="town" givers="lord" days="12" weight="10"
+  <Contract id="loa:hunt_bandits" art="LOA/LoaArt/contracts/hunt_bandits" type="beat_parties" icon="General\Icons\quest_target_icon" spawn="loa:bandit_gang" target="town" givers="lord" days="12" weight="10"
             purposes="loa:mercenary loa:freebooter"
             title="{=loa_contract_hunt_bandits_title}Hunt the bandits around {TOWN}"
             description="{=loa_contract_hunt_bandits_text}Bandits swarm the roads around {TOWN}. {GIVER} wants the {PARTIES} worst gangs broken, and will send out a patrol to keep the roads once they are."
@@ -123,7 +123,7 @@
   </Contract>
 
   <!-- C10. Bounty hunt: a named band of outlaws roams far from town, off the map. Scouts report where it was seen. -->
-  <Contract id="loa:bounty_hunt" type="beat_parties" icon="General\Icons\quest_target_icon" spawn="loa:outlaw_band" target="town" givers="lord" days="14" weight="8"
+  <Contract id="loa:bounty_hunt" art="LOA/LoaArt/contracts/bounty_hunt" type="beat_parties" icon="General\Icons\quest_target_icon" spawn="loa:outlaw_band" target="town" givers="lord" days="14" weight="8"
             reportDays="2" purposes="loa:mercenary loa:explorer loa:brigand"
             title="{=loa_contract_bounty_hunt_title}A bounty on outlaws near {TOWN}"
             description="{=loa_contract_bounty_hunt_text}{GIVER} has put a price on a band of outlaws who have plagued {TOWN} for months. No one knows where they camp, but scouts will send word of where they are seen. Find them and break them."

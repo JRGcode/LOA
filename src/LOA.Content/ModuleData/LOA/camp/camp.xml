@@ -1,10 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- LOA's camp upgrades and company purposes (C05). Each tier lists the upgrade's whole effect at that tier.
+<!-- LOA's camp upgrades, attachments, company purposes and officer posts (C05, U01). Each tier lists the upgrade's whole effect at that tier.
      Gold only for now; Prestige prices come with the Prestige system. Drill yard, workshop and shrine come
      with the systems they feed. Purposes marked upcoming="true" get their bonus with contracts. -->
 <Camp>
-  <!-- Upgrades -->
-  <Upgrade id="loa:quartermasters_wagons" order="10"
+  <!-- The central building (U01). It takes no slot; its tiers give the building slots the others need.
+       A camp starts with 1 slot: tier 1 makes it 2, tier 2 makes it 3 and tier 3 makes it 4, the most.
+       Four slots for six buildings, so the player has to choose. -->
+  <Upgrade id="loa:command_tent" order="0" central="true" art="LOA/LoaArt/camp/command_tent"
+           name="{=loa_camp_command_tent_name}Command tent"
+           description="{=loa_camp_command_tent_text}The heart of the camp, where the captains meet and the ledgers are kept. A grander tent keeps a bigger camp in order: each tier makes room for more buildings.">
+    <Tier gold="1500" days="3">
+      <Modifier stat="camp_slots" value="1" kind="flat" />
+    </Tier>
+    <Tier gold="4000" days="6">
+      <Modifier stat="camp_slots" value="2" kind="flat" />
+    </Tier>
+    <Tier gold="9000" days="9">
+      <Modifier stat="camp_slots" value="3" kind="flat" />
+    </Tier>
+  </Upgrade>
+
+  <!-- Buildings. Each one takes a slot once its first tier is started. -->
+  <Upgrade id="loa:quartermasters_wagons" order="10" art="LOA/LoaArt/camp/quartermasters_wagons"
            name="{=loa_camp_quartermasters_wagons_name}Quartermaster's wagons"
            description="{=loa_camp_quartermasters_wagons_text}More wagons and a quartermaster to run them: the company carries more provisions and wastes fewer.">
     <Tier gold="1000" days="3">
@@ -19,23 +36,54 @@
       <Modifier stat="provisions_capacity" value="0.75" />
       <Modifier stat="provisions_use" value="-0.15" />
     </Tier>
+
+    <!-- Attachments: one level each; the building's tier is how many it holds. -->
+    <Attachment id="loa:spare_axles" gold="600" days="2" art="LOA/LoaArt/attachment/spare_axles"
+                name="{=loa_camp_att_spare_axles_name}Spare axles"
+                description="{=loa_camp_att_spare_axles_text}Spare axles and wheels lashed under every wagon, so a broken one costs an hour, not a day.">
+      <Modifier stat="party_speed" value="0.02" />
+    </Attachment>
+    <Attachment id="loa:reserve_stores" gold="900" days="3" art="LOA/LoaArt/attachment/reserve_stores" officer="loa:chief_forager"
+                name="{=loa_camp_att_reserve_stores_name}Reserve stores"
+                description="{=loa_camp_att_reserve_stores_text}A covered wagon kept full against lean weeks, with a forager to keep it so. Opens the chief forager post.">
+      <Modifier stat="provisions_capacity" value="0.15" />
+    </Attachment>
+    <Attachment id="loa:sutlers_cart" gold="1200" days="3" art="LOA/LoaArt/attachment/sutlers_cart" purpose="loa:mercenary"
+                name="{=loa_camp_att_sutlers_cart_name}Sutler's cart"
+                description="{=loa_camp_att_sutlers_cart_text}A sutler who follows the company and buys in bulk for hired swords. Needs the mercenary purpose.">
+      <Modifier stat="provisions_price" value="-0.10" />
+    </Attachment>
   </Upgrade>
 
-  <Upgrade id="loa:barracks_tents" order="20"
+  <Upgrade id="loa:barracks_tents" order="20" art="LOA/LoaArt/camp/barracks_tents"
            name="{=loa_camp_barracks_tents_name}Barracks tents"
-           description="{=loa_camp_barracks_tents_text}Room under canvas for another band.">
+           description="{=loa_camp_barracks_tents_text}Room under canvas for more bands, and for bigger ones: each tier raises the band unit cap.">
     <Tier gold="1500" days="4">
       <Modifier stat="roster_capacity" value="1" kind="flat" />
+      <Modifier stat="band_unit_cap" value="2" kind="flat" />
     </Tier>
     <Tier gold="4000" days="6">
       <Modifier stat="roster_capacity" value="2" kind="flat" />
+      <Modifier stat="band_unit_cap" value="4" kind="flat" />
     </Tier>
     <Tier gold="8000" days="8">
       <Modifier stat="roster_capacity" value="3" kind="flat" />
+      <Modifier stat="band_unit_cap" value="8" kind="flat" />
     </Tier>
+
+    <Attachment id="loa:guard_posts" gold="800" days="2" art="LOA/LoaArt/attachment/guard_posts" officer="loa:captain_of_the_guard"
+                name="{=loa_camp_att_guard_posts_name}Guard posts"
+                description="{=loa_camp_att_guard_posts_text}Pickets and a proper watch around the camp: the men sleep easier. Opens the captain of the guard post.">
+      <Modifier stat="party_morale" value="5" kind="flat" />
+    </Attachment>
+    <Attachment id="loa:drill_posts" gold="1000" days="3" art="LOA/LoaArt/attachment/drill_posts" officer="loa:master_at_arms"
+                name="{=loa_camp_att_drill_posts_name}Drill posts"
+                description="{=loa_camp_att_drill_posts_text}Posts and dummies for daily drill: fresh men learn faster, so bands cost less to refill. Opens the master-at-arms post.">
+      <Modifier stat="band_refill_cost" value="-0.05" />
+    </Attachment>
   </Upgrade>
 
-  <Upgrade id="loa:surgeons_tent" order="30"
+  <Upgrade id="loa:surgeons_tent" order="30" art="LOA/LoaArt/camp/surgeons_tent"
            name="{=loa_camp_surgeons_tent_name}Surgeon's tent"
            description="{=loa_camp_surgeons_tent_text}Clean linen, sharp knives and someone who knows how to use them: the wounded heal faster and fewer of the fallen die.">
     <Tier gold="1000" days="3">
@@ -50,9 +98,15 @@
       <Modifier stat="party_healing" value="0.45" />
       <Modifier stat="battle_deaths" value="-0.30" />
     </Tier>
+
+    <Attachment id="loa:herb_carts" gold="900" days="2" art="LOA/LoaArt/attachment/herb_carts" officer="loa:physician"
+                name="{=loa_camp_att_herb_carts_name}Herb carts"
+                description="{=loa_camp_att_herb_carts_text}A cart of dried herbs, poultices and clean linen. Opens the physician post.">
+      <Modifier stat="party_healing" value="0.10" />
+    </Attachment>
   </Upgrade>
 
-  <Upgrade id="loa:scouts_lodge" order="40"
+  <Upgrade id="loa:scouts_lodge" order="40" art="LOA/LoaArt/camp/scouts_lodge"
            name="{=loa_camp_scouts_lodge_name}Scouts' lodge"
            description="{=loa_camp_scouts_lodge_text}Outriders who range ahead of the march: the company sees further on the map.">
     <Tier gold="800" days="2">
@@ -64,9 +118,20 @@
     <Tier gold="4000" days="6">
       <Modifier stat="map_sight" value="3" kind="flat" />
     </Tier>
+
+    <Attachment id="loa:kennels" gold="700" days="2" art="LOA/LoaArt/attachment/kennels" officer="loa:huntsman"
+                name="{=loa_camp_att_kennels_name}Kennels"
+                description="{=loa_camp_att_kennels_text}Hounds that run with the outriders and smell trouble before it is seen. Opens the huntsman post.">
+      <Modifier stat="map_sight" value="1" kind="flat" />
+    </Attachment>
+    <Attachment id="loa:climbing_gear" gold="1000" days="3" art="LOA/LoaArt/attachment/climbing_gear" purpose="loa:explorer"
+                name="{=loa_camp_att_climbing_gear_name}Climbing gear"
+                description="{=loa_camp_att_climbing_gear_text}Ropes, hooks and spiked boots for the passes and the marshes. Needs the explorer purpose.">
+      <Modifier stat="provisions_terrain_cost" value="-0.15" />
+    </Attachment>
   </Upgrade>
 
-  <Upgrade id="loa:war_chest" order="50"
+  <Upgrade id="loa:war_chest" order="50" art="LOA/LoaArt/camp/war_chest"
            name="{=loa_camp_war_chest_name}War chest"
            description="{=loa_camp_war_chest_text}A locked chest and a paymaster to count what goes in it: the company keeps more of the gold it takes from beaten enemies.">
     <Tier gold="1500" days="4">
@@ -78,10 +143,26 @@
     <Tier gold="7000" days="8">
       <Modifier stat="battle_gold" value="0.30" />
     </Tier>
+
+    <Attachment id="loa:ledger_clerks" gold="1200" days="3" art="LOA/LoaArt/attachment/ledger_clerks" officer="loa:paymaster"
+                name="{=loa_camp_att_ledger_clerks_name}Ledger clerks"
+                description="{=loa_camp_att_ledger_clerks_text}Clerks who read every contract twice before the company signs it. Opens the paymaster post.">
+      <Modifier stat="contract_gold" value="0.05" />
+    </Attachment>
+    <Attachment id="loa:ransom_cages" gold="1500" days="3" art="LOA/LoaArt/attachment/ransom_cages" purpose="loa:brigand" officer="loa:man_haggler"
+                name="{=loa_camp_att_ransom_cages_name}Ransom cages"
+                description="{=loa_camp_att_ransom_cages_text}Strong cages on wheels, and a talker to sell what is in them. Needs the brigand purpose. Opens the man-haggler post.">
+      <Modifier stat="ransom_value" value="0.20" />
+    </Attachment>
+    <Attachment id="loa:letters_of_claim" gold="2000" days="4" art="LOA/LoaArt/attachment/letters_of_claim" purpose="loa:legitimist"
+                name="{=loa_camp_att_letters_of_claim_name}Letters of claim"
+                description="{=loa_camp_att_letters_of_claim_text}Sealed letters naming the company the servant of a rightful claim. Needs the legitimist purpose.">
+      <Modifier stat="contract_prestige" value="0.10" />
+    </Attachment>
   </Upgrade>
 
   <!-- Purposes -->
-  <Purpose id="loa:mercenary" order="10"
+  <Purpose id="loa:mercenary" order="10" art="LOA/LoaArt/purpose/mercenary"
            name="{=loa_purpose_mercenary_name}Mercenary"
            description="{=loa_purpose_mercenary_text}The company sells its swords. Bands know a paying employer when they see one."
            contracts="{=loa_purpose_mercenary_contracts}Escorts, garrison duty and battles for hire">
@@ -89,7 +170,7 @@
     <Modifier stat="band_refill_cost" value="-0.15" />
   </Purpose>
 
-  <Purpose id="loa:explorer" order="20"
+  <Purpose id="loa:explorer" order="20" art="LOA/LoaArt/purpose/explorer"
            name="{=loa_purpose_explorer_name}Explorer"
            description="{=loa_purpose_explorer_text}The company goes where the maps run out, travelling light and fast."
            contracts="{=loa_purpose_explorer_contracts}Surveys, lost ruins and long journeys">
@@ -97,25 +178,80 @@
     <Modifier stat="provisions_use" value="-0.10" />
   </Purpose>
 
-  <Purpose id="loa:freebooter" order="30"
+  <Purpose id="loa:freebooter" order="30" art="LOA/LoaArt/purpose/freebooter"
            name="{=loa_purpose_freebooter_name}Freebooter"
            description="{=loa_purpose_freebooter_text}The company fights for what it can carry off the field."
            contracts="{=loa_purpose_freebooter_contracts}Raids, bounties and plunder">
     <Modifier stat="battle_loot" value="0.20" />
   </Purpose>
 
-  <Purpose id="loa:scholar" order="40" upcoming="true"
+  <!-- U01: the last three had upcoming="true" and no bonus until their contract kinds exist. They now give plain
+       bonuses that work today; the design's Path XP and Scheme power wait for those systems. -->
+  <Purpose id="loa:scholar" order="40" art="LOA/LoaArt/purpose/scholar"
            name="{=loa_purpose_scholar_name}Scholar"
            description="{=loa_purpose_scholar_text}The company seeks old knowledge and the relics that hold it."
-           contracts="{=loa_purpose_scholar_contracts}Artifact hunts and expeditions to ruins" />
+           contracts="{=loa_purpose_scholar_contracts}Artifact hunts and expeditions to ruins">
+    <Modifier stat="troop_battle_xp" value="0.10" />
+    <Modifier stat="party_healing" value="0.15" />
+  </Purpose>
 
-  <Purpose id="loa:legitimist" order="50" upcoming="true"
+  <Purpose id="loa:legitimist" order="50" art="LOA/LoaArt/purpose/legitimist"
            name="{=loa_purpose_legitimist_name}Legitimist"
            description="{=loa_purpose_legitimist_text}The company serves a claim, and means to see it crowned."
-           contracts="{=loa_purpose_legitimist_contracts}Intrigue, envoys and service to claimants" />
+           contracts="{=loa_purpose_legitimist_contracts}Intrigue, envoys and service to claimants">
+    <Modifier stat="prestige_gain" value="0.10" />
+    <Modifier stat="contract_gold_missive" value="0.20" />
+  </Purpose>
 
-  <Purpose id="loa:brigand" order="60" upcoming="true"
+  <Purpose id="loa:brigand" order="60" art="LOA/LoaArt/purpose/brigand"
            name="{=loa_purpose_brigand_name}Brigand"
            description="{=loa_purpose_brigand_text}The company answers to no one, and the roads pay its way."
-           contracts="{=loa_purpose_brigand_contracts}Smuggling, extortion and ambushes" />
+           contracts="{=loa_purpose_brigand_contracts}Smuggling, extortion and ambushes">
+    <Modifier stat="contract_gold_deliver" value="0.20" />
+    <Modifier stat="ransom_value" value="0.15" />
+  </Purpose>
+
+  <!-- Officer posts (U01): a hero in the party fills one, and its bonus scales with their aptitude.
+       An attachment that names a post opens it; the chronicler is opened by the command tent's tier 2. -->
+  <Officer id="loa:captain_of_the_guard" order="10" skill="Leadership" second_skill="Tactics" traits="Valor" art="LOA/LoaArt/officer/captain_of_the_guard"
+           name="{=loa_officer_captain_of_the_guard_name}Captain of the guard"
+           description="{=loa_officer_captain_of_the_guard_text}Keeps the watch and the peace in camp: the men are steadier and bands cost less to bring back to strength.">
+    <Modifier stat="band_refill_cost" min="-0.02" max="-0.20" />
+    <Modifier stat="party_morale" min="1" max="10" kind="flat" />
+  </Officer>
+  <Officer id="loa:master_at_arms" order="20" skill="Leadership" second_skill="Athletics" traits="Valor" art="LOA/LoaArt/officer/master_at_arms"
+           name="{=loa_officer_master_at_arms_name}Master-at-arms"
+           description="{=loa_officer_master_at_arms_text}Drills the men every morning: the troops learn more from every fight.">
+    <Modifier stat="troop_battle_xp" min="0.02" max="0.30" />
+  </Officer>
+  <Officer id="loa:chief_forager" order="30" skill="Steward" second_skill="Scouting" traits="Generosity" art="LOA/LoaArt/officer/chief_forager"
+           name="{=loa_officer_chief_forager_name}Chief forager"
+           description="{=loa_officer_chief_forager_text}Finds food where others see none, and shares it fairly: the company eats less on the march.">
+    <Modifier stat="provisions_use" min="-0.02" max="-0.20" />
+  </Officer>
+  <Officer id="loa:physician" order="40" skill="Medicine" second_skill="Steward" traits="Mercy" art="LOA/LoaArt/officer/physician"
+           name="{=loa_officer_physician_name}Physician"
+           description="{=loa_officer_physician_text}Tends the struck down: fewer of them die of their wounds.">
+    <Modifier stat="battle_deaths" min="-0.02" max="-0.25" />
+  </Officer>
+  <Officer id="loa:huntsman" order="50" skill="Scouting" second_skill="Bow" art="LOA/LoaArt/officer/huntsman"
+           name="{=loa_officer_huntsman_name}Huntsman"
+           description="{=loa_officer_huntsman_text}Knows the wild places: rough ground costs the company less.">
+    <Modifier stat="provisions_terrain_cost" min="-0.02" max="-0.25" />
+  </Officer>
+  <Officer id="loa:paymaster" order="60" skill="Trade" second_skill="Steward" traits="Calculating" art="LOA/LoaArt/officer/paymaster"
+           name="{=loa_officer_paymaster_name}Paymaster"
+           description="{=loa_officer_paymaster_text}Haggles every contract up before the company signs it.">
+    <Modifier stat="contract_gold" min="0.02" max="0.15" />
+  </Officer>
+  <Officer id="loa:man_haggler" order="70" skill="Roguery" second_skill="Charm" art="LOA/LoaArt/officer/man_haggler"
+           name="{=loa_officer_man_haggler_name}Man-haggler"
+           description="{=loa_officer_man_haggler_text}Sells prisoners for the best price the market will bear.">
+    <Modifier stat="ransom_value" min="0.05" max="0.40" />
+  </Officer>
+  <Officer id="loa:chronicler" order="80" skill="Charm" second_skill="Leadership" traits="Honor" upgrade="loa:command_tent" tier="2" art="LOA/LoaArt/officer/chronicler"
+           name="{=loa_officer_chronicler_name}Chronicler"
+           description="{=loa_officer_chronicler_text}Writes down the company's deeds and makes sure the right people read them. Opened by the command tent's second tier.">
+    <Modifier stat="contract_prestige" min="0.02" max="0.25" />
+  </Officer>
 </Camp>

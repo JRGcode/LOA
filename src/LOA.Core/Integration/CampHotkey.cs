@@ -1,6 +1,7 @@
 using System;
 using LOA.Services;
 using LOA.Systems.Bands;
+using LOA.UI.Camp;
 using SandBox.View.Map;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.InputSystem;
@@ -9,11 +10,12 @@ using TaleWorlds.ScreenSystem;
 namespace LOA.Integration
 {
     /// <summary>
-    /// Opens the camp menu when X is pressed on the campaign map. SubModule.OnApplicationTick calls Tick each
-    /// frame. It only reads the key while the map's scene layer has focus and no menu, conversation or
-    /// battle is open, so X typed in a text box or another screen is ignored. No vanilla map hotkey uses X
-    /// (checked in refs/1.5.7 SandBox.View/Map/MapScreen.cs). The key is fixed for now; the Gauntlet camp
-    /// screen brings a rebindable one.
+    /// Opens the camp screen (U01) when X is pressed while the campaign map shows, in a menu too: the screen
+    /// opens and greys out what can't be done there. With the Camp screen switch off, X opens the camp menu as
+    /// before, which only opens on the open map. SubModule.OnApplicationTick calls Tick each frame. The key is
+    /// read from the map's scene layer, as vanilla's own map keys are, also in menus (refs/1.5.7
+    /// SandBox.View/Map/MapScreen.cs, TickNavigationInput from AfterWaitTick). It is ignored while a layer of
+    /// another screen has focus or the focused layer is typing into a text box. No vanilla map hotkey uses X.
     /// </summary>
     internal static class CampHotkey
     {
@@ -36,17 +38,25 @@ namespace LOA.Integration
                 }
 
                 var map = MapScreen.Instance;
-                if (map == null || !map.IsActive || map.IsInMenu || map.SceneLayer == null)
+                if (map == null || !map.IsActive || map.SceneLayer == null || ScreenManager.TopScreen != map)
                 {
                     return;
                 }
 
-                if (ScreenManager.FocusedLayer != map.SceneLayer || !map.SceneLayer.Input.IsKeyReleased(Key))
+                var focused = ScreenManager.FocusedLayer;
+                if (focused == null || focused.IsFocusedOnInput() || !(focused == map.SceneLayer || (map.IsInMenu && map.Layers.Contains(focused))))
                 {
                     return;
                 }
 
-                var reason = CampMenu.TryOpen();
+                if (!map.SceneLayer.Input.IsKeyReleased(Key) || CampScreenView.IsOpen)
+                {
+                    return;
+                }
+
+                var reason = LoaServices.Settings.CampScreenEnabled
+                    ? CampScreenView.TryOpen()
+                    : map.IsInMenu ? null : CampMenu.TryOpen();
                 if (reason != null)
                 {
                     LoaLog.Info("Bands", $"Camp hotkey: {reason}");

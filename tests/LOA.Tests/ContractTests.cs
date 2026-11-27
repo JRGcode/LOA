@@ -316,6 +316,46 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void AContractsMapArtLoadsAndFallsBackToItsTypesArt()
+        {
+            var set = _pack.Load(
+                "<Contract id=\"a:food\" type=\"deliver\" item=\"item:grain\" art=\"APack/Art/grain\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\" amount=\"5\"/></Contract>"
+                + "<Contract id=\"a:ride\" type=\"escort\" spawn=\"a:raiders\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\"/><Tier level=\"3\" gold=\"1\"/></Contract>"
+                + "<Contract id=\"a:bad\" type=\"missive\" art=\"../x.png\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"1\"/></Contract>");
+
+            Assert.Equal("APack/Art/grain", set.Contracts.Find("a:food")!.MapArt);
+            Assert.Equal(ContractTemplate.DefaultArt(ContractType.Escort), set.Contracts.Find("a:ride")!.MapArt);
+            Assert.Equal(3, set.Contracts.Find("a:ride")!.TopTier);
+            var bad = set.Contracts.Find("a:bad")!;
+            Assert.Null(bad.Art);
+            Assert.Equal(ContractTemplate.DefaultArt(ContractType.Missive), bad.MapArt);
+            Assert.Contains(set.Issues, i => i.Message.Contains("art=\"../x.png\""));
+            Assert.Equal(4, new[] { ContractType.BeatParties, ContractType.Deliver, ContractType.Escort, ContractType.Missive }
+                .Select(ContractTemplate.DefaultArt).Distinct().Count());
+        }
+
+        [Fact]
+        public void EveryShippedContractsMapArtIsAFileInTheModule()
+        {
+            var root = Path.Combine(ShippedContent.LoaPack, "..", "..", "..", "LOA.Core", "_Module");
+            var set = new ContentLoader(ScriptTypeRegistry.CreateDefault(), null).Load(new[] { new PackSource("LOA", ShippedContent.LoaPack) });
+            var contracts = set.Contracts.Entries.Select(e => e.Value).ToList();
+            Assert.NotEmpty(contracts);
+            foreach (var template in contracts)
+            {
+                var art = template.MapArt;
+                Assert.StartsWith("LOA/", art);
+                var file = Path.Combine(root, art.Substring(4).Replace('/', Path.DirectorySeparatorChar) + ".png");
+                Assert.True(File.Exists(file), $"{template.Id}: {file} is missing");
+            }
+
+            Assert.True(File.Exists(Path.Combine(root, "LoaArt", "contracts", "star.png")));
+            Assert.True(File.Exists(Path.Combine(root, "LoaArt", "contracts", "badge.png")));
+            Assert.True(File.Exists(Path.Combine(root, "LoaArt", "contracts", "badge_hover.png")));
+            Assert.True(File.Exists(Path.Combine(root, "LoaArt", "contracts", "tail.png")));
+        }
+
+        [Fact]
         public void TheMapShowsOneIconPerTownWithWork()
         {
             var set = _pack.Load(
@@ -335,6 +375,8 @@ namespace LOA.Tests
             Assert.Equal("General\\Icons\\Food", markers[0].Sprite);
             Assert.Equal("o1", markers[1].OfferId);
             Assert.Equal(ContractTemplate.DefaultIcon(ContractType.BeatParties), markers[1].Sprite);
+            Assert.Equal(ContractTemplate.DefaultArt(ContractType.Deliver), markers[0].Art);
+            Assert.Equal(1, markers[1].Tier);
             Assert.Empty(ContractMapMarkers.Build(Array.Empty<ContractOffer>(), set.Contracts.Find));
         }
 
@@ -351,6 +393,10 @@ namespace LOA.Tests
             Assert.True(ContractMapMarkers.Changed(new[] { a, b }, new[] { a }));
             Assert.True(ContractMapMarkers.Changed(new[] { a }, new[] { new ContractMarker("town_a", "o9", "a:x", "S1") }));
             Assert.True(ContractMapMarkers.Changed(new[] { a }, new[] { new ContractMarker("town_a", "o1", "a:x", "S9") }));
+            Assert.True(ContractMapMarkers.Changed(new[] { a }, new[] { new ContractMarker("town_a", "o1", "a:x", "S1", "LOA/x") }));
+            Assert.True(ContractMapMarkers.Changed(new[] { a }, new[] { new ContractMarker("town_a", "o1", "a:x", "S1", null, 2) }));
+            Assert.Equal(ContractMarker.MaxStars, new ContractMarker("t", "o", "a:x", "S", null, 9).Tier);
+            Assert.Equal(0, new ContractMarker("t", "o", "a:x", "S", null, -1).Tier);
         }
 
         [Fact]
@@ -740,6 +786,35 @@ namespace LOA.Tests
             Assert.Equal(Spawner().PreviewSize("a:raiders", 1) * 2, quote.EnemyMen);
             Assert.Equal(20, quote.PlayerMen);
             Assert.Equal(ContractService.DangerOf(quote.EnemyMen, 20), quote.Danger);
+        }
+
+        [Fact]
+        public void PayAndPrestigeForOneKindOfContractAddToTheGeneralBonus()
+        {
+            Use();
+            _modifiers.Add(new Modifier(StatKeys.ContractGold, 0.2f, ModifierKind.Percent, "test:gold", "Test"));
+            _modifiers.Add(new Modifier(StatKeys.ContractGoldBeatParties, 0.1f, ModifierKind.Percent, "test:fight", "Test"));
+            _modifiers.Add(new Modifier(StatKeys.ContractGoldDeliver, 1f, ModifierKind.Percent, "test:deliver", "Test"));
+            _modifiers.Add(new Modifier(StatKeys.ContractPrestigeBeatParties, 0.5f, ModifierKind.Percent, "test:fame", "Test"));
+            _modifiers.Add(new Modifier(StatKeys.ContractPrestigeMissive, 1f, ModifierKind.Percent, "test:missive", "Test"));
+            var offer = Post();
+
+            var quote = Service().Quote(offer)!;
+
+            // 500 x (1 + 0.2 + 0.1); the delivery bonus does not touch a fighting contract.
+            Assert.Equal(650, quote.Gold);
+            Assert.Equal(60, quote.Prestige);
+        }
+
+        [Theory]
+        [InlineData(ContractType.BeatParties, StatKeys.ContractGoldBeatParties, StatKeys.ContractPrestigeBeatParties)]
+        [InlineData(ContractType.Deliver, StatKeys.ContractGoldDeliver, StatKeys.ContractPrestigeDeliver)]
+        [InlineData(ContractType.Escort, StatKeys.ContractGoldEscort, StatKeys.ContractPrestigeEscort)]
+        [InlineData(ContractType.Missive, StatKeys.ContractGoldMissive, StatKeys.ContractPrestigeMissive)]
+        public void EachKindOfContractHasItsOwnPayAndPrestigeStat(ContractType type, string gold, string prestige)
+        {
+            Assert.Equal(gold, StatKeys.ContractGoldOf(type));
+            Assert.Equal(prestige, StatKeys.ContractPrestigeOf(type));
         }
 
         [Theory]

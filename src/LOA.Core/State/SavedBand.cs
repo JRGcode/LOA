@@ -6,7 +6,7 @@ using TaleWorlds.SaveSystem;
 namespace LOA.State
 {
     /// <summary>
-    /// One band as written to the save. Save id: base + 2 (State/SaveIds.md). Field ids 1 to 6 are fixed:
+    /// One band as written to the save. Save id: base + 2 (State/SaveIds.md). Field ids 1 to 7 are fixed:
     /// never renumber or reuse one. A band's current size isn't saved: it is reconciled with the roster on
     /// load. Created with GetUninitializedObject on load, so every field may be its default.
     /// </summary>
@@ -30,8 +30,13 @@ namespace LOA.State
         [SaveableField(6)]
         private string? _source;
 
-        public SavedBand(int number, string? templateId, string? troopId, int fullSize, double acquiredDay, string? source)
+        /// <summary>U01: the band's base size, one step of growth. 0 in saves from before growth: the full size then.</summary>
+        [SaveableField(7)]
+        private int _baseSize;
+
+        public SavedBand(int number, string? templateId, string? troopId, int fullSize, double acquiredDay, string? source, int baseSize = 0)
         {
+            _baseSize = baseSize;
             _number = number;
             _templateId = templateId;
             _troopId = troopId;
@@ -47,7 +52,7 @@ namespace LOA.State
                 throw new ArgumentNullException(nameof(band));
             }
 
-            return new SavedBand(band.Number, band.TemplateId, band.TroopId, band.FullSize, band.AcquiredDay, band.Source);
+            return new SavedBand(band.Number, band.TemplateId, band.TroopId, band.FullSize, band.AcquiredDay, band.Source, band.BaseSize);
         }
 
         /// <summary>Turns the record back into a band. Returns false, with a reason, for a record that can't be used.</summary>
@@ -73,7 +78,7 @@ namespace LOA.State
             }
 
             var day = double.IsNaN(_acquiredDay) || double.IsInfinity(_acquiredDay) ? 0d : _acquiredDay;
-            band = new Band(_number, _templateId!, _troopId!, _fullSize, day, _source ?? string.Empty);
+            band = new Band(_number, _templateId!, _troopId!, _fullSize, day, _source ?? string.Empty, _baseSize);
             error = string.Empty;
             return true;
         }

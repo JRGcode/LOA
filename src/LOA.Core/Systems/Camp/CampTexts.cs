@@ -15,6 +15,8 @@ namespace LOA.Systems.Camp
         {
             [StatKeys.PartySpeed] = "{=loa_stat_party_speed}Map speed",
             [StatKeys.RosterCapacity] = "{=loa_stat_roster_capacity}Bands in your company",
+            [StatKeys.BandUnitCap] = "{=loa_stat_band_unit_cap}Band unit cap",
+            [StatKeys.BandGrowCost] = "{=loa_stat_band_grow_cost}Band growth fees",
             [StatKeys.BandRecruitCost] = "{=loa_stat_band_recruit_cost}Band recruit prices",
             [StatKeys.BandRefillCost] = "{=loa_stat_band_refill_cost}Band refill prices",
             [StatKeys.ProvisionsUse] = "{=loa_stat_provisions_use}Provisions used on the march",
@@ -27,7 +29,37 @@ namespace LOA.Systems.Camp
             [StatKeys.BattleLoot] = "{=loa_stat_battle_loot}Value of battle loot",
             [StatKeys.ContractGold] = "{=loa_stat_contract_gold}Contract pay",
             [StatKeys.PrestigeGain] = "{=loa_stat_prestige_gain}Prestige gained",
+            [StatKeys.CampSlots] = "{=loa_stat_camp_slots}Building slots",
+            [StatKeys.ProvisionsPrice] = "{=loa_stat_provisions_price}Provisions prices",
+            [StatKeys.PartyMorale] = "{=loa_stat_party_morale}Party morale",
+            [StatKeys.RansomValue] = "{=loa_stat_ransom_value}Prisoner ransoms",
+            [StatKeys.TroopBattleXp] = "{=loa_stat_troop_battle_xp}Troop battle experience",
+            [StatKeys.ContractPrestige] = "{=loa_stat_contract_prestige}Contract Prestige",
+            [StatKeys.ContractGoldBeatParties] = "{=loa_stat_contract_gold_beat_parties}Pay from fighting contracts",
+            [StatKeys.ContractGoldDeliver] = "{=loa_stat_contract_gold_deliver}Pay from delivery contracts",
+            [StatKeys.ContractGoldEscort] = "{=loa_stat_contract_gold_escort}Pay from escort contracts",
+            [StatKeys.ContractGoldMissive] = "{=loa_stat_contract_gold_missive}Pay from missive contracts",
+            [StatKeys.ContractPrestigeBeatParties] = "{=loa_stat_contract_prestige_beat_parties}Prestige from fighting contracts",
+            [StatKeys.ContractPrestigeDeliver] = "{=loa_stat_contract_prestige_deliver}Prestige from delivery contracts",
+            [StatKeys.ContractPrestigeEscort] = "{=loa_stat_contract_prestige_escort}Prestige from escort contracts",
+            [StatKeys.ContractPrestigeMissive] = "{=loa_stat_contract_prestige_missive}Prestige from missive contracts",
         };
+
+        /// <summary>Why a company name was refused, for the rename box.</summary>
+        public static string CompanyNameFailureText(CompanyNameFailure failure)
+        {
+            switch (failure)
+            {
+                case CompanyNameFailure.Empty:
+                    return new TextObject("{=loa_company_name_empty}Give your company a name.").ToString();
+                case CompanyNameFailure.TooLong:
+                    return new TextObject("{=loa_company_name_too_long}The name can be at most {MAX} letters long.").SetTextVariable("MAX", CompanyName.MaxLength).ToString();
+                case CompanyNameFailure.BadCharacters:
+                    return new TextObject("{=loa_company_name_bad_characters}The name can't hold braces or angle brackets.").ToString();
+                default:
+                    return string.Empty;
+            }
+        }
 
         /// <summary>A stat's player-facing name, or its key when it has none.</summary>
         public static string StatName(string stat) => StatNames.TryGetValue(stat, out var text) ? new TextObject(text).ToString() : stat;
@@ -40,6 +72,148 @@ namespace LOA.Systems.Camp
         {
             var upgrade = camp.FindUpgrade(id);
             return upgrade == null ? id : NameOf(upgrade);
+        }
+
+        public static string NameOf(CampAttachmentTemplate attachment) => attachment.Name == null ? attachment.Id : new TextObject(attachment.Name).ToString();
+
+        public static string NameOf(CampOfficerTemplate post) => post.Name == null ? post.Id : new TextObject(post.Name).ToString();
+
+        public static string NameOfAttachment(string id, CampService camp)
+        {
+            var attachment = camp.FindAttachment(id);
+            return attachment == null ? id : NameOf(attachment);
+        }
+
+        /// <summary>What a build makes: the attachment's name, or the upgrade's.</summary>
+        public static string NameOfBuild(CampBuild build, CampService camp) =>
+            build.IsAttachment ? NameOfAttachment(build.AttachmentId!, camp) : NameOfUpgrade(build.UpgradeId, camp);
+
+        /// <summary>"Contract pay +2% to +15%": an officer post's bonus from aptitude 0 to 100.</summary>
+        public static string OfficerRange(CampOfficerTemplate post) =>
+            string.Join(", ", post.Modifiers.Select(m => new TextObject("{=loa_camp_officer_range}{STAT} {MIN} to {MAX}")
+                .SetTextVariable("STAT", StatName(m.Stat))
+                .SetTextVariable("MIN", Value(m.Min, m.Kind))
+                .SetTextVariable("MAX", Value(m.Max, m.Kind)).ToString()));
+
+        /// <summary>An officer post's bonus at one aptitude, "Contract pay +8.5%".</summary>
+        public static string OfficerEffects(CampOfficerTemplate post, int aptitude) =>
+            Effects(post.Modifiers.Select(m => new CampModifier(m.Stat, m.At(aptitude), m.Kind)));
+
+        private static string Value(float value, ModifierKind kind) => kind == ModifierKind.Percent
+            ? (value * 100f).ToString("+0.#;-0.#;0", CultureInfo.InvariantCulture) + "%"
+            : value.ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture);
+
+        public static string StepName(AptitudeStep step)
+        {
+            switch (step)
+            {
+                case AptitudeStep.Terrible:
+                    return new TextObject("{=loa_aptitude_terrible}Terrible").ToString();
+                case AptitudeStep.Poor:
+                    return new TextObject("{=loa_aptitude_poor}Poor").ToString();
+                case AptitudeStep.Average:
+                    return new TextObject("{=loa_aptitude_average}Average").ToString();
+                case AptitudeStep.Good:
+                    return new TextObject("{=loa_aptitude_good}Good").ToString();
+                default:
+                    return new TextObject("{=loa_aptitude_excellent}Excellent").ToString();
+            }
+        }
+
+        /// <summary>"Leadership 120: +24. Tactics 60: +6. Valor: +5. Aptitude 35 (Poor)."</summary>
+        public static string AptitudeBreakdown(CampOfficerTemplate post, string heroId, CampService camp)
+        {
+            var aptitude = camp.Aptitude(post, heroId);
+            var heroes = camp.Heroes;
+            var lines = new List<string>
+            {
+                new TextObject("{=loa_aptitude_main}{SKILL} {LEVEL}: +{POINTS} (1 per 5, up to {MAX})")
+                    .SetTextVariable("SKILL", heroes?.SkillName(post.Skill) ?? post.Skill)
+                    .SetTextVariable("LEVEL", heroes?.SkillOf(heroId, post.Skill) ?? 0)
+                    .SetTextVariable("POINTS", aptitude.Main)
+                    .SetTextVariable("MAX", OfficerAptitude.MainMax).ToString(),
+            };
+            if (post.SecondSkill != null)
+            {
+                lines.Add(new TextObject("{=loa_aptitude_second}{SKILL} {LEVEL}: +{POINTS} (1 per 10, up to {MAX})")
+                    .SetTextVariable("SKILL", heroes?.SkillName(post.SecondSkill) ?? post.SecondSkill)
+                    .SetTextVariable("LEVEL", heroes?.SkillOf(heroId, post.SecondSkill) ?? 0)
+                    .SetTextVariable("POINTS", aptitude.Second)
+                    .SetTextVariable("MAX", OfficerAptitude.SecondMax).ToString());
+            }
+
+            foreach (var trait in post.Traits)
+            {
+                var level = heroes?.TraitOf(heroId, trait.Trait) ?? 0;
+                var points = (trait.Reversed ? -level : level) * OfficerAptitude.PointsPerTraitLevel;
+                lines.Add(new TextObject("{=loa_aptitude_trait}{TRAIT} {LEVEL}: {POINTS}")
+                    .SetTextVariable("TRAIT", TraitName(trait, heroes))
+                    .SetTextVariable("LEVEL", level.ToString("+0;-0;0", CultureInfo.InvariantCulture))
+                    .SetTextVariable("POINTS", points.ToString("+0;-0;0", CultureInfo.InvariantCulture)).ToString());
+            }
+
+            lines.Add(new TextObject("{=loa_aptitude_total}Aptitude {APTITUDE} of 100: {STEP}")
+                .SetTextVariable("APTITUDE", aptitude.Total)
+                .SetTextVariable("STEP", StepName(aptitude.Step)).ToString());
+            return string.Join("\n", lines);
+        }
+
+        private static string TraitName(CampOfficerTrait trait, IPartyHeroes? heroes)
+        {
+            var text = heroes?.TraitName(trait.Trait) ?? trait.Trait;
+            return trait.Reversed
+                ? new TextObject("{=loa_aptitude_trait_against}{TRAIT} (against)").SetTextVariable("TRAIT", text).ToString()
+                : text;
+        }
+
+        /// <summary>Why an attachment can't be built, with the purpose it needs when that is why.</summary>
+        public static TextObject AttachmentFailure(CampFailure failure, CampAttachmentTemplate? attachment, CampService camp)
+        {
+            if (failure == CampFailure.WrongPurpose && attachment?.Purpose != null)
+            {
+                var purpose = camp.FindPurpose(attachment.Purpose);
+                return new TextObject("{=loa_camp_fail_att_purpose}Needs the {PURPOSE} purpose.")
+                    .SetTextVariable("PURPOSE", purpose == null ? attachment.Purpose : NameOf(purpose));
+            }
+
+            if (failure == CampFailure.NotBuilt && attachment != null)
+            {
+                return new TextObject("{=loa_camp_fail_att_not_built}Build the {UPGRADE} first.")
+                    .SetTextVariable("UPGRADE", NameOfUpgrade(attachment.UpgradeId, camp));
+            }
+
+            return Failure(failure);
+        }
+
+        /// <summary>Why a post can't be filled, with what opens it when it is closed.</summary>
+        public static TextObject OfficerFailure(CampFailure failure, CampOfficerTemplate? post, CampService camp) =>
+            failure == CampFailure.PostClosed && post != null ? PostOpener(post, camp) : Failure(failure);
+
+        /// <summary>"Opened by Reserve stores (Quartermaster's wagons)" or "Opened by Command tent, tier 2".</summary>
+        public static TextObject PostOpener(CampOfficerTemplate post, CampService camp)
+        {
+            var openers = camp.OpenersOf(post).Select(a => new TextObject("{=loa_camp_officer_opener_att}{ATTACHMENT} ({UPGRADE})")
+                .SetTextVariable("ATTACHMENT", NameOf(a))
+                .SetTextVariable("UPGRADE", NameOfUpgrade(a.UpgradeId, camp)).ToString()).ToList();
+            if (post.UpgradeId != null)
+            {
+                openers.Add(new TextObject("{=loa_camp_officer_opener_tier}{UPGRADE}, tier {TIER}")
+                    .SetTextVariable("UPGRADE", NameOfUpgrade(post.UpgradeId, camp))
+                    .SetTextVariable("TIER", System.Math.Max(1, post.Tier)).ToString());
+            }
+
+            var text = new TextObject("{=loa_camp_officer_opener}Opened by {LIST}.").SetTextVariable("LIST", string.Join(", ", openers));
+            var inactive = camp.OpenersOf(post).FirstOrDefault(a => camp.IsAttachmentBuilt(a.Id) && !camp.IsAttachmentActive(a));
+            if (inactive?.Purpose != null)
+            {
+                var purpose = camp.FindPurpose(inactive.Purpose);
+                text = new TextObject("{=loa_camp_officer_opener_purpose}{TEXT} {ATTACHMENT} works only under the {PURPOSE} purpose.")
+                    .SetTextVariable("TEXT", text.ToString())
+                    .SetTextVariable("ATTACHMENT", NameOf(inactive))
+                    .SetTextVariable("PURPOSE", purpose == null ? inactive.Purpose : NameOf(purpose));
+            }
+
+            return text;
         }
 
         /// <summary>"Provisions carried +25%, Provisions used on the march -5%".</summary>
@@ -61,7 +235,13 @@ namespace LOA.Systems.Camp
         {
             var text = new StringBuilder();
             var build = camp.State.Build;
-            if (build != null)
+            if (build != null && build.IsAttachment)
+            {
+                text.Append(new TextObject("{=loa_camp_building_att}Building: {ATTACHMENT}. {DAYS} day(s) left.")
+                    .SetTextVariable("ATTACHMENT", NameOfBuild(build, camp))
+                    .SetTextVariable("DAYS", build.DaysLeft));
+            }
+            else if (build != null)
             {
                 text.Append(new TextObject("{=loa_camp_building}Building: {UPGRADE}, tier {TIER}. {DAYS} day(s) left.")
                     .SetTextVariable("UPGRADE", NameOfUpgrade(build.UpgradeId, camp))
@@ -161,7 +341,7 @@ namespace LOA.Systems.Camp
 
             if (purpose.Upcoming)
             {
-                lines.Add(new TextObject("{=loa_camp_purpose_upcoming}Its bonuses come with contracts.").ToString());
+                lines.Add(new TextObject("{=loa_camp_purpose_upcoming}No bonus yet.").ToString());
             }
             else if (purpose.Modifiers.Count > 0)
             {
@@ -209,6 +389,22 @@ namespace LOA.Systems.Camp
                     return new TextObject("{=loa_camp_fail_same}That is already your company's purpose.");
                 case CampFailure.PurposeCooldown:
                     return new TextObject("{=loa_camp_fail_cooldown_short}Your company changed its purpose too recently.");
+                case CampFailure.NoFreeSlot:
+                    return new TextObject("{=loa_camp_fail_slots}Every building slot in your camp is taken. Raise the camp's central tent for more.");
+                case CampFailure.AlreadyBuilt:
+                    return new TextObject("{=loa_camp_fail_att_built}It is already built.");
+                case CampFailure.NotBuilt:
+                    return new TextObject("{=loa_camp_fail_not_built}It isn't built.");
+                case CampFailure.WrongPurpose:
+                    return new TextObject("{=loa_camp_fail_wrong_purpose}Your company's purpose doesn't allow it.");
+                case CampFailure.NoAttachmentSlot:
+                    return new TextObject("{=loa_camp_fail_att_slots}The building holds as many attachments as its tier, and has no room for another. Raise its tier for more.");
+                case CampFailure.PostClosed:
+                    return new TextObject("{=loa_camp_fail_post_closed}That post isn't open.");
+                case CampFailure.HeroUnavailable:
+                    return new TextObject("{=loa_camp_fail_hero}That hero isn't in your party, or can't serve now.");
+                case CampFailure.NoOfficer:
+                    return new TextObject("{=loa_camp_fail_no_officer}No one holds that post.");
                 default:
                     return new TextObject("{=loa_camp_fail_unknown}That can't be done now.");
             }

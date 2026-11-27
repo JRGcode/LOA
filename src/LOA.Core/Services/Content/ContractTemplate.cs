@@ -165,15 +165,39 @@ namespace LOA.Services.Content
         public string? ItemId { get; internal set; }
 
         /// <summary>
-        /// The sprite of its map icon (C09), e.g. "General\\Icons\\Food", or null for its type's default. Placeholder
-        /// art until LOA ships its own sprite sheet: see docs/art-needed.md.
+        /// The sprite of its map icon (C09), e.g. "General\\Icons\\Food", or null for its type's default. Drawn only
+        /// when its <see cref="MapArt"/> PNG is missing.
         /// </summary>
         public string? Icon { get; internal set; }
+
+        /// <summary>
+        /// The PNG of its map icon's work symbol, a path under the Modules folder without ".png", such as
+        /// "LOA/LoaArt/contracts/supply_run", or null for its type's default.
+        /// </summary>
+        public string? Art { get; internal set; }
+
+        /// <summary>The work symbol PNG to show: <see cref="Art"/>, or the type's default.</summary>
+        public string MapArt => Art ?? DefaultArt(Type);
+
+        /// <summary>LOA's work symbol PNG for a contract type (docs/art-needed.md rows 5 to 16).</summary>
+        public static string DefaultArt(ContractType type)
+        {
+            switch (type)
+            {
+                case ContractType.Deliver: return "LOA/LoaArt/contracts/delivery";
+                case ContractType.Escort: return "LOA/LoaArt/contracts/escort";
+                case ContractType.Missive: return "LOA/LoaArt/contracts/missive";
+                default: return "LOA/LoaArt/contracts/fight";
+            }
+        }
+
+        /// <summary>The highest tier level it has, for its map icon's stars. 0 with no tiers.</summary>
+        public int TopTier => Tiers.Count == 0 ? 0 : Tiers.Max(t => t.Level);
 
         /// <summary>The map icon to show: <see cref="Icon"/>, or the type's default.</summary>
         public string MapIcon => Icon ?? DefaultIcon(Type);
 
-        /// <summary>The placeholder map icon of a contract type: vanilla sprites until LOA's own art lands.</summary>
+        /// <summary>The fallback map sprite of a contract type, drawn when its PNG is missing.</summary>
         public static string DefaultIcon(ContractType type)
         {
             switch (type)

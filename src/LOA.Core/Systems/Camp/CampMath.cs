@@ -22,5 +22,27 @@ namespace LOA.Systems.Camp
 
         /// <summary>A value scaled by 1 + percent, never below 0 (battle_gold, battle_loot).</summary>
         public static float Scaled(float value, float percent) => Math.Max(0f, value * (1f + percent));
+
+        /// <summary>
+        /// The level whose bonuses the camp screen's detail panel shows. A level the player clicked (1 to max) wins;
+        /// otherwise (0, or out of range) the level built now, or level 1 when nothing is built yet.
+        /// </summary>
+        public static int ViewedTier(int clicked, int built, int max)
+        {
+            if (max <= 0)
+            {
+                return 0;
+            }
+
+            if (clicked >= 1 && clicked <= max)
+            {
+                return clicked;
+            }
+
+            return Math.Max(1, Math.Min(built, max));
+        }
+
+        /// <summary>True when the company should be asked to choose a purpose: it has none and there is one to choose.</summary>
+        public static bool NeedsPurpose(string? purposeId, int purposeCount) => purposeId == null && purposeCount > 0;
     }
 }

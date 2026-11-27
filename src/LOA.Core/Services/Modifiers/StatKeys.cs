@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LOA.Services.Content;
 
 namespace LOA.Services.Modifiers
 {
@@ -10,6 +11,12 @@ namespace LOA.Services.Modifiers
 
         /// <summary>Extra bands the party can hold, on top of the base 3. Flat; read by BandService.</summary>
         public const string RosterCapacity = "roster_capacity";
+
+        /// <summary>How many times its base size a band can grow to, on top of the base 2. Flat; read by BandService.</summary>
+        public const string BandUnitCap = "band_unit_cap";
+
+        /// <summary>The fee for growing a band by one base size. Percent; read by BandService.</summary>
+        public const string BandGrowCost = "band_grow_cost";
 
         /// <summary>The price of recruiting a band from the camp. Percent (-0.10 = 10% cheaper); read by CampRecruitment.</summary>
         public const string BandRecruitCost = "band_recruit_cost";
@@ -46,6 +53,53 @@ namespace LOA.Services.Modifiers
 
         /// <summary>Prestige gained from any source. Percent; read by PrestigeStore.</summary>
         public const string PrestigeGain = "prestige_gain";
+
+        /// <summary>Building slots in the camp, on top of the base 1. Flat; given by the central building's tiers, read by CampService.</summary>
+        public const string CampSlots = "camp_slots";
+
+        /// <summary>The price of provisions in towns. Percent (-0.10 = 10% cheaper); read by ProvisionsBehavior (U01).</summary>
+        public const string ProvisionsPrice = "provisions_price";
+
+        /// <summary>The party's morale. Flat points; read by LoaPartyMoraleModel (U01).</summary>
+        public const string PartyMorale = "party_morale";
+
+        /// <summary>The gold the player gets for selling prisoners. Percent; read by LoaRansomValueModel (U01).</summary>
+        public const string RansomValue = "ransom_value";
+
+        /// <summary>The battle experience the party's troops earn from hits. Percent; read by LoaCombatXpModel (U01).</summary>
+        public const string TroopBattleXp = "troop_battle_xp";
+
+        /// <summary>The Prestige a finished contract gives. Percent; read by ContractService (U01).</summary>
+        public const string ContractPrestige = "contract_prestige";
+
+        // U01: pay and Prestige from one kind of contract, on top of contract_gold and contract_prestige. Percent;
+        // read by ContractService through ContractGoldOf and ContractPrestigeOf.
+        public const string ContractGoldBeatParties = "contract_gold_beat_parties";
+        public const string ContractGoldDeliver = "contract_gold_deliver";
+        public const string ContractGoldEscort = "contract_gold_escort";
+        public const string ContractGoldMissive = "contract_gold_missive";
+        public const string ContractPrestigeBeatParties = "contract_prestige_beat_parties";
+        public const string ContractPrestigeDeliver = "contract_prestige_deliver";
+        public const string ContractPrestigeEscort = "contract_prestige_escort";
+        public const string ContractPrestigeMissive = "contract_prestige_missive";
+
+        /// <summary>The stat for the pay from one kind of contract.</summary>
+        public static string ContractGoldOf(ContractType type) => type switch
+        {
+            ContractType.Deliver => ContractGoldDeliver,
+            ContractType.Escort => ContractGoldEscort,
+            ContractType.Missive => ContractGoldMissive,
+            _ => ContractGoldBeatParties,
+        };
+
+        /// <summary>The stat for the Prestige from one kind of contract.</summary>
+        public static string ContractPrestigeOf(ContractType type) => type switch
+        {
+            ContractType.Deliver => ContractPrestigeDeliver,
+            ContractType.Escort => ContractPrestigeEscort,
+            ContractType.Missive => ContractPrestigeMissive,
+            _ => ContractPrestigeBeatParties,
+        };
     }
 
     /// <summary>A stat's rules. For now only the cap on LOA's summed percent bonus.</summary>
@@ -73,6 +127,9 @@ namespace LOA.Services.Modifiers
         {
             new StatDefinition(StatKeys.PartySpeed, 0.40f),
             new StatDefinition(StatKeys.RosterCapacity, null),
+            new StatDefinition(StatKeys.CampSlots, null),
+            new StatDefinition(StatKeys.BandUnitCap, null),
+            new StatDefinition(StatKeys.BandGrowCost, null),
             new StatDefinition(StatKeys.BandRecruitCost, null),
             new StatDefinition(StatKeys.BandRefillCost, null),
             new StatDefinition(StatKeys.ProvisionsUse, null),
@@ -85,6 +142,19 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.BattleLoot, null),
             new StatDefinition(StatKeys.ContractGold, null),
             new StatDefinition(StatKeys.PrestigeGain, null),
+            new StatDefinition(StatKeys.ProvisionsPrice, null),
+            new StatDefinition(StatKeys.PartyMorale, null),
+            new StatDefinition(StatKeys.RansomValue, null),
+            new StatDefinition(StatKeys.TroopBattleXp, null),
+            new StatDefinition(StatKeys.ContractPrestige, null),
+            new StatDefinition(StatKeys.ContractGoldBeatParties, null),
+            new StatDefinition(StatKeys.ContractGoldDeliver, null),
+            new StatDefinition(StatKeys.ContractGoldEscort, null),
+            new StatDefinition(StatKeys.ContractGoldMissive, null),
+            new StatDefinition(StatKeys.ContractPrestigeBeatParties, null),
+            new StatDefinition(StatKeys.ContractPrestigeDeliver, null),
+            new StatDefinition(StatKeys.ContractPrestigeEscort, null),
+            new StatDefinition(StatKeys.ContractPrestigeMissive, null),
         };
     }
 }

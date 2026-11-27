@@ -20,6 +20,10 @@ namespace LOA.Integration.Settings
 
         public bool BandsEnabled => Current.BandsEnabled;
 
+        public bool CampScreenEnabled => Current.CampScreenEnabled;
+
+        public bool OfficersEnabled => Current.OfficersEnabled;
+
         public bool ProvisionsEnabled => Current.ProvisionsEnabled;
 
         public bool AdventurerWagesOff => Current.AdventurerWagesOff;

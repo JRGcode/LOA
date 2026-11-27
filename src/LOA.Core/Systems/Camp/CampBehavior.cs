@@ -24,6 +24,9 @@ namespace LOA.Systems.Camp
         private const string BuildPaidKey = "loa_camp_build_paid";
         private const string PurposeKey = "loa_camp_purpose";
         private const string PurposeDayKey = "loa_camp_purpose_day";
+        private const string AttachmentsKey = "loa_camp_attachments";
+        private const string BuildAttachmentKey = "loa_camp_build_attachment";
+        private const string OfficersKey = "loa_camp_officers";
 
         private List<string> _savedUpgrades = new List<string>();
         private string _savedBuild = string.Empty;
@@ -32,6 +35,9 @@ namespace LOA.Systems.Camp
         private int _savedBuildPaid;
         private string _savedPurpose = string.Empty;
         private double _savedPurposeDay = -1;
+        private List<string> _savedAttachments = new List<string>();
+        private string _savedBuildAttachment = string.Empty;
+        private List<string> _savedOfficers = new List<string>();
 
         private bool? _applied;
         private bool _loggedTickFailure;
@@ -58,6 +64,9 @@ namespace LOA.Systems.Camp
                     _savedBuildPaid = state.Build?.GoldPaid ?? 0;
                     _savedPurpose = state.PurposeId ?? string.Empty;
                     _savedPurposeDay = state.PurposeDay ?? -1;
+                    _savedAttachments = state.SaveAttachments();
+                    _savedBuildAttachment = state.Build?.AttachmentId ?? string.Empty;
+                    _savedOfficers = state.SaveOfficers();
                 }
 
                 // A save from before C05 has none of these keys, so the camp starts empty with no purpose.
@@ -68,6 +77,11 @@ namespace LOA.Systems.Camp
                 dataStore.SyncData(BuildPaidKey, ref _savedBuildPaid);
                 dataStore.SyncData(PurposeKey, ref _savedPurpose);
                 dataStore.SyncData(PurposeDayKey, ref _savedPurposeDay);
+
+                // U01. A save from before U01 has none of these: no attachments, no attachment build, no officers.
+                dataStore.SyncData(AttachmentsKey, ref _savedAttachments);
+                dataStore.SyncData(BuildAttachmentKey, ref _savedBuildAttachment);
+                dataStore.SyncData(OfficersKey, ref _savedOfficers);
             }
             catch (Exception ex)
             {
@@ -81,14 +95,15 @@ namespace LOA.Systems.Camp
             {
                 LoaServices.UseDaysInYear(CampaignTime.DaysInYear);
                 var skipped = LoaServices.CampState.Load(_savedUpgrades, _savedBuild, _savedBuildTier, _savedBuildDays, _savedBuildPaid,
-                    _savedPurpose, _savedPurposeDay);
+                    _savedPurpose, _savedPurposeDay, _savedAttachments, _savedBuildAttachment, _savedOfficers);
                 if (skipped > 0)
                 {
                     LoaLog.Warn(SystemName, $"Skipped {skipped} damaged camp entries in the save");
                 }
 
                 var state = LoaServices.CampState;
-                LoaLog.Info(SystemName, $"Loaded the camp: {state.Tiers.Count} upgrade(s) built, building {state.Build?.UpgradeId ?? "nothing"}, purpose {state.PurposeId ?? "none"}");
+                LoaLog.Info(SystemName, $"Loaded the camp: {state.Tiers.Count} upgrade(s) and {state.Attachments.Count} attachment(s) built, building "
+                    + $"{state.Build?.AttachmentId ?? state.Build?.UpgradeId ?? "nothing"}, purpose {state.PurposeId ?? "none"}, {state.Officers.Count} officer(s)");
                 Sync(force: true);
             }
             catch (Exception ex)
@@ -103,10 +118,30 @@ namespace LOA.Systems.Camp
             try
             {
                 Sync(force: false);
+                DropMissingOfficers();
             }
             catch (Exception ex)
             {
                 LogTickFailure(ex);
+            }
+        }
+
+        /// <summary>An officer who has left the party, been captured or died leaves their post, with a message.</summary>
+        private static void DropMissingOfficers()
+        {
+            if (!CampUpgradeMenu.Applies() || LoaServices.CampState.Officers.Count == 0)
+            {
+                return;
+            }
+
+            var camp = LoaServices.Camp;
+            foreach (var gone in camp.DropMissingOfficers())
+            {
+                var post = camp.FindOfficer(gone.Key);
+                LoaLog.Info(SystemName, $"{gone.Value} left the post {gone.Key}: no longer in the party");
+                CampMenu.Message(new TextObject("{=loa_camp_officer_left}{HERO} can no longer serve as {POST}, and the post is empty.")
+                    .SetTextVariable("HERO", camp.Heroes?.NameOf(gone.Value) ?? gone.Value)
+                    .SetTextVariable("POST", post == null ? gone.Key : CampTexts.NameOf(post)));
             }
         }
 
@@ -125,16 +160,17 @@ namespace LOA.Systems.Camp
                 var result = camp.AdvanceDay();
                 if (result != null && build != null)
                 {
+                    var what = build.AttachmentId ?? $"{build.UpgradeId} tier {build.Tier}";
                     if (result.Finished)
                     {
-                        LoaLog.Info(SystemName, $"Finished building {build.UpgradeId} tier {build.Tier}");
-                        CampMenu.Message(CampUpgradeMenu.Finished(camp, build.UpgradeId, build.Tier));
+                        LoaLog.Info(SystemName, $"Finished building {what}");
+                        CampMenu.Message(CampUpgradeMenu.Finished(camp, build));
                     }
                     else
                     {
-                        LoaLog.Warn(SystemName, $"{build.UpgradeId} tier {build.Tier} is no longer in the content; refunded {result.Gold} gold");
+                        LoaLog.Warn(SystemName, $"{what} is no longer in the content; refunded {result.Gold} gold");
                         CampMenu.Message(new TextObject("{=loa_camp_build_gone}{UPGRADE} can no longer be built. {GOLD} denars are returned to you.")
-                            .SetTextVariable("UPGRADE", build.UpgradeId)
+                            .SetTextVariable("UPGRADE", build.AttachmentId ?? build.UpgradeId)
                             .SetTextVariable("GOLD", result.Gold));
                     }
                 }

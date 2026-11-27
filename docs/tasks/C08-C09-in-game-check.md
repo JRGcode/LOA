@@ -72,6 +72,9 @@ The contracts and when towns post them:
 | --- | --- | --- |
 | 24 | Load a C07 save that holds a contract | It loads with no errors and the held contract still works. Old boards are gone, and new offers post the C08 way |
 | 25 | Play a non-adventurer (vanilla) character | No boards, no contract lines and no map icons |
+| 26a | Look at the contract icons on the map (new: the art pass) | Each icon is LOA's own art: a dark bronze-rimmed badge with a painted symbol (crossed swords for fighting, a cart for delivery, a rider for escort, a sealed letter for a missive, and their own symbols for Clear the road, Restore order, Grain for the town, Defend a village, Hunt the bandits and Bounty hunt). A small tail under the badge points down at the town. No vanilla sword or horse-head icons |
+| 26b | Look at the stars on each icon | Gold stars across the lower half of the badge, one per tier: one star for a tier 1 offer, two for tier 2, three for tier 3. Hover over it: the hint's "(tier N)" matches the stars. No star with a number in it |
+| 26c | Move the cursor over an icon and off again | The badge brightens while the cursor is on it and goes back when it leaves. The hint shows as before, and a click still moves the camera |
 | 26 | Play normally for a game week or two | No crashes, and nothing at error level in the log. No raiders or patrols stay on the map after their contract or lifetime ends |
 
 - [ ] A human has run this check

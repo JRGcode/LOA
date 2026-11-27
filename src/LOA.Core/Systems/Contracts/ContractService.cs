@@ -299,10 +299,10 @@ namespace LOA.Systems.Contracts
 
             var factor = PayFactor(offer.GiverId);
             var player = _world.PlayerPartySize;
-            var prestige = (int)PrestigeStore.Raised(tier.Prestige, _modifiers);
+            var prestige = RaisedPrestige(tier.Prestige, template.Type);
             if (template.Type == ContractType.Deliver)
             {
-                return new ContractQuote(template, tier, RaisedGold(tier.Gold * factor), prestige, 0, player, ContractDanger.Low,
+                return new ContractQuote(template, tier, RaisedGold(tier.Gold * factor, template.Type), prestige, 0, player, ContractDanger.Low,
                     factor, _world.IsLord(offer.GiverId), _world.PlayerItemCount(template.ItemId!));
             }
 
@@ -310,7 +310,7 @@ namespace LOA.Systems.Contracts
             var enemy = template.BeatsParties
                 ? (_spawner.PreviewSize(template.SpawnId, tier.Level) ?? 0) * offer.Parties
                 : template.AmbushSpawnId == null ? 0 : _spawner.PreviewSize(template.AmbushSpawnId, tier.Level) ?? 0;
-            return new ContractQuote(template, tier, RaisedGold(tier.Gold * factor), prestige, enemy, player, DangerOf(enemy, player),
+            return new ContractQuote(template, tier, RaisedGold(tier.Gold * factor, template.Type), prestige, enemy, player, DangerOf(enemy, player),
                 factor, _world.IsLord(offer.GiverId));
         }
 
@@ -745,7 +745,7 @@ namespace LOA.Systems.Contracts
             var now = _clock.Now;
             var id = ContractIdPrefix + _state.TakeId();
             var contract = new ActiveContract(id, template.Id, tier.Level, giverId, townId, targetId, parties, now, now + template.Days,
-                RaisedGold(tier.Gold * PayFactor(giverId)), (int)PrestigeStore.Raised(tier.Prestige, _modifiers), tier.Relation, tier.FailRelation);
+                RaisedGold(tier.Gold * PayFactor(giverId), template.Type), RaisedPrestige(tier.Prestige, template.Type), tier.Relation, tier.FailRelation);
 
             var warnings = new List<string>();
             var escort = template.Type == ContractType.Escort;
@@ -1154,7 +1154,24 @@ namespace LOA.Systems.Contracts
             return open.Count == 0 ? null : PickWeighted(open, t => t.Level);
         }
 
-        private int RaisedGold(float gold) => (int)Math.Max(0, Math.Round(_modifiers.Calculate(StatKeys.ContractGold).ApplyTo(gold)));
+        /// <summary>
+        /// A contract's Prestige: contract_prestige and the one for its kind (U01: Letters of claim, the Chronicler,
+        /// a purpose), added together, then the general prestige_gain modifiers.
+        /// </summary>
+        private int RaisedPrestige(float prestige, ContractType type) =>
+            (int)PrestigeStore.Raised(Raised(prestige, StatKeys.ContractPrestige, StatKeys.ContractPrestigeOf(type)), _modifiers);
+
+        /// <summary>A contract's pay: contract_gold and the one for its kind, added together.</summary>
+        private int RaisedGold(float gold, ContractType type) =>
+            (int)Math.Max(0, Math.Round(Raised(gold, StatKeys.ContractGold, StatKeys.ContractGoldOf(type))));
+
+        /// <summary>A value raised by two stats whose bonuses add, as one stack: (base + flats) x (1 + percents).</summary>
+        private float Raised(float value, string general, string kind)
+        {
+            var a = _modifiers.Calculate(general);
+            var b = _modifiers.Calculate(kind);
+            return (value + a.FlatTotal + b.FlatTotal) * (1f + a.PercentTotal + b.PercentTotal);
+        }
 
         private T PickWeighted<T>(IReadOnlyList<T> items, Func<T, int> weight)
         {

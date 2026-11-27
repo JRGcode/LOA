@@ -9,7 +9,7 @@ using TaleWorlds.Library;
 namespace LOA.Integration.Console
 {
     /// <summary>
-    /// Debug commands for the camp's upgrades and purpose (C05). Plain English, as console output is developer
+    /// Debug commands for the camp's upgrades and purpose (C05), attachments and officers (U01). Plain English, as console output is developer
     /// tooling. Pattern as in LoaProvisionCommands (CommandLineFunctionality in refs/1.5.7).
     /// </summary>
     internal static class LoaCampCommands
@@ -30,7 +30,22 @@ namespace LOA.Integration.Console
             var build = camp.State.Build;
             text.Append('\n').Append(build == null
                 ? "Building: nothing"
-                : $"Building: {build.UpgradeId} tier {build.Tier}, {build.DaysLeft} day(s) left, {build.GoldPaid} gold paid");
+                : build.IsAttachment
+                    ? $"Building: attachment {build.AttachmentId} at {build.UpgradeId}, {build.DaysLeft} day(s) left, {build.GoldPaid} gold paid"
+                    : $"Building: {build.UpgradeId} tier {build.Tier}, {build.DaysLeft} day(s) left, {build.GoldPaid} gold paid");
+            var built = camp.Attachments.Where(a => camp.IsAttachmentBuilt(a.Id)).ToList();
+            text.Append('\n').Append($"Attachments built: {built.Count}");
+            foreach (var a in built)
+            {
+                text.Append('\n').Append($"  {a.Id} at {a.UpgradeId}{(camp.IsAttachmentActive(a) ? string.Empty : " (idle: wrong purpose)")}");
+            }
+
+            text.Append('\n').Append($"Officers: {camp.State.Officers.Count} (switch {LoaServices.Settings.OfficersEnabled}, applies {camp.OfficersApply})");
+            foreach (var o in camp.State.Officers)
+            {
+                text.Append('\n').Append($"  {o.Key}: {o.Value}");
+            }
+
             text.Append('\n').Append($"Purpose: {camp.State.PurposeId ?? "none"}"
                 + $", next change costs {camp.PurposeCost} gold"
                 + $", cooldown {camp.PurposeCooldownLeft.ToString("0.#", CultureInfo.InvariantCulture)} of {camp.PurposeCooldownDays.ToString("0.#", CultureInfo.InvariantCulture)} day(s)");
@@ -67,6 +82,122 @@ namespace LOA.Integration.Console
                 ? $"{result.Id} is now tier {result.Tier}."
                 : $"No camp upgrade {args[0]}. Known: {string.Join(", ", LoaServices.Camp.Upgrades.Select(u => u.Id))}.";
         });
+
+        /// <summary>loa.officers lists every post: open or closed, its holder and their aptitude, and who could hold it.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("officers", "loa")]
+        public static string Officers(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var camp = LoaServices.Camp;
+            var heroes = camp.Heroes;
+            var text = new StringBuilder($"Officers switch {LoaServices.Settings.OfficersEnabled}, applies {camp.OfficersApply}. Posts: {camp.Officers.Count}");
+            foreach (var post in camp.Officers)
+            {
+                var holder = camp.OfficerOf(post.Id);
+                var state = camp.IsPostOpen(post) ? "open" : camp.IsPostAvailable(post) ? "closed (opener idle)" : "closed";
+                text.Append('\n').Append($"{post.Id} [{state}]: ");
+                text.Append(holder == null ? "empty" : $"{heroes?.NameOf(holder) ?? holder} ({holder}), aptitude {camp.Aptitude(post, holder).Total}");
+                var candidates = camp.Candidates(post);
+                if (candidates.Count > 0)
+                {
+                    text.Append('\n').Append("  could serve: ").Append(string.Join(", ",
+                        candidates.Select(c => $"{heroes?.NameOf(c.HeroId) ?? c.HeroId} ({c.HeroId}) {c.Aptitude.Total} {c.Aptitude.Step}")));
+                }
+            }
+
+            return text.ToString();
+        });
+
+        /// <summary>loa.assign_officer &lt;post&gt; &lt;hero id or name&gt; puts a hero in a post.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("assign_officer", "loa")]
+        public static string AssignOfficer(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count < 2)
+            {
+                return "Usage: loa.assign_officer <post id> <hero id or name>, for example loa.assign_officer loa:physician Ira. loa.officers lists both.";
+            }
+
+            var camp = LoaServices.Camp;
+            var hero = FindHero(camp, string.Join(" ", args.Skip(1)));
+            if (hero == null)
+            {
+                return $"No hero in your party matches {string.Join(" ", args.Skip(1))}.";
+            }
+
+            var result = camp.AssignOfficer(args[0], hero);
+            return result.Ok ? $"{camp.Heroes?.NameOf(hero) ?? hero} now holds {args[0]}." : $"Can't: {result.Failure}.";
+        });
+
+        /// <summary>loa.remove_officer &lt;post&gt; empties a post.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("remove_officer", "loa")]
+        public static string RemoveOfficer(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count < 1)
+            {
+                return "Usage: loa.remove_officer <post id>";
+            }
+
+            var result = LoaServices.Camp.RemoveOfficer(args[0]);
+            return result.Ok ? $"{args[0]} is empty." : $"Can't: {result.Failure}.";
+        });
+
+        /// <summary>loa.build_attachment &lt;id&gt; starts building an attachment, paying as the camp screen does.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("build_attachment", "loa")]
+        public static string BuildAttachment(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count < 1)
+            {
+                return "Usage: loa.build_attachment <attachment id>. " + KnownAttachments();
+            }
+
+            var result = LoaServices.Camp.StartAttachment(args[0]);
+            return result.Ok
+                ? $"Building {args[0]} for {result.Gold} gold. loa.finish_build finishes it now."
+                : $"Can't: {result.Failure}. " + (result.Failure == CampFailure.NotFound ? KnownAttachments() : string.Empty);
+        });
+
+        /// <summary>loa.take_down_attachment &lt;id&gt; takes down a built attachment for half its price back.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("take_down_attachment", "loa")]
+        public static string TakeDownAttachment(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count < 1)
+            {
+                return "Usage: loa.take_down_attachment <attachment id>";
+            }
+
+            var result = LoaServices.Camp.TakeDownAttachment(args[0]);
+            return result.Ok ? $"Took down {args[0]}; {result.Gold} gold back." : $"Can't: {result.Failure}.";
+        });
+
+        /// <summary>loa.set_attachment &lt;id&gt; [0|1] builds or removes an attachment at no cost.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("set_attachment", "loa")]
+        public static string SetAttachment(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count < 1 || (args.Count > 1 && args[1] != "0" && args[1] != "1"))
+            {
+                return "Usage: loa.set_attachment <attachment id> [0|1]. 1, the default, builds it free; 0 removes it. " + KnownAttachments();
+            }
+
+            var built = args.Count < 2 || args[1] == "1";
+            var result = LoaServices.Camp.SetAttachment(args[0], built);
+            return result.Ok ? $"{args[0]} is {(built ? "built" : "gone")}." : $"Can't: {result.Failure}. " + KnownAttachments();
+        });
+
+        private static string KnownAttachments() =>
+            $"Known: {string.Join(", ", LoaServices.Camp.Attachments.Select(a => a.Id))}.";
+
+        /// <summary>A hero in the party by id, or by name ignoring case.</summary>
+        private static string? FindHero(CampService camp, string key)
+        {
+            var heroes = camp.Heroes;
+            if (heroes == null)
+            {
+                return null;
+            }
+
+            var ids = heroes.HeroIds();
+            return ids.FirstOrDefault(id => id == key)
+                ?? ids.FirstOrDefault(id => string.Equals(heroes.NameOf(id), key, System.StringComparison.CurrentCultureIgnoreCase));
+        }
 
         /// <summary>loa.reset_purpose_cooldown lets the purpose change at once.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("reset_purpose_cooldown", "loa")]

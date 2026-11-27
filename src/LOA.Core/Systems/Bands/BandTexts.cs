@@ -16,6 +16,9 @@ namespace LOA.Systems.Bands
         /// <summary>The coin icon, set on each text that shows a price, as GuardsCampaignBehavior does in refs/1.5.7.</summary>
         public const string GoldIcon = "{=!}<img src=\"General\\Icons\\Coin@2x\" extend=\"6\">";
 
+        /// <summary>The provisions icon, vanilla's food sprite, for rich text.</summary>
+        public const string ProvisionsIcon = "{=!}<img src=\"General\\Icons\\Food@2x\" extend=\"6\">";
+
         /// <summary>The band's display name: the template's name if it has one, otherwise the troop's.</summary>
         public static string NameOf(string templateId, string troopId)
         {
@@ -67,6 +70,10 @@ namespace LOA.Systems.Bands
                     return new TextObject("{=loa_band_fail_provisions}You don't have enough provisions.");
                 case BandFailure.NoProvisions:
                     return new TextObject("{=loa_band_fail_no_provisions}Provisions are switched off.");
+                case BandFailure.AtUnitCap:
+                    return new TextObject("{=loa_band_fail_unit_cap}This band is at your unit cap. Camp upgrades such as the Barracks tents raise it.");
+                case BandFailure.AtBaseSize:
+                    return new TextObject("{=loa_band_fail_base_size}This band is at its smallest size.");
                 case BandFailure.NotRecruitable:
                     return new TextObject("{=loa_band_fail_not_recruitable}You can't recruit this band. Only your own people's bands, and bands won to your banner, march with you.");
                 default:
@@ -93,12 +100,12 @@ namespace LOA.Systems.Bands
         }
 
         /// <summary>A price's parts, one per line, for a menu tooltip or list hint.</summary>
-        public static TextObject PriceTooltip(PriceQuote quote, bool inProvisions = false)
+        public static TextObject PriceTooltip(PriceQuote quote, bool inProvisions = false, TextObject? baseLabel = null)
         {
             var lines = new StringBuilder();
-            var label = inProvisions
+            var label = baseLabel ?? (inProvisions
                 ? new TextObject("{=loa_price_base_provisions}Provisions: {PER_MAN} per man × {MEN} = {BASE}")
-                : new TextObject("{=loa_price_base}Recruit price: {PER_MAN} per man × {MEN} = {BASE}");
+                : new TextObject("{=loa_price_base}Recruit price: {PER_MAN} per man × {MEN} = {BASE}"));
             lines.Append(label
                 .SetTextVariable("PER_MAN", quote.PerMan)
                 .SetTextVariable("MEN", quote.Men)
@@ -127,6 +134,50 @@ namespace LOA.Systems.Bands
 
             lines.Append('\n').Append(new TextObject("{=loa_price_total}Total: {TOTAL}").SetTextVariable("TOTAL", quote.Total));
             return new TextObject("{=loa_price_tooltip}{LINES}").SetTextVariable("LINES", lines.ToString());
+        }
+
+        /// <summary>A band's size line: its men, its full size and the most it can grow to.</summary>
+        public static TextObject SizeLine(Band band, int maxSize, int unitCap) =>
+            new TextObject("{=loa_band_size_line}Full size {FULL} of {MAX} (unit cap {CAP} × {STEP})")
+                .SetTextVariable("FULL", band.FullSize)
+                .SetTextVariable("MAX", maxSize)
+                .SetTextVariable("CAP", unitCap)
+                .SetTextVariable("STEP", band.BaseSize);
+
+        /// <summary>The hint on a band's Grow button: what growing does, the unit cap and its sources, and the fee.</summary>
+        public static TextObject GrowHint(Band band, int maxSize, int unitCap, StatBreakdown capSources, PriceQuote? fee)
+        {
+            var lines = new StringBuilder();
+            if (fee != null)
+            {
+                lines.Append(new TextObject("{=loa_band_grow_what}Grow the band by {STEP} men, to {NEXT}. The fee buys the places; fill them with a refill.")
+                    .SetTextVariable("STEP", band.BaseSize)
+                    .SetTextVariable("NEXT", band.FullSize + band.BaseSize)).Append("\n\n");
+            }
+
+            lines.Append(new TextObject("{=loa_band_grow_cap}Unit cap: {CAP} × {STEP} men, so at most {MAX} men in this band.")
+                .SetTextVariable("CAP", unitCap)
+                .SetTextVariable("STEP", band.BaseSize)
+                .SetTextVariable("MAX", maxSize));
+            lines.Append('\n').Append(new TextObject("{=loa_band_grow_cap_base}Base: {BASE}").SetTextVariable("BASE", BandService.BaseUnitCap));
+            foreach (var modifier in capSources.Modifiers)
+            {
+                lines.Append('\n').Append(new TextObject("{=loa_price_modifier}{SOURCE}: {VALUE}")
+                    .SetTextVariable("SOURCE", modifier.SourceName)
+                    .SetTextVariable("VALUE", modifier.Value.ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture)));
+            }
+
+            lines.Append("\n\n");
+            if (fee == null)
+            {
+                lines.Append(Failure(BandFailure.AtUnitCap));
+            }
+            else
+            {
+                lines.Append(PriceTooltip(fee, baseLabel: new TextObject("{=loa_price_base_grow}Growth fee: {PER_MAN} per man in the band × {MEN} = {BASE}")));
+            }
+
+            return new TextObject("{=loa_band_grow_hint}{LINES}").SetTextVariable("LINES", lines.ToString());
         }
 
         /// <summary>The band capacity's roster_capacity sources, for the camp header.</summary>

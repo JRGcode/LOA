@@ -17,6 +17,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Reads PNGs back in PngRgbaTests. Part of .NET Framework, not a game file. -->
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\LOA.Core\LOA.Core.csproj" />
   </ItemGroup>
 

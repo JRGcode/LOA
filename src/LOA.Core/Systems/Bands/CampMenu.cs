@@ -20,7 +20,7 @@ namespace LOA.Systems.Bands
     /// <summary>
     /// The camp menu, loa_camp: recruit, refill and disband bands from anywhere on the map, and (C05) build
     /// upgrades and choose the purpose through Systems/Camp/CampUpgradeMenu. The Bands system registers it
-    /// for now; the Gauntlet camp screen replaces it later. Opened from the map with the camp hotkey (Integration/CampHotkey) or loa.camp, and
+    /// for now; U01 adds the Gauntlet camp screen (UI/Camp) as an option here, and this menu stays as its fallback. Opened from the map with the camp hotkey (Integration/CampHotkey) or loa.camp, and
     /// left with GameMenu.ExitToLast, as BattleWreckageCampaignBehavior does in refs/1.5.7. Lists use
     /// MultiSelectionInquiryData and InquiryElement (TaleWorlds.Core), as PrisonBreakCampaignBehavior does.
     /// </summary>
@@ -50,6 +50,11 @@ namespace LOA.Systems.Bands
                 args => Guard(() => DisbandCondition(args)),
                 args => Guard(ShowDisbandList));
 
+            // U01: the Gauntlet camp screen, the same actions in one window.
+            starter.AddGameMenuOption(MenuId, "loa_camp_screen", "{=loa_camp_screen_option}Manage your bands and camp",
+                args => Guard(() => ScreenCondition(args)),
+                args => Guard(() => UI.Camp.CampScreenView.TryOpen()));
+
             // Camp upgrades and purpose (C05), before "Break camp".
             CampUpgradeMenu.AddOptions(starter, MenuId);
 
@@ -66,7 +71,11 @@ namespace LOA.Systems.Bands
                 isLeave: true);
         }
 
+        /// <summary>WhyClosed's last reason, checked after every other one. The camp screen allows the camp menu.</summary>
+        internal const string OtherMenuOpen = "Another menu is open. Leave it first.";
+
         /// <summary>Why the camp can't open now, or null if it can: on the map, free, with Bands on.</summary>
+
         public static string? WhyClosed()
         {
             if (!LoaServices.Settings.BandsEnabled)
@@ -96,7 +105,7 @@ namespace LOA.Systems.Bands
 
             if (Campaign.Current.CurrentMenuContext != null)
             {
-                return "Another menu is open. Leave it first.";
+                return OtherMenuOpen;
             }
 
             return null;
@@ -164,6 +173,17 @@ namespace LOA.Systems.Bands
             MBTextManager.SetTextVariable("LOA_CAMP_TEXT", text.ToString());
         }
 
+        private static bool ScreenCondition(MenuCallbackArgs args)
+        {
+            if (!LoaServices.Settings.BandsEnabled || !LoaServices.Settings.CampScreenEnabled)
+            {
+                return false;
+            }
+
+            args.optionLeaveType = GameMenuOption.LeaveType.Manage;
+            return true;
+        }
+
         // ---- Recruiting ----
 
         private static bool RecruitCondition(MenuCallbackArgs args)
@@ -219,11 +239,15 @@ namespace LOA.Systems.Bands
 
         private static void Recruit(List<InquiryElement> selected)
         {
-            if (selected.FirstOrDefault()?.Identifier is not string templateId)
+            if (selected.FirstOrDefault()?.Identifier is string templateId)
             {
-                return;
+                RecruitBand(templateId);
             }
+        }
 
+        /// <summary>Recruits one band by template id, with the message and log line. The camp screen calls it too.</summary>
+        internal static void RecruitBand(string templateId)
+        {
             var result = LoaServices.Recruitment.Recruit(templateId);
             if (result.Ok)
             {
@@ -309,7 +333,83 @@ namespace LOA.Systems.Bands
             return true;
         }
 
-        private static void RefillAll(RefillPayment payment)
+        /// <summary>Refills one band, with the message and log line. Used by the camp screen's per-band buttons.</summary>
+        internal static void RefillBand(int number, RefillPayment payment)
+        {
+            var band = LoaServices.BandLedger.Find(number);
+            var name = band == null ? string.Empty : BandTexts.NameOf(band);
+            var result = LoaServices.Bands.Refill(number, payment);
+            if (result.Ok && payment == RefillPayment.Provisions)
+            {
+                LoaLog.Info(SystemName, $"Refilled band #{number} at camp: {result.Men} men for {result.Provisions} provisions");
+                Message(new TextObject("{=loa_camp_refilled_band_provisions}{MEN} men join {BAND} for {PROVISIONS} provisions.")
+                    .SetTextVariable("MEN", result.Men)
+                    .SetTextVariable("BAND", name)
+                    .SetTextVariable("PROVISIONS", result.Provisions));
+            }
+            else if (result.Ok)
+            {
+                LoaLog.Info(SystemName, $"Refilled band #{number} at camp: {result.Men} men for {result.Gold} gold");
+                Message(new TextObject("{=loa_camp_refilled_band}{MEN} men join {BAND} for {GOLD}{GOLD_ICON}.")
+                    .SetTextVariable("MEN", result.Men)
+                    .SetTextVariable("BAND", name)
+                    .SetTextVariable("GOLD", result.Gold)
+                    .SetTextVariable("GOLD_ICON", BandTexts.GoldIcon));
+            }
+            else
+            {
+                Message(BandTexts.Failure(result.Failure));
+            }
+
+            Refresh();
+        }
+
+        /// <summary>Grows one band by its base size for a fee. Its new places are then filled with a refill.</summary>
+        internal static void GrowBand(int number)
+        {
+            var band = LoaServices.BandLedger.Find(number);
+            var name = band == null ? string.Empty : BandTexts.NameOf(band);
+            var result = LoaServices.Bands.Grow(number);
+            if (result.Ok)
+            {
+                LoaLog.Info(SystemName, $"Grew band #{number} by {result.Men} places to {result.Band!.FullSize} for {result.Gold} gold");
+                Message(new TextObject("{=loa_camp_grew_band}{BAND} can now hold {FULL} men, for {GOLD}{GOLD_ICON}. Refill it to fill the {MEN} new places.")
+                    .SetTextVariable("BAND", name)
+                    .SetTextVariable("FULL", result.Band.FullSize)
+                    .SetTextVariable("MEN", result.Men)
+                    .SetTextVariable("GOLD", result.Gold)
+                    .SetTextVariable("GOLD_ICON", BandTexts.GoldIcon));
+            }
+            else
+            {
+                Message(BandTexts.Failure(result.Failure));
+            }
+
+            Refresh();
+        }
+
+        internal static void ShrinkBand(int number)
+        {
+            var band = LoaServices.BandLedger.Find(number);
+            var name = band == null ? string.Empty : BandTexts.NameOf(band);
+            var result = LoaServices.Bands.Shrink(number);
+            if (result.Ok)
+            {
+                LoaLog.Info(SystemName, $"Shrank band #{number} to {result.Band!.FullSize}; {result.Men} men left");
+                Message(new TextObject("{=loa_camp_shrank_band}{BAND} now holds {FULL} men. {MEN} men left the company.")
+                    .SetTextVariable("BAND", name)
+                    .SetTextVariable("FULL", result.Band.FullSize)
+                    .SetTextVariable("MEN", result.Men));
+            }
+            else
+            {
+                Message(BandTexts.Failure(result.Failure));
+            }
+
+            Refresh();
+        }
+
+        internal static void RefillAll(RefillPayment payment)
         {
             var results = LoaServices.Bands.RefillAll(payment);
             var men = results.Where(r => r.Ok).Sum(r => r.Men);
@@ -379,11 +479,15 @@ namespace LOA.Systems.Bands
 
         private static void ConfirmDisband(List<InquiryElement> selected)
         {
-            if (selected.FirstOrDefault()?.Identifier is not int number)
+            if (selected.FirstOrDefault()?.Identifier is int number)
             {
-                return;
+                ConfirmDisband(number);
             }
+        }
 
+        /// <summary>Asks before disbanding a band. <paramref name="after"/> runs once the answer is in (the camp screen refreshes).</summary>
+        internal static void ConfirmDisband(int number, Action? after = null)
+        {
             var band = LoaServices.BandLedger.Find(number);
             if (band == null)
             {
@@ -400,8 +504,12 @@ namespace LOA.Systems.Bands
                 isNegativeOptionShown: true,
                 affirmativeText: new TextObject("{=loa_camp_disband_yes}Disband").ToString(),
                 negativeText: new TextObject("{=loa_camp_cancel}Cancel").ToString(),
-                affirmativeAction: () => Guard(() => Disband(band.Number, band.TemplateId)),
-                negativeAction: () => { }));
+                affirmativeAction: () => Guard(() =>
+                {
+                    Disband(band.Number, band.TemplateId);
+                    after?.Invoke();
+                }),
+                negativeAction: () => Guard(() => after?.Invoke())));
         }
 
         private static void Disband(int number, string templateId)

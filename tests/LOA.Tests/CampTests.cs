@@ -73,6 +73,20 @@ namespace LOA.Tests
             Assert.False(set.CampPurposes.Find("a:merc")!.Upcoming);
             Assert.Single(set.CampPurposes.Find("a:merc")!.Modifiers);
             Assert.True(set.CampPurposes.Find("a:scholar")!.Upcoming);
+            Assert.Null(set.CampPurposes.Find("a:merc")!.Art);
+        }
+
+        [Fact]
+        public void APurposesIconIsReadAndABadPathIsDroppedWithAWarning()
+        {
+            var set = _pack.Load(
+                "<Purpose id=\"a:merc\" name=\"{=a_m}Mercenary\" upcoming=\"true\" art=\"MyMod/Art/merc\"/>\n"
+                + "<Purpose id=\"a:bad\" name=\"{=a_b}Bad\" upcoming=\"true\" art=\"../merc.png\"/>");
+
+            Assert.All(set.Issues, i => Assert.True(i.IsWarning));
+            Assert.Single(set.Issues);
+            Assert.Equal("MyMod/Art/merc", set.CampPurposes.Find("a:merc")!.Art);
+            Assert.Null(set.CampPurposes.Find("a:bad")!.Art);
         }
 
         [Theory]
@@ -413,12 +427,148 @@ namespace LOA.Tests
         {
             Assert.Equal(expected, CampMath.Scaled(value, percent), 4);
         }
+
+        [Theory]
+        [InlineData(0, 0, 3, 1)]   // nothing clicked, nothing built: level 1
+        [InlineData(0, 1, 3, 1)]   // nothing clicked: the level built now
+        [InlineData(0, 3, 3, 3)]   // fully built: the top level
+        [InlineData(1, 2, 3, 1)]   // a built level can be looked at
+        [InlineData(3, 0, 3, 3)]   // so can one further ahead
+        [InlineData(4, 1, 3, 1)]   // out of range falls back to the level built now
+        [InlineData(2, 0, 0, 0)]   // no levels at all
+        public void TheDetailPanelShowsTheClickedLevel(int clicked, int built, int max, int expected)
+        {
+            Assert.Equal(expected, CampMath.ViewedTier(clicked, built, max));
+        }
+
+        [Theory]
+        [InlineData(null, 6, true)]
+        [InlineData("loa:mercenary", 6, false)]
+        [InlineData(null, 0, false)]   // nothing to choose: don't ask
+        public void TheCompanyIsAskedForAPurposeOnlyWhenItHasNone(string? purpose, int count, bool expected)
+        {
+            Assert.Equal(expected, CampMath.NeedsPurpose(purpose, count));
+        }
+    }
+
+    /// <summary>U01: the central building's tiers give the slots other buildings need.</summary>
+    public class CampSlotTests : IDisposable
+    {
+        internal const string Content =
+            "<Upgrade id=\"a:tent\" order=\"0\" central=\"true\" art=\"ModA/Art/tent\" name=\"{=a_t}Tent\">\n"
+            + "  <Tier gold=\"100\" days=\"1\"><Modifier stat=\"camp_slots\" value=\"1\" kind=\"flat\"/></Tier>\n"
+            + "  <Tier gold=\"100\" days=\"1\"><Modifier stat=\"camp_slots\" value=\"2\" kind=\"flat\"/></Tier>\n"
+            + "</Upgrade>\n"
+            + "<Upgrade id=\"a:wagons\" order=\"10\" name=\"{=a_w}Wagons\">\n"
+            + "  <Tier gold=\"100\" days=\"1\"><Modifier stat=\"provisions_capacity\" value=\"0.25\"/></Tier>\n"
+            + "  <Tier gold=\"100\" days=\"1\"><Modifier stat=\"provisions_capacity\" value=\"0.5\"/></Tier>\n"
+            + "</Upgrade>\n"
+            + "<Upgrade id=\"a:lodge\" order=\"20\" name=\"{=a_l}Lodge\">\n"
+            + "  <Tier gold=\"100\" days=\"1\"><Modifier stat=\"map_sight\" value=\"1\" kind=\"flat\"/></Tier>\n"
+            + "</Upgrade>\n"
+            + "<Upgrade id=\"a:chest\" order=\"30\" name=\"{=a_c}Chest\">\n"
+            + "  <Tier gold=\"100\" days=\"1\"><Modifier stat=\"battle_gold\" value=\"0.1\"/></Tier>\n"
+            + "</Upgrade>";
+
+        private readonly CampPack _pack = new CampPack();
+        private readonly ScriptTestKit _kit = new ScriptTestKit();
+        private readonly CampState _state = new CampState();
+        private readonly CampService _camp;
+
+        public CampSlotTests()
+        {
+            var set = _pack.Load(Content);
+            Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
+            _camp = new CampService(_state, set.CampUpgrades, set.CampPurposes, _kit.World, _kit.Modifiers, _kit.Clock, 84);
+            _kit.World.Gold["main_hero"] = 5000;
+        }
+
+        public void Dispose() => _pack.Dispose();
+
+        private CampFailure Why(string id) => _camp.Choice(_camp.FindUpgrade(id)!).Failure;
+
+        [Fact]
+        public void TheCentralBuildingIsReadWithItsArt()
+        {
+            var tent = _camp.Central;
+            Assert.NotNull(tent);
+            Assert.Equal("a:tent", tent!.Id);
+            Assert.Equal("ModA/Art/tent", tent.Art);
+            Assert.True(_camp.UsesSlots);
+        }
+
+        [Fact]
+        public void ABareCampHasOneSlot()
+        {
+            Assert.Equal(1, _camp.SlotCount);
+            Assert.True(_camp.StartBuild("a:wagons").Ok);
+            _camp.FinishNow();
+
+            Assert.Equal(1, _camp.UsedSlots);
+            Assert.Equal(CampFailure.NoFreeSlot, Why("a:lodge"));
+            Assert.Equal(CampFailure.NoFreeSlot, _camp.StartBuild("a:lodge").Failure);
+        }
+
+        [Fact]
+        public void ABuildingInASlotCanStillBeRaised()
+        {
+            _camp.SetTier("a:wagons", 1);
+            Assert.Equal(CampFailure.None, Why("a:wagons"));
+            Assert.True(_camp.StartBuild("a:wagons").Ok);
+        }
+
+        [Fact]
+        public void TheCentralBuildingTakesNoSlotAndGivesMore()
+        {
+            _camp.SetTier("a:wagons", 1);
+            Assert.Equal(CampFailure.None, Why("a:tent"));
+            _camp.StartBuild("a:tent");
+            _camp.FinishNow();
+
+            Assert.Equal(2, _camp.SlotCount);
+            Assert.Equal(1, _camp.UsedSlots);
+            Assert.Equal(CampFailure.None, Why("a:lodge"));
+
+            _camp.SetTier("a:tent", 2);
+            Assert.Equal(3, _camp.SlotCount);
+        }
+
+        [Fact]
+        public void AFirstTierUnderWayTakesItsSlot()
+        {
+            _camp.SetTier("a:tent", 1);
+            _camp.StartBuild("a:wagons");
+
+            Assert.Equal(new[] { "a:wagons" }, _camp.SlottedUpgrades.Select(u => u.Id).ToArray());
+            _camp.CancelBuild();
+            Assert.Equal(0, _camp.UsedSlots);
+        }
+
+        [Fact]
+        public void AnOldCampOverTheLimitKeepsItsBuildings()
+        {
+            _camp.SetTier("a:wagons", 1);
+            _camp.SetTier("a:lodge", 1);
+
+            Assert.Equal(2, _camp.UsedSlots);
+            Assert.Equal(1, _camp.TierOf("a:lodge"));
+            Assert.Equal(CampFailure.NoFreeSlot, Why("a:chest"));
+            Assert.Equal(CampFailure.None, Why("a:wagons"));
+        }
+
+        [Fact]
+        public void TheSlotsShowWithTheTentsName()
+        {
+            _camp.SetTier("a:tent", 1);
+            var modifier = Assert.Single(_camp.SlotBreakdown.Modifiers);
+            Assert.Equal("{=a_t}Tent", modifier.SourceName);
+        }
     }
 
     public class ShippedCampTests
     {
         [Fact]
-        public void LoaShipsFiveUpgradesAndSixPurposes()
+        public void LoaShipsACentralTentFiveBuildingsAndSixPurposes()
         {
             var repo = AppContext.BaseDirectory;
             while (repo != null && !File.Exists(Path.Combine(repo, "LOA.sln")))
@@ -430,10 +580,28 @@ namespace LOA.Tests
                 .Load(new[] { new PackSource("LOA", Path.Combine(repo!, "src", "LOA.Content", "ModuleData", "LOA")) });
 
             Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
-            Assert.Equal(5, set.CampUpgrades.Entries.Count());
+            Assert.Equal(6, set.CampUpgrades.Entries.Count());
+            Assert.Single(set.CampUpgrades.Entries, e => e.Value.Central);
+            Assert.All(set.CampUpgrades.Entries, e => Assert.NotNull(e.Value.Art));
+            Assert.All(set.CampUpgrades.Entries, e => Assert.True(File.Exists(Path.Combine(repo, "src", "LOA.Core", "_Module", e.Value.Art!.Substring("LOA/".Length) + ".png")), e.Value.Art));
             Assert.Equal(6, set.CampPurposes.Entries.Count());
-            Assert.Equal(3, set.CampPurposes.Entries.Count(e => e.Value.Upcoming));
+            Assert.DoesNotContain(set.CampPurposes.Entries, e => e.Value.Upcoming);
+            Assert.All(set.CampPurposes.Entries, e => Assert.NotEmpty(e.Value.Modifiers));
             Assert.All(set.CampUpgrades.Entries, e => Assert.All(e.Value.Tiers, t => Assert.NotEmpty(t.Modifiers)));
+
+            var attachments = set.CampUpgrades.Entries.SelectMany(e => e.Value.Attachments).ToList();
+            Assert.Equal(11, attachments.Count);
+            Assert.All(attachments, a => Assert.NotEmpty(a.Modifiers));
+            Assert.All(attachments, a => Assert.True(a.Art != null && File.Exists(Path.Combine(repo, "src", "LOA.Core", "_Module", a.Art.Substring("LOA/".Length) + ".png")), a.Id));
+            Assert.All(attachments.Where(a => a.Purpose != null), a => Assert.NotNull(set.CampPurposes.Find(a.Purpose!)));
+
+            var officers = set.CampOfficers.Entries.Select(e => e.Value).ToList();
+            Assert.Equal(8, officers.Count);
+            Assert.All(officers, o => Assert.True(o.Art != null && File.Exists(Path.Combine(repo, "src", "LOA.Core", "_Module", o.Art.Substring("LOA/".Length) + ".png")), o.Id));
+            Assert.All(attachments.Where(a => a.Officer != null), a => Assert.NotNull(set.CampOfficers.Find(a.Officer!)));
+            Assert.All(officers, o => Assert.True(o.UpgradeId != null || attachments.Any(a => a.Officer == o.Id), o.Id + " has nothing to open it"));
+            Assert.True(File.Exists(Path.Combine(repo, "src", "LOA.Core", "_Module", "LoaArt", "officer", "default.png")));
+            Assert.True(File.Exists(Path.Combine(repo, "src", "LOA.Core", "_Module", "LoaArt", "attachment", "default.png")));
         }
     }
 }
