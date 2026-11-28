@@ -6,10 +6,12 @@ using LOA.Integration.Models;
 using LOA.Integration.Settings;
 using LOA.Services;
 using LOA.Systems.Adventurer;
+using LOA.Systems.Artifacts;
 using LOA.Systems.Bands;
 using LOA.Systems.Camp;
 using LOA.Systems.Contracts;
 using LOA.Systems.Modifiers;
+using LOA.Systems.Paths;
 using LOA.Systems.Prestige;
 using LOA.Systems.Provisions;
 using LOA.Systems.Recruitment;
@@ -76,6 +78,8 @@ namespace LOA
                 LoaServices.UseContracts(new CampaignContracts(), new ContractJournal());
                 LoaServices.UseSettlements(new CampaignSettlements());
                 LoaServices.UseRewards(new CampaignRewards());
+                LoaServices.UseArtifacts(new CampaignArtifacts(), new GameArtifactNamer());
+                LoaServices.UsePaths(new CampaignPaths());
 
                 // Band troop ids are checked at session launch (BandsBehavior), once the game has loaded its troops.
                 ContentStartup.Reload(checkTroops: false);
@@ -132,6 +136,8 @@ namespace LOA
             starter.AddBehavior(new PrestigeBehavior());
             starter.AddBehavior(new ContractsBehavior());
             starter.AddBehavior(new RewardsBehavior());
+            starter.AddBehavior(new ArtifactsBehavior());
+            starter.AddBehavior(new PathsBehavior());
         }
     }
 }

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Paths (C13): each path levels from XP, which comes from the activities its Gain lines list, from
+  scripts (add_path_xp) and each day from its attribute. Each level is a point for that path's perks,
+  taken in each tree's order. Finishing a tree grants its trait. Perk and trait ids must be unique
+  across every path, since saves record them. A path can't be merged: replace it whole, or remove it.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:include schemaLocation="shared/Scripting.xsd" />
+
+  <xs:simpleType name="PathMode">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="replace"><xs:annotation><xs:documentation>Add it, or replace an earlier one with the same id. The default.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="remove"><xs:annotation><xs:documentation>Remove an earlier one. Needs only the id.</xs:documentation></xs:annotation></xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PathAttribute">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="vigor" />
+      <xs:enumeration value="control" />
+      <xs:enumeration value="endurance" />
+      <xs:enumeration value="cunning" />
+      <xs:enumeration value="social" />
+      <xs:enumeration value="intelligence" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PathActivity">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="battle_won"><xs:annotation><xs:documentation>The player's side wins a battle.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="contract_done"><xs:annotation><xs:documentation>A contract succeeds.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="camp_built"><xs:annotation><xs:documentation>A camp upgrade or attachment finishes building.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="band_hired"><xs:annotation><xs:documentation>A band is hired at camp.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="artifact_found"><xs:annotation><xs:documentation>An artifact is gained.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="artifact_repaired"><xs:annotation><xs:documentation>An artifact is repaired.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="settlement_discovered"><xs:annotation><xs:documentation>The party enters a settlement for the first time.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="travelled"><xs:annotation><xs:documentation>Each 10 units of map distance the party travels.</xs:documentation></xs:annotation></xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PathModifierKind">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="percent"><xs:annotation><xs:documentation>A fraction: 0.10 is +10%. The default.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="flat"><xs:annotation><xs:documentation>Added to the stat before percentages.</xs:documentation></xs:annotation></xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PathStatKey">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[a-z][a-z0-9_]*" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PathArt">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z0-9_\-]+(/[A-Za-z0-9_\-]+)+" />
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="PathModifier">
+    <xs:attribute name="stat" type="PathStatKey" use="required" />
+    <xs:attribute name="value" type="xs:float" use="required" />
+    <xs:attribute name="kind" type="PathModifierKind" />
+  </xs:complexType>
+
+  <xs:element name="Paths">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Path" minOccurs="0" maxOccurs="unbounded">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Gain" minOccurs="0" maxOccurs="unbounded">
+                <xs:annotation><xs:documentation>XP the path earns each time the player does an activity.</xs:documentation></xs:annotation>
+                <xs:complexType>
+                  <xs:attribute name="activity" type="PathActivity" use="required" />
+                  <xs:attribute name="xp" type="xs:float" use="required" />
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Tree" minOccurs="0" maxOccurs="4">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Perk" minOccurs="1" maxOccurs="6">
+                      <xs:annotation><xs:documentation>Taken in order. Six at most, as the camp screen's Paths tab shows six to a tree.</xs:documentation></xs:annotation>
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="Modifier" type="PathModifier" minOccurs="0" maxOccurs="unbounded" />
+                        </xs:sequence>
+                        <xs:attribute name="id" type="ContentId" use="required" />
+                        <xs:attribute name="name" type="xs:string" />
+                        <xs:attribute name="description" type="xs:string" />
+                      </xs:complexType>
+                    </xs:element>
+                    <xs:element name="Trait" minOccurs="0" maxOccurs="1">
+                      <xs:annotation><xs:documentation>Granted once every perk in the tree is taken.</xs:documentation></xs:annotation>
+                      <xs:complexType>
+                        <xs:sequence>
+                          <xs:element name="Modifier" type="PathModifier" minOccurs="0" maxOccurs="unbounded" />
+                        </xs:sequence>
+                        <xs:attribute name="id" type="ContentId" use="required" />
+                        <xs:attribute name="name" type="xs:string" />
+                        <xs:attribute name="description" type="xs:string" />
+                      </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                  <xs:attribute name="id" type="ContentId" use="required" />
+                  <xs:attribute name="name" type="xs:string" />
+                  <xs:attribute name="description" type="xs:string" />
+                  <xs:attribute name="art" type="PathArt" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="id" type="ContentId" use="required" />
+            <xs:attribute name="mode" type="PathMode" />
+            <xs:attribute name="name" type="xs:string" />
+            <xs:attribute name="description" type="xs:string" />
+            <xs:attribute name="attribute" type="PathAttribute" />
+            <xs:attribute name="order" type="xs:int" />
+            <xs:attribute name="art" type="PathArt" />
+            <xs:attribute name="setting" type="xs:string" />
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

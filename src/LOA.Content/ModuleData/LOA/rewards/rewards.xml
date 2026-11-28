@@ -3,7 +3,7 @@
   C11 reward tables. A finished contract names one per tier (rewards="..." on its <Tier>), and the player
   chooses one of three different rewards drawn from it by weight. Design: "Troops and rewards", Reward picks.
   Ranges follow the design's reward table: gold 500 to 3,000, Prestige 50 to 300, a band, a timed bonus,
-  a skill gain, or attribute and focus points. Higher tiers name better tables.
+  a skill gain, attribute and focus points, perk points (C13) or an artifact (C12). Higher tiers name better tables.
   Packs can add rewards to these tables with mode="merge".
 -->
 <Rewards>
@@ -21,6 +21,10 @@
     <Reward kind="bonus" stat="map_sight" value="15%" days="30" weight="2" />
     <Reward kind="skill" skill="any" min="10" weight="4" />
     <Reward kind="focus" min="1" weight="2" />
+    <Reward kind="perk_point" min="1" weight="3" />
+    <Reward kind="artifact" artifact="loa:charm_common" weight="2" />
+    <Reward kind="artifact" artifact="loa:helm_common" weight="2" />
+    <Reward kind="artifact" artifact="loa:blade_common" weight="2" />
   </RewardTable>
 
   <!-- Tier 2 work. -->
@@ -38,6 +42,10 @@
     <Reward kind="skill" skill="any" min="15" weight="4" />
     <Reward kind="focus" min="1" weight="3" />
     <Reward kind="attribute" min="1" weight="1" />
+    <Reward kind="perk_point" min="1" max="2" weight="3" />
+    <Reward kind="artifact" artifact="loa:armour_masterwork" weight="2" />
+    <Reward kind="artifact" artifact="loa:standard_masterwork" weight="2" />
+    <Reward kind="artifact" artifact="loa:war_table_masterwork" weight="2" />
   </RewardTable>
 
   <!-- Tier 3 work. -->
@@ -55,5 +63,14 @@
     <Reward kind="skill" skill="any" min="20" weight="4" />
     <Reward kind="focus" min="2" weight="3" />
     <Reward kind="attribute" min="1" weight="2" />
+    <Reward kind="perk_point" min="2" max="3" weight="3" />
+    <Reward kind="artifact" artifact="loa:circlet_famed" weight="2" />
+    <Reward kind="artifact" artifact="loa:reliquary_famed" weight="2" />
+    <Reward kind="artifact" artifact="loa:oak_standard" weight="1" />
+    <Reward kind="artifact" artifact="loa:senate_seal" weight="1" />
+    <Reward kind="artifact" artifact="loa:wolfskin_mantle" weight="1" />
+    <Reward kind="artifact" artifact="loa:steppe_bow" weight="1" />
+    <Reward kind="artifact" artifact="loa:nahasa_astrolabe" weight="1" />
+    <Reward kind="artifact" artifact="loa:hundred_lists_lance" weight="1" />
   </RewardTable>
 </Rewards>

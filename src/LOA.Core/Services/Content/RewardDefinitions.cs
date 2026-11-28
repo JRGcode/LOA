@@ -37,7 +37,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownRewardAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "kind", "weight", "min", "max", "band", "skill", "stat", "value", "days",
+            "kind", "weight", "min", "max", "band", "skill", "stat", "value", "days", "artifact",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set)
@@ -187,7 +187,16 @@ namespace LOA.Services.Content
                     break;
                 case RewardKind.Attribute:
                 case RewardKind.Focus:
+                case RewardKind.PerkPoint:
                     ReadAmount(element, 1, 5, where, file, line, issues, out min, out max);
+                    break;
+                case RewardKind.Artifact:
+                    id = Require(element, "artifact", where, file, line, issues);
+                    if (id != null && !ContentIds.IsValid(id))
+                    {
+                        issues.Add(new ContentIssue(file, line, $"{where}: artifact=\"{id}\" must be an artifact id, e.g. \"loa:wolf_helm\""));
+                    }
+
                     break;
                 case RewardKind.Band:
                     id = Require(element, "band", where, file, line, issues);
@@ -211,8 +220,9 @@ namespace LOA.Services.Content
 
             if (kind != RewardKind.Skill && Attr(element, "skill") != null
                 || kind != RewardKind.Band && Attr(element, "band") != null
+                || kind != RewardKind.Artifact && Attr(element, "artifact") != null
                 || kind != RewardKind.Bonus && (Attr(element, "stat") != null || Attr(element, "value") != null || Attr(element, "days") != null)
-                || (kind == RewardKind.Band || kind == RewardKind.Bonus) && (Attr(element, "min") != null || Attr(element, "max") != null))
+                || (kind == RewardKind.Band || kind == RewardKind.Bonus || kind == RewardKind.Artifact) && (Attr(element, "min") != null || Attr(element, "max") != null))
             {
                 issues.Add(new ContentIssue(file, line, $"{where} has an attribute that kind doesn't take", isWarning: true));
             }
@@ -233,6 +243,8 @@ namespace LOA.Services.Content
                 case "skill": kind = RewardKind.Skill; return true;
                 case "attribute": kind = RewardKind.Attribute; return true;
                 case "focus": kind = RewardKind.Focus; return true;
+                case "artifact": kind = RewardKind.Artifact; return true;
+                case "perk_point": kind = RewardKind.PerkPoint; return true;
                 default: kind = RewardKind.Gold; return false;
             }
         }

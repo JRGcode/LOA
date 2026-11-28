@@ -83,6 +83,26 @@ namespace LOA.Services.Modifiers
         public const string ContractPrestigeEscort = "contract_prestige_escort";
         public const string ContractPrestigeMissive = "contract_prestige_missive";
 
+        /// <summary>How fast artifacts wear down. Percent (-0.25 = a quarter slower); read by ArtifactService (C12).</summary>
+        public const string ArtifactWear = "artifact_wear";
+
+        /// <summary>The gold an artifact repair costs. Percent; read by ArtifactService (C12).</summary>
+        public const string ArtifactRepairCost = "artifact_repair_cost";
+
+        /// <summary>Prestige gained each day, from fame such as famed artifacts. Flat; paid by ArtifactsBehavior (C12).</summary>
+        public const string PrestigeDaily = "prestige_daily";
+
+        /// <summary>XP gained on every path. Percent; read by PathService (C13).</summary>
+        public const string PathXp = "path_xp";
+
+        // C13: XP gained on one path, on top of path_xp. Percent; the key is PathTemplate.XpStatOf(path id).
+        public const string PathXpMartial = "path_xp_martial";
+        public const string PathXpStewardship = "path_xp_stewardship";
+        public const string PathXpDiplomacy = "path_xp_diplomacy";
+        public const string PathXpIntrigue = "path_xp_intrigue";
+        public const string PathXpLearning = "path_xp_learning";
+        public const string PathXpWanderer = "path_xp_wanderer";
+
         /// <summary>The stat for the pay from one kind of contract.</summary>
         public static string ContractGoldOf(ContractType type) => type switch
         {
@@ -155,6 +175,16 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.ContractPrestigeDeliver, null),
             new StatDefinition(StatKeys.ContractPrestigeEscort, null),
             new StatDefinition(StatKeys.ContractPrestigeMissive, null),
+            new StatDefinition(StatKeys.ArtifactWear, null),
+            new StatDefinition(StatKeys.ArtifactRepairCost, null),
+            new StatDefinition(StatKeys.PrestigeDaily, null),
+            new StatDefinition(StatKeys.PathXp, null),
+            new StatDefinition(StatKeys.PathXpMartial, null),
+            new StatDefinition(StatKeys.PathXpStewardship, null),
+            new StatDefinition(StatKeys.PathXpDiplomacy, null),
+            new StatDefinition(StatKeys.PathXpIntrigue, null),
+            new StatDefinition(StatKeys.PathXpLearning, null),
+            new StatDefinition(StatKeys.PathXpWanderer, null),
         };
     }
 }

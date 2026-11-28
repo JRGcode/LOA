@@ -55,6 +55,18 @@ namespace LOA.Services.Content
         /// <summary>&lt;RewardTable&gt;s reward picks draw from (C11). Merge adds entries.</summary>
         public ContentRegistry<RewardTable> RewardTables { get; } = new ContentRegistry<RewardTable>("reward table", RewardDefinitions.Merge);
 
+        /// <summary>&lt;ArtifactType&gt;s (C12): slots, name nouns and bonus rolls. Types can't be merged.</summary>
+        public ContentRegistry<ArtifactTypeTemplate> ArtifactTypes { get; } = new ContentRegistry<ArtifactTypeTemplate>("artifact type", null);
+
+        /// <summary>&lt;Artifact&gt;s (C12) content and the console can hand out. Artifacts can't be merged.</summary>
+        public ContentRegistry<ArtifactTemplate> Artifacts { get; } = new ContentRegistry<ArtifactTemplate>("artifact", null);
+
+        /// <summary>&lt;ArtifactNames&gt; (C12): the words generated artifact names use. Merge adds words.</summary>
+        public ContentRegistry<ArtifactNameList> ArtifactNames { get; } = new ContentRegistry<ArtifactNameList>("artifact name list", ArtifactNameList.Merge);
+
+        /// <summary>&lt;Path&gt;s (C13): the adventurer's paths, perk trees and traits. Paths can't be merged.</summary>
+        public ContentRegistry<PathTemplate> Paths { get; } = new ContentRegistry<PathTemplate>("path", null);
+
         public ICondition? FindCondition(string id)
         {
             var block = ScriptedConditions.Find(id);

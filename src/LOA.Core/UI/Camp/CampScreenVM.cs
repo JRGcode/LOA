@@ -53,6 +53,21 @@ namespace LOA.UI.Camp
         public const string TabOfficers = "LOA/LoaArt/ui/tab_officers";
         public const string DefaultAttachment = "LOA/LoaArt/attachment/default";
         public const string DefaultOfficer = "LOA/LoaArt/officer/default";
+        public const string TabArtifacts = "LOA/LoaArt/ui/tab_artifacts";
+        public const string TabPaths = "LOA/LoaArt/ui/tab_paths";
+        public const string DefaultArtifact = "LOA/LoaArt/artifact/default";
+        public const string DefaultPath = "LOA/LoaArt/path/default";
+
+        /// <summary>An artifact's art (its own, else its type's), or the default art when it names none or its file is missing.</summary>
+        public static string Of(LOA.Systems.Artifacts.ArtifactInstance artifact, LOA.Systems.Artifacts.ArtifactService service)
+        {
+            var art = service.ArtOf(artifact);
+            return art != null && LoaArtCache.Exists(art) ? art : DefaultArtifact;
+        }
+
+        /// <summary>A path's icon, or the default icon when it names none or its file is missing.</summary>
+        public static string Of(PathTemplate path) =>
+            path.Art != null && LoaArtCache.Exists(path.Art) ? path.Art : DefaultPath;
 
         /// <summary>An attachment's icon, or the default icon when it names none or its file is missing.</summary>
         public static string Of(CampAttachmentTemplate attachment) =>
@@ -88,7 +103,7 @@ namespace LOA.UI.Camp
     /// The screen opens wherever the map shows; when the camp can't act (a battle, a town menu), the buttons are
     /// greyed out and their hints say why. After each action the whole screen is rebuilt from the services.
     /// </summary>
-    public sealed class CampScreenVM : LoaViewModel
+    public sealed partial class CampScreenVM : LoaViewModel
     {
         private const int CampTab = 0;
         private const int BandsTab = 1;
@@ -146,10 +161,12 @@ namespace LOA.UI.Camp
 
         /// <param name="close">Closes the screen.</param>
         /// <param name="blocked">Why the camp can't act now, or null if it can.</param>
-        public CampScreenVM(Action close, Func<string?> blocked)
+        /// <param name="personalBlocked">Why artifacts and paths can't be changed now (C14), or null; the camp's rule if left out.</param>
+        public CampScreenVM(Action close, Func<string?> blocked, Func<string?>? personalBlocked = null)
         {
             _close = close;
             _blocked = blocked;
+            _personalBlocked = personalBlocked ?? blocked;
             Refresh();
         }
 
@@ -210,10 +227,17 @@ namespace LOA.UI.Camp
             OnPropertyChanged(nameof(IsBandsTab));
             OnPropertyChanged(nameof(IsPurposeTab));
             OnPropertyChanged(nameof(IsOfficersTab));
+            OnPropertyChanged(nameof(IsArtifactsTab));
+            OnPropertyChanged(nameof(IsPathsTab));
             ClearSelection();
-            if (tab == OfficersTab)
+            _selectedArtifact = null;
+            if (tab == OfficersTab || tab == ArtifactsTab || tab == PathsTab)
             {
                 Refresh();
+            }
+            else
+            {
+                UpdateBanner();
             }
         }
 
@@ -454,8 +478,7 @@ namespace LOA.UI.Camp
             CampMenu.Guard(() =>
             {
                 var blocked = Blocked;
-                IsBlocked = blocked != null;
-                BlockedText = blocked == null ? string.Empty : new TextObject("{=loa_camp_screen_blocked}The camp can't be worked on now: {REASON}").SetTextVariable("REASON", blocked).ToString();
+                UpdateBanner();
 
                 // A company the player has named shows its name alone; otherwise "The camp of <party>".
                 var main = MobileParty.MainParty;
@@ -473,6 +496,8 @@ namespace LOA.UI.Camp
                     .SetTextVariable("GOLD", gold).SetTextVariable("GOLD_ICON", BandTexts.GoldIcon).ToString();
 
                 RefreshBands(gold, blocked);
+                RefreshArtifacts();
+                RefreshPaths();
                 HasCamp = CampUpgradeMenu.Applies();
                 if (HasCamp)
                 {

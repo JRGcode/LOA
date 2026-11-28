@@ -518,7 +518,7 @@ namespace LOA.Services.Content
             }
         }
 
-        private static List<CampModifier> ReadModifiers(XElement parent, string label, string file, List<ContentIssue> issues, bool allowOthers)
+        internal static List<CampModifier> ReadModifiers(XElement parent, string label, string file, List<ContentIssue> issues, bool allowOthers)
         {
             var modifiers = new List<CampModifier>();
             foreach (var child in parent.Elements())

@@ -128,6 +128,11 @@ namespace LOA.Systems.Spawning
                 if (party?.StringId != null && LoaServices.SpawnRegistry.Find(party.StringId) != null)
                 {
                     LoaLog.Info(SystemName, $"{party.StringId} was destroyed by {destroyer?.Name?.ToString() ?? "nobody"}");
+                    if (destroyer != null && destroyer == PartyBase.MainParty)
+                    {
+                        DropArtifact(party.StringId);
+                    }
+
                     LoaServices.Spawner.OnPartyDestroyed(party.StringId);
                 }
             }
@@ -135,6 +140,28 @@ namespace LOA.Systems.Spawning
             {
                 LoaLog.Error(SystemName, "Failed to handle a destroyed party", ex);
             }
+        }
+
+        /// <summary>C12: a spawn whose template names an artifact may drop it when the player destroys it.</summary>
+        private static void DropArtifact(string partyId)
+        {
+            var record = LoaServices.SpawnRegistry.Find(partyId);
+            var template = record == null ? null : LoaServices.Content?.Spawns.Find(record.TemplateId);
+            if (template?.Artifact == null || !LoaServices.Settings.ArtifactsEnabled)
+            {
+                return;
+            }
+
+            if (template.ArtifactChance < 1f && LoaServices.Random.NextFloat() >= template.ArtifactChance)
+            {
+                LoaLog.Info(SystemName, $"{partyId} dropped no artifact (chance {template.ArtifactChance})");
+                return;
+            }
+
+            var source = template.Name != null ? new TaleWorlds.Localization.TextObject(template.Name).ToString() : template.Id;
+            var result = LoaServices.Artifacts.Grant(template.Artifact, source);
+            LoaLog.Info(SystemName, result.Ok ? $"{partyId} dropped {result.Artifact!.Id} ({template.Artifact})" : $"{partyId} could not drop {template.Artifact}: {result.Failure}");
+            LOA.Systems.Artifacts.ArtifactsBehavior.TellFound();
         }
 
         private void OnSettlementEntered(MobileParty party, Settlement settlement, Hero hero)

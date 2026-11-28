@@ -60,7 +60,7 @@
             </Widget>
 
             <!-- ==================== Side tabs ==================== -->
-            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="76" SuggestedHeight="320" MarginLeft="8" MarginTop="140">
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="76" SuggestedHeight="480" MarginLeft="8" MarginTop="140">
               <Children>
                 <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="72" SuggestedHeight="72" Command.Click="ExecuteShowCamp">
                   <Children>
@@ -88,6 +88,20 @@
                     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.45" IsVisible="@IsOfficersTab" />
                     <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="64" SuggestedHeight="64" HorizontalAlignment="Center" VerticalAlignment="Center" ImagePath="@OfficersTabArt" />
                     <HintWidget DataSource="{OfficersTabHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                  </Children>
+                </ButtonWidget>
+                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="72" SuggestedHeight="72" MarginTop="320" Command.Click="ExecuteShowArtifacts">
+                  <Children>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.45" IsVisible="@IsArtifactsTab" />
+                    <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="64" SuggestedHeight="64" HorizontalAlignment="Center" VerticalAlignment="Center" ImagePath="@ArtifactsTabArt" />
+                    <HintWidget DataSource="{ArtifactsTabHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                  </Children>
+                </ButtonWidget>
+                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="72" SuggestedHeight="72" MarginTop="400" Command.Click="ExecuteShowPaths">
+                  <Children>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.45" IsVisible="@IsPathsTab" />
+                    <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="64" SuggestedHeight="64" HorizontalAlignment="Center" VerticalAlignment="Center" ImagePath="@PathsTabArt" />
+                    <HintWidget DataSource="{PathsTabHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
                   </Children>
                 </ButtonWidget>
               </Children>
@@ -996,6 +1010,367 @@
                                 <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="720" SuggestedHeight="60" MarginLeft="40" MarginTop="284" Brush="Popup.Description.Text" Brush.FontSize="16" Text="@NoCandidatesText" IsHidden="@HasCandidates" />
                               </Children>
                             </Widget>
+                          </Children>
+                        </Widget>
+                      </Children>
+                    </Widget>
+                  </Children>
+                </Widget>
+
+                <!-- ==================== Artifacts tab (C14): slots on the left, every artifact in the middle, the chosen one on the right ==================== -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsVisible="@IsArtifactsTab">
+                  <Children>
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1600" SuggestedHeight="34" MarginTop="10" Brush="Popup.Tuple.Text" Brush.TextHorizontalAlignment="Left" Text="@ArtifactsHeaderText" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1600" SuggestedHeight="30" MarginTop="46" IsVisible="@ArtifactsOn">
+                      <Children>
+                        <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@ArtifactsText" />
+                      </Children>
+                    </Widget>
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1600" SuggestedHeight="30" MarginTop="46" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.FontColor="#E06A4BFF" Brush.TextHorizontalAlignment="Left" Text="@ArtifactsOffText" IsHidden="@ArtifactsOn" />
+
+                    <!-- The slots: 500 x 600. Five carried, four in camp. -->
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="500" SuggestedHeight="600" MarginTop="90" Sprite="scrollable_field_9">
+                      <Children>
+                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="26" MarginLeft="20" MarginTop="10" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@PersonalSlotsText" />
+                        <ListPanel DataSource="{PersonalSlots}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="460" MarginLeft="20" MarginTop="40" StackLayout.LayoutMethod="VerticalTopToBottom">
+                          <ItemTemplate>
+                            <!-- One slot: 460 x 52 -->
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="52" MarginBottom="4" Command.Click="ExecuteSelect">
+                              <Children>
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1E140CFF" AlphaFactor="0.6" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="104" SuggestedHeight="52" MarginLeft="12" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#CFC2A8FF" Brush.TextHorizontalAlignment="Left" Text="@SlotText" />
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="40" SuggestedHeight="40" MarginLeft="120" VerticalAlignment="Center" IsVisible="@HasArtifact">
+                                  <Children>
+                                    <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@Art" />
+                                  </Children>
+                                </Widget>
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" MarginLeft="168" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#8A7E6AFF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsEmpty" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" MarginLeft="168" Brush="Popup.Tuple.Text" Brush.FontSize="17" Brush.FontColor="#D8D0C0FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsCommon" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" MarginLeft="168" Brush="Popup.Tuple.Text" Brush.FontSize="17" Brush.FontColor="#7FB2E5FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsMasterwork" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" MarginLeft="168" Brush="Popup.Tuple.Text" Brush.FontSize="17" Brush.FontColor="#C78CE6FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsFamed" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" MarginLeft="168" Brush="Popup.Tuple.Text" Brush.FontSize="17" Brush.FontColor="#F2C14EFF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsIllustrious" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="70" SuggestedHeight="52" HorizontalAlignment="Right" MarginRight="12" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.TextHorizontalAlignment="Right" Text="@DurabilityText" IsHidden="@IsBroken" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="70" SuggestedHeight="52" HorizontalAlignment="Right" MarginRight="12" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#E06A4BFF" Brush.TextHorizontalAlignment="Right" Text="@DurabilityText" IsVisible="@IsBroken" />
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#8C7038FF" AlphaFactor="0.8" IsHidden="@IsSelected" />
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#E8C56FFF" IsVisible="@IsSelected" />
+                                <HintWidget DataSource="{ItemHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                              </Children>
+                            </ButtonWidget>
+                          </ItemTemplate>
+                        </ListPanel>
+                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="26" MarginLeft="20" MarginTop="330" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@CampSlotsText" />
+                        <ListPanel DataSource="{CampSlots}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="460" MarginLeft="20" MarginTop="360" StackLayout.LayoutMethod="VerticalTopToBottom">
+                          <ItemTemplate>
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="52" MarginBottom="4" Command.Click="ExecuteSelect">
+                              <Children>
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1E140CFF" AlphaFactor="0.6" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="104" SuggestedHeight="52" MarginLeft="12" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#CFC2A8FF" Brush.TextHorizontalAlignment="Left" Text="@SlotText" />
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="40" SuggestedHeight="40" MarginLeft="120" VerticalAlignment="Center" IsVisible="@HasArtifact">
+                                  <Children>
+                                    <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@Art" />
+                                  </Children>
+                                </Widget>
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" MarginLeft="168" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#8A7E6AFF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsEmpty" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" MarginLeft="168" Brush="Popup.Tuple.Text" Brush.FontSize="17" Brush.FontColor="#D8D0C0FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsCommon" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" MarginLeft="168" Brush="Popup.Tuple.Text" Brush.FontSize="17" Brush.FontColor="#7FB2E5FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsMasterwork" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" MarginLeft="168" Brush="Popup.Tuple.Text" Brush.FontSize="17" Brush.FontColor="#C78CE6FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsFamed" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" MarginLeft="168" Brush="Popup.Tuple.Text" Brush.FontSize="17" Brush.FontColor="#F2C14EFF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsIllustrious" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="70" SuggestedHeight="52" HorizontalAlignment="Right" MarginRight="12" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.TextHorizontalAlignment="Right" Text="@DurabilityText" IsHidden="@IsBroken" />
+                                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="70" SuggestedHeight="52" HorizontalAlignment="Right" MarginRight="12" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#E06A4BFF" Brush.TextHorizontalAlignment="Right" Text="@DurabilityText" IsVisible="@IsBroken" />
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#8C7038FF" AlphaFactor="0.8" IsHidden="@IsSelected" />
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#E8C56FFF" IsVisible="@IsSelected" />
+                                <HintWidget DataSource="{ItemHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                              </Children>
+                            </ButtonWidget>
+                          </ItemTemplate>
+                        </ListPanel>
+                      </Children>
+                    </Widget>
+
+                    <!-- Every artifact owned: 500 x 600 -->
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="500" SuggestedHeight="600" MarginLeft="510" MarginTop="90" Sprite="scrollable_field_9">
+                      <Children>
+                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="26" MarginLeft="20" MarginTop="10" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@OwnedHeaderText" />
+                        <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="40" MarginRight="20" AutoHideScrollBars="true" ClipRect="ArtifactClip" InnerPanel="ArtifactClip\ArtifactList" VerticalScrollbar="..\ArtifactScrollbar">
+                          <Children>
+                            <Widget Id="ArtifactClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginBottom="8" ClipContents="true">
+                              <Children>
+                                <ListPanel Id="ArtifactList" DataSource="{OwnedArtifacts}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="470" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <ItemTemplate>
+                                    <!-- One artifact: 450 x 76. Art; name in its rarity's colour; rarity and slot; durability; Equipped. -->
+                                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="450" SuggestedHeight="76" MarginLeft="10" MarginBottom="4" Command.Click="ExecuteSelect">
+                                      <Children>
+                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1E140CFF" AlphaFactor="0.6" />
+                                        <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="60" SuggestedHeight="60" MarginLeft="10" VerticalAlignment="Center" ImagePath="@Art" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="26" MarginLeft="82" MarginTop="10" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.FontColor="#D8D0C0FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsCommon" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="26" MarginLeft="82" MarginTop="10" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.FontColor="#7FB2E5FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsMasterwork" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="26" MarginLeft="82" MarginTop="10" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.FontColor="#C78CE6FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsFamed" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="26" MarginLeft="82" MarginTop="10" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.FontColor="#F2C14EFF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsIllustrious" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="24" MarginLeft="82" MarginTop="40" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#CFC2A8FF" Brush.TextHorizontalAlignment="Left" Text="@InfoText" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="26" HorizontalAlignment="Right" MarginRight="12" MarginTop="10" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.TextHorizontalAlignment="Right" Text="@DurabilityText" IsHidden="@IsBroken" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="26" HorizontalAlignment="Right" MarginRight="12" MarginTop="10" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#E06A4BFF" Brush.TextHorizontalAlignment="Right" Text="@DurabilityText" IsVisible="@IsBroken" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="24" HorizontalAlignment="Right" MarginRight="12" MarginTop="40" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#E8C56FFF" Brush.TextHorizontalAlignment="Right" Text="@EquippedText" IsVisible="@IsEquipped" />
+                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#8C7038FF" AlphaFactor="0.8" IsHidden="@IsSelected" />
+                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#E8C56FFF" IsVisible="@IsSelected" />
+                                        <HintWidget DataSource="{ItemHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                      </Children>
+                                    </ButtonWidget>
+                                  </ItemTemplate>
+                                </ListPanel>
+                              </Children>
+                            </Widget>
+                          </Children>
+                        </ScrollablePanel>
+                        <ScrollbarWidget Id="ArtifactScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" MarginRight="6" MarginTop="44" MarginBottom="10" AlignmentAxis="Vertical" Handle="ArtifactScrollbarHandle" MaxValue="100" MinValue="0">
+                          <Children>
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" AlphaFactor="0.5" />
+                            <ImageWidget Id="ArtifactScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="10" SuggestedHeight="10" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                          </Children>
+                        </ScrollbarWidget>
+                        <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="440" SuggestedHeight="80" MarginLeft="30" MarginTop="60" Brush="Popup.Description.Text" Brush.FontSize="16" Text="@NoArtifactsText" IsHidden="@HasArtifacts" />
+                      </Children>
+                    </Widget>
+
+                    <!-- No artifact chosen -->
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="580" SuggestedHeight="60" MarginLeft="1030" MarginTop="300" Brush="Popup.Description.Text" Brush.FontSize="18" Text="@PickArtifactText" IsHidden="@HasArtifactDetail" />
+
+                    <!-- The chosen artifact: 600 x 600 -->
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="600" SuggestedHeight="600" MarginLeft="1020" MarginTop="90" IsVisible="@HasArtifactDetail">
+                      <Children>
+                        <Widget DataSource="{ArtifactDetail}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
+                          <Children>
+                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1E140CFF" AlphaFactor="0.6" />
+                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#8C7038FF" AlphaFactor="0.8" />
+                            <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="96" SuggestedHeight="96" MarginLeft="20" MarginTop="20" ImagePath="@Art" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="34" MarginLeft="132" MarginTop="22" Brush="Popup.Title.Text" Brush.FontSize="24" Brush.FontColor="#D8D0C0FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsCommon" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="34" MarginLeft="132" MarginTop="22" Brush="Popup.Title.Text" Brush.FontSize="24" Brush.FontColor="#7FB2E5FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsMasterwork" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="34" MarginLeft="132" MarginTop="22" Brush="Popup.Title.Text" Brush.FontSize="24" Brush.FontColor="#C78CE6FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsFamed" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="34" MarginLeft="132" MarginTop="22" Brush="Popup.Title.Text" Brush.FontSize="24" Brush.FontColor="#F2C14EFF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsIllustrious" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="26" MarginLeft="132" MarginTop="60" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.FontColor="#CFC2A8FF" Brush.TextHorizontalAlignment="Left" Text="@InfoText" />
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="36" SuggestedHeight="36" HorizontalAlignment="Right" MarginRight="16" MarginTop="16" Brush="Popup.Cancel.Button" Command.Click="ExecuteClose">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="20" Text="X" />
+                                <HintWidget DataSource="{CloseHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                              </Children>
+                            </ButtonWidget>
+                            <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="60" MarginLeft="20" MarginTop="126" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@DescriptionText" />
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="2" MarginLeft="20" MarginTop="194" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.25" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="26" MarginLeft="20" MarginTop="202" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@BonusHeaderText" />
+                            <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="70" MarginLeft="20" MarginTop="230" Brush="Loa.Camp.Bonus.Good" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@BonusText" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="24" MarginLeft="20" MarginTop="306" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Text="@DurabilityText" />
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="24" MarginLeft="20" MarginTop="330" IsVisible="@IsBroken">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.FontColor="#E06A4BFF" Brush.TextHorizontalAlignment="Left" Text="@BrokenText" />
+                              </Children>
+                            </Widget>
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="24" MarginLeft="20" MarginTop="354" IsVisible="@HasFame">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.FontColor="#E8C56FFF" Brush.TextHorizontalAlignment="Left" Text="@FameText" />
+                              </Children>
+                            </Widget>
+
+                            <!-- Equip or Store, and Repair. A hint sits beside each button too, so a greyed-out one still says why. -->
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="40" MarginLeft="20" MarginTop="388" IsVisible="@ShowEquip">
+                              <Children>
+                                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" IsEnabled="@CanEquip" Command.Click="ExecuteEquip">
+                                  <Children>
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="17" Text="@EquipText" />
+                                    <HintWidget DataSource="{EquipHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                  </Children>
+                                </ButtonWidget>
+                                <HintWidget DataSource="{EquipHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                              </Children>
+                            </Widget>
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="180" SuggestedHeight="40" MarginLeft="20" MarginTop="388" IsVisible="@ShowUnequip">
+                              <Children>
+                                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Cancel.Button" IsEnabled="@CanUnequip" Command.Click="ExecuteUnequip">
+                                  <Children>
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="17" Text="@UnequipText" />
+                                    <HintWidget DataSource="{UnequipHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                  </Children>
+                                </ButtonWidget>
+                                <HintWidget DataSource="{UnequipHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                              </Children>
+                            </Widget>
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="200" SuggestedHeight="40" MarginLeft="216" MarginTop="388" IsVisible="@ShowRepair">
+                              <Children>
+                                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" IsEnabled="@CanRepair" Command.Click="ExecuteRepair">
+                                  <Children>
+                                    <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="17" Text="@RepairText" />
+                                    <HintWidget DataSource="{RepairHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                  </Children>
+                                </ButtonWidget>
+                                <HintWidget DataSource="{RepairHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                              </Children>
+                            </Widget>
+
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="2" MarginLeft="20" MarginTop="442" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.25" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="26" MarginLeft="20" MarginTop="450" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@HistoryHeaderText" />
+                            <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="110" MarginLeft="20" MarginTop="478" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.FontColor="#CFC2A8FF" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@HistoryText" />
+                          </Children>
+                        </Widget>
+                      </Children>
+                    </Widget>
+                  </Children>
+                </Widget>
+
+                <!-- ==================== Paths tab (C14): paths on the left, the chosen path's trees of perks on the right ==================== -->
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsVisible="@IsPathsTab">
+                  <Children>
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1600" SuggestedHeight="34" MarginTop="10" Brush="Popup.Tuple.Text" Brush.TextHorizontalAlignment="Left" Text="@PathsHeaderText" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1600" SuggestedHeight="30" MarginTop="46" IsVisible="@PathsOn">
+                      <Children>
+                        <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@PathsText" />
+                      </Children>
+                    </Widget>
+                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1600" SuggestedHeight="30" MarginTop="46" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.FontColor="#E06A4BFF" Brush.TextHorizontalAlignment="Left" Text="@PathsOffText" IsHidden="@PathsOn" />
+
+                    <!-- The paths: 430 x 600 -->
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="430" SuggestedHeight="600" MarginTop="90" Sprite="scrollable_field_9">
+                      <Children>
+                        <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="20" AutoHideScrollBars="true" ClipRect="PathClip" InnerPanel="PathClip\PathItems" VerticalScrollbar="..\PathScrollbar">
+                          <Children>
+                            <Widget Id="PathClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="8" MarginBottom="8" ClipContents="true">
+                              <Children>
+                                <ListPanel Id="PathItems" DataSource="{PathList}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="410" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <ItemTemplate>
+                                    <!-- One path: 390 x 88. Art; name and Focus; level, XP and points; the XP bar. -->
+                                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="390" SuggestedHeight="88" MarginLeft="10" MarginTop="2" MarginBottom="4" Command.Click="ExecuteSelect">
+                                      <Children>
+                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1E140CFF" AlphaFactor="0.6" />
+                                        <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="64" SuggestedHeight="64" MarginLeft="10" VerticalAlignment="Center" ImagePath="@Art" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="26" MarginLeft="84" MarginTop="8" Brush="Popup.Title.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" Text="@NameText" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="80" SuggestedHeight="26" HorizontalAlignment="Right" MarginRight="12" MarginTop="8" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#E8C56FFF" Brush.TextHorizontalAlignment="Right" Text="@FocusText" IsVisible="@IsFocus" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="86" SuggestedHeight="22" MarginLeft="84" MarginTop="38" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.TextHorizontalAlignment="Left" Text="@LevelText" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="120" SuggestedHeight="22" MarginLeft="172" MarginTop="38" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.FontColor="#CFC2A8FF" Brush.TextHorizontalAlignment="Left" Text="@XpText" />
+                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="22" HorizontalAlignment="Right" MarginRight="12" MarginTop="38" Brush="Loa.Camp.Bonus.Good" Brush.FontSize="14" Brush.TextHorizontalAlignment="Right" Text="@PointsText" IsVisible="@HasPoints" />
+                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="280" SuggestedHeight="8" MarginLeft="84" MarginTop="66" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.55" />
+                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@XpFill" SuggestedHeight="8" MarginLeft="84" MarginTop="66" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.85" />
+                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#8C7038FF" AlphaFactor="0.8" IsHidden="@IsSelected" />
+                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#E8C56FFF" IsVisible="@IsSelected" />
+                                        <HintWidget DataSource="{ItemHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                      </Children>
+                                    </ButtonWidget>
+                                  </ItemTemplate>
+                                </ListPanel>
+                              </Children>
+                            </Widget>
+                          </Children>
+                        </ScrollablePanel>
+                        <ScrollbarWidget Id="PathScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" MarginRight="6" MarginTop="10" MarginBottom="10" AlignmentAxis="Vertical" Handle="PathScrollbarHandle" MaxValue="100" MinValue="0">
+                          <Children>
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" AlphaFactor="0.5" />
+                            <ImageWidget Id="PathScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="10" SuggestedHeight="10" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                          </Children>
+                        </ScrollbarWidget>
+                      </Children>
+                    </Widget>
+
+                    <!-- The chosen path: 1170 x 600. Its trees sit side by side, each as wide as the panel allows. -->
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1170" SuggestedHeight="600" MarginLeft="450" MarginTop="90" IsVisible="@HasPathDetail">
+                      <Children>
+                        <Widget DataSource="{PathDetail}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent">
+                          <Children>
+                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1E140CFF" AlphaFactor="0.6" />
+                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#8C7038FF" AlphaFactor="0.8" />
+                            <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="80" SuggestedHeight="80" MarginLeft="20" MarginTop="20" ImagePath="@Art" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="700" SuggestedHeight="34" MarginLeft="116" MarginTop="16" Brush="Popup.Title.Text" Brush.FontSize="26" Brush.TextHorizontalAlignment="Left" Text="@NameText" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="760" SuggestedHeight="24" MarginLeft="116" MarginTop="52" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Text="@LevelText" />
+                            <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="760" SuggestedHeight="40" MarginLeft="116" MarginTop="78" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#CFC2A8FF" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@DescriptionText" />
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="40" HorizontalAlignment="Right" MarginRight="20" MarginTop="20" IsVisible="@ShowFocus">
+                              <Children>
+                                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" IsEnabled="@CanFocus" Command.Click="ExecuteFocus">
+                                  <Children>
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="17" Text="@FocusButtonText" />
+                                    <HintWidget DataSource="{FocusHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                  </Children>
+                                </ButtonWidget>
+                                <HintWidget DataSource="{FocusHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                              </Children>
+                            </Widget>
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="40" HorizontalAlignment="Right" MarginRight="20" MarginTop="20" IsVisible="@IsFocus">
+                              <Children>
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#E8C56FFF" />
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.FontColor="#E8C56FFF" Text="@FocusLabelText" />
+                                <HintWidget DataSource="{FocusHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                              </Children>
+                            </Widget>
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="28" HorizontalAlignment="Right" MarginRight="20" MarginTop="70">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.FontColor="#C9A27AFF" Brush.TextHorizontalAlignment="Right" Text="@GainsText" />
+                                <HintWidget DataSource="{GainsHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                              </Children>
+                            </Widget>
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1000" SuggestedHeight="26" MarginLeft="20" MarginTop="126" Brush="Popup.Tuple.Text" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" Text="@PointsText" />
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1130" SuggestedHeight="2" MarginLeft="20" MarginTop="158" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.25" />
+
+                            <!-- The trees: each a column of its name, its perks in order, and its trait. Rows have fixed sizes, as a ListPanel collapses children that stretch. -->
+                            <ListPanel DataSource="{Trees}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" MarginLeft="20" MarginTop="168" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                              <ItemTemplate>
+                                <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="@Width" MarginRight="16" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <Children>
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@Width" SuggestedHeight="32">
+                                      <Children>
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Tuple.Text" Brush.FontSize="19" Text="@NameText" />
+                                        <HintWidget DataSource="{TreeHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                      </Children>
+                                    </Widget>
+                                    <ListPanel DataSource="{Perks}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="@Width" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                      <ItemTemplate>
+                                        <!-- One perk: tree width x 48. Learned, the next to learn (with Learn), or locked. -->
+                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@Width" SuggestedHeight="48" MarginBottom="4">
+                                          <Children>
+                                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1E140CFF" AlphaFactor="0.7" />
+                                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.12" IsVisible="@IsTaken" />
+                                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@Width" SuggestedHeight="24" MarginTop="3">
+                                              <Children>
+                                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="96" Brush="Popup.Tuple.Text" Brush.FontSize="15" Brush.TextHorizontalAlignment="Left" Text="@NameText" />
+                                              </Children>
+                                            </Widget>
+                                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@Width" SuggestedHeight="20" MarginTop="26">
+                                              <Children>
+                                                <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="10" MarginRight="96" Brush="Loa.Camp.Bonus.Good" Brush.FontSize="13" Brush.TextHorizontalAlignment="Left" Text="@BonusText" />
+                                              </Children>
+                                            </Widget>
+                                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.45" IsVisible="@IsLocked" />
+                                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#E8C56FFF" IsVisible="@IsTaken" />
+                                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#8C7038FF" AlphaFactor="0.8" IsHidden="@IsTaken" />
+                                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="92">
+                                              <Children>
+                                                <HintWidget DataSource="{ItemHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                              </Children>
+                                            </Widget>
+                                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="80" SuggestedHeight="32" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="8" Brush="Popup.Description.Text" Brush.FontSize="14" Brush.FontColor="#E8C56FFF" Text="@LearnedText" IsVisible="@IsTaken" />
+                                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="80" SuggestedHeight="32" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="8" IsVisible="@IsNext">
+                                              <Children>
+                                                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" IsEnabled="@CanTake" Command.Click="ExecuteTake">
+                                                  <Children>
+                                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="15" Text="@TakeText" />
+                                                    <HintWidget DataSource="{TakeHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                                  </Children>
+                                                </ButtonWidget>
+                                                <HintWidget DataSource="{TakeHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                              </Children>
+                                            </Widget>
+                                          </Children>
+                                        </Widget>
+                                      </ItemTemplate>
+                                    </ListPanel>
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="@Width" SuggestedHeight="60" MarginTop="4" IsVisible="@HasTrait">
+                                      <Children>
+                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#2A1C10FF" AlphaFactor="0.85" />
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" MarginLeft="10" MarginRight="10" MarginTop="6" Brush="Popup.Tuple.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Text="@TraitNameText" />
+                                        <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" MarginLeft="10" MarginRight="10" MarginTop="32" Brush="Loa.Camp.Bonus.Good" Brush.FontSize="13" Brush.TextHorizontalAlignment="Left" Text="@TraitBonusText" />
+                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.45" IsVisible="@IsTraitLocked" />
+                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#F2C14EFF" IsVisible="@IsTraitGained" />
+                                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#8C7038FF" AlphaFactor="0.8" IsVisible="@IsTraitLocked" />
+                                        <HintWidget DataSource="{TraitHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                      </Children>
+                                    </Widget>
+                                  </Children>
+                                </ListPanel>
+                              </ItemTemplate>
+                            </ListPanel>
                           </Children>
                         </Widget>
                       </Children>

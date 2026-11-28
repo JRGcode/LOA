@@ -47,6 +47,12 @@ namespace LOA.Services
 
         /// <summary>Parties LOA spawned get their own nameplate colour on the map: gold when friendly, violet when hostile. Off keeps the game's colours.</summary>
         bool ContractPartyColours { get; }
+
+        /// <summary>C12: artifacts, their slots, wear and repairs. Off takes their bonuses and fame away; artifacts held are kept.</summary>
+        bool ArtifactsEnabled { get; }
+
+        /// <summary>C13: paths, their XP, perks, traits and the focus. Off takes their bonuses away; progress is kept.</summary>
+        bool PathsEnabled { get; }
     }
 
     /// <summary>The design's defaults: full lockdown.</summary>
@@ -79,5 +85,9 @@ namespace LOA.Services
         public bool RewardPicksEnabled { get; set; } = true;
 
         public bool ContractPartyColours { get; set; } = true;
+
+        public bool ArtifactsEnabled { get; set; } = true;
+
+        public bool PathsEnabled { get; set; } = true;
     }
 }

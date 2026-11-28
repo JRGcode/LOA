@@ -252,6 +252,7 @@ namespace LOA.Systems.Bands
             if (result.Ok)
             {
                 LoaLog.Info(SystemName, $"Recruited band #{result.Band!.Number} ({result.Band.TemplateId}) at camp for {result.Gold} gold");
+                LOA.Systems.Paths.PathsBehavior.Record(LOA.Services.Content.PathActivities.BandHired);
                 Message(new TextObject("{=loa_camp_recruited}{BAND} join your company: {MEN} men for {GOLD}{GOLD_ICON}.")
                     .SetTextVariable("BAND", BandTexts.NameOf(result.Band))
                     .SetTextVariable("MEN", result.Men)

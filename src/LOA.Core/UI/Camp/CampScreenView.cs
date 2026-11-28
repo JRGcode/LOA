@@ -3,8 +3,10 @@ using LOA.Services;
 using LOA.Systems.Bands;
 using SandBox.View.Map;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Engine.GauntletUI;
 using TaleWorlds.InputSystem;
+using TaleWorlds.Localization;
 using TaleWorlds.MountAndBlade.View;
 using TaleWorlds.ScreenSystem;
 
@@ -68,6 +70,31 @@ namespace LOA.UI.Camp
                 : reason;
         }
 
+        /// <summary>
+        /// C14: why artifact and path buttons are greyed out now, or null if they work. These are the adventurer's
+        /// own, not the camp's, so a town or another menu doesn't stop them (repairs need a town); only no campaign,
+        /// captivity, or a battle or siege does.
+        /// </summary>
+        public static string? WhyPersonalBlocked()
+        {
+            if (!LoaServices.IsReady || Campaign.Current == null || Hero.MainHero == null || MobileParty.MainParty == null)
+            {
+                return new TextObject("{=loa_camp_screen_personal_no_campaign}No campaign is running.").ToString();
+            }
+
+            if (Hero.MainHero.IsPrisoner)
+            {
+                return new TextObject("{=loa_camp_screen_personal_prisoner}You are a prisoner.").ToString();
+            }
+
+            if (MobileParty.MainParty.MapEvent != null || MobileParty.MainParty.SiegeEvent != null)
+            {
+                return new TextObject("{=loa_camp_screen_personal_battle}You are in a battle or a siege.").ToString();
+            }
+
+            return null;
+        }
+
         /// <summary>True while the screen is open.</summary>
         public static bool IsOpen => (ScreenManager.TopScreen as MapScreen)?.GetMapView<CampScreenView>() != null;
 
@@ -111,7 +138,7 @@ namespace LOA.UI.Camp
             base.CreateLayout();
             try
             {
-                _dataSource = new CampScreenVM(Close, WhyBlocked);
+                _dataSource = new CampScreenVM(Close, WhyBlocked, WhyPersonalBlocked);
                 _layer = new GauntletLayer("LoaCampScreen", 203);
                 Layer = _layer;
                 _layer.Input.RegisterHotKeyCategory(HotKeyManager.GetCategory("GenericPanelGameKeyCategory"));

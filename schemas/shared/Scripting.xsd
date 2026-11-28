@@ -48,6 +48,15 @@
       <xs:enumeration value="settlement_at_war">
         <xs:annotation><xs:documentation>The settlement's faction is at war. Attributes: [settlement].</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="has_artifact">
+        <xs:annotation><xs:documentation>The player holds an artifact made from this content (C12). Attributes: artifact, [equipped] (true to need it in its slot).</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="has_perk">
+        <xs:annotation><xs:documentation>The adventurer has taken this perk (C13). Attributes: perk.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="path_level_at_least">
+        <xs:annotation><xs:documentation>A path is at least this level (C13). Attributes: path, value.</xs:documentation></xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="scripted">
         <xs:annotation><xs:documentation>Runs a ScriptedCondition by id. Attributes: id.</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -64,6 +73,15 @@
       </xs:enumeration>
       <xs:enumeration value="add_prestige">
         <xs:annotation><xs:documentation>Gives the player Prestige, raised by prestige_gain bonuses, or spends it with a negative value (never below zero). Attributes: value.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="give_artifact">
+        <xs:annotation><xs:documentation>Gives the player an artifact, to storage (C12). A unique one already held is skipped. Attributes: artifact (an artifact id, e.g. "loa:wolf_helm").</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="add_path_xp">
+        <xs:annotation><xs:documentation>Gives a path XP, raised by path_xp bonuses and the focus (C13). Attributes: path (e.g. "loa:diplomacy"), xp.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="add_perk_point">
+        <xs:annotation><xs:documentation>Gives free perk points any path can spend (C13). Attributes: value.</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="unlock_band">
         <xs:annotation><xs:documentation>Lets the player recruit this band from the camp from now on, whatever its culture or tier. Attributes: band (a band id, e.g. "loa:khuzait_khans_guard").</xs:documentation></xs:annotation>
@@ -113,6 +131,11 @@
     <xs:attribute name="distance" type="xs:decimal" />
     <xs:attribute name="spawn" type="xs:string" />
     <xs:attribute name="tier" type="xs:positiveInteger" />
+    <xs:attribute name="artifact" type="xs:string" />
+    <xs:attribute name="equipped" type="xs:boolean" />
+    <xs:attribute name="path" type="xs:string" />
+    <xs:attribute name="perk" type="xs:string" />
+    <xs:attribute name="xp" type="xs:positiveInteger" />
     <xs:anyAttribute processContents="lax" />
   </xs:attributeGroup>
 

@@ -44,6 +44,8 @@ namespace LOA.Services.Content
             }
 
             CheckReferences(set);
+            ArtifactDefinitions.DropBrokenArtifacts(set);
+            PathDefinitions.DropClashingIds(set);
             if (_troops != null)
             {
                 DropMissingTroops(set, _troops);
@@ -149,6 +151,12 @@ namespace LOA.Services.Content
                     break;
                 case RewardDefinitions.RootElement:
                     RewardDefinitions.Load(root, file, pack, set);
+                    break;
+                case ArtifactDefinitions.RootElement:
+                    ArtifactDefinitions.Load(root, file, pack, set);
+                    break;
+                case PathDefinitions.RootElement:
+                    PathDefinitions.Load(root, file, pack, set);
                     break;
                 case PackManifest.RootElement:
                     set.AddIssue(new ContentIssue(file, 1, $"only the {PackManifest.FileName} at the top of ModuleData/LOA is a manifest; this one was ignored", isWarning: true));

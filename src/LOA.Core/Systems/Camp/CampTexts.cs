@@ -43,6 +43,16 @@ namespace LOA.Systems.Camp
             [StatKeys.ContractPrestigeDeliver] = "{=loa_stat_contract_prestige_deliver}Prestige from delivery contracts",
             [StatKeys.ContractPrestigeEscort] = "{=loa_stat_contract_prestige_escort}Prestige from escort contracts",
             [StatKeys.ContractPrestigeMissive] = "{=loa_stat_contract_prestige_missive}Prestige from missive contracts",
+            [StatKeys.ArtifactWear] = "{=loa_stat_artifact_wear}Artifact wear",
+            [StatKeys.ArtifactRepairCost] = "{=loa_stat_artifact_repair_cost}Artifact repair prices",
+            [StatKeys.PrestigeDaily] = "{=loa_stat_prestige_daily}Prestige each day",
+            [StatKeys.PathXp] = "{=loa_stat_path_xp}Path experience",
+            [StatKeys.PathXpMartial] = "{=loa_stat_path_xp_martial}Martial path experience",
+            [StatKeys.PathXpStewardship] = "{=loa_stat_path_xp_stewardship}Stewardship path experience",
+            [StatKeys.PathXpDiplomacy] = "{=loa_stat_path_xp_diplomacy}Diplomacy path experience",
+            [StatKeys.PathXpIntrigue] = "{=loa_stat_path_xp_intrigue}Intrigue path experience",
+            [StatKeys.PathXpLearning] = "{=loa_stat_path_xp_learning}Learning path experience",
+            [StatKeys.PathXpWanderer] = "{=loa_stat_path_xp_wanderer}Wanderer path experience",
         };
 
         /// <summary>Why a company name was refused, for the rename box.</summary>

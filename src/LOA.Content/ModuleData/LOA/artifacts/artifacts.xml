@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  LOA's artifacts (C12). Types give each slot its name word and the bonuses a generated artifact can
+  roll; rarer artifacts roll more of them, bigger. Artifacts with a name are unique, with fixed bonuses.
+  Rewards, spawn loot and scripts (give_artifact) hand them out. Values follow the design doc's reward
+  tables: a common roll is about one camp upgrade tier, an illustrious artifact about three.
+-->
+<Artifacts>
+  <!-- Types: one per slot. -->
+  <ArtifactType id="loa:helm" slot="helmet" name="{=loa_artifact_type_helm}Helm" noun="{=loa_artifact_noun_helm}Helm">
+    <Roll stat="party_morale" min="2" max="4" kind="flat" />
+    <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
+    <Roll stat="map_sight" min="0.04" max="0.08" />
+    <Roll stat="party_healing" min="0.05" max="0.1" />
+  </ArtifactType>
+  <ArtifactType id="loa:armour" slot="armour" name="{=loa_artifact_type_armour}Armour" noun="{=loa_artifact_noun_armour}Mail">
+    <Roll stat="battle_deaths" min="-0.05" max="-0.1" />
+    <Roll stat="party_healing" min="0.05" max="0.1" />
+    <Roll stat="party_morale" min="1" max="3" kind="flat" />
+    <Roll stat="provisions_use" min="-0.03" max="-0.06" />
+  </ArtifactType>
+  <ArtifactType id="loa:blade" slot="weapon" name="{=loa_artifact_type_blade}Blade" noun="{=loa_artifact_noun_blade}Blade">
+    <Roll stat="battle_gold" min="0.05" max="0.1" />
+    <Roll stat="battle_loot" min="0.05" max="0.1" />
+    <Roll stat="troop_battle_xp" min="0.05" max="0.1" />
+    <Roll stat="party_morale" min="2" max="4" kind="flat" />
+  </ArtifactType>
+  <ArtifactType id="loa:circlet" slot="regalia" name="{=loa_artifact_type_circlet}Circlet" noun="{=loa_artifact_noun_circlet}Circlet">
+    <Roll stat="prestige_gain" min="0.05" max="0.1" />
+    <Roll stat="contract_gold" min="0.04" max="0.08" />
+    <Roll stat="ransom_value" min="0.05" max="0.1" />
+    <Roll stat="contract_prestige" min="0.05" max="0.1" />
+  </ArtifactType>
+  <ArtifactType id="loa:charm" slot="trinket" name="{=loa_artifact_type_charm}Charm" noun="{=loa_artifact_noun_charm}Charm">
+    <Roll stat="map_sight" min="0.05" max="0.1" />
+    <Roll stat="party_speed" min="0.01" max="0.03" />
+    <Roll stat="provisions_price" min="-0.04" max="-0.08" />
+    <Roll stat="path_xp" min="0.04" max="0.08" />
+  </ArtifactType>
+  <ArtifactType id="loa:standard" slot="banner" name="{=loa_artifact_type_standard}Standard" noun="{=loa_artifact_noun_standard}Standard">
+    <Roll stat="party_morale" min="3" max="6" kind="flat" />
+    <Roll stat="party_speed" min="0.02" max="0.04" />
+    <Roll stat="roster_capacity" min="2" max="4" kind="flat" />
+    <Roll stat="troop_battle_xp" min="0.04" max="0.08" />
+  </ArtifactType>
+  <ArtifactType id="loa:war_table" slot="war_table" name="{=loa_artifact_type_war_table}War table" noun="{=loa_artifact_noun_war_table}Table">
+    <Roll stat="contract_gold" min="0.05" max="0.1" />
+    <Roll stat="contract_prestige" min="0.05" max="0.1" />
+    <Roll stat="map_sight" min="0.05" max="0.1" />
+    <Roll stat="band_recruit_cost" min="-0.04" max="-0.08" />
+  </ArtifactType>
+  <ArtifactType id="loa:reliquary" slot="reliquary" name="{=loa_artifact_type_reliquary}Reliquary" noun="{=loa_artifact_noun_reliquary}Reliquary">
+    <Roll stat="party_healing" min="0.08" max="0.15" />
+    <Roll stat="party_morale" min="2" max="4" kind="flat" />
+    <Roll stat="prestige_gain" min="0.04" max="0.08" />
+    <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
+  </ArtifactType>
+  <ArtifactType id="loa:trophy_rack" slot="trophy_rack" name="{=loa_artifact_type_trophy_rack}Trophy rack" noun="{=loa_artifact_noun_trophy_rack}Rack">
+    <Roll stat="prestige_gain" min="0.05" max="0.1" />
+    <Roll stat="troop_battle_xp" min="0.05" max="0.1" />
+    <Roll stat="battle_loot" min="0.05" max="0.1" />
+    <Roll stat="ransom_value" min="0.05" max="0.1" />
+  </ArtifactType>
+
+  <!-- Generated artifacts: each copy gets its own name and rolls. -->
+  <Artifact id="loa:helm_common" type="loa:helm" rarity="common" />
+  <Artifact id="loa:helm_masterwork" type="loa:helm" rarity="masterwork" />
+  <Artifact id="loa:helm_famed" type="loa:helm" rarity="famed" />
+  <Artifact id="loa:armour_common" type="loa:armour" rarity="common" />
+  <Artifact id="loa:armour_masterwork" type="loa:armour" rarity="masterwork" />
+  <Artifact id="loa:armour_famed" type="loa:armour" rarity="famed" />
+  <Artifact id="loa:blade_common" type="loa:blade" rarity="common" />
+  <Artifact id="loa:blade_masterwork" type="loa:blade" rarity="masterwork" />
+  <Artifact id="loa:blade_famed" type="loa:blade" rarity="famed" />
+  <Artifact id="loa:circlet_common" type="loa:circlet" rarity="common" />
+  <Artifact id="loa:circlet_masterwork" type="loa:circlet" rarity="masterwork" />
+  <Artifact id="loa:circlet_famed" type="loa:circlet" rarity="famed" />
+  <Artifact id="loa:charm_common" type="loa:charm" rarity="common" />
+  <Artifact id="loa:charm_masterwork" type="loa:charm" rarity="masterwork" />
+  <Artifact id="loa:charm_famed" type="loa:charm" rarity="famed" />
+  <Artifact id="loa:standard_common" type="loa:standard" rarity="common" />
+  <Artifact id="loa:standard_masterwork" type="loa:standard" rarity="masterwork" />
+  <Artifact id="loa:standard_famed" type="loa:standard" rarity="famed" />
+  <Artifact id="loa:war_table_common" type="loa:war_table" rarity="common" />
+  <Artifact id="loa:war_table_masterwork" type="loa:war_table" rarity="masterwork" />
+  <Artifact id="loa:war_table_famed" type="loa:war_table" rarity="famed" />
+  <Artifact id="loa:reliquary_common" type="loa:reliquary" rarity="common" />
+  <Artifact id="loa:reliquary_masterwork" type="loa:reliquary" rarity="masterwork" />
+  <Artifact id="loa:reliquary_famed" type="loa:reliquary" rarity="famed" />
+  <Artifact id="loa:trophy_rack_common" type="loa:trophy_rack" rarity="common" />
+  <Artifact id="loa:trophy_rack_masterwork" type="loa:trophy_rack" rarity="masterwork" />
+  <Artifact id="loa:trophy_rack_famed" type="loa:trophy_rack" rarity="famed" />
+
+  <!-- Unique artifacts. -->
+  <Artifact id="loa:oak_standard" type="loa:standard" rarity="famed" culture="battania" setting="calradia"
+            name="{=loa_artifact_oak_standard_name}The Oak Standard"
+            description="{=loa_artifact_oak_standard_description}A banner of green wool sewn with an oak, carried by the clans of the high forest. Men who march beneath it don't break easily.">
+    <Modifier stat="party_morale" value="8" kind="flat" />
+    <Modifier stat="party_speed" value="0.04" />
+    <Modifier stat="troop_battle_xp" value="0.06" />
+  </Artifact>
+  <Artifact id="loa:senate_seal" type="loa:circlet" rarity="illustrious" culture="empire" setting="calradia"
+            name="{=loa_artifact_senate_seal_name}The Seal of the Old Senate"
+            description="{=loa_artifact_senate_seal_description}A gold signet from the days before the empire split. Merchants and magistrates still bow to its mark.">
+    <Modifier stat="prestige_gain" value="0.15" />
+    <Modifier stat="contract_gold" value="0.1" />
+    <Modifier stat="contract_prestige" value="0.1" />
+    <Modifier stat="ransom_value" value="0.1" />
+  </Artifact>
+  <Artifact id="loa:wolfskin_mantle" type="loa:armour" rarity="famed" culture="sturgia" setting="calradia"
+            name="{=loa_artifact_wolfskin_mantle_name}The Wolfskin Mantle"
+            description="{=loa_artifact_wolfskin_mantle_description}A heavy cloak of grey pelts over riveted mail, warm through any northern winter.">
+    <Modifier stat="battle_deaths" value="-0.1" />
+    <Modifier stat="party_healing" value="0.1" />
+    <Modifier stat="party_morale" value="3" kind="flat" />
+  </Artifact>
+  <Artifact id="loa:steppe_bow" type="loa:blade" rarity="famed" culture="khuzait" setting="calradia"
+            name="{=loa_artifact_steppe_bow_name}The Bow of the Endless Steppe"
+            description="{=loa_artifact_steppe_bow_description}A horn bow whose owners have ridden from one edge of the steppe to the other.">
+    <Modifier stat="party_speed" value="0.03" />
+    <Modifier stat="battle_loot" value="0.1" />
+    <Modifier stat="troop_battle_xp" value="0.1" />
+  </Artifact>
+  <Artifact id="loa:nahasa_astrolabe" type="loa:charm" rarity="famed" culture="aserai" setting="calradia"
+            name="{=loa_artifact_nahasa_astrolabe_name}The Nahasa Astrolabe"
+            description="{=loa_artifact_nahasa_astrolabe_description}A brass star-reader from the desert schools. With it, no road is ever really lost.">
+    <Modifier stat="map_sight" value="0.15" />
+    <Modifier stat="provisions_use" value="-0.08" />
+    <Modifier stat="party_speed" value="0.02" />
+  </Artifact>
+  <Artifact id="loa:hundred_lists_lance" type="loa:trophy_rack" rarity="famed" culture="vlandia" setting="calradia"
+            name="{=loa_artifact_hundred_lists_lance_name}The Lance of a Hundred Lists"
+            description="{=loa_artifact_hundred_lists_lance_description}A tourney lance scored with the names of every knight it unhorsed. Visitors always ask.">
+    <Modifier stat="prestige_gain" value="0.1" />
+    <Modifier stat="troop_battle_xp" value="0.1" />
+    <Modifier stat="ransom_value" value="0.1" />
+  </Artifact>
+
+  <!-- Name words. A generated name is "The {adjective} {word}-{noun}", e.g. "The Battanian Oak-Standard". -->
+  <ArtifactNames id="loa:names_empire" culture="empire" adjective="{=loa_artifact_adjective_empire}Imperial">
+    <Word text="{=loa_artifact_word_empire_eagle}Eagle" />
+    <Word text="{=loa_artifact_word_empire_legion}Legion" />
+    <Word text="{=loa_artifact_word_empire_senate}Senate" />
+    <Word text="{=loa_artifact_word_empire_purple}Purple" />
+    <Word text="{=loa_artifact_word_empire_laurel}Laurel" />
+  </ArtifactNames>
+  <ArtifactNames id="loa:names_vlandia" culture="vlandia" adjective="{=loa_artifact_adjective_vlandia}Vlandian">
+    <Word text="{=loa_artifact_word_vlandia_lion}Lion" />
+    <Word text="{=loa_artifact_word_vlandia_joust}Joust" />
+    <Word text="{=loa_artifact_word_vlandia_crown}Crown" />
+    <Word text="{=loa_artifact_word_vlandia_oath}Oath" />
+    <Word text="{=loa_artifact_word_vlandia_charger}Charger" />
+  </ArtifactNames>
+  <ArtifactNames id="loa:names_sturgia" culture="sturgia" adjective="{=loa_artifact_adjective_sturgia}Sturgian">
+    <Word text="{=loa_artifact_word_sturgia_bear}Bear" />
+    <Word text="{=loa_artifact_word_sturgia_frost}Frost" />
+    <Word text="{=loa_artifact_word_sturgia_raven}Raven" />
+    <Word text="{=loa_artifact_word_sturgia_longship}Longship" />
+    <Word text="{=loa_artifact_word_sturgia_wolf}Wolf" />
+  </ArtifactNames>
+  <ArtifactNames id="loa:names_aserai" culture="aserai" adjective="{=loa_artifact_adjective_aserai}Aserai">
+    <Word text="{=loa_artifact_word_aserai_sun}Sun" />
+    <Word text="{=loa_artifact_word_aserai_dune}Dune" />
+    <Word text="{=loa_artifact_word_aserai_falcon}Falcon" />
+    <Word text="{=loa_artifact_word_aserai_oasis}Oasis" />
+    <Word text="{=loa_artifact_word_aserai_scorpion}Scorpion" />
+  </ArtifactNames>
+  <ArtifactNames id="loa:names_khuzait" culture="khuzait" adjective="{=loa_artifact_adjective_khuzait}Khuzait">
+    <Word text="{=loa_artifact_word_khuzait_horse}Horse" />
+    <Word text="{=loa_artifact_word_khuzait_steppe}Steppe" />
+    <Word text="{=loa_artifact_word_khuzait_sky}Sky" />
+    <Word text="{=loa_artifact_word_khuzait_arrow}Arrow" />
+    <Word text="{=loa_artifact_word_khuzait_khan}Khan" />
+  </ArtifactNames>
+  <ArtifactNames id="loa:names_battania" culture="battania" adjective="{=loa_artifact_adjective_battania}Battanian">
+    <Word text="{=loa_artifact_word_battania_oak}Oak" />
+    <Word text="{=loa_artifact_word_battania_stag}Stag" />
+    <Word text="{=loa_artifact_word_battania_mist}Mist" />
+    <Word text="{=loa_artifact_word_battania_bard}Bard" />
+    <Word text="{=loa_artifact_word_battania_thorn}Thorn" />
+  </ArtifactNames>
+  <ArtifactNames id="loa:names_any" culture="any">
+    <Word text="{=loa_artifact_word_any_iron}Iron" />
+    <Word text="{=loa_artifact_word_any_ember}Ember" />
+    <Word text="{=loa_artifact_word_any_storm}Storm" />
+    <Word text="{=loa_artifact_word_any_silver}Silver" />
+    <Word text="{=loa_artifact_word_any_hawk}Hawk" />
+    <Word text="{=loa_artifact_word_any_grim}Grim" />
+    <Word text="{=loa_artifact_word_any_dawn}Dawn" />
+    <Word text="{=loa_artifact_word_any_ash}Ash" />
+  </ArtifactNames>
+</Artifacts>

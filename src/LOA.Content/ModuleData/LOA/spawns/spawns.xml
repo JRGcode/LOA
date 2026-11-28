@@ -22,7 +22,7 @@
   </Spawn>
 
   <Spawn id="loa:hill_camp" behaviour="hold" clan="clan:mountain_bandits" template="party_template:mountain_bandits_template"
-         strength="1" min="10" max="50" distance="4" lifetime="7" tracked="true" setting="calradia"
+         strength="1" min="10" max="50" distance="4" lifetime="7" tracked="true" setting="calradia" artifact="loa:trophy_rack_common" artifact_chance="0.5"
          name="{=loa_spawn_hill_camp_name}Hill camp" />
 
   <Spawn id="loa:bounty_riders" behaviour="hunt" clan="clan:steppe_bandits" template="party_template:steppe_bandits_template"
@@ -44,7 +44,7 @@
          name="{=loa_spawn_village_raiders_name}Village raiders" />
 
   <Spawn id="loa:bandit_gang" behaviour="patrol" clan="clan:forest_bandits" template="party_template:forest_bandits_template"
-         strength="0.6" min="8" max="60" radius="6" lifetime="14" tracked="true" setting="calradia"
+         strength="0.6" min="8" max="60" radius="6" lifetime="14" tracked="true" setting="calradia" artifact="loa:blade_common" artifact_chance="0.25"
          name="{=loa_spawn_bandit_gang_name}Bandit gang" />
 
   <!-- A patrol of the town's own faction, raised by its lord after a contract. Its troops are the town's
@@ -65,7 +65,7 @@
          name="{=loa_spawn_caravan_raiders_name}Caravan raiders" />
 
   <Spawn id="loa:outlaw_band" behaviour="patrol" clan="clan:mountain_bandits" template="party_template:mountain_bandits_template"
-         strength="0.9" min="12" max="70" radius="6" distance="10" lifetime="16" setting="calradia"
+         strength="0.9" min="12" max="70" radius="6" distance="10" lifetime="16" setting="calradia" artifact="loa:trophy_rack_masterwork" artifact_chance="0.6"
          name="{=loa_spawn_outlaw_band_name}Wanted outlaws" />
 
   <Spawn id="loa:missive_interceptors" behaviour="hunt" clan="clan:steppe_bandits" template="party_template:steppe_bandits_template"

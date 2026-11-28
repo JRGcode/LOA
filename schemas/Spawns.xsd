@@ -146,6 +146,13 @@
             <xs:attribute name="setting" type="xs:string">
               <xs:annotation><xs:documentation>The setting the spawn belongs to, e.g. "calradia", so overhauls can switch it off.</xs:documentation></xs:annotation>
             </xs:attribute>
+            <xs:attribute name="artifact" type="xs:string">
+              <xs:annotation><xs:documentation>An artifact id (Artifacts files) the player takes when their party defeats this party.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="artifact_chance">
+              <xs:annotation><xs:documentation>The chance, 0 to 1, that defeating the party gives the artifact. Default 1.</xs:documentation></xs:annotation>
+              <xs:simpleType><xs:restriction base="xs:decimal"><xs:minInclusive value="0"/><xs:maxInclusive value="1"/></xs:restriction></xs:simpleType>
+            </xs:attribute>
           </xs:complexType>
         </xs:element>
       </xs:sequence>

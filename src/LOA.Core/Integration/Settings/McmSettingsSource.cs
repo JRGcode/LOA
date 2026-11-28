@@ -38,6 +38,10 @@ namespace LOA.Integration.Settings
 
         public bool RewardPicksEnabled => Current.RewardPicksEnabled;
 
+        public bool ArtifactsEnabled => Current.ArtifactsEnabled;
+
+        public bool PathsEnabled => Current.PathsEnabled;
+
         public bool ContractPartyColours => Current.ContractPartyColours;
 
         private ILoaSettings Current

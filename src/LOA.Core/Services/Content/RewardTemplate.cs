@@ -25,6 +25,12 @@ namespace LOA.Services.Content
 
         /// <summary>Unspent focus points.</summary>
         Focus,
+
+        /// <summary>An artifact (C12), from its content id. Saved by name, so new kinds go at the end.</summary>
+        Artifact,
+
+        /// <summary>Free perk points any path can spend (C13).</summary>
+        PerkPoint,
     }
 
     /// <summary>One line of a reward table. Which fields matter depends on <see cref="Kind"/>.</summary>

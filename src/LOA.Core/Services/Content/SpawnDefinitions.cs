@@ -31,7 +31,7 @@ namespace LOA.Services.Content
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
             "id", "mode", "name", "allegiance", "clan", "template", "strength", "min", "max", "behaviour",
-            "radius", "distance", "lifetime", "tracked", "setting",
+            "radius", "distance", "lifetime", "tracked", "setting", "artifact", "artifact_chance",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set)
@@ -198,13 +198,27 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{where}: name should have a text id so it can be translated, e.g. name=\"{{=mypack_spawn_name}}{displayName}\"", isWarning: true));
             }
 
+            var artifact = Attr(element, "artifact");
+            if (artifact != null && !ContentIds.IsValid(artifact))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: artifact=\"{artifact}\" must be an artifact id, e.g. \"mypack:wolf_helm\""));
+            }
+
+            var artifactChance = 1f;
+            var chanceText = Attr(element, "artifact_chance");
+            if (chanceText != null && (!float.TryParse(chanceText, NumberStyles.Float, CultureInfo.InvariantCulture, out artifactChance) || artifactChance < 0f || artifactChance > 1f))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: artifact_chance=\"{chanceText}\" must be a number from 0 to 1", isWarning: true));
+                artifactChance = 1f;
+            }
+
             if (issues.Any(i => !i.IsWarning))
             {
                 return null;
             }
 
             return new SpawnTemplate(id, displayName, allegiance, clan, partyTemplate, troops, strength, min!.Value, max!.Value,
-                behaviour, radius, distance, lifetime, tracked, Attr(element, "setting"), file, line);
+                behaviour, radius, distance, lifetime, tracked, Attr(element, "setting"), file, line, artifact, artifactChance);
         }
 
         /// <summary>Reads a behaviour name as content and the console write it.</summary>

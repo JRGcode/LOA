@@ -60,6 +60,7 @@
     <Tier level="1" renown="0" gold="900" prestige="40" relation="6" failRelation="-4" amount="20" rewards="loa:contract_small" />
     <Tier level="2" renown="150" gold="1800" prestige="90" relation="9" failRelation="-6" amount="40" rewards="loa:contract_medium" />
     <OnSuccess>
+      <Effect type="add_path_xp" path="loa:stewardship" xp="40" />
       <Effect type="change_settlement" stat="food" value="40" />
       <Effect type="change_settlement" stat="loyalty" value="5" />
     </OnSuccess>
@@ -80,6 +81,7 @@
     <Tier level="1" renown="50" gold="900" prestige="80" relation="6" failRelation="-6" parties="2" rewards="loa:contract_small" />
     <Tier level="2" renown="200" gold="1900" prestige="160" relation="10" failRelation="-10" parties="3" rewards="loa:contract_medium" />
     <OnSuccess>
+      <Effect type="add_path_xp" path="loa:martial" xp="40" />
       <Effect type="change_settlement" stat="hearth" value="30" settlement="target" />
       <Effect type="change_settlement" stat="militia" value="10" settlement="target" />
       <Effect type="change_settlement" stat="loyalty" value="5" />
@@ -117,6 +119,7 @@
     <Tier level="2" renown="150" gold="1100" prestige="90" relation="8" failRelation="-8" rewards="loa:contract_medium" />
     <Tier level="3" renown="350" gold="2000" prestige="180" relation="10" failRelation="-10" rewards="loa:contract_large" />
     <OnSuccess>
+      <Effect type="add_path_xp" path="loa:wanderer" xp="30" />
       <Effect type="change_settlement" stat="prosperity" value="30" />
       <Effect type="change_power" value="5" scope="giver" />
     </OnSuccess>
@@ -131,6 +134,7 @@
     <Tier level="1" renown="50" gold="1200" prestige="120" relation="6" failRelation="-4" parties="1" rewards="loa:contract_small" />
     <Tier level="2" renown="300" gold="2500" prestige="240" relation="10" failRelation="-6" parties="1" rewards="loa:contract_medium" />
     <OnSuccess>
+      <Effect type="add_path_xp" path="loa:intrigue" xp="40" />
       <Effect type="change_settlement" stat="security" value="15" />
     </OnSuccess>
     <OnFail>

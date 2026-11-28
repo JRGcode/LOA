@@ -165,6 +165,7 @@ namespace LOA.Systems.Camp
                     {
                         LoaLog.Info(SystemName, $"Finished building {what}");
                         CampMenu.Message(CampUpgradeMenu.Finished(camp, build));
+                        LOA.Systems.Paths.PathsBehavior.Record(LOA.Services.Content.PathActivities.CampBuilt);
                     }
                     else
                     {

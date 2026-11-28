@@ -31,6 +31,8 @@
       <xs:enumeration value="skill"><xs:annotation><xs:documentation>min to max skill levels (1 to 100) in the skill named by skill, or skill="any" for a random one. Through the game's HeroDeveloper, not a bonus.</xs:documentation></xs:annotation></xs:enumeration>
       <xs:enumeration value="attribute"><xs:annotation><xs:documentation>min to max unspent attribute points (1 to 5).</xs:documentation></xs:annotation></xs:enumeration>
       <xs:enumeration value="focus"><xs:annotation><xs:documentation>min to max unspent focus points (1 to 5).</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="artifact"><xs:annotation><xs:documentation>The artifact named by artifact (C12). A unique one the player holds is never drawn, nor any while artifacts are switched off.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="perk_point"><xs:annotation><xs:documentation>min to max free perk points (1 to 5) any path can spend (C13). Never drawn while paths are switched off.</xs:documentation></xs:annotation></xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
 
@@ -75,13 +77,16 @@
                     <xs:annotation><xs:documentation>How often it is drawn against the table's other rewards. Default 1.</xs:documentation></xs:annotation>
                   </xs:attribute>
                   <xs:attribute name="min" type="xs:positiveInteger">
-                    <xs:annotation><xs:documentation>For gold, prestige, skill, attribute and focus: the amount, or the low end of a range. Required for those.</xs:documentation></xs:annotation>
+                    <xs:annotation><xs:documentation>For gold, prestige, skill, attribute, focus and perk_point: the amount, or the low end of a range. Required for those.</xs:documentation></xs:annotation>
                   </xs:attribute>
                   <xs:attribute name="max" type="xs:positiveInteger">
                     <xs:annotation><xs:documentation>The high end of the range. Default min.</xs:documentation></xs:annotation>
                   </xs:attribute>
                   <xs:attribute name="band" type="ContentId">
                     <xs:annotation><xs:documentation>For band: the band template id, e.g. loa:sturgian_warrior.</xs:documentation></xs:annotation>
+                  </xs:attribute>
+                  <xs:attribute name="artifact" type="ContentId">
+                    <xs:annotation><xs:documentation>For artifact: the artifact id, e.g. loa:wolf_helm.</xs:documentation></xs:annotation>
                   </xs:attribute>
                   <xs:attribute name="skill" type="RewardSkill">
                     <xs:annotation><xs:documentation>For skill: the game's skill id, e.g. Throwing, or any.</xs:documentation></xs:annotation>

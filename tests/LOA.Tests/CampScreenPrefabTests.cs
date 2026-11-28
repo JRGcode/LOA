@@ -65,6 +65,24 @@ namespace LOA.Tests
             ["AttCancelHint"] = "HintViewModel",
             ["RemoveHint"] = "HintViewModel",
             ["AssignHint"] = "HintViewModel",
+            ["PersonalSlots"] = "CampArtifactSlotVM",
+            ["CampSlots"] = "CampArtifactSlotVM",
+            ["OwnedArtifacts"] = "CampArtifactVM",
+            ["ArtifactDetail"] = "CampArtifactDetailVM",
+            ["PathList"] = "CampPathVM",
+            ["PathDetail"] = "CampPathDetailVM",
+            ["Trees"] = "CampTreeVM",
+            ["Perks"] = "CampPerkVM",
+            ["ArtifactsTabHint"] = "HintViewModel",
+            ["PathsTabHint"] = "HintViewModel",
+            ["EquipHint"] = "HintViewModel",
+            ["UnequipHint"] = "HintViewModel",
+            ["RepairHint"] = "HintViewModel",
+            ["FocusHint"] = "HintViewModel",
+            ["GainsHint"] = "HintViewModel",
+            ["TreeHint"] = "HintViewModel",
+            ["TakeHint"] = "HintViewModel",
+            ["TraitHint"] = "HintViewModel",
         };
 
         /// <summary>The members of the game's own view models that the prefab uses (refs/1.5.7 TaleWorlds.Core.ViewModelCollection).</summary>
@@ -123,7 +141,7 @@ namespace LOA.Tests
         [Fact]
         public void EveryViewModelTextUsesALocalizationId()
         {
-            var source = File.ReadAllText(Path.Combine(RepoRoot(), "src", "LOA.Core", "UI", "Camp", "CampScreenVM.cs"));
+            var source = ReadViewModelSource();
             var texts = Regex.Matches(source, "new TextObject\\(\"([^\"]*)\"").Cast<Match>().Select(m => m.Groups[1].Value).ToList();
             Assert.NotEmpty(texts);
             Assert.All(texts, t => Assert.True(t.StartsWith("{=loa_", StringComparison.Ordinal) || t == "{=!}", $"Text without a loa_ id: {t}"));
@@ -175,12 +193,20 @@ namespace LOA.Tests
             }
         }
 
-        /// <summary>Public properties and public void methods of each class in CampScreenVM.cs, including the shared base.</summary>
+        /// <summary>Every CampScreenVM*.cs file, as the screen's view model is split into partial files (C14).</summary>
+        private static string ReadViewModelSource()
+        {
+            var files = Directory.GetFiles(Path.Combine(RepoRoot(), "src", "LOA.Core", "UI", "Camp"), "CampScreenVM*.cs").OrderBy(f => f, StringComparer.Ordinal).ToList();
+            Assert.NotEmpty(files);
+            return string.Join("\n", files.Select(File.ReadAllText));
+        }
+
+        /// <summary>Public properties and public void methods of each class in the CampScreenVM files, including the shared base. A partial class's parts are merged.</summary>
         private static Dictionary<string, HashSet<string>> ReadViewModelMembers()
         {
-            var source = File.ReadAllText(Path.Combine(RepoRoot(), "src", "LOA.Core", "UI", "Camp", "CampScreenVM.cs"));
+            var source = ReadViewModelSource();
             var result = new Dictionary<string, HashSet<string>>();
-            var classes = Regex.Matches(source, @"public (?:sealed |abstract )?class (\w+)").Cast<Match>().ToList();
+            var classes = Regex.Matches(source, @"public (?:sealed |abstract )?(?:partial )?class (\w+)").Cast<Match>().ToList();
             for (var i = 0; i < classes.Count; i++)
             {
                 var start = classes[i].Index;
@@ -197,7 +223,15 @@ namespace LOA.Tests
                     names.Add(m.Groups[1].Value);
                 }
 
-                result[classes[i].Groups[1].Value] = names;
+                var name = classes[i].Groups[1].Value;
+                if (result.TryGetValue(name, out var earlier))
+                {
+                    earlier.UnionWith(names);
+                }
+                else
+                {
+                    result[name] = names;
+                }
             }
 
             return result;

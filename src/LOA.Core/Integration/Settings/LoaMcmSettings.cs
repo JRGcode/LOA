@@ -88,5 +88,15 @@ namespace LOA.Integration.Settings
             HintText = "{=loa_settings_contract_colours_hint}Parties spawned for contracts get their own name colour on the map: gold for caravans and other friendly parties, violet for raiders, outlaws and other enemies. Off keeps the game's usual colours.")]
         [SettingPropertyGroup("{=loa_settings_group_contracts}Contracts", GroupOrder = 6)]
         public bool ContractPartyColours { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_artifacts}Artifacts", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_artifacts_hint}Rare helms, banners, relics and other artifacts, won from rewards and foes, that fill nine slots and give their bonuses while equipped. They wear down and are repaired in towns. Famed ones add Prestige each day. Off takes their bonuses and Prestige away within the hour; artifacts you hold are kept.")]
+        [SettingPropertyGroup("{=loa_settings_group_artifacts}Artifacts", GroupOrder = 7)]
+        public bool ArtifactsEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_paths}Paths", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_paths_hint}Six paths of growth (Martial, Stewardship, Diplomacy, Intrigue, Learning, Wanderer) that level up from what you do and buy perks in their trees. Off takes the perks' bonuses away within the hour and stops path XP; your progress is kept.")]
+        [SettingPropertyGroup("{=loa_settings_group_paths}Paths", GroupOrder = 8)]
+        public bool PathsEnabled { get; set; } = true;
     }
 }

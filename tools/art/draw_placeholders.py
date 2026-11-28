@@ -2,7 +2,7 @@
 
 Every image here is a stand-in at its final size, to be replaced by painted art. docs/art-needed.md lists them.
 Run: python tools/art/draw_placeholders.py [group ...] [--force]   (needs Pillow).
-Groups: camp, ui, purpose, attachment, officer; none means all. It only writes files that don't exist yet, so painted art that has
+Groups: camp, ui, purpose, attachment, officer, artifact, path; none means all. It only writes files that don't exist yet, so painted art that has
 replaced a placeholder is kept. --force overwrites every file in the groups named.
 Images are drawn at twice their size and scaled down, so edges stay smooth. A fixed seed keeps them the same
 from run to run.
@@ -20,6 +20,8 @@ UI = os.path.join(ROOT, "ui")
 PURPOSE = os.path.join(ROOT, "purpose")
 ATTACHMENT = os.path.join(ROOT, "attachment")
 OFFICER = os.path.join(ROOT, "officer")
+ARTIFACT = os.path.join(ROOT, "artifact")
+PATH = os.path.join(ROOT, "path")
 FORCE = False
 S = 2  # supersampling
 
@@ -434,6 +436,8 @@ def draw_ui():
     tab_icon("tab_bands", icon_bands)
     tab_icon("tab_purpose", icon_purpose)
     tab_icon("tab_officers", icon_officers)
+    tab_icon("tab_artifacts", icon_artifacts)
+    tab_icon("tab_paths", icon_paths)
     plate()
 
 
@@ -615,6 +619,53 @@ def icon_officers(d):
     poly(d, [(46, 14), (56, 10), (60, 20), (50, 24)], GOLD, width=1)
 
 
+
+def icon_artifacts(d):
+    # A chalice with a gem.
+    poly(d, [(16, 12), (48, 12), (44, 30), (20, 30)], GOLD, width=2)
+    d.line(p(32, 30, 32, 46), fill=GOLD, width=4 * S)
+    poly(d, [(20, 52), (44, 52), (40, 46), (24, 46)], GOLD, width=2)
+    d.ellipse(p(27, 15, 37, 25), fill=RED, outline=INK, width=1 * S)
+
+
+def icon_paths(d):
+    # A road winding up to a star.
+    d.line(p(14, 56, 28, 44, 22, 32, 36, 22), fill=CANVAS, width=6 * S, joint="curve")
+    d.line(p(14, 56, 28, 44, 22, 32, 36, 22), fill=INK, width=1 * S, joint="curve")
+    star(d, 46, 16, 9, GOLD)
+
+
+def star(d, cx, cy, r, fill):
+    pts = []
+    for i in range(10):
+        a = -math.pi / 2 + i * math.pi / 5
+        rr = r if i % 2 == 0 else r * 0.45
+        pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+    poly(d, pts, fill, width=1)
+
+
+def draw_artifact():
+    # The default for an artifact whose type and template have no art: a gem in a gold setting.
+    img, d = new(96, 96)
+    d.ellipse(p(4, 4, 92, 92), fill=(44, 30, 40, 255), outline=GOLD, width=4 * S)
+    d.ellipse(p(11, 11, 85, 85), outline=(140, 112, 56, 255), width=1 * S)
+    poly(d, [(48, 20), (70, 40), (48, 78), (26, 40)], (120, 60, 140, 255), outline=GOLD, width=3)
+    d.line(p(26, 40, 70, 40), fill=GOLD, width=2 * S)
+    d.line(p(38, 40, 48, 20, 58, 40, 48, 78, 38, 40), fill=(200, 170, 220, 255), width=1 * S)
+    save(img, ARTIFACT, "default")
+
+
+def draw_path():
+    # The default for a path with no art: a compass rose.
+    img, d = new(96, 96)
+    d.ellipse(p(4, 4, 92, 92), fill=(34, 44, 34, 255), outline=GOLD, width=4 * S)
+    d.ellipse(p(11, 11, 85, 85), outline=(140, 112, 56, 255), width=1 * S)
+    poly(d, [(48, 16), (54, 48), (48, 80), (42, 48)], CANVAS, width=2)
+    poly(d, [(16, 48), (48, 42), (80, 48), (48, 54)], CANVAS_DARK, width=2)
+    poly(d, [(48, 16), (54, 48), (42, 48)], RED, width=2)
+    d.ellipse(p(44, 44, 52, 52), fill=GOLD, outline=INK, width=1 * S)
+    save(img, PATH, "default")
+
 def draw_attachment():
     tile("spare_axles", att_wheel)
     tile("reserve_stores", att_stores)
@@ -642,7 +693,7 @@ def draw_officer():
     officer("default", off_default)
 
 
-GROUPS = {"camp": draw_camp, "ui": draw_ui, "purpose": draw_purpose, "attachment": draw_attachment, "officer": draw_officer}
+GROUPS = {"camp": draw_camp, "ui": draw_ui, "purpose": draw_purpose, "attachment": draw_attachment, "officer": draw_officer, "artifact": draw_artifact, "path": draw_path}
 
 if __name__ == "__main__":
     args = sys.argv[1:]

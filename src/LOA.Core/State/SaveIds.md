@@ -49,5 +49,7 @@ Campaign behaviours also save base-game types (strings, bools, `List<string>`) u
 | `loa_camp_officers` | `List<string>` (`post id=hero string id`; missing in old saves, so none) | `CampBehavior` | U01 | live |
 | `loa_contracts` | `List<string>` (`N|next id`, `B|town|day` per board, `O|...` per offer, `A|...|party ids` per active contract; see `ContractState.Save`) | `ContractsBehavior` | C07 | live |
 | `loa_prestige` | `float` (the player's Prestige; missing in old saves, so 0) | `PrestigeBehavior` | C07 | live |
-| `loa_reward_picks` | `List<string>` (`N|next id`, then one `P|id|source id|table id|options|source name` line per waiting pick; see `RewardState.Save`) | `RewardsBehavior` | C11 | live |
+| `loa_reward_picks` | `List<string>` (`N|next id`, then one `P|id|source id|table id|options|source name` line per waiting pick; see `RewardState.Save`. Reward kinds are saved by name, so `artifact` (C12) and `perk_point` (C13) were added without a migration) | `RewardsBehavior` | C11 | live |
 | `loa_spawn_records` | `List<string>` (one `party|template|owner|behaviour|spawned|expires|x|y|target|radius|sprung|releasing` line per spawned party) | `SpawnBehavior` | C06 | live |
+| `loa_artifacts` | `List<string>` (`N|next id`, then one `A|id|template|rarity|type|slot|fixed name|adjective|word|noun|durability|equipped|day gained|bonuses|history` line per artifact owned; see `ArtifactState.Save`; missing in old saves, so none) | `ArtifactsBehavior` | C12 | live |
+| `loa_paths` | `List<string>` (`N|free points`, `D|distance`, `F|focus|day`, then `P|path|xp|spent`, `K|perk` and `V|settlement` lines; see `PathState.Save`; missing in old saves, so a fresh start) | `PathsBehavior` | C13 | live |

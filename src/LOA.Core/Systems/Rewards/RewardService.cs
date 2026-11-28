@@ -5,7 +5,9 @@ using LOA.Services;
 using LOA.Services.Content;
 using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
+using LOA.Systems.Artifacts;
 using LOA.Systems.Bands;
+using LOA.Systems.Paths;
 using LOA.Systems.Prestige;
 
 namespace LOA.Systems.Rewards
@@ -76,11 +78,18 @@ namespace LOA.Systems.Rewards
         private readonly ModifierService _modifiers;
         private readonly IRandom _random;
         private readonly IGameClock _clock;
+        private readonly ArtifactService? _artifacts;
+        private readonly PathService? _paths;
 
+        /// <param name="artifacts">Null or switched off: artifact rewards are never drawn.</param>
+        /// <param name="paths">Null or switched off: perk point rewards are never drawn.</param>
         /// <param name="bands">Null when bands are switched off: band rewards are then never drawn.</param>
         public RewardService(RewardState state, ContentRegistry<RewardTable>? tables, ContentRegistry<BandTemplate>? bandTemplates, IRewardWorld world,
-            IGameWorld game, BandService? bands, PrestigeStore prestige, ModifierService modifiers, IRandom random, IGameClock clock)
+            IGameWorld game, BandService? bands, PrestigeStore prestige, ModifierService modifiers, IRandom random, IGameClock clock,
+            ArtifactService? artifacts = null, PathService? paths = null)
         {
+            _artifacts = artifacts;
+            _paths = paths;
             _state = state ?? throw new ArgumentNullException(nameof(state));
             _tables = tables;
             _bandTemplates = bandTemplates;
@@ -194,6 +203,11 @@ namespace LOA.Systems.Rewards
                     return entry.Id != null && _modifiers.GetDefinition(entry.Id) != null;
                 case RewardKind.Skill:
                     return entry.Id != null && (entry.Id == RewardEntry.AnySkill ? _world.SkillIds().Count > 0 : SkillId(entry.Id) != null);
+                case RewardKind.Artifact:
+                    var artifact = entry.Id == null ? null : _artifacts?.FindTemplate(entry.Id);
+                    return _artifacts != null && _artifacts.Enabled && artifact != null && !(artifact.IsUnique && _artifacts.OwnsTemplate(artifact.Id));
+                case RewardKind.PerkPoint:
+                    return _paths != null && _paths.Enabled && _paths.Paths.Count > 0;
                 default:
                     return true;
             }
@@ -224,6 +238,7 @@ namespace LOA.Systems.Rewards
                 case RewardKind.Prestige:
                     return new RewardOption(entry.Kind, null, Math.Max(1, (int)PrestigeStore.Raised(amount, _modifiers)));
                 case RewardKind.Band:
+                case RewardKind.Artifact:
                     return new RewardOption(entry.Kind, entry.Id, 0);
                 case RewardKind.Bonus:
                     return new RewardOption(entry.Kind, entry.Id, 0, entry.Value, entry.Percent, entry.Days);
@@ -238,7 +253,7 @@ namespace LOA.Systems.Rewards
 
         /// <summary>Two options the player couldn't tell apart, such as two "any skill" entries that rolled the same skill.</summary>
         private static bool Same(RewardOption a, RewardOption b) =>
-            a.Kind == b.Kind && a.Id == b.Id && (a.Kind == RewardKind.Skill || a.Kind == RewardKind.Band || a.Kind == RewardKind.Bonus);
+            a.Kind == b.Kind && a.Id == b.Id && (a.Kind == RewardKind.Skill || a.Kind == RewardKind.Band || a.Kind == RewardKind.Bonus || a.Kind == RewardKind.Artifact);
 
         private string? SkillId(string id) => _world.SkillIds().FirstOrDefault(s => string.Equals(s, id, StringComparison.OrdinalIgnoreCase));
 
@@ -297,6 +312,20 @@ namespace LOA.Systems.Rewards
                     var focus = _world.AddFocusPoints(option.Amount);
                     message = focus ? $"gave {option.Amount} focus point(s)" : "no player hero";
                     return focus;
+                case RewardKind.Artifact:
+                    if (_artifacts == null || option.Id == null)
+                    {
+                        message = "artifacts are switched off";
+                        return false;
+                    }
+
+                    var granted = _artifacts.Grant(option.Id, pick.SourceName.Length > 0 ? pick.SourceName : pick.SourceId);
+                    message = granted.Ok ? $"gave artifact {granted.Artifact!.Id} ({_artifacts.NameOf(granted.Artifact)})" : $"artifact {option.Id}: {granted.Failure}";
+                    return granted.Ok;
+                case RewardKind.PerkPoint:
+                    var points = _paths?.AddFreePoints(option.Amount) ?? 0;
+                    message = points > 0 ? $"gave {points} perk point(s)" : "paths are switched off";
+                    return points > 0;
                 default:
                     message = $"unknown reward kind {option.Kind}";
                     return false;

@@ -50,13 +50,16 @@ The **core loop** and the **Contracts** phase are well under way. Each task has 
 | C08, C09 | Rarer, need-driven contracts with world effects, and contract icons above towns on the map | Built, in-game check open |
 | C10, C11 | Escort, bounty and missive contracts, and reward picks on success | Built, in-game check open |
 | U01 | The camp screen | Built, in-game check under way |
+| C12, C13, C14 | Artifacts, the six paths with their perk trees, and the Artifacts and Paths tabs on the camp screen | Built, in-game check open |
 
-**The camp screen (U01)** is a full window opened with X on the map, laid out after Crusader Kings 3's holding screen. It has four tabs:
+**The camp screen (U01)** is a full window opened with X on the map, laid out after Crusader Kings 3's holding screen. It has six tabs:
 
 - **Camp:** the camp's buildings on a scene. Clicking a building shows one level at a time, its attachments, and a picker that slides out to build new ones.
 - **Bands:** grow, shrink and refill bands. Every bonus that applies is listed with its source.
 - **Purpose:** choose the company's purpose. Each purpose shows its bonuses and the contracts it favours.
 - **Officers:** appoint companions to camp posts by aptitude.
+- **Artifacts:** equip, store and repair the artifacts you own, in five carried slots and four camp slots.
+- **Paths:** see each path's level, choose your focus and learn perks down each tree.
 
 **The contract map icons** now use LOA's own art: a badge with a symbol for each kind of work and one star per tier. Hovering over an icon shows the offer, and clicking it moves the camera to the town.
 

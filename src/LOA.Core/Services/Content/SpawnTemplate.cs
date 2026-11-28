@@ -67,8 +67,10 @@ namespace LOA.Services.Content
 
         public SpawnTemplate(string id, string? name, SpawnAllegiance allegiance, string clanId, string? partyTemplateId,
             IReadOnlyList<SpawnTroop> troops, float strength, int minSize, int maxSize, SpawnBehaviour behaviour, float radius,
-            float distance, float lifetimeDays, bool tracked, string? setting, string file, int line)
+            float distance, float lifetimeDays, bool tracked, string? setting, string file, int line, string? artifact = null, float artifactChance = 1f)
         {
+            Artifact = artifact;
+            ArtifactChance = artifactChance;
             Id = id;
             Name = name;
             Allegiance = allegiance;
@@ -89,6 +91,12 @@ namespace LOA.Services.Content
         }
 
         public string Id { get; }
+
+        /// <summary>The artifact content id (C12) the player can take from the party when their party defeats it, or null.</summary>
+        public string? Artifact { get; }
+
+        /// <summary>The chance, 0 to 1, that defeating the party gives <see cref="Artifact"/>. Default 1.</summary>
+        public float ArtifactChance { get; }
 
         /// <summary>The party's name on the map, as a localizable string, or null for the clan's own party name.</summary>
         public string? Name { get; }
