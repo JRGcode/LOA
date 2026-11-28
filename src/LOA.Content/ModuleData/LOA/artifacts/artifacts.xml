@@ -4,58 +4,61 @@
   roll; rarer artifacts roll more of them, bigger. Artifacts with a name are unique, with fixed bonuses.
   Rewards, spawn loot and scripts (give_artifact) hand them out. Values follow the design doc's reward
   tables: a common roll is about one camp upgrade tier, an illustrious artifact about three.
+  Art: each type names its art, and the screen shows <art>_<rarity>.png for an artifact of that rarity
+  (helm_common, helm_masterwork, helm_famed, helm_illustrious), falling back to the type's art and then
+  the default. A unique artifact can name its own art=.
 -->
 <Artifacts>
   <!-- Types: one per slot. -->
-  <ArtifactType id="loa:helm" slot="helmet" name="{=loa_artifact_type_helm}Helm" noun="{=loa_artifact_noun_helm}Helm">
+  <ArtifactType id="loa:helm" slot="helmet" art="LOA/LoaArt/artifact/helm" name="{=loa_artifact_type_helm}Helm" noun="{=loa_artifact_noun_helm}Helm">
     <Roll stat="party_morale" min="2" max="4" kind="flat" />
     <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
     <Roll stat="map_sight" min="0.04" max="0.08" />
     <Roll stat="party_healing" min="0.05" max="0.1" />
   </ArtifactType>
-  <ArtifactType id="loa:armour" slot="armour" name="{=loa_artifact_type_armour}Armour" noun="{=loa_artifact_noun_armour}Mail">
+  <ArtifactType id="loa:armour" slot="armour" art="LOA/LoaArt/artifact/armour" name="{=loa_artifact_type_armour}Armour" noun="{=loa_artifact_noun_armour}Mail">
     <Roll stat="battle_deaths" min="-0.05" max="-0.1" />
     <Roll stat="party_healing" min="0.05" max="0.1" />
     <Roll stat="party_morale" min="1" max="3" kind="flat" />
     <Roll stat="provisions_use" min="-0.03" max="-0.06" />
   </ArtifactType>
-  <ArtifactType id="loa:blade" slot="weapon" name="{=loa_artifact_type_blade}Blade" noun="{=loa_artifact_noun_blade}Blade">
+  <ArtifactType id="loa:blade" slot="weapon" art="LOA/LoaArt/artifact/blade" name="{=loa_artifact_type_blade}Blade" noun="{=loa_artifact_noun_blade}Blade">
     <Roll stat="battle_gold" min="0.05" max="0.1" />
     <Roll stat="battle_loot" min="0.05" max="0.1" />
     <Roll stat="troop_battle_xp" min="0.05" max="0.1" />
     <Roll stat="party_morale" min="2" max="4" kind="flat" />
   </ArtifactType>
-  <ArtifactType id="loa:circlet" slot="regalia" name="{=loa_artifact_type_circlet}Circlet" noun="{=loa_artifact_noun_circlet}Circlet">
+  <ArtifactType id="loa:circlet" slot="regalia" art="LOA/LoaArt/artifact/circlet" name="{=loa_artifact_type_circlet}Circlet" noun="{=loa_artifact_noun_circlet}Circlet">
     <Roll stat="prestige_gain" min="0.05" max="0.1" />
     <Roll stat="contract_gold" min="0.04" max="0.08" />
     <Roll stat="ransom_value" min="0.05" max="0.1" />
     <Roll stat="contract_prestige" min="0.05" max="0.1" />
   </ArtifactType>
-  <ArtifactType id="loa:charm" slot="trinket" name="{=loa_artifact_type_charm}Charm" noun="{=loa_artifact_noun_charm}Charm">
+  <ArtifactType id="loa:charm" slot="trinket" art="LOA/LoaArt/artifact/charm" name="{=loa_artifact_type_charm}Charm" noun="{=loa_artifact_noun_charm}Charm">
     <Roll stat="map_sight" min="0.05" max="0.1" />
     <Roll stat="party_speed" min="0.01" max="0.03" />
     <Roll stat="provisions_price" min="-0.04" max="-0.08" />
-    <Roll stat="path_xp" min="0.04" max="0.08" />
+    <Roll stat="party_healing" min="0.05" max="0.1" />
   </ArtifactType>
-  <ArtifactType id="loa:standard" slot="banner" name="{=loa_artifact_type_standard}Standard" noun="{=loa_artifact_noun_standard}Standard">
+  <ArtifactType id="loa:standard" slot="banner" art="LOA/LoaArt/artifact/standard" name="{=loa_artifact_type_standard}Standard" noun="{=loa_artifact_noun_standard}Standard">
     <Roll stat="party_morale" min="3" max="6" kind="flat" />
     <Roll stat="party_speed" min="0.02" max="0.04" />
     <Roll stat="roster_capacity" min="2" max="4" kind="flat" />
     <Roll stat="troop_battle_xp" min="0.04" max="0.08" />
   </ArtifactType>
-  <ArtifactType id="loa:war_table" slot="war_table" name="{=loa_artifact_type_war_table}War table" noun="{=loa_artifact_noun_war_table}Table">
+  <ArtifactType id="loa:war_table" slot="war_table" art="LOA/LoaArt/artifact/war_table" name="{=loa_artifact_type_war_table}War table" noun="{=loa_artifact_noun_war_table}Table">
     <Roll stat="contract_gold" min="0.05" max="0.1" />
     <Roll stat="contract_prestige" min="0.05" max="0.1" />
     <Roll stat="map_sight" min="0.05" max="0.1" />
     <Roll stat="band_recruit_cost" min="-0.04" max="-0.08" />
   </ArtifactType>
-  <ArtifactType id="loa:reliquary" slot="reliquary" name="{=loa_artifact_type_reliquary}Reliquary" noun="{=loa_artifact_noun_reliquary}Reliquary">
+  <ArtifactType id="loa:reliquary" slot="reliquary" art="LOA/LoaArt/artifact/reliquary" name="{=loa_artifact_type_reliquary}Reliquary" noun="{=loa_artifact_noun_reliquary}Reliquary">
     <Roll stat="party_healing" min="0.08" max="0.15" />
     <Roll stat="party_morale" min="2" max="4" kind="flat" />
     <Roll stat="prestige_gain" min="0.04" max="0.08" />
     <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
   </ArtifactType>
-  <ArtifactType id="loa:trophy_rack" slot="trophy_rack" name="{=loa_artifact_type_trophy_rack}Trophy rack" noun="{=loa_artifact_noun_trophy_rack}Rack">
+  <ArtifactType id="loa:trophy_rack" slot="trophy_rack" art="LOA/LoaArt/artifact/trophy_rack" name="{=loa_artifact_type_trophy_rack}Trophy rack" noun="{=loa_artifact_noun_trophy_rack}Rack">
     <Roll stat="prestige_gain" min="0.05" max="0.1" />
     <Roll stat="troop_battle_xp" min="0.05" max="0.1" />
     <Roll stat="battle_loot" min="0.05" max="0.1" />

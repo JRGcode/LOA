@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Battania: LOA's starter bands. Recruited from the camp by Battania heroes (the troop's own culture). Tier 6 bands are rewards or unlocks only (recruitable="false").
-     Sizes by tier: T2 15, T3 12, T4 10, T5 8, T6 5. -->
+     Sizes by tier: T2 11, T3 9, T4 8, T5 6, T6 4 (about a quarter below the first sizes, since LOA has no levies to stand beside them). -->
 <Bands>
   <!-- Tier 2 -->
-  <Band id="loa:battanian_clanwarrior" troop="troop:battanian_clanwarrior" size="15" setting="calradia" />
-  <Band id="loa:battanian_woodrunner" troop="troop:battanian_woodrunner" size="15" setting="calradia" />
+  <Band id="loa:battanian_clanwarrior" troop="troop:battanian_clanwarrior" size="11" setting="calradia" />
+  <Band id="loa:battanian_woodrunner" troop="troop:battanian_woodrunner" size="11" setting="calradia" />
   <!-- Tier 3 -->
-  <Band id="loa:battanian_trained_warrior" troop="troop:battanian_trained_warrior" size="12" setting="calradia" />
-  <Band id="loa:battanian_skirmisher" troop="troop:battanian_skirmisher" size="12" setting="calradia" />
+  <Band id="loa:battanian_trained_warrior" troop="troop:battanian_trained_warrior" size="9" setting="calradia" />
+  <Band id="loa:battanian_skirmisher" troop="troop:battanian_skirmisher" size="9" setting="calradia" />
   <!-- Tier 4 -->
-  <Band id="loa:battanian_picked_warrior" troop="troop:battanian_picked_warrior" size="10" setting="calradia" />
-  <Band id="loa:battanian_falxman" troop="troop:battanian_falxman" size="10" setting="calradia" />
-  <Band id="loa:battanian_scout" troop="troop:battanian_scout" size="10" setting="calradia" />
+  <Band id="loa:battanian_picked_warrior" troop="troop:battanian_picked_warrior" size="8" setting="calradia" />
+  <Band id="loa:battanian_falxman" troop="troop:battanian_falxman" size="8" setting="calradia" />
+  <Band id="loa:battanian_scout" troop="troop:battanian_scout" size="8" setting="calradia" />
   <!-- Tier 5 -->
-  <Band id="loa:battanian_oathsworn" troop="troop:battanian_oathsworn" size="8" setting="calradia" />
-  <Band id="loa:battanian_veteran_falxman" troop="troop:battanian_veteran_falxman" size="8" setting="calradia" />
-  <Band id="loa:battanian_mounted_skirmisher" troop="troop:battanian_mounted_skirmisher" size="8" setting="calradia" />
+  <Band id="loa:battanian_oathsworn" troop="troop:battanian_oathsworn" size="6" setting="calradia" />
+  <Band id="loa:battanian_veteran_falxman" troop="troop:battanian_veteran_falxman" size="6" setting="calradia" />
+  <Band id="loa:battanian_mounted_skirmisher" troop="troop:battanian_mounted_skirmisher" size="6" setting="calradia" />
   <!-- Tier 6 -->
-  <Band id="loa:battanian_fian_champion" troop="troop:battanian_fian_champion" size="5" recruitable="false" setting="calradia" />
+  <Band id="loa:battanian_fian_champion" troop="troop:battanian_fian_champion" size="4" recruitable="false" setting="calradia" />
 </Bands>

@@ -1,5 +1,7 @@
 # C13: paths (task notes)
 
+> **Removed after testing.** The user decided Paths aren't needed for now, so the code, content, schema and the Paths tab were taken out after C12 to C14 were tested. The design section stays. Everything here can be restored from commit ec3918b. The `loa_paths` save key is retired and must never be reused.
+
 ## Goal
 
 The adventurer grows along six **paths**: Martial, Stewardship, Diplomacy, Intrigue, Learning and Wanderer. Each path levels up from what the adventurer does, and each level is a point to spend on that path's perks. Perks are taken in order down three trees per path, and finishing a tree grants its trait. One path at a time is the **focus** and learns half again as fast. Modders add paths, trees, perks and the activities that feed them in XML.

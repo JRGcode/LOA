@@ -592,6 +592,101 @@ namespace LOA.Tests
             Assert.InRange(posted / 2000.0, 0.01, 0.032);
         }
 
+        // Towns in a row along the x axis, 10 apart.
+        private void TownsInARow(int count)
+        {
+            Towns(count);
+            for (var i = 0; i < count; i++)
+            {
+                _world.Positions["town_" + i] = new MapPoint(i * 10, 0);
+            }
+        }
+
+        private const string Hard = "<Contract id=\"a:hard\" type=\"beat_parties\" spawn=\"a:raiders\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Post chance=\"1\"/>"
+            + "<Tier level=\"1\" gold=\"1\" parties=\"2\"/><Tier level=\"3\" gold=\"9\" parties=\"3\"/></Contract>";
+
+        [Fact]
+        public void OnlyTownsNearThePlayerPostWork()
+        {
+            Use(Always);
+            TownsInARow(20);
+            _world.PlayerPos = new MapPoint(41, 0); // nearest: town_4, town_5, town_3
+
+            for (var day = 0; day < 30; day++)
+            {
+                Service().PostDaily();
+                Assert.All(_state.Offers, o => Assert.Contains(o.TownId, new[] { "town_3", "town_4", "town_5" }));
+                _state.ClearOffers();
+            }
+        }
+
+        [Fact]
+        public void AnOfferIsTakenDownWhenThePlayerRidesAway()
+        {
+            Use(Always);
+            TownsInARow(20);
+            _world.PlayerPos = new MapPoint(0, 0);
+            Service().PostDaily();
+            Assert.Equal(3, _state.Offers.Count);
+
+            // Still among the six nearest: kept.
+            _world.PlayerPos = new MapPoint(30, 0);
+            Service().PostDaily();
+            Assert.Contains(_state.Offers, o => o.TownId == "town_0");
+
+            // Far off: taken down, and the towns near the player post instead.
+            _world.PlayerPos = new MapPoint(150, 0);
+            Service().PostDaily();
+            Assert.DoesNotContain(_state.Offers, o => o.TownId == "town_0" || o.TownId == "town_1" || o.TownId == "town_2");
+            Assert.Contains(_state.Offers, o => o.TownId == "town_15");
+        }
+
+        [Fact]
+        public void HardOffersCanBePostedFarAwayAndStayUp()
+        {
+            Use(Hard);
+            TownsInARow(20);
+            _world.Renown = 1000;
+            _world.PlayerPos = new MapPoint(0, 0);
+            var near = new[] { "town_0", "town_1", "town_2" };
+
+            ContractOffer? far = null;
+            for (var day = 0; day < 300 && far == null; day++)
+            {
+                Service().PostDaily();
+                far = _state.Offers.FirstOrDefault(o => !near.Contains(o.TownId));
+                if (far == null)
+                {
+                    _state.ClearOffers();
+                }
+            }
+
+            Assert.NotNull(far);
+            Assert.True(far!.Tier >= ContractService.FarTierLevel);
+
+            // It stays up wherever the player goes.
+            _world.PlayerPos = new MapPoint(190, 0);
+            Service().PostDaily();
+            Assert.Contains(_state.Offers, o => o.Id == far.Id);
+        }
+
+        [Fact]
+        public void WithoutAPlayerPlaceEveryTownMayPost()
+        {
+            Use(Always);
+            TownsInARow(20);
+            _world.PlayerPos = null;
+            var towns = new HashSet<string>();
+            for (var day = 0; day < 50; day++)
+            {
+                Service().PostDaily();
+                towns.UnionWith(_state.Offers.Select(o => o.TownId));
+                _state.ClearOffers();
+            }
+
+            Assert.True(towns.Count > 3);
+        }
+
         private readonly FakeSettlementWorld _settlements = new FakeSettlementWorld();
         private readonly ScriptTestKit _kit = new ScriptTestKit();
 
@@ -1093,6 +1188,20 @@ namespace LOA.Tests
             Assert.False(store.TrySpend(61));
             Assert.True(store.TrySpend(60));
             Assert.Equal(0, store.Whole);
+        }
+
+        [Fact]
+        public void DailyPrestigeSumsTheBonusAndIsNeverNegative()
+        {
+            var modifiers = new ModifierService(new FakeClock());
+            Assert.Equal(0f, PrestigeStore.Daily(modifiers));
+
+            modifiers.Add(new Modifier(StatKeys.PrestigeDaily, 0.5f, ModifierKind.Flat, "a", "A"));
+            modifiers.Add(new Modifier(StatKeys.PrestigeDaily, 1f, ModifierKind.Flat, "b", "B"));
+            Assert.Equal(1.5f, PrestigeStore.Daily(modifiers), 3);
+
+            modifiers.Add(new Modifier(StatKeys.PrestigeDaily, -5f, ModifierKind.Flat, "c", "C"));
+            Assert.Equal(0f, PrestigeStore.Daily(modifiers));
         }
 
         [Fact]

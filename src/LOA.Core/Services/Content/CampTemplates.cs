@@ -113,10 +113,13 @@ namespace LOA.Services.Content
     public sealed class CampPurposeTemplate
     {
         public CampPurposeTemplate(string id, string? name, string? description, string? contracts, bool upcoming, int order,
-            IReadOnlyList<CampModifier> modifiers, string? setting, string file, int line, string? art = null)
+            IReadOnlyList<CampModifier> modifiers, string? setting, string file, int line, string? art = null,
+            IReadOnlyList<string>? firstWords = null, IReadOnlyList<string>? secondWords = null)
         {
             Id = id;
             Art = art;
+            FirstWords = firstWords ?? Array.Empty<string>();
+            SecondWords = secondWords ?? Array.Empty<string>();
             Name = name;
             Description = description;
             Contracts = contracts;
@@ -142,6 +145,15 @@ namespace LOA.Services.Content
 
         /// <summary>Its icon on the camp screen: a PNG path, module id first, without ".png". Null for the default icon.</summary>
         public string? Art { get; }
+
+        /// <summary>
+        /// Words for a company name themed on the purpose: "The {first} {second}", such as "The Royal Banner".
+        /// One is picked when the purpose is chosen and the player hasn't named the company. Texts with ids.
+        /// </summary>
+        public IReadOnlyList<string> FirstWords { get; }
+
+        /// <summary>The second words of a themed name. See <see cref="FirstWords"/>.</summary>
+        public IReadOnlyList<string> SecondWords { get; }
 
         public int Order { get; }
 

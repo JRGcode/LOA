@@ -134,7 +134,8 @@ namespace LOA.Systems.Bands
 
             var text = new StringBuilder();
             text.Append(new TextObject("{=loa_camp_header}Your company makes camp. Here you take on new bands, send for men to fill the gaps in your old ones, and send away bands you no longer need."));
-            text.Append("\n\n").Append(new TextObject("{=loa_camp_capacity}Bands in your company: {COUNT} of {CAPACITY}.")
+            text.Append("\n\n").Append(LOA.Systems.Prestige.PrestigeTexts.Line(LoaServices.Prestige, LoaServices.Modifiers));
+            text.Append('\n').Append(new TextObject("{=loa_camp_capacity}Bands in your company: {COUNT} of {CAPACITY}.")
                 .SetTextVariable("COUNT", ledger.Count)
                 .SetTextVariable("CAPACITY", service.Capacity));
             var sources = BandTexts.CapacitySources(service.CapacityBreakdown);
@@ -252,7 +253,6 @@ namespace LOA.Systems.Bands
             if (result.Ok)
             {
                 LoaLog.Info(SystemName, $"Recruited band #{result.Band!.Number} ({result.Band.TemplateId}) at camp for {result.Gold} gold");
-                LOA.Systems.Paths.PathsBehavior.Record(LOA.Services.Content.PathActivities.BandHired);
                 Message(new TextObject("{=loa_camp_recruited}{BAND} join your company: {MEN} men for {GOLD}{GOLD_ICON}.")
                     .SetTextVariable("BAND", BandTexts.NameOf(result.Band))
                     .SetTextVariable("MEN", result.Men)

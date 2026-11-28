@@ -1,5 +1,7 @@
 # C14: the Artifacts and Paths tabs (task notes)
 
+> **Paths tab removed after testing.** The Artifacts tab stays. The Paths tab went with the Paths system, and can be restored from commit ec3918b.
+
 ## Goal
 
 The U01 camp screen gets two new side tabs, **Artifacts** and **Paths**. The player can see, equip, store and repair artifacts, and see each path's level, set the focus and learn perks, without the console.

@@ -5,7 +5,6 @@ using LOA.Services;
 using LOA.Services.Content;
 using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
-using LOA.Systems.Paths;
 using LOA.Systems.Prestige;
 
 namespace LOA.Systems.Artifacts
@@ -89,7 +88,7 @@ namespace LOA.Systems.Artifacts
     /// The artifact rules (C12), with no game code. Design: "Troops and rewards", Artifacts. Artifacts are
     /// granted by content (rewards, loot, events), go in one of nine slots, give their bonuses through the
     /// modifier service while equipped and not broken, wear down with use and are repaired in towns for gold.
-    /// Famed and illustrious ones add Prestige each day just by being owned.
+    /// Famed and illustrious ones add Prestige each day while equipped and not broken.
     /// </summary>
     public sealed class ArtifactService
     {
@@ -115,12 +114,11 @@ namespace LOA.Systems.Artifacts
         private readonly IRandom _random;
         private readonly IGameClock _clock;
         private readonly IArtifactNamer _namer;
-        private readonly IPathActivity? _paths;
         private readonly bool _enabled;
 
         public ArtifactService(ArtifactState state, ContentRegistry<ArtifactTypeTemplate>? types, ContentRegistry<ArtifactTemplate>? templates,
             ContentRegistry<ArtifactNameList>? names, IGameWorld world, IArtifactWorld? artifactWorld, ModifierService modifiers, PrestigeStore? prestige,
-            IRandom random, IGameClock clock, IArtifactNamer? namer = null, IPathActivity? paths = null, bool enabled = true)
+            IRandom random, IGameClock clock, IArtifactNamer? namer = null, bool enabled = true)
         {
             _state = state ?? throw new ArgumentNullException(nameof(state));
             _types = types;
@@ -133,7 +131,6 @@ namespace LOA.Systems.Artifacts
             _random = random ?? throw new ArgumentNullException(nameof(random));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _namer = namer ?? PlainArtifactNamer.Instance;
-            _paths = paths;
             _enabled = enabled;
         }
 
@@ -159,8 +156,32 @@ namespace LOA.Systems.Artifacts
         /// <summary>The artifact's description from its content, or null.</summary>
         public string? DescriptionOf(ArtifactInstance artifact) => FindTemplate(artifact.TemplateId)?.Description;
 
-        /// <summary>The art to show for it: its content's, then its type's, or null for the slot's.</summary>
-        public string? ArtOf(ArtifactInstance artifact) => FindTemplate(artifact.TemplateId)?.Art ?? FindType(artifact.TypeId)?.Art;
+        /// <summary>
+        /// The art to try for it, best first; the screen shows the first file that exists, else its default.
+        /// An artifact's own <c>art=</c> comes first (a unique's portrait). Then its type's art for its rarity,
+        /// <c>&lt;type art&gt;_&lt;rarity&gt;</c> (for example <c>LOA/LoaArt/artifact/helm_famed</c>), then the type's art.
+        /// </summary>
+        public IReadOnlyList<string> ArtOf(ArtifactInstance artifact)
+        {
+            var list = new List<string>();
+            var own = FindTemplate(artifact.TemplateId)?.Art;
+            if (own != null)
+            {
+                list.Add(own);
+            }
+
+            var type = FindType(artifact.TypeId)?.Art;
+            if (type != null)
+            {
+                list.Add(type + "_" + RarityId(artifact.Rarity));
+                list.Add(type);
+            }
+
+            return list;
+        }
+
+        /// <summary>The rarity's id as content writes it: common, masterwork, famed or illustrious.</summary>
+        public static string RarityId(ArtifactRarity rarity) => rarity.ToString().ToLowerInvariant();
 
         /// <summary>True when the player holds the unique artifact made from this content.</summary>
         public bool OwnsTemplate(string templateId) => _state.Artifacts.Any(a => a.TemplateId == templateId);
@@ -219,7 +240,6 @@ namespace LOA.Systems.Artifacts
                 _artifactWorld?.GiveItem(template.Item);
             }
 
-            _paths?.Record(PathActivities.ArtifactFound);
             Refresh();
             return ArtifactResult.Success(artifact);
         }
@@ -332,7 +352,6 @@ namespace LOA.Systems.Artifacts
 
             artifact.Durability = ArtifactInstance.FullDurability;
             artifact.Record(_clock.Now, ArtifactEvents.Repaired, cost.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            _paths?.Record(PathActivities.ArtifactRepaired);
             Refresh();
             return ArtifactResult.Success(artifact, gold: cost);
         }
@@ -375,7 +394,7 @@ namespace LOA.Systems.Artifacts
         }
 
         /// <summary>The Prestige a day the company's fame brings now: prestige_daily.</summary>
-        public float DailyPrestige => Math.Max(0f, _modifiers.Calculate(StatKeys.PrestigeDaily).ApplyTo(0f));
+        public float DailyPrestige => PrestigeStore.Daily(_modifiers);
 
         /// <summary>Pays the day's Prestige from fame. Returns the amount paid.</summary>
         public float PayDailyPrestige()
@@ -391,7 +410,8 @@ namespace LOA.Systems.Artifacts
 
         /// <summary>
         /// Puts the artifacts' bonuses in the modifier service to match the state: each equipped, unbroken
-        /// artifact's bonuses, and the fame of each famed or illustrious one owned. Clears the old ones first.
+        /// artifact's bonuses and, for a famed or illustrious one, its fame. A stored or broken artifact gives nothing.
+        /// Clears the old ones first.
         /// </summary>
         public void Refresh()
         {
@@ -404,13 +424,15 @@ namespace LOA.Systems.Artifacts
             foreach (var artifact in _state.Artifacts)
             {
                 var name = _namer.Name(artifact);
-                if (artifact.Equipped && !artifact.IsBroken)
+                if (!artifact.Equipped || artifact.IsBroken)
                 {
-                    var source = BonusSource(artifact.Id);
-                    foreach (var m in artifact.Bonuses)
-                    {
-                        _modifiers.Add(new Modifier(m.Stat, m.Value, m.Kind, source, name));
-                    }
+                    continue;
+                }
+
+                var source = BonusSource(artifact.Id);
+                foreach (var m in artifact.Bonuses)
+                {
+                    _modifiers.Add(new Modifier(m.Stat, m.Value, m.Kind, source, name));
                 }
 
                 var fame = ArtifactRarities.Fame(artifact.Rarity);

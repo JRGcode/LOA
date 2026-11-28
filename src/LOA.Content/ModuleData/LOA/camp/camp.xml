@@ -161,13 +161,24 @@
     </Attachment>
   </Upgrade>
 
-  <!-- Purposes -->
+  <!-- Purposes. The NameWord lines give a themed company name, "The {FIRST} {SECOND}", when a purpose is chosen
+       and the player has not named the company yet. -->
   <Purpose id="loa:mercenary" order="10" art="LOA/LoaArt/purpose/mercenary"
            name="{=loa_purpose_mercenary_name}Mercenary"
            description="{=loa_purpose_mercenary_text}The company sells its swords. Bands know a paying employer when they see one."
            contracts="{=loa_purpose_mercenary_contracts}Escorts, garrison duty and battles for hire">
     <Modifier stat="band_recruit_cost" value="-0.15" />
     <Modifier stat="band_refill_cost" value="-0.15" />
+    <NameWord part="first" text="{=loa_camp_name_mercenary_first_iron}Iron" />
+    <NameWord part="first" text="{=loa_camp_name_mercenary_first_golden}Golden" />
+    <NameWord part="first" text="{=loa_camp_name_mercenary_first_hired}Hired" />
+    <NameWord part="first" text="{=loa_camp_name_mercenary_first_free}Free" />
+    <NameWord part="first" text="{=loa_camp_name_mercenary_first_steel}Steel" />
+    <NameWord part="second" text="{=loa_camp_name_mercenary_second_company}Company" />
+    <NameWord part="second" text="{=loa_camp_name_mercenary_second_swords}Swords" />
+    <NameWord part="second" text="{=loa_camp_name_mercenary_second_lances}Lances" />
+    <NameWord part="second" text="{=loa_camp_name_mercenary_second_blades}Blades" />
+    <NameWord part="second" text="{=loa_camp_name_mercenary_second_band}Band" />
   </Purpose>
 
   <Purpose id="loa:explorer" order="20" art="LOA/LoaArt/purpose/explorer"
@@ -176,6 +187,16 @@
            contracts="{=loa_purpose_explorer_contracts}Surveys, lost ruins and long journeys">
     <Modifier stat="party_speed" value="0.05" />
     <Modifier stat="provisions_use" value="-0.10" />
+    <NameWord part="first" text="{=loa_camp_name_explorer_first_far}Far" />
+    <NameWord part="first" text="{=loa_camp_name_explorer_first_wandering}Wandering" />
+    <NameWord part="first" text="{=loa_camp_name_explorer_first_pathfinder}Pathfinder" />
+    <NameWord part="first" text="{=loa_camp_name_explorer_first_long_road}Long-Road" />
+    <NameWord part="first" text="{=loa_camp_name_explorer_first_distant}Distant" />
+    <NameWord part="second" text="{=loa_camp_name_explorer_second_company}Company" />
+    <NameWord part="second" text="{=loa_camp_name_explorer_second_wayfarers}Wayfarers" />
+    <NameWord part="second" text="{=loa_camp_name_explorer_second_trailblazers}Trailblazers" />
+    <NameWord part="second" text="{=loa_camp_name_explorer_second_horizon}Horizon" />
+    <NameWord part="second" text="{=loa_camp_name_explorer_second_compass}Compass" />
   </Purpose>
 
   <Purpose id="loa:freebooter" order="30" art="LOA/LoaArt/purpose/freebooter"
@@ -183,6 +204,16 @@
            description="{=loa_purpose_freebooter_text}The company fights for what it can carry off the field."
            contracts="{=loa_purpose_freebooter_contracts}Raids, bounties and plunder">
     <Modifier stat="battle_loot" value="0.20" />
+    <NameWord part="first" text="{=loa_camp_name_freebooter_first_free}Free" />
+    <NameWord part="first" text="{=loa_camp_name_freebooter_first_black_sail}Black-Sail" />
+    <NameWord part="first" text="{=loa_camp_name_freebooter_first_sea_wolf}Sea-Wolf" />
+    <NameWord part="first" text="{=loa_camp_name_freebooter_first_corsair}Corsair" />
+    <NameWord part="first" text="{=loa_camp_name_freebooter_first_red_flag}Red-Flag" />
+    <NameWord part="second" text="{=loa_camp_name_freebooter_second_brethren}Brethren" />
+    <NameWord part="second" text="{=loa_camp_name_freebooter_second_rovers}Rovers" />
+    <NameWord part="second" text="{=loa_camp_name_freebooter_second_company}Company" />
+    <NameWord part="second" text="{=loa_camp_name_freebooter_second_raiders}Raiders" />
+    <NameWord part="second" text="{=loa_camp_name_freebooter_second_reavers}Reavers" />
   </Purpose>
 
   <!-- U01: the last three had upcoming="true" and no bonus until their contract kinds exist. They now give plain
@@ -193,6 +224,16 @@
            contracts="{=loa_purpose_scholar_contracts}Artifact hunts and expeditions to ruins">
     <Modifier stat="troop_battle_xp" value="0.10" />
     <Modifier stat="party_healing" value="0.15" />
+    <NameWord part="first" text="{=loa_camp_name_scholar_first_learned}Learned" />
+    <NameWord part="first" text="{=loa_camp_name_scholar_first_lantern}Lantern" />
+    <NameWord part="first" text="{=loa_camp_name_scholar_first_silver}Silver" />
+    <NameWord part="first" text="{=loa_camp_name_scholar_first_inkwell}Inkwell" />
+    <NameWord part="first" text="{=loa_camp_name_scholar_first_seeking}Seeking" />
+    <NameWord part="second" text="{=loa_camp_name_scholar_second_fellowship}Fellowship" />
+    <NameWord part="second" text="{=loa_camp_name_scholar_second_circle}Circle" />
+    <NameWord part="second" text="{=loa_camp_name_scholar_second_company}Company" />
+    <NameWord part="second" text="{=loa_camp_name_scholar_second_archive}Archive" />
+    <NameWord part="second" text="{=loa_camp_name_scholar_second_seekers}Seekers" />
   </Purpose>
 
   <Purpose id="loa:legitimist" order="50" art="LOA/LoaArt/purpose/legitimist"
@@ -201,6 +242,16 @@
            contracts="{=loa_purpose_legitimist_contracts}Intrigue, envoys and service to claimants">
     <Modifier stat="prestige_gain" value="0.10" />
     <Modifier stat="contract_gold_missive" value="0.20" />
+    <NameWord part="first" text="{=loa_camp_name_legitimist_first_royal}Royal" />
+    <NameWord part="first" text="{=loa_camp_name_legitimist_first_crowns}Crown's" />
+    <NameWord part="first" text="{=loa_camp_name_legitimist_first_loyal}Loyal" />
+    <NameWord part="first" text="{=loa_camp_name_legitimist_first_kings}King's" />
+    <NameWord part="first" text="{=loa_camp_name_legitimist_first_true}True" />
+    <NameWord part="second" text="{=loa_camp_name_legitimist_second_guard}Guard" />
+    <NameWord part="second" text="{=loa_camp_name_legitimist_second_banner}Banner" />
+    <NameWord part="second" text="{=loa_camp_name_legitimist_second_host}Host" />
+    <NameWord part="second" text="{=loa_camp_name_legitimist_second_company}Company" />
+    <NameWord part="second" text="{=loa_camp_name_legitimist_second_oath}Oath" />
   </Purpose>
 
   <Purpose id="loa:brigand" order="60" art="LOA/LoaArt/purpose/brigand"
@@ -209,6 +260,16 @@
            contracts="{=loa_purpose_brigand_contracts}Smuggling, extortion and ambushes">
     <Modifier stat="contract_gold_deliver" value="0.20" />
     <Modifier stat="ransom_value" value="0.15" />
+    <NameWord part="first" text="{=loa_camp_name_brigand_first_grey}Grey" />
+    <NameWord part="first" text="{=loa_camp_name_brigand_first_masked}Masked" />
+    <NameWord part="first" text="{=loa_camp_name_brigand_first_hollow}Hollow" />
+    <NameWord part="first" text="{=loa_camp_name_brigand_first_roadside}Roadside" />
+    <NameWord part="first" text="{=loa_camp_name_brigand_first_wolf}Wolf" />
+    <NameWord part="second" text="{=loa_camp_name_brigand_second_brotherhood}Brotherhood" />
+    <NameWord part="second" text="{=loa_camp_name_brigand_second_wolves}Wolves" />
+    <NameWord part="second" text="{=loa_camp_name_brigand_second_knives}Knives" />
+    <NameWord part="second" text="{=loa_camp_name_brigand_second_company}Company" />
+    <NameWord part="second" text="{=loa_camp_name_brigand_second_outlaws}Outlaws" />
   </Purpose>
 
   <!-- Officer posts (U01): a hero in the party fills one, and its bonus scales with their aptitude.

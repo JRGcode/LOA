@@ -2,9 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using LOA.Integration;
 using LOA.Services;
+using LOA.Services.Content;
 using LOA.Systems.Bands;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.GameMenus;
+using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
 using TaleWorlds.Localization;
@@ -439,6 +441,41 @@ namespace LOA.Systems.Camp
                 negativeAction: () => CampMenu.Guard(() => after?.Invoke())));
         }
 
+        /// <summary>
+        /// Names the company after its new purpose, such as "The Royal Banner", unless the player has named it
+        /// themselves. The name is set as plain text, like a rename on the camp screen.
+        /// </summary>
+        private static void GiveThemedName(CampPurposeTemplate? purpose)
+        {
+            var party = MobileParty.MainParty;
+            var state = LoaServices.CampState;
+            if (party?.Party == null || CompanyName.IsPlayerChosen(party.Party.CustomName?.ToString(), state.GivenName))
+            {
+                return;
+            }
+
+            var words = CompanyName.PickThemed(purpose, LoaServices.Random);
+            if (words == null)
+            {
+                return;
+            }
+
+            var name = CompanyName.Clean(new TextObject("{=loa_camp_name_pattern}The {FIRST} {SECOND}")
+                .SetTextVariable("FIRST", new TextObject(words.Item1))
+                .SetTextVariable("SECOND", new TextObject(words.Item2))
+                .ToString());
+            if (CompanyName.Check(name) != CompanyNameFailure.None)
+            {
+                LoaLog.Warn(SystemName, $"Skipped the themed name \"{name}\": it isn't a valid company name");
+                return;
+            }
+
+            party.Party.SetCustomName(new TextObject("{=!}" + name));
+            state.GivenName = name;
+            LoaLog.Info(SystemName, $"The company takes the name \"{name}\"");
+            CampMenu.Message(new TextObject("{=loa_camp_name_given}Your company takes the name {NAME}.").SetTextVariable("NAME", name));
+        }
+
         /// <summary>Sets the purpose, with the message and log line.</summary>
         internal static void ChoosePurpose(string id)
         {
@@ -450,6 +487,7 @@ namespace LOA.Systems.Camp
                 var purpose = camp.FindPurpose(id);
                 CampMenu.Message(new TextObject("{=loa_camp_purpose_chosen}Your company is now {PURPOSE}.")
                     .SetTextVariable("PURPOSE", purpose == null ? id : CampTexts.NameOf(purpose)));
+                GiveThemedName(purpose);
             }
             else
             {

@@ -64,8 +64,6 @@ namespace LOA.Services.Content
         /// <summary>&lt;ArtifactNames&gt; (C12): the words generated artifact names use. Merge adds words.</summary>
         public ContentRegistry<ArtifactNameList> ArtifactNames { get; } = new ContentRegistry<ArtifactNameList>("artifact name list", ArtifactNameList.Merge);
 
-        /// <summary>&lt;Path&gt;s (C13): the adventurer's paths, perk trees and traits. Paths can't be merged.</summary>
-        public ContentRegistry<PathTemplate> Paths { get; } = new ContentRegistry<PathTemplate>("path", null);
 
         public ICondition? FindCondition(string id)
         {

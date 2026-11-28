@@ -50,7 +50,7 @@ Finished camp art is available in these packs.
 
 The window is drawn by `src/LOA.Core/_Module/GUI/Prefabs/LoaCampScreen.xml`, laid out after CK3's holding screen. Its own art is plain PNG files under `src/LOA.Core/_Module/LoaArt/`, loaded at run time by `LoaArtWidget` (`src/LOA.Core/UI/Camp/LoaArt.cs`). To replace a piece, overwrite its PNG at the same size. No sprite sheet is needed.
 
-The placeholders are flat shapes drawn by `tools/art/draw_placeholders.py`. Run it with `python tools/art/draw_placeholders.py [camp] [ui] [purpose] [attachment] [officer] [artifact] [path]`. It only writes files that don't exist yet, so painted art is kept. Add `--force` to overwrite the groups named.
+The placeholders are flat shapes drawn by `tools/art/draw_placeholders.py`. Run it with `python tools/art/draw_placeholders.py [camp] [ui] [purpose] [attachment] [officer] [artifact]`. It only writes files that don't exist yet, so painted art is kept. Add `--force` to overwrite the groups named.
 
 The backdrop (`camp/backdrop.png`) and the command tent (`camp/command_tent.png` and `_building`) are painted already, so they have no rows.
 
@@ -80,9 +80,8 @@ Content packs set a building's art with `art="<module id>/<path without .png>"` 
 | 37 | ~~Purpose: Brigands~~ | `LoaArt/purpose/brigand.png` | 96 x 96 | A mask |
 | 38 | ~~Purpose: default~~ | `LoaArt/purpose/default.png` | 96 x 96 | For pack purposes with no `art=`. A plain banner |
 | 39 | ~~Level underline~~ | `LoaArt/ui/level_underline.png` | 30 x 3 | In use: drawn under the tier diamond on show in `LoaCampScreen.xml`. |
-| 61 | Side tabs: Artifacts and Paths (C14) | `LoaArt/ui/tab_artifacts.png`, `tab_paths.png` | 64 x 64 each | Placeholders: a chalice with a gem, and a road under a star |
-| 62 | Artifact: default (C12) | `LoaArt/artifact/default.png` | 96 x 96 | A gem medallion, for every artifact with no `art=`. Shipped artifacts have none yet, so each could get its own |
-| 63 | Path: default (C13) | `LoaArt/path/default.png` | 96 x 96 | A compass medallion, for every path and tree with no `art=`. Each of the six paths could get its own |
+| 61 | Side tab: Artifacts (C14) | `LoaArt/ui/tab_artifacts.png` | 64 x 64 | Placeholder: a chalice with a gem. (The Paths tab and its art were removed with Paths.) |
+| 62 | Artifacts by type and rarity (C12) | `LoaArt/artifact/<type>_<rarity>.png` for helm, armour, blade, circlet, charm, standard, war_table, reliquary and trophy_rack × common, masterwork, famed and illustrious (36), plus `<type>.png` and `default[_<rarity>].png` | 96 x 96 | Placeholders: the object in a medallion whose ring matches the rarity colour (grey, blue, violet, gold); famed adds 3 stars, illustrious 5 stars and rays. A unique can name its own `art=` |
 
 These pieces still use vanilla art, and can stay that way:
 

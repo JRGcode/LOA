@@ -1,3 +1,7 @@
+using System;
+using LOA.Services;
+using LOA.Services.Content;
+
 namespace LOA.Systems.Camp
 {
     /// <summary>Why a company name was refused.</summary>
@@ -47,6 +51,32 @@ namespace LOA.Systems.Camp
             }
 
             return CompanyNameFailure.None;
+        }
+
+        /// <summary>
+        /// A themed name's two words for a purpose, one picked at random from each of its NameWord parts, as texts
+        /// with ids. Null when the purpose has no words for one part.
+        /// </summary>
+        public static Tuple<string, string>? PickThemed(CampPurposeTemplate? purpose, IRandom random)
+        {
+            if (purpose == null || purpose.FirstWords.Count == 0 || purpose.SecondWords.Count == 0)
+            {
+                return null;
+            }
+
+            var first = purpose.FirstWords[random.Next(purpose.FirstWords.Count)];
+            var second = purpose.SecondWords[random.Next(purpose.SecondWords.Count)];
+            return Tuple.Create(first, second);
+        }
+
+        /// <summary>
+        /// True when the player has named the company: it has a custom name that isn't the last one LOA gave it.
+        /// A themed name only replaces a name LOA gave, or none.
+        /// </summary>
+        public static bool IsPlayerChosen(string? current, string? given)
+        {
+            var name = Clean(current);
+            return name.Length > 0 && !string.Equals(name, Clean(given), StringComparison.Ordinal);
         }
     }
 }

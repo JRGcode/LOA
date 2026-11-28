@@ -60,6 +60,12 @@ namespace LOA.Systems.Camp
         /// <summary>The campaign day the purpose was last chosen, or null.</summary>
         public double? PurposeDay { get; internal set; }
 
+        /// <summary>
+        /// The last themed name LOA gave the company when a purpose was chosen, or null. A custom name that differs
+        /// from it was set by the player, so LOA leaves it alone.
+        /// </summary>
+        public string? GivenName { get; set; }
+
         public int TierOf(string upgradeId) => _tiers.TryGetValue(upgradeId, out var tier) ? tier : 0;
 
         /// <summary>The ids of the attachments built (U01).</summary>
@@ -119,6 +125,7 @@ namespace LOA.Systems.Camp
             Build = null;
             PurposeId = null;
             PurposeDay = null;
+            GivenName = null;
         }
 
         // ---- Save form ----
@@ -140,7 +147,7 @@ namespace LOA.Systems.Camp
         /// attachments, attachment build or officers: they load as none.
         /// </summary>
         public int Load(IEnumerable<string>? tiers, string? buildId, int buildTier, int buildDaysLeft, int buildPaid, string? purposeId, double purposeDay,
-            IEnumerable<string>? attachments = null, string? buildAttachment = null, IEnumerable<string>? officers = null)
+            IEnumerable<string>? attachments = null, string? buildAttachment = null, IEnumerable<string>? officers = null, string? givenName = null)
         {
             Clear();
             var skipped = 0;
@@ -198,6 +205,7 @@ namespace LOA.Systems.Camp
 
             PurposeId = string.IsNullOrEmpty(purposeId) ? null : purposeId;
             PurposeDay = PurposeId == null || purposeDay < 0 ? (double?)null : purposeDay;
+            GivenName = string.IsNullOrEmpty(givenName) ? null : givenName;
             return skipped;
         }
     }

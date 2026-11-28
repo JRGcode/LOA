@@ -2,7 +2,7 @@
 
 Every image here is a stand-in at its final size, to be replaced by painted art. docs/art-needed.md lists them.
 Run: python tools/art/draw_placeholders.py [group ...] [--force]   (needs Pillow).
-Groups: camp, ui, purpose, attachment, officer, artifact, path; none means all. It only writes files that don't exist yet, so painted art that has
+Groups: camp, ui, purpose, attachment, officer, artifact; none means all. It only writes files that don't exist yet, so painted art that has
 replaced a placeholder is kept. --force overwrites every file in the groups named.
 Images are drawn at twice their size and scaled down, so edges stay smooth. A fixed seed keeps them the same
 from run to run.
@@ -21,7 +21,6 @@ PURPOSE = os.path.join(ROOT, "purpose")
 ATTACHMENT = os.path.join(ROOT, "attachment")
 OFFICER = os.path.join(ROOT, "officer")
 ARTIFACT = os.path.join(ROOT, "artifact")
-PATH = os.path.join(ROOT, "path")
 FORCE = False
 S = 2  # supersampling
 
@@ -437,7 +436,6 @@ def draw_ui():
     tab_icon("tab_purpose", icon_purpose)
     tab_icon("tab_officers", icon_officers)
     tab_icon("tab_artifacts", icon_artifacts)
-    tab_icon("tab_paths", icon_paths)
     plate()
 
 
@@ -628,13 +626,6 @@ def icon_artifacts(d):
     d.ellipse(p(27, 15, 37, 25), fill=RED, outline=INK, width=1 * S)
 
 
-def icon_paths(d):
-    # A road winding up to a star.
-    d.line(p(14, 56, 28, 44, 22, 32, 36, 22), fill=CANVAS, width=6 * S, joint="curve")
-    d.line(p(14, 56, 28, 44, 22, 32, 36, 22), fill=INK, width=1 * S, joint="curve")
-    star(d, 46, 16, 9, GOLD)
-
-
 def star(d, cx, cy, r, fill):
     pts = []
     for i in range(10):
@@ -644,27 +635,122 @@ def star(d, cx, cy, r, fill):
     poly(d, pts, fill, width=1)
 
 
-def draw_artifact():
-    # The default for an artifact whose type and template have no art: a gem in a gold setting.
+# Each rarity's look: the ring (matching the rarity's text colour), the field, the metal of the object,
+# and how many stars sit around the ring.
+RARITIES = {
+    "common": {"ring": (190, 190, 182, 255), "field": (44, 40, 36, 255), "metal": (150, 146, 136, 255), "stars": 0},
+    "masterwork": {"ring": (127, 178, 229, 255), "field": (30, 38, 52, 255), "metal": (178, 190, 204, 255), "stars": 0},
+    "famed": {"ring": (199, 140, 230, 255), "field": (44, 30, 54, 255), "metal": (214, 214, 224, 255), "stars": 3},
+    "illustrious": {"ring": (242, 193, 78, 255), "field": (58, 40, 22, 255), "metal": (230, 190, 90, 255), "stars": 5},
+}
+
+
+def artifact_medal(folder, name, rarity, draw_symbol):
+    look = RARITIES[rarity]
     img, d = new(96, 96)
-    d.ellipse(p(4, 4, 92, 92), fill=(44, 30, 40, 255), outline=GOLD, width=4 * S)
-    d.ellipse(p(11, 11, 85, 85), outline=(140, 112, 56, 255), width=1 * S)
-    poly(d, [(48, 20), (70, 40), (48, 78), (26, 40)], (120, 60, 140, 255), outline=GOLD, width=3)
-    d.line(p(26, 40, 70, 40), fill=GOLD, width=2 * S)
+    d.ellipse(p(4, 4, 92, 92), fill=look["field"], outline=look["ring"], width=4 * S)
+    d.ellipse(p(11, 11, 85, 85), outline=INK, width=1 * S)
+    if rarity == "illustrious":
+        # Rays behind the object.
+        for k in range(12):
+            a = k * math.pi / 6
+            d.line(p(48 + 18 * math.cos(a), 48 + 18 * math.sin(a), 48 + 36 * math.cos(a), 48 + 36 * math.sin(a)), fill=(120, 90, 40, 255), width=2 * S)
+    if rarity in ("masterwork", "famed", "illustrious"):
+        d.ellipse(p(8, 8, 88, 88), outline=look["ring"], width=1 * S)
+    draw_symbol(d, look["metal"])
+    for k in range(look["stars"]):
+        # Stars along the top of the ring.
+        a = -math.pi / 2 + (k - (look["stars"] - 1) / 2) * 0.42
+        star(d, 48 + 40 * math.cos(a), 48 + 40 * math.sin(a), 5, look["ring"])
+    save(img, folder, name)
+
+
+def art_helm(d, metal):
+    poly(d, [(28, 62), (28, 40), (34, 28), (48, 22), (62, 28), (68, 40), (68, 62), (56, 62), (56, 48), (40, 48), (40, 62)], metal)
+    d.line(p(48, 22, 48, 46), fill=INK, width=2 * S)
+    d.line(p(40, 48, 56, 48), fill=INK, width=2 * S)
+
+
+def art_armour(d, metal):
+    poly(d, [(34, 22), (42, 26), (54, 26), (62, 22), (72, 34), (64, 40), (64, 72), (32, 72), (32, 40), (24, 34)], metal)
+    for y in (40, 50, 60):
+        d.line(p(34, y, 62, y), fill=INK, width=1 * S)
+    d.line(p(42, 26, 48, 34, 54, 26), fill=INK, width=2 * S)
+
+
+def art_blade(d, metal):
+    poly(d, [(46, 16), (50, 16), (52, 58), (44, 58)], metal, width=2)
+    d.line(p(48, 20, 48, 56), fill=INK, width=1 * S)
+    poly(d, [(34, 58), (62, 58), (62, 63), (34, 63)], WOOD, width=2)
+    poly(d, [(45, 63), (51, 63), (51, 76), (45, 76)], WOOD_DARK, width=1)
+    d.ellipse(p(43, 75, 53, 83), fill=metal, outline=INK, width=1 * S)
+
+
+def art_circlet(d, metal):
+    d.ellipse(p(24, 40, 72, 66), outline=INK, width=8 * S)
+    d.ellipse(p(24, 40, 72, 66), outline=metal, width=5 * S)
+    poly(d, [(40, 42), (44, 30), (48, 40), (52, 30), (56, 42)], metal, width=2)
+    d.ellipse(p(44, 34, 52, 42), fill=RED, outline=INK, width=1 * S)
+
+
+def art_charm(d, metal):
+    d.arc(p(32, 16, 64, 48), 200, 340, fill=INK, width=3 * S)
+    d.ellipse(p(32, 38, 64, 70), fill=metal, outline=INK, width=2 * S)
+    d.ellipse(p(40, 46, 56, 62), fill=GREEN, outline=INK, width=1 * S)
+
+
+def art_standard(d, metal):
+    d.line(p(34, 16, 34, 80), fill=WOOD_DARK, width=4 * S)
+    d.ellipse(p(30, 12, 38, 20), fill=metal, outline=INK, width=1 * S)
+    poly(d, [(36, 22), (68, 22), (60, 36), (68, 50), (36, 50)], RED, width=2)
+    d.ellipse(p(44, 28, 56, 44), fill=metal, outline=INK, width=1 * S)
+
+
+def art_war_table(d, metal):
+    poly(d, [(20, 44), (76, 44), (70, 58), (26, 58)], WOOD, width=2)
+    d.line(p(30, 58, 28, 76), fill=WOOD_DARK, width=3 * S)
+    d.line(p(66, 58, 68, 76), fill=WOOD_DARK, width=3 * S)
+    poly(d, [(30, 30), (66, 30), (62, 46), (34, 46)], CANVAS, width=2)
+    d.line(p(38, 36, 46, 40, 54, 34, 60, 40), fill=RED, width=1 * S)
+    d.ellipse(p(44, 32, 50, 38), fill=metal, outline=INK, width=1 * S)
+
+
+def art_reliquary(d, metal):
+    poly(d, [(26, 46), (70, 46), (70, 72), (26, 72)], WOOD, width=2)
+    poly(d, [(24, 46), (48, 28), (72, 46)], metal, width=2)
+    d.line(p(48, 50, 48, 68), fill=metal, width=3 * S)
+    d.line(p(40, 56, 56, 56), fill=metal, width=3 * S)
+
+
+def art_trophy_rack(d, metal):
+    d.line(p(24, 76, 70, 20), fill=WOOD_DARK, width=3 * S)
+    d.line(p(72, 76, 26, 20), fill=WOOD_DARK, width=3 * S)
+    poly(d, [(66, 16), (76, 14), (72, 24)], metal, width=1)
+    poly(d, [(30, 16), (20, 14), (24, 24)], metal, width=1)
+    poly(d, [(36, 38), (60, 38), (60, 56), (48, 68), (36, 56)], BLUE, width=2)
+    d.line(p(48, 40, 48, 64), fill=metal, width=2 * S)
+
+
+def art_gem(d, metal):
+    poly(d, [(48, 20), (70, 40), (48, 78), (26, 40)], (120, 60, 140, 255), outline=metal, width=3)
+    d.line(p(26, 40, 70, 40), fill=metal, width=2 * S)
     d.line(p(38, 40, 48, 20, 58, 40, 48, 78, 38, 40), fill=(200, 170, 220, 255), width=1 * S)
-    save(img, ARTIFACT, "default")
 
 
-def draw_path():
-    # The default for a path with no art: a compass rose.
-    img, d = new(96, 96)
-    d.ellipse(p(4, 4, 92, 92), fill=(34, 44, 34, 255), outline=GOLD, width=4 * S)
-    d.ellipse(p(11, 11, 85, 85), outline=(140, 112, 56, 255), width=1 * S)
-    poly(d, [(48, 16), (54, 48), (48, 80), (42, 48)], CANVAS, width=2)
-    poly(d, [(16, 48), (48, 42), (80, 48), (48, 54)], CANVAS_DARK, width=2)
-    poly(d, [(48, 16), (54, 48), (42, 48)], RED, width=2)
-    d.ellipse(p(44, 44, 52, 52), fill=GOLD, outline=INK, width=1 * S)
-    save(img, PATH, "default")
+ARTIFACT_TYPES = {
+    "helm": art_helm, "armour": art_armour, "blade": art_blade, "circlet": art_circlet, "charm": art_charm,
+    "standard": art_standard, "war_table": art_war_table, "reliquary": art_reliquary, "trophy_rack": art_trophy_rack,
+}
+
+
+def draw_artifact():
+    # One image per type and rarity (helm_common ... trophy_rack_illustrious), and the default (a gem) for
+    # types with no art, also per rarity. The plain <type>.png and default.png are the common ones.
+    for kind, draw_symbol in list(ARTIFACT_TYPES.items()) + [("default", art_gem)]:
+        for rarity in RARITIES:
+            artifact_medal(ARTIFACT, kind + "_" + rarity, rarity, draw_symbol)
+        artifact_medal(ARTIFACT, kind, "common", draw_symbol)
+
 
 def draw_attachment():
     tile("spare_axles", att_wheel)
@@ -693,7 +779,7 @@ def draw_officer():
     officer("default", off_default)
 
 
-GROUPS = {"camp": draw_camp, "ui": draw_ui, "purpose": draw_purpose, "attachment": draw_attachment, "officer": draw_officer, "artifact": draw_artifact, "path": draw_path}
+GROUPS = {"camp": draw_camp, "ui": draw_ui, "purpose": draw_purpose, "attachment": draw_attachment, "officer": draw_officer, "artifact": draw_artifact}
 
 if __name__ == "__main__":
     args = sys.argv[1:]

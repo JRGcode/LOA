@@ -42,6 +42,7 @@ namespace LOA.Tests
             ["ChooseHint"] = "HintViewModel",
             ["ItemHint"] = "HintViewModel",
             ["SlotsHint"] = "HintViewModel",
+            ["PrestigeHint"] = "HintViewModel",
             ["CampTabHint"] = "HintViewModel",
             ["BandsTabHint"] = "HintViewModel",
             ["PurposeTabHint"] = "HintViewModel",
@@ -69,20 +70,10 @@ namespace LOA.Tests
             ["CampSlots"] = "CampArtifactSlotVM",
             ["OwnedArtifacts"] = "CampArtifactVM",
             ["ArtifactDetail"] = "CampArtifactDetailVM",
-            ["PathList"] = "CampPathVM",
-            ["PathDetail"] = "CampPathDetailVM",
-            ["Trees"] = "CampTreeVM",
-            ["Perks"] = "CampPerkVM",
             ["ArtifactsTabHint"] = "HintViewModel",
-            ["PathsTabHint"] = "HintViewModel",
             ["EquipHint"] = "HintViewModel",
             ["UnequipHint"] = "HintViewModel",
             ["RepairHint"] = "HintViewModel",
-            ["FocusHint"] = "HintViewModel",
-            ["GainsHint"] = "HintViewModel",
-            ["TreeHint"] = "HintViewModel",
-            ["TakeHint"] = "HintViewModel",
-            ["TraitHint"] = "HintViewModel",
         };
 
         /// <summary>The members of the game's own view models that the prefab uses (refs/1.5.7 TaleWorlds.Core.ViewModelCollection).</summary>

@@ -7,7 +7,6 @@ using LOA.Services.Content;
 using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
 using LOA.Systems.Artifacts;
-using LOA.Systems.Paths;
 using LOA.Systems.Prestige;
 using Xunit;
 
@@ -29,19 +28,11 @@ namespace LOA.Tests
         }
     }
 
-    /// <summary>Counts activities, so tests can check what artifacts tell the paths.</summary>
-    internal sealed class FakePathActivity : IPathActivity
-    {
-        public List<string> Recorded { get; } = new List<string>();
-
-        public void Record(string activity, float amount = 1f) => Recorded.Add(activity);
-    }
-
     /// <summary>C12: artifact content, granting, rolls, slots, wear, repairs, fame, saving and scripts.</summary>
     public class ArtifactTests : IDisposable
     {
         private const string Content =
-            "<ArtifactType id=\"a:helm\" slot=\"helmet\" name=\"{=a_helm}Helm\">"
+            "<ArtifactType id=\"a:helm\" slot=\"helmet\" art=\"T/art/helm\" name=\"{=a_helm}Helm\">"
             + "<Roll stat=\"party_morale\" min=\"2\" max=\"4\" kind=\"flat\"/>"
             + "<Roll stat=\"party_speed\" min=\"0.02\" max=\"0.04\"/>"
             + "<Roll stat=\"map_sight\" min=\"0.04\" max=\"0.08\"/>"
@@ -55,7 +46,7 @@ namespace LOA.Tests
             + "<Artifact id=\"a:helm_masterwork\" type=\"a:helm\" rarity=\"masterwork\"/>"
             + "<Artifact id=\"a:helm_famed\" type=\"a:helm\" rarity=\"famed\"/>"
             + "<Artifact id=\"a:helm_illustrious\" type=\"a:helm\" rarity=\"illustrious\"/>"
-            + "<Artifact id=\"a:wolf_helm\" type=\"a:helm\" rarity=\"famed\" name=\"{=a_wolf}The Wolf Helm\" item=\"battania_helmet_a\">"
+            + "<Artifact id=\"a:wolf_helm\" type=\"a:helm\" rarity=\"famed\" name=\"{=a_wolf}The Wolf Helm\" item=\"battania_helmet_a\" art=\"T/art/wolf\">"
             + "<Modifier stat=\"party_morale\" value=\"5\" kind=\"flat\"/>"
             + "<Modifier stat=\"party_speed\" value=\"0.05\"/>"
             + "</Artifact>"
@@ -67,7 +58,6 @@ namespace LOA.Tests
         private readonly FakeWorld _world = new FakeWorld();
         private readonly FakeClock _clock = new FakeClock();
         private readonly FakeArtifactWorld _artifactWorld = new FakeArtifactWorld();
-        private readonly FakePathActivity _paths = new FakePathActivity();
         private readonly ArtifactState _state = new ArtifactState();
         private readonly PrestigeStore _prestige = new PrestigeStore();
         private readonly ModifierService _modifiers;
@@ -90,7 +80,7 @@ namespace LOA.Tests
         }
 
         private ArtifactService Service(int seed = 7, bool enabled = true) => new ArtifactService(_state, _set.ArtifactTypes, _set.Artifacts, _set.ArtifactNames,
-            _world, _artifactWorld, _modifiers, _prestige, new SeededRandom(seed), _clock, null, _paths, enabled);
+            _world, _artifactWorld, _modifiers, _prestige, new SeededRandom(seed), _clock, null, enabled);
 
         private ArtifactInstance Grant(ArtifactService service, string id)
         {
@@ -175,7 +165,6 @@ namespace LOA.Tests
             Assert.Equal(_clock.Now, wolf.DayGained);
             Assert.Equal(new[] { "battania_helmet_a" }, _artifactWorld.Items);
             Assert.Equal(ArtifactEvents.Found, Assert.Single(wolf.History).Kind);
-            Assert.Equal(new[] { PathActivities.ArtifactFound }, _paths.Recorded);
             Assert.Contains(wolf, _state.NewlyFound);
         }
 
@@ -409,7 +398,6 @@ namespace LOA.Tests
             Assert.Equal(50, _world.Gold["main_hero"]);
             Assert.Equal(100f, helm.Durability);
             Assert.Equal(ArtifactEvents.Repaired, helm.History.Last().Kind);
-            Assert.Contains(PathActivities.ArtifactRepaired, _paths.Recorded);
         }
 
         [Fact]
@@ -430,31 +418,73 @@ namespace LOA.Tests
         // Fame
 
         [Fact]
-        public void FamedAndIllustriousArtifactsAddDailyPrestigeJustByBeingOwned()
+        public void FamedAndIllustriousArtifactsAddDailyPrestigeOnlyWhileEquipped()
         {
             var service = Service();
-            Grant(service, "a:helm_common");
-            Grant(service, "a:helm_masterwork");
+            var common = Grant(service, "a:helm_common");
+            service.Equip(common.Id);
             Assert.Equal(0f, service.DailyPrestige);
 
-            Grant(service, "a:helm_famed");
-            Grant(service, "a:helm_illustrious");
-            Assert.Equal(1.5f, service.DailyPrestige, 3);
+            var famed = Grant(service, "a:helm_famed");
+            var illustrious = Grant(service, "a:helm_illustrious");
+            Assert.Equal(0f, service.DailyPrestige);
 
-            Assert.Equal(1.5f, service.PayDailyPrestige(), 3);
-            Assert.Equal(1.5f, _prestige.Amount, 3);
+            service.Equip(famed.Id);
+            Assert.Equal(0.5f, service.DailyPrestige, 3);
+            Assert.Equal(0.5f, service.PayDailyPrestige(), 3);
+            Assert.Equal(0.5f, _prestige.Amount, 3);
+
+            // The illustrious helm takes the famed one's slot, so only its fame counts.
+            service.Equip(illustrious.Id);
+            Assert.Equal(1f, service.DailyPrestige, 3);
+
+            service.Unequip(illustrious.Id);
+            Assert.Equal(0f, service.DailyPrestige);
             Assert.Equal(0f, Service(enabled: false).PayDailyPrestige());
         }
 
         [Fact]
-        public void ABrokenFamedArtifactStillBringsFame()
+        public void ABrokenFamedArtifactBringsNoFame()
         {
             var service = Service();
             var famed = Grant(service, "a:helm_famed");
             service.Equip(famed.Id);
             service.Wear(1000f);
 
-            Assert.Equal(0.5f, service.DailyPrestige, 3);
+            Assert.Equal(0f, service.DailyPrestige);
+        }
+
+        // Art
+
+        [Theory]
+        [InlineData("a:helm_common", "T/art/helm_common")]
+        [InlineData("a:helm_masterwork", "T/art/helm_masterwork")]
+        [InlineData("a:helm_famed", "T/art/helm_famed")]
+        [InlineData("a:helm_illustrious", "T/art/helm_illustrious")]
+        public void AGeneratedArtifactTriesItsTypesArtForItsRarityFirst(string template, string first)
+        {
+            var service = Service();
+            var artifact = Grant(service, template);
+
+            Assert.Equal(new[] { first, "T/art/helm" }, service.ArtOf(artifact));
+        }
+
+        [Fact]
+        public void AUniqueTriesItsOwnArtBeforeItsTypes()
+        {
+            var service = Service();
+            var wolf = Grant(service, "a:wolf_helm");
+
+            Assert.Equal(new[] { "T/art/wolf", "T/art/helm_famed", "T/art/helm" }, service.ArtOf(wolf));
+        }
+
+        [Fact]
+        public void ATypeWithNoArtLeavesTheDefault()
+        {
+            var service = Service();
+            var standard = Grant(service, "a:standard_common");
+
+            Assert.Empty(service.ArtOf(standard));
         }
 
         // Saving

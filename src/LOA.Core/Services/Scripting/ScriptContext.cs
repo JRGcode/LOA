@@ -61,9 +61,6 @@ namespace LOA.Services.Scripting
         /// <summary>The player's artifacts (C12), for give_artifact and has_artifact. Null outside a campaign.</summary>
         public LOA.Systems.Artifacts.ArtifactService? Artifacts { get; set; }
 
-        /// <summary>The adventurer's paths (C13), for the path effects and conditions. Null outside a campaign.</summary>
-        public LOA.Systems.Paths.PathService? Paths { get; set; }
-
         /// <summary>How many scripted blocks deep the current run is.</summary>
         public int Depth { get; set; }
 

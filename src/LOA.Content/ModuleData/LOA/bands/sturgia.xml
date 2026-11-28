@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Sturgia: LOA's starter bands. Recruited from the camp by Sturgia heroes (the troop's own culture). Tier 6 bands are rewards or unlocks only (recruitable="false").
-     Sizes by tier: T2 15, T3 12, T4 10, T5 8, T6 5. -->
+     Sizes by tier: T2 11, T3 9, T4 8, T5 6, T6 4 (about a quarter below the first sizes, since LOA has no levies to stand beside them). -->
 <Bands>
   <!-- Tier 2 -->
-  <Band id="loa:sturgian_warrior" troop="troop:sturgian_warrior" size="15" setting="calradia" />
-  <Band id="loa:sturgian_woodsman" troop="troop:sturgian_woodsman" size="15" setting="calradia" />
+  <Band id="loa:sturgian_warrior" troop="troop:sturgian_warrior" size="11" setting="calradia" />
+  <Band id="loa:sturgian_woodsman" troop="troop:sturgian_woodsman" size="11" setting="calradia" />
   <!-- Tier 3 -->
-  <Band id="loa:sturgian_soldier" troop="troop:sturgian_soldier" size="12" setting="calradia" />
-  <Band id="loa:sturgian_hunter" troop="troop:sturgian_hunter" size="12" setting="calradia" />
+  <Band id="loa:sturgian_soldier" troop="troop:sturgian_soldier" size="9" setting="calradia" />
+  <Band id="loa:sturgian_hunter" troop="troop:sturgian_hunter" size="9" setting="calradia" />
   <!-- Tier 4 -->
-  <Band id="loa:sturgian_spearman" troop="troop:sturgian_spearman" size="10" setting="calradia" />
-  <Band id="loa:sturgian_archer" troop="troop:sturgian_archer" size="10" setting="calradia" />
+  <Band id="loa:sturgian_spearman" troop="troop:sturgian_spearman" size="8" setting="calradia" />
+  <Band id="loa:sturgian_archer" troop="troop:sturgian_archer" size="8" setting="calradia" />
   <!-- Tier 5 -->
-  <Band id="loa:sturgian_veteran_warrior" troop="troop:sturgian_veteran_warrior" size="8" setting="calradia" />
-  <Band id="loa:sturgian_veteran_bowman" troop="troop:sturgian_veteran_bowman" size="8" setting="calradia" />
-  <Band id="loa:sturgian_shock_troop" troop="troop:sturgian_shock_troop" size="8" setting="calradia" />
+  <Band id="loa:sturgian_veteran_warrior" troop="troop:sturgian_veteran_warrior" size="6" setting="calradia" />
+  <Band id="loa:sturgian_veteran_bowman" troop="troop:sturgian_veteran_bowman" size="6" setting="calradia" />
+  <Band id="loa:sturgian_shock_troop" troop="troop:sturgian_shock_troop" size="6" setting="calradia" />
   <!-- Tier 6 -->
-  <Band id="loa:druzhinnik_champion" troop="troop:druzhinnik_champion" size="5" recruitable="false" setting="calradia" />
+  <Band id="loa:druzhinnik_champion" troop="troop:druzhinnik_champion" size="4" recruitable="false" setting="calradia" />
 </Bands>

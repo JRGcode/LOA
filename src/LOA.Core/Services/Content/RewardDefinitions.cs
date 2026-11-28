@@ -187,7 +187,6 @@ namespace LOA.Services.Content
                     break;
                 case RewardKind.Attribute:
                 case RewardKind.Focus:
-                case RewardKind.PerkPoint:
                     ReadAmount(element, 1, 5, where, file, line, issues, out min, out max);
                     break;
                 case RewardKind.Artifact:
@@ -244,7 +243,6 @@ namespace LOA.Services.Content
                 case "attribute": kind = RewardKind.Attribute; return true;
                 case "focus": kind = RewardKind.Focus; return true;
                 case "artifact": kind = RewardKind.Artifact; return true;
-                case "perk_point": kind = RewardKind.PerkPoint; return true;
                 default: kind = RewardKind.Gold; return false;
             }
         }

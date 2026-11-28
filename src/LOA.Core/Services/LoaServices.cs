@@ -8,7 +8,6 @@ using LOA.Systems.Artifacts;
 using LOA.Systems.Bands;
 using LOA.Systems.Camp;
 using LOA.Systems.Contracts;
-using LOA.Systems.Paths;
 using LOA.Systems.Prestige;
 using LOA.Systems.Provisions;
 using LOA.Systems.Rewards;
@@ -46,8 +45,6 @@ namespace LOA.Services
         private static ArtifactState? _artifactState;
         private static IArtifactWorld? _artifactWorld;
         private static IArtifactNamer? _artifactNamer;
-        private static PathState? _pathState;
-        private static IPathWorld? _pathWorld;
         private static double _daysInYear = DefaultDaysInYear;
 
         /// <summary>Days in a campaign year in 1.5.7 (CampaignTime.DaysInYear), until the campaign sets it.</summary>
@@ -90,7 +87,6 @@ namespace LOA.Services
                 Settlements = _settlements,
                 Spawner = _parties == null || _spawnRegistry == null ? null : Spawner,
                 Artifacts = ArtifactsOrNull,
-                Paths = PathsOrNull,
             };
 
         /// <summary>The game's troops and the player's roster, as the band logic sees them.</summary>
@@ -171,7 +167,7 @@ namespace LOA.Services
         public static RewardService Rewards => new RewardService(RewardState, _content?.RewardTables, _content?.Bands,
             _rewardWorld ?? throw new InvalidOperationException("LoaServices has no reward world."), World,
             _settings.BandsEnabled && _troops != null && _bandLedger != null ? Bands : null, Prestige, Modifiers, Random, Clock,
-            ArtifactsOrNull, PathsOrNull);
+            ArtifactsOrNull);
 
         /// <summary><see cref="Rewards"/>, or null when the reward world isn't set (tests that don't use rewards).</summary>
         public static RewardService? RewardsOrNull => _rewardWorld == null || _world == null ? null : Rewards;
@@ -181,25 +177,13 @@ namespace LOA.Services
 
         /// <summary>Artifact rules over the state and the content. A new, stateless service each time.</summary>
         public static ArtifactService Artifacts => new ArtifactService(ArtifactState, _content?.ArtifactTypes, _content?.Artifacts, _content?.ArtifactNames,
-            World, _artifactWorld, Modifiers, _prestige, Random, Clock, _artifactNamer, PathsOrNull, _settings.ArtifactsEnabled);
+            World, _artifactWorld, Modifiers, _prestige, Random, Clock, _artifactNamer, _settings.ArtifactsEnabled);
 
         /// <summary><see cref="Artifacts"/>, or null before the services and the world are set.</summary>
         public static ArtifactService? ArtifactsOrNull => _artifactState == null || _world == null || _modifiers == null ? null : Artifacts;
 
         /// <summary>The game's side of artifacts (towns, items), or null outside a campaign.</summary>
         public static IArtifactWorld? ArtifactWorld => _artifactWorld;
-
-        /// <summary>The adventurer's paths. Saved by PathsBehavior.</summary>
-        public static PathState PathState => _pathState ?? throw new InvalidOperationException("LoaServices has no path state.");
-
-        /// <summary>Path rules over the state and the content. A new, stateless service each time.</summary>
-        public static PathService Paths => new PathService(PathState, _content?.Paths, Modifiers, Clock, _daysInYear, _settings.PathsEnabled);
-
-        /// <summary><see cref="Paths"/>, or null before the services are set.</summary>
-        public static PathService? PathsOrNull => _pathState == null || _modifiers == null || _clock == null ? null : Paths;
-
-        /// <summary>The player's attributes for the paths' daily XP, or null outside a campaign.</summary>
-        public static IPathWorld? PathWorld => _pathWorld;
 
         /// <summary>True once a campaign (or a test) has set up the full set of services.</summary>
         public static bool IsReady => _random != null && _clock != null && _modifiers != null && _adventurers != null;
@@ -229,7 +213,6 @@ namespace LOA.Services
             _contractState = new ContractState();
             _rewardState = new RewardState();
             _artifactState = new ArtifactState();
-            _pathState = new PathState();
         }
 
         /// <summary>Sets the game world conditions and effects use. Called when a campaign starts, and by tests.</summary>
@@ -274,12 +257,6 @@ namespace LOA.Services
         {
             _artifactWorld = world ?? throw new ArgumentNullException(nameof(world));
             _artifactNamer = namer;
-        }
-
-        /// <summary>Sets the attributes paths read. Called when a campaign starts, and by tests.</summary>
-        public static void UsePaths(IPathWorld world)
-        {
-            _pathWorld = world ?? throw new ArgumentNullException(nameof(world));
         }
 
         /// <summary>Swaps in newly loaded content. Called at campaign start, by loa.reload, and by tests.</summary>

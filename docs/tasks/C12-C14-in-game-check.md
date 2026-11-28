@@ -2,6 +2,8 @@
 
 This check is for the human tester. The agent has not run any of it. It covers C12, C13 and C14 together.
 
+> **Passed, then changed.** The tester cleared this check. After it, Paths were removed (skip the C13 section and the Paths parts of C14), fame is paid only while an artifact is equipped (step 17), and reward picks no longer offer perk points (step 19). See [testing-fixes-in-game-check.md](testing-fixes-in-game-check.md).
+
 What has passed so far:
 - The build, with 0 warnings.
 - The XML validation.

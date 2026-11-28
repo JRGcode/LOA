@@ -48,6 +48,7 @@ namespace LOA.Services.Content
         public const string RootElement = "Camp";
         public const string UpgradeElement = "Upgrade";
         public const string PurposeElement = "Purpose";
+        public const string NameWordElement = "NameWord";
         public const string AttachmentElement = "Attachment";
         public const string OfficerElement = "Officer";
         public const string TierElement = "Tier";
@@ -453,7 +454,10 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{label}: upcoming=\"{upcomingText}\" must be true or false"));
             }
 
-            var modifiers = ReadModifiers(element, label, file, issues, allowOthers: false);
+            var modifiers = ReadModifiers(element, label, file, issues, allowOthers: true);
+            var firstWords = new List<string>();
+            var secondWords = new List<string>();
+            ReadNameWords(element, label, file, issues, firstWords, secondWords);
             if (modifiers.Count == 0 && !upcoming)
             {
                 issues.Add(new ContentIssue(file, line, $"{label} grants nothing: add a <{ModifierElement}>, or upcoming=\"true\" if its bonus comes later", isWarning: true));
@@ -469,7 +473,71 @@ namespace LOA.Services.Content
                 return null;
             }
 
-            return new CampPurposeTemplate(id, name, description, contracts, upcoming, order, modifiers, Attr(element, "setting"), file, line, art);
+            return new CampPurposeTemplate(id, name, description, contracts, upcoming, order, modifiers, Attr(element, "setting"), file, line, art,
+                firstWords, secondWords);
+        }
+
+        /// <summary>
+        /// A purpose's &lt;NameWord part="first|second" text=".."/&gt; lines, for themed company names. Any other
+        /// child but &lt;Modifier&gt; is an error. Words in only one part get a warning and give no names.
+        /// </summary>
+        private static void ReadNameWords(XElement parent, string label, string file, List<ContentIssue> issues, List<string> first, List<string> second)
+        {
+            foreach (var child in parent.Elements())
+            {
+                var name = child.Name.LocalName;
+                if (name == ModifierElement)
+                {
+                    continue;
+                }
+
+                var line = ScriptParser.LineOf(child);
+                if (name != NameWordElement)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label}: <{name}> can't go here. Use <{ModifierElement}> or <{NameWordElement}>"));
+                    continue;
+                }
+
+                foreach (var attribute in child.Attributes().Where(a => !a.IsNamespaceDeclaration))
+                {
+                    if (attribute.Name.LocalName != "part" && attribute.Name.LocalName != "text")
+                    {
+                        issues.Add(new ContentIssue(file, line, $"{label} <{NameWordElement}>: unknown attribute {attribute.Name.LocalName}"));
+                    }
+                }
+
+                var text = Attr(child, "text");
+                if (text == null)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label} <{NameWordElement}> needs a text, e.g. text=\"{{=mypack_name_royal}}Royal\""));
+                    continue;
+                }
+
+                if (!text.StartsWith("{=", StringComparison.Ordinal))
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label} <{NameWordElement}>: text should have a text id so it can be translated, e.g. text=\"{{=mypack_name_word}}{text}\"", isWarning: true));
+                }
+
+                switch (Attr(child, "part"))
+                {
+                    case "first":
+                        first.Add(text);
+                        break;
+                    case "second":
+                        second.Add(text);
+                        break;
+                    default:
+                        issues.Add(new ContentIssue(file, line, $"{label} <{NameWordElement}>: part must be first or second"));
+                        break;
+                }
+            }
+
+            if ((first.Count == 0) != (second.Count == 0))
+            {
+                issues.Add(new ContentIssue(file, ScriptParser.LineOf(parent), $"{label}: a themed name needs <{NameWordElement}> lines in both parts, first and second, so it gets none", isWarning: true));
+                first.Clear();
+                second.Clear();
+            }
         }
 
         /// <summary>An art path: under the Modules folder, without ".png". A bad one is dropped with a warning.</summary>

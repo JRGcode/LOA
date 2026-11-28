@@ -22,6 +22,9 @@ namespace LOA.Systems.Prestige
         /// <summary>Prestige as menus show it, rounded down.</summary>
         public int Whole => (int)Math.Floor(_amount);
 
+        /// <summary>The Prestige paid each day by the prestige_daily bonus (famed artifacts and the like), never below 0.</summary>
+        public static float Daily(ModifierService modifiers) => Math.Max(0f, modifiers.Calculate(StatKeys.PrestigeDaily).ApplyTo(0f));
+
         /// <summary>
         /// Gains Prestige, raised by the prestige_gain bonus when <paramref name="modifiers"/> is given. A loss
         /// (a negative amount) is never raised and never goes below 0. Returns the change made.

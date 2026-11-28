@@ -7,7 +7,6 @@ using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
 using LOA.Systems.Artifacts;
 using LOA.Systems.Bands;
-using LOA.Systems.Paths;
 using LOA.Systems.Prestige;
 
 namespace LOA.Systems.Rewards
@@ -79,17 +78,14 @@ namespace LOA.Systems.Rewards
         private readonly IRandom _random;
         private readonly IGameClock _clock;
         private readonly ArtifactService? _artifacts;
-        private readonly PathService? _paths;
 
         /// <param name="artifacts">Null or switched off: artifact rewards are never drawn.</param>
-        /// <param name="paths">Null or switched off: perk point rewards are never drawn.</param>
         /// <param name="bands">Null when bands are switched off: band rewards are then never drawn.</param>
         public RewardService(RewardState state, ContentRegistry<RewardTable>? tables, ContentRegistry<BandTemplate>? bandTemplates, IRewardWorld world,
             IGameWorld game, BandService? bands, PrestigeStore prestige, ModifierService modifiers, IRandom random, IGameClock clock,
-            ArtifactService? artifacts = null, PathService? paths = null)
+            ArtifactService? artifacts = null)
         {
             _artifacts = artifacts;
-            _paths = paths;
             _state = state ?? throw new ArgumentNullException(nameof(state));
             _tables = tables;
             _bandTemplates = bandTemplates;
@@ -206,8 +202,6 @@ namespace LOA.Systems.Rewards
                 case RewardKind.Artifact:
                     var artifact = entry.Id == null ? null : _artifacts?.FindTemplate(entry.Id);
                     return _artifacts != null && _artifacts.Enabled && artifact != null && !(artifact.IsUnique && _artifacts.OwnsTemplate(artifact.Id));
-                case RewardKind.PerkPoint:
-                    return _paths != null && _paths.Enabled && _paths.Paths.Count > 0;
                 default:
                     return true;
             }
@@ -322,10 +316,6 @@ namespace LOA.Systems.Rewards
                     var granted = _artifacts.Grant(option.Id, pick.SourceName.Length > 0 ? pick.SourceName : pick.SourceId);
                     message = granted.Ok ? $"gave artifact {granted.Artifact!.Id} ({_artifacts.NameOf(granted.Artifact)})" : $"artifact {option.Id}: {granted.Failure}";
                     return granted.Ok;
-                case RewardKind.PerkPoint:
-                    var points = _paths?.AddFreePoints(option.Amount) ?? 0;
-                    message = points > 0 ? $"gave {points} perk point(s)" : "paths are switched off";
-                    return points > 0;
                 default:
                     message = $"unknown reward kind {option.Kind}";
                     return false;

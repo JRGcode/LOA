@@ -51,8 +51,6 @@ namespace LOA.Systems.Rewards
                     return new TextObject("{=loa_reward_focus}{AMOUNT} focus point(s)").SetTextVariable("AMOUNT", option.Amount);
                 case RewardKind.Artifact:
                     return new TextObject("{=loa_reward_artifact}An artifact: {NAME}").SetTextVariable("NAME", ArtifactName(option));
-                case RewardKind.PerkPoint:
-                    return new TextObject("{=loa_reward_perk_point}{AMOUNT} perk point(s)").SetTextVariable("AMOUNT", option.Amount);
                 default:
                     return new TextObject("{=loa_reward_unknown}A reward");
             }
@@ -102,9 +100,6 @@ namespace LOA.Systems.Rewards
                         .SetTextVariable("NAME", ArtifactName(option))
                         .SetTextVariable("RARITY", artifact == null ? string.Empty : ArtifactTexts.RarityName(artifact.Rarity).ToLower(CultureInfo.CurrentCulture))
                         .SetTextVariable("DESCRIPTION", description);
-                case RewardKind.PerkPoint:
-                    return new TextObject("{=loa_reward_perk_point_hint}{AMOUNT} free perk point(s) that any path's perks can use, spent in the camp screen's Paths tab.")
-                        .SetTextVariable("AMOUNT", option.Amount);
                 default:
                     return new TextObject("{=loa_reward_unknown}A reward");
             }

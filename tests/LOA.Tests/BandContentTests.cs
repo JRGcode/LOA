@@ -201,7 +201,7 @@ namespace LOA.Tests
             var unlockOnly = Shipped.Bands.Entries.Where(e => !e.Value.Recruitable).Select(e => e.Value).ToList();
 
             Assert.Equal(6, unlockOnly.Count);
-            Assert.All(unlockOnly, t => Assert.InRange(t.Size, 5, 6));
+            Assert.All(unlockOnly, t => Assert.Equal(4, t.Size));
             Assert.Contains(unlockOnly, t => t.Id == "loa:khuzait_khans_guard");
         }
 

@@ -107,6 +107,13 @@ namespace LOA.Systems.Contracts
     /// picked by weight. A town holds one offer at a time, the whole map at most <see cref="MapCap"/>, and an
     /// offer lapses after <see cref="OfferDays"/>.
     /// </para>
+    /// <para>
+    /// Work is found near the player: only the <see cref="NearOfferTowns"/> towns nearest the player post offers,
+    /// and an offer is taken down once its town drops out of the <see cref="KeepOfferTowns"/> nearest. The one
+    /// exception is a rare, hard offer (tier <see cref="FarTierLevel"/> or higher), which may be posted anywhere
+    /// with a <see cref="FarOfferChance"/> chance a day and stays up wherever the player goes, so it is worth the
+    /// ride. Contracts started directly (<see cref="StartDirect"/>, events, the console) ignore all this.
+    /// </para>
     /// </summary>
     public sealed class ContractService
     {
@@ -126,6 +133,18 @@ namespace LOA.Systems.Contracts
 
         /// <summary>The map holds one offer for this many towns.</summary>
         public const int TownsPerOffer = 5;
+
+        /// <summary>Only this many towns nearest the player post ordinary offers.</summary>
+        public const int NearOfferTowns = 3;
+
+        /// <summary>An ordinary offer is taken down once its town is no longer one of this many nearest the player.</summary>
+        public const int KeepOfferTowns = 6;
+
+        /// <summary>An offer of this tier or higher is a hard one: it may be posted far away, and stays up however far the player goes.</summary>
+        public const int FarTierLevel = 3;
+
+        /// <summary>The chance a day that a town away from the player posts a hard offer.</summary>
+        public const float FarOfferChance = 0.1f;
 
         /// <summary>Scope names the contract's effects can use.</summary>
         public const string GiverScope = "giver";
@@ -231,9 +250,20 @@ namespace LOA.Systems.Contracts
                 }
             }
 
+            var byDistance = TownsByDistanceFromPlayer();
+            if (byDistance != null)
+            {
+                var keep = new HashSet<string>(byDistance.Take(KeepOfferTowns), StringComparer.Ordinal);
+                foreach (var offer in _state.Offers.Where(o => o.Tier < FarTierLevel && !keep.Contains(o.TownId)).ToList())
+                {
+                    _state.RemoveOffer(offer.Id);
+                }
+            }
+
             var cap = MapCap;
             var taken = new HashSet<string>(_state.Offers.Select(o => o.TownId), StringComparer.Ordinal);
-            var towns = _world.AllTowns().Where(t => !taken.Contains(t)).ToList();
+            var near = (byDistance?.Take(NearOfferTowns) ?? _world.AllTowns()).ToList();
+            var towns = near.Where(t => !taken.Contains(t)).ToList();
             Shuffle(towns);
 
             var posted = 0;
@@ -250,7 +280,38 @@ namespace LOA.Systems.Contracts
                 }
             }
 
+            // Now and then, a hard offer somewhere further off.
+            if (byDistance != null && _state.Offers.Count < cap && _random.NextFloat() < FarOfferChance)
+            {
+                var far = byDistance.Skip(NearOfferTowns).Where(t => !taken.Contains(t)).ToList();
+                if (far.Count > 0 && TryPost(far[_random.Next(far.Count)], force: false, minTier: FarTierLevel) != null)
+                {
+                    posted++;
+                }
+            }
+
             return posted;
+        }
+
+        /// <summary>
+        /// Every town, nearest the player first; towns whose place isn't known come last. Null when the player's
+        /// place isn't known, and then every town may post.
+        /// </summary>
+        private List<string>? TownsByDistanceFromPlayer()
+        {
+            var player = _world.PlayerPosition;
+            if (player == null)
+            {
+                return null;
+            }
+
+            return _world.AllTowns()
+                .Select((t, i) => (Id: t, Index: i, Position: _world.SettlementPosition(t)))
+                .OrderBy(t => t.Position == null ? 1 : 0)
+                .ThenBy(t => t.Position == null ? 0f : t.Position.Value.DistanceTo(player.Value))
+                .ThenBy(t => t.Index)
+                .Select(t => t.Id)
+                .ToList();
         }
 
         /// <summary>
@@ -953,8 +1014,9 @@ namespace LOA.Systems.Contracts
         /// <summary>
         /// Posts one offer in the town, or returns null. Without force, each contract the town needs rolls its daily
         /// chance first. With force, the chance is skipped, and if the town needs nothing any contract can come up.
+        /// With a minimum tier, only a contract with an open tier that high can be posted, at one of those tiers.
         /// </summary>
-        private ContractOffer? TryPost(string townId, bool force)
+        private ContractOffer? TryPost(string townId, bool force, int minTier = 1)
         {
             var offerable = Templates.Where(Offerable).ToList();
             var candidates = offerable.Where(t => NeedReason(t, townId) == null).ToList();
@@ -974,7 +1036,7 @@ namespace LOA.Systems.Contracts
                 candidates.Remove(template);
 
                 var givers = Givers(template, townId);
-                var tier = PickTier(template);
+                var tier = PickTier(template, minTier);
                 var target = PickTarget(template, townId);
                 if (givers.Count == 0 || tier == null || target == null)
                 {
@@ -1146,11 +1208,11 @@ namespace LOA.Systems.Contracts
 
         private bool FitsPurpose(ContractTemplate template) => _purposeId != null && template.Purposes.Contains(_purposeId);
 
-        /// <summary>A tier the player's renown allows, higher tiers more likely; null if none.</summary>
-        private ContractTier? PickTier(ContractTemplate template)
+        /// <summary>A tier the player's renown allows, at least the minimum, higher tiers more likely; null if none.</summary>
+        private ContractTier? PickTier(ContractTemplate template, int minTier = 1)
         {
             var renown = _world.PlayerRenown;
-            var open = template.Tiers.Where(t => t.Renown <= renown).ToList();
+            var open = template.Tiers.Where(t => t.Renown <= renown && t.Level >= minTier).ToList();
             return open.Count == 0 ? null : PickWeighted(open, t => t.Level);
         }
 

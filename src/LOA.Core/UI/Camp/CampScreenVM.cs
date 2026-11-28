@@ -54,20 +54,25 @@ namespace LOA.UI.Camp
         public const string DefaultAttachment = "LOA/LoaArt/attachment/default";
         public const string DefaultOfficer = "LOA/LoaArt/officer/default";
         public const string TabArtifacts = "LOA/LoaArt/ui/tab_artifacts";
-        public const string TabPaths = "LOA/LoaArt/ui/tab_paths";
         public const string DefaultArtifact = "LOA/LoaArt/artifact/default";
-        public const string DefaultPath = "LOA/LoaArt/path/default";
 
-        /// <summary>An artifact's art (its own, else its type's), or the default art when it names none or its file is missing.</summary>
+        /// <summary>
+        /// An artifact's art: its own, else its type's for its rarity, else its type's, else the default for its
+        /// rarity, else the default. The first whose file exists wins.
+        /// </summary>
         public static string Of(LOA.Systems.Artifacts.ArtifactInstance artifact, LOA.Systems.Artifacts.ArtifactService service)
         {
-            var art = service.ArtOf(artifact);
-            return art != null && LoaArtCache.Exists(art) ? art : DefaultArtifact;
-        }
+            foreach (var art in service.ArtOf(artifact))
+            {
+                if (LoaArtCache.Exists(art))
+                {
+                    return art;
+                }
+            }
 
-        /// <summary>A path's icon, or the default icon when it names none or its file is missing.</summary>
-        public static string Of(PathTemplate path) =>
-            path.Art != null && LoaArtCache.Exists(path.Art) ? path.Art : DefaultPath;
+            var byRarity = DefaultArtifact + "_" + LOA.Systems.Artifacts.ArtifactService.RarityId(artifact.Rarity);
+            return LoaArtCache.Exists(byRarity) ? byRarity : DefaultArtifact;
+        }
 
         /// <summary>An attachment's icon, or the default icon when it names none or its file is missing.</summary>
         public static string Of(CampAttachmentTemplate attachment) =>
@@ -134,6 +139,7 @@ namespace LOA.UI.Camp
         private bool _hasCamp;
         private string _titleText = string.Empty;
         private string _goldText = string.Empty;
+        private string _prestigeText = string.Empty;
         private string _slotsText = string.Empty;
         private HintViewModel _slotsHint = new HintViewModel();
         private string _blockedText = string.Empty;
@@ -228,10 +234,9 @@ namespace LOA.UI.Camp
             OnPropertyChanged(nameof(IsPurposeTab));
             OnPropertyChanged(nameof(IsOfficersTab));
             OnPropertyChanged(nameof(IsArtifactsTab));
-            OnPropertyChanged(nameof(IsPathsTab));
             ClearSelection();
             _selectedArtifact = null;
-            if (tab == OfficersTab || tab == ArtifactsTab || tab == PathsTab)
+            if (tab == OfficersTab || tab == ArtifactsTab)
             {
                 Refresh();
             }
@@ -245,6 +250,8 @@ namespace LOA.UI.Camp
 
         [DataSourceProperty] public string TitleText { get => _titleText; set => Set(ref _titleText, value, nameof(TitleText)); }
         [DataSourceProperty] public string GoldText { get => _goldText; set => Set(ref _goldText, value, nameof(GoldText)); }
+        [DataSourceProperty] public string PrestigeText { get => _prestigeText; set => Set(ref _prestigeText, value, nameof(PrestigeText)); }
+        [DataSourceProperty] public HintViewModel PrestigeHint => Hint(LOA.Systems.Prestige.PrestigeTexts.Hint());
         [DataSourceProperty] public string SlotsText { get => _slotsText; set => Set(ref _slotsText, value, nameof(SlotsText)); }
         [DataSourceProperty] public HintViewModel SlotsHint { get => _slotsHint; set => Set(ref _slotsHint, value, nameof(SlotsHint)); }
         [DataSourceProperty] public string RenameText => new TextObject("{=loa_camp_screen_rename}Rename").ToString();
@@ -494,10 +501,10 @@ namespace LOA.UI.Camp
                 var gold = LoaServices.World.MainHeroId is string hero ? LoaServices.World.GetGold(hero) : 0;
                 GoldText = new TextObject("{=loa_camp_screen_gold}Your purse: {GOLD}{GOLD_ICON}")
                     .SetTextVariable("GOLD", gold).SetTextVariable("GOLD_ICON", BandTexts.GoldIcon).ToString();
+                PrestigeText = LOA.Systems.Prestige.PrestigeTexts.Line(LoaServices.Prestige, LoaServices.Modifiers);
 
                 RefreshBands(gold, blocked);
                 RefreshArtifacts();
-                RefreshPaths();
                 HasCamp = CampUpgradeMenu.Applies();
                 if (HasCamp)
                 {

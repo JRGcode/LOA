@@ -27,6 +27,7 @@ namespace LOA.Systems.Camp
         private const string AttachmentsKey = "loa_camp_attachments";
         private const string BuildAttachmentKey = "loa_camp_build_attachment";
         private const string OfficersKey = "loa_camp_officers";
+        private const string GivenNameKey = "loa_camp_name_given";
 
         private List<string> _savedUpgrades = new List<string>();
         private string _savedBuild = string.Empty;
@@ -38,6 +39,7 @@ namespace LOA.Systems.Camp
         private List<string> _savedAttachments = new List<string>();
         private string _savedBuildAttachment = string.Empty;
         private List<string> _savedOfficers = new List<string>();
+        private string _savedGivenName = string.Empty;
 
         private bool? _applied;
         private bool _loggedTickFailure;
@@ -67,6 +69,7 @@ namespace LOA.Systems.Camp
                     _savedAttachments = state.SaveAttachments();
                     _savedBuildAttachment = state.Build?.AttachmentId ?? string.Empty;
                     _savedOfficers = state.SaveOfficers();
+                    _savedGivenName = state.GivenName ?? string.Empty;
                 }
 
                 // A save from before C05 has none of these keys, so the camp starts empty with no purpose.
@@ -82,6 +85,10 @@ namespace LOA.Systems.Camp
                 dataStore.SyncData(AttachmentsKey, ref _savedAttachments);
                 dataStore.SyncData(BuildAttachmentKey, ref _savedBuildAttachment);
                 dataStore.SyncData(OfficersKey, ref _savedOfficers);
+
+                // Testing fixes: the themed name LOA last gave. An older save has none, so a custom name there counts
+                // as the player's own and is kept.
+                dataStore.SyncData(GivenNameKey, ref _savedGivenName);
             }
             catch (Exception ex)
             {
@@ -95,7 +102,7 @@ namespace LOA.Systems.Camp
             {
                 LoaServices.UseDaysInYear(CampaignTime.DaysInYear);
                 var skipped = LoaServices.CampState.Load(_savedUpgrades, _savedBuild, _savedBuildTier, _savedBuildDays, _savedBuildPaid,
-                    _savedPurpose, _savedPurposeDay, _savedAttachments, _savedBuildAttachment, _savedOfficers);
+                    _savedPurpose, _savedPurposeDay, _savedAttachments, _savedBuildAttachment, _savedOfficers, _savedGivenName);
                 if (skipped > 0)
                 {
                     LoaLog.Warn(SystemName, $"Skipped {skipped} damaged camp entries in the save");
@@ -165,7 +172,6 @@ namespace LOA.Systems.Camp
                     {
                         LoaLog.Info(SystemName, $"Finished building {what}");
                         CampMenu.Message(CampUpgradeMenu.Finished(camp, build));
-                        LOA.Systems.Paths.PathsBehavior.Record(LOA.Services.Content.PathActivities.CampBuilt);
                     }
                     else
                     {

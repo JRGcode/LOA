@@ -89,6 +89,47 @@ namespace LOA.Tests
             Assert.Null(set.CampPurposes.Find("a:bad")!.Art);
         }
 
+        [Fact]
+        public void APurposesNameWordsLoadByPart()
+        {
+            var set = _pack.Load(
+                "<Purpose id=\"a:royal\" name=\"{=a_r}Royal\" upcoming=\"true\">\n"
+                + "  <NameWord part=\"first\" text=\"{=a_n1}Royal\"/>\n"
+                + "  <NameWord part=\"second\" text=\"{=a_n2}Guard\"/>\n"
+                + "  <NameWord part=\"first\" text=\"{=a_n3}Crown's\"/>\n"
+                + "</Purpose>\n"
+                + "<Purpose id=\"a:plain\" name=\"{=a_p}Plain\" upcoming=\"true\"/>");
+
+            Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
+            var royal = set.CampPurposes.Find("a:royal")!;
+            Assert.Equal(new[] { "{=a_n1}Royal", "{=a_n3}Crown's" }, royal.FirstWords);
+            Assert.Equal(new[] { "{=a_n2}Guard" }, royal.SecondWords);
+            Assert.Empty(set.CampPurposes.Find("a:plain")!.FirstWords);
+        }
+
+        [Fact]
+        public void NameWordsInOnlyOnePartGiveAWarningAndNoNames()
+        {
+            var set = _pack.Load("<Purpose id=\"a:x\" name=\"{=a}X\" upcoming=\"true\"><NameWord part=\"first\" text=\"{=a_n}Royal\"/></Purpose>");
+
+            Assert.Single(set.Issues);
+            Assert.True(set.Issues[0].IsWarning);
+            Assert.Empty(set.CampPurposes.Find("a:x")!.FirstWords);
+        }
+
+        [Theory]
+        [InlineData("<NameWord part=\"third\" text=\"{=a_n}Royal\"/>")]
+        [InlineData("<NameWord part=\"first\"/>")]
+        [InlineData("<NameWord part=\"first\" text=\"{=a_n}Royal\" colour=\"red\"/>")]
+        [InlineData("<Tier gold=\"1\" days=\"1\"/>")]
+        public void BadNameWordsAreErrorsAndThePurposeIsSkipped(string child)
+        {
+            var set = _pack.Load("<Purpose id=\"a:x\" name=\"{=a}X\" upcoming=\"true\">" + child + "</Purpose>");
+
+            Assert.Contains(set.Issues, i => !i.IsWarning);
+            Assert.Null(set.CampPurposes.Find("a:x"));
+        }
+
         [Theory]
         [InlineData("<Upgrade id=\"a:x\" name=\"{=a}X\"><Tier gold=\"-1\" days=\"1\"/></Upgrade>")]
         [InlineData("<Upgrade id=\"a:x\" name=\"{=a}X\"><Tier gold=\"1\" days=\"400\"/></Upgrade>")]
@@ -116,6 +157,19 @@ namespace LOA.Tests
 
     public class CampStateTests
     {
+        [Fact]
+        public void TheGivenNameIsSavedAndClearedAndAnOldSaveHasNone()
+        {
+            var state = new CampState();
+            Assert.Equal(0, state.Load(null, null, 0, 0, 0, "loa:legitimist", 3, givenName: "The Royal Guard"));
+            Assert.Equal("The Royal Guard", state.GivenName);
+
+            state.Clear();
+            Assert.Null(state.GivenName);
+
+            Assert.Equal(0, state.Load(null, null, 0, 0, 0, null, -1, givenName: string.Empty));
+            Assert.Null(state.GivenName);
+        }
         [Fact]
         public void SaveAndLoadRoundTrips()
         {
@@ -587,6 +641,10 @@ namespace LOA.Tests
             Assert.Equal(6, set.CampPurposes.Entries.Count());
             Assert.DoesNotContain(set.CampPurposes.Entries, e => e.Value.Upcoming);
             Assert.All(set.CampPurposes.Entries, e => Assert.NotEmpty(e.Value.Modifiers));
+            Assert.All(set.CampPurposes.Entries, e => Assert.True(e.Value.FirstWords.Count >= 3 && e.Value.SecondWords.Count >= 3, e.Value.Id));
+            Assert.All(set.CampPurposes.Entries, e => Assert.All(e.Value.FirstWords.Concat(e.Value.SecondWords),
+                w => Assert.StartsWith("{=loa_camp_name_", w, StringComparison.Ordinal)));
+            Assert.Contains(set.CampPurposes.Find("loa:legitimist")!.FirstWords, w => w.EndsWith("}Royal", StringComparison.Ordinal));
             Assert.All(set.CampUpgrades.Entries, e => Assert.All(e.Value.Tiers, t => Assert.NotEmpty(t.Modifiers)));
 
             var attachments = set.CampUpgrades.Entries.SelectMany(e => e.Value.Attachments).ToList();

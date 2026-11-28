@@ -6,7 +6,6 @@ using LOA.Services;
 using LOA.Services.Content;
 using LOA.Systems.Artifacts;
 using LOA.Systems.Bands;
-using LOA.Systems.Paths;
 using TaleWorlds.Core.ViewModelCollection.Information;
 using TaleWorlds.Library;
 using TaleWorlds.Localization;
@@ -14,24 +13,18 @@ using TaleWorlds.Localization;
 namespace LOA.UI.Camp
 {
     /// <summary>
-    /// C14: the camp screen's Artifacts and Paths tabs. Both are the adventurer's own, not the camp's, so they work
-    /// for anyone with Artifacts or Paths on, in a town too (repairs need one), and only a battle, a siege or
-    /// captivity greys their buttons out (<see cref="CampScreenView.WhyPersonalBlocked"/>). Every button calls the
-    /// same service call the console commands use and tells the player what happened.
+    /// C14: the camp screen's Artifacts tab. Artifacts are the adventurer's own, not the camp's, so the tab works
+    /// for anyone with Artifacts on, in a town too (repairs need one), and only a battle, a siege or captivity greys
+    /// its buttons out (<see cref="CampScreenView.WhyPersonalBlocked"/>). Every button calls the same service call
+    /// the console commands use and tells the player what happened. (The Paths tab was removed with Paths; it can
+    /// be restored from commit ec3918b.)
     /// </summary>
     public sealed partial class CampScreenVM
     {
         private const int ArtifactsTab = 4;
-        private const int PathsTab = 5;
-
-        // The trees of a path share this width, less a 16 gap between each.
-        private const float TreesWidth = 1120f;
-        private const float TreeGap = 16f;
-        private const float XpBarWidth = 280f;
 
         private readonly Func<string?> _personalBlocked;
         private string? _selectedArtifact;
-        private string? _selectedPath;
         private bool _artifactsOn;
         private string _artifactsText = string.Empty;
         private MBBindingList<CampArtifactSlotVM> _personalSlots = new MBBindingList<CampArtifactSlotVM>();
@@ -40,22 +33,13 @@ namespace LOA.UI.Camp
         private bool _hasArtifacts;
         private CampArtifactDetailVM? _artifactDetail;
         private bool _hasArtifactDetail;
-        private bool _pathsOn;
-        private string _pathsText = string.Empty;
-        private MBBindingList<CampPathVM> _pathList = new MBBindingList<CampPathVM>();
-        private CampPathDetailVM? _pathDetail;
-        private bool _hasPathDetail;
 
         // ---- Tabs and fixed labels ----
 
         [DataSourceProperty] public bool IsArtifactsTab => _tab == ArtifactsTab;
-        [DataSourceProperty] public bool IsPathsTab => _tab == PathsTab;
         [DataSourceProperty] public string ArtifactsTabText => new TextObject("{=loa_camp_screen_tab_artifacts}Artifacts").ToString();
-        [DataSourceProperty] public string PathsTabText => new TextObject("{=loa_camp_screen_tab_paths}Paths").ToString();
         [DataSourceProperty] public HintViewModel ArtifactsTabHint => Hint(ArtifactsTabText);
-        [DataSourceProperty] public HintViewModel PathsTabHint => Hint(PathsTabText);
         [DataSourceProperty] public string ArtifactsTabArt => CampArt.TabArtifacts;
-        [DataSourceProperty] public string PathsTabArt => CampArt.TabPaths;
         [DataSourceProperty] public string ArtifactsHeaderText => new TextObject("{=loa_camp_screen_artifacts_header}Artifacts").ToString();
         [DataSourceProperty] public string PersonalSlotsText => new TextObject("{=loa_camp_screen_artifacts_personal}Carried").ToString();
         [DataSourceProperty] public string CampSlotsText => new TextObject("{=loa_camp_screen_artifacts_camp}In camp").ToString();
@@ -63,12 +47,8 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string NoArtifactsText => new TextObject("{=loa_camp_screen_artifacts_none}You own no artifacts yet. Rewards, contracts and the loot of bandit camps can give them.").ToString();
         [DataSourceProperty] public string PickArtifactText => new TextObject("{=loa_camp_screen_artifacts_pick}Choose an artifact to see its bonuses, its wear and its story.").ToString();
         [DataSourceProperty] public string ArtifactsOffText => new TextObject("{=loa_camp_screen_artifacts_off}Artifacts are switched off in Mod Options.").ToString();
-        [DataSourceProperty] public string PathsHeaderText => new TextObject("{=loa_camp_screen_paths_header}Paths").ToString();
-        [DataSourceProperty] public string PathsOffText => new TextObject("{=loa_camp_screen_paths_off}Paths are switched off in Mod Options.").ToString();
 
         public void ExecuteShowArtifacts() => ShowTab(ArtifactsTab);
-
-        public void ExecuteShowPaths() => ShowTab(PathsTab);
 
         // ---- Artifacts tab ----
 
@@ -81,22 +61,14 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public CampArtifactDetailVM? ArtifactDetail { get => _artifactDetail; set => Set(ref _artifactDetail, value, nameof(ArtifactDetail)); }
         [DataSourceProperty] public bool HasArtifactDetail { get => _hasArtifactDetail; set => Set(ref _hasArtifactDetail, value, nameof(HasArtifactDetail)); }
 
-        // ---- Paths tab ----
-
-        [DataSourceProperty] public bool PathsOn { get => _pathsOn; set => Set(ref _pathsOn, value, nameof(PathsOn)); }
-        [DataSourceProperty] public string PathsText { get => _pathsText; set => Set(ref _pathsText, value, nameof(PathsText)); }
-        [DataSourceProperty] public MBBindingList<CampPathVM> PathList { get => _pathList; set => Set(ref _pathList, value, nameof(PathList)); }
-        [DataSourceProperty] public CampPathDetailVM? PathDetail { get => _pathDetail; set => Set(ref _pathDetail, value, nameof(PathDetail)); }
-        [DataSourceProperty] public bool HasPathDetail { get => _hasPathDetail; set => Set(ref _hasPathDetail, value, nameof(HasPathDetail)); }
-
         // ---- Actions ----
 
-        /// <summary>Why artifacts and paths can't be changed now, or null.</summary>
+        /// <summary>Why artifacts can't be changed now, or null.</summary>
         internal string? PersonalBlocked => _personalBlocked();
 
-        private bool IsPersonalTab => _tab == ArtifactsTab || _tab == PathsTab;
+        private bool IsPersonalTab => _tab == ArtifactsTab;
 
-        /// <summary>Runs an artifact or path action if the adventurer is free, then rebuilds the screen.</summary>
+        /// <summary>Runs an artifact action if the adventurer is free, then rebuilds the screen.</summary>
         internal void ActPersonal(Action action)
         {
             var reason = PersonalBlocked;
@@ -124,20 +96,14 @@ namespace LOA.UI.Camp
             Refresh();
         }
 
-        internal void SelectPath(string id)
-        {
-            _selectedPath = id;
-            Refresh();
-        }
-
-        /// <summary>The red line under the header: the camp's reason on the camp tabs, the adventurer's on Artifacts and Paths.</summary>
+        /// <summary>The red line under the header: the camp's reason on the camp tabs, the adventurer's on Artifacts.</summary>
         private void UpdateBanner()
         {
             if (IsPersonalTab)
             {
                 var personal = PersonalBlocked;
                 IsBlocked = personal != null;
-                BlockedText = personal == null ? string.Empty : new TextObject("{=loa_camp_screen_personal_blocked}Artifacts and paths can't be changed now: {REASON}").SetTextVariable("REASON", personal).ToString();
+                BlockedText = personal == null ? string.Empty : new TextObject("{=loa_camp_screen_personal_blocked_artifacts}Artifacts can't be changed now: {REASON}").SetTextVariable("REASON", personal).ToString();
                 return;
             }
 
@@ -158,7 +124,7 @@ namespace LOA.UI.Camp
             var fame = service.DailyPrestige;
             if (service.Enabled && fame > 0f)
             {
-                text += " " + new TextObject("{=loa_camp_screen_artifacts_fame}Your famed artifacts bring {PRESTIGE} Prestige a day.")
+                text += " " + new TextObject("{=loa_camp_screen_artifacts_fame_equipped}Your equipped famed artifacts bring {PRESTIGE} Prestige a day.")
                     .SetTextVariable("PRESTIGE", fame.ToString("0.##", CultureInfo.InvariantCulture)).ToString();
             }
 
@@ -203,51 +169,6 @@ namespace LOA.UI.Camp
             HasArtifactDetail = ArtifactDetail != null;
         }
 
-        private void RefreshPaths()
-        {
-            var service = LoaServices.Paths;
-            var blocked = PersonalBlocked;
-            PathsOn = service.Enabled;
-            var paths = service.Paths;
-            var focus = service.Focus;
-            var free = service.State.FreePoints;
-            var text = focus == null
-                ? new TextObject("{=loa_camp_screen_paths_no_focus}You have no focus. Choose one: that path learns half again as fast.").ToString()
-                : new TextObject("{=loa_camp_screen_paths_focus}Your focus is {PATH}: it learns half again as fast.").SetTextVariable("PATH", PathTexts.NameOf(focus)).ToString();
-            text += " " + new TextObject("{=loa_camp_screen_paths_levels}Each level is a point for that path's perks.").ToString();
-            if (free > 0)
-            {
-                text += " " + new TextObject("{=loa_camp_screen_paths_free}You have {POINTS} free point(s) for any path.").SetTextVariable("POINTS", free).ToString();
-            }
-
-            PathsText = text;
-
-            if (_selectedPath == null || service.FindPath(_selectedPath) == null)
-            {
-                _selectedPath = focus?.Id ?? paths.FirstOrDefault()?.Id;
-            }
-
-            var list = new MBBindingList<CampPathVM>();
-            foreach (var path in paths)
-            {
-                list.Add(new CampPathVM(this, path, service, path.Id == _selectedPath));
-            }
-
-            PathList = list;
-            var selected = _selectedPath == null ? null : service.FindPath(_selectedPath);
-            PathDetail = selected == null ? null : new CampPathDetailVM(this, selected, service, blocked);
-            HasPathDetail = PathDetail != null;
-        }
-
-        /// <summary>The width each of a path's trees gets, so three or four fill the panel.</summary>
-        internal static float TreeWidth(int count) => count <= 1 ? TreesWidth : (TreesWidth - (TreeGap * (count - 1))) / count;
-
-        /// <summary>The XP bar's filled width for a path.</summary>
-        internal static float XpFill(PathService service, string pathId)
-        {
-            service.LevelProgress(pathId, out var into, out var needed);
-            return needed <= 0 ? XpBarWidth : Math.Max(0f, Math.Min(XpBarWidth, XpBarWidth * into / needed));
-        }
     }
 
     /// <summary>
@@ -426,7 +347,7 @@ namespace LOA.UI.Camp
             var fame = ArtifactRarities.Fame(artifact.Rarity);
             HasFame = fame > 0f;
             FameText = HasFame
-                ? new TextObject("{=loa_camp_screen_artifact_fame}Its fame brings {PRESTIGE} Prestige a day while you own it, equipped or not.")
+                ? new TextObject("{=loa_camp_screen_artifact_fame_equipped}Its fame brings {PRESTIGE} Prestige a day while it is equipped and not broken.")
                     .SetTextVariable("PRESTIGE", fame.ToString("0.##", CultureInfo.InvariantCulture)).ToString()
                 : string.Empty;
 
@@ -529,251 +450,9 @@ namespace LOA.UI.Camp
                 var service = LoaServices.Artifacts;
                 var result = service.Repair(id);
                 CampMenu.Message(result.Ok ? ArtifactTexts.Repaired(result.Artifact!, result.Gold, service) : ArtifactTexts.Failure(result.Failure));
-                PathsBehavior.TellLevelUps();
             });
         }
 
         public void ExecuteClose() => _screen.CloseArtifact();
-    }
-
-    /// <summary>One path in the list: art, name, level, the XP bar to the next level, and points to spend.</summary>
-    public sealed class CampPathVM : LoaViewModel
-    {
-        private readonly CampScreenVM _screen;
-        private readonly string _id;
-
-        internal CampPathVM(CampScreenVM screen, PathTemplate path, PathService service, bool selected)
-        {
-            _screen = screen;
-            _id = path.Id;
-            IsSelected = selected;
-            Art = CampArt.Of(path);
-            NameText = PathTexts.NameOf(path);
-            var level = service.LevelOf(path.Id);
-            LevelText = new TextObject("{=loa_camp_screen_path_level}Level {LEVEL}").SetTextVariable("LEVEL", level).ToString();
-            XpText = CampPathDetailVM.Progress(path, service);
-            XpFill = CampScreenVM.XpFill(service, path.Id);
-            var points = service.PointsOf(path.Id);
-            HasPoints = points > 0;
-            PointsText = new TextObject("{=loa_camp_screen_path_points}{POINTS} to spend").SetTextVariable("POINTS", points).ToString();
-            IsFocus = service.State.FocusId == path.Id;
-            FocusText = new TextObject("{=loa_camp_screen_path_focus_tag}Focus").ToString();
-            ItemHint = Hint(NameText + "\n" + PathTexts.DescriptionOf(path.Description) + "\n\n" + PathTexts.Gains(path));
-        }
-
-        [DataSourceProperty] public string Art { get; }
-        [DataSourceProperty] public string NameText { get; }
-        [DataSourceProperty] public string LevelText { get; }
-        [DataSourceProperty] public string XpText { get; }
-        [DataSourceProperty] public float XpFill { get; }
-        [DataSourceProperty] public bool HasPoints { get; }
-        [DataSourceProperty] public string PointsText { get; }
-        [DataSourceProperty] public bool IsFocus { get; }
-        [DataSourceProperty] public string FocusText { get; }
-        [DataSourceProperty] public bool IsSelected { get; }
-        [DataSourceProperty] public HintViewModel ItemHint { get; }
-
-        public void ExecuteSelect() => _screen.SelectPath(_id);
-    }
-
-    /// <summary>The Paths tab's right panel: the chosen path, its focus button, and its trees of perks side by side.</summary>
-    public sealed class CampPathDetailVM : LoaViewModel
-    {
-        private readonly CampScreenVM _screen;
-        private readonly string _id;
-
-        internal CampPathDetailVM(CampScreenVM screen, PathTemplate path, PathService service, string? blocked)
-        {
-            _screen = screen;
-            _id = path.Id;
-            Art = CampArt.Of(path);
-            NameText = PathTexts.NameOf(path);
-            var level = service.LevelOf(path.Id);
-            LevelText = new TextObject("{=loa_camp_screen_path_level_of}Level {LEVEL} of {MAX}. {PROGRESS}. Grows each day with your {ATTRIBUTE}.")
-                .SetTextVariable("LEVEL", level)
-                .SetTextVariable("MAX", PathService.MaxLevel)
-                .SetTextVariable("PROGRESS", Progress(path, service))
-                .SetTextVariable("ATTRIBUTE", PathTexts.AttributeName(path.Attribute)).ToString();
-            DescriptionText = PathTexts.DescriptionOf(path.Description);
-            var points = service.PointsOf(path.Id);
-            var free = service.State.FreePoints;
-            PointsText = free > 0
-                ? new TextObject("{=loa_camp_screen_path_points_free}Points to spend: {POINTS} of this path's, and {FREE} free for any path.")
-                    .SetTextVariable("POINTS", points).SetTextVariable("FREE", free).ToString()
-                : new TextObject("{=loa_camp_screen_path_points_own}Points to spend: {POINTS}. Learn each tree's perks in order.")
-                    .SetTextVariable("POINTS", points).ToString();
-            GainsText = new TextObject("{=loa_camp_screen_path_gains}How it learns").ToString();
-            GainsHint = Hint(PathTexts.Gains(path));
-
-            IsFocus = service.State.FocusId == path.Id;
-            FocusLabelText = new TextObject("{=loa_camp_screen_path_is_focus}Your focus").ToString();
-            ShowFocus = !IsFocus;
-            var focusFailure = service.CanFocus(path.Id);
-            CanFocus = ShowFocus && blocked == null && focusFailure == PathFailure.None;
-            FocusButtonText = new TextObject("{=loa_camp_screen_path_focus}Make it your focus").ToString();
-            FocusHint = Hint(blocked
-                ?? (focusFailure != PathFailure.None && focusFailure != PathFailure.SameFocus ? PathTexts.Failure(focusFailure, service.FocusCooldownLeft).ToString() : null)
-                ?? new TextObject("{=loa_camp_screen_path_focus_tip}This path learns half again as fast while it is your focus. Once you have a focus, you can change it once a year.").ToString());
-
-            var width = CampScreenVM.TreeWidth(path.Trees.Count);
-            foreach (var tree in path.Trees)
-            {
-                Trees.Add(new CampTreeVM(screen, tree, service, blocked, width));
-            }
-        }
-
-        [DataSourceProperty] public string Art { get; }
-        [DataSourceProperty] public string NameText { get; }
-        [DataSourceProperty] public string LevelText { get; }
-        [DataSourceProperty] public string DescriptionText { get; }
-        [DataSourceProperty] public string PointsText { get; }
-        [DataSourceProperty] public string GainsText { get; }
-        [DataSourceProperty] public HintViewModel GainsHint { get; }
-        [DataSourceProperty] public bool IsFocus { get; }
-        [DataSourceProperty] public string FocusLabelText { get; }
-        [DataSourceProperty] public bool ShowFocus { get; }
-        [DataSourceProperty] public bool CanFocus { get; }
-        [DataSourceProperty] public string FocusButtonText { get; }
-        [DataSourceProperty] public HintViewModel FocusHint { get; }
-        [DataSourceProperty] public MBBindingList<CampTreeVM> Trees { get; } = new MBBindingList<CampTreeVM>();
-
-        public void ExecuteFocus()
-        {
-            var id = _id;
-            _screen.ActPersonal(() =>
-            {
-                var service = LoaServices.Paths;
-                var failure = service.SetFocus(id);
-                var path = service.FindPath(id);
-                CampMenu.Message(failure == PathFailure.None && path != null ? PathTexts.FocusSet(path) : PathTexts.Failure(failure, service.FocusCooldownLeft));
-            });
-        }
-
-        /// <summary>"120 / 500 XP to level 4", or "Highest level" at the top.</summary>
-        internal static string Progress(PathTemplate path, PathService service)
-        {
-            service.LevelProgress(path.Id, out var into, out var needed);
-            return needed <= 0
-                ? new TextObject("{=loa_camp_screen_path_max}Highest level").ToString()
-                : new TextObject("{=loa_camp_screen_path_xp}{INTO} / {NEEDED} XP")
-                    .SetTextVariable("INTO", ((int)Math.Floor(into)).ToString(CultureInfo.InvariantCulture))
-                    .SetTextVariable("NEEDED", needed).ToString();
-        }
-    }
-
-    /// <summary>One perk tree: its name, its perks in order, and the trait for finishing it.</summary>
-    public sealed class CampTreeVM : LoaViewModel
-    {
-        internal CampTreeVM(CampScreenVM screen, PerkTreeTemplate tree, PathService service, string? blocked, float width)
-        {
-            Width = width;
-            NameText = PathTexts.NameOf(tree);
-            var description = PathTexts.DescriptionOf(tree.Description);
-            TreeHint = Hint(NameText + (description.Length == 0 ? string.Empty : "\n" + description));
-            var next = tree.Perks.FirstOrDefault(p => !service.HasPerk(p.Id));
-            foreach (var perk in tree.Perks)
-            {
-                Perks.Add(new CampPerkVM(screen, tree, perk, service, blocked, perk == next, width));
-            }
-
-            var trait = tree.Trait;
-            HasTrait = trait != null;
-            IsTraitGained = trait != null && service.HasTrait(tree);
-            IsTraitLocked = trait != null && !IsTraitGained;
-            TraitNameText = trait == null ? string.Empty : new TextObject("{=loa_camp_screen_trait}Trait: {TRAIT}").SetTextVariable("TRAIT", PathTexts.NameOf(trait)).ToString();
-            TraitBonusText = trait == null ? string.Empty : PathTexts.Effects(trait.Bonuses);
-            var traitDescription = trait == null ? string.Empty : PathTexts.DescriptionOf(trait.Description);
-            TraitHint = Hint(trait == null
-                ? string.Empty
-                : PathTexts.NameOf(trait) + (traitDescription.Length == 0 ? string.Empty : "\n" + traitDescription)
-                    + (TraitBonusText.Length == 0 ? string.Empty : "\n" + TraitBonusText) + "\n"
-                    + (IsTraitGained
-                        ? new TextObject("{=loa_camp_screen_trait_gained}You have this trait.").ToString()
-                        : new TextObject("{=loa_camp_screen_trait_locked}Learn every perk in the tree to gain it.").ToString()));
-        }
-
-        [DataSourceProperty] public float Width { get; }
-        [DataSourceProperty] public string NameText { get; }
-        [DataSourceProperty] public HintViewModel TreeHint { get; }
-        [DataSourceProperty] public MBBindingList<CampPerkVM> Perks { get; } = new MBBindingList<CampPerkVM>();
-        [DataSourceProperty] public bool HasTrait { get; }
-        [DataSourceProperty] public bool IsTraitGained { get; }
-        [DataSourceProperty] public bool IsTraitLocked { get; }
-        [DataSourceProperty] public string TraitNameText { get; }
-        [DataSourceProperty] public string TraitBonusText { get; }
-        [DataSourceProperty] public HintViewModel TraitHint { get; }
-    }
-
-    /// <summary>One perk: learned, the next to learn (with Learn), or locked behind the one before it.</summary>
-    public sealed class CampPerkVM : LoaViewModel
-    {
-        private readonly CampScreenVM _screen;
-        private readonly string _id;
-        private readonly string _treeId;
-
-        internal CampPerkVM(CampScreenVM screen, PerkTreeTemplate tree, PerkTemplate perk, PathService service, string? blocked, bool isNext, float width)
-        {
-            _screen = screen;
-            _id = perk.Id;
-            _treeId = tree.Id;
-            Width = width;
-            NameText = PathTexts.NameOf(perk);
-            BonusText = PathTexts.Effects(perk.Bonuses);
-            IsTaken = service.HasPerk(perk.Id);
-            IsNext = !IsTaken && isNext;
-            IsLocked = !IsTaken && !isNext;
-            var failure = service.CanTake(perk.Id);
-            CanTake = IsNext && blocked == null && failure == PathFailure.None;
-            TakeText = new TextObject("{=loa_camp_screen_perk_take}Learn").ToString();
-            LearnedText = new TextObject("{=loa_camp_screen_perk_learned}Learned").ToString();
-            TakeHint = Hint(blocked
-                ?? (failure != PathFailure.None ? PathTexts.Failure(failure).ToString() : null)
-                ?? new TextObject("{=loa_camp_screen_perk_take_tip}Spends a point of this path, or a free point if it has none.").ToString());
-            var description = PathTexts.DescriptionOf(perk.Description);
-            var state = IsTaken
-                ? new TextObject("{=loa_camp_screen_perk_taken}Learned.").ToString()
-                : IsNext
-                    ? new TextObject("{=loa_camp_screen_perk_next}The next perk to learn in this tree.").ToString()
-                    : PathTexts.Failure(PathFailure.NeedsEarlierPerk).ToString();
-            ItemHint = Hint(NameText + (description.Length == 0 ? string.Empty : "\n" + description)
-                + (BonusText.Length == 0 ? string.Empty : "\n" + BonusText) + "\n" + state);
-        }
-
-        [DataSourceProperty] public float Width { get; }
-        [DataSourceProperty] public string NameText { get; }
-        [DataSourceProperty] public string BonusText { get; }
-        [DataSourceProperty] public bool IsTaken { get; }
-        [DataSourceProperty] public bool IsNext { get; }
-        [DataSourceProperty] public bool IsLocked { get; }
-        [DataSourceProperty] public bool CanTake { get; }
-        [DataSourceProperty] public string TakeText { get; }
-        [DataSourceProperty] public string LearnedText { get; }
-        [DataSourceProperty] public HintViewModel TakeHint { get; }
-        [DataSourceProperty] public HintViewModel ItemHint { get; }
-
-        public void ExecuteTake()
-        {
-            var id = _id;
-            var treeId = _treeId;
-            _screen.ActPersonal(() =>
-            {
-                var service = LoaServices.Paths;
-                var tree = service.FindTree(treeId);
-                var hadTrait = tree != null && service.HasTrait(tree);
-                var failure = service.TakePerk(id);
-                var perk = service.FindPerk(id);
-                if (failure != PathFailure.None || perk == null)
-                {
-                    CampMenu.Message(PathTexts.Failure(failure));
-                    return;
-                }
-
-                CampMenu.Message(PathTexts.PerkTaken(perk));
-                if (tree?.Trait != null && !hadTrait && service.HasTrait(tree))
-                {
-                    CampMenu.Message(PathTexts.TraitGained(tree.Trait));
-                }
-            });
-        }
     }
 }
