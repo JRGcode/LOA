@@ -1,0 +1,168 @@
+using System.Globalization;
+using LOA.Services.Scripting;
+
+namespace LOA.Systems.Landing
+{
+    /// <summary>
+    /// Holds when the Landing switch is on in Mod Options (C24). For a ShowIf, so the realm decisions hide when it is off.
+    /// &lt;Condition type="landing_enabled"/&gt;
+    /// </summary>
+    [LoaCondition("landing_enabled")]
+    public sealed class LandingEnabledCondition : ICondition, IDescribedScript
+    {
+        public LandingEnabledCondition(ScriptArgs args)
+        {
+        }
+
+        public ConditionResult Evaluate(ScriptContext context) =>
+            ConditionResult.Of(context.Landing?.Enabled == true, LandingService.Explain(LandingBlock.Off));
+
+        public ScriptLine? Describe(ScriptContext context) => LandingService.Line(LandingBlock.Off);
+    }
+
+    /// <summary>
+    /// Holds when the player's clan has at least this many towns and castles (C24). Villages don't count.
+    /// &lt;Condition type="fiefs_at_least" value="1"/&gt;
+    /// </summary>
+    [LoaCondition("fiefs_at_least")]
+    public sealed class FiefsAtLeastCondition : ICondition, IDescribedScript
+    {
+        private readonly int _value;
+
+        public FiefsAtLeastCondition(ScriptArgs args)
+        {
+            _value = args.RequireInt("value");
+            if (_value < 0 && !args.HasErrors)
+            {
+                args.Error("value can't be below 0");
+            }
+        }
+
+        public int Value => _value;
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (context.Landing == null)
+            {
+                return ConditionResult.Fail("landing is not set up in this context");
+            }
+
+            var fiefs = context.Landing.Realm.FiefCount;
+            return ConditionResult.Of(fiefs >= _value, $"the player's clan holds {fiefs} town(s) and castle(s), needs {_value}");
+        }
+
+        public ScriptLine? Describe(ScriptContext context) => _value == 1
+            ? new ScriptLine("{=loa_cond_fiefs_one}Needs a town or castle of your own", false)
+            : new ScriptLine("{=loa_cond_fiefs}Needs {VALUE} towns or castles of your own", false, ("VALUE", _value.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    /// <summary>
+    /// Holds when the player's clan is at least this tier (C24).
+    /// &lt;Condition type="clan_tier_at_least" value="3"/&gt;
+    /// </summary>
+    [LoaCondition("clan_tier_at_least")]
+    public sealed class ClanTierAtLeastCondition : ICondition, IDescribedScript
+    {
+        private readonly int _value;
+
+        public ClanTierAtLeastCondition(ScriptArgs args)
+        {
+            _value = args.RequireInt("value");
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (context.Landing == null)
+            {
+                return ConditionResult.Fail("landing is not set up in this context");
+            }
+
+            var tier = context.Landing.Realm.ClanTier;
+            return ConditionResult.Of(tier >= _value, $"the player's clan is tier {tier}, needs {_value}");
+        }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_cond_clan_tier}Needs clan tier {VALUE}", false, ("VALUE", _value.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    /// <summary>
+    /// Holds when the player could found a realm now (C24): Landing is on, the clan is an adventurer company that
+    /// answers to no liege (a mercenary contract is fine), and the player is free and not in a battle or a siege.
+    /// The costs and the fief are separate conditions, so each shows its own line.
+    /// &lt;Condition type="can_found_realm"/&gt;
+    /// </summary>
+    [LoaCondition("can_found_realm")]
+    public sealed class CanFoundRealmCondition : ICondition, IDescribedScript
+    {
+        public CanFoundRealmCondition(ScriptArgs args)
+        {
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            var block = context.Landing?.CanFound() ?? LandingBlock.NoGame;
+            return ConditionResult.Of(block == LandingBlock.None, LandingService.Explain(block));
+        }
+
+        public ScriptLine? Describe(ScriptContext context) => LandingService.Line(context.Landing?.CanFound() ?? LandingBlock.NoGame);
+    }
+
+    /// <summary>
+    /// Holds when the player could abandon their realm now (C24): Landing is on, the clan is landed, the player is free
+    /// and not in a battle or a siege, and a ruler's kingdom has no votes waiting.
+    /// &lt;Condition type="can_abandon_realm"/&gt;
+    /// </summary>
+    [LoaCondition("can_abandon_realm")]
+    public sealed class CanAbandonRealmCondition : ICondition, IDescribedScript
+    {
+        public CanAbandonRealmCondition(ScriptArgs args)
+        {
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            var block = context.Landing?.CanAbandon() ?? LandingBlock.NoGame;
+            return ConditionResult.Of(block == LandingBlock.None, LandingService.Explain(block));
+        }
+
+        public ScriptLine? Describe(ScriptContext context) => LandingService.Line(context.Landing?.CanAbandon() ?? LandingBlock.NoGame);
+    }
+
+    /// <summary>
+    /// Founds a kingdom ruled by the player's clan, which becomes landed, and asks the player to name it (C24). Put the
+    /// costs in their own effects and guard them with can_found_realm, since effects after a skipped one still run.
+    /// &lt;Effect type="found_realm"/&gt;
+    /// </summary>
+    [LoaEffect("found_realm")]
+    public sealed class FoundRealmEffect : IEffect, IDescribedScript
+    {
+        public FoundRealmEffect(ScriptArgs args)
+        {
+        }
+
+        public EffectResult Apply(ScriptContext context) =>
+            context.Landing?.Found() ?? EffectResult.Skipped("landing is not set up in this context");
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_fx_found_realm}Found a kingdom of your own. Your company is landed: towns and villages raise men for you again, and the adventurer's camp bonuses end", true);
+    }
+
+    /// <summary>
+    /// Gives up the player's throne, kingdom and every town and castle; men not in a band leave, and the clan is an
+    /// adventurer company again (C24). Artifacts, bands and companions are kept.
+    /// &lt;Effect type="abandon_realm"/&gt;
+    /// </summary>
+    [LoaEffect("abandon_realm")]
+    public sealed class AbandonRealmEffect : IEffect, IDescribedScript
+    {
+        public AbandonRealmEffect(ScriptArgs args)
+        {
+        }
+
+        public EffectResult Apply(ScriptContext context) =>
+            context.Landing?.Abandon() ?? EffectResult.Skipped("landing is not set up in this context");
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_fx_abandon_realm}Give up your lands and titles and take to the road. Men not in a band leave; artifacts, bands and companions stay", false);
+    }
+}

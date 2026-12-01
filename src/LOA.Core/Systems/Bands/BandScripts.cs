@@ -9,7 +9,7 @@ namespace LOA.Systems.Bands
     /// &lt;Effect type="unlock_band" band="loa:khuzait_khans_guard"/&gt;
     /// </summary>
     [LoaEffect("unlock_band")]
-    public sealed class UnlockBandEffect : IEffect
+    public sealed class UnlockBandEffect : IEffect, IDescribedScript
     {
         private readonly string _band;
 
@@ -29,6 +29,9 @@ namespace LOA.Systems.Bands
                 ? EffectResult.Done($"unlocked band {_band}")
                 : EffectResult.Done($"band {_band} was already unlocked");
         }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_fx_band}Unlocks the {BAND} band", true, ("BAND", "@band:" + _band));
     }
 
     /// <summary>

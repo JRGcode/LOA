@@ -1,0 +1,48 @@
+<!-- C15: brushes for the event window (GUI/Prefabs/LoaEventScreen.xml). The text styles follow vanilla's
+     Popup.Description.Text (Native/GUI/Brushes/Popup.xml). Rich text picks a named style from its brush, as vanilla's
+     Conversation.Persuasion.Positive does (Native/GUI/Brushes/ConversationBrush.xml), so the green and red lines are
+     styles of the body brush: <a style="Loa.Event.Good">...</a> (UI/Events/ScriptLineText.Colour). -->
+<Brushes>
+  <!-- The event's text, the outcome and what changed -->
+  <Brush Name="Loa.Event.Body.Text" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Left" TextVerticalAlignment="Top">
+    <Styles>
+      <Style Name="Default" FontColor="#F1E9DAFF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0" TextGlowRadius="0" TextBlur="0" FontSize="22" />
+      <Style Name="Loa.Event.Good" FontColor="#8FD18BFF" />
+      <Style Name="Loa.Event.Bad" FontColor="#E06A4BFF" />
+      <Style Name="Loa.Event.Gold" FontColor="#E8C56FFF" />
+    </Styles>
+  </Brush>
+
+  <!-- "Success" or "Failure" over the outcome -->
+  <Brush Name="Loa.Event.Check.Text" Font="Galahad" TextHorizontalAlignment="Left" TextVerticalAlignment="Top">
+    <Styles>
+      <Style Name="Default" FontColor="#F4E1C4FF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0.1" TextGlowRadius="0.2" TextBlur="0" FontSize="28" />
+      <Style Name="Loa.Event.Good" FontColor="#8FD18BFF" />
+      <Style Name="Loa.Event.Bad" FontColor="#E06A4BFF" />
+    </Styles>
+  </Brush>
+
+  <!-- An option's words. ButtonWidget sets Disabled on its children when the option can't be chosen. -->
+  <Brush Name="Loa.Event.Option.Text" Font="FiraSansExtraCondensed-Regular" TextHorizontalAlignment="Left" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F8E3BEFF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0.05" TextGlowRadius="0" TextBlur="0" FontSize="21" />
+      <Style Name="Hovered" FontColor="#FFF4D9FF" />
+      <Style Name="Disabled" TextAlphaFactor="0.45" />
+    </Styles>
+  </Brush>
+
+  <!-- An option's chance of success, right of its words -->
+  <Brush Name="Loa.Event.Odds.Text" Font="Galahad" TextHorizontalAlignment="Right" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#E8C56FFF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0.1" TextGlowRadius="0" TextBlur="0" FontSize="22" />
+      <Style Name="Disabled" TextAlphaFactor="0.45" />
+    </Styles>
+  </Brush>
+
+  <!-- A name under a character -->
+  <Brush Name="Loa.Event.Name.Text" Font="Galahad" TextHorizontalAlignment="Center" TextVerticalAlignment="Center">
+    <Styles>
+      <Style Name="Default" FontColor="#F4E1C4FF" TextGlowColor="#000000FF" TextOutlineColor="#000000FF" TextOutlineAmount="0.12" TextGlowRadius="0.3" TextBlur="0" FontSize="22" />
+    </Styles>
+  </Brush>
+</Brushes>

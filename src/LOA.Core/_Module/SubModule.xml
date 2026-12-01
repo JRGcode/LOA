@@ -20,6 +20,7 @@
     <DependedModule Id="SandBoxCore" DependentVersion="$gameversion$" />
     <DependedModule Id="Sandbox" DependentVersion="$gameversion$" />
     <DependedModule Id="StoryMode" DependentVersion="$gameversion$" />
+    <DependedModule Id="CharacterCreator" Optional="true" />
   </DependedModules>
   <!-- Community dependency metadata: https://github.com/BUTR/Bannerlord.BLSE#community-dependency-metadata -->
   <DependedModuleMetadatas>
@@ -31,6 +32,7 @@
     <DependedModuleMetadata id="SandBoxCore" order="LoadBeforeThis" version="$gameversion$.*" />
     <DependedModuleMetadata id="Sandbox" order="LoadBeforeThis" version="$gameversion$.*" />
     <DependedModuleMetadata id="StoryMode" order="LoadBeforeThis" version="$gameversion$.*" />
+    <DependedModuleMetadata id="CharacterCreator" order="LoadBeforeThis" optional="true" />
   </DependedModuleMetadatas>
   <SubModules>
     <SubModule>

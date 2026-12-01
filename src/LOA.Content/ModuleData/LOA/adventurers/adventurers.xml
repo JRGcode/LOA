@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  C25: NPC adventurers. The goals a generated company can follow, by weight. Fortune hunters ride for the contract
+  boards the player uses, take offers, and buy bands with their pay; wanderers ride from town to town. Content packs
+  can add goals and named adventurers in their own <Adventurers> files.
+-->
+<Adventurers>
+  <Goal id="loa:fortune_hunter" behaviour="contracts" weight="3"
+        name="{=loa_npc_goal_fortune_hunter}Fortune hunter"
+        description="{=loa_npc_goal_fortune_hunter_desc}We take whatever the boards pay for, and spend it on more swords. One day the name will be worth more than the coin." />
+  <Goal id="loa:wanderer" behaviour="wander" weight="1"
+        name="{=loa_npc_goal_wanderer}Wanderer"
+        description="{=loa_npc_goal_wanderer_desc}No one is paying us just now. We ride, we look, and we listen for work." />
+</Adventurers>

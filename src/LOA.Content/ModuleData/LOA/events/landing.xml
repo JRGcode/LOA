@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  C24: landing. loa:realm_lost is offered when a landed clan loses its last town or castle (LandingBehavior), or
+  through loa.realm_lost. Taking to the road makes the clan an adventurer company again; staying keeps it landed,
+  so the player can win a fief back. Both options are open to every character.
+-->
+<Events>
+  <Event id="loa:realm_lost" art="LOA/LoaArt/event/realm_lost" trigger="followup" category="loa:story"
+         title="{=loa_realm_lost_title}Lands Lost"
+         text="{=loa_realm_lost_text}The last of your walls has fallen to other hands. Your steward has nothing left to steward, and your vassals have stopped writing. The men at the fire look at you and wait. Some of them remember the free company, and the road.">
+    <Option id="take_road" text="{=loa_realm_lost_take_road}Take to the road again. A company needs no walls."
+            tooltip="{=loa_realm_lost_take_road_tip}Your clan is an adventurer company again: gives up any kingdom you still hold, and men not in a band leave."
+            resultText="{=loa_realm_lost_take_road_ok}By morning the banners are furled and the wagons loaded. It feels like coming home.">
+      <ValidIf><Condition type="can_abandon_realm" /></ValidIf>
+      <Effects><Effect type="abandon_realm" /></Effects>
+    </Option>
+    <Option id="stay" text="{=loa_realm_lost_stay}Hold on. What was taken can be taken back."
+            tooltip="{=loa_realm_lost_stay_tip}Your clan stays landed. You can still abandon your realm later from the Decisions tab."
+            resultText="{=loa_realm_lost_stay_ok}You send the men to sharpen their blades. There will be a reckoning." />
+  </Event>
+</Events>

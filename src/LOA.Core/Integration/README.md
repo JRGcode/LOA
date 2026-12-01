@@ -11,6 +11,9 @@ Prefer campaign events, then game models, then behaviours. A Harmony patch is th
 - **Camp hotkey** (C03, `Integration/CampHotkey.cs`). `SubModule.OnApplicationTick` checks for X while the map's scene layer has focus and no menu, battle or conversation is open, then opens `loa_camp` with `GameMenu.ActivateGameMenu`. No vanilla map hotkey uses X in 1.5.7.
 - **Town menu: Buy provisions** (C04, `Systems/Provisions/ProvisionsBehavior.cs`). LOA adds `loa_town_buy_provisions` to the vanilla `town` menu. It shows only while provisions apply to the player.
 
+- **Conversation: calling in a favour** (C22, `Systems/Intrigue/IntrigueDialogues.cs`). When a session launches, LOA adds its own player lines on vanilla's `hero_main_options` token: one entry line per dialogue whose `entry` is `lord`, `notable` or `any`, shown only while its `EntryIf` passes (for the shipped two, while the hero owes the player a usable favour). The dialogue's nodes are played through a fixed set of LOA lines (`loa_dlg_node`, `loa_dlg_end`, `loa_dlg_option_<n>`, `loa_dlg_leave`) that return to `lord_pretalk`. No vanilla line is changed or hidden.
+- **Quest completed** (C21, `Systems/Intrigue/IntrigueBehavior.cs`). `CampaignEvents.OnQuestCompletedEvent`: a vanilla quest finished with success makes its giver, if a living lord or notable, owe the player a weak favour.
+
 ## Spawned quest parties (C06)
 
 The PartySpawner (`Services/Spawning`, `Systems/Spawning/SpawnBehavior.cs`) creates bandit parties through `Adapters/CampaignParties.cs`, the same way vanilla quest parties are made in `CaravanAmbushIssueBehavior`: `BanditPartyComponent.CreateBanditParty`, `SetPartyUsedByQuest`, `IgnoreByOtherPartiesTill` and `Ai.SetDoNotMakeNewDecisions`, then LOA gives the move orders. No vanilla menu, model or patch is touched. Every spawned party's id starts with `loa_spawn_`, so after a load LOA can remove any it no longer owns.
@@ -36,6 +39,13 @@ All three wrap BaseModel and use `Integration/Upkeep.cs` to decide whether they 
 - `LoaBattleRewardModel`: scales the player's share of plundered gold by `battle_gold` and the value of battle loot by `battle_loot`. Vanilla shows no tooltip for either, so the bonus is listed in the camp's upgrade and purpose hints and in `loa.camp_state` / `loa.bonuses`.
 
 These apply to the main party only, and only carry a value while the camp's modifiers are in the modifier service (Camp switch on, an adventurer). All three wrap BaseModel.
+
+## Personal stats from artifacts
+
+- `LoaCharacterStatsModel`: adds `hero_hit_points` to the player hero's maximum hit points, one tooltip line per artifact in the character screen's hit point tooltip. Battles read the same number, so the hero has the extra hit points in the field.
+- `LoaGenericXpModel`: multiplies the skill experience the player hero earns, in every skill, by `hero_skill_xp`. The game shows no tooltip for this multiplier, so the bonus shows on the camp screen's Artifacts tab and in `loa.bonuses`.
+
+Both apply to the player hero only and wrap BaseModel. They carry a value only while an equipped artifact gives the stat.
 
 ## Bands over vanilla's party rules (after C06)
 

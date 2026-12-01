@@ -14,6 +14,15 @@ namespace LOA.Services.Scripting
     {
         Condition,
         Effect,
+
+        /// <summary>An event, from start_event (C15).</summary>
+        Event,
+
+        /// <summary>A chain, from start_chain (C17).</summary>
+        Chain,
+
+        /// <summary>A secret, from knows_secret (C21).</summary>
+        Secret,
     }
 
     /// <summary>A reference to a scripted block by id, with where it was written.</summary>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  C22: calling in a favour in Bannerlord's own conversation. When a lord or notable owes you one (from a quest done
+  for them, or a secret held over them), "About that favour you owe me..." shows among your lines. Each favour
+  option always succeeds, shows as "[Favour]", and spends a weak favour or rests leverage for 84 days. What a favour
+  buys is the game's own levers: your crime rating, gold, relation and, for notables, their standing in town.
+  Every node has a way out that costs nothing.
+-->
+<Dialogues>
+  <Dialogue id="loa:favour_lord" entry="lord" start="ask"
+            title="{=loa_dlg_favour_lord_title}A favour owed"
+            entryText="{=loa_dlg_favour_lord_entry}About that favour you owe me...">
+    <EntryIf><Condition type="has_favour" scope="target" /></EntryIf>
+    <Node id="ask" text="{=loa_dlg_favour_lord_ask}I have not forgotten. Name it, and if it is in my power, it is yours.">
+      <Option id="clear_name" favour="target"
+              text="{=loa_dlg_favour_lord_clear}My name has been blackened in your lands. See it cleared."
+              tooltip="{=loa_dlg_favour_lord_clear_tip}Your crime rating with their realm is wiped."
+              resultText="{=loa_dlg_favour_lord_clear_ok}Consider it done. My stewards will hear no more of it.">
+        <ShowIf><Condition type="crime_at_least" value="1" scope="target" /></ShowIf>
+        <Effects><Effect type="add_crime" value="-100" scope="target" /></Effects>
+      </Option>
+      <Option id="purse" favour="target"
+              text="{=loa_dlg_favour_lord_purse}My men want paying. Two thousand denars would square us."
+              tooltip="{=loa_dlg_favour_lord_purse_tip}They pay you 2000 denars from their own purse."
+              resultText="{=loa_dlg_favour_lord_purse_ok}A heavy purse changes hands. Do not ask me again.">
+        <ValidIf><Condition type="gold_at_least" value="2000" scope="target" /></ValidIf>
+        <Effects>
+          <Effect type="add_gold" value="-2000" scope="target" />
+          <Effect type="add_gold" value="2000" />
+        </Effects>
+      </Option>
+      <Option id="friendship" favour="target"
+              text="{=loa_dlg_favour_lord_friend}Only your friendship. Remember who stood by you."
+              tooltip="{=loa_dlg_favour_lord_friend_tip}Your relation with them rises."
+              resultText="{=loa_dlg_favour_lord_friend_ok}I will remember. You will find my door open.">
+        <Effects><Effect type="change_relation" value="15" scope="target" /></Effects>
+      </Option>
+      <Option id="later"
+              text="{=loa_dlg_favour_lord_later}Nothing yet. I will keep it for when I need it."
+              tooltip="{=loa_dlg_favour_later_tip}Keeps the favour."
+              resultText="{=loa_dlg_favour_lord_later_ok}As you wish. The debt stands." />
+    </Node>
+  </Dialogue>
+
+  <Dialogue id="loa:favour_notable" entry="notable" start="ask"
+            title="{=loa_dlg_favour_notable_title}A favour owed"
+            entryText="{=loa_dlg_favour_notable_entry}About that favour you owe me...">
+    <EntryIf><Condition type="has_favour" scope="target" /></EntryIf>
+    <Node id="ask" text="{=loa_dlg_favour_notable_ask}I pay my debts. What do you need?">
+      <Option id="clear_name" favour="target"
+              text="{=loa_dlg_favour_notable_clear}The guards here know my face. Make them forget it."
+              tooltip="{=loa_dlg_favour_notable_clear_tip}Lowers your crime rating with the realm that holds their town."
+              resultText="{=loa_dlg_favour_notable_clear_ok}A word in the right ear, a coin in the right hand. They will forget.">
+        <ShowIf><Condition type="crime_at_least" value="1" scope="target" /></ShowIf>
+        <Effects><Effect type="add_crime" value="-30" scope="target" /></Effects>
+      </Option>
+      <Option id="speak_for_me" favour="target"
+              text="{=loa_dlg_favour_notable_speak}Speak for me among your people. I need good men."
+              tooltip="{=loa_dlg_favour_notable_speak_tip}Your relation with them rises, so more of their recruits will follow you."
+              resultText="{=loa_dlg_favour_notable_speak_ok}I will tell them you are someone worth following.">
+        <Effects><Effect type="change_relation" value="20" scope="target" /></Effects>
+      </Option>
+      <Option id="purse" favour="target"
+              text="{=loa_dlg_favour_notable_purse}Coin. A thousand denars and we are even."
+              tooltip="{=loa_dlg_favour_notable_purse_tip}They pay you 1000 denars from their own purse."
+              resultText="{=loa_dlg_favour_notable_purse_ok}They count it out slowly, and do not smile.">
+        <ValidIf><Condition type="gold_at_least" value="1000" scope="target" /></ValidIf>
+        <Effects>
+          <Effect type="add_gold" value="-1000" scope="target" />
+          <Effect type="add_gold" value="1000" />
+        </Effects>
+      </Option>
+      <Option id="later"
+              text="{=loa_dlg_favour_notable_later}Nothing yet. I will keep it for when I need it."
+              tooltip="{=loa_dlg_favour_later_tip}Keeps the favour."
+              resultText="{=loa_dlg_favour_notable_later_ok}Then I will be here when you do." />
+    </Node>
+  </Dialogue>
+</Dialogues>

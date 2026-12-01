@@ -51,7 +51,7 @@ namespace LOA.Services.Content
     }
 
     /// <summary>
-    /// A party that contracts, events and schemes put on the map through the PartySpawner. Its size scales with
+    /// A party that contracts, events and chains put on the map through the PartySpawner. Its size scales with
     /// the player's party and the owner's tier, between a minimum and a maximum.
     /// Design: "Quests and story", Spawnable quest parties.
     /// </summary>

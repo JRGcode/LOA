@@ -61,6 +61,49 @@ namespace LOA.Services.Scripting
         /// <summary>The player's artifacts (C12), for give_artifact and has_artifact. Null outside a campaign.</summary>
         public LOA.Systems.Artifacts.ArtifactService? Artifacts { get; set; }
 
+        /// <summary>Hero traits, relations and scope candidates (C15), or null where they aren't set up.</summary>
+        public IHeroWorld? Heroes { get; set; }
+
+        /// <summary>Story flags (C15), for set_flag and has_flag, or null where they aren't set up.</summary>
+        public FlagStore? Flags { get; set; }
+
+        /// <summary>Queues follow-up events (C15), for start_event, or null where events aren't set up.</summary>
+        public IEventScheduler? Events { get; set; }
+
+        /// <summary>Starts and asks about chains (C17), for start_chain, chain_active and chain_ended, or null where chains aren't set up.</summary>
+        public IChainStarter? Chains { get; set; }
+
+        /// <summary>Secrets and favours (C21), or null where intrigue isn't set up.</summary>
+        public IIntrigue? Intrigue { get; set; }
+
+        /// <summary>The player's party on the map (C15): terrain, settlement, wounds. Null where it isn't set up.</summary>
+        public IPlayerPartyWorld? PlayerParty { get; set; }
+
+        /// <summary>The player's provisions (C15), for add_provisions and provisions_at_least, or null.</summary>
+        public LOA.Systems.Provisions.ProvisionService? Provisions { get; set; }
+
+        /// <summary>Founding and abandoning a realm (C24), or null where landing isn't set up.</summary>
+        public LOA.Systems.Landing.LandingService? Landing { get; set; }
+
+        /// <summary>NPC adventurer companies (C25), or null where they aren't set up.</summary>
+        public LOA.Systems.NpcAdventurers.NpcAdventurerService? NpcAdventurers { get; set; }
+
+        /// <summary>
+        /// The scope a hero script uses when it names none. Null means the player. A chain's SaveScope sets it to the
+        /// candidate while it checks its conditions, so &lt;Condition type="trait_at_least" trait="honor" value="1"/&gt;
+        /// there means "the candidate is honourable" (C17).
+        /// </summary>
+        public string? DefaultScope { get; set; }
+
+        /// <summary>Who owns parties spawn_party makes, so they can be cleaned up with their event or chain. Defaults to "script:" and the source.</summary>
+        public string? SpawnOwner { get; set; }
+
+        /// <summary>Every named hero scope that is set, for saving an event's scopes with its follow-up.</summary>
+        public IReadOnlyDictionary<string, string> HeroScopes => _scopes;
+
+        /// <summary>Every named settlement scope that is set.</summary>
+        public IReadOnlyDictionary<string, string> SettlementScopes => _settlements;
+
         /// <summary>How many scripted blocks deep the current run is.</summary>
         public int Depth { get; set; }
 
@@ -75,6 +118,9 @@ namespace LOA.Services.Scripting
             var trimmed = name!.Trim();
             return trimmed.StartsWith("scope:", StringComparison.Ordinal) ? trimmed.Substring("scope:".Length) : trimmed;
         }
+
+        /// <summary>Removes a hero scope. True if it was set.</summary>
+        public bool ClearScope(string name) => _scopes.Remove(NormalizeScopeName(name));
 
         /// <summary>Points a named scope at a hero, e.g. "giver" for the lord who offered a contract.</summary>
         public void SetScope(string name, string heroId)
@@ -91,7 +137,7 @@ namespace LOA.Services.Scripting
         /// <summary>Finds the hero a scope names. False, with a reason, if the scope is unset or the hero is gone.</summary>
         public bool TryGetHero(string? scope, out string heroId, out string reason)
         {
-            var key = NormalizeScopeName(scope);
+            var key = string.IsNullOrWhiteSpace(scope) && DefaultScope != null ? NormalizeScopeName(DefaultScope) : NormalizeScopeName(scope);
             string? id;
             if (key == Root)
             {

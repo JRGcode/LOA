@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- LOA's spawn templates (C06): the parties contracts, events and schemes will put on the map through the
+<!-- LOA's spawn templates (C06): the parties contracts, events and chains put on the map through the
      PartySpawner. One per behaviour for now, so a tester can reach each with loa.spawn_party. The contracts
      add their own as they are built. Every party belongs to a vanilla bandit clan. -->
 <Spawns>
@@ -71,4 +71,9 @@
   <Spawn id="loa:missive_interceptors" behaviour="hunt" clan="clan:steppe_bandits" template="party_template:steppe_bandits_template"
          strength="0.5" min="6" max="35" distance="5" lifetime="3" tracked="true" setting="calradia"
          name="{=loa_spawn_missive_interceptors_name}Hired riders" />
+
+  <!-- C20: Varek's chain. The rival company after the same claim on Tyal, sent after the player. -->
+  <Spawn id="loa:varek_rival_company" behaviour="hunt" clan="clan:mountain_bandits" template="party_template:mountain_bandits_template"
+         strength="0.9" min="15" max="60" distance="6" lifetime="20" tracked="true" setting="calradia"
+         name="{=loa_spawn_varek_rival_company_name}The Grey Wolves" />
 </Spawns>

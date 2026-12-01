@@ -4,6 +4,8 @@
   roll; rarer artifacts roll more of them, bigger. Artifacts with a name are unique, with fixed bonuses.
   Rewards, spawn loot and scripts (give_artifact) hand them out. Values follow the design doc's reward
   tables: a common roll is about one camp upgrade tier, an illustrious artifact about three.
+  Personal stats: helms and armour can roll hero_hit_points (the player hero's own hit points), blades and
+  charms hero_skill_xp (the experience the player hero earns in every skill). Every other roll is a company stat.
   Art: each type names its art, and the screen shows <art>_<rarity>.png for an artifact of that rarity
   (helm_common, helm_masterwork, helm_famed, helm_illustrious), falling back to the type's art and then
   the default. A unique artifact can name its own art=.
@@ -15,18 +17,21 @@
     <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
     <Roll stat="map_sight" min="0.04" max="0.08" />
     <Roll stat="party_healing" min="0.05" max="0.1" />
+    <Roll stat="hero_hit_points" min="3" max="6" kind="flat" />
   </ArtifactType>
   <ArtifactType id="loa:armour" slot="armour" art="LOA/LoaArt/artifact/armour" name="{=loa_artifact_type_armour}Armour" noun="{=loa_artifact_noun_armour}Mail">
     <Roll stat="battle_deaths" min="-0.05" max="-0.1" />
     <Roll stat="party_healing" min="0.05" max="0.1" />
     <Roll stat="party_morale" min="1" max="3" kind="flat" />
     <Roll stat="provisions_use" min="-0.03" max="-0.06" />
+    <Roll stat="hero_hit_points" min="5" max="10" kind="flat" />
   </ArtifactType>
   <ArtifactType id="loa:blade" slot="weapon" art="LOA/LoaArt/artifact/blade" name="{=loa_artifact_type_blade}Blade" noun="{=loa_artifact_noun_blade}Blade">
     <Roll stat="battle_gold" min="0.05" max="0.1" />
     <Roll stat="battle_loot" min="0.05" max="0.1" />
-    <Roll stat="troop_battle_xp" min="0.05" max="0.1" />
+    <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
     <Roll stat="party_morale" min="2" max="4" kind="flat" />
+    <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
   </ArtifactType>
   <ArtifactType id="loa:circlet" slot="regalia" art="LOA/LoaArt/artifact/circlet" name="{=loa_artifact_type_circlet}Circlet" noun="{=loa_artifact_noun_circlet}Circlet">
     <Roll stat="prestige_gain" min="0.05" max="0.1" />
@@ -39,12 +44,13 @@
     <Roll stat="party_speed" min="0.01" max="0.03" />
     <Roll stat="provisions_price" min="-0.04" max="-0.08" />
     <Roll stat="party_healing" min="0.05" max="0.1" />
+    <Roll stat="hero_skill_xp" min="0.04" max="0.08" />
   </ArtifactType>
   <ArtifactType id="loa:standard" slot="banner" art="LOA/LoaArt/artifact/standard" name="{=loa_artifact_type_standard}Standard" noun="{=loa_artifact_noun_standard}Standard">
     <Roll stat="party_morale" min="3" max="6" kind="flat" />
     <Roll stat="party_speed" min="0.02" max="0.04" />
     <Roll stat="roster_capacity" min="2" max="4" kind="flat" />
-    <Roll stat="troop_battle_xp" min="0.04" max="0.08" />
+    <Roll stat="band_refill_cost" min="-0.04" max="-0.08" />
   </ArtifactType>
   <ArtifactType id="loa:war_table" slot="war_table" art="LOA/LoaArt/artifact/war_table" name="{=loa_artifact_type_war_table}War table" noun="{=loa_artifact_noun_war_table}Table">
     <Roll stat="contract_gold" min="0.05" max="0.1" />
@@ -60,7 +66,7 @@
   </ArtifactType>
   <ArtifactType id="loa:trophy_rack" slot="trophy_rack" art="LOA/LoaArt/artifact/trophy_rack" name="{=loa_artifact_type_trophy_rack}Trophy rack" noun="{=loa_artifact_noun_trophy_rack}Rack">
     <Roll stat="prestige_gain" min="0.05" max="0.1" />
-    <Roll stat="troop_battle_xp" min="0.05" max="0.1" />
+    <Roll stat="battle_gold" min="0.05" max="0.1" />
     <Roll stat="battle_loot" min="0.05" max="0.1" />
     <Roll stat="ransom_value" min="0.05" max="0.1" />
   </ArtifactType>
@@ -95,14 +101,14 @@
   <Artifact id="loa:trophy_rack_famed" type="loa:trophy_rack" rarity="famed" />
 
   <!-- Unique artifacts. -->
-  <Artifact id="loa:oak_standard" type="loa:standard" rarity="famed" culture="battania" setting="calradia"
+  <Artifact id="loa:oak_standard" art="LOA/LoaArt/artifact/unique/oak_standard" type="loa:standard" rarity="famed" culture="battania" setting="calradia"
             name="{=loa_artifact_oak_standard_name}The Oak Standard"
             description="{=loa_artifact_oak_standard_description}A banner of green wool sewn with an oak, carried by the clans of the high forest. Men who march beneath it don't break easily.">
     <Modifier stat="party_morale" value="8" kind="flat" />
     <Modifier stat="party_speed" value="0.04" />
-    <Modifier stat="troop_battle_xp" value="0.06" />
+    <Modifier stat="battle_deaths" value="-0.06" />
   </Artifact>
-  <Artifact id="loa:senate_seal" type="loa:circlet" rarity="illustrious" culture="empire" setting="calradia"
+  <Artifact id="loa:senate_seal" art="LOA/LoaArt/artifact/unique/senate_seal" type="loa:circlet" rarity="illustrious" culture="empire" setting="calradia"
             name="{=loa_artifact_senate_seal_name}The Seal of the Old Senate"
             description="{=loa_artifact_senate_seal_description}A gold signet from the days before the empire split. Merchants and magistrates still bow to its mark.">
     <Modifier stat="prestige_gain" value="0.15" />
@@ -110,32 +116,41 @@
     <Modifier stat="contract_prestige" value="0.1" />
     <Modifier stat="ransom_value" value="0.1" />
   </Artifact>
-  <Artifact id="loa:wolfskin_mantle" type="loa:armour" rarity="famed" culture="sturgia" setting="calradia"
+  <Artifact id="loa:wolfskin_mantle" art="LOA/LoaArt/artifact/unique/wolfskin_mantle" type="loa:armour" rarity="famed" culture="sturgia" setting="calradia"
             name="{=loa_artifact_wolfskin_mantle_name}The Wolfskin Mantle"
             description="{=loa_artifact_wolfskin_mantle_description}A heavy cloak of grey pelts over riveted mail, warm through any northern winter.">
     <Modifier stat="battle_deaths" value="-0.1" />
     <Modifier stat="party_healing" value="0.1" />
     <Modifier stat="party_morale" value="3" kind="flat" />
+    <Modifier stat="hero_hit_points" value="10" kind="flat" />
   </Artifact>
-  <Artifact id="loa:steppe_bow" type="loa:blade" rarity="famed" culture="khuzait" setting="calradia"
+  <!-- C20: Varek's start artifact. -->
+  <Artifact id="loa:varek_axe" art="LOA/LoaArt/artifact/unique/varek_axe" type="loa:blade" rarity="famed" culture="sturgia" setting="calradia"
+            name="{=loa_artifact_varek_axe_name}Tyal's Due"
+            description="{=loa_artifact_varek_axe_description}A long-hafted Sturgian axe, the head notched by three generations of Varek's clan. His grandfather swore it would hang again in the hall at Tyal.">
+    <Modifier stat="party_morale" value="5" kind="flat" />
+    <Modifier stat="prestige_gain" value="0.1" />
+    <Modifier stat="hero_skill_xp" value="0.1" />
+  </Artifact>
+  <Artifact id="loa:steppe_bow" art="LOA/LoaArt/artifact/unique/steppe_bow" type="loa:blade" rarity="famed" culture="khuzait" setting="calradia"
             name="{=loa_artifact_steppe_bow_name}The Bow of the Endless Steppe"
             description="{=loa_artifact_steppe_bow_description}A horn bow whose owners have ridden from one edge of the steppe to the other.">
     <Modifier stat="party_speed" value="0.03" />
     <Modifier stat="battle_loot" value="0.1" />
-    <Modifier stat="troop_battle_xp" value="0.1" />
+    <Modifier stat="map_sight" value="0.1" />
   </Artifact>
-  <Artifact id="loa:nahasa_astrolabe" type="loa:charm" rarity="famed" culture="aserai" setting="calradia"
+  <Artifact id="loa:nahasa_astrolabe" art="LOA/LoaArt/artifact/unique/nahasa_astrolabe" type="loa:charm" rarity="famed" culture="aserai" setting="calradia"
             name="{=loa_artifact_nahasa_astrolabe_name}The Nahasa Astrolabe"
             description="{=loa_artifact_nahasa_astrolabe_description}A brass star-reader from the desert schools. With it, no road is ever really lost.">
     <Modifier stat="map_sight" value="0.15" />
     <Modifier stat="provisions_use" value="-0.08" />
     <Modifier stat="party_speed" value="0.02" />
   </Artifact>
-  <Artifact id="loa:hundred_lists_lance" type="loa:trophy_rack" rarity="famed" culture="vlandia" setting="calradia"
+  <Artifact id="loa:hundred_lists_lance" art="LOA/LoaArt/artifact/unique/hundred_lists_lance" type="loa:trophy_rack" rarity="famed" culture="vlandia" setting="calradia"
             name="{=loa_artifact_hundred_lists_lance_name}The Lance of a Hundred Lists"
             description="{=loa_artifact_hundred_lists_lance_description}A tourney lance scored with the names of every knight it unhorsed. Visitors always ask.">
     <Modifier stat="prestige_gain" value="0.1" />
-    <Modifier stat="troop_battle_xp" value="0.1" />
+    <Modifier stat="battle_gold" value="0.1" />
     <Modifier stat="ransom_value" value="0.1" />
   </Artifact>
 

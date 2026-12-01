@@ -154,6 +154,30 @@ namespace LOA.Services.Content
                 case ArtifactDefinitions.RootElement:
                     ArtifactDefinitions.Load(root, file, pack, set);
                     break;
+                case EventDefinitions.RootElement:
+                    EventDefinitions.Load(root, file, pack, set, parser);
+                    break;
+                case DecisionDefinitions.RootElement:
+                    DecisionDefinitions.Load(root, file, pack, set, parser);
+                    break;
+                case ChainDefinitions.RootElement:
+                    ChainDefinitions.Load(root, file, pack, set, parser);
+                    break;
+                case StartDefinitions.RootElement:
+                    StartDefinitions.Load(root, file, pack, set, parser);
+                    break;
+                case SecretDefinitions.RootElement:
+                    SecretDefinitions.Load(root, file, pack, set, parser);
+                    break;
+                case DialogueDefinitions.RootElement:
+                    DialogueDefinitions.Load(root, file, pack, set, parser);
+                    break;
+                case TraitDefinitions.RootElement:
+                    TraitDefinitions.Load(root, file, pack, set);
+                    break;
+                case AdventurerDefinitions.RootElement:
+                    AdventurerDefinitions.Load(root, file, pack, set);
+                    break;
                 case PackManifest.RootElement:
                     set.AddIssue(new ContentIssue(file, 1, $"only the {PackManifest.FileName} at the top of ModuleData/LOA is a manifest; this one was ignored", isWarning: true));
                     break;
@@ -217,6 +241,15 @@ namespace LOA.Services.Content
             CheckRegistry(set, set.ScriptedEffects, e => e.Value.References);
             ReportLoops(set, set.ScriptedConditions, ScriptReferenceKind.Condition, e => e.Value.References);
             ReportLoops(set, set.ScriptedEffects, ScriptReferenceKind.Effect, e => e.Value.References);
+            CheckRegistry(set, set.Events, e => e.Value.References);
+            CheckRegistry(set, set.Decisions, e => e.Value.References);
+            CheckRegistry(set, set.Chains, e => e.Value.References);
+            CheckRegistry(set, set.Starts, e => e.Value.References);
+            CheckRegistry(set, set.Secrets, e => e.Value.References);
+            CheckRegistry(set, set.Dialogues, e => e.Value.References);
+            ChainDefinitions.CheckAfterLoad(set);
+            StartDefinitions.CheckAfterLoad(set);
+            AdventurerDefinitions.CheckAfterLoad(set);
         }
 
         private static void CheckRegistry<T>(ContentSet set, ContentRegistry<T> registry, Func<ContentEntry<T>, IEnumerable<ScriptReference>> referencesOf)
@@ -226,16 +259,44 @@ namespace LOA.Services.Content
             {
                 foreach (var reference in referencesOf(entry))
                 {
-                    var exists = reference.Kind == ScriptReferenceKind.Condition
-                        ? set.ScriptedConditions.Contains(reference.Id)
-                        : set.ScriptedEffects.Contains(reference.Id);
-                    if (!exists)
-                    {
-                        var kind = reference.Kind == ScriptReferenceKind.Condition ? "condition" : "effect";
-                        set.AddIssue(new ContentIssue(reference.File, reference.Line,
-                            $"there is no scripted {kind} \"{reference.Id}\". Check the id, and that the pack defining it is loaded and nothing removed it"));
-                    }
+                    CheckReference(set, reference);
                 }
+            }
+        }
+
+        /// <summary>Reports a reference to a scripted block, event or chain that no pack defines.</summary>
+        internal static void CheckReference(ContentSet set, ScriptReference reference)
+        {
+            string kind;
+            bool exists;
+            switch (reference.Kind)
+            {
+                case ScriptReferenceKind.Condition:
+                    kind = "scripted condition";
+                    exists = set.ScriptedConditions.Contains(reference.Id);
+                    break;
+                case ScriptReferenceKind.Effect:
+                    kind = "scripted effect";
+                    exists = set.ScriptedEffects.Contains(reference.Id);
+                    break;
+                case ScriptReferenceKind.Event:
+                    kind = "event";
+                    exists = set.Events.Contains(reference.Id);
+                    break;
+                case ScriptReferenceKind.Secret:
+                    kind = "secret";
+                    exists = set.Secrets.Contains(reference.Id);
+                    break;
+                default:
+                    kind = "chain";
+                    exists = set.Chains.Contains(reference.Id);
+                    break;
+            }
+
+            if (!exists)
+            {
+                set.AddIssue(new ContentIssue(reference.File, reference.Line,
+                    $"there is no {kind} \"{reference.Id}\". Check the id, and that the pack defining it is loaded and nothing removed it"));
             }
         }
 

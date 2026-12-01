@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  C23: what Bannerlord's five personality traits give the player. Each level lists its whole effect, so level 2
+  replaces level 1 rather than adding to it. The bonuses show in the game's tooltips under the game's own name for
+  the level, for example "Fearless" or "Cruel". Every level that helps in one way costs something in another, so no
+  level is simply better: the good side of a trait is the side the trait itself stands for.
+  Stats: party_morale and secret_reveal are flat points; the rest are fractions (0.10 is +10%). A rise in
+  battle_deaths means more of your troops die rather than being wounded.
+-->
+<Traits>
+  <!-- Valor: brave leaders lift morale and harden their men, and lose more of them doing it. -->
+  <Trait id="loa:valor" trait="valor">
+    <Level value="1">
+      <Modifier stat="party_morale" value="3" kind="flat" />
+    </Level>
+    <Level value="2">
+      <Modifier stat="party_morale" value="6" kind="flat" />
+      <Modifier stat="troop_battle_xp" value="0.10" />
+      <Modifier stat="battle_deaths" value="0.05" />
+    </Level>
+    <Level value="-1">
+      <Modifier stat="battle_deaths" value="-0.05" />
+      <Modifier stat="party_morale" value="-2" kind="flat" />
+    </Level>
+    <Level value="-2">
+      <Modifier stat="battle_deaths" value="-0.10" />
+      <Modifier stat="party_morale" value="-5" kind="flat" />
+    </Level>
+  </Trait>
+
+  <!-- Mercy: merciful leaders care for the wounded; cruel ones squeeze more from captives. -->
+  <Trait id="loa:mercy" trait="mercy">
+    <Level value="1">
+      <Modifier stat="party_healing" value="0.10" />
+    </Level>
+    <Level value="2">
+      <Modifier stat="party_healing" value="0.20" />
+      <Modifier stat="ransom_value" value="-0.10" />
+    </Level>
+    <Level value="-1">
+      <Modifier stat="ransom_value" value="0.10" />
+    </Level>
+    <Level value="-2">
+      <Modifier stat="ransom_value" value="0.20" />
+      <Modifier stat="party_morale" value="-3" kind="flat" />
+    </Level>
+  </Trait>
+
+  <!-- Honor: honourable leaders are trusted with contracts; devious ones take more and learn more. -->
+  <Trait id="loa:honor" trait="honor">
+    <Level value="1">
+      <Modifier stat="contract_prestige" value="0.10" />
+    </Level>
+    <Level value="2">
+      <Modifier stat="contract_prestige" value="0.20" />
+      <Modifier stat="battle_loot" value="-0.10" />
+    </Level>
+    <Level value="-1">
+      <Modifier stat="battle_loot" value="0.10" />
+      <Modifier stat="contract_prestige" value="-0.05" />
+    </Level>
+    <Level value="-2">
+      <Modifier stat="battle_loot" value="0.20" />
+      <Modifier stat="contract_prestige" value="-0.10" />
+      <Modifier stat="secret_reveal" value="2" kind="flat" />
+    </Level>
+  </Trait>
+
+  <!-- Generosity: generous leaders keep their men happy and pay for it; closefisted ones save. -->
+  <Trait id="loa:generosity" trait="generosity">
+    <Level value="1">
+      <Modifier stat="party_morale" value="2" kind="flat" />
+    </Level>
+    <Level value="2">
+      <Modifier stat="party_morale" value="4" kind="flat" />
+      <Modifier stat="provisions_price" value="0.05" />
+    </Level>
+    <Level value="-1">
+      <Modifier stat="provisions_price" value="-0.05" />
+      <Modifier stat="band_refill_cost" value="-0.05" />
+    </Level>
+    <Level value="-2">
+      <Modifier stat="provisions_price" value="-0.10" />
+      <Modifier stat="band_refill_cost" value="-0.10" />
+      <Modifier stat="party_morale" value="-3" kind="flat" />
+    </Level>
+  </Trait>
+
+  <!-- Calculating: calculating leaders learn and scheme; impulsive ones ride hard and fight rash. -->
+  <Trait id="loa:calculating" trait="calculating">
+    <Level value="1">
+      <Modifier stat="hero_skill_xp" value="0.05" />
+    </Level>
+    <Level value="2">
+      <Modifier stat="hero_skill_xp" value="0.10" />
+      <Modifier stat="secret_reveal" value="2" kind="flat" />
+    </Level>
+    <Level value="-1">
+      <Modifier stat="party_speed" value="0.03" />
+    </Level>
+    <Level value="-2">
+      <Modifier stat="party_speed" value="0.05" />
+      <Modifier stat="battle_deaths" value="0.05" />
+    </Level>
+  </Trait>
+</Traits>

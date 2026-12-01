@@ -584,6 +584,25 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void ArtifactsAtLeastCountsAnyArtifact()
+        {
+            var kit = new ScriptTestKit();
+            var service = new ArtifactService(_state, _set.ArtifactTypes, _set.Artifacts, _set.ArtifactNames, kit.World, _artifactWorld, kit.Modifiers, _prestige,
+                new SeededRandom(1), kit.Clock);
+            var context = kit.Context();
+            context.Artifacts = service;
+
+            Assert.False(kit.Check("<Condition type=\"artifacts_at_least\" value=\"1\"/>", context).Passed);
+            Assert.True(kit.Effect("<Effect type=\"give_artifact\" artifact=\"a:wolf_helm\"/>")!.Apply(context).Applied);
+            Assert.True(kit.Check("<Condition type=\"artifacts_at_least\" value=\"1\"/>", context).Passed);
+            Assert.False(kit.Check("<Condition type=\"artifacts_at_least\" value=\"2\"/>", context).Passed);
+            Assert.False(kit.Check("<Condition type=\"artifacts_at_least\" value=\"1\" equipped=\"true\"/>", context).Passed);
+            service.Equip(_state.Artifacts[0].Id);
+            Assert.True(kit.Check("<Condition type=\"artifacts_at_least\" value=\"1\" equipped=\"true\"/>", context).Passed);
+            Assert.Null(kit.Condition("<Condition type=\"artifacts_at_least\"/>"));
+        }
+
+        [Fact]
         public void ArtifactScriptsNeedTheirArguments()
         {
             var kit = new ScriptTestKit();
@@ -603,8 +622,8 @@ namespace LOA.Tests
 
             Assert.Equal(9, set.ArtifactTypes.Entries.Count());
             Assert.Equal(ArtifactSlots.All.OrderBy(s => s), set.ArtifactTypes.Entries.Select(e => e.Value.Slot).Distinct().OrderBy(s => s));
-            Assert.Equal(33, set.Artifacts.Entries.Count());
-            Assert.Equal(6, set.Artifacts.Entries.Count(e => e.Value.IsUnique));
+            Assert.Equal(34, set.Artifacts.Entries.Count());
+            Assert.Equal(7, set.Artifacts.Entries.Count(e => e.Value.IsUnique));
 
             var state = new ArtifactState();
             var service = new ArtifactService(state, set.ArtifactTypes, set.Artifacts, set.ArtifactNames, _world, _artifactWorld, _modifiers, _prestige,
@@ -615,6 +634,52 @@ namespace LOA.Tests
                 Assert.True(result.Ok, template.Id + ": " + result.Failure);
                 Assert.DoesNotContain("{=", service.NameOf(result.Artifact!));
                 Assert.NotEmpty(result.Artifact!.Bonuses);
+            }
+        }
+
+        [Fact]
+        public void HelmsArmourBladesAndCharmsCanRollPersonalStatsThatReachTheHero()
+        {
+            var repo = RepoRoot();
+            var set = new ContentLoader(ScriptTypeRegistry.CreateDefault(), null)
+                .Load(new[] { new PackSource("LOA", Path.Combine(repo, "src", "LOA.Content", "ModuleData", "LOA")) });
+            Assert.True(set.ErrorCount == 0, string.Join(Environment.NewLine, set.Issues));
+
+            string[] Pool(string type) => set.ArtifactTypes.Find(type)!.Rolls.Select(r => r.Stat).ToArray();
+            Assert.Contains(StatKeys.HeroHitPoints, Pool("loa:helm"));
+            Assert.Contains(StatKeys.HeroHitPoints, Pool("loa:armour"));
+            Assert.Contains(StatKeys.HeroSkillXp, Pool("loa:blade"));
+            Assert.Contains(StatKeys.HeroSkillXp, Pool("loa:charm"));
+            Assert.All(new[] { "loa:circlet", "loa:standard", "loa:war_table", "loa:reliquary", "loa:trophy_rack" }, type =>
+            {
+                Assert.DoesNotContain(StatKeys.HeroHitPoints, Pool(type));
+                Assert.DoesNotContain(StatKeys.HeroSkillXp, Pool(type));
+            });
+
+            var state = new ArtifactState();
+            var service = new ArtifactService(state, set.ArtifactTypes, set.Artifacts, set.ArtifactNames, _world, _artifactWorld, _modifiers, _prestige,
+                new SeededRandom(3), _clock);
+            var mantle = service.Grant("loa:wolfskin_mantle", "test").Artifact!;
+            var axe = service.Grant("loa:varek_axe", "test").Artifact!;
+            Assert.True(service.Equip(mantle.Id).Ok);
+            Assert.True(service.Equip(axe.Id).Ok);
+
+            var hitPoints = _modifiers.Calculate(StatKeys.HeroHitPoints);
+            Assert.Equal(110f, hitPoints.ApplyTo(100f));
+            Assert.Equal(service.NameOf(mantle), Assert.Single(hitPoints.Modifiers).SourceName);
+            var skillXp = _modifiers.Calculate(StatKeys.HeroSkillXp);
+            Assert.Equal(0.1f, skillXp.PercentTotal, 3);
+            Assert.Equal(service.NameOf(axe), Assert.Single(skillXp.Modifiers).SourceName);
+
+            // Every rarity of a helm rolls whole hit points of at least 1 when it rolls them.
+            for (var seed = 1; seed <= 200; seed++)
+            {
+                var rolled = new ArtifactService(new ArtifactState(), set.ArtifactTypes, set.Artifacts, set.ArtifactNames, _world, _artifactWorld,
+                    new ModifierService(_clock), _prestige, new SeededRandom(seed), _clock).Grant("loa:helm_famed", "test").Artifact!;
+                foreach (var bonus in rolled.Bonuses.Where(b => b.Stat == StatKeys.HeroHitPoints))
+                {
+                    Assert.True(bonus.Value >= 1f && bonus.Value == (float)Math.Round(bonus.Value), bonus.Value.ToString());
+                }
             }
         }
 

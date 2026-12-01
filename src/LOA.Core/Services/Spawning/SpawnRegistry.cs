@@ -75,7 +75,7 @@ namespace LOA.Services.Spawning
     }
 
     /// <summary>
-    /// The parties the spawner owns, by party id. Owners (contracts, events, schemes) watch <see cref="Ended"/> to
+    /// The parties the spawner owns, by party id. Owners (contracts, events, chains) watch <see cref="Ended"/> to
     /// learn their parties' fate. Saved as one line per party, see <see cref="Save"/>.
     /// </summary>
     public sealed class SpawnRegistry

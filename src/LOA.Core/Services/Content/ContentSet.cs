@@ -64,6 +64,36 @@ namespace LOA.Services.Content
         /// <summary>&lt;ArtifactNames&gt; (C12): the words generated artifact names use. Merge adds words.</summary>
         public ContentRegistry<ArtifactNameList> ArtifactNames { get; } = new ContentRegistry<ArtifactNameList>("artifact name list", ArtifactNameList.Merge);
 
+        /// <summary>&lt;Category&gt;s in &lt;Events&gt; files (C15): groups of events that share a cooldown. Can't be merged.</summary>
+        public ContentRegistry<EventCategoryTemplate> EventCategories { get; } = new ContentRegistry<EventCategoryTemplate>("event category", null);
+
+        /// <summary>&lt;Event&gt;s (C15): CK3-style pop-ups. Events can't be merged.</summary>
+        public ContentRegistry<EventTemplate> Events { get; } = new ContentRegistry<EventTemplate>("event", null);
+
+        /// <summary>&lt;Decision&gt;s (C16) on the camp screen's Decisions tab. Decisions can't be merged.</summary>
+        public ContentRegistry<DecisionTemplate> Decisions { get; } = new ContentRegistry<DecisionTemplate>("decision", null);
+
+        /// <summary>&lt;Chain&gt;s (C17): multi-stage stories. Chains can't be merged.</summary>
+        public ContentRegistry<ChainTemplate> Chains { get; } = new ContentRegistry<ChainTemplate>("chain", null);
+
+        /// <summary>&lt;Start&gt;s (Phase 6): the featured, random and custom starts on LOA's start screen. Can't be merged.</summary>
+        public ContentRegistry<StartTemplate> Starts { get; } = new ContentRegistry<StartTemplate>("start", null);
+
+        /// <summary>&lt;Secret&gt;s (C21): what heroes hide. Can't be merged.</summary>
+        public ContentRegistry<SecretTemplate> Secrets { get; } = new ContentRegistry<SecretTemplate>("secret", null);
+
+        /// <summary>&lt;Trait&gt;s (C23): the bonuses each level of a personality trait gives the player. Can't be merged.</summary>
+        public ContentRegistry<TraitBonusTemplate> TraitBonuses { get; } = new ContentRegistry<TraitBonusTemplate>("trait", null);
+
+        /// <summary>&lt;Dialogue&gt;s (C22): dialogue trees and intrigue scenes. Can't be merged.</summary>
+        public ContentRegistry<DialogueTemplate> Dialogues { get; } = new ContentRegistry<DialogueTemplate>("dialogue", null);
+
+        /// <summary>&lt;Goal&gt;s (C25): what NPC adventurer companies are after. Can't be merged.</summary>
+        public ContentRegistry<AdventurerGoalTemplate> AdventurerGoals { get; } = new ContentRegistry<AdventurerGoalTemplate>("adventurer goal", null);
+
+        /// <summary>&lt;Adventurer&gt;s (C25): named NPC adventurers from content packs. Can't be merged.</summary>
+        public ContentRegistry<NamedAdventurerTemplate> NamedAdventurers { get; } = new ContentRegistry<NamedAdventurerTemplate>("adventurer", null);
+
 
         public ICondition? FindCondition(string id)
         {

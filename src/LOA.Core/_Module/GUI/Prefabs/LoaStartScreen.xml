@@ -1,0 +1,174 @@
+<!-- C19: the start screen, a window over the main menu. Bound to LOA.UI.Starts.StartScreenVM by StartScreenLayer.
+     Left: the starts, one button each, the chosen one marked with a gold bar. Make Your Own and the other open starts
+     come first, then the narrative campaigns under their own header.
+     Middle: the chosen start's name, then one scroll with its text and what it gives, one icon-led line per item.
+     Right: its art (LoaArtWidget, Modules/LOA/LoaArt), the event window's default until a start has its own.
+     Bottom: Back, Reroll (random starts only) and Begin.
+     The window is vanilla's Frame1Brush; text styles are the event window's, in GUI/Brushes/LoaEvent.xml.
+     Every container has a fixed size: a StretchToParent child of a ListPanel collapses to nothing. -->
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.7">
+      <Children>
+
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1500" SuggestedHeight="860" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Children>
+            <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1Brush" />
+
+            <!-- ==================== Top: title ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="900" SuggestedHeight="56" MarginLeft="50" MarginTop="34">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Title.Text" Brush.FontSize="38" Brush.TextHorizontalAlignment="Left" Text="@TitleText" />
+              </Children>
+            </Widget>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="900" SuggestedHeight="30" MarginLeft="52" MarginTop="88">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Event.Body.Text" Brush.TextVerticalAlignment="Center" Text="@SubtitleText" />
+              </Children>
+            </Widget>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1400" SuggestedHeight="2" MarginLeft="50" MarginTop="128" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.5" />
+
+            <!-- ==================== No starts loaded ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="900" SuggestedHeight="80" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="@HasNoStarts">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Event.Body.Text" Brush.TextHorizontalAlignment="Center" Brush.TextVerticalAlignment="Center" Text="@EmptyText" />
+              </Children>
+            </Widget>
+
+            <!-- ==================== Left: the starts ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="360" SuggestedHeight="590" MarginLeft="50" MarginTop="150" IsVisible="@HasStarts">
+              <Children>
+                <ScrollablePanel Id="CardScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" InnerPanel="CardClip\CardInner" ClipRect="CardClip" AutoHideScrollBars="true" VerticalScrollbar="..\CardScrollbar">
+                  <Children>
+                    <Widget Id="CardClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                      <Children>
+                        <ListPanel Id="CardInner" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                          <Children>
+                            <ListPanel DataSource="{Cards}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                              <ItemTemplate>
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="340" SuggestedHeight="64" MarginBottom="8">
+                                  <Children>
+                                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteSelect">
+                                      <Children>
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="26" MarginRight="14" Brush="Loa.Event.Option.Text" Brush.FontSize="23" Text="@NameText" />
+                                      </Children>
+                                    </ButtonWidget>
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" MarginLeft="6" MarginTop="10" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" IsVisible="@IsSelected" />
+                                  </Children>
+                                </Widget>
+                              </ItemTemplate>
+                            </ListPanel>
+
+                            <!-- Narrative campaigns -->
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="340" SuggestedHeight="52" MarginTop="10" IsVisible="@HasNarrative">
+                              <Children>
+                                <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="36" MarginLeft="6" Brush="Loa.Event.Check.Text" Brush.FontSize="24" Brush.TextVerticalAlignment="Center" Text="@NarrativeText" />
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" VerticalAlignment="Bottom" MarginBottom="8" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.4" />
+                              </Children>
+                            </Widget>
+                            <ListPanel DataSource="{NarrativeCards}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                              <ItemTemplate>
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="340" SuggestedHeight="64" MarginBottom="8">
+                                  <Children>
+                                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteSelect">
+                                      <Children>
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="26" MarginRight="14" Brush="Loa.Event.Option.Text" Brush.FontSize="23" Text="@NameText" />
+                                      </Children>
+                                    </ButtonWidget>
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" MarginLeft="6" MarginTop="10" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" IsVisible="@IsSelected" />
+                                  </Children>
+                                </Widget>
+                              </ItemTemplate>
+                            </ListPanel>
+                          </Children>
+                        </ListPanel>
+                      </Children>
+                    </Widget>
+                  </Children>
+                </ScrollablePanel>
+                <ScrollbarWidget Id="CardScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" MarginRight="-4" AlignmentAxis="Vertical" Handle="CardScrollbarHandle" MaxValue="100" MinValue="0">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" AlphaFactor="0.6" />
+                    <ImageWidget Id="CardScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="40" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                  </Children>
+                </ScrollbarWidget>
+              </Children>
+            </Widget>
+
+            <!-- ==================== Middle: the chosen start ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="580" SuggestedHeight="48" MarginLeft="450" MarginTop="150" IsVisible="@HasStarts">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Title.Text" Brush.FontSize="30" Brush.TextHorizontalAlignment="Left" Text="@NameText" />
+              </Children>
+            </Widget>
+
+            <!-- The start's text, then what it gives -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="580" SuggestedHeight="532" MarginLeft="450" MarginTop="208" IsVisible="@HasStarts">
+              <Children>
+                <ScrollablePanel Id="BodyScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" InnerPanel="BodyClip\BodyInner" ClipRect="BodyClip" AutoHideScrollBars="true" VerticalScrollbar="..\BodyScrollbar">
+                  <Children>
+                    <Widget Id="BodyClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                      <Children>
+                        <ListPanel Id="BodyInner" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                          <Children>
+                            <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="566" Brush="Loa.Event.Body.Text" Text="@BodyText" />
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="566" SuggestedHeight="2" MarginTop="16" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.35" />
+                            <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="566" MarginTop="14" Brush="Loa.Event.Body.Text" Brush.FontSize="21" Text="@DetailsText" />
+                          </Children>
+                        </ListPanel>
+                      </Children>
+                    </Widget>
+                  </Children>
+                </ScrollablePanel>
+                <ScrollbarWidget Id="BodyScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" MarginRight="-14" AlignmentAxis="Vertical" Handle="BodyScrollbarHandle" MaxValue="100" MinValue="0">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" AlphaFactor="0.6" />
+                    <ImageWidget Id="BodyScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="40" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                  </Children>
+                </ScrollbarWidget>
+              </Children>
+            </Widget>
+
+            <!-- ==================== Right: art ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="380" SuggestedHeight="590" HorizontalAlignment="Right" MarginRight="50" MarginTop="150" IsVisible="@HasStarts">
+              <Children>
+                <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@ArtPath" />
+                <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1.Border" />
+              </Children>
+            </Widget>
+
+            <!-- ==================== Bottom: buttons ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="60" MarginLeft="50" VerticalAlignment="Bottom" MarginBottom="40">
+              <Children>
+                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteBack">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Text="@BackText" />
+                  </Children>
+                </ButtonWidget>
+              </Children>
+            </Widget>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="240" SuggestedHeight="60" HorizontalAlignment="Right" MarginRight="350" VerticalAlignment="Bottom" MarginBottom="40" IsVisible="@CanReroll">
+              <Children>
+                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteReroll">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Text="@RerollText" />
+                  </Children>
+                </ButtonWidget>
+              </Children>
+            </Widget>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="280" SuggestedHeight="60" HorizontalAlignment="Right" MarginRight="50" VerticalAlignment="Bottom" MarginBottom="40" IsVisible="@HasStarts">
+              <Children>
+                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" IsEnabled="@CanBegin" Command.Click="ExecuteBegin">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Text="@BeginText" />
+                  </Children>
+                </ButtonWidget>
+              </Children>
+            </Widget>
+
+          </Children>
+        </Widget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

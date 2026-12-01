@@ -10,7 +10,7 @@ namespace LOA.Systems.Artifacts
     /// &lt;Effect type="give_artifact" artifact="loa:wolf_helm"/&gt;
     /// </summary>
     [LoaEffect("give_artifact")]
-    public sealed class GiveArtifactEffect : IEffect
+    public sealed class GiveArtifactEffect : IEffect, IDescribedScript
     {
         private readonly string _artifact;
 
@@ -35,6 +35,9 @@ namespace LOA.Systems.Artifacts
                 ? EffectResult.Done($"gave {result.Artifact!.Id} ({context.Artifacts.NameOf(result.Artifact)}) from {_artifact}")
                 : EffectResult.Skipped($"could not give {_artifact}: {result.Failure}");
         }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_fx_artifact}Gain {ARTIFACT}", true, ("ARTIFACT", "@artifact:" + _artifact));
     }
 
     /// <summary>
@@ -42,7 +45,7 @@ namespace LOA.Systems.Artifacts
     /// &lt;Condition type="has_artifact" artifact="loa:wolf_helm" [equipped="true"]/&gt;
     /// </summary>
     [LoaCondition("has_artifact")]
-    public sealed class HasArtifactCondition : ICondition
+    public sealed class HasArtifactCondition : ICondition, IDescribedScript
     {
         private readonly string _artifact;
         private readonly bool _equipped;
@@ -70,5 +73,48 @@ namespace LOA.Systems.Artifacts
             var holds = _equipped ? held.Any(a => a.Equipped) : held.Count > 0;
             return ConditionResult.Of(holds, $"the player {(holds ? "has" : "has no")} {_artifact}{(_equipped ? " equipped" : string.Empty)}");
         }
+
+        public ScriptLine? Describe(ScriptContext context) => _equipped
+            ? new ScriptLine("{=loa_cond_artifact_equipped}Needs {ARTIFACT} equipped", false, ("ARTIFACT", "@artifact:" + _artifact))
+            : new ScriptLine("{=loa_cond_artifact}Needs {ARTIFACT}", false, ("ARTIFACT", "@artifact:" + _artifact));
+    }
+
+    /// <summary>
+    /// Holds when the player holds at least this many artifacts of any kind, or with equipped="true" has that many in
+    /// their slots (C18). For content about artifacts in general, such as a rival claiming one.
+    /// &lt;Condition type="artifacts_at_least" value="1" [equipped="true"]/&gt;
+    /// </summary>
+    [LoaCondition("artifacts_at_least")]
+    public sealed class ArtifactsAtLeastCondition : ICondition, IDescribedScript
+    {
+        private readonly int _value;
+        private readonly bool _equipped;
+
+        public ArtifactsAtLeastCondition(ScriptArgs args)
+        {
+            _value = args.RequireInt("value");
+            var equipped = args.Optional("equipped");
+            if (equipped != null && equipped != "true" && equipped != "false")
+            {
+                args.Error($"equipped=\"{equipped}\" must be true or false");
+            }
+
+            _equipped = equipped == "true";
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (context.Artifacts == null)
+            {
+                return ConditionResult.Fail("artifacts are not set up in this context");
+            }
+
+            var count = context.Artifacts.Owned.Count(a => !_equipped || a.Equipped);
+            return ConditionResult.Of(count >= _value, $"the player has {count} artifact(s){(_equipped ? " equipped" : string.Empty)}, needs {_value}");
+        }
+
+        public ScriptLine? Describe(ScriptContext context) => _equipped
+            ? new ScriptLine("{=loa_cond_artifacts_equipped}Needs {VALUE} artifact(s) equipped", false, ("VALUE", _value.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+            : new ScriptLine("{=loa_cond_artifacts}Needs {VALUE} artifact(s)", false, ("VALUE", _value.ToString(System.Globalization.CultureInfo.InvariantCulture)));
     }
 }

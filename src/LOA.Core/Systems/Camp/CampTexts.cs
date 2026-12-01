@@ -46,6 +46,9 @@ namespace LOA.Systems.Camp
             [StatKeys.ArtifactWear] = "{=loa_stat_artifact_wear}Artifact wear",
             [StatKeys.ArtifactRepairCost] = "{=loa_stat_artifact_repair_cost}Artifact repair prices",
             [StatKeys.PrestigeDaily] = "{=loa_stat_prestige_daily}Prestige each day",
+            [StatKeys.HeroHitPoints] = "{=loa_stat_hero_hit_points}Your hit points",
+            [StatKeys.HeroSkillXp] = "{=loa_stat_hero_skill_xp}Your skill experience",
+            [StatKeys.SecretReveal] = "{=loa_stat_secret_reveal}Daily chance to learn a secret",
         };
 
         /// <summary>Why a company name was refused, for the rename box.</summary>
@@ -65,6 +68,9 @@ namespace LOA.Systems.Camp
         }
 
         /// <summary>A stat's player-facing name, or its key when it has none.</summary>
+        /// <summary>The localization string for a stat's name, e.g. "{=loa_stat_party_speed}party speed", or the key itself.</summary>
+        public static string StatNameTemplate(string stat) => StatNames.TryGetValue(stat, out var text) ? text : stat;
+
         public static string StatName(string stat) => StatNames.TryGetValue(stat, out var text) ? new TextObject(text).ToString() : stat;
 
         public static string NameOf(CampUpgradeTemplate upgrade) => upgrade.Name == null ? upgrade.Id : new TextObject(upgrade.Name).ToString();

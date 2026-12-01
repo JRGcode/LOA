@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  C20: Varek the Exile's chain, "Varek Reclaims Tyal" (Overview, Start screen in the design doc). It starts with a
+  game begun as Varek (starts/starts.xml names it). It covers what the design asks for: gathering allies in Varcheg,
+  a rival company after the same town, and a final choice to retake Tyal or sell the claim. Every stage can time out,
+  and every path ends in a written outcome.
+  Differences from the design: retaking Tyal is a march to its gates and a scene there, not a conquest of the town,
+  as LOA has no way yet to hand a town to the player; and the rival company is a spawned party, not an NPC adventurer
+  company, as NPC adventurers come in a later phase.
+-->
+<Chains>
+  <Chain id="loa:varek_reclaims_tyal" setting="calradia"
+         journalTitle="{=loa_varek_journal_title}Varek Reclaims Tyal"
+         journalText="{=loa_varek_journal_text}Varek's clan lost Tyal when he was a boy. He means to take it back.">
+
+    <Stage id="gather_allies" days="40"
+           text="{=loa_varek_gather_allies_text}Jarl Haldvar of Varcheg owes your father a life. Ride to Varcheg and call in the debt.">
+      <Objective type="travel_to" settlement="town:town_S1" event="loa:varek_allies"
+                 text="{=loa_varek_gather_allies_objective}Go to Varcheg" />
+      <OnSuccess next="rival_company" />
+      <OnExpire next="claim_forgotten" />
+    </Stage>
+
+    <Stage id="rival_company" days="30"
+           text="{=loa_varek_rival_company_text}A company calling itself the Grey Wolves is after Tyal too, and after you. Beat them before they reach it first.">
+      <OnStart>
+        <Effect type="start_event" event="loa:varek_rival_word" days="1" />
+      </OnStart>
+      <Objective type="defeat_party" spawn="loa:varek_rival_company" tier="3"
+                 text="{=loa_varek_rival_company_objective}Defeat the Grey Wolves" />
+      <OnSuccess next="final_choice" />
+      <OnExpire next="rival_claims" />
+      <OnFail next="rival_claims" />
+    </Stage>
+
+    <Stage id="final_choice" days="20"
+           text="{=loa_varek_final_choice_text}The Grey Wolves are broken. Among their captain's things is a letter that changes what Tyal is worth.">
+      <Objective type="event" event="loa:varek_choice" days="0"
+                 text="{=loa_varek_final_choice_objective}Read the Grey Wolves' letter" />
+      <Branch option="retake" next="march_on_tyal" />
+      <Branch option="sell" next="claim_sold" />
+      <OnExpire next="claim_forgotten" />
+    </Stage>
+
+    <Stage id="march_on_tyal" days="30"
+           text="{=loa_varek_march_on_tyal_text}No more letters, no more debts. March to Tyal and claim it at its gates.">
+      <Objective type="travel_to" settlement="town:town_S5" event="loa:varek_tyal_gates"
+                 text="{=loa_varek_march_on_tyal_objective}Go to Tyal" />
+      <OnSuccess next="tyal_retaken" />
+      <OnExpire next="claim_forgotten" />
+    </Stage>
+
+    <!-- Endings -->
+
+    <Stage id="tyal_retaken"
+           text="{=loa_varek_tyal_retaken_text}Tyal has a lord, and will keep him, but its people know whose town it was. They tell the story of the exile who came home with his grandfather's axe, and every hall in the north has heard Varek's name.">
+      <OnStart>
+        <Effect type="add_prestige" value="60" />
+        <Effect type="add_trait_xp" trait="valor" value="100" />
+        <Effect type="set_flag" flag="loa:varek_tyal_retaken" />
+      </OnStart>
+    </Stage>
+
+    <Stage id="claim_sold"
+           text="{=loa_varek_claim_sold_text}The merchants of Varcheg paid in full. Varek's company has never been so rich, and Tyal has never been so far away.">
+      <OnStart>
+        <Effect type="add_gold" value="5000" />
+        <Effect type="add_prestige" value="-10" />
+        <Effect type="set_flag" flag="loa:varek_claim_sold" />
+      </OnStart>
+    </Stage>
+
+    <Stage id="rival_claims"
+           text="{=loa_varek_rival_claims_text}The Grey Wolves reached Tyal first and sold the claim for silver. Varek's name is a joke in the taverns of the north, for now.">
+      <OnStart>
+        <Effect type="add_prestige" value="-15" />
+        <Effect type="set_flag" flag="loa:varek_claim_lost" />
+      </OnStart>
+    </Stage>
+
+    <Stage id="claim_forgotten"
+           text="{=loa_varek_claim_forgotten_text}The seasons turned, and Tyal slipped from Varek's thoughts. There are other roads, and other fortunes.">
+      <OnStart>
+        <Effect type="set_flag" flag="loa:varek_claim_lost" />
+      </OnStart>
+    </Stage>
+  </Chain>
+</Chains>

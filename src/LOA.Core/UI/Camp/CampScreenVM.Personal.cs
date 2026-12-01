@@ -66,7 +66,7 @@ namespace LOA.UI.Camp
         /// <summary>Why artifacts can't be changed now, or null.</summary>
         internal string? PersonalBlocked => _personalBlocked();
 
-        private bool IsPersonalTab => _tab == ArtifactsTab;
+        private bool IsPersonalTab => _tab == ArtifactsTab || _tab == DecisionsTab || _tab == StoriesTab || _tab == IntrigueTab;
 
         /// <summary>Runs an artifact action if the adventurer is free, then rebuilds the screen.</summary>
         internal void ActPersonal(Action action)
@@ -103,7 +103,11 @@ namespace LOA.UI.Camp
             {
                 var personal = PersonalBlocked;
                 IsBlocked = personal != null;
-                BlockedText = personal == null ? string.Empty : new TextObject("{=loa_camp_screen_personal_blocked_artifacts}Artifacts can't be changed now: {REASON}").SetTextVariable("REASON", personal).ToString();
+                BlockedText = personal == null || _tab == StoriesTab ? string.Empty
+                    : _tab == DecisionsTab ? new TextObject("{=loa_camp_screen_personal_blocked_decisions}Decisions can't be taken now: {REASON}").SetTextVariable("REASON", personal).ToString()
+                    : _tab == IntrigueTab ? new TextObject("{=loa_camp_screen_personal_blocked_intrigue}Secrets can't be used now: {REASON}").SetTextVariable("REASON", personal).ToString()
+                    : new TextObject("{=loa_camp_screen_personal_blocked_artifacts}Artifacts can't be changed now: {REASON}").SetTextVariable("REASON", personal).ToString();
+                IsBlocked = BlockedText.Length > 0;
                 return;
             }
 

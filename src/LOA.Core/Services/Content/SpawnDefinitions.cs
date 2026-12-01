@@ -8,7 +8,7 @@ using LOA.Services.Scripting;
 namespace LOA.Services.Content
 {
     /// <summary>
-    /// Reads a &lt;Spawns&gt; file: the parties contracts, events and schemes put on the map.
+    /// Reads a &lt;Spawns&gt; file: the parties contracts, events and chains put on the map.
     /// <code>
     /// &lt;Spawns&gt;
     ///   &lt;Spawn id="mypack:road_raiders" [name="{=mypack_spawn_raiders}Road raiders"] [allegiance="bandit"]

@@ -1,0 +1,442 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LOA.Adapters;
+using LOA.Services;
+using LOA.Services.Scripting;
+using LOA.Systems.Events;
+using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.ViewModelCollection;
+using TaleWorlds.Core.ViewModelCollection.Information;
+using TaleWorlds.Library;
+using TaleWorlds.Localization;
+
+namespace LOA.UI.Events
+{
+    /// <summary>
+    /// The event window (C15), laid out after CK3's event window: the title, the art behind the two people the
+    /// event is about (the player and the event's actor, drawn as 3D characters with their banners), the text, and
+    /// the options, each with its odds and a tooltip of what it does. After a choice the same window shows the
+    /// outcome and what changed. Bound by GUI/Prefabs/LoaEventScreen.xml. Checked against refs/1.5.7:
+    /// HeroViewModel (FillFrom), CharacterViewModel's bindings as ClanMembers.xml uses them, HintViewModel.
+    /// </summary>
+    public sealed class EventScreenVM : ViewModel
+    {
+        public const string DefaultArt = "LOA/LoaArt/event/default";
+
+        private readonly Action _close;
+        private readonly Func<EventWindowPage?>? _next;
+        private PendingEvent _pending;
+        private Func<string, EventOutcome?> _choose;
+
+        private string _titleText = string.Empty;
+        private string _bodyText = string.Empty;
+        private string _artPath = DefaultArt;
+        private string _iconPath = string.Empty;
+        private bool _hasIcon;
+        private HeroViewModel? _player;
+        private HeroViewModel? _actor;
+        private bool _hasActor;
+        private bool _showFigures;
+        private string _playerNameText = string.Empty;
+        private string _actorNameText = string.Empty;
+        private MBBindingList<EventOptionVM> _options = new MBBindingList<EventOptionVM>();
+        private bool _isResult;
+        private string _resultText = string.Empty;
+        private string _resultLinesText = string.Empty;
+        private string _continueText = string.Empty;
+        private string _checkText = string.Empty;
+        private bool _hasCheck;
+
+        public EventScreenVM(PendingEvent pending, IReadOnlyList<EventOptionView> options, Func<string, EventOutcome?> choose, Action close,
+            Func<EventWindowPage?>? next = null)
+        {
+            _pending = pending;
+            _choose = choose;
+            _close = close;
+            _next = next;
+            Build(options);
+        }
+
+        public PendingEvent Pending => _pending;
+
+        private void Build(IReadOnlyList<EventOptionView> options)
+        {
+            foreach (var old in Options)
+            {
+                old.OnFinalize();
+            }
+
+            Options.Clear();
+            Player?.OnFinalize();
+            Actor?.OnFinalize();
+            Player = null;
+            Actor = null;
+            HasActor = false;
+            ActorNameText = string.Empty;
+            var template = _pending.Template;
+            var context = _pending.Context;
+            TitleText = Render(template.Title);
+            BodyText = Render(template.Text);
+            ArtPath = template.Art != null && LOA.UI.Camp.LoaArtCache.Exists(template.Art) ? template.Art : DefaultArt;
+            HasIcon = template.Icon != null && LOA.UI.Camp.LoaArtCache.Exists(template.Icon);
+            IconPath = HasIcon ? template.Icon! : string.Empty;
+
+            // The 3D player and actor stand in front of the placeholder art. An event with its own painting already
+            // shows its people, so the figures would only hide it.
+            ShowFigures = ArtPath == DefaultArt;
+            ContinueText = new TextObject("{=loa_event_continue}Continue").ToString();
+
+            if (Hero.MainHero != null)
+            {
+                Player = new HeroViewModel();
+                Player.FillFrom(Hero.MainHero);
+                PlayerNameText = Hero.MainHero.Name?.ToString() ?? string.Empty;
+            }
+
+            var actor = _pending.ActorHeroId == null ? null : CampaignContracts.FindHero(_pending.ActorHeroId);
+            if (actor != null && actor != Hero.MainHero)
+            {
+                Actor = new HeroViewModel();
+                Actor.FillFrom(actor);
+                ActorNameText = actor.Name?.ToString() ?? string.Empty;
+                HasActor = true;
+            }
+
+            foreach (var view in options)
+            {
+                Options.Add(new EventOptionVM(view, context, Render, Choose));
+            }
+
+            // A dialogue's closing words have nothing to choose: show them with Continue.
+            if (Options.Count == 0)
+            {
+                ResultText = BodyText;
+                IsResult = true;
+            }
+        }
+
+        /// <summary>
+        /// Event text with its scopes filled in: {PLAYER} is the player, and each scope is its name in capitals,
+        /// so scope "actor" is {ACTOR} and settlement scope "town" is {TOWN}.
+        /// </summary>
+        public string Render(string? template) => RenderFor(_pending, template);
+
+        /// <summary><see cref="Render"/> for any pending event. The fallback popup (EventsBehavior) uses it too.</summary>
+        internal static string RenderFor(PendingEvent pending, string? template)
+        {
+            if (string.IsNullOrEmpty(template))
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                var text = new TextObject(template);
+                text.SetTextVariable("PLAYER", Hero.MainHero?.Name?.ToString() ?? string.Empty);
+                foreach (var pair in pending.Context.HeroScopes)
+                {
+                    var hero = CampaignContracts.FindHero(pair.Value);
+                    if (hero?.Name != null)
+                    {
+                        text.SetTextVariable(pair.Key.ToUpperInvariant(), hero.Name.ToString());
+                    }
+                }
+
+                foreach (var pair in pending.Context.SettlementScopes)
+                {
+                    var settlement = CampaignContracts.FindSettlement(pair.Value);
+                    if (settlement?.Name != null)
+                    {
+                        text.SetTextVariable(pair.Key.ToUpperInvariant(), settlement.Name.ToString());
+                    }
+                }
+
+                return text.ToString();
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Warn(EventService.SystemName, $"Could not show text of {pending.Template.Id}: {ex.Message}");
+                return template!;
+            }
+        }
+
+        private void Choose(string optionId)
+        {
+            if (IsResult)
+            {
+                return;
+            }
+
+            EventOutcome? outcome = null;
+            try
+            {
+                outcome = _choose(optionId);
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(EventService.SystemName, $"Choosing {optionId} in {_pending.Template.Id} failed", ex);
+            }
+
+            if (outcome == null || (outcome.Text == null && outcome.Lines.Count == 0 && !outcome.HadCheck))
+            {
+                Advance();
+                return;
+            }
+
+            HasCheck = outcome.HadCheck;
+            CheckText = outcome.HadCheck
+                ? ScriptLineText.Colour(outcome.Success
+                    ? new TextObject("{=loa_event_check_passed}Success").ToString()
+                    : new TextObject("{=loa_event_check_failed}Failure").ToString(), outcome.Success)
+                : string.Empty;
+            ResultText = Render(outcome.Text);
+            ResultLinesText = ScriptLineText.RenderAll(outcome.Lines, _pending.Context);
+            IsResult = true;
+        }
+
+        public void ExecuteContinue() => Advance();
+
+        /// <summary>Turns to the next page of a dialogue, or closes the window when there is none.</summary>
+        private void Advance()
+        {
+            EventWindowPage? page = null;
+            try
+            {
+                page = _next?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(EventService.SystemName, $"Turning the page after {_pending.Template.Id} failed", ex);
+            }
+
+            if (page == null)
+            {
+                _close();
+                return;
+            }
+
+            _pending = page.Pending;
+            _choose = page.Choose;
+            IsResult = false;
+            HasCheck = false;
+            CheckText = string.Empty;
+            ResultText = string.Empty;
+            ResultLinesText = string.Empty;
+            Build(page.Options);
+        }
+
+        public override void OnFinalize()
+        {
+            base.OnFinalize();
+            Player?.OnFinalize();
+            Actor?.OnFinalize();
+            foreach (var option in Options)
+            {
+                option.OnFinalize();
+            }
+        }
+
+        [DataSourceProperty]
+        public string TitleText { get => _titleText; set { if (value != _titleText) { _titleText = value; OnPropertyChangedWithValue(value, nameof(TitleText)); } } }
+
+        [DataSourceProperty]
+        public string BodyText { get => _bodyText; set { if (value != _bodyText) { _bodyText = value; OnPropertyChangedWithValue(value, nameof(BodyText)); } } }
+
+        [DataSourceProperty]
+        public string ArtPath { get => _artPath; set { if (value != _artPath) { _artPath = value; OnPropertyChangedWithValue(value, nameof(ArtPath)); } } }
+
+        [DataSourceProperty]
+        public string IconPath { get => _iconPath; set { if (value != _iconPath) { _iconPath = value; OnPropertyChangedWithValue(value, nameof(IconPath)); } } }
+
+        [DataSourceProperty]
+        public bool HasIcon { get => _hasIcon; set { if (value != _hasIcon) { _hasIcon = value; OnPropertyChangedWithValue(value, nameof(HasIcon)); OnPropertyChangedWithValue(!value, nameof(HasNoIcon)); } } }
+
+        /// <summary>The title starts at the window's edge instead of after the icon.</summary>
+        [DataSourceProperty]
+        public bool HasNoIcon => !_hasIcon;
+
+        /// <summary>True when the event uses the placeholder art, so the 3D player and actor stand in front of it.</summary>
+        [DataSourceProperty]
+        public bool ShowFigures { get => _showFigures; set { if (value != _showFigures) { _showFigures = value; OnPropertyChangedWithValue(value, nameof(ShowFigures)); OnPropertyChangedWithValue(ShowActor, nameof(ShowActor)); } } }
+
+        [DataSourceProperty]
+        public bool ShowActor => _showFigures && _hasActor;
+
+        [DataSourceProperty]
+        public HeroViewModel? Player { get => _player; set { if (value != _player) { _player = value; OnPropertyChangedWithValue(value, nameof(Player)); } } }
+
+        [DataSourceProperty]
+        public HeroViewModel? Actor { get => _actor; set { if (value != _actor) { _actor = value; OnPropertyChangedWithValue(value, nameof(Actor)); } } }
+
+        [DataSourceProperty]
+        public bool HasActor { get => _hasActor; set { if (value != _hasActor) { _hasActor = value; OnPropertyChangedWithValue(value, nameof(HasActor)); OnPropertyChangedWithValue(ShowActor, nameof(ShowActor)); } } }
+
+        [DataSourceProperty]
+        public string PlayerNameText { get => _playerNameText; set { if (value != _playerNameText) { _playerNameText = value; OnPropertyChangedWithValue(value, nameof(PlayerNameText)); } } }
+
+        [DataSourceProperty]
+        public string ActorNameText { get => _actorNameText; set { if (value != _actorNameText) { _actorNameText = value; OnPropertyChangedWithValue(value, nameof(ActorNameText)); } } }
+
+        [DataSourceProperty]
+        public MBBindingList<EventOptionVM> Options { get => _options; set { if (value != _options) { _options = value; OnPropertyChangedWithValue(value, nameof(Options)); } } }
+
+        [DataSourceProperty]
+        public bool IsResult
+        {
+            get => _isResult;
+            set
+            {
+                if (value != _isResult)
+                {
+                    _isResult = value;
+                    OnPropertyChangedWithValue(value, nameof(IsResult));
+                    OnPropertyChangedWithValue(!value, nameof(IsChoosing));
+                }
+            }
+        }
+
+        [DataSourceProperty]
+        public bool IsChoosing => !_isResult;
+
+        [DataSourceProperty]
+        public string ResultText { get => _resultText; set { if (value != _resultText) { _resultText = value; OnPropertyChangedWithValue(value, nameof(ResultText)); } } }
+
+        [DataSourceProperty]
+        public string ResultLinesText { get => _resultLinesText; set { if (value != _resultLinesText) { _resultLinesText = value; OnPropertyChangedWithValue(value, nameof(ResultLinesText)); } } }
+
+        [DataSourceProperty]
+        public string ContinueText { get => _continueText; set { if (value != _continueText) { _continueText = value; OnPropertyChangedWithValue(value, nameof(ContinueText)); } } }
+
+        [DataSourceProperty]
+        public string CheckText { get => _checkText; set { if (value != _checkText) { _checkText = value; OnPropertyChangedWithValue(value, nameof(CheckText)); } } }
+
+        [DataSourceProperty]
+        public bool HasCheck { get => _hasCheck; set { if (value != _hasCheck) { _hasCheck = value; OnPropertyChangedWithValue(value, nameof(HasCheck)); } } }
+    }
+
+    /// <summary>One option in the event window.</summary>
+    public sealed class EventOptionVM : ViewModel
+    {
+        private readonly Action<string> _choose;
+        private readonly string _id;
+        private readonly bool _isFavour;
+        private readonly bool _isTraitOption;
+        private string _optionText;
+        private bool _isOptionEnabled;
+        private string _oddsText;
+        private bool _hasOdds;
+        private HintViewModel _hint;
+
+        public EventOptionVM(EventOptionView view, ScriptContext context, Func<string?, string> render, Action<string> choose)
+        {
+            _choose = choose;
+            _id = view.Option.Id;
+            _isFavour = view.IsFavour;
+            _isTraitOption = !view.IsFavour && view.TraitGate != null;
+            _optionText = _isTraitOption ? TraitMarked(view.TraitGate!, render(view.Option.Text), context) : render(view.Option.Text);
+            _isOptionEnabled = view.Enabled;
+            _hasOdds = view.Odds != null;
+            _oddsText = view.Odds == null ? string.Empty : view.Odds.Chance + "%";
+            _hint = new HintViewModel(new TextObject("{=!}" + Tooltip(view, context, render)));
+        }
+
+        /// <summary>An option open to the player through a trait (C23): "[Fearless] Charge them".</summary>
+        internal static string TraitMarked(TraitGate gate, string text, ScriptContext context) =>
+            ScriptLineText.Render(new ScriptLine("{=loa_event_trait_marker}[{LEVEL}] {TEXT}", true,
+                ("LEVEL", TraitGate.LevelValue(gate.Trait, gate.LevelFor(context))), ("TEXT", text)), context);
+
+        /// <summary>
+        /// The tooltip: the option's own words, what it says about the player's character, what it does, the odds and
+        /// how they were made, and why it is greyed out.
+        /// </summary>
+        internal static string Tooltip(EventOptionView view, ScriptContext context, Func<string?, string> render)
+        {
+            var parts = new List<string>();
+            if (view.IsFavour)
+            {
+                parts.Add(new TextObject("{=loa_event_favour}Calls in a favour: always succeeds.").ToString());
+            }
+
+            if (view.Option.Tooltip != null)
+            {
+                parts.Add(render(view.Option.Tooltip));
+            }
+
+            if (view.TraitGate != null && !view.IsFavour)
+            {
+                parts.Add(ScriptLineText.Render(new ScriptLine("{=loa_event_trait_gate}Open to you because you are {LEVEL}.", true,
+                    ("LEVEL", TraitGate.LevelValue(view.TraitGate.Trait, view.TraitGate.LevelFor(context)))), context));
+            }
+
+            if (view.TraitLines.Count > 0)
+            {
+                parts.Add(ScriptLineText.RenderAll(view.TraitLines, context, coloured: false));
+            }
+
+            if (view.Effects.Count > 0)
+            {
+                parts.Add(ScriptLineText.RenderAll(view.Effects, context, coloured: false));
+            }
+            else if (view.Odds == null && view.Option.Tooltip == null)
+            {
+                parts.Add(ScriptLineText.NothingHappens);
+            }
+
+            if (view.Odds != null)
+            {
+                var chance = new TextObject("{=loa_event_odds}Chance of success: {CHANCE}%");
+                chance.SetTextVariable("CHANCE", view.Odds.Chance);
+                parts.Add(chance + "\n" + ScriptLineText.RenderAll(view.Odds.Breakdown, context, coloured: false));
+                if (view.Option.OnFailure.Count > 0)
+                {
+                    parts.Add(new TextObject("{=loa_event_on_failure}If it fails:") + "\n"
+                        + ScriptLineText.RenderAll(ScriptDescriber.Effects(view.Option.OnFailure, context), context, coloured: false));
+                }
+            }
+
+            if (!view.Enabled)
+            {
+                parts.Add(view.Reasons.Count == 0
+                    ? new TextObject("{=loa_cond_generic}Requirements are not met").ToString()
+                    : ScriptLineText.RenderAll(view.Reasons, context, coloured: false));
+            }
+
+            return string.Join("\n\n", parts.Where(p => p.Length > 0));
+        }
+
+        public void ExecuteChoose()
+        {
+            if (_isOptionEnabled)
+            {
+                _choose(_id);
+            }
+        }
+
+        [DataSourceProperty]
+        public string OptionText { get => _optionText; set { if (value != _optionText) { _optionText = value; OnPropertyChangedWithValue(value, nameof(OptionText)); } } }
+
+        [DataSourceProperty]
+        public bool IsOptionEnabled { get => _isOptionEnabled; set { if (value != _isOptionEnabled) { _isOptionEnabled = value; OnPropertyChangedWithValue(value, nameof(IsOptionEnabled)); } } }
+
+        [DataSourceProperty]
+        public string OddsText { get => _oddsText; set { if (value != _oddsText) { _oddsText = value; OnPropertyChangedWithValue(value, nameof(OddsText)); } } }
+
+        [DataSourceProperty]
+        public bool HasOdds { get => _hasOdds; set { if (value != _hasOdds) { _hasOdds = value; OnPropertyChangedWithValue(value, nameof(HasOdds)); } } }
+
+        /// <summary>A dialogue option that calls in a favour (C22): drawn in the favour colour.</summary>
+        [DataSourceProperty]
+        public bool IsFavour => _isFavour;
+
+        /// <summary>An option open to the player through a trait (C23): marked with the trait level and drawn in gold.</summary>
+        [DataSourceProperty]
+        public bool IsTraitOption => _isTraitOption;
+
+        [DataSourceProperty]
+        public bool IsPlain => !_isFavour && !_isTraitOption;
+
+        [DataSourceProperty]
+        public HintViewModel Hint { get => _hint; set { if (value != _hint) { _hint = value; OnPropertyChangedWithValue(value, nameof(Hint)); } } }
+    }
+}

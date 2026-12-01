@@ -55,6 +55,10 @@ namespace LOA.UI.Camp
         public const string DefaultOfficer = "LOA/LoaArt/officer/default";
         public const string TabArtifacts = "LOA/LoaArt/ui/tab_artifacts";
         public const string DefaultArtifact = "LOA/LoaArt/artifact/default";
+        public const string TabDecisions = "LOA/LoaArt/ui/tab_decisions";
+        public const string TabStories = "LOA/LoaArt/ui/tab_stories";
+        public const string TabIntrigue = "LOA/LoaArt/ui/tab_intrigue";
+        public const string DefaultDecision = "LOA/LoaArt/decision/default";
 
         /// <summary>
         /// An artifact's art: its own, else its type's for its rarity, else its type's, else the default for its
@@ -72,6 +76,20 @@ namespace LOA.UI.Camp
 
             var byRarity = DefaultArtifact + "_" + LOA.Systems.Artifacts.ArtifactService.RarityId(artifact.Rarity);
             return LoaArtCache.Exists(byRarity) ? byRarity : DefaultArtifact;
+        }
+
+        /// <summary>A decision's art, else its icon, else the default, whichever file exists first.</summary>
+        public static string Of(LOA.Services.Content.DecisionTemplate decision)
+        {
+            foreach (var art in new[] { decision.Art, decision.Icon })
+            {
+                if (art != null && LoaArtCache.Exists(art))
+                {
+                    return art;
+                }
+            }
+
+            return DefaultDecision;
         }
 
         /// <summary>An attachment's icon, or the default icon when it names none or its file is missing.</summary>
@@ -234,9 +252,11 @@ namespace LOA.UI.Camp
             OnPropertyChanged(nameof(IsPurposeTab));
             OnPropertyChanged(nameof(IsOfficersTab));
             OnPropertyChanged(nameof(IsArtifactsTab));
+            RaiseStoryTabs();
+            RaiseIntrigueTab();
             ClearSelection();
             _selectedArtifact = null;
-            if (tab == OfficersTab || tab == ArtifactsTab)
+            if (tab == OfficersTab || tab == ArtifactsTab || tab == DecisionsTab || tab == StoriesTab || tab == IntrigueTab)
             {
                 Refresh();
             }
@@ -505,6 +525,8 @@ namespace LOA.UI.Camp
 
                 RefreshBands(gold, blocked);
                 RefreshArtifacts();
+                RefreshStory();
+                RefreshIntrigue();
                 HasCamp = CampUpgradeMenu.Applies();
                 if (HasCamp)
                 {

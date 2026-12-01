@@ -31,7 +31,7 @@ namespace LOA.Services.Scripting.Builtins
 
     /// <summary>The scoped hero has at least this much gold. &lt;Condition type="gold_at_least" value="500" [scope=".."]/&gt;</summary>
     [LoaCondition("gold_at_least")]
-    public sealed class GoldAtLeastCondition : ICondition
+    public sealed class GoldAtLeastCondition : ICondition, IDescribedScript
     {
         private readonly int _value;
         private readonly string? _scope;
@@ -52,6 +52,9 @@ namespace LOA.Services.Scripting.Builtins
             var gold = context.World.GetGold(hero);
             return ConditionResult.Of(gold >= _value, $"{hero} has {gold} gold, needs {_value}");
         }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_cond_gold}Needs {VALUE} gold", false, ("VALUE", _value.ToString(System.Globalization.CultureInfo.InvariantCulture)));
     }
 
     /// <summary>
@@ -59,7 +62,7 @@ namespace LOA.Services.Scripting.Builtins
     /// &lt;Condition type="skill_at_least" skill="Leadership" value="50" [scope=".."]/&gt;
     /// </summary>
     [LoaCondition("skill_at_least")]
-    public sealed class SkillAtLeastCondition : ICondition
+    public sealed class SkillAtLeastCondition : ICondition, IDescribedScript
     {
         private readonly string _skill;
         private readonly int _value;
@@ -86,6 +89,9 @@ namespace LOA.Services.Scripting.Builtins
 
             return ConditionResult.Of(value >= _value, $"{hero} has {_skill} {value}, needs {_value}");
         }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_cond_skill}Needs {SKILL} {VALUE}", false, ("SKILL", "@skill:" + _skill), ("VALUE", _value.ToString(System.Globalization.CultureInfo.InvariantCulture)));
     }
 
     /// <summary>

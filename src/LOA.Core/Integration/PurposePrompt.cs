@@ -69,9 +69,9 @@ namespace LOA.Integration
             }
         }
 
-        /// <summary>True while the camp applies, its screen is on and the company has no purpose yet.</summary>
+        /// <summary>True while the camp applies, its screen is on, the company has no purpose yet and no start is still asking its questions.</summary>
         public static bool Wanted() =>
-            LoaServices.Settings.CampScreenEnabled && LoaServices.Settings.BandsEnabled && CampUpgradeMenu.Applies()
+            !LOA.Systems.Starts.StartsBehavior.Busy && LoaServices.Settings.CampScreenEnabled && LoaServices.Settings.BandsEnabled && CampUpgradeMenu.Applies()
             && CampMath.NeedsPurpose(LoaServices.Camp.State.PurposeId, LoaServices.Camp.Purposes.Count);
 
         /// <summary>Shows the prompt now. loa.purpose_prompt calls this to test it.</summary>
@@ -111,7 +111,7 @@ namespace LOA.Integration
             _askedIn != null && _askedIn.TryGetTarget(out var asked) && ReferenceEquals(asked, campaign);
 
         /// <summary>The open map shows with nothing over it: no menu, conversation, battle, popup or camp screen.</summary>
-        private static bool MapIsFree()
+        internal static bool MapIsFree()
         {
             var map = MapScreen.Instance;
             return map != null && map.IsActive && ScreenManager.TopScreen == map && !map.IsInMenu && map.SceneLayer != null

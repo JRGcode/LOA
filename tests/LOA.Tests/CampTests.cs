@@ -654,7 +654,7 @@ namespace LOA.Tests
             Assert.All(attachments.Where(a => a.Purpose != null), a => Assert.NotNull(set.CampPurposes.Find(a.Purpose!)));
 
             var officers = set.CampOfficers.Entries.Select(e => e.Value).ToList();
-            Assert.Equal(8, officers.Count);
+            Assert.Equal(9, officers.Count);
             Assert.All(officers, o => Assert.True(o.Art != null && File.Exists(Path.Combine(repo, "src", "LOA.Core", "_Module", o.Art.Substring("LOA/".Length) + ".png")), o.Id));
             Assert.All(attachments.Where(a => a.Officer != null), a => Assert.NotNull(set.CampOfficers.Find(a.Officer!)));
             Assert.All(officers, o => Assert.True(o.UpgradeId != null || attachments.Any(a => a.Officer == o.Id), o.Id + " has nothing to open it"));

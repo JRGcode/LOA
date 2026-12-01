@@ -153,6 +153,7 @@ namespace LOA.Systems.Contracts
 
         private readonly List<ContractOffer> _offers = new List<ContractOffer>();
         private readonly List<ActiveContract> _active = new List<ActiveContract>();
+        private readonly HashSet<string> _seen = new HashSet<string>(StringComparer.Ordinal);
 
         /// <summary>Raised once when a contract ends, after it is taken out of the state.</summary>
         public event Action<ContractEnd>? Ended;
@@ -170,15 +171,42 @@ namespace LOA.Systems.Contracts
 
         public ActiveContract? Find(string contractId) => _active.FirstOrDefault(c => c.Id == contractId);
 
+        /// <summary>True if the player has looked at a board that listed the offer (C25: a company taking it is a rival).</summary>
+        public bool WasSeen(string offerId) => _seen.Contains(offerId);
+
+        /// <summary>Notes that the player looked at a board listing these offers.</summary>
+        public void MarkSeen(IEnumerable<string> offerIds)
+        {
+            foreach (var id in offerIds ?? Enumerable.Empty<string>())
+            {
+                if (_offers.Any(o => o.Id == id))
+                {
+                    _seen.Add(id);
+                }
+            }
+        }
+
         internal int TakeId() => NextId++;
 
         internal void AddOffer(ContractOffer offer) => _offers.Add(offer);
 
-        internal int RemoveOffersIn(string townId) => _offers.RemoveAll(o => o.TownId == townId);
+        internal int RemoveOffersIn(string townId)
+        {
+            _seen.RemoveWhere(id => _offers.Any(o => o.Id == id && o.TownId == townId));
+            return _offers.RemoveAll(o => o.TownId == townId);
+        }
 
-        internal void ClearOffers() => _offers.Clear();
+        internal void ClearOffers()
+        {
+            _offers.Clear();
+            _seen.Clear();
+        }
 
-        internal bool RemoveOffer(string offerId) => _offers.RemoveAll(o => o.Id == offerId) > 0;
+        internal bool RemoveOffer(string offerId)
+        {
+            _seen.Remove(offerId);
+            return _offers.RemoveAll(o => o.Id == offerId) > 0;
+        }
 
         internal void Add(ActiveContract contract) => _active.Add(contract);
 
@@ -200,6 +228,7 @@ namespace LOA.Systems.Contracts
         {
             _offers.Clear();
             _active.Clear();
+            _seen.Clear();
             NextId = 1;
         }
 
@@ -209,6 +238,7 @@ namespace LOA.Systems.Contracts
         /// O|id|town|template|tier|giver|target|parties|created;
         /// A|id|template|tier|giver|town|target|parties|defeated|start|due|gold|prestige|relation|failRelation|party,party.
         /// Ids can't hold '|' or ',' (content ids are checked, game ids don't use them), so the split is safe.
+        /// S|offer for an offer the player has seen (C25).
         /// C07 saves also have B|town|day lines, the day a board was filled; C08 posts offers one at a time, so they are read and dropped.
         /// </summary>
         public List<string> Save()
@@ -217,6 +247,7 @@ namespace LOA.Systems.Contracts
             lines.AddRange(_offers.Select(o => Join("O", o.Id, o.TownId, o.TemplateId, I(o.Tier), o.GiverId, o.TargetId, I(o.Parties), D(o.CreatedDay))));
             lines.AddRange(_active.Select(c => Join("A", c.Id, c.TemplateId, I(c.Tier), c.GiverId, c.TownId, c.TargetId, I(c.Parties), I(c.Defeated),
                 D(c.StartDay), D(c.DueDay), I(c.Gold), I(c.Prestige), I(c.Relation), I(c.FailRelation), string.Join(ListSeparator.ToString(), c.PartyIds))));
+            lines.AddRange(_seen.Where(id => _offers.Any(o => o.Id == id)).OrderBy(id => id, StringComparer.Ordinal).Select(id => Join("S", id)));
             return lines;
         }
 
@@ -258,6 +289,10 @@ namespace LOA.Systems.Contracts
 
                 case "B" when p.Length == 3 && p[1].Length > 0 && TryD(p[2], out _):
                     return true;
+
+                // Offer lines come before seen lines, so an S line for an offer that isn't there is dropped as damaged.
+                case "S" when p.Length == 2 && _offers.Any(o => o.Id == p[1]):
+                    return _seen.Add(p[1]);
 
                 case "O" when p.Length == 9 && p.Skip(1).Take(3).All(s => s.Length > 0) && p[5].Length > 0 && p[6].Length > 0
                         && TryI(p[4], out var tier) && TryI(p[7], out var parties) && TryD(p[8], out var created) && tier > 0 && parties > 0:

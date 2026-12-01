@@ -25,12 +25,13 @@ This file is a copy of the [AI Agent Development Guide](https://claude.ai/artifa
 
 ## Repo layout and setup
 
-The repo builds one Bannerlord module, `LOA`, from two projects: `LOA.Core` (all C#) and `LOA.Content` (XML only), matching the design's rule that LOA's own content uses the public modding API.
+The repo builds two Bannerlord modules. `LOA` comes from two projects: `LOA.Core` (all C#) and `LOA.Content` (XML only), matching the design's rule that LOA's own content uses the public modding API. `CharacterCreator` is a stand-alone character creation module with no LOA code, so it can ship as its own mod. LOA lists it as an optional dependency and plugs in through its API, and works without it.
 
 ```text
 LOA/
   AGENTS.md, CLAUDE.md        this guide
-  LOA.sln                     the solution: LOA.Core, LOA.Content, LOA.Tests, LOA.XmlCheck
+  LOA.sln                     the solution: LOA.Core, LOA.Content, CharacterCreator,
+                              LOA.Tests, LOA.XmlCheck
   Directory.Build.props       game version pin, package versions, shared build settings
   Directory.Build.targets     build overrides that must load after NuGet package targets
   Directory.Build.user.props  GameFolder path (git-ignored, per machine; copy the .example)
@@ -46,6 +47,11 @@ LOA/
       UI/                     Gauntlet view models and prefabs
     LOA.Content/
       ModuleData/LOA/         events, chains, contracts, artifacts, starts, compat profiles
+    CharacterCreator/         stand-alone creator module (no LOA code; optional for LOA)
+      Api/                    the API other mods, LOA included, register with
+      Creation/               the creation stage, session and rules
+      UI/                     view models and the stage view
+      _Module/                SubModule.xml, brushes and the prefab
   schemas/                    XSD for every content file type
   tests/LOA.Tests/            unit tests (no game needed)
   tools/                      LOA.XmlCheck (XML validator), decompile.ps1
@@ -72,7 +78,7 @@ LOA/
 | Validate all XML | `dotnet run --project tools/LOA.XmlCheck -- src/LOA.Content` |
 | Decompile the pinned game version into `refs/` | `powershell -ExecutionPolicy Bypass -File tools/decompile.ps1` (add `-Assemblies a.dll,b.dll` for just some) |
 
-Agents can build, test and validate without the game installed. Only deploying and playing need a game install, and playing needs a human. To set up a new machine, copy `Directory.Build.user.props.example` to `Directory.Build.user.props` and set `GameFolder`. A plain build never touches the game folder; only `-p:DeployToGame=true` copies the module there. The decompile script runs in Windows PowerShell 5.1 or PowerShell 7 and refuses to run if the installed game is not the pinned version.
+Agents can build, test and validate without the game installed. Only deploying and playing need a game install, and playing needs a human. To set up a new machine, copy `Directory.Build.user.props.example` to `Directory.Build.user.props` and set `GameFolder`. A plain build never touches the game folder; only `-p:DeployToGame=true` copies both modules there. The decompile script runs in Windows PowerShell 5.1 or PowerShell 7 and refuses to run if the installed game is not the pinned version.
 
 ## Working with Bannerlord's code
 

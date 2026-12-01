@@ -1,0 +1,492 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Helpers;
+using LOA.Services;
+using LOA.Systems.NpcAdventurers;
+using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.Core;
+using TaleWorlds.Localization;
+using TaleWorlds.ObjectSystem;
+
+namespace LOA.Adapters
+{
+    /// <summary>
+    /// The campaign as NPC adventurer companies see it (C25). Checked against refs/1.5.7:
+    /// RebellionsCampaignBehavior.CreateRebelPartyAndClan and Clan.CreateSettlementRebelClan (the recipe for a new clan and
+    /// its leader: HeroCreator.CreateSpecialHero, Clan.CreateClan, ChangeClanName, Culture, Banner, SetInitialHomeSettlement,
+    /// SetLeader, AddRenown, Hero.Clan, ChangeState, CampaignEventDispatcher.OnClanCreated), MobilePartyHelper.SpawnLordParty
+    /// and LordPartyComponent.InitializeLordPartyProperties (fills the party from the clan's default template, so the roster is
+    /// replaced after), TroopRoster (AddToCounts, TotalManCount, TotalRegulars), MobileParty (SetPartyUsedByQuest,
+    /// Ai.SetDoNotMakeNewDecisions, SetMoveGoToSettlement, SetMoveEscortParty, SetMovePatrolAroundSettlement, SetMoveModeHold,
+    /// ShouldJoinPlayerBattles, CurrentSettlement, Position), CampaignVec2.Distance, GiveGoldAction.ApplyBetweenCharacters,
+    /// Hero.ChangeHeroGold, PartyWageModel.GetTroopRecruitmentCost, DestroyPartyAction.Apply and DestroyClanAction.Apply
+    /// (which removes the clan's living heroes too), MBObjectManager.GetObjectTypeList&lt;CultureObject&gt;, Banner.CreateOneColoredBannerWithOneIcon.
+    /// </summary>
+    public sealed class CampaignNpcAdventurers : INpcWorld
+    {
+        private const MobileParty.NavigationType Land = MobileParty.NavigationType.Default;
+        private const float Far = 100000f;
+
+        private readonly IRandom _random;
+
+        public CampaignNpcAdventurers(IRandom random)
+        {
+            _random = random ?? throw new ArgumentNullException(nameof(random));
+        }
+
+        public NpcCreated? Create(NpcSpawnSpec spec, out string reason)
+        {
+            reason = string.Empty;
+            if (Campaign.Current == null || Hero.MainHero == null)
+            {
+                reason = "no campaign";
+                return null;
+            }
+
+            var culture = FindCulture(spec.CultureId) ?? PickCulture(_random);
+            if (culture == null)
+            {
+                reason = "no culture with hero templates";
+                return null;
+            }
+
+            var settlement = FindSettlement(spec.NearSettlementId) ?? (spec.AnyTown ? RandomTown(culture, _random) : null) ?? NearestTownToPlayer();
+            if (settlement == null)
+            {
+                reason = "no town to start at";
+                return null;
+            }
+
+            var templates = culture.RebelliousHeroTemplates != null && culture.RebelliousHeroTemplates.Count > 0
+                ? culture.RebelliousHeroTemplates
+                : culture.LordTemplates;
+            if (templates == null || templates.Count == 0)
+            {
+                reason = "culture " + culture.StringId + " has no hero templates";
+                return null;
+            }
+
+            var template = templates[_random.Next(templates.Count)];
+            var hero = HeroCreator.CreateSpecialHero(template, settlement, null, null, _random.Next(24, 41));
+            if (!string.IsNullOrEmpty(spec.HeroName))
+            {
+                var name = new TextObject(spec.HeroName);
+                hero.SetName(name, name);
+            }
+
+            var clan = Clan.CreateClan("loa_npc_company");
+            TextObject companyName;
+            if (!string.IsNullOrEmpty(spec.CompanyName))
+            {
+                companyName = new TextObject(spec.CompanyName);
+            }
+            else
+            {
+                companyName = new TextObject("{=loa_npc_company_name}{LEADER}'s Company");
+                companyName.SetTextVariable("LEADER", hero.FirstName ?? hero.Name);
+            }
+
+            clan.ChangeClanName(companyName, companyName);
+            clan.Culture = culture;
+            var icons = culture.PossibleClanBannerIconsIDs;
+            var icon = icons != null && icons.Count > 0 ? icons[_random.Next(icons.Count)] : -1;
+            clan.Banner = Banner.CreateOneColoredBannerWithOneIcon(culture.Color2, culture.Color, icon);
+            clan.Color = culture.Color2;
+            clan.Color2 = culture.Color;
+            clan.SetInitialHomeSettlement(settlement);
+            clan.SetLeader(hero);
+            hero.Clan = clan;
+            hero.ChangeState(Hero.CharacterStates.Active);
+            clan.AddRenown(50f, false);
+            if (spec.Gold > hero.Gold)
+            {
+                hero.ChangeHeroGold(spec.Gold - hero.Gold);
+            }
+
+            var party = MobilePartyHelper.SpawnLordParty(hero, settlement);
+            if (party == null)
+            {
+                DestroyClanAction.Apply(clan);
+                reason = "the party could not be made";
+                return null;
+            }
+
+            FillRoster(party, culture, spec);
+            Lock(party);
+            CampaignEventDispatcher.Instance.OnClanCreated(clan, false);
+            return new NpcCreated(hero.StringId, clan.StringId, party.StringId, culture.StringId);
+        }
+
+        public bool HeroActive(string heroId)
+        {
+            var hero = FindHero(heroId);
+            return hero != null && hero.IsAlive && !hero.IsPrisoner;
+        }
+
+        public string? PartyOf(string heroId)
+        {
+            var party = FindHero(heroId)?.PartyBelongedTo;
+            return party != null && party.IsActive && party.LeaderHero?.StringId == heroId ? party.StringId : null;
+        }
+
+        public int Men(string partyId) => FindParty(partyId)?.MemberRoster?.TotalManCount ?? 0;
+
+        public int Gold(string heroId) => FindHero(heroId)?.Gold ?? 0;
+
+        public void ChangeGold(string heroId, int amount)
+        {
+            var hero = FindHero(heroId);
+            if (hero != null && amount != 0)
+            {
+                hero.ChangeHeroGold(Math.Max(amount, -hero.Gold));
+            }
+        }
+
+        public int PlayerGold => Campaign.Current == null ? 0 : Hero.MainHero?.Gold ?? 0;
+
+        public void ChangePlayerGold(int amount)
+        {
+            if (Campaign.Current == null || Hero.MainHero == null || amount == 0)
+            {
+                return;
+            }
+
+            if (amount > 0)
+            {
+                GiveGoldAction.ApplyBetweenCharacters(null, Hero.MainHero, amount);
+            }
+            else
+            {
+                GiveGoldAction.ApplyBetweenCharacters(Hero.MainHero, null, -amount);
+            }
+        }
+
+        public string? TownOf(string partyId)
+        {
+            var settlement = FindParty(partyId)?.CurrentSettlement;
+            return settlement != null && settlement.IsTown ? settlement.StringId : null;
+        }
+
+        public float Distance(string partyId, string settlementId)
+        {
+            var party = FindParty(partyId);
+            var settlement = FindSettlement(settlementId);
+            return party == null || settlement == null ? Far : party.Position.Distance(settlement.GatePosition);
+        }
+
+        public float DistanceToPlayer(string partyId)
+        {
+            var party = FindParty(partyId);
+            var main = Campaign.Current == null ? null : MobileParty.MainParty;
+            return party == null || main == null ? Far : party.Position.Distance(main.Position);
+        }
+
+        public IReadOnlyList<string> TownsNear(string partyId, int count)
+        {
+            var party = FindParty(partyId);
+            if (party == null || Town.AllTowns == null || count <= 0)
+            {
+                return Array.Empty<string>();
+            }
+
+            return Town.AllTowns
+                .Where(t => t?.Settlement != null && t.Settlement.IsActive)
+                .Select(t => t.Settlement)
+                .OrderBy(s => party.Position.Distance(s.GatePosition))
+                .Take(count)
+                .Select(s => s.StringId)
+                .ToList();
+        }
+
+        public void GoTo(string partyId, string settlementId)
+        {
+            var party = FindParty(partyId);
+            var settlement = FindSettlement(settlementId);
+            if (party != null && settlement != null)
+            {
+                party.ShouldJoinPlayerBattles = false;
+                party.SetMoveGoToSettlement(settlement, Land, false);
+            }
+        }
+
+        public void FollowPlayer(string partyId)
+        {
+            var party = FindParty(partyId);
+            var main = Campaign.Current == null ? null : MobileParty.MainParty;
+            if (party != null && main != null)
+            {
+                party.ShouldJoinPlayerBattles = true;
+                party.SetMoveEscortParty(main, Land, false);
+            }
+        }
+
+        public void Release(string partyId, string? nearTownId)
+        {
+            var party = FindParty(partyId);
+            if (party == null)
+            {
+                return;
+            }
+
+            party.ShouldJoinPlayerBattles = false;
+            var town = FindSettlement(nearTownId);
+            if (town != null)
+            {
+                party.SetMovePatrolAroundSettlement(town, Land, false);
+            }
+            else
+            {
+                party.SetMoveModeHold();
+            }
+        }
+
+        public void Relock(string partyId)
+        {
+            var party = FindParty(partyId);
+            if (party != null)
+            {
+                Lock(party);
+            }
+        }
+
+        public void AddTroops(string partyId, string troopId, int count)
+        {
+            var party = FindParty(partyId);
+            var troop = FindTroop(troopId);
+            if (party != null && troop != null && count > 0)
+            {
+                party.MemberRoster.AddToCounts(troop, count);
+            }
+        }
+
+        public void LoseMen(string partyId, float share)
+        {
+            var party = FindParty(partyId);
+            if (party == null || share <= 0f)
+            {
+                return;
+            }
+
+            var roster = party.MemberRoster;
+            var toLose = (int)Math.Round(roster.TotalRegulars * Math.Min(1f, share));
+            for (var i = roster.Count - 1; i >= 0 && toLose > 0; i--)
+            {
+                var element = roster.GetElementCopyAtIndex(i);
+                if (element.Character == null || element.Character.IsHero || element.Number <= 0)
+                {
+                    continue;
+                }
+
+                var remove = Math.Min(toLose, element.Number);
+                var fromWounded = Math.Max(0, remove - Math.Max(0, element.Number - element.WoundedNumber));
+                roster.AddToCounts(element.Character, -remove, false, -fromWounded);
+                toLose -= remove;
+            }
+        }
+
+        public int TroopCost(string troopId)
+        {
+            var troop = FindTroop(troopId);
+            var model = Campaign.Current?.Models?.PartyWageModel;
+            if (troop == null || model == null || Hero.MainHero == null)
+            {
+                return 0;
+            }
+
+            return Math.Max(0, model.GetTroopRecruitmentCost(troop, Hero.MainHero, false).RoundedResultNumber);
+        }
+
+        public string? TroopCulture(string troopId) => FindTroop(troopId)?.Culture?.StringId;
+
+        public IReadOnlyList<string> Cultures() =>
+            UsableCultures().Select(c => c.StringId).OrderBy(id => id, StringComparer.Ordinal).ToList();
+
+        public void AddRenown(string clanId, float amount)
+        {
+            if (amount > 0f)
+            {
+                FindClan(clanId)?.AddRenown(amount, false);
+            }
+        }
+
+        public string HeroName(string heroId) => FindHero(heroId)?.Name?.ToString() ?? heroId;
+
+        public string CompanyName(string clanId) => FindClan(clanId)?.Name?.ToString() ?? clanId;
+
+        public string SettlementName(string settlementId) => FindSettlement(settlementId)?.Name?.ToString() ?? settlementId;
+
+        public void Remove(string heroId, string clanId, string partyId)
+        {
+            if (Campaign.Current == null)
+            {
+                return;
+            }
+
+            var party = FindParty(partyId);
+            if (party != null && party.IsActive && party.MapEvent == null)
+            {
+                DestroyPartyAction.Apply(null, party);
+            }
+
+            var hero = FindHero(heroId);
+            var clan = FindClan(clanId);
+            if (hero != null && hero.IsPrisoner)
+            {
+                // A prisoner stays with their captor; the clan goes once they are freed or die.
+                LoaLog.Info(NpcAdventurerService.SystemName, "Left " + heroId + " with their captor; the company is gone.");
+                return;
+            }
+
+            if (clan != null && !clan.IsEliminated)
+            {
+                DestroyClanAction.Apply(clan);
+            }
+            else if (hero != null && hero.IsAlive)
+            {
+                KillCharacterAction.ApplyByRemove(hero, false, true);
+            }
+        }
+
+        private static void Lock(MobileParty party)
+        {
+            party.SetPartyUsedByQuest(true);
+            party.Ai.SetDoNotMakeNewDecisions(true);
+        }
+
+        private static void FillRoster(MobileParty party, CultureObject culture, NpcSpawnSpec spec)
+        {
+            var roster = party.MemberRoster;
+            for (var i = roster.Count - 1; i >= 0; i--)
+            {
+                var element = roster.GetElementCopyAtIndex(i);
+                if (element.Character != null && !element.Character.IsHero && element.Number > 0)
+                {
+                    roster.AddToCounts(element.Character, -element.Number, false, -element.WoundedNumber);
+                }
+            }
+
+            var added = 0;
+            foreach (var (troopId, count) in spec.Troops)
+            {
+                var troop = FindTroop(troopId);
+                if (troop != null && count > 0)
+                {
+                    roster.AddToCounts(troop, count);
+                    added += count;
+                }
+                else
+                {
+                    LoaLog.Warn(NpcAdventurerService.SystemName, "No troop " + troopId + " for a new company; skipped.");
+                }
+            }
+
+            if (added == 0 && culture.BasicTroop != null && spec.DefaultMen > 0)
+            {
+                roster.AddToCounts(culture.BasicTroop, spec.DefaultMen);
+            }
+        }
+
+        private static IEnumerable<CultureObject> UsableCultures()
+        {
+            if (Campaign.Current == null || MBObjectManager.Instance == null)
+            {
+                return Enumerable.Empty<CultureObject>();
+            }
+
+            return MBObjectManager.Instance.GetObjectTypeList<CultureObject>().Where(c =>
+                c != null && c.IsMainCulture && c.BasicTroop != null
+                && ((c.RebelliousHeroTemplates != null && c.RebelliousHeroTemplates.Count > 0) || (c.LordTemplates != null && c.LordTemplates.Count > 0)));
+        }
+
+        private static CultureObject? FindCulture(string? cultureId)
+        {
+            if (string.IsNullOrEmpty(cultureId))
+            {
+                return null;
+            }
+
+            var id = cultureId!.StartsWith("culture:", StringComparison.Ordinal) ? cultureId.Substring("culture:".Length) : cultureId;
+            return UsableCultures().FirstOrDefault(c => c.StringId == id);
+        }
+
+        private static CultureObject? PickCulture(IRandom random)
+        {
+            var main = Hero.MainHero?.Culture;
+            var usable = UsableCultures().ToList();
+            if (usable.Count == 0)
+            {
+                return null;
+            }
+
+            // Half the companies share the player's culture, so the ones met early feel local.
+            return main != null && usable.Contains(main) && random.NextFloat() < 0.5f ? main : usable[random.Next(usable.Count)];
+        }
+
+        private static Settlement? RandomTown(CultureObject culture, IRandom random)
+        {
+            if (Town.AllTowns == null)
+            {
+                return null;
+            }
+
+            var towns = Town.AllTowns.Where(t => t?.Settlement != null && t.Settlement.IsActive).Select(t => t.Settlement).ToList();
+            var own = towns.Where(s => s.Culture == culture).ToList();
+            var pool = own.Count > 0 ? own : towns;
+            return pool.Count > 0 ? pool[random.Next(pool.Count)] : null;
+        }
+
+        private static Settlement? NearestTownToPlayer()
+        {
+            var main = MobileParty.MainParty;
+            if (main == null || Town.AllTowns == null)
+            {
+                return null;
+            }
+
+            return Town.AllTowns
+                .Where(t => t?.Settlement != null && t.Settlement.IsActive)
+                .Select(t => t.Settlement)
+                .OrderBy(s => main.Position.Distance(s.GatePosition))
+                .FirstOrDefault();
+        }
+
+        private static Hero? FindHero(string heroId) =>
+            Campaign.Current == null || string.IsNullOrEmpty(heroId) ? null : Hero.Find(heroId);
+
+        private static Clan? FindClan(string clanId) =>
+            Campaign.Current == null || string.IsNullOrEmpty(clanId) ? null : Clan.FindFirst(c => c.StringId == clanId);
+
+        private static MobileParty? FindParty(string partyId) =>
+            Campaign.Current == null || string.IsNullOrEmpty(partyId)
+                ? null
+                : MobileParty.All.FirstOrDefault(p => p != null && p.IsActive && p.StringId == partyId);
+
+        private static Settlement? FindSettlement(string? settlementId)
+        {
+            if (Campaign.Current == null || string.IsNullOrEmpty(settlementId))
+            {
+                return null;
+            }
+
+            var id = settlementId!;
+            var colon = id.IndexOf(':');
+            return Settlement.Find(colon >= 0 ? id.Substring(colon + 1) : id);
+        }
+
+        private static CharacterObject? FindTroop(string troopId)
+        {
+            if (Campaign.Current == null || string.IsNullOrEmpty(troopId))
+            {
+                return null;
+            }
+
+            var id = troopId.StartsWith("troop:", StringComparison.Ordinal) ? troopId.Substring("troop:".Length) : troopId;
+            var troop = CharacterObject.Find(id);
+            return troop == null || troop.IsHero ? null : troop;
+        }
+    }
+}

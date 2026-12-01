@@ -31,6 +31,30 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void LoaShipsABonusForEveryTraitLevel()
+        {
+            // C23: each of the five traits has all four levels, and every shipped event keeps an option open to everyone.
+            var set = Load(new PackSource("LOA", Path.Combine(LoaContent, "LOA")));
+            foreach (var trait in LOA.Services.Scripting.TraitNames.All)
+            {
+                var template = set.TraitBonuses.Find("loa:" + trait);
+                Assert.True(template != null, trait);
+                Assert.Equal(trait, template!.Trait);
+                foreach (var level in new[] { -2, -1, 1, 2 })
+                {
+                    Assert.True(template.At(level).Count > 0, $"{trait} {level}");
+                }
+            }
+
+            foreach (var entry in set.Events.Entries)
+            {
+                Assert.Contains(entry.Value.Options, o => LOA.Systems.Events.TraitGate.Find(o.ShowIf) == null);
+            }
+
+            Assert.True(set.Events.Entries.Count(e => e.Value.Options.Any(o => LOA.Systems.Events.TraitGate.Find(o.ShowIf) != null)) >= 8);
+        }
+
+        [Fact]
         public void TheTestPackLoadsAfterLoaAndOverridesIt()
         {
             var set = Load(

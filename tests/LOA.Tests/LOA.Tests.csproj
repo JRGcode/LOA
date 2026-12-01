@@ -23,6 +23,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\LOA.Core\LOA.Core.csproj" />
+    <!-- LOA.Core leaves the creator's DLL out of its output, so the tests reference it themselves. -->
+    <ProjectReference Include="..\..\src\CharacterCreator\CharacterCreator.csproj" />
   </ItemGroup>
 
 </Project>

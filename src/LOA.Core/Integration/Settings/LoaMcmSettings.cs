@@ -93,5 +93,55 @@ namespace LOA.Integration.Settings
             HintText = "{=loa_settings_artifacts_hint}Rare helms, banners, relics and other artifacts, won from rewards and foes, that fill nine slots and give their bonuses while equipped. They wear down and are repaired in towns. Famed ones add Prestige each day. Off takes their bonuses and Prestige away within the hour; artifacts you hold are kept.")]
         [SettingPropertyGroup("{=loa_settings_group_artifacts}Artifacts", GroupOrder = 7)]
         public bool ArtifactsEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_trait_bonuses}Trait bonuses", Order = 1, RequireRestart = false,
+            HintText = "{=loa_settings_trait_bonuses_hint}Your personality traits (Valor, Mercy, Honor, Generosity and Calculating) give bonuses and drawbacks at each level, shown under the trait's name in the game's tooltips. Off takes them away by the next day; your traits are kept.")]
+        [SettingPropertyGroup("{=loa_settings_group_artifacts}Artifacts", GroupOrder = 7)]
+        public bool TraitBonusesEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_events}Random events", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_events_hint}Story events that come up on the road, in towns and after battles, with choices, skill checks and outcomes. Off stops new random events; events that belong to a story under way still come.")]
+        [SettingPropertyGroup("{=loa_settings_group_events}Events and stories", GroupOrder = 8)]
+        public bool EventsEnabled { get; set; } = true;
+
+        [SettingPropertyFloatingInteger("{=loa_settings_event_frequency}Event frequency", 0f, 3f, "0.0", Order = 1, RequireRestart = false,
+            HintText = "{=loa_settings_event_frequency_hint}How often random events try to come up. 1 is normal, 0.5 half as often, 2 twice as often. There are always at least two days between random events.")]
+        [SettingPropertyGroup("{=loa_settings_group_events}Events and stories", GroupOrder = 8)]
+        public float EventFrequency { get; set; } = 1f;
+
+        [SettingPropertyBool("{=loa_settings_decisions}Decisions", Order = 2, RequireRestart = false,
+            HintText = "{=loa_settings_decisions_hint}The Decisions tab in the camp screen: feasts, commissions and other actions you choose to take, each with its cost and outcome shown first. Off hides the tab.")]
+        [SettingPropertyGroup("{=loa_settings_group_events}Events and stories", GroupOrder = 8)]
+        public bool DecisionsEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_chains}Story chains", Order = 3, RequireRestart = false,
+            HintText = "{=loa_settings_chains_hint}Stories in several stages that branch on your choices and end with an outcome, followed in the Stories tab of the camp screen. Off stops new stories from starting; stories under way wait until it is back on.")]
+        [SettingPropertyGroup("{=loa_settings_group_events}Events and stories", GroupOrder = 8)]
+        public bool ChainsEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_intrigue}Intrigue", Order = 4, RequireRestart = false,
+            HintText = "{=loa_settings_intrigue_hint}Favours lords and notables owe you for their quests, the secrets your spymaster finds, and calling them in when you speak to them. Followed in the Intrigue tab of the camp screen. Off hides the tab and the favour lines; favours already owed wait until it is back on.")]
+        [SettingPropertyGroup("{=loa_settings_group_events}Events and stories", GroupOrder = 8)]
+        public bool IntrigueEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_starts}Life of Adventure start screen", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_starts_hint}Adds Life of Adventure to the main menu: start as a featured adventurer, a random one, or your own with LOA's starting picks. Off hides the menu entry; new games through Sandbox play as before.")]
+        [SettingPropertyGroup("{=loa_settings_group_starts}Starting a game", GroupOrder = 9)]
+        public bool StartsEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_landing}Landing", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_landing_hint}Found a realm of your own from the camp's Decisions tab once you hold a town or castle, or become landed when a liege grants you one. Landed, towns and villages raise men for you again and the adventurer's camp bonuses end. Abandon your realm to take to the road again. Off hides the realm decisions and leaves your clan as it is.")]
+        [SettingPropertyGroup("{=loa_settings_group_landing}Lands and realms", GroupOrder = 10)]
+        public bool LandingEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_npc_adventurers}NPC adventurers", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_npc_adventurers_hint}Other adventurer companies ride the map, take contracts from the same boards you use, and can be met and hired for a while. Off stops new companies from appearing and leaves the ones there are where they stand.")]
+        [SettingPropertyGroup("{=loa_settings_group_npc_adventurers}Other adventurers", GroupOrder = 11)]
+        public bool NpcAdventurersEnabled { get; set; } = true;
+
+        [SettingPropertyInteger("{=loa_settings_npc_adventurer_cap}Most companies at once", 0, 40, "0", Order = 1, RequireRestart = false,
+            HintText = "{=loa_settings_npc_adventurer_cap_hint}How many NPC adventurer companies can be on the map at the same time. New ones appear one a day until there are this many.")]
+        [SettingPropertyGroup("{=loa_settings_group_npc_adventurers}Other adventurers", GroupOrder = 11)]
+        public int NpcAdventurerCap { get; set; } = 15;
     }
 }

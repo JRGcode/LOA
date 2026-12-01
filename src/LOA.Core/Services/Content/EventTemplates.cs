@@ -1,0 +1,246 @@
+using System.Collections.Generic;
+using LOA.Services.Scripting;
+
+namespace LOA.Services.Content
+{
+    /// <summary>The moments that can fire a random event (C15). followup events only fire from start_event.</summary>
+    public static class EventTriggers
+    {
+        public const string Daily = "daily";
+        public const string SettlementEntered = "settlement_entered";
+        public const string BattleWon = "battle_won";
+        public const string BattleLost = "battle_lost";
+        public const string ContractFinished = "contract_finished";
+        public const string ProvisionsLow = "provisions_low";
+        public const string Followup = "followup";
+
+        public static readonly IReadOnlyList<string> All = new[] { Daily, SettlementEntered, BattleWon, BattleLost, ContractFinished, ProvisionsLow, Followup };
+
+        public static bool IsKnown(string? trigger) => trigger != null && System.Array.IndexOf((string[])All, trigger) >= 0;
+    }
+
+    /// <summary>An &lt;EventCategory&gt;: a group of events that share a cooldown, e.g. travel danger or camp life.</summary>
+    public sealed class EventCategoryTemplate
+    {
+        public EventCategoryTemplate(string id, string? name, int cooldownDays)
+        {
+            Id = id;
+            Name = name;
+            CooldownDays = cooldownDays;
+        }
+
+        public string Id { get; }
+
+        public string? Name { get; }
+
+        /// <summary>Days after any event of this category fires before another of it can.</summary>
+        public int CooldownDays { get; }
+    }
+
+    /// <summary>
+    /// A hero the event is about, picked when it fires: &lt;Scope name="deserter" pick="companion"&gt;. Each
+    /// candidate is tested against the conditions with that candidate as the default scope.
+    /// </summary>
+    public sealed class EventScopeTemplate
+    {
+        public EventScopeTemplate(string name, string pick, bool optional, ICondition? filter)
+        {
+            Name = name;
+            Pick = pick;
+            Optional = optional;
+            Filter = filter;
+        }
+
+        public string Name { get; }
+
+        /// <summary>One of <see cref="HeroPicks"/>.</summary>
+        public string Pick { get; }
+
+        /// <summary>When true, the event can fire with no hero in this scope; otherwise it needs one.</summary>
+        public bool Optional { get; }
+
+        public ICondition? Filter { get; }
+    }
+
+    /// <summary>A trait an option expresses, e.g. "mercy" or "-generosity" (against it).</summary>
+    public readonly struct TraitTag
+    {
+        public TraitTag(string trait, int sign)
+        {
+            Trait = trait;
+            Sign = sign < 0 ? -1 : 1;
+        }
+
+        public string Trait { get; }
+
+        /// <summary>+1 when the option shows the trait, -1 when it goes against it.</summary>
+        public int Sign { get; }
+
+        public override string ToString() => (Sign < 0 ? "-" : string.Empty) + Trait;
+    }
+
+    /// <summary>A skill check on an option: &lt;Check skill="charm" difficulty="80" [target="lord"] [traitStep="10"]/&gt;.</summary>
+    public sealed class EventCheckTemplate
+    {
+        public EventCheckTemplate(string skill, int difficulty, string? target, int traitStep)
+        {
+            Skill = skill;
+            Difficulty = difficulty;
+            Target = target;
+            TraitStep = traitStep;
+        }
+
+        /// <summary>A skill id, e.g. charm or roguery.</summary>
+        public string Skill { get; }
+
+        public int Difficulty { get; }
+
+        /// <summary>A scope whose traits also count, e.g. the lord being persuaded. Null for none.</summary>
+        public string? Target { get; }
+
+        /// <summary>Success chance points per trait level. The design's starting point is 10.</summary>
+        public int TraitStep { get; }
+    }
+
+    /// <summary>One choice in an event window.</summary>
+    public sealed class EventOptionTemplate
+    {
+        public EventOptionTemplate(
+            string id,
+            string text,
+            string? tooltip,
+            string? resultText,
+            string? failText,
+            ICondition? showIf,
+            ICondition? validIf,
+            EventCheckTemplate? check,
+            IReadOnlyList<TraitTag> traits,
+            int traitXp,
+            IReadOnlyList<IEffect> effects,
+            IReadOnlyList<IEffect> onFailure)
+        {
+            Id = id;
+            Text = text;
+            Tooltip = tooltip;
+            ResultText = resultText;
+            FailText = failText;
+            ShowIf = showIf;
+            ValidIf = validIf;
+            Check = check;
+            Traits = traits;
+            TraitXp = traitXp;
+            Effects = effects;
+            OnFailure = onFailure;
+        }
+
+        /// <summary>Unique within the event. Chains branch on it.</summary>
+        public string Id { get; }
+
+        public string Text { get; }
+
+        /// <summary>Extra words for the option's tooltip, above the effect lines.</summary>
+        public string? Tooltip { get; }
+
+        /// <summary>What the window says after the option is chosen (and the check passes).</summary>
+        public string? ResultText { get; }
+
+        /// <summary>What the window says when the check fails.</summary>
+        public string? FailText { get; }
+
+        /// <summary>When false the option isn't shown at all.</summary>
+        public ICondition? ShowIf { get; }
+
+        /// <summary>When false the option is shown greyed out with the reason.</summary>
+        public ICondition? ValidIf { get; }
+
+        public EventCheckTemplate? Check { get; }
+
+        /// <summary>The traits the option expresses: they shift its check and earn trait XP when chosen.</summary>
+        public IReadOnlyList<TraitTag> Traits { get; }
+
+        /// <summary>Trait XP for each tagged trait when the option is chosen, in the tag's direction. 0 for none.</summary>
+        public int TraitXp { get; }
+
+        /// <summary>Run when the option is chosen, or when its check passes.</summary>
+        public IReadOnlyList<IEffect> Effects { get; }
+
+        /// <summary>Run instead of <see cref="Effects"/> when the check fails.</summary>
+        public IReadOnlyList<IEffect> OnFailure { get; }
+    }
+
+    /// <summary>An &lt;Event&gt;: a CK3-style pop-up with a story and 1 to 4 options (C15).</summary>
+    public sealed class EventTemplate
+    {
+        public EventTemplate(
+            string id,
+            string? category,
+            string trigger,
+            int weight,
+            int cooldownDays,
+            string title,
+            string text,
+            string? art,
+            string? icon,
+            string? actor,
+            string? setting,
+            ICondition? showIf,
+            IReadOnlyList<EventScopeTemplate> scopes,
+            IReadOnlyList<EventOptionTemplate> options,
+            IReadOnlyList<ScriptReference> references)
+        {
+            Id = id;
+            Category = category;
+            Trigger = trigger;
+            Weight = weight;
+            CooldownDays = cooldownDays;
+            Title = title;
+            Text = text;
+            Art = art;
+            Icon = icon;
+            Actor = actor;
+            Setting = setting;
+            ShowIf = showIf;
+            Scopes = scopes;
+            Options = options;
+            References = references;
+        }
+
+        public string Id { get; }
+
+        public string? Category { get; }
+
+        /// <summary>One of <see cref="EventTriggers"/>.</summary>
+        public string Trigger { get; }
+
+        /// <summary>Its chance against the other events the same trigger can fire.</summary>
+        public int Weight { get; }
+
+        public int CooldownDays { get; }
+
+        public string Title { get; }
+
+        public string Text { get; }
+
+        /// <summary>A background picture, "Module/path" without .png, as camp art. Null for the default.</summary>
+        public string? Art { get; }
+
+        /// <summary>The round icon by the title, same form as <see cref="Art"/>.</summary>
+        public string? Icon { get; }
+
+        /// <summary>The scope whose hero stands on the right of the window, across from the player.</summary>
+        public string? Actor { get; }
+
+        public string? Setting { get; }
+
+        public ICondition? ShowIf { get; }
+
+        public IReadOnlyList<EventScopeTemplate> Scopes { get; }
+
+        public IReadOnlyList<EventOptionTemplate> Options { get; }
+
+        /// <summary>Scripted blocks and events it names, checked once every pack has loaded.</summary>
+        public IReadOnlyList<ScriptReference> References { get; }
+
+        public bool IsRandom => Trigger != EventTriggers.Followup;
+    }
+}

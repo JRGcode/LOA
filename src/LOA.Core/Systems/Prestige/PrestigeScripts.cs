@@ -9,7 +9,7 @@ namespace LOA.Systems.Prestige
     /// &lt;Effect type="add_prestige" value="50"/&gt;
     /// </summary>
     [LoaEffect("add_prestige")]
-    public sealed class AddPrestigeEffect : IEffect
+    public sealed class AddPrestigeEffect : IEffect, IDescribedScript
     {
         private readonly int _value;
 
@@ -33,6 +33,9 @@ namespace LOA.Systems.Prestige
             var change = context.Prestige.Gain(_value, context.Modifiers);
             return EffectResult.Done($"Prestige {before} -> {context.Prestige.Whole} ({change.ToString("+0;-0;0", CultureInfo.InvariantCulture)})");
         }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_fx_prestige}{VALUE} Prestige", _value > 0, ("VALUE", ScriptLine.Signed(_value)));
     }
 
     /// <summary>
@@ -40,7 +43,7 @@ namespace LOA.Systems.Prestige
     /// &lt;Condition type="prestige_at_least" value="100"/&gt;
     /// </summary>
     [LoaCondition("prestige_at_least")]
-    public sealed class PrestigeAtLeastCondition : ICondition
+    public sealed class PrestigeAtLeastCondition : ICondition, IDescribedScript
     {
         private readonly int _value;
 
@@ -59,5 +62,8 @@ namespace LOA.Systems.Prestige
             var prestige = context.Prestige.Whole;
             return ConditionResult.Of(prestige >= _value, $"the player has {prestige} Prestige, needs {_value}");
         }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_cond_prestige}Needs {VALUE} Prestige", false, ("VALUE", _value.ToString(CultureInfo.InvariantCulture)));
     }
 }

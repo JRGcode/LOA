@@ -375,6 +375,42 @@ namespace LOA.Systems.Contracts
                 factor, _world.IsLord(offer.GiverId));
         }
 
+        /// <summary>
+        /// C25: an offer's pay, Prestige and enemy men for an NPC company, without the player's own bonuses. Null if its
+        /// content is gone.
+        /// </summary>
+        public (int Gold, int Prestige, int EnemyMen)? BaseTerms(ContractOffer offer)
+        {
+            var template = Template(offer.TemplateId);
+            var tier = template?.Tier(offer.Tier);
+            if (template == null || tier == null)
+            {
+                return null;
+            }
+
+            var enemy = template.Type == ContractType.Deliver ? 0
+                : template.BeatsParties ? (_spawner.PreviewSize(template.SpawnId, tier.Level) ?? 0) * offer.Parties
+                : template.AmbushSpawnId == null ? 0 : _spawner.PreviewSize(template.AmbushSpawnId, tier.Level) ?? 0;
+            return ((int)Math.Round(tier.Gold * PayFactor(offer.GiverId)), tier.Prestige, enemy);
+        }
+
+        /// <summary>C25: every offer still posted, after dropping any that are no longer valid.</summary>
+        public IReadOnlyList<ContractOffer> PostedOffers()
+        {
+            foreach (var offer in _state.Offers.ToList())
+            {
+                if (!OfferValid(offer))
+                {
+                    _state.RemoveOffer(offer.Id);
+                }
+            }
+
+            return _state.Offers;
+        }
+
+        /// <summary>C25: an NPC company takes the offer off the board. False if it isn't posted.</summary>
+        public bool TakeByRival(string offerId) => _state.FindOffer(offerId) is ContractOffer offer && OfferValid(offer) && _state.RemoveOffer(offerId);
+
         /// <summary>Danger from the enemy's men against the player's: under 0.75 Low, under 1.25 Moderate, under 2 High, else Deadly.</summary>
         public static ContractDanger DangerOf(int enemyMen, int playerMen)
         {

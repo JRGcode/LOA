@@ -6,6 +6,26 @@ namespace LOA.Services.Modifiers
     /// <summary>The stat keys modifiers can target. New keys are added as their consumers are built.</summary>
     public static class StatKeys
     {
+        /// <summary>Stats where a rise is bad for the player, such as costs and losses (C15), so tooltips colour them red.</summary>
+        public static bool LowerIsBetter(string stat)
+        {
+            switch (stat)
+            {
+                case BattleDeaths:
+                case BandGrowCost:
+                case BandRecruitCost:
+                case BandRefillCost:
+                case ProvisionsUse:
+                case ProvisionsTerrainCost:
+                case ProvisionsPrice:
+                case ArtifactWear:
+                case ArtifactRepairCost:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
         /// <summary>The player party's map speed, read by LoaPartySpeedModel.</summary>
         public const string PartySpeed = "party_speed";
 
@@ -92,6 +112,14 @@ namespace LOA.Services.Modifiers
         /// <summary>Prestige gained each day, from fame such as famed artifacts. Flat; paid by ArtifactsBehavior (C12).</summary>
         public const string PrestigeDaily = "prestige_daily";
 
+        /// <summary>The player hero's maximum hit points, in battle too. Flat; read by LoaCharacterStatsModel.</summary>
+        public const string HeroHitPoints = "hero_hit_points";
+
+        /// <summary>The skill experience the player hero earns, in every skill. Percent; read by LoaGenericXpModel.</summary>
+        public const string HeroSkillXp = "hero_skill_xp";
+
+        /// <summary>The daily chance in percentage points to learn a hero's secret. Flat; read by the intrigue service (C21).</summary>
+        public const string SecretReveal = "secret_reveal";
         /// <summary>The stat for the pay from one kind of contract.</summary>
         public static string ContractGoldOf(ContractType type) => type switch
         {
@@ -167,6 +195,9 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.ArtifactWear, null),
             new StatDefinition(StatKeys.ArtifactRepairCost, null),
             new StatDefinition(StatKeys.PrestigeDaily, null),
+            new StatDefinition(StatKeys.HeroHitPoints, null),
+            new StatDefinition(StatKeys.HeroSkillXp, null),
+            new StatDefinition(StatKeys.SecretReveal, null),
         };
     }
 }

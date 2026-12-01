@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  C19: LOA's starts, the choices on the start screen (Overview, Start screen in the design doc). Make Your Own comes
+  first: a custom start built on LOA's own creation screen, with points to spend on the company. Below it, under
+  "Narrative campaigns", the featured starts: Varek the Exile, with an intro event and a chain (events/varek.xml,
+  chains/varek.xml). The random start type still works for packs, but LOA ships none. Every start ends with the player
+  picking the town they begin in.
+-->
+<Starts>
+  <Start id="loa:custom_adventurer" art="LOA/LoaArt/start/custom" type="custom" storyLevel="low" order="10" points="10"
+         name="{=loa_start_custom_name}Make Your Own"
+         text="{=loa_start_custom_text}Your own hero, your own company. Design them, then spend ten points on what the company is for, who marches with it and what it carries.">
+    <Gold value="1000" />
+
+    <!-- How strong a start: the points to spend. The first is the default. -->
+    <Power id="humble" points="10" name="{=loa_start_power_humble}Humble" />
+    <Power id="seasoned" points="15" name="{=loa_start_power_seasoned}Seasoned" />
+    <Power id="veteran" points="20" name="{=loa_start_power_veteran}Veteran" />
+    <Power id="legendary" points="30" name="{=loa_start_power_legendary}Legendary" />
+
+    <!-- Points left over buy the hero's stats once the age's free points are spent -->
+    <StatRates focus="1" attribute="2" skillStep="10" skillStepCost="1" />
+
+    <!-- What the company is for: pick exactly one -->
+    <Offer purpose="loa:mercenary" cost="0" />
+    <Offer purpose="loa:explorer" cost="0" />
+    <Offer purpose="loa:freebooter" cost="0" />
+    <Offer purpose="loa:scholar" cost="0" />
+    <Offer purpose="loa:legitimist" cost="1" />
+    <Offer purpose="loa:brigand" cost="0" />
+
+    <!-- First-tier bands, two points each -->
+    <Offer band="loa:sturgian_warrior" cost="2" />
+    <Offer band="loa:sturgian_woodsman" cost="2" />
+    <Offer band="loa:imperial_infantryman" cost="2" />
+    <Offer band="loa:imperial_archer" cost="2" />
+    <Offer band="loa:vlandian_footman" cost="2" />
+    <Offer band="loa:vlandian_levy_crossbowman" cost="2" />
+    <Offer band="loa:battanian_clanwarrior" cost="2" />
+    <Offer band="loa:battanian_woodrunner" cost="2" />
+    <Offer band="loa:khuzait_footman" cost="2" />
+    <Offer band="loa:khuzait_hunter" cost="2" />
+    <Offer band="loa:aserai_tribesman" cost="2" />
+    <Offer band="loa:aserai_skirmisher" cost="2" />
+
+    <!-- Second-tier bands, four points each -->
+    <Offer band="loa:sturgian_soldier" cost="4" />
+    <Offer band="loa:imperial_trained_infantryman" cost="4" />
+    <Offer band="loa:vlandian_spearman" cost="4" />
+    <Offer band="loa:battanian_trained_warrior" cost="4" />
+    <Offer band="loa:khuzait_spearman" cost="4" />
+    <Offer band="loa:aserai_footman" cost="4" />
+
+    <!-- Common artifacts, three points each -->
+    <Offer artifact="loa:blade_common" cost="3" />
+    <Offer artifact="loa:armour_common" cost="3" />
+    <Offer artifact="loa:helm_common" cost="3" />
+    <Offer artifact="loa:standard_common" cost="3" />
+    <Offer artifact="loa:war_table_common" cost="3" />
+  </Start>
+
+  <Start id="loa:varek" art="LOA/LoaArt/start/varek" type="featured" setting="calradia" storyLevel="high" order="20"
+         name="{=loa_start_varek_name}Varek the Exile"
+         text="{=loa_start_varek_text}His clan held Tyal for three generations, until debts and false friends cost them the town. Now Varek has an axe, a few loyal warriors and a claim the north has forgotten. Time to call in old favours."
+         culture="sturgia" suggestedTown="town:town_S5">
+    <Hero name="{=loa_start_varek_hero}Varek" female="false" age="34" equipment="sturgian_veteran_warrior" focusPoints="1">
+      <Skill id="TwoHanded" value="120" focus="3" />
+      <Skill id="Leadership" value="80" focus="2" />
+      <Skill id="Athletics" value="60" focus="1" />
+      <Skill id="Tactics" value="50" focus="1" />
+      <Skill id="Charm" value="40" />
+      <Trait id="valor" value="2" />
+      <Trait id="honor" value="-1" />
+    </Hero>
+    <Gold value="2000" />
+    <Band template="loa:sturgian_veteran_warrior" count="1" />
+    <Band template="loa:sturgian_spearman" count="1" />
+    <Artifact id="loa:varek_axe" />
+    <Purpose id="loa:legitimist" />
+    <Intro event="loa:varek_intro" delayDays="1" />
+    <Chain id="loa:varek_reclaims_tyal" />
+  </Start>
+</Starts>

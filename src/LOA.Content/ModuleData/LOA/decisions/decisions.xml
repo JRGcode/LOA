@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  C18: LOA's starter decisions, from the design's Decisions table (Quests and story, Decisions). Each shows its cost
+  and outcome before the player commits, and each has a cooldown. "Put word out for old debts" starts the chain
+  "The Oathbreaker's Debt" (chains/chains.xml) through the chain's decision entry. Changing camp purpose already has
+  its own control on the Camp tab; seeking a patron, commissioning an artifact, hiring a legendary company and
+  declaring a vendetta wait for the systems they need.
+-->
+<Decisions>
+  <Decision id="loa:hold_camp_feast" art="LOA/LoaArt/decision/hold_camp_feast" cooldownDays="60"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_hold_camp_feast_title}Hold a camp feast"
+            text="{=loa_hold_camp_feast_text}Roast an ox, broach the casks and let the company eat until they can't stand. A captain who feeds their men well is a captain they follow.">
+    <ShowIf><Condition type="is_adventurer" /></ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="800" />
+      <Condition type="provisions_at_least" value="10" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-800" />
+      <Effect type="add_provisions" value="-10" />
+      <Effect type="add_modifier" stat="party_morale" value="20" days="14" source="{=loa_hold_camp_feast_src}Camp feast" />
+      <Effect type="add_prestige" value="10" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:pay_bonus" art="LOA/LoaArt/decision/pay_bonus" cooldownDays="30"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_pay_bonus_title}Pay the men a bonus"
+            text="{=loa_pay_bonus_text}A purse of silver for every man in the company, for no reason but that they have earned it.">
+    <ShowIf><Condition type="is_adventurer" /></ShowIf>
+    <ValidIf><Condition type="gold_at_least" value="500" /></ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-500" />
+      <Effect type="add_modifier" stat="party_morale" value="12" days="10" source="{=loa_pay_bonus_src}A bonus paid" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:drill_company" art="LOA/LoaArt/decision/drill_company" cooldownDays="30"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_drill_company_title}Drill the company hard"
+            text="{=loa_drill_company_text}Dawn to dusk at the practice posts, with full kit and short rations. They'll hate you for a week and thank you in their next battle.">
+    <ShowIf><Condition type="is_adventurer" /></ShowIf>
+    <ValidIf>
+      <Condition type="men_at_least" value="10" />
+      <Condition type="provisions_at_least" value="5" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_provisions" value="-5" />
+      <Effect type="add_modifier" stat="battle_deaths" value="-20%" days="30" source="{=loa_drill_company_src}Hard drilling" />
+      <Effect type="add_modifier" stat="party_morale" value="-6" days="7" source="{=loa_drill_company_mood_src}Sore from drilling" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:seek_old_debts" art="LOA/LoaArt/decision/seek_old_debts" cooldownDays="30" setting="calradia"
+            category="{=loa_decision_cat_story}Stories"
+            title="{=loa_seek_old_debts_title}Put word out for old debts"
+            text="{=loa_seek_old_debts_text}Every tavern has someone who knows a lord's secret. Pay the right informants, and one of those secrets may be worth a fortune.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Not><Condition type="chain_active" chain="loa:oathbreaker" /></Not>
+      <Not><Condition type="chain_ended" chain="loa:oathbreaker" /></Not>
+    </ShowIf>
+    <ValidIf><Condition type="gold_at_least" value="100" /></ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-100" />
+    </Effects>
+  </Decision>
+
+  <!-- C24: landing. Founding needs a town or castle already in hand, taken as an independent company or a mercenary.
+       The costs are their own effects; can_found_realm guards them, since later effects run after a skipped one. -->
+  <Decision id="loa:found_realm" art="LOA/LoaArt/decision/found_realm" cooldownDays="30"
+            category="{=loa_decision_cat_realm}Realm"
+            title="{=loa_found_realm_title}Found a realm"
+            text="{=loa_found_realm_text}You hold walls of your own now, and men who would follow your banner anywhere. Raise it over your lands, call yourself a ruler, and let the kingdoms of Calradia decide what to make of you. A landed lord recruits from towns and villages again, but the free company's ways are over.">
+    <ShowIf>
+      <Condition type="landing_enabled" />
+      <Condition type="is_adventurer" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="can_found_realm" />
+      <Condition type="fiefs_at_least" value="1" />
+      <Condition type="clan_tier_at_least" value="3" />
+      <Condition type="prestige_at_least" value="400" />
+      <Condition type="gold_at_least" value="15000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="found_realm" />
+      <Effect type="add_gold" value="-15000" />
+      <Effect type="add_prestige" value="-400" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:abandon_realm" art="LOA/LoaArt/decision/abandon_realm" cooldownDays="365"
+            category="{=loa_decision_cat_realm}Realm"
+            title="{=loa_abandon_realm_title}Abandon your realm"
+            text="{=loa_abandon_realm_text}Halls, petitions, taxes and quarrelling vassals. Give it all away and take to the road again with the men who still ride with you. Your towns and castles go to the realm's lords, or to the ruler of their own people.">
+    <ShowIf>
+      <Condition type="landing_enabled" />
+      <Not><Condition type="is_adventurer" /></Not>
+    </ShowIf>
+    <ValidIf><Condition type="can_abandon_realm" /></ValidIf>
+    <Effects>
+      <Effect type="abandon_realm" />
+    </Effects>
+  </Decision>
+</Decisions>

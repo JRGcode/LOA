@@ -50,6 +50,36 @@ namespace LOA.Services
 
         /// <summary>C12: artifacts, their slots, wear and repairs. Off takes their bonuses and fame away; artifacts held are kept.</summary>
         bool ArtifactsEnabled { get; }
+
+        /// <summary>C23: bonuses from the player's personality traits. Off takes them away; the traits are kept.</summary>
+        bool TraitBonusesEnabled { get; }
+
+        /// <summary>C15: random events on the map. Off stops new random events; chain events and follow-ups still come.</summary>
+        bool EventsEnabled { get; }
+
+        /// <summary>C15: how often random events try to fire, 0 to 3 times the normal rate.</summary>
+        float EventFrequency { get; }
+
+        /// <summary>C16: the Decisions tab in the camp screen. Off hides it.</summary>
+        bool DecisionsEnabled { get; }
+
+        /// <summary>C17: story chains. Off stops new chains from starting; chains under way pause until it is back on.</summary>
+        bool ChainsEnabled { get; }
+
+        /// <summary>C21: secrets and favours, and LOA's dialogues. Off hides the Intrigue tab; favours already owed wait.</summary>
+        bool IntrigueEnabled { get; }
+
+        /// <summary>Phase 6: LOA's start screen on the main menu. Off hides the menu entry.</summary>
+        bool StartsEnabled { get; }
+
+        /// <summary>C24: founding and abandoning a realm. Off hides the realm decisions and stops landing following fiefs; the clan stays as it is.</summary>
+        bool LandingEnabled { get; }
+
+        /// <summary>C25: NPC adventurer companies that take contracts, travel and can be hired. Off stops new companies and freezes the ones there are.</summary>
+        bool NpcAdventurersEnabled { get; }
+
+        /// <summary>C25: the most NPC adventurer companies on the map at once.</summary>
+        int NpcAdventurerCap { get; }
     }
 
     /// <summary>The design's defaults: full lockdown.</summary>
@@ -84,5 +114,25 @@ namespace LOA.Services
         public bool ContractPartyColours { get; set; } = true;
 
         public bool ArtifactsEnabled { get; set; } = true;
+
+        public bool TraitBonusesEnabled { get; set; } = true;
+
+        public bool EventsEnabled { get; set; } = true;
+
+        public float EventFrequency { get; set; } = 1f;
+
+        public bool DecisionsEnabled { get; set; } = true;
+
+        public bool ChainsEnabled { get; set; } = true;
+
+        public bool IntrigueEnabled { get; set; } = true;
+
+        public bool StartsEnabled { get; set; } = true;
+
+        public bool LandingEnabled { get; set; } = true;
+
+        public bool NpcAdventurersEnabled { get; set; } = true;
+
+        public int NpcAdventurerCap { get; set; } = 15;
     }
 }

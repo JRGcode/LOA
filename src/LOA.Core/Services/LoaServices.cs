@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using LOA.Services.Content;
 using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
@@ -8,6 +9,7 @@ using LOA.Systems.Artifacts;
 using LOA.Systems.Bands;
 using LOA.Systems.Camp;
 using LOA.Systems.Contracts;
+using LOA.Systems.Events;
 using LOA.Systems.Prestige;
 using LOA.Systems.Provisions;
 using LOA.Systems.Rewards;
@@ -46,6 +48,22 @@ namespace LOA.Services
         private static IArtifactWorld? _artifactWorld;
         private static IArtifactNamer? _artifactNamer;
         private static double _daysInYear = DefaultDaysInYear;
+        private static EventState? _eventState;
+        private static FlagStore? _flags;
+        private static LOA.Systems.Decisions.DecisionState? _decisionState;
+        private static LOA.Systems.Chains.ChainState? _chainState;
+        private static LOA.Systems.Intrigue.IntrigueState? _intrigueState;
+        private static LOA.Systems.Intrigue.IIntrigueWorld? _intrigueWorld;
+        private static Action<ScriptLine>? _intrigueNotify;
+        private static IHeroWorld? _heroes;
+        private static IPlayerPartyWorld? _playerParty;
+        private static LOA.Systems.Starts.PendingStart? _pendingStart;
+        private static LOA.Systems.Landing.IRealmWorld? _realm;
+        private static Action<ScriptLine>? _landingNotify;
+        private static LOA.Systems.NpcAdventurers.NpcAdventurerState? _npcState;
+        private static LOA.Systems.NpcAdventurers.INpcWorld? _npcWorld;
+        private static Action<ScriptLine>? _npcNotify;
+        private static Func<ContractOffer, string>? _npcOfferName;
 
         /// <summary>Days in a campaign year in 1.5.7 (CampaignTime.DaysInYear), until the campaign sets it.</summary>
         public const double DefaultDaysInYear = 84;
@@ -87,10 +105,23 @@ namespace LOA.Services
                 Settlements = _settlements,
                 Spawner = _parties == null || _spawnRegistry == null ? null : Spawner,
                 Artifacts = ArtifactsOrNull,
+                Heroes = _heroes,
+                Flags = _flags,
+                Events = EventsOrNull,
+                Chains = ChainsOrNull,
+                Intrigue = IntrigueOrNull,
+                PlayerParty = _playerParty,
+                Provisions = _provisionStore == null || _troops == null ? null : Provisions,
+                Landing = LandingOrNull,
+                NpcAdventurers = NpcAdventurersOrNull,
             };
 
         /// <summary>The game's troops and the player's roster, as the band logic sees them.</summary>
         public static ITroopWorld Troops => _troops ?? throw new InvalidOperationException("LoaServices has no troop world.");
+
+        /// <summary>A troop's culture id from its troop id, for the starts' band offers. Null when there is no troop world.</summary>
+        public static Func<string, string?>? TroopCulture =>
+            _troops is ITroopWorld troops ? id => troops.GetTroop(id)?.CultureId : (Func<string, string?>?)null;
 
         /// <summary>The player's bands. Saved by BandsBehavior.</summary>
         public static BandLedger BandLedger => _bandLedger ?? throw new InvalidOperationException("LoaServices has no band ledger.");
@@ -185,6 +216,153 @@ namespace LOA.Services
         /// <summary>The game's side of artifacts (towns, items), or null outside a campaign.</summary>
         public static IArtifactWorld? ArtifactWorld => _artifactWorld;
 
+        /// <summary>Event cooldowns and the follow-up queue (C15). Saved by EventsBehavior.</summary>
+        public static EventState EventState => _eventState ?? throw new InvalidOperationException("LoaServices has no event state.");
+
+        /// <summary>Story flags set by events and chains (C15). Saved by EventsBehavior.</summary>
+        public static FlagStore Flags => _flags ?? throw new InvalidOperationException("LoaServices has no flag store.");
+
+        /// <summary>The events engine over the content and the state. A new, stateless service each time.</summary>
+        public static EventService Events => new EventService(_content?.Events, _content?.EventCategories, EventState, Random, Clock, NewScriptContext,
+            _settings.EventFrequency);
+
+        /// <summary><see cref="Events"/>, or null before the event state and the world are set.</summary>
+        public static EventService? EventsOrNull => _eventState == null || _world == null || _modifiers == null ? null : Events;
+
+        /// <summary>When each decision was last taken (C16). Saved by DecisionsBehavior.</summary>
+        public static LOA.Systems.Decisions.DecisionState DecisionState => _decisionState ?? throw new InvalidOperationException("LoaServices has no decision state.");
+
+        /// <summary>Decisions over the content and the state. A new, stateless service each time.</summary>
+        public static LOA.Systems.Decisions.DecisionService Decisions =>
+            new LOA.Systems.Decisions.DecisionService(_content?.Decisions, DecisionState, Clock, NewScriptContext, _settings.DecisionsEnabled);
+
+        /// <summary>The running and ended chains (C17). Saved by ChainsBehavior.</summary>
+        public static LOA.Systems.Chains.ChainState ChainState => _chainState ?? throw new InvalidOperationException("LoaServices has no chain state.");
+
+        /// <summary>Chains over the content and the state. A new, stateless service each time.</summary>
+        public static LOA.Systems.Chains.ChainService Chains =>
+            new LOA.Systems.Chains.ChainService(_content?.Chains, ChainState, Random, Clock, NewScriptContext, EventsOrNull, _settings.ChainsEnabled);
+
+        /// <summary><see cref="Chains"/>, or null before the chain state and the world are set.</summary>
+        public static LOA.Systems.Chains.ChainService? ChainsOrNull => _chainState == null || _world == null || _modifiers == null || _random == null ? null : Chains;
+
+        /// <summary>Secrets and favours (C21). Saved by IntrigueBehavior.</summary>
+        public static LOA.Systems.Intrigue.IntrigueState IntrigueState => _intrigueState ?? throw new InvalidOperationException("LoaServices has no intrigue state.");
+
+        /// <summary>Intrigue over the content and the state. A new, stateless service each time.</summary>
+        public static LOA.Systems.Intrigue.IntrigueService Intrigue =>
+            new LOA.Systems.Intrigue.IntrigueService(_content, IntrigueState, World, _heroes, _intrigueWorld, Modifiers, Random, Clock, NewScriptContext,
+                _intrigueNotify, _settings.IntrigueEnabled);
+
+        /// <summary><see cref="Intrigue"/>, or null before the intrigue state and the world are set.</summary>
+        public static LOA.Systems.Intrigue.IntrigueService? IntrigueOrNull =>
+            _intrigueState == null || _world == null || _modifiers == null || _random == null || _clock == null ? null : Intrigue;
+
+        /// <summary>Sets the game side of intrigue and where its messages go. Called when a campaign starts, and by tests.</summary>
+        public static void UseIntrigue(LOA.Systems.Intrigue.IIntrigueWorld? world, Action<ScriptLine>? notify)
+        {
+            _intrigueWorld = world;
+            _intrigueNotify = notify;
+        }
+
+        /// <summary>
+        /// Trait bonuses (C23) over the content and the modifier service, reading the player's traits from the game.
+        /// Null before the content and the modifier service are set. Tests build <see cref="LOA.Systems.Traits.TraitBonusService"/> themselves.
+        /// </summary>
+        public static LOA.Systems.Traits.TraitBonusService? TraitBonusesOrNull =>
+            _content == null || _modifiers == null
+                ? null
+                : new LOA.Systems.Traits.TraitBonusService(_content, _modifiers, LOA.Adapters.CampaignHeroes.PlayerTraitLevel, LOA.Adapters.CampaignHeroes.TraitLevelName);
+
+        /// <summary>
+        /// Founding and abandoning a realm (C24), over the realm world and the adventurer flag. Men without a band leave on
+        /// abandoning only while bands are on. Null before the realm world and the adventurer state are set.
+        /// </summary>
+        public static LOA.Systems.Landing.LandingService? LandingOrNull =>
+            _realm == null || _adventurers == null
+                ? null
+                : new LOA.Systems.Landing.LandingService(_realm, _adventurers, _settings.LandingEnabled,
+                    _settings.BandsEnabled ? _bandLedger : null, _settings.BandsEnabled ? _troops : null, _landingNotify);
+
+        /// <summary>Sets the player's clan and kingdom as landing sees them, and where its messages go. Called when a campaign starts, and by tests.</summary>
+        public static void UseRealm(LOA.Systems.Landing.IRealmWorld? realm, Action<ScriptLine>? notify)
+        {
+            _realm = realm;
+            _landingNotify = notify;
+        }
+
+        /// <summary>Every NPC adventurer company (C25). Saved by NpcAdventurerBehavior.</summary>
+        public static LOA.Systems.NpcAdventurers.NpcAdventurerState NpcAdventurerState =>
+            _npcState ?? throw new InvalidOperationException("LoaServices has no NPC adventurer state.");
+
+        /// <summary>
+        /// NPC adventurer companies (C25): spawning, the daily planner, hiring. They see the contract board only while contracts are on
+        /// and the contract world is set. A rival taking an offer the player saw schedules the rival event. Null before the NPC world is set.
+        /// </summary>
+        public static LOA.Systems.NpcAdventurers.NpcAdventurerService? NpcAdventurersOrNull =>
+            _npcState == null || _npcWorld == null || _random == null || _clock == null
+                ? null
+                : new LOA.Systems.NpcAdventurers.NpcAdventurerService(_npcState, _content, _npcWorld,
+                    _settings.ContractsEnabled && _contractState != null && _contractWorld != null && _contractJournal != null && _parties != null
+                        ? new LOA.Systems.NpcAdventurers.ContractBoardForNpcs(Contracts, _npcOfferName)
+                        : null,
+                    _random, _clock, _settings.NpcAdventurersEnabled, _settings.NpcAdventurerCap, _npcNotify, ScheduleRivalEvent);
+
+        /// <summary>Sets the game as NPC companies see it, where their messages go and how offers are named. Called when a campaign starts, and by tests.</summary>
+        public static void UseNpcAdventurers(LOA.Systems.NpcAdventurers.INpcWorld? world, Action<ScriptLine>? notify, Func<ContractOffer, string>? offerName = null)
+        {
+            _npcWorld = world;
+            _npcNotify = notify;
+            _npcOfferName = offerName;
+        }
+
+        private static void ScheduleRivalEvent(LOA.Systems.NpcAdventurers.NpcCompany company, LOA.Systems.NpcAdventurers.NpcOffer offer)
+        {
+            var events = EventsOrNull;
+            if (events == null || !events.Exists(LOA.Systems.NpcAdventurers.NpcAdventurerService.RivalEventId))
+            {
+                return;
+            }
+
+            var heroes = new Dictionary<string, string> { ["rival"] = company.HeroId };
+            var settlements = new Dictionary<string, string> { ["town"] = offer.TownId };
+            if (!events.Schedule(LOA.Systems.NpcAdventurers.NpcAdventurerService.RivalEventId, 0, null, heroes, settlements, out var reason))
+            {
+                LoaLog.Warn(LOA.Systems.NpcAdventurers.NpcAdventurerService.SystemName, "The rival event was not scheduled: " + reason);
+            }
+        }
+
+        /// <summary>Heroes' traits, relations and scope picks, or null outside a campaign.</summary>
+        public static IHeroWorld? Heroes => _heroes;
+
+        /// <summary>The player's party on the map for event scripts, or null outside a campaign.</summary>
+        public static IPlayerPartyWorld? PlayerParty => _playerParty;
+
+        /// <summary>Sets the heroes and the player's party events use. Called when a campaign starts, and by tests.</summary>
+        public static void UseEvents(IHeroWorld heroes, IPlayerPartyWorld? playerParty)
+        {
+            _heroes = heroes ?? throw new ArgumentNullException(nameof(heroes));
+            _playerParty = playerParty;
+        }
+
+        /// <summary>
+        /// The start chosen on LOA's start screen (Phase 6), kept from the main menu until the new game's character
+        /// creation takes it. <see cref="Initialize(IRandom, IGameClock)"/> leaves it alone, since the campaign starts
+        /// after it is chosen.
+        /// </summary>
+        public static LOA.Systems.Starts.PendingStart? PendingStart => _pendingStart;
+
+        /// <summary>Queues a start for the next new game, or clears it with null.</summary>
+        public static void QueueStart(LOA.Systems.Starts.PendingStart? start) => _pendingStart = start;
+
+        /// <summary>Takes the queued start, leaving none, so a later game doesn't pick it up again.</summary>
+        public static LOA.Systems.Starts.PendingStart? TakePendingStart()
+        {
+            var start = _pendingStart;
+            _pendingStart = null;
+            return start;
+        }
+
         /// <summary>True once a campaign (or a test) has set up the full set of services.</summary>
         public static bool IsReady => _random != null && _clock != null && _modifiers != null && _adventurers != null;
 
@@ -213,6 +391,12 @@ namespace LOA.Services
             _contractState = new ContractState();
             _rewardState = new RewardState();
             _artifactState = new ArtifactState();
+            _eventState = new EventState();
+            _flags = new FlagStore();
+            _decisionState = new LOA.Systems.Decisions.DecisionState();
+            _chainState = new LOA.Systems.Chains.ChainState();
+            _intrigueState = new LOA.Systems.Intrigue.IntrigueState();
+            _npcState = new LOA.Systems.NpcAdventurers.NpcAdventurerState();
         }
 
         /// <summary>Sets the game world conditions and effects use. Called when a campaign starts, and by tests.</summary>

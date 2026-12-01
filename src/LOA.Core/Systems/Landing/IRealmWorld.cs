@@ -1,0 +1,73 @@
+namespace LOA.Systems.Landing
+{
+    /// <summary>Where the player's clan stands with the kingdoms (C24).</summary>
+    public enum RealmStanding
+    {
+        /// <summary>In no kingdom.</summary>
+        Independent,
+
+        /// <summary>Serving a kingdom as a mercenary.</summary>
+        Mercenary,
+
+        /// <summary>A vassal of another clan's kingdom.</summary>
+        Vassal,
+
+        /// <summary>The ruling clan of a kingdom.</summary>
+        Ruler,
+    }
+
+    /// <summary>How a town or castle came into the player's hands, as landing cares about it (C24).</summary>
+    public enum FiefGain
+    {
+        /// <summary>Taken in a siege.</summary>
+        Captured,
+
+        /// <summary>Granted by a ruler or a vote, given, traded or handed over by the game.</summary>
+        Granted,
+
+        /// <summary>Any other way, such as a clan leaving a kingdom.</summary>
+        Other,
+    }
+
+    /// <summary>
+    /// The player's clan and its kingdom, as landing sees them (C24). Adapters/CampaignRealm in game; a fake in tests.
+    /// Kingdom creation differs between Bannerlord versions, so every game call for it sits behind this interface.
+    /// </summary>
+    public interface IRealmWorld
+    {
+        /// <summary>The player clan's string id, or null outside a campaign.</summary>
+        string? PlayerClanId { get; }
+
+        /// <summary>How many towns and castles the player's clan holds. Villages don't count.</summary>
+        int FiefCount { get; }
+
+        /// <summary>The player clan's tier.</summary>
+        int ClanTier { get; }
+
+        RealmStanding Standing { get; }
+
+        /// <summary>The name of the player's kingdom, or null when the clan is in none.</summary>
+        string? RealmName { get; }
+
+        /// <summary>True while the player's party is in a battle or a siege.</summary>
+        bool InEncounter { get; }
+
+        /// <summary>True while the player is held prisoner.</summary>
+        bool IsPrisoner { get; }
+
+        /// <summary>True when the player rules a kingdom that has votes waiting to be resolved.</summary>
+        bool HasPendingRealmDecisions { get; }
+
+        /// <summary>Creates a kingdom with the player's clan as its ruler, under a default name. False, with a reason, if it can't.</summary>
+        bool FoundRealm(out string realmName, out string reason);
+
+        /// <summary>Asks the player to name the realm they just founded. Does nothing where there is no game.</summary>
+        void AskRealmName();
+
+        /// <summary>
+        /// Gives up the throne if the player has one, leaves the kingdom, and gives away any town or castle still held.
+        /// <paramref name="fiefsGiven"/> counts the towns and castles given away after leaving. False, with a reason, if it can't.
+        /// </summary>
+        bool LeaveRealm(out int fiefsGiven, out string reason);
+    }
+}

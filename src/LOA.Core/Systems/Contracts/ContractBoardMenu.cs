@@ -120,7 +120,11 @@ namespace LOA.Systems.Contracts
 
             var service = LoaServices.Contracts;
             var elements = new List<InquiryElement>();
-            foreach (var offer in service.Board(town.StringId))
+            var board = service.Board(town.StringId);
+
+            // C25: NPC companies that take an offer the player has looked at become rivals.
+            service.State.MarkSeen(board.Select(o => o.Id));
+            foreach (var offer in board)
             {
                 var quote = service.Quote(offer);
                 if (quote != null)

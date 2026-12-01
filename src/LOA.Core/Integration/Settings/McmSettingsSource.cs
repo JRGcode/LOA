@@ -40,6 +40,26 @@ namespace LOA.Integration.Settings
 
         public bool ArtifactsEnabled => Current.ArtifactsEnabled;
 
+        public bool TraitBonusesEnabled => Current.TraitBonusesEnabled;
+
+        public bool EventsEnabled => Current.EventsEnabled;
+
+        public float EventFrequency => Current.EventFrequency;
+
+        public bool DecisionsEnabled => Current.DecisionsEnabled;
+
+        public bool ChainsEnabled => Current.ChainsEnabled;
+
+        public bool IntrigueEnabled => Current.IntrigueEnabled;
+
+        public bool StartsEnabled => Current.StartsEnabled;
+
+        public bool LandingEnabled => Current.LandingEnabled;
+
+        public bool NpcAdventurersEnabled => Current.NpcAdventurersEnabled;
+
+        public int NpcAdventurerCap => Current.NpcAdventurerCap;
+
 
         public bool ContractPartyColours => Current.ContractPartyColours;
 

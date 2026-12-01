@@ -55,6 +55,9 @@ namespace LOA.Services.Scripting.Builtins
     {
         private readonly string _id;
 
+        /// <summary>The scripted effect it runs, so tooltips can describe what's inside (C15).</summary>
+        public string Id => _id;
+
         public ScriptedEffectReference(ScriptArgs args)
         {
             _id = args.Require("id");

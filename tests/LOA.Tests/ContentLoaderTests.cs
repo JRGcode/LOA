@@ -150,13 +150,13 @@ namespace LOA.Tests
         public void UnknownRootsAndBadXmlAreSkippedAndTheRestLoads()
         {
             var a = Pack("ModA", "a");
-            Write(a, "events.xml", "<Events/>");
+            Write(a, "weather.xml", "<Weather/>");
             Write(a, "broken.xml", "<Scripts>\n<ScriptedCondition id=\"a:x\">\n</Scripts>");
             Scripts(a, "good.xml", $"<ScriptedCondition id=\"a:rich\">{Rich}</ScriptedCondition>");
 
             var set = Load(a);
 
-            Assert.Contains(set.Issues, i => i.IsWarning && i.File.EndsWith("events.xml") && i.Message.Contains("<Events>"));
+            Assert.Contains(set.Issues, i => i.IsWarning && i.File.EndsWith("weather.xml") && i.Message.Contains("<Weather>"));
             Assert.Contains(set.Issues, i => !i.IsWarning && i.File.EndsWith("broken.xml") && i.Line == 3);
             Assert.NotNull(set.FindCondition("a:rich"));
         }

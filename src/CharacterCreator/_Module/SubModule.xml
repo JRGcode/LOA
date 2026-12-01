@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Character Creator. Bannerlord.BuildResources replaces the $placeholders$ when it copies the module into the game.
+  It needs only the game's own modules. Mods that add picks to it load after it.
+-->
+<Module xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/BUTR/Bannerlord.XmlSchemas/master/SubModule.xsd">
+  <Id value="$moduleid$" />
+  <Name value="$modulename$" />
+  <Version value="v$version$" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+  <DependedModules>
+    <DependedModule Id="Native" DependentVersion="$gameversion$" />
+    <DependedModule Id="SandBoxCore" DependentVersion="$gameversion$" />
+    <DependedModule Id="Sandbox" DependentVersion="$gameversion$" />
+  </DependedModules>
+  <DependedModuleMetadatas>
+    <DependedModuleMetadata id="Native" order="LoadBeforeThis" version="$gameversion$.*" />
+    <DependedModuleMetadata id="SandBoxCore" order="LoadBeforeThis" version="$gameversion$.*" />
+    <DependedModuleMetadata id="Sandbox" order="LoadBeforeThis" version="$gameversion$.*" />
+  </DependedModuleMetadatas>
+  <SubModules>
+    <SubModule>
+      <Name value="$modulename$" />
+      <DLLName value="CharacterCreator.dll" />
+      <SubModuleClassType value="CharacterCreator.CreatorSubModule" />
+      <Tags />
+    </SubModule>
+  </SubModules>
+</Module>

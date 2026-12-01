@@ -9,7 +9,7 @@ namespace LOA.Services.Scripting.Builtins
     /// &lt;Effect type="add_gold" value="-500" [scope=".."]/&gt;
     /// </summary>
     [LoaEffect("add_gold")]
-    public sealed class AddGoldEffect : IEffect
+    public sealed class AddGoldEffect : IEffect, IDescribedScript
     {
         private readonly int _value;
         private readonly string? _scope;
@@ -37,6 +37,11 @@ namespace LOA.Services.Scripting.Builtins
             var after = context.World.GetGold(hero);
             return EffectResult.Done($"{hero} gold {before} -> {after}");
         }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            _scope == null || ScriptContext.NormalizeScopeName(_scope) == ScriptContext.Root
+                ? new ScriptLine("{=loa_fx_gold}{VALUE} gold", _value > 0, ("VALUE", ScriptLine.Signed(_value)))
+                : null;
     }
 
     /// <summary>
@@ -46,7 +51,7 @@ namespace LOA.Services.Scripting.Builtins
     /// &lt;Effect type="add_modifier" stat="party_speed" value="10%" [days="30"] source="{=loa_x}Name" [sourceId="mypack:x"]/&gt;
     /// </summary>
     [LoaEffect("add_modifier")]
-    public sealed class AddModifierEffect : IEffect
+    public sealed class AddModifierEffect : IEffect, IDescribedScript
     {
         private readonly string _stat;
         private readonly float _value;
@@ -99,6 +104,19 @@ namespace LOA.Services.Scripting.Builtins
             var modifier = new Modifier(_stat, _value, _kind, _sourceId ?? context.SourceId, _sourceName, endDay);
             context.Modifiers.Add(modifier);
             return EffectResult.Done($"added {modifier}");
+        }
+
+        public ScriptLine? Describe(ScriptContext context)
+        {
+            var value = _kind == ModifierKind.Percent
+                ? (_value * 100f).ToString("+0.#;-0.#;0", CultureInfo.InvariantCulture) + "%"
+                : _value.ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture);
+            var good = _value > 0f != StatKeys.LowerIsBetter(_stat);
+            var stat = "@stat:" + _stat;
+            return _days.HasValue
+                ? new ScriptLine("{=loa_fx_modifier_days}{VALUE} {STAT} for {DAYS} days", good, ("VALUE", value), ("STAT", stat),
+                    ("DAYS", _days.Value.ToString("0.#", CultureInfo.InvariantCulture)))
+                : new ScriptLine("{=loa_fx_modifier}{VALUE} {STAT}", good, ("VALUE", value), ("STAT", stat));
         }
     }
 }

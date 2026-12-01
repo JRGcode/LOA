@@ -217,12 +217,12 @@
   </Purpose>
 
   <!-- U01: the last three had upcoming="true" and no bonus until their contract kinds exist. They now give plain
-       bonuses that work today; the design's Path XP and Scheme power wait for those systems. -->
+       bonuses that work today. The design's Path XP and Scheme power are gone with Paths and schemes. -->
   <Purpose id="loa:scholar" order="40" art="LOA/LoaArt/purpose/scholar"
            name="{=loa_purpose_scholar_name}Scholar"
            description="{=loa_purpose_scholar_text}The company seeks old knowledge and the relics that hold it."
            contracts="{=loa_purpose_scholar_contracts}Artifact hunts and expeditions to ruins">
-    <Modifier stat="troop_battle_xp" value="0.10" />
+    <Modifier stat="hero_skill_xp" value="0.10" />
     <Modifier stat="party_healing" value="0.15" />
     <NameWord part="first" text="{=loa_camp_name_scholar_first_learned}Learned" />
     <NameWord part="first" text="{=loa_camp_name_scholar_first_lantern}Lantern" />
@@ -282,8 +282,8 @@
   </Officer>
   <Officer id="loa:master_at_arms" order="20" skill="Leadership" second_skill="Athletics" traits="Valor" art="LOA/LoaArt/officer/master_at_arms"
            name="{=loa_officer_master_at_arms_name}Master-at-arms"
-           description="{=loa_officer_master_at_arms_text}Drills the men every morning: the troops learn more from every fight.">
-    <Modifier stat="troop_battle_xp" min="0.02" max="0.30" />
+           description="{=loa_officer_master_at_arms_text}Drills the men every morning: fewer of them die in battle.">
+    <Modifier stat="battle_deaths" min="-0.02" max="-0.20" />
   </Officer>
   <Officer id="loa:chief_forager" order="30" skill="Steward" second_skill="Scouting" traits="Generosity" art="LOA/LoaArt/officer/chief_forager"
            name="{=loa_officer_chief_forager_name}Chief forager"
@@ -314,5 +314,10 @@
            name="{=loa_officer_chronicler_name}Chronicler"
            description="{=loa_officer_chronicler_text}Writes down the company's deeds and makes sure the right people read them. Opened by the command tent's second tier.">
     <Modifier stat="contract_prestige" min="0.02" max="0.25" />
+  </Officer>
+  <Officer id="loa:spymaster" order="90" skill="Roguery" second_skill="Charm" traits="Calculating" upgrade="loa:command_tent" tier="2" art="LOA/LoaArt/officer/spymaster"
+           name="{=loa_officer_spymaster_name}Spymaster"
+           description="{=loa_officer_spymaster_text}Runs the company's eyes and ears: the secrets of the great come to light.">
+    <Modifier stat="secret_reveal" min="1" max="10" kind="flat" />
   </Officer>
 </Camp>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Spawn templates: parties the PartySpawner puts on the map for contracts, events and schemes. A party's size
+  Spawn templates: parties the PartySpawner puts on the map for contracts, events and chains. A party's size
   is the player's party size x strength, raised by the owner's tier, kept between min and max. Its troops are
   rolled from the party template's stacks and the <Troop> entries, by weight. Hostile parties belong to a
   vanilla bandit clan. A spawn can't be merged: replace it whole, or remove it with mode="remove".

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  NPC adventurers (C25): the goals companies follow, and named adventurers who appear before generated ones. A
+  company with a "contracts" goal rides for offers on the contract boards the player uses; a "wander" goal rides
+  from town to town. Named adventurers start with their bands; generated ones get a goal by weight.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:include schemaLocation="shared/Scripting.xsd" />
+
+  <xs:simpleType name="AdventurerBehaviour">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="contracts"><xs:annotation><xs:documentation>Takes offers from the contract boards and buys bands with its pay.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="wander"><xs:annotation><xs:documentation>Rides from town to town and rests.</xs:documentation></xs:annotation></xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="AdventurerGoal">
+    <xs:attribute name="id" type="ContentId" use="required" />
+    <xs:attribute name="mode" type="ContentMode" />
+    <xs:attribute name="name" type="xs:string" use="required" />
+    <xs:attribute name="description" type="xs:string">
+      <xs:annotation><xs:documentation>What the leader says the company is after, in the meet line.</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="behaviour" type="AdventurerBehaviour" use="required" />
+    <xs:attribute name="weight" type="xs:nonNegativeInteger">
+      <xs:annotation><xs:documentation>How often a generated company takes this goal; 1 by default, up to 1000. 0 keeps it for named adventurers.</xs:documentation></xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="AdventurerBand">
+    <xs:attribute name="template" type="xs:string" use="required">
+      <xs:annotation><xs:documentation>A band id, e.g. "loa:imperial_legionaries".</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="count" type="xs:positiveInteger">
+      <xs:annotation><xs:documentation>How many of the band; 1 by default, up to 10.</xs:documentation></xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="NamedAdventurer">
+    <xs:sequence>
+      <xs:element name="Band" type="AdventurerBand" minOccurs="0" maxOccurs="unbounded" />
+    </xs:sequence>
+    <xs:attribute name="id" type="ContentId" use="required" />
+    <xs:attribute name="mode" type="ContentMode" />
+    <xs:attribute name="name" type="xs:string" use="required">
+      <xs:annotation><xs:documentation>The leader's name.</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="company" type="xs:string">
+      <xs:annotation><xs:documentation>The company's name; "&lt;leader&gt;'s Company" if missing.</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="culture" type="xs:string" />
+    <xs:attribute name="goal" type="ContentId" use="required" />
+    <xs:attribute name="spawnNear" type="xs:string">
+      <xs:annotation><xs:documentation>A settlement id it appears at, e.g. "town:tyal"; near the player if missing.</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="unique" type="xs:boolean">
+      <xs:annotation><xs:documentation>True by default: once gone, it never comes back.</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="gold" type="xs:nonNegativeInteger">
+      <xs:annotation><xs:documentation>The leader's starting gold; 1000 by default.</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="setting" type="xs:string" />
+  </xs:complexType>
+
+  <xs:element name="Adventurers">
+    <xs:complexType>
+      <xs:choice minOccurs="0" maxOccurs="unbounded">
+        <xs:element name="Goal" type="AdventurerGoal" />
+        <xs:element name="Adventurer" type="NamedAdventurer" />
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

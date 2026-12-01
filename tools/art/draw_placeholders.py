@@ -2,7 +2,7 @@
 
 Every image here is a stand-in at its final size, to be replaced by painted art. docs/art-needed.md lists them.
 Run: python tools/art/draw_placeholders.py [group ...] [--force]   (needs Pillow).
-Groups: camp, ui, purpose, attachment, officer, artifact; none means all. It only writes files that don't exist yet, so painted art that has
+Groups: camp, ui, purpose, attachment, officer, artifact, event; none means all. It only writes files that don't exist yet, so painted art that has
 replaced a placeholder is kept. --force overwrites every file in the groups named.
 Images are drawn at twice their size and scaled down, so edges stay smooth. A fixed seed keeps them the same
 from run to run.
@@ -21,6 +21,7 @@ PURPOSE = os.path.join(ROOT, "purpose")
 ATTACHMENT = os.path.join(ROOT, "attachment")
 OFFICER = os.path.join(ROOT, "officer")
 ARTIFACT = os.path.join(ROOT, "artifact")
+EVENT = os.path.join(ROOT, "event")
 FORCE = False
 S = 2  # supersampling
 
@@ -336,6 +337,13 @@ def icon_purpose(d):
     poly(d, [(18, 10), (52, 18), (18, 32)], RED, width=2)
 
 
+def icon_intrigue(d):
+    # A sealed letter: the envelope, its flap, and a red wax seal.
+    poly(d, [(8, 18), (56, 18), (56, 48), (8, 48)], CANVAS, width=3)
+    d.line(p(8, 18, 32, 36, 56, 18), fill=INK, width=2 * S)
+    d.ellipse(p(25, 29, 39, 43), fill=RED, outline=INK, width=2 * S)
+
+
 def plate(w=300, h=44):
     img, d = new(w, h)
     poly(d, [(14, 4), (w - 6, 4), (w - 6, h - 4), (14, h - 4)], (232, 220, 186, 240), outline=INK, width=2)
@@ -436,6 +444,7 @@ def draw_ui():
     tab_icon("tab_purpose", icon_purpose)
     tab_icon("tab_officers", icon_officers)
     tab_icon("tab_artifacts", icon_artifacts)
+    tab_icon("tab_intrigue", icon_intrigue)
     plate()
 
 
@@ -602,6 +611,13 @@ def off_chronicler(d):
         d.line(p(28, y, 54, y), fill=INK, width=1 * S)
     poly(d, [(76, 14), (82, 20), (56, 60), (52, 56)], (240, 236, 220, 255), width=1)
     d.line(p(54, 58, 48, 66), fill=INK, width=2 * S)
+
+
+def off_spymaster(d):
+    # An eye inside a hooded half-mask: the company's eyes and ears.
+    poly(d, [(18, 48), (34, 34), (62, 34), (78, 48), (62, 62), (34, 62)], INK, outline=GOLD, width=2)
+    d.ellipse(p(38, 38, 58, 58), fill=CANVAS, outline=GOLD, width=2 * S)
+    d.ellipse(p(44, 44, 52, 52), fill=RED, outline=INK, width=1 * S)
 
 
 def off_default(d):
@@ -776,10 +792,46 @@ def draw_officer():
     officer("paymaster", off_paymaster)
     officer("man_haggler", off_haggler)
     officer("chronicler", off_chronicler)
+    officer("spymaster", off_spymaster)
     officer("default", off_default)
 
 
-GROUPS = {"camp": draw_camp, "ui": draw_ui, "purpose": draw_purpose, "attachment": draw_attachment, "officer": draw_officer, "artifact": draw_artifact}
+def draw_event():
+    """The event window's backdrop (C15): 760x760, a road at dusk with a fire. The two characters stand over its
+    lower half, so the detail sits in the sky and the far hills."""
+    w = h = 760
+    img, d = new(w, h, (0, 0, 0, 255))
+    top, bottom = (46, 40, 62), (196, 120, 70)
+    for y in range(h * S):
+        t = min(1.0, y / (h * S * 0.62))
+        c = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3)) + (255,)
+        d.line([(0, y), (w * S, y)], fill=c)
+    d.ellipse(p(470, 300, 590, 420), fill=(240, 196, 120, 255))
+    rnd = random.Random(15)
+    for layer, (base, colour) in enumerate([(430, (92, 70, 82, 255)), (480, (66, 52, 60, 255)), (540, (44, 36, 40, 255))]):
+        pts = [(0, h)]
+        x = 0
+        while x <= w:
+            pts.append((x, base - rnd.randint(10, 60) + layer * 6))
+            x += rnd.randint(50, 110)
+        pts += [(w, base - 20), (w, h)]
+        d.polygon([(px * S, py * S) for px, py in pts], fill=colour)
+    d.rectangle(p(0, 560, w, h), fill=(34, 28, 26, 255))
+    d.polygon([(330 * S, 560 * S), (430 * S, 560 * S), (620 * S, h * S), (140 * S, h * S)], fill=(70, 56, 44, 255))
+    for i in range(6):
+        cx = 120 + i * 105 + rnd.randint(-20, 20)
+        d.line(p(cx, 470 - rnd.randint(0, 30), cx, 560), fill=(30, 26, 26, 255), width=5 * S)
+        d.ellipse(p(cx - 26, 420 - rnd.randint(0, 30), cx + 26, 490), fill=(30, 34, 30, 255))
+    d.ellipse(p(355, 640, 405, 660), fill=(30, 22, 18, 255))
+    poly(d, [(362, 650), (380, 600), (398, 650)], (236, 150, 60, 255), outline=None)
+    poly(d, [(370, 650), (380, 618), (390, 650)], (250, 214, 120, 255), outline=None)
+    glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse(p(300, 570, 460, 720), fill=(250, 160, 60, 70))
+    img = Image.alpha_composite(img, glow.filter(ImageFilter.GaussianBlur(30 * S)))
+    save(img, EVENT, "default")
+
+
+GROUPS = {"camp": draw_camp, "ui": draw_ui, "purpose": draw_purpose, "attachment": draw_attachment, "officer": draw_officer, "artifact": draw_artifact, "event": draw_event}
 
 if __name__ == "__main__":
     args = sys.argv[1:]

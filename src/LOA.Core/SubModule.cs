@@ -10,6 +10,7 @@ using LOA.Systems.Artifacts;
 using LOA.Systems.Bands;
 using LOA.Systems.Camp;
 using LOA.Systems.Contracts;
+using LOA.Systems.Events;
 using LOA.Systems.Modifiers;
 using LOA.Systems.Prestige;
 using LOA.Systems.Provisions;
@@ -19,6 +20,7 @@ using LOA.Systems.Spawning;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.Core;
+using TaleWorlds.Localization;
 using TaleWorlds.MountAndBlade;
 
 namespace LOA
@@ -36,9 +38,25 @@ namespace LOA
             LoaLog.Info("Core", $"Life of Adventure {typeof(SubModule).Assembly.GetName().Version} loaded");
             LoaServices.UseSettings(new McmSettingsSource());
 
+            // Character Creator is a separate, optional module: with it, a custom start's points go on its screen.
+            LOA.Integration.Creator.CreatorHookup.TryRegister();
+
             // C09: the contract map icons are a map view, added when the map screen is pushed. The event fires after
             // the screen is initialised (refs/1.5.7 ScreenManager.PushScreen), so MapScreen.AddMapView can build it.
             TaleWorlds.ScreenSystem.ScreenManager.OnPushScreen += LOA.UI.Contracts.ContractMapIconsView.AttachTo;
+
+            // C19: LOA's own new-game button, next to vanilla's SandBox (order 3, refs/1.5.7 SandBoxViewSubModule),
+            // disabled when vanilla's is and hidden when starts are switched off.
+            Module.CurrentModule.AddInitialStateOption(new InitialStateOption(
+                "LOANewGame",
+                new TextObject("{=loa_start_menu}Life of Adventure"),
+                4,
+                LOA.UI.Starts.StartScreenLayer.Open,
+                () => Module.CurrentModule.IsOnlyCoreContentEnabled
+                    ? (true, new TextObject("{=loa_start_menu_disabled}Disabled during installation."))
+                    : (false, null),
+                new TextObject("{=loa_start_menu_hint}Begin a new game as a featured character, a random adventurer or one you make."),
+                () => !LoaServices.Settings.StartsEnabled));
         }
 
         public override void OnGameInitializationFinished(Game game)
@@ -56,6 +74,9 @@ namespace LOA
             if (game.GameType is Campaign && LoaServices.IsReady)
             {
                 PartyScreenGuard.Register(game);
+
+                // Load the camp screen's art during the loading screen, not on the first open.
+                LOA.UI.Camp.LoaArtCache.PreloadAll();
             }
         }
 
@@ -78,6 +99,11 @@ namespace LOA
                 LoaServices.UseSettlements(new CampaignSettlements());
                 LoaServices.UseRewards(new CampaignRewards());
                 LoaServices.UseArtifacts(new CampaignArtifacts(), new GameArtifactNamer());
+                LoaServices.UseEvents(new CampaignHeroes(), new CampaignPlayerParty());
+                LoaServices.UseIntrigue(new CampaignIntrigue(), LOA.Systems.Intrigue.IntrigueBehavior.Notify);
+                LoaServices.UseRealm(new CampaignRealm(), LOA.Systems.Landing.LandingBehavior.Notify);
+                LoaServices.UseNpcAdventurers(new CampaignNpcAdventurers(LoaServices.Random), LOA.Systems.NpcAdventurers.NpcAdventurerBehavior.Notify,
+                    LOA.Systems.NpcAdventurers.NpcAdventurerBehavior.OfferName);
 
                 // Band troop ids are checked at session launch (BandsBehavior), once the game has loaded its troops.
                 ContentStartup.Reload(checkTroops: false);
@@ -98,6 +124,9 @@ namespace LOA
             base.OnApplicationTick(dt);
             CampHotkey.Tick();
             PurposePrompt.Tick(dt);
+            EventsBehavior.Tick(dt);
+            LOA.Systems.Intrigue.IntrigueBehavior.Tick(dt);
+            LOA.Systems.Starts.StartsBehavior.Tick(dt);
         }
 
         private static void RegisterModels(CampaignGameStarter starter)
@@ -117,6 +146,8 @@ namespace LOA
             starter.AddModel<PartySizeLimitModel>(new LoaPartySizeLimitModel());
             starter.AddModel<RansomValueCalculationModel>(new LoaRansomValueModel());
             starter.AddModel<CombatXpModel>(new LoaCombatXpModel());
+            starter.AddModel<CharacterStatsModel>(new LoaCharacterStatsModel());
+            starter.AddModel<GenericXpModel>(new LoaGenericXpModel());
         }
 
         private static void RegisterBehaviors(CampaignGameStarter starter)
@@ -134,7 +165,24 @@ namespace LOA
             starter.AddBehavior(new PrestigeBehavior());
             starter.AddBehavior(new ContractsBehavior());
             starter.AddBehavior(new RewardsBehavior());
+
+            // After contracts, so the contract state it listens to has loaded.
+            starter.AddBehavior(new EventsBehavior());
+            starter.AddBehavior(new LOA.Systems.Decisions.DecisionsBehavior());
+            starter.AddBehavior(new LOA.Systems.Chains.ChainsBehavior());
+            starter.AddBehavior(new LOA.Systems.Intrigue.IntrigueBehavior());
             starter.AddBehavior(new ArtifactsBehavior());
+            starter.AddBehavior(new LOA.Systems.Starts.StartsBehavior());
+
+            // After AdventurerBehavior, whose session launch loads the flag that landing settles.
+            starter.AddBehavior(new LOA.Systems.Landing.LandingBehavior());
+
+            // After ModifierBehavior, whose session launch restores the saved modifiers and clears the rest, so the
+            // trait bonuses (never saved) go back in after it.
+            starter.AddBehavior(new LOA.Systems.Traits.TraitsBehavior());
+
+            // After ContractsBehavior, whose session launch loads the board companies take offers from.
+            starter.AddBehavior(new LOA.Systems.NpcAdventurers.NpcAdventurerBehavior());
         }
     }
 }

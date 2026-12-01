@@ -1,0 +1,146 @@
+<!-- C15: the event window, a window over the map laid out after CK3's event window. Bound to
+     LOA.UI.Events.EventScreenVM by EventScreenView.
+     Top: the event's title on a plate, with its round icon on the left when it has one.
+     Left: one scroll with the event's text and, straight under it, its options (up to four), each a wide button with
+     its odds on the right and a tooltip of what it does. After a choice the options give way to the outcome: Success
+     or Failure for a check, the result text, what changed, and Continue.
+     Right: the event's art (LoaArtWidget, Modules/LOA/LoaArt). On the placeholder art the player and the event's
+     actor stand in front of it as 3D characters with their banners (CharacterTableauWidget bound to a HeroViewModel,
+     as vanilla's Clan/ClanMembers.xml does), their names under them. An event with its own painting shows no figures.
+     The window is vanilla's Frame1Brush; text styles are in GUI/Brushes/LoaEvent.xml.
+     Every container has a fixed size: a StretchToParent child of a ListPanel collapses to nothing. -->
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.6">
+      <Children>
+
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1500" SuggestedHeight="860" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Children>
+            <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1Brush" />
+
+            <!-- ==================== Right: art and the people in the event ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="760" SuggestedHeight="760" HorizontalAlignment="Right" MarginRight="40" MarginTop="60">
+              <Children>
+                <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@ArtPath" />
+                <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1.Border" />
+
+                <!-- The player, left -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="380" SuggestedHeight="700" HorizontalAlignment="Left" VerticalAlignment="Bottom" ClipContents="true" IsVisible="@ShowFigures">
+                  <Children>
+                    <CharacterTableauWidget DataSource="{Player}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="760" HorizontalAlignment="Center" VerticalAlignment="Bottom" PositionYOffset="60" BannerCodeText="@BannerCodeText" BodyProperties="@BodyProperties" CharStringId="@CharStringId" ClipContents="false" EquipmentCode="@EquipmentCode" IsFemale="@IsFemale" MountCreationKey="@MountCreationKey" StanceIndex="@StanceIndex" ArmorColor1="@ArmorColor1" ArmorColor2="@ArmorColor2" Race="@Race" IdleAction="@IdleAction" IdleFaceAnim="@IdleFaceAnim" DoNotUseCustomScale="true" IsEnabled="false" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" VerticalAlignment="Bottom" MarginBottom="14" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.55">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Event.Name.Text" Text="@PlayerNameText" />
+                      </Children>
+                    </Widget>
+                  </Children>
+                </Widget>
+
+                <!-- The actor, right -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="380" SuggestedHeight="700" HorizontalAlignment="Right" VerticalAlignment="Bottom" ClipContents="true" IsVisible="@ShowActor">
+                  <Children>
+                    <CharacterTableauWidget DataSource="{Actor}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="760" HorizontalAlignment="Center" VerticalAlignment="Bottom" PositionYOffset="60" BannerCodeText="@BannerCodeText" BodyProperties="@BodyProperties" CharStringId="@CharStringId" ClipContents="false" EquipmentCode="@EquipmentCode" IsFemale="@IsFemale" MountCreationKey="@MountCreationKey" StanceIndex="@StanceIndex" ArmorColor1="@ArmorColor1" ArmorColor2="@ArmorColor2" Race="@Race" IdleAction="@IdleAction" IdleFaceAnim="@IdleFaceAnim" DoNotUseCustomScale="true" IsEnabled="false" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" VerticalAlignment="Bottom" MarginBottom="14" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.55">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Event.Name.Text" Text="@ActorNameText" />
+                      </Children>
+                    </Widget>
+                  </Children>
+                </Widget>
+              </Children>
+            </Widget>
+
+            <!-- ==================== Top left: icon and title ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="96" SuggestedHeight="96" MarginLeft="36" MarginTop="30" IsVisible="@HasIcon">
+              <Children>
+                <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@IconPath" />
+              </Children>
+            </Widget>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="70" MarginLeft="140" MarginTop="44" IsVisible="@HasIcon">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Title.Text" Brush.FontSize="34" Brush.TextHorizontalAlignment="Left" Text="@TitleText" />
+              </Children>
+            </Widget>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="640" SuggestedHeight="70" MarginLeft="50" MarginTop="44" IsVisible="@HasNoIcon">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Title.Text" Brush.FontSize="34" Brush.TextHorizontalAlignment="Left" Text="@TitleText" />
+              </Children>
+            </Widget>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="640" SuggestedHeight="2" MarginLeft="50" MarginTop="124" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.5" />
+
+            <!-- ==================== Left: the text, then the options or Continue ==================== -->
+            <!-- One scroll holds both, so the options sit right under the text however long it is. Every child of the
+                 stack has a fixed width: a StretchToParent child of a ListPanel collapses. IsVisible on the options
+                 sits on a wrapper: on the ListPanel itself it would bind to the Options list, not this view model. -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="640" SuggestedHeight="680" MarginLeft="50" MarginTop="140">
+              <Children>
+                <ScrollablePanel Id="BodyScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" InnerPanel="BodyClip\BodyInner" ClipRect="BodyClip" AutoHideScrollBars="true" VerticalScrollbar="..\BodyScrollbar">
+                  <Children>
+                    <Widget Id="BodyClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                      <Children>
+                        <ListPanel Id="BodyInner" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                          <Children>
+                                <RichTextWidget WidthSizePolicy="Fixed" SuggestedWidth="626" HeightSizePolicy="CoverChildren" Brush="Loa.Event.Body.Text" Text="@BodyText" IsVisible="@IsChoosing" />
+                                <ListPanel WidthSizePolicy="Fixed" SuggestedWidth="626" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@IsResult">
+                                  <Children>
+                                    <RichTextWidget WidthSizePolicy="Fixed" SuggestedWidth="626" HeightSizePolicy="CoverChildren" Brush="Loa.Event.Check.Text" Text="@CheckText" IsVisible="@HasCheck" MarginBottom="10" />
+                                    <RichTextWidget WidthSizePolicy="Fixed" SuggestedWidth="626" HeightSizePolicy="CoverChildren" Brush="Loa.Event.Body.Text" Text="@ResultText" MarginBottom="14" />
+                                    <RichTextWidget WidthSizePolicy="Fixed" SuggestedWidth="626" HeightSizePolicy="CoverChildren" Brush="Loa.Event.Body.Text" Text="@ResultLinesText" />
+                                  </Children>
+                                </ListPanel>
+
+                            <!-- The options -->
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="626" MarginTop="26" IsVisible="@IsChoosing">
+                              <Children>
+                                <ListPanel DataSource="{Options}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <ItemTemplate>
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="626" SuggestedHeight="64" MarginBottom="10">
+                                      <Children>
+                                        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" IsEnabled="@IsOptionEnabled" Command.Click="ExecuteChoose">
+                                          <Children>
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="22" MarginRight="90" Brush="Loa.Event.Option.Text" Text="@OptionText" IsVisible="@IsPlain" />
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="22" MarginRight="90" Brush="Loa.Event.Option.Text" Brush.FontColor="#C9A0E8FF" Text="@OptionText" IsVisible="@IsFavour" />
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="22" MarginRight="90" Brush="Loa.Event.Option.Text" Brush.FontColor="#E8C16AFF" Text="@OptionText" IsVisible="@IsTraitOption" />
+                                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="80" HorizontalAlignment="Right" MarginRight="16" Brush="Loa.Event.Odds.Text" Text="@OddsText" IsVisible="@HasOdds" />
+                                            <HintWidget DataSource="{Hint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                          </Children>
+                                        </ButtonWidget>
+                                        <HintWidget DataSource="{Hint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                      </Children>
+                                    </Widget>
+                                  </ItemTemplate>
+                                </ListPanel>
+                              </Children>
+                            </Widget>
+
+                            <!-- Continue, after a choice -->
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="626" SuggestedHeight="64" MarginTop="26" IsVisible="@IsResult">
+                              <Children>
+                                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteContinue">
+                                      <Children>
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Text="@ContinueText" />
+                                      </Children>
+                                    </ButtonWidget>
+                              </Children>
+                            </Widget>
+                          </Children>
+                        </ListPanel>
+                      </Children>
+                    </Widget>
+                  </Children>
+                </ScrollablePanel>
+                <ScrollbarWidget Id="BodyScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" MarginRight="-14" AlignmentAxis="Vertical" Handle="BodyScrollbarHandle" MaxValue="100" MinValue="0">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" AlphaFactor="0.6" />
+                    <ImageWidget Id="BodyScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="40" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                  </Children>
+                </ScrollbarWidget>
+              </Children>
+            </Widget>
+
+          </Children>
+        </Widget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

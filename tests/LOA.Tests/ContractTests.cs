@@ -524,6 +524,44 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void SeenOffersAreMarkedSavedAndDroppedWithTheOffer()
+        {
+            Use();
+            var offer = Post();
+            Assert.False(_state.WasSeen(offer.Id));
+            _state.MarkSeen(new[] { offer.Id, "loa_offer_999" });
+            Assert.True(_state.WasSeen(offer.Id));
+            Assert.False(_state.WasSeen("loa_offer_999"));
+
+            var loaded = new ContractState();
+            Assert.Equal(0, loaded.Load(_state.Save()));
+            Assert.True(loaded.WasSeen(offer.Id));
+
+            _clock.Now += ContractService.OfferDays;
+            Service().Board("town_a");
+            Assert.False(_state.WasSeen(offer.Id));
+            Assert.DoesNotContain(_state.Save(), l => l.StartsWith("S|", StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public void ACompanyTakesAnOfferOffTheBoardAtItsBasePay()
+        {
+            Use();
+            var offer = Post();
+            _state.MarkSeen(new[] { offer.Id });
+            var board = new LOA.Systems.NpcAdventurers.ContractBoardForNpcs(Service());
+            var seen = Assert.Single(board.Offers());
+            Assert.True(seen.SeenByPlayer);
+            Assert.True(seen.EnemyMen > 0);
+            Assert.True(seen.Gold > 0);
+
+            Assert.NotNull(board.Take(offer.Id));
+            Assert.Empty(Service().Board("town_a"));
+            Assert.Null(board.Take(offer.Id));
+            Assert.False(Service().Accept(offer.Id).Ok);
+        }
+
+        [Fact]
         public void NoBoardOutsideATownOrWithNoVillages()
         {
             Use();

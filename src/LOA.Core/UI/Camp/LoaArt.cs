@@ -63,8 +63,52 @@ namespace LOA.UI.Camp
             }
         }
 
+        /// <summary>
+        /// Loads every PNG under LOA's own LoaArt folder and has the engine upload it now, so the camp screen
+        /// doesn't open with empty panels while its art streams in. Called while a save or new campaign loads
+        /// (SubModule.OnGameInitializationFinished). The engine loads textures in the background and draws
+        /// nothing until they arrive; PreloadTexture(blocking: true) waits for each one (refs/1.5.7
+        /// TaleWorlds.Engine/Texture.cs). The cache lasts the whole session, so later loads skip what is done.
+        /// </summary>
+        public static void PreloadAll()
+        {
+            try
+            {
+                var module = ModuleHelper.GetModuleInfo(ModuleId);
+                var root = module == null ? null : Path.Combine(module.FolderPath, ArtFolder);
+                if (root == null || !Directory.Exists(root))
+                {
+                    LoaLog.Warn("Camp", $"No {ArtFolder} folder to preload art from");
+                    return;
+                }
+
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                var count = 0;
+                foreach (var file in Directory.GetFiles(root, "*.png", SearchOption.AllDirectories))
+                {
+                    var relative = file.Substring(root.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                    var path = ModuleId + "/" + ArtFolder + "/" + Path.ChangeExtension(relative, null).Replace(Path.DirectorySeparatorChar, '/');
+                    if (Load(path, preload: true) != null)
+                    {
+                        count++;
+                    }
+                }
+
+                LoaLog.Info("Camp", $"Preloaded {count} art files in {watch.ElapsedMilliseconds} ms");
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error("Camp", "Preloading the camp art failed; it will load when first shown", ex);
+            }
+        }
+
         /// <summary>The texture for a path, loading it the first time. Null if it can't be loaded.</summary>
-        public static Texture? Get(string? path)
+        public static Texture? Get(string? path) => Load(path, preload: false);
+
+        private const string ModuleId = "LOA";
+        private const string ArtFolder = "LoaArt";
+
+        private static Texture? Load(string? path, bool preload)
         {
             if (string.IsNullOrEmpty(path))
             {
@@ -100,6 +144,11 @@ namespace LOA.UI.Camp
                         // Each texture needs its own name: the renderer keys materials by it, so unnamed
                         // textures all draw as the last one loaded. Vanilla's AvatarThumbnailCache names its own.
                         engineTexture.Name = "loa_art_" + path!.Replace('/', '_');
+                        if (preload)
+                        {
+                            engineTexture.PreloadTexture(true);
+                        }
+
                         texture = new Texture(new EngineTexture(engineTexture));
                     }
                     else

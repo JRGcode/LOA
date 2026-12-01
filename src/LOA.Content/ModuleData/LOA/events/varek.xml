@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  C20: Varek the Exile's events (Overview, Start screen in the design doc). The intro fires the day after a game
+  begun as Varek starts (starts/starts.xml); the rest are scenes in his chain, "Varek Reclaims Tyal"
+  (chains/varek.xml), and only fire from it. Every option is open to every character.
+-->
+<Events>
+  <Event id="loa:varek_intro" art="LOA/LoaArt/event/varek_intro" trigger="followup" setting="calradia" category="loa:story"
+         title="{=loa_varek_intro_title}The Exile's Road"
+         text="{=loa_varek_intro_text}Varek wakes before dawn, as he has every day since he was a boy riding out of Tyal behind his father's cart. The men are already at the fire. They followed him for the pay, most of them, and a few for the story. To take back Tyal he will need more than a few. Old Jarl Haldvar in Varcheg once swore he owed Varek's father a life. It is time to find out what that oath is worth.">
+    <Option id="vow" text="{=loa_varek_intro_vow}Swear it in front of the men: Tyal, or the grave." trait="valor" traitXp="30"
+            tooltip="{=loa_varek_intro_vow_tip}Your company's morale rises for a time."
+            resultText="{=loa_varek_intro_vow_ok}The men roar. One of them bangs his shield until the horses stamp.">
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="8" days="10" source="{=loa_varek_intro_vow_src}Varek's vow" />
+      </Effects>
+    </Option>
+    <Option id="plan" text="{=loa_varek_intro_plan}Say nothing. Study the map and count the coin." trait="calculating" traitXp="30"
+            tooltip="{=loa_varek_intro_plan_tip}You find a little more coin than you thought you had."
+            resultText="{=loa_varek_intro_plan_ok}By the time the fire is out, you know the road to Varcheg and what it will cost.">
+      <Effects>
+        <Effect type="add_gold" value="300" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:varek_allies" art="LOA/LoaArt/event/varek_allies" trigger="followup" setting="calradia" category="loa:story"
+         title="{=loa_varek_allies_title}Haldvar's Hall"
+         text="{=loa_varek_allies_text}Jarl Haldvar is older than you remember, and his hall is colder. He listens to your claim with his hands folded over his belly. 'Your father saved my life on the ice at Omor,' he says at last. 'I have not forgotten. But I am not the only one who has heard Tyal is weakly held. There is a company calling itself the Grey Wolves asking the same questions you are.'">
+    <Option id="oath" text="{=loa_varek_allies_oath}Hold him to his oath. A life for a life." trait="honor" traitXp="20"
+            tooltip="{=loa_varek_allies_oath_tip}Haldvar's huscarls drill your men for two months: fewer of them die in battle."
+            resultText="{=loa_varek_allies_oath_ok}Haldvar sighs and nods. His huscarls will drill your men, and his name will open doors.">
+      <Effects>
+        <Effect type="add_modifier" stat="battle_deaths" value="-15%" days="60" source="{=loa_varek_allies_oath_src}Haldvar's huscarls" />
+        <Effect type="set_flag" flag="loa:varek_has_allies" />
+      </Effects>
+    </Option>
+    <Option id="gold" text="{=loa_varek_allies_gold}Offer him a share of Tyal's tolls once it's yours." trait="calculating" traitXp="20"
+            tooltip="{=loa_varek_allies_gold_tip}Haldvar lends you gold against the claim."
+            resultText="{=loa_varek_allies_gold_ok}'Tolls I understand,' Haldvar says, and sends for his steward.">
+      <Effects>
+        <Effect type="add_gold" value="1500" />
+        <Effect type="set_flag" flag="loa:varek_has_allies" />
+      </Effects>
+    </Option>
+    <Option id="leave" text="{=loa_varek_allies_leave}Thank him, and ask nothing. You will do this yourself." trait="valor" traitXp="20"
+            resultText="{=loa_varek_allies_leave_ok}Haldvar looks almost relieved. He wishes you luck, and means it." />
+  </Event>
+
+  <Event id="loa:varek_rival_word" art="LOA/LoaArt/event/varek_rival_word" trigger="followup" setting="calradia" category="loa:story"
+         title="{=loa_varek_rival_word_title}The Grey Wolves"
+         text="{=loa_varek_rival_word_text}A shepherd flags you down on the road. Riders came through his valley yesterday, he says, asking after a Sturgian with an old axe and a claim on Tyal. Their captain wears a grey pelt and pays in silver. They are not far behind you.">
+    <Option id="turn" text="{=loa_varek_rival_word_turn}Turn and meet them. Let them find what they're looking for." trait="valor" traitXp="20"
+            tooltip="{=loa_varek_rival_word_turn_tip}Beat the Grey Wolves before they give up the hunt."
+            resultText="{=loa_varek_rival_word_turn_ok}You give the shepherd a coin and set your men in order." />
+    <Option id="ready" text="{=loa_varek_rival_word_ready}Find good ground and make them come to you." trait="calculating" traitXp="20"
+            tooltip="{=loa_varek_rival_word_ready_tip}Your men rest and dig in: morale rises for a few days. Beat the Grey Wolves before they give up the hunt.">
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_varek_rival_word_ready_src}Good ground" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:varek_choice" art="LOA/LoaArt/event/varek_choice" trigger="followup" setting="calradia" category="loa:story"
+         title="{=loa_varek_choice_title}The Price of Tyal"
+         text="{=loa_varek_choice_text}The Grey Wolves are scattered, and among their captain's things you find a letter. A merchant house in Varcheg has offered to buy the claim on Tyal, from whoever holds it, for more gold than your father ever saw. Your men watch you read it. Some of them have families. Some of them have only you.">
+    <Option id="retake" text="{=loa_varek_choice_retake}Burn the letter. Tyal is not for sale. March on it." trait="valor" traitXp="50"
+            tooltip="{=loa_varek_choice_retake_tip}Travel to Tyal and make your claim at its gates. Great renown if you get there."
+            resultText="{=loa_varek_choice_retake_ok}The letter curls in the fire. Nobody says a word, but nobody leaves, either." />
+    <Option id="sell" text="{=loa_varek_choice_sell}Sell it. A claim is just a word; gold feeds men." trait="-honor" traitXp="30"
+            tooltip="{=loa_varek_choice_sell_tip}The chain ends: you gain a great deal of gold and lose some renown."
+            resultText="{=loa_varek_choice_sell_ok}You sign your father's name for the last time." />
+  </Event>
+
+  <Event id="loa:varek_tyal_gates" art="LOA/LoaArt/event/varek_tyal_gates" trigger="followup" setting="calradia" category="loa:story"
+         title="{=loa_varek_tyal_gates_title}The Gates of Tyal"
+         text="{=loa_varek_tyal_gates_text}Tyal looks smaller than it did when you were a boy. The gate where your father's cart rolled out is still there, the same crack in the lintel. The townsfolk come out to see the company with the old axe banner, and some of the old ones know it.">
+    <Option id="speak" text="{=loa_varek_tyal_gates_speak}Ride to the square and name yourself, and your father." trait="honor" traitXp="30"
+            resultText="{=loa_varek_tyal_gates_speak_ok}An old woman calls your grandfather's name. Then another voice, and another." />
+    <Option id="banner" text="{=loa_varek_tyal_gates_banner}Raise the banner over the gate and let them come to you." trait="valor" traitXp="30"
+            resultText="{=loa_varek_tyal_gates_banner_ok}By evening the square is full, and the town's lord has sent to ask what you want." />
+  </Event>
+</Events>

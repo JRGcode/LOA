@@ -1,0 +1,184 @@
+using System.Collections.Generic;
+
+namespace LOA.Systems.NpcAdventurers
+{
+    /// <summary>What a new company is made from. Null fields are the adapter's choice.</summary>
+    public sealed class NpcSpawnSpec
+    {
+        /// <summary>The culture id ("empire"), or null for a random main culture.</summary>
+        public string? CultureId { get; set; }
+
+        /// <summary>The leader's name text ("{=loa_...}Name"), or null for one from the culture's names.</summary>
+        public string? HeroName { get; set; }
+
+        /// <summary>The company's name text, or null for "&lt;leader&gt;'s Company".</summary>
+        public string? CompanyName { get; set; }
+
+        /// <summary>The settlement it appears at, or null for a town near the player.</summary>
+        public string? NearSettlementId { get; set; }
+
+        /// <summary>
+        /// With no <see cref="NearSettlementId"/>: true for a random town of the company's culture (any town if it has none),
+        /// so daily spawns spread over the map; false for the town nearest the player.
+        /// </summary>
+        public bool AnyTown { get; set; }
+
+        public int Gold { get; set; }
+
+        /// <summary>The men it starts with, as (troop id, count). Empty for the adapter's default: the culture's basic troops.</summary>
+        public List<(string TroopId, int Count)> Troops { get; } = new List<(string, int)>();
+
+        /// <summary>How many men to start with when <see cref="Troops"/> is empty.</summary>
+        public int DefaultMen { get; set; }
+    }
+
+    /// <summary>The game objects a new company was given.</summary>
+    public sealed class NpcCreated
+    {
+        public NpcCreated(string heroId, string clanId, string partyId, string cultureId)
+        {
+            HeroId = heroId;
+            ClanId = clanId;
+            PartyId = partyId;
+            CultureId = cultureId;
+        }
+
+        public string HeroId { get; }
+
+        public string ClanId { get; }
+
+        public string PartyId { get; }
+
+        public string CultureId { get; }
+    }
+
+    /// <summary>
+    /// The game, as NPC companies see it. The campaign version is Adapters/CampaignNpcAdventurers; tests use a fake map.
+    /// Party creation and orders change between game versions, so they stay behind this interface.
+    /// </summary>
+    public interface INpcWorld
+    {
+        /// <summary>Makes the hero, clan and party. Null, with a reason, if it can't.</summary>
+        NpcCreated? Create(NpcSpawnSpec spec, out string reason);
+
+        /// <summary>True while the hero is alive and not a prisoner.</summary>
+        bool HeroActive(string heroId);
+
+        /// <summary>The id of the party the hero leads now, or null if they lead none.</summary>
+        string? PartyOf(string heroId);
+
+        /// <summary>Men in the party, wounded included. 0 if the party is gone.</summary>
+        int Men(string partyId);
+
+        int Gold(string heroId);
+
+        void ChangeGold(string heroId, int amount);
+
+        int PlayerGold { get; }
+
+        void ChangePlayerGold(int amount);
+
+        /// <summary>The town the party is in, or null.</summary>
+        string? TownOf(string partyId);
+
+        /// <summary>Map distance from the party to the settlement, or a large number if either is missing.</summary>
+        float Distance(string partyId, string settlementId);
+
+        /// <summary>Map distance from the party to the player's party, or a large number.</summary>
+        float DistanceToPlayer(string partyId);
+
+        /// <summary>The towns nearest the party, nearest first.</summary>
+        IReadOnlyList<string> TownsNear(string partyId, int count);
+
+        /// <summary>Orders the party to ride to the settlement and enter it.</summary>
+        void GoTo(string partyId, string settlementId);
+
+        /// <summary>Orders the party to follow the player and join their battles.</summary>
+        void FollowPlayer(string partyId);
+
+        /// <summary>Stops following the player and holds where it is (or patrols its town).</summary>
+        void Release(string partyId, string? nearTownId);
+
+        /// <summary>Puts LOA's control back on a loaded party: no AI decisions of its own, quest-owned.</summary>
+        void Relock(string partyId);
+
+        void AddTroops(string partyId, string troopId, int count);
+
+        /// <summary>Loses about this share of the party's regular men (a failed contract).</summary>
+        void LoseMen(string partyId, float share);
+
+        /// <summary>A troop's recruit price.</summary>
+        int TroopCost(string troopId);
+
+        /// <summary>A troop's culture id, or null.</summary>
+        string? TroopCulture(string troopId);
+
+        /// <summary>The culture ids a generated company can have.</summary>
+        IReadOnlyList<string> Cultures();
+
+        void AddRenown(string clanId, float amount);
+
+        /// <summary>The leader's name, for messages.</summary>
+        string HeroName(string heroId);
+
+        /// <summary>The company's (clan's) name, for messages.</summary>
+        string CompanyName(string clanId);
+
+        /// <summary>A settlement's name, for messages.</summary>
+        string SettlementName(string settlementId);
+
+        /// <summary>
+        /// Takes the company out of the game: removes its party, then its hero unless they are a prisoner, then its
+        /// clan once nobody is left in it.
+        /// </summary>
+        void Remove(string heroId, string clanId, string partyId);
+    }
+
+    /// <summary>An offer on the board, as a company weighs it.</summary>
+    public sealed class NpcOffer
+    {
+        public NpcOffer(string id, string townId, string templateId, int tier, int gold, int prestige, int enemyMen, bool seenByPlayer, string name = "")
+        {
+            Name = name.Length > 0 ? name : templateId;
+            Id = id;
+            TownId = townId;
+            TemplateId = templateId;
+            Tier = tier;
+            Gold = gold;
+            Prestige = prestige;
+            EnemyMen = enemyMen;
+            SeenByPlayer = seenByPlayer;
+        }
+
+        public string Id { get; }
+
+        public string TownId { get; }
+
+        public string TemplateId { get; }
+
+        public int Tier { get; }
+
+        /// <summary>The base pay, without the player's own bonuses.</summary>
+        public int Gold { get; }
+
+        public int Prestige { get; }
+
+        public int EnemyMen { get; }
+
+        /// <summary>True if the player has looked at a board that listed it.</summary>
+        public bool SeenByPlayer { get; }
+
+        /// <summary>The contract's title as the board shows it, for messages.</summary>
+        public string Name { get; }
+    }
+
+    /// <summary>The contract board the player uses, as companies see it. The campaign version wraps ContractService.</summary>
+    public interface INpcBoard
+    {
+        /// <summary>Every offer still posted.</summary>
+        IReadOnlyList<NpcOffer> Offers();
+
+        /// <summary>Takes the offer off the board for a company. Null if it is gone.</summary>
+        NpcOffer? Take(string offerId);
+    }
+}

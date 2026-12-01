@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Character Creator: a stand-alone Bannerlord module that replaces vanilla's step-by-step character creation
+       with one screen. It has no LOA code in it and works on its own; other mods (LOA among them) add their own
+       picks to its left column through CharacterCreator.Api. Kept apart so it can ship as its own mod. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>CharacterCreator</AssemblyName>
+    <RootNamespace>CharacterCreator</RootNamespace>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+
+    <!-- Read by Bannerlord.BuildResources to fill SubModule.xml and name the module folder. -->
+    <ModuleId>CharacterCreator</ModuleId>
+    <ModuleName>Character Creator</ModuleName>
+
+    <!-- Same as LOA.Core: only -p:DeployToGame=true copies the module into the game. -->
+    <DisableModuleCopy Condition="'$(DeployToGame)' != 'true'">true</DisableModuleCopy>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LOA.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Bannerlord.BuildResources" Version="1.1.0.129" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="Nullable" Version="1.3.1" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+    <PackageReference Include="IsExternalInit" Version="1.0.3" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+
+    <!-- Game assemblies for the pinned version. No community libraries: the module needs none. -->
+    <PackageReference Include="Bannerlord.ReferenceAssemblies.Core" Version="$(ReferenceAssembliesVersion)" PrivateAssets="all" />
+    <PackageReference Include="Bannerlord.ReferenceAssemblies.Native" Version="$(ReferenceAssembliesVersion)" PrivateAssets="all" />
+    <PackageReference Include="Bannerlord.ReferenceAssemblies.SandBox" Version="$(ReferenceAssembliesVersion)" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
