@@ -640,6 +640,20 @@
     <NameWord part="second" text="{=loa_camp_cname_khuzait_second_horses}Horses" />
     <NameWord part="second" text="{=loa_camp_cname_khuzait_second_wind}Wind" />
   </CultureNames>
+  <CultureNames id="loa:names_nord" culture="nord" setting="calradia">
+    <NameWord part="first" text="{=loa_camp_cname_nord_first_salt}Salt" />
+    <NameWord part="first" text="{=loa_camp_cname_nord_first_sea}Sea" />
+    <NameWord part="first" text="{=loa_camp_cname_nord_first_fjord}Fjord" />
+    <NameWord part="first" text="{=loa_camp_cname_nord_first_rune}Rune" />
+    <NameWord part="first" text="{=loa_camp_cname_nord_first_whale}Whale" />
+    <NameWord part="first" text="{=loa_camp_cname_nord_first_tide}Tide" />
+    <NameWord part="second" text="{=loa_camp_cname_nord_second_raiders}Raiders" />
+    <NameWord part="second" text="{=loa_camp_cname_nord_second_keels}Keels" />
+    <NameWord part="second" text="{=loa_camp_cname_nord_second_shields}Shields" />
+    <NameWord part="second" text="{=loa_camp_cname_nord_second_huscarls}Huscarls" />
+    <NameWord part="second" text="{=loa_camp_cname_nord_second_skalds}Skalds" />
+    <NameWord part="second" text="{=loa_camp_cname_nord_second_rowers}Rowers" />
+  </CultureNames>
   <CultureNames id="loa:names_any" culture="any">
     <NameWord part="first" text="{=loa_camp_cname_any_first_free}Free" />
     <NameWord part="first" text="{=loa_camp_cname_any_first_wandering}Wandering" />

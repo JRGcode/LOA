@@ -42,6 +42,8 @@
     <Offer band="loa:khuzait_hunter" cost="2" />
     <Offer band="loa:aserai_tribesman" cost="2" />
     <Offer band="loa:aserai_skirmisher" cost="2" />
+    <Offer band="loa:nord_drengr" cost="2" />
+    <Offer band="loa:nord_huntsman" cost="2" />
 
     <!-- Second-tier bands, four points each -->
     <Offer band="loa:sturgian_soldier" cost="4" />
@@ -50,6 +52,7 @@
     <Offer band="loa:battanian_trained_warrior" cost="4" />
     <Offer band="loa:khuzait_spearman" cost="4" />
     <Offer band="loa:aserai_footman" cost="4" />
+    <Offer band="loa:nord_axe_warrior" cost="4" />
 
     <!-- Common artifacts, three points each -->
     <Offer artifact="loa:blade_common" cost="3" />

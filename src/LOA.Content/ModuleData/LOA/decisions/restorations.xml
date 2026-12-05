@@ -319,4 +319,56 @@
     </Effects>
   </Decision>
 
+  <Decision id="loa:restore_nord_cause" major="true" art="LOA/LoaArt/decision/restore_nord_cause" cooldownDays="365" setting="calradia"
+            category="{=loa_decision_cat_realm}Realm"
+            title="{=loa_restore_nord_cause_title}Raise the jarls' banner again"
+            text="{=loa_restore_nord_cause_text}The fjord halls are held by foreigners and no jarl sits at the high table. Every Nord who still keeps the old oaths is waiting for a ship to put out. Raise the banner and every realm that holds Nord land will answer you with war.">
+    <ShowIf>
+      <Condition type="restoration_enabled" />
+      <Condition type="culture_is" value="nord" />
+      <Not><Condition type="has_flag" flag="loa:cause_nord" /></Not>
+    </ShowIf>
+    <ValidIf>
+      <Condition type="culture_kingdoms_at_most" culture="nord" value="0" />
+      <Condition type="culture_fiefs_at_least" culture="nord" value="1" held="others" />
+      <Condition type="serves_no_liege" />
+      <Condition type="clan_tier_at_least" value="4" />
+      <Condition type="men_at_least" value="100" />
+      <Condition type="prestige_at_least" value="600" />
+      <Condition type="gold_at_least" value="25000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="declare_war_on_culture_holders" culture="nord" />
+      <Effect type="set_flag" flag="loa:cause_nord" />
+      <Effect type="add_gold" value="-25000" />
+      <Effect type="add_prestige" value="-300" />
+      <Effect type="add_renown" value="50" />
+      <Effect type="add_modifier" stat="party_morale" value="10" days="120" source="{=loa_restore_nord_cause_src}The jarls' cause" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:restore_nord_realm" major="true" art="LOA/LoaArt/decision/restore_nord_realm" cooldownDays="365" setting="calradia"
+            category="{=loa_decision_cat_realm}Realm"
+            title="{=loa_restore_nord_realm_title}Call a Nord thing to choose a king"
+            text="{=loa_restore_nord_realm_text}The fjords you have taken back belong to the Nord clans, not to a sellsword's purse. Call the clans to a thing, let them raise the worthiest among them to the high seat, and hand the lands over. The Nords stand again, and they remember who brought them back.">
+    <ShowIf>
+      <Condition type="restoration_enabled" />
+      <Condition type="culture_is" value="nord" />
+      <Condition type="has_flag" flag="loa:cause_nord" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="culture_kingdoms_at_most" culture="nord" value="0" />
+      <Condition type="culture_fiefs_at_least" culture="nord" value="2" />
+      <Condition type="can_restore_kingdom" culture="nord" />
+      <Condition type="serves_no_liege" />
+    </ValidIf>
+    <Effects>
+      <Effect type="restore_kingdom" culture="nord" realm="{=loa_restore_nord_realm_name}Nord" />
+      <Effect type="clear_flag" flag="loa:cause_nord" />
+      <Effect type="add_renown" value="150" />
+      <Effect type="add_prestige" value="600" />
+      <Effect type="add_modifier" stat="party_morale" value="10" days="60" source="{=loa_restore_nord_realm_src}Restorer of the Nords" />
+    </Effects>
+  </Decision>
+
 </Decisions>

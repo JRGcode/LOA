@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using LOA.Adapters;
 using LOA.Services;
@@ -45,10 +46,16 @@ namespace LOA.Integration.Content
                 return;
             }
 
-            var issues = ContentLoader.DropMissingTroops(set, new CampaignTroops());
+            var skipped = new List<string>();
+            var issues = ContentLoader.DropMissingTroops(set, new CampaignTroops(), skipped);
             foreach (var issue in issues)
             {
                 LoaLog.Error(SystemName, issue.ToString());
+            }
+
+            if (skipped.Count > 0)
+            {
+                LoaLog.Info(SystemName, $"Skipped {skipped.Count} optional band(s) whose troops this game doesn't have (a DLC or mod that isn't loaded): {string.Join(", ", skipped)}");
             }
 
             LoaLog.Info(SystemName, $"Checked band troops: {set.Bands.Count} band(s) usable, {issues.Count} dropped or not checked");

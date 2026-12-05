@@ -154,6 +154,41 @@ namespace LOA.Tests
             Assert.False(set.Bands.Contains("a:ghost"));
         }
 
+        [Fact]
+        public void AnOptionalBandWithAMissingTroopIsSkippedWithNoIssue()
+        {
+            var set = Load(Pack("ModA", "a", "<Band id=\"a:dlc\" troop=\"dlc_troop\" size=\"8\" optional=\"true\"/>" +
+                                       "<Band id=\"a:ghost\" troop=\"ghost\" size=\"8\"/>"));
+            Assert.True(set.Bands.Find("a:dlc")!.Optional);
+            Assert.False(set.Bands.Find("a:ghost")!.Optional);
+
+            var skipped = new List<string>();
+            var issues = ContentLoader.DropMissingTroops(set, new FakeCatalog(), skipped);
+
+            Assert.Equal(new[] { "a:dlc" }, skipped);
+            Assert.Contains("\"ghost\"", Assert.Single(issues).Message);
+            Assert.False(set.Bands.Contains("a:dlc"));
+            Assert.False(set.Bands.Contains("a:ghost"));
+        }
+
+        [Fact]
+        public void AnOptionalBandWhoseTroopExistsStays()
+        {
+            var set = Load(new FakeCatalog("dlc_troop"), Pack("ModA", "a", "<Band id=\"a:dlc\" troop=\"dlc_troop\" size=\"8\" optional=\"true\"/>"));
+
+            Assert.Empty(set.Issues);
+            Assert.True(set.Bands.Contains("a:dlc"));
+        }
+
+        [Fact]
+        public void AnOptionalValueThatIsNotABooleanIsAnError()
+        {
+            var set = Load(Pack("ModA", "a", "<Band id=\"a:dlc\" troop=\"dlc_troop\" size=\"8\" optional=\"maybe\"/>"));
+
+            Assert.Contains(set.Issues, i => !i.IsWarning && i.Message.Contains("optional=\"maybe\""));
+            Assert.False(set.Bands.Contains("a:dlc"));
+        }
+
         private static ContentSet Load(params PackSource[] sources) => Load(null, sources);
 
         private static ContentSet Load(ITroopCatalog? troops, params PackSource[] sources) =>
@@ -179,7 +214,7 @@ namespace LOA.Tests
         {
             var troops = Shipped.Bands.Entries.Select(e => e.Value.TroopId).ToList();
 
-            foreach (var culture in new[] { "imperial_", "sturgian_", "aserai_", "battanian_", "khuzait_", "vlandian_" })
+            foreach (var culture in new[] { "imperial_", "sturgian_", "aserai_", "battanian_", "khuzait_", "vlandian_", "nord_" })
             {
                 Assert.True(troops.Count(t => t.StartsWith(culture, StringComparison.Ordinal)) >= 9, culture);
             }
@@ -196,10 +231,20 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void NordBandsAreOptionalBecauseTheirTroopsComeWithWarSails()
+        {
+            var nord = Shipped.Bands.Entries.Where(e => e.Value.TroopId.StartsWith("nord_", StringComparison.Ordinal)).ToList();
+
+            Assert.NotEmpty(nord);
+            Assert.All(nord, e => Assert.True(e.Value.Optional, e.Id));
+            Assert.All(Shipped.Bands.Entries.Where(e => !e.Value.TroopId.StartsWith("nord_", StringComparison.Ordinal)), e => Assert.False(e.Value.Optional, e.Id));
+        }
+
+        [Fact]
         public void EliteBandsAreUnlockOnly()
         {
             var elites = new[] { "loa:battanian_fian_champion", "loa:imperial_elite_cataphract", "loa:aserai_vanguard_faris",
-                "loa:khuzait_khans_guard", "loa:druzhinnik_champion", "loa:vlandian_banner_knight" };
+                "loa:khuzait_khans_guard", "loa:druzhinnik_champion", "loa:vlandian_banner_knight", "loa:nord_huscarl" };
             foreach (var id in elites)
             {
                 var band = Shipped.Bands.Find(id)!;

@@ -75,7 +75,7 @@ More than 80 events, almost 50 decisions and four story chains ship with LOA.
 - **Traits matter.** Valor, Mercy, Honor, Generosity and Calculating each give bonuses at every level, and some options are only open to a character with the right trait.
 - **Road encounters, camp life, the sea, skills and culture** each have their own dilemmas.
 - **Story chains** run over weeks of play: *The Oathbreaker's Debt*, *A Captain's Perfume*, and Varek's two chains.
-- **Culture restoration.** Twelve decisions let you take up a wiped-out realm's cause and crown a native clan.
+- **Culture restoration.** Fourteen decisions (two of them for the Nords of War Sails) let you take up a wiped-out realm's cause and crown a native clan.
 - **Succession.** Name an heir, a family member or a sworn companion. They join the company and inherit the camp as it stands.
 
 ---

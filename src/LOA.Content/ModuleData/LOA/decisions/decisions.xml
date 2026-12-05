@@ -279,6 +279,25 @@
     </Effects>
   </Decision>
 
+  <Decision id="loa:raid_drill" art="LOA/LoaArt/decision/raid_drill" cooldownDays="60" setting="calradia"
+            category="{=loa_decision_cat_customs}Customs"
+            title="{=loa_raid_drill_title}Drill the Nord raid"
+            text="{=loa_raid_drill_text}A week of the old Nord drill: off the keel at a run, shields locked before the beach is crossed, axes swung at stakes until the arms burn. Then a feast, as the jarls always gave one.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="culture_is" value="nord" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="provisions_at_least" value="6" />
+      <Condition type="men_at_least" value="10" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_provisions" value="-6" />
+      <Effect type="add_modifier" stat="troop_damage_infantry" value="10%" days="30" source="{=loa_raid_drill_src}Nord raid drill" />
+      <Effect type="add_modifier" stat="party_morale" value="5" days="30" source="{=loa_raid_drill_feast_src}Nord raid feast" />
+    </Effects>
+  </Decision>
+
   <!-- Batch 2 note 5: hidden late-game decisions. Each stays off the list until the player has done something great
        (a fortune, a mastered skill, a famous name), can be taken once, and gives bonuses with no end date. -->
   <Decision id="loa:legacy_war_hall" major="true" art="LOA/LoaArt/decision/legacy_war_hall" once="true"

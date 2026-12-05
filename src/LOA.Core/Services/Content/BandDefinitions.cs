@@ -13,10 +13,11 @@ namespace LOA.Services.Content
     /// &lt;Bands&gt;
     ///   &lt;Band id="mypack:legionaries" troop="troop:imperial_legionary" size="8"
     ///         [recruitable="true|false"] [cultures="empire vlandia|any"]
-    ///         [name="{=mypack_band_legionaries}Legionaries"] [setting="calradia"] [mode="replace|remove"]/&gt;
+    ///         [name="{=mypack_band_legionaries}Legionaries"] [optional="true|false"] [setting="calradia"] [mode="replace|remove"]/&gt;
     /// &lt;/Bands&gt;
     /// </code>
-    /// Bands can't be merged: replace the whole band instead. Troop ids are checked once every pack has loaded.
+    /// Bands can't be merged: replace the whole band instead. Troop ids are checked once every pack has loaded;
+    /// an optional band (a DLC's or another mod's troop) whose troop is missing is skipped quietly.
     /// </summary>
     internal static class BandDefinitions
     {
@@ -28,7 +29,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "troop", "size", "recruitable", "cultures", "name", "setting",
+            "id", "mode", "troop", "size", "recruitable", "cultures", "name", "setting", "optional",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set)
@@ -135,6 +136,13 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"<Band id=\"{id}\">: recruitable=\"{recruitableText}\" must be true or false"));
             }
 
+            var optional = false;
+            var optionalText = Attr(element, "optional");
+            if (optionalText != null && !bool.TryParse(optionalText, out optional))
+            {
+                issues.Add(new ContentIssue(file, line, $"<Band id=\"{id}\">: optional=\"{optionalText}\" must be true or false"));
+            }
+
             var cultures = new List<string>();
             var culturesText = Attr(element, "cultures");
             if (culturesText != null)
@@ -165,7 +173,7 @@ namespace LOA.Services.Content
                 return null;
             }
 
-            return new BandTemplate(id, troop!, size, recruitable, cultures, displayName, Attr(element, "setting"), file, line);
+            return new BandTemplate(id, troop!, size, recruitable, cultures, displayName, Attr(element, "setting"), file, line, optional);
         }
 
         private static string? Attr(XElement element, string name)

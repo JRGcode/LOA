@@ -16,7 +16,7 @@ namespace LOA.Integration.Console
     {
         private const string SystemName = RestorationService.SystemName;
 
-        private static readonly string[] MainCultures = { "empire", "vlandia", "sturgia", "battania", "khuzait", "aserai" };
+        private static readonly string[] MainCultures = { "empire", "vlandia", "sturgia", "battania", "khuzait", "aserai", "nord" };
 
         /// <summary>loa.restoration [culture] shows, per culture, its kingdoms left, its lands held, and who would take the crown.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("restoration", "loa")]

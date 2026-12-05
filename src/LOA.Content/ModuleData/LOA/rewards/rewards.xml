@@ -18,6 +18,7 @@
     <Reward kind="band" band="loa:battanian_skirmisher" />
     <Reward kind="band" band="loa:khuzait_raider" />
     <Reward kind="band" band="loa:aserai_skirmisher" />
+    <Reward kind="band" band="loa:nord_axe_warrior" />
     <Reward kind="bonus" stat="party_speed" value="10%" days="30" weight="3" />
     <Reward kind="bonus" stat="map_sight" value="15%" days="30" weight="2" />
     <Reward kind="skill" skill="any" min="10" weight="4" />
@@ -37,6 +38,7 @@
     <Reward kind="band" band="loa:battanian_falxman" />
     <Reward kind="band" band="loa:khuzait_horse_archer" />
     <Reward kind="band" band="loa:aserai_archer" />
+    <Reward kind="band" band="loa:nord_boandi" />
     <Reward kind="bonus" stat="party_speed" value="10%" days="30" weight="3" />
     <Reward kind="bonus" stat="party_healing" value="20%" days="30" weight="2" />
     <Reward kind="skill" skill="any" min="15" weight="4" />
@@ -57,6 +59,7 @@
     <Reward kind="band" band="loa:battanian_oathsworn" />
     <Reward kind="band" band="loa:khuzait_heavy_horse_archer" />
     <Reward kind="band" band="loa:aserai_veteran_infantry" />
+    <Reward kind="band" band="loa:nord_berserkr" />
     <Reward kind="bonus" stat="party_speed" value="15%" days="45" weight="2" />
     <Reward kind="bonus" stat="battle_loot" value="20%" days="30" weight="2" />
     <Reward kind="skill" skill="any" min="20" weight="4" />

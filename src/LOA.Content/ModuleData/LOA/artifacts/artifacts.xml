@@ -172,6 +172,16 @@
     <Modifier stat="battle_gold" value="0.1" />
     <Modifier stat="ransom_value" value="0.1" />
   </Artifact>
+  <!-- The Nords come with the War Sails DLC. Without it no hero is a Nord, but the helm can still drop. -->
+  <Artifact id="loa:skerry_helm" art="LOA/LoaArt/artifact/unique/skerry_helm" type="loa:helm" rarity="famed" culture="nord" setting="calradia"
+            name="{=loa_artifact_skerry_helm_name}The Helm of the Skerries"
+            description="{=loa_artifact_skerry_helm_description}An iron spectacle helm, pitted by salt from a hundred crossings. Whoever wears it is first off the ship and last back aboard."
+            story="{=loa_artifact_skerry_helm_story}It was found on a longship that ran aground on the skerries with no crew aboard. No one has ever come to claim it.">
+    <Modifier stat="hero_hit_points" value="10" kind="flat" />
+    <Modifier stat="battle_deaths" value="-0.06" />
+    <Modifier stat="party_morale" value="4" kind="flat" />
+    <Modifier stat="prestige_gain" value="0.05" />
+  </Artifact>
 
   <!-- Name words. A generated name is "The {adjective} {word}-{noun}", e.g. "The Battanian Oak-Standard". -->
   <ArtifactNames id="loa:names_empire" culture="empire" adjective="{=loa_artifact_adjective_empire}Imperial">
@@ -215,6 +225,13 @@
     <Word text="{=loa_artifact_word_battania_mist}Mist" />
     <Word text="{=loa_artifact_word_battania_bard}Bard" />
     <Word text="{=loa_artifact_word_battania_thorn}Thorn" />
+  </ArtifactNames>
+  <ArtifactNames id="loa:names_nord" culture="nord" adjective="{=loa_artifact_adjective_nord}Nord">
+    <Word text="{=loa_artifact_word_nord_keel}Keel" />
+    <Word text="{=loa_artifact_word_nord_rune}Rune" />
+    <Word text="{=loa_artifact_word_nord_whale}Whale" />
+    <Word text="{=loa_artifact_word_nord_skald}Skald" />
+    <Word text="{=loa_artifact_word_nord_tide}Tide" />
   </ArtifactNames>
   <ArtifactNames id="loa:names_any" culture="any">
     <Word text="{=loa_artifact_word_any_iron}Iron" />

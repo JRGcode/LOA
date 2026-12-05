@@ -17,7 +17,7 @@ namespace LOA.Services.Content
 
         public const int MaxSize = 50;
 
-        public BandTemplate(string id, string troopId, int size, bool recruitable, IReadOnlyList<string> cultures, string? name, string? setting, string file, int line)
+        public BandTemplate(string id, string troopId, int size, bool recruitable, IReadOnlyList<string> cultures, string? name, string? setting, string file, int line, bool optional = false)
         {
             Id = id;
             TroopId = troopId;
@@ -28,6 +28,7 @@ namespace LOA.Services.Content
             Setting = setting;
             File = file;
             Line = line;
+            Optional = optional;
         }
 
         public string Id { get; }
@@ -58,6 +59,12 @@ namespace LOA.Services.Content
         public string File { get; }
 
         public int Line { get; }
+
+        /// <summary>
+        /// True if the troop may not be in every game, such as a DLC's or another mod's troop. When the game has no
+        /// such troop the band is skipped quietly instead of reported as an error.
+        /// </summary>
+        public bool Optional { get; }
 
         /// <summary>True if the band is meant for heroes of this culture, given the troop's own culture.</summary>
         public bool IsForCulture(string? heroCultureId, string? troopCultureId)

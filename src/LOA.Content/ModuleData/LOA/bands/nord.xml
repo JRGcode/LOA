@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nord: LOA's starter bands. Recruited from the camp by Nord heroes (the troop's own culture). Tier 6 bands are rewards or unlocks only (recruitable="false").
+     The Nords and their troops come with the War Sails DLC (NavalDLC naval_characters.xml), so every band here is
+     optional="true": without the DLC they are skipped quietly instead of logged as errors.
+     Sizes by tier: T2 11, T3 9, T4 8, T5 6, T6 4, as for the other cultures. The noble line starts at tier 3, as the
+     Empire's does. -->
+<Bands>
+  <!-- Tier 2 -->
+  <Band id="loa:nord_drengr" troop="troop:nord_drengr" size="11" optional="true" setting="calradia" />
+  <Band id="loa:nord_huntsman" troop="troop:nord_huntsman" size="11" optional="true" setting="calradia" />
+  <!-- Tier 3 -->
+  <Band id="loa:nord_axe_warrior" troop="troop:nord_axe_warrior" size="9" optional="true" setting="calradia" />
+  <Band id="loa:nord_spear_warrior" troop="troop:nord_spear_warrior" size="9" optional="true" setting="calradia" />
+  <Band id="loa:nord_freeman_archer" troop="troop:nord_freeman_archer" size="9" optional="true" setting="calradia" />
+  <Band id="loa:nord_thegn" troop="troop:nord_thegn" size="9" optional="true" setting="calradia" />
+  <!-- Tier 4 -->
+  <Band id="loa:nord_boandi" troop="troop:nord_boandi" size="8" optional="true" setting="calradia" />
+  <Band id="loa:nord_vargr" troop="troop:nord_vargr" size="8" optional="true" setting="calradia" />
+  <Band id="loa:nord_marksman" troop="troop:nord_marksman" size="8" optional="true" setting="calradia" />
+  <Band id="loa:nord_jarlsmann" troop="troop:nord_jarlsmann" size="8" optional="true" setting="calradia" />
+  <!-- Tier 5 -->
+  <Band id="loa:nord_berserkr" troop="troop:nord_berserkr" size="6" optional="true" setting="calradia" />
+  <Band id="loa:nord_ulfhednar" troop="troop:nord_ulfhednar" size="6" optional="true" setting="calradia" />
+  <Band id="loa:nord_skathi" troop="troop:nord_skathi" size="6" optional="true" setting="calradia" />
+  <Band id="loa:nord_hirdmann" troop="troop:nord_hirdmann" size="6" optional="true" setting="calradia" />
+  <!-- Tier 6 -->
+  <Band id="loa:nord_huscarl" troop="troop:nord_huscarl" size="4" recruitable="false" optional="true" setting="calradia" />
+</Bands>

@@ -238,6 +238,47 @@
     <Option id="pass" text="{=loa_imperial_watch_pass}Leave it to the people already there." />
   </Event>
 
+  <Event id="loa:nord_shield_wall" art="LOA/LoaArt/event/nord_shield_wall" fallbackArt="LOA/LoaArt/event/morning_drill" figures="player" setting="calradia"
+         trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
+         title="{=loa_nord_shield_wall_title}The Skald's Wager"
+         text="{=loa_nord_shield_wall_text}A grey Nord skald shares your fire for the price of a cup. Before the night is out she wagers that your company could not hold a shield wall against her two nephews and a barrel of ale.">
+    <ShowIf>
+      <Condition type="culture_is" value="nord" />
+      <Condition type="men_at_least" value="8" />
+    </ShowIf>
+    <Option id="twohanded" text="{=loa_nord_shield_wall_twohanded}Take a long axe and show the nephews how a wall is broken."
+            resultText="{=loa_nord_shield_wall_twohanded_success}You hook the first shield down and the second nephew sits in the mud. The skald pays up laughing."
+            failText="{=loa_nord_shield_wall_twohanded_failure}The axe haft finds your own shin. The nephews help you up, very politely.">
+      <Check skill="TwoHanded" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="TwoHanded" value="700" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
+      </Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_nord_shield_wall_mood}Laughed at by a skald" /></OnFailure>
+    </Option>
+    <Option id="leadership" text="{=loa_nord_shield_wall_leadership}Lock the men's shields yourself and call the steps."
+            resultText="{=loa_nord_shield_wall_leadership_success}The wall leans in on your count and does not give an inch. The skald makes up a verse about it."
+            failText="{=loa_nord_shield_wall_leadership_failure}Half the wall steps on the call and half after it. The nephews walk through the gap.">
+      <Check skill="Leadership" difficulty="75" />
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_nord_shield_wall_verse}A verse from the skald" />
+        <Effect type="add_prestige" value="10" />
+      </Effects>
+      <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
+    </Option>
+    <Option id="charm" text="{=loa_nord_shield_wall_charm}Raise the stakes to her whole barrel and her best song."
+            resultText="{=loa_nord_shield_wall_charm_success}She laughs, gives you the barrel without a fight and sings until dawn."
+            failText="{=loa_nord_shield_wall_charm_failure}She takes the bet, wins it with a riddle, and leaves with two of your sacks.">
+      <Check skill="Charm" difficulty="85" />
+      <Effects>
+        <Effect type="add_provisions" value="3" />
+        <Effect type="add_modifier" stat="party_morale" value="3" days="5" source="{=loa_nord_shield_wall_song}The skald's song" />
+      </Effects>
+      <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
+    </Option>
+    <Option id="pass" text="{=loa_nord_shield_wall_pass}Leave it to the people already there." />
+  </Event>
+
   <Event id="loa:bent_tang" art="LOA/LoaArt/event/bent_tang" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_bent_tang_title}A Bent Tang"

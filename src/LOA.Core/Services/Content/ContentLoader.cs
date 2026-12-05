@@ -201,9 +201,10 @@ namespace LOA.Services.Content
         /// Drops bands whose troop the game doesn't have, once every pack has loaded (a later pack may have
         /// replaced the band with a good one). Each one dropped is added to the set's issues with its file and
         /// line. The game loads its troops after OnGameStart, so at campaign start this runs at session launch.
-        /// Returns the issues it added.
+        /// Returns the issues it added. An optional band (BandTemplate.Optional) whose troop is missing is dropped with
+        /// no issue: its id goes into <paramref name="skipped"/> instead, when given.
         /// </summary>
-        public static IReadOnlyList<ContentIssue> DropMissingTroops(ContentSet set, ITroopCatalog troops)
+        public static IReadOnlyList<ContentIssue> DropMissingTroops(ContentSet set, ITroopCatalog troops, ICollection<string>? skipped = null)
         {
             if (set == null)
             {
@@ -229,7 +230,12 @@ namespace LOA.Services.Content
                     continue;
                 }
 
-                if (!exists)
+                if (!exists && entry.Value.Optional)
+                {
+                    set.Bands.Remove(entry.Id);
+                    skipped?.Add(entry.Id);
+                }
+                else if (!exists)
                 {
                     set.Bands.Remove(entry.Id);
                     added.Add(new ContentIssue(entry.File, entry.Line,

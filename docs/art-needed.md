@@ -470,6 +470,18 @@ Varek's chain now runs through six more scenes and a camp decision. Each event n
 | --- | --- | --- | --- | --- |
 | 201 | ~~Rally the exiles (`loa:varek_rally_exiles`)~~ | `LoaArt/decision/varek_rally_exiles.png` | 128 x 128 | A clan banner with a wolf's-head axe, raised over a crowd |
 
+## Nord culture equivalents
+
+These five PNGs are in `LOA_Nord_Art.zip`. Extract it into `src/LOA.Core/_Module/`. See the [Nord equivalents brief](tasks/nord-equivalents.md#artwork) for the existing fallbacks.
+
+| # | Piece | File | Size | Notes |
+| --- | --- | --- | --- | --- |
+| 202 | ~~The Helm of the Skerries~~ | `LoaArt/artifact/unique/skerry_helm.png` | 96 x 96 | Salt-pitted iron spectacle helm in a violet three-star Famed medallion. Transparent corners. |
+| 203 | ~~Drill the Nord raid~~ | `LoaArt/decision/raid_drill.png` | 128 x 128 | A company forms a shield line as it disembarks from a longship during a practice landing. |
+| 204 | ~~Raise the jarls' banner again~~ | `LoaArt/decision/restore_nord_cause.png` | 128 x 128 | An old Nord clan banner flies over a fjord as longships gather below. |
+| 205 | ~~Call a Nord thing to choose a king~~ | `LoaArt/decision/restore_nord_realm.png` | 128 x 128 | Jarls gather in an open-air assembly to acclaim a king at the high seat. |
+| 206 | ~~The Skald's Wager~~ | `LoaArt/event/nord_shield_wall.png` | 760 x 760 | A Nord skald and her two shield-bearing nephews share a beach campfire. Quiet left third for the player figure. |
+
 ## Elsewhere
 
 Beyond the lists above, LOA has no other placeholder art. Events can also name a small `icon=` (96 x 96, top left of the window), but none does yet. The menus, tooltips and quest log use text and vanilla's own widgets. Possible later pieces:
