@@ -453,20 +453,22 @@ Commission requests use the right column of the Artifacts tab. Each card is 560 
 
 ## Varek's longer story
 
+The six event paintings and the decision card are ready in `LOA_Varek_Story_Art.zip`. Extract it into `src/LOA.Core/_Module/`.
+
 Varek's chain now runs through six more scenes and a camp decision. Each event names its own art and a `fallbackArt`, so it shows one of rows 89 to 93 until its picture is installed. Events are drawn for `figures="player"` or an actor standing in the bottom-left strip, as in batch 6. The decision falls back to `decision/pay_bonus` as its icon.
 
 | # | Event | File | Size | Notes |
 | --- | --- | --- | --- | --- |
-| 195 | Hunting Country (`loa:varek_sworn_scouts`) | `LoaArt/event/varek_sworn_scouts.png` | 760 x 760 | A Sturgian huntress kneeling over tracks in snowy hill country, bow across her back, the company small on the road below |
-| 196 | The King's Ear (`loa:varek_jarl_audience`) | `LoaArt/event/varek_jarl_audience.png` | 760 x 760 | A Sturgian lord's hall at night, a lord with a drinking horn on a carved seat, hounds by the fire |
-| 197 | Wolf Sign (`loa:varek_wolf_sign`) | `LoaArt/event/varek_wolf_sign.png` | 760 x 760 | A dead campfire in a birch wood, a grey wolf pelt nailed to a tree as a mark |
-| 198 | The Fence's Price (`loa:varek_fence_talk`) | `LoaArt/event/varek_fence_talk.png` | 760 x 760 | A cluttered back room of stolen goods: furs, silver, weapons, a lamp on a counting table |
-| 199 | The Huntress's Oath (`loa:varek_sworn_oath`) | `LoaArt/event/varek_sworn_oath.png` | 760 x 760 | Night outside Tyal's walls, a lone campfire, a bow and an axe laid side by side |
-| 200 | Rally the Exiles (`loa:decision_varek_rally`) | `LoaArt/event/decision_varek_rally.png` | 760 x 760 | Exiled Sturgians around a big fire, cups raised, banners of a lost clan behind them |
+| 195 | ~~Hunting Country (`loa:varek_sworn_scouts`)~~ | `LoaArt/event/varek_sworn_scouts.png` | 760 x 760 | A Sturgian huntress kneeling over tracks in snowy hill country, bow across her back, the company small on the road below |
+| 196 | ~~The King's Ear (`loa:varek_jarl_audience`)~~ | `LoaArt/event/varek_jarl_audience.png` | 760 x 760 | A Sturgian lord's hall at night, a lord with a drinking horn on a carved seat, hounds by the fire |
+| 197 | ~~Wolf Sign (`loa:varek_wolf_sign`)~~ | `LoaArt/event/varek_wolf_sign.png` | 760 x 760 | A dead campfire in a birch wood, a grey wolf pelt nailed to a tree as a mark |
+| 198 | ~~The Fence's Price (`loa:varek_fence_talk`)~~ | `LoaArt/event/varek_fence_talk.png` | 760 x 760 | A cluttered back room of stolen goods: furs, silver, weapons, a lamp on a counting table |
+| 199 | ~~The Huntress's Oath (`loa:varek_sworn_oath`)~~ | `LoaArt/event/varek_sworn_oath.png` | 760 x 760 | Night outside Tyal's walls, a lone campfire, a bow and an axe laid side by side |
+| 200 | ~~Rally the Exiles (`loa:decision_varek_rally`)~~ | `LoaArt/event/decision_varek_rally.png` | 760 x 760 | Exiled Sturgians around a big fire, cups raised, banners of a lost clan behind them |
 
 | # | Decision | File | Size | Notes |
 | --- | --- | --- | --- | --- |
-| 201 | Rally the exiles (`loa:varek_rally_exiles`) | `LoaArt/decision/varek_rally_exiles.png` | 128 x 128 | A clan banner with a wolf's-head axe, raised over a crowd |
+| 201 | ~~Rally the exiles (`loa:varek_rally_exiles`)~~ | `LoaArt/decision/varek_rally_exiles.png` | 128 x 128 | A clan banner with a wolf's-head axe, raised over a crowd |
 
 ## Elsewhere
 
