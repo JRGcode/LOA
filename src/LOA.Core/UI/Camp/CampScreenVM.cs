@@ -59,6 +59,7 @@ namespace LOA.UI.Camp
         public const string TabDecisions = "LOA/LoaArt/ui/tab_decisions";
         public const string TabStories = "LOA/LoaArt/ui/tab_stories";
         public const string TabIntrigue = "LOA/LoaArt/ui/tab_intrigue";
+        public const string TabTraits = "LOA/LoaArt/ui/tab_traits";
         public const string DefaultDecision = "LOA/LoaArt/decision/default";
 
         /// <summary>
@@ -192,6 +193,7 @@ namespace LOA.UI.Camp
         private MBBindingList<CampRecruitVM> _recruits = new MBBindingList<CampRecruitVM>();
         private string _purposeText = string.Empty;
         private MBBindingList<CampPurposeVM> _purposes = new MBBindingList<CampPurposeVM>();
+        private CampPurposeVM? _purposeDetail;
 
         /// <param name="close">Closes the screen.</param>
         /// <param name="blocked">Why the camp can't act now, or null if it can.</param>
@@ -325,11 +327,15 @@ namespace LOA.UI.Camp
             OnPropertyChanged(nameof(IsPurposeTab));
             OnPropertyChanged(nameof(IsOfficersTab));
             OnPropertyChanged(nameof(IsArtifactsTab));
+            OnPropertyChanged(nameof(IsTraitsTab));
             RaiseStoryTabs();
             RaiseIntrigueTab();
             ClearSelection();
+            SelectDecision(null);
+            SelectTrait(null);
+            SelectPurpose(null);
             _selectedArtifact = null;
-            if (tab == OfficersTab || tab == ArtifactsTab || tab == DecisionsTab || tab == StoriesTab || tab == IntrigueTab)
+            if (tab == OfficersTab || tab == ArtifactsTab || tab == DecisionsTab || tab == StoriesTab || tab == IntrigueTab || tab == TraitsTab)
             {
                 Refresh();
             }
@@ -544,6 +550,29 @@ namespace LOA.UI.Camp
 
         [DataSourceProperty] public string PurposeText { get => _purposeText; set => Set(ref _purposeText, value, nameof(PurposeText)); }
         [DataSourceProperty] public MBBindingList<CampPurposeVM> Purposes { get => _purposes; set => Set(ref _purposes, value, nameof(Purposes)); }
+        [DataSourceProperty] public CampPurposeVM? PurposeDetail { get => _purposeDetail; set => Set(ref _purposeDetail, value, nameof(PurposeDetail)); }
+        [DataSourceProperty] public bool HasPurposeDetail => PurposeDetail != null;
+
+        internal void SelectPurpose(CampPurposeVM? row)
+        {
+            if (ReferenceEquals(PurposeDetail, row))
+            {
+                return;
+            }
+
+            if (PurposeDetail != null)
+            {
+                PurposeDetail.IsSelected = false;
+            }
+
+            PurposeDetail = row;
+            if (row != null)
+            {
+                row.IsSelected = true;
+            }
+
+            OnPropertyChanged(nameof(HasPurposeDetail));
+        }
 
         // ---- Officers tab (U01) ----
 
@@ -632,6 +661,7 @@ namespace LOA.UI.Camp
                 RefreshBands(gold, blocked);
                 RefreshArtifacts();
                 RefreshStory();
+                RefreshTraits();
                 RefreshIntrigue();
                 RaiseStoriesTabPlace();
                 HasCamp = CampUpgradeMenu.Applies();
@@ -651,6 +681,7 @@ namespace LOA.UI.Camp
                     OnPropertyChanged(nameof(HasCentral));
                     Slots = new MBBindingList<CampSlotVM>();
                     Purposes = new MBBindingList<CampPurposeVM>();
+                    SelectPurpose(null);
                     PurposeText = string.Empty;
                     Posts = new MBBindingList<CampPostVM>();
                     ClosedPosts = new MBBindingList<CampPostVM>();
@@ -853,6 +884,7 @@ namespace LOA.UI.Camp
             }
 
             Purposes = purposes;
+            SelectPurpose(purposes.FirstOrDefault(row => row.Id == PurposeDetail?.Id));
         }
 
         private void RefreshOfficers(string? blocked)
@@ -1972,12 +2004,12 @@ namespace LOA.UI.Camp
     public sealed class CampPurposeVM : LoaViewModel
     {
         private readonly CampScreenVM _screen;
-        private readonly string _id;
+        private bool _isSelected;
 
         public CampPurposeVM(CampScreenVM screen, CampPurposeTemplate purpose, CampService camp, string? blocked)
         {
             _screen = screen;
-            _id = purpose.Id;
+            Id = purpose.Id;
             IsCurrent = camp.State.PurposeId == purpose.Id;
             NameText = CampTexts.NameOf(purpose);
             Art = CampArt.Of(purpose);
@@ -1986,13 +2018,13 @@ namespace LOA.UI.Camp
             BonusText = purpose.Upcoming
                 ? new TextObject("{=loa_camp_purpose_upcoming}No bonus yet.").ToString()
                 : string.Join("\n", purpose.Modifiers.Select(m => CampTexts.Effects(new[] { m })));
-            IsUpcoming = purpose.Upcoming;
             FavoursHeaderText = new TextObject("{=loa_camp_screen_purpose_favours}Favours").ToString();
             FavoursText = purpose.Contracts == null ? string.Empty : new TextObject(purpose.Contracts).ToString();
             HasFavours = purpose.Contracts != null;
             CanChoose = blocked == null && camp.WhyNotPurpose(purpose.Id) == CampFailure.None;
+            CurrentText = new TextObject("{=loa_camp_screen_purpose_current}Chosen").ToString();
             ChooseText = IsCurrent
-                ? new TextObject("{=loa_camp_screen_purpose_current}Chosen").ToString()
+                ? CurrentText
                 : new TextObject("{=loa_camp_purpose_confirm}Choose").ToString();
             var failure = camp.WhyNotPurpose(purpose.Id);
             ChooseHint = Hint(blocked
@@ -2003,12 +2035,14 @@ namespace LOA.UI.Camp
                         : CampTexts.PurposeFailure(failure, camp).ToString()));
         }
 
+        internal string Id { get; }
         [DataSourceProperty] public string NameText { get; }
+        [DataSourceProperty] public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value, nameof(IsSelected)); }
+        [DataSourceProperty] public string CurrentText { get; }
         [DataSourceProperty] public string Art { get; }
         [DataSourceProperty] public string DescriptionText { get; }
         [DataSourceProperty] public string BonusHeaderText { get; }
         [DataSourceProperty] public string BonusText { get; }
-        [DataSourceProperty] public bool IsUpcoming { get; }
         [DataSourceProperty] public string FavoursHeaderText { get; }
         [DataSourceProperty] public string FavoursText { get; }
         [DataSourceProperty] public bool HasFavours { get; }
@@ -2017,11 +2051,14 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string ChooseText { get; }
         [DataSourceProperty] public HintViewModel ChooseHint { get; }
 
+        public void ExecuteSelect() => _screen.SelectPurpose(this);
+        public void ExecuteClose() => _screen.SelectPurpose(null);
+
         public void ExecuteChoose()
         {
-            if (_screen.Blocked == null)
+            if (CanChoose && _screen.Blocked == null)
             {
-                CampMenu.Guard(() => CampUpgradeMenu.ConfirmPurpose(_id, _screen.Refresh));
+                CampMenu.Guard(() => CampUpgradeMenu.ConfirmPurpose(Id, _screen.Refresh));
             }
         }
     }

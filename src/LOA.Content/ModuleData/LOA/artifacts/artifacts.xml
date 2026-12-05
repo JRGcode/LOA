@@ -12,7 +12,7 @@
 -->
 <Artifacts>
   <!-- Types: one per slot. -->
-  <ArtifactType id="loa:helm" value="1" slot="helmet" art="LOA/LoaArt/artifact/helm" name="{=loa_artifact_type_helm}Helm" noun="{=loa_artifact_noun_helm}Helm"
+  <ArtifactType id="loa:helm" forgeItems="imperial_mail_coif imperial_nasal_helm empire_lord_helmet empire_guarded_lord_helmet" value="1" slot="helmet" art="LOA/LoaArt/artifact/helm" name="{=loa_artifact_type_helm}Helm" noun="{=loa_artifact_noun_helm}Helm"
                 illustriousDescription="{=loa_artifact_illustrious_helm}{ARTIFACT} still bears the shallow dent of a mace above the right eye. Three names have been scratched inside the brow, each in a different hand and each just below the dent.">
     <Roll stat="party_morale" min="2" max="4" kind="flat" />
     <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
@@ -20,7 +20,7 @@
     <Roll stat="party_healing" min="0.05" max="0.1" />
     <Roll stat="hero_hit_points" min="3" max="6" kind="flat" />
   </ArtifactType>
-  <ArtifactType id="loa:armour" value="1.5" slot="armour" art="LOA/LoaArt/artifact/armour" name="{=loa_artifact_type_armour}Armour" noun="{=loa_artifact_noun_armour}Mail"
+  <ArtifactType id="loa:armour" forgeItems="imperial_mail_vest empire_horseman_armor imperial_scale_armor imperial_lamellar" value="1.5" slot="armour" art="LOA/LoaArt/artifact/armour" name="{=loa_artifact_type_armour}Armour" noun="{=loa_artifact_noun_armour}Mail"
                 illustriousDescription="{=loa_artifact_illustrious_armour}{ARTIFACT} is worked so finely that the rings at the shoulder lie flat as scales. A later smith repaired a tear across the ribs with copper rivets, leaving the old wound visible in the weave.">
     <Roll stat="battle_deaths" min="-0.05" max="-0.1" />
     <Roll stat="party_healing" min="0.05" max="0.1" />
@@ -28,7 +28,7 @@
     <Roll stat="provisions_use" min="-0.03" max="-0.06" />
     <Roll stat="hero_hit_points" min="5" max="10" kind="flat" />
   </ArtifactType>
-  <ArtifactType id="loa:blade" value="1.25" slot="weapon" art="LOA/LoaArt/artifact/blade" name="{=loa_artifact_type_blade}Blade" noun="{=loa_artifact_noun_blade}Blade"
+  <ArtifactType id="loa:blade" forgeItems="empire_sword_1_t2 empire_sword_4_t4 empire_sword_5_t4 empire_sword_6_t5" value="1.25" slot="weapon" art="LOA/LoaArt/artifact/blade" name="{=loa_artifact_type_blade}Blade" noun="{=loa_artifact_noun_blade}Blade"
                 illustriousDescription="{=loa_artifact_illustrious_blade}{ARTIFACT} has outlasted two hilts and at least three scabbards. Someone inlaid a slender silver line down the fuller, stopping just short of an old nick that every smith since has left untouched.">
     <Roll stat="battle_gold" min="0.05" max="0.1" />
     <Roll stat="battle_loot" min="0.05" max="0.1" />
@@ -142,7 +142,7 @@
     <Modifier stat="companion_hit_points" value="25" kind="flat" />
   </Artifact>
   <!-- C20: Varek's start artifact. -->
-  <Artifact id="loa:varek_axe" art="LOA/LoaArt/artifact/unique/varek_axe" type="loa:blade" rarity="famed" culture="sturgia" setting="calradia"
+  <Artifact id="loa:varek_axe" forgeItems="sturgia_axe_2_t2 sturgia_axe_3_t3 sturgia_axe_4_t4 sturgia_axe_5_t5" art="LOA/LoaArt/artifact/unique/varek_axe" type="loa:blade" rarity="famed" culture="sturgia" setting="calradia"
             name="{=loa_artifact_varek_axe_name}Tyal's Due"
             description="{=loa_artifact_varek_axe_description}A long-hafted Sturgian axe, the head notched by three generations of Varek's clan. His grandfather swore it would hang again in the hall at Tyal."
             story="{=loa_artifact_varek_axe_story}It left Tyal with Varek's clan when they were driven out. Every one of them has carried it hoping to bring it home.">
@@ -150,7 +150,7 @@
     <Modifier stat="prestige_gain" value="0.1" />
     <Modifier stat="hero_skill_xp" value="0.1" />
   </Artifact>
-  <Artifact id="loa:steppe_bow" art="LOA/LoaArt/artifact/unique/steppe_bow" type="loa:blade" rarity="famed" culture="khuzait" setting="calradia"
+  <Artifact id="loa:steppe_bow" forgeItems="hunting_bow steppe_bow composite_steppe_bow noble_bow" art="LOA/LoaArt/artifact/unique/steppe_bow" type="loa:blade" rarity="famed" culture="khuzait" setting="calradia"
             name="{=loa_artifact_steppe_bow_name}The Bow of the Endless Steppe"
             description="{=loa_artifact_steppe_bow_description}A horn bow whose owners have ridden from one edge of the steppe to the other.">
     <Modifier stat="party_speed" value="0.03" />
@@ -164,7 +164,7 @@
     <Modifier stat="provisions_use" value="-0.08" />
     <Modifier stat="party_speed" value="0.02" />
   </Artifact>
-  <Artifact id="loa:hundred_lists_lance" art="LOA/LoaArt/artifact/unique/hundred_lists_lance" type="loa:trophy_rack" rarity="famed" culture="vlandia" setting="calradia"
+  <Artifact id="loa:hundred_lists_lance" forgeItems="vlandia_lance_1_t3 vlandia_lance_2_t4 vlandia_lance_3_t5 empire_lance_3_t5" art="LOA/LoaArt/artifact/unique/hundred_lists_lance" type="loa:trophy_rack" rarity="famed" culture="vlandia" setting="calradia"
             name="{=loa_artifact_hundred_lists_lance_name}The Lance of a Hundred Lists"
             description="{=loa_artifact_hundred_lists_lance_description}A tourney lance scored with the names of every knight it unhorsed. Visitors always ask."
             story="{=loa_artifact_hundred_lists_lance_story}Its last owner rode in a hundred tourneys and lost only once, to a squire no one had heard of.">

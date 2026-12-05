@@ -98,7 +98,16 @@ namespace LOA.Tests
             Assert.Equal("loa:legitimist", choice.Purpose);
             Assert.Equal("loa:varek_intro", varek.IntroEvent);
             Assert.Equal(1, varek.IntroDelayDays);
-            Assert.Equal(new[] { "loa:varek_reclaims_tyal" }, varek.Chains.ToArray());
+            Assert.Empty(varek.Chains);
+            var companion = Assert.Single(varek.Companions);
+            Assert.Equal("sworn", companion.Scope);
+            Assert.Equal("{=loa_start_varek_companion}Ingrith", companion.Name);
+            Assert.True(companion.Female);
+            Assert.Equal(29, companion.Age);
+            Assert.Null(companion.Culture);
+            Assert.Equal("sturgian_veteran_bowman", companion.Equipment);
+            Assert.Contains(companion.Skills, s => s.Id == "Scouting" && s.Value == 90 && s.Focus == 2);
+            Assert.Contains(companion.Traits, t => t.Id == "mercy" && t.Value == 1);
             Assert.True(Shipped.Value.Events.Contains("loa:varek_intro"));
             Assert.True(Shipped.Value.Chains.Contains("loa:varek_reclaims_tyal"));
         }
@@ -202,7 +211,86 @@ namespace LOA.Tests
             Assert.Equal(new[] { "loa:varek_axe" }, actions.Artifacts.ToArray());
             Assert.Equal(("loa:varek_intro", 1), Assert.Single(actions.Events));
             Assert.Equal("loa:varek", actions.ChosenStart);
+            Assert.Empty(actions.Chains);
+
+            // Ingrith is made in Varek's culture, and the intro and his chain (started by its <Entry type="start">)
+            // know her as "sworn".
+            var (companion, culture) = Assert.Single(world.Companions);
+            Assert.Equal("sworn", companion.Scope);
+            Assert.Equal("sturgia", culture);
+            Assert.Equal(2, actions.Heroes.Count);
+            Assert.All(actions.Heroes, heroes => Assert.Equal("hero_sworn", heroes["sworn"]));
+        }
+
+        [Fact]
+        public void AStartsListedChainsAreGivenItsCompanionsToo()
+        {
+            var set = LoadStarts(@"<Start id=""test:pair"" type=""featured"" name=""{=loa_test_pair}Pair"" text=""{=loa_test_pair_text}Two."" culture=""vlandia"">
+    <Companion scope=""squire"" name=""{=loa_test_squire}Odo"" culture=""empire"" />
+    <Companion scope=""cook"" name=""{=loa_test_cook}Bertha"" female=""true"" />
+    <Chain id=""loa:varek_reclaims_tyal"" />
+  </Start>");
+            Assert.True(set.ErrorCount == 0, string.Join(Environment.NewLine, set.Issues));
+            var start = new StartService(set).Find("test:pair")!;
+            var world = new FakeStartWorld();
+            var actions = new FakeStartActions();
+
+            Assert.Empty(StartService.Apply(new StartService(set).Featured(start), world, actions));
+
+            Assert.Equal(new (string, string?)[] { ("squire", "empire"), ("cook", "vlandia") }, world.Companions.Select(c => (c.Companion.Scope, c.Culture)).ToArray());
             Assert.Equal(new[] { "loa:varek_reclaims_tyal" }, actions.Chains.ToArray());
+            var heroes = actions.Heroes.Last();
+            Assert.Equal("hero_squire", heroes["squire"]);
+            Assert.Equal("hero_cook", heroes["cook"]);
+        }
+
+        [Fact]
+        public void ACompanionThatCantBeMadeIsReportedAndTheStoryStillStarts()
+        {
+            var choice = Service().Featured(Start("loa:varek"));
+            var world = new FakeStartWorld { FailCompanions = true };
+            var actions = new FakeStartActions();
+
+            var problems = StartService.Apply(choice, world, actions);
+
+            Assert.Contains(problems, p => p.Contains("sworn") && p.Contains("no party"));
+            Assert.Single(actions.Events);
+            Assert.Equal("loa:varek", actions.ChosenStart);
+            Assert.All(actions.Heroes, heroes => Assert.Empty(heroes));
+        }
+
+        [Theory]
+        [InlineData(@"<Companion name=""{=loa_test_a}A"" />", "needs scope=")]
+        [InlineData(@"<Companion scope=""Bad Name"" name=""{=loa_test_a}A"" />", "needs scope=")]
+        [InlineData(@"<Companion scope=""a"" />", "name")]
+        [InlineData(@"<Companion scope=""a"" name=""{=loa_test_a}A"" /><Companion scope=""a"" name=""{=loa_test_b}B"" />", "two companions with scope=\"a\"")]
+        [InlineData(@"<Companion scope=""a"" name=""{=loa_test_a}A"" female=""maybe"" />", "female=")]
+        [InlineData(@"<Companion scope=""a"" name=""{=loa_test_a}A""><Trait id=""greed"" value=""1"" /></Companion>", "needs id= one of")]
+        public void BadCompanionsAreReported(string companion, string message)
+        {
+            var set = LoadStarts(@"<Start id=""test:bad"" type=""featured"" name=""{=loa_test_bad}Bad"" text=""{=loa_test_bad_text}Bad."" culture=""vlandia"">" + companion + "</Start>");
+
+            Assert.Contains(set.Issues, i => !i.IsWarning && i.Message.Contains(message));
+        }
+
+        [Fact]
+        public void OnlyAFeaturedStartHasCompanions()
+        {
+            var set = LoadStarts(@"<Start id=""test:own"" type=""custom"" name=""{=loa_test_own}Own"" text=""{=loa_test_own_text}Own."">
+    <Offer purpose=""loa:legitimist"" cost=""1"" /><Companion scope=""a"" name=""{=loa_test_a}A"" /></Start>");
+
+            Assert.Contains(set.Issues, i => i.Message.Contains("<Companion> can't go in a custom <Start>"));
+        }
+
+        /// <summary>Loads LOA's content with a test pack holding these starts.</summary>
+        private static ContentSet LoadStarts(string starts)
+        {
+            var dir = Path.Combine(Path.GetTempPath(), "loa_start_test_" + Guid.NewGuid().ToString("N"), "Test", "ModuleData", "LOA");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, PackManifest.FileName), "<LoaPack id=\"test\" apiVersion=\"1\"/>");
+            File.WriteAllText(Path.Combine(dir, "starts.xml"), "<Starts>" + starts + "</Starts>");
+            return new ContentLoader(ScriptTypeRegistry.CreateDefault(), null)
+                .Load(new[] { new PackSource("LOA", ShippedContent.LoaPack), new PackSource("Test", dir) });
         }
 
         [Fact]
@@ -278,6 +366,24 @@ namespace LOA.Tests
                 Equipment = troopId;
                 return true;
             }
+
+            public bool FailCompanions { get; set; }
+
+            /// <summary>The companions made, with the culture each was made in.</summary>
+            public List<(StartCompanion Companion, string? Culture)> Companions { get; } = new List<(StartCompanion, string?)>();
+
+            public string? AddCompanion(StartCompanion companion, string? cultureId, out string? reason)
+            {
+                if (FailCompanions)
+                {
+                    reason = "no party";
+                    return null;
+                }
+
+                reason = null;
+                Companions.Add((companion, cultureId));
+                return "hero_" + companion.Scope;
+            }
         }
 
         private sealed class FakeStartActions : IStartActions
@@ -291,6 +397,9 @@ namespace LOA.Tests
             public List<string> Artifacts { get; } = new List<string>();
 
             public List<(string, int)> Events { get; } = new List<(string, int)>();
+
+            /// <summary>The hero scopes the intro, the start's entry chains and its listed chains were given.</summary>
+            public List<IReadOnlyDictionary<string, string>> Heroes { get; } = new List<IReadOnlyDictionary<string, string>>();
 
             public List<string> Chains { get; } = new List<string>();
 
@@ -321,19 +430,25 @@ namespace LOA.Tests
                 return null;
             }
 
-            public string? ScheduleEvent(string eventId, int days)
+            public string? ScheduleEvent(string eventId, int days, IReadOnlyDictionary<string, string> heroes)
             {
                 Events.Add((eventId, days));
+                Heroes.Add(heroes);
                 return null;
             }
 
-            public void OnStartChosen(string startId) => ChosenStart = startId;
+            public void OnStartChosen(string startId, IReadOnlyDictionary<string, string> heroes)
+            {
+                ChosenStart = startId;
+                Heroes.Add(heroes);
+            }
 
             public bool IsChainRunning(string chainId) => RunningChains.Contains(chainId);
 
-            public string? StartChain(string chainId)
+            public string? StartChain(string chainId, IReadOnlyDictionary<string, string> heroes)
             {
                 Chains.Add(chainId);
+                Heroes.Add(heroes);
                 return null;
             }
         }

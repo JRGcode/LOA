@@ -42,11 +42,11 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownStats = new HashSet<string>(StatCatalog.Defaults.Select(s => s.Key), StringComparer.Ordinal);
 
-        private static readonly HashSet<string> TypeAttributes = new HashSet<string>(StringComparer.Ordinal) { "id", "mode", "slot", "name", "noun", "art", "setting", "value", "illustriousDescription" };
+        private static readonly HashSet<string> TypeAttributes = new HashSet<string>(StringComparer.Ordinal) { "id", "mode", "slot", "name", "noun", "art", "setting", "value", "illustriousDescription", "forgeItems" };
 
         private static readonly HashSet<string> ArtifactAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "type", "rarity", "culture", "name", "description", "story", "item", "art", "setting",
+            "id", "mode", "type", "rarity", "culture", "name", "description", "story", "item", "art", "fallbackArt", "setting", "forgeItems",
         };
 
         private static readonly HashSet<string> NamesAttributes = new HashSet<string>(StringComparer.Ordinal) { "id", "mode", "culture", "adjective" };
@@ -251,7 +251,7 @@ namespace LOA.Services.Content
             }
 
             return new ArtifactTypeTemplate(id, slot!, Attr(element, "name"), Attr(element, "noun"), art, rolls, Attr(element, "setting"), file, line, value,
-                Attr(element, "illustriousDescription"), lore);
+                Attr(element, "illustriousDescription"), lore) { ForgeItems = ReadForgeItems(element, where, file, line, issues) };
         }
 
         private static ArtifactRoll? ReadRoll(XElement element, string where, string file, int line, List<ContentIssue> issues)
@@ -348,7 +348,29 @@ namespace LOA.Services.Content
             }
 
             var art = ContentArt.Read(element, where, file, line, issues);
-            return new ArtifactTemplate(id, type, rarity, culture, Attr(element, "name"), Attr(element, "description"), item, art, bonuses, Attr(element, "setting"), file, line, Attr(element, "story"));
+            return new ArtifactTemplate(id, type, rarity, culture, Attr(element, "name"), Attr(element, "description"), item, art, bonuses, Attr(element, "setting"), file, line, Attr(element, "story"))
+            {
+                ForgeItems = ReadForgeItems(element, where, file, line, issues),
+                FallbackArt = ContentArt.Read(element, where, file, line, issues, "fallbackArt"),
+            };
+        }
+
+        private static IReadOnlyList<string> ReadForgeItems(XElement element, string where, string file, int line, List<ContentIssue> issues)
+        {
+            var text = Attr(element, "forgeItems");
+            if (text == null)
+            {
+                return Array.Empty<string>();
+            }
+
+            var items = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (items.Length == 4 && items.All(id => id.All(c => char.IsLetterOrDigit(c) || c == '_' || c == '.' || c == '-')))
+            {
+                return items;
+            }
+
+            issues.Add(new ContentIssue(file, line, $"{where}: forgeItems needs four Bannerlord item ids, one per rarity"));
+            return Array.Empty<string>();
         }
 
         private static ArtifactNameList? ReadNames(XElement element, string file, int line, List<ContentIssue> issues, out string id, out ContentMode mode)

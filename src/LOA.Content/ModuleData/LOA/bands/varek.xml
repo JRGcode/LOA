@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Varek the Exile's band. It can't be recruited until Varek's chain unlocks it, when his companion swears the
+  huscarls' oath at Tyal (loa:varek_sworn_oath, option "huscarl").
+-->
+<Bands>
+  <Band id="loa:tyal_huscarls" troop="troop:sturgian_veteran_warrior" size="8" recruitable="false" setting="calradia" />
+</Bands>

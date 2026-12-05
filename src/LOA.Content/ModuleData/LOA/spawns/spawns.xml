@@ -82,4 +82,10 @@
   <Spawn id="loa:varek_rival_company" behaviour="hunt" clan="clan:mountain_bandits" template="party_template:mountain_bandits_template"
          strength="0.9" min="15" max="60" distance="6" lifetime="20" tracked="true" setting="calradia"
          name="{=loa_spawn_varek_rival_company_name}The Grey Wolves" />
+
+  <!-- Varek's chain, tyal_road stage. The merchants' sell-swords, spawned near Tyal (the chain's tyal scope); they hold
+       the road until the stage's lifetime runs out. -->
+  <Spawn id="loa:varek_tyal_wardens" behaviour="hold" clan="clan:mountain_bandits" template="party_template:mountain_bandits_template"
+         strength="0.7" min="12" max="45" distance="3" lifetime="15" tracked="true" setting="calradia"
+         name="{=loa_spawn_varek_tyal_wardens_name}The Merchants' Sell-swords" />
 </Spawns>

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using LOA.Services;
 
 namespace LOA.Systems.Starts
@@ -41,14 +42,15 @@ namespace LOA.Systems.Starts
             return result.Ok ? null : result.Failure.ToString();
         }
 
-        public string? ScheduleEvent(string eventId, int days) =>
-            LoaServices.Events.Schedule(eventId, days, null, null, null, out var reason) ? null : reason;
+        public string? ScheduleEvent(string eventId, int days, IReadOnlyDictionary<string, string> heroes) =>
+            LoaServices.Events.Schedule(eventId, days, null, heroes.Count == 0 ? null : heroes, null, out var reason) ? null : reason;
 
-        public void OnStartChosen(string startId) => LoaServices.Chains.OnStartChosen(startId);
+        public void OnStartChosen(string startId, IReadOnlyDictionary<string, string> heroes) =>
+            LoaServices.Chains.OnStartChosen(startId, heroes.Count == 0 ? null : heroes);
 
         public bool IsChainRunning(string chainId) => LoaServices.Chains.IsRunning(chainId);
 
-        public string? StartChain(string chainId) =>
-            LoaServices.Chains.Start(chainId, null, null, false, out var reason) ? null : reason;
+        public string? StartChain(string chainId, IReadOnlyDictionary<string, string> heroes) =>
+            LoaServices.Chains.Start(chainId, heroes.Count == 0 ? null : heroes, null, false, out var reason) ? null : reason;
     }
 }

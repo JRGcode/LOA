@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Testing notes batch 6, item 4: events about the player's own character, so their 3D figure stands in the event
+  window (figures="player") and moves with each choice. Their art should leave the left third of the frame clear for
+  the figure. Until the art exists they use the default event art. Same rules as events.xml: a weight and a cooldown
+  on each, at least one option open to everyone, and every option's effects shown in its tooltip.
+-->
+<Events>
+  <Event id="loa:portrait_painter" art="LOA/LoaArt/event/portrait_painter" trigger="settlement_entered" category="loa:opportunity" weight="8" cooldownDays="120" figures="player"
+         title="{=loa_portrait_painter_title}A Likeness in Oils"
+         text="{=loa_portrait_painter_text}A painter with ink-stained cuffs stops you in the square. He has painted counts and merchant princes, he says, and never a face like yours. For a fee he will make sure the town remembers it.">
+    <ShowIf><Condition type="in_settlement" kind="town" /></ShowIf>
+    <Pose who="player" pose="normal" face="convo_bemused" />
+    <Option id="sit" text="{=loa_portrait_painter_sit}Sit for him, as you are, road dust and all."
+            resultText="{=loa_portrait_painter_sit_ok}Three days later the portrait hangs in a tavern by the gate. People stop to look at it.">
+      <ValidIf><Condition type="gold_at_least" value="300" /></ValidIf>
+      <Pose who="player" pose="normal" face="convo_calm_friendly" reaction="positive" />
+      <Effects>
+        <Effect type="add_gold" value="-300" />
+        <Effect type="add_prestige" value="10" />
+      </Effects>
+    </Option>
+    <Option id="heroic" text="{=loa_portrait_painter_heroic}Pose with your sword raised, like a conqueror." trait="-calculating" traitXp="10"
+            resultText="{=loa_portrait_painter_heroic_ok}He paints you twice as tall as any man alive. Your company has never been prouder, or laughed so hard.">
+      <ValidIf><Condition type="gold_at_least" value="600" /></ValidIf>
+      <Pose who="player" pose="warrior" face="convo_huge_smile" reaction="positive" action="act_cheer_1" />
+      <Effects>
+        <Effect type="add_gold" value="-600" />
+        <Effect type="add_prestige" value="15" />
+        <Effect type="add_modifier" stat="party_morale" value="6" days="10" source="{=loa_portrait_painter_heroic_src}The conqueror's portrait" />
+      </Effects>
+    </Option>
+    <Option id="decline" text="{=loa_portrait_painter_decline}Tell him your face is worth more to you unpainted."
+            resultText="{=loa_portrait_painter_decline_ok}He shrugs and goes looking for a merchant with a vain wife.">
+      <Pose who="player" pose="closed" face="convo_nonchalant" action="act_farewell_conversation" />
+    </Option>
+  </Event>
+
+  <Event id="loa:morning_drill" art="LOA/LoaArt/event/morning_drill" trigger="daily" category="loa:camp" weight="10" cooldownDays="30" figures="player"
+         title="{=loa_morning_drill_title}Steel at Dawn"
+         text="{=loa_morning_drill_text}The sergeants have the men out in lines before the dew is off the grass. They are slow and they know it, and every few strokes someone looks over to see whether you are watching.">
+    <ShowIf><Condition type="men_at_least" value="15" /></ShowIf>
+    <Pose who="player" pose="warrior" face="convo_stern" />
+    <Option id="lead" text="{=loa_morning_drill_lead}Take the drill yourself, and run it until they get it right."
+            resultText="{=loa_morning_drill_lead_ok}By noon the lines hold, and the men are too tired to complain about it.">
+      <Pose who="player" pose="confident" face="convo_very_stern" action="act_command_unarmed" reaction="positive" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Leadership" value="300" />
+        <Effect type="add_modifier" stat="party_morale" value="5" days="7" source="{=loa_morning_drill_lead_src}Drilled by the captain" />
+      </Effects>
+    </Option>
+    <Option id="spar" text="{=loa_morning_drill_spar}Strip off your coat and spar with their best." trait="valor" traitXp="10"
+            resultText="{=loa_morning_drill_spar_ok}You put three of them down in a row. The whole camp hears about it by supper."
+            failText="{=loa_morning_drill_spar_fail}The third one puts you on the grass. You get up laughing, and so do they.">
+      <Check skill="Athletics" difficulty="70" />
+      <Pose who="player" pose="warrior" face="convo_delighted" reaction="positive" action="act_taunt_cheer_1" when="success" />
+      <Pose who="player" pose="weary" face="convo_bemused" reaction="negative" when="failure" />
+      <Effects>
+        <Effect type="add_prestige" value="5" />
+        <Effect type="add_modifier" stat="party_morale" value="8" days="7" source="{=loa_morning_drill_spar_src}The captain's sparring" />
+      </Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="3" days="5" source="{=loa_morning_drill_spar_fail_src}A captain who can take a fall" /></OnFailure>
+    </Option>
+    <Option id="leave" text="{=loa_morning_drill_leave}Leave it to the sergeants. That is what you pay them for."
+            resultText="{=loa_morning_drill_leave_ok}The drill goes on without you, at its own pace.">
+      <Pose who="player" pose="hip" face="convo_nonchalant" />
+    </Option>
+  </Event>
+
+  <Event id="loa:fireside_tale" art="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:camp" weight="10" cooldownDays="45" figures="player"
+         title="{=loa_fireside_tale_title}A Tale by the Fire"
+         text="{=loa_fireside_tale_text}The wine has gone round twice and someone starts banging a cup. They want a story, and they want it from you: the worst fight you were ever in, and how you lived through it.">
+    <ShowIf><Condition type="men_at_least" value="10" /></ShowIf>
+    <Pose who="player" pose="hip" face="convo_merry" />
+    <Option id="tell" text="{=loa_fireside_tale_tell}Stand up and tell it, and don't spare the blood."
+            resultText="{=loa_fireside_tale_tell_ok}When you reach the end, nobody says anything for a moment. Then the cheering starts."
+            failText="{=loa_fireside_tale_tell_fail}You lose the thread halfway through. They laugh, kindly enough, and someone else takes over.">
+      <Check skill="Charm" difficulty="50" />
+      <Pose who="player" pose="confident" face="convo_excited" reaction="positive" action="act_cheer_2" when="success" />
+      <Pose who="player" pose="demure" face="convo_confused_normal" reaction="negative" when="failure" />
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="10" days="7" source="{=loa_fireside_tale_tell_src}The captain's tale" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="8" />
+      </Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="3" days="5" source="{=loa_fireside_tale_tell_fail_src}A tale half told" /></OnFailure>
+    </Option>
+    <Option id="honour" text="{=loa_fireside_tale_honour}Tell it, but make the men who fell beside you the heroes." trait="honor" traitXp="10"
+            resultText="{=loa_fireside_tale_honour_ok}Cups go up for names most of them never knew. The new men listen hardest.">
+      <ShowIf><Condition type="trait_at_least" trait="honor" value="1" /></ShowIf>
+      <Pose who="player" pose="demure" face="convo_grave" reaction="positive" />
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="8" days="10" source="{=loa_fireside_tale_honour_src}Toasts to the fallen" />
+        <Effect type="add_prestige" value="3" />
+      </Effects>
+    </Option>
+    <Option id="early" text="{=loa_fireside_tale_early}Wave them off and turn in early."
+            resultText="{=loa_fireside_tale_early_ok}The singing goes on without you, louder and worse.">
+      <Pose who="player" pose="closed" face="convo_bored" action="act_farewell_conversation" />
+    </Option>
+  </Event>
+
+  <Event id="loa:still_water" art="LOA/LoaArt/event/still_water" trigger="daily" category="loa:camp" weight="5" cooldownDays="180" figures="player"
+         title="{=loa_still_water_title}A Face in Still Water"
+         text="{=loa_still_water_text}Washing at the stream before the camp wakes, you catch your own face in the still water. There are lines in it you don't remember earning, and a scar you do. The road has been long. You wonder where it is going.">
+    <Pose who="player" pose="weary" face="convo_pondering" />
+    <Option id="sword" text="{=loa_still_water_sword}Remember why you first took up the sword." trait="valor" traitXp="20"
+            resultText="{=loa_still_water_sword_ok}You walk back into camp with your back straighter than it has been in weeks.">
+      <Pose who="player" pose="warrior" face="convo_very_stern" reaction="positive" />
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="5" days="14" source="{=loa_still_water_sword_src}A captain with purpose" />
+      </Effects>
+    </Option>
+    <Option id="count" text="{=loa_still_water_count}Count what the road has cost, and what it still owes you." trait="calculating" traitXp="20"
+            resultText="{=loa_still_water_count_ok}By the time the water is warm on your hands, you have a plan for the next season.">
+      <Pose who="player" pose="closed" face="convo_thinking" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Tactics" value="300" />
+      </Effects>
+    </Option>
+    <Option id="laugh" text="{=loa_still_water_laugh}Laugh at the old fool in the water, and go and find breakfast."
+            resultText="{=loa_still_water_laugh_ok}The cook gives you the good bread. Some mornings are like that.">
+      <Pose who="player" pose="hip" face="convo_merry" reaction="positive" />
+    </Option>
+  </Event>
+
+  <Event id="loa:victory_speech" art="LOA/LoaArt/event/victory_speech" trigger="battle_won" category="loa:camp" weight="10" cooldownDays="20" figures="player"
+         title="{=loa_victory_speech_title}The Field is Ours"
+         text="{=loa_victory_speech_text}The last of the enemy are running. Your men stand among the dead, chests heaving, and one by one they turn to look at you. They are waiting for you to say something.">
+    <ShowIf><Condition type="men_at_least" value="10" /></ShowIf>
+    <Pose who="player" pose="warrior" face="convo_stern" />
+    <Option id="cheer" text="{=loa_victory_speech_cheer}Raise your blade and roar."
+            resultText="{=loa_victory_speech_cheer_ok}The roar comes back at you a hundredfold. The enemy's stragglers hear it and run faster.">
+      <Pose who="player" pose="warrior" face="convo_huge_smile" reaction="positive" action="act_cheer_1" />
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="10" days="5" source="{=loa_victory_speech_cheer_src}Victory roar" />
+      </Effects>
+    </Option>
+    <Option id="fallen" text="{=loa_victory_speech_fallen}Call for silence, and name the men who fell." trait="honor" traitXp="10"
+            resultText="{=loa_victory_speech_fallen_ok}Heads bow across the field. Nobody who hears it forgets it.">
+      <Pose who="player" pose="demure" face="convo_grave" />
+      <Effects>
+        <Effect type="add_prestige" value="5" />
+        <Effect type="add_modifier" stat="party_morale" value="5" days="10" source="{=loa_victory_speech_fallen_src}The fallen remembered" />
+      </Effects>
+    </Option>
+    <Option id="purse" text="{=loa_victory_speech_purse}Open your own purse and pay a bounty on the spot." trait="generosity" traitXp="10"
+            resultText="{=loa_victory_speech_purse_ok}Silver changes hands over the bodies. It's crude, and it works.">
+      <ValidIf><Condition type="gold_at_least" value="250" /></ValidIf>
+      <Pose who="player" pose="confident" face="convo_delighted" reaction="positive" action="act_taunt_cheer_1" />
+      <Effects>
+        <Effect type="add_gold" value="-250" />
+        <Effect type="add_modifier" stat="party_morale" value="12" days="7" source="{=loa_victory_speech_purse_src}A bounty on the field" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:hard_lesson" art="LOA/LoaArt/event/hard_lesson" trigger="battle_lost" category="loa:camp" weight="10" cooldownDays="20" figures="player"
+         title="{=loa_hard_lesson_title}A Hard Lesson"
+         text="{=loa_hard_lesson_text}You lost. The survivors straggle into camp in ones and twos, bandaged and silent. They don't say it, but every one of them is wondering whether you know what you are doing.">
+    <Pose who="player" pose="weary" face="convo_beaten" />
+    <Option id="blame" text="{=loa_hard_lesson_blame}Stand before them and take the blame." trait="honor" traitXp="20"
+            resultText="{=loa_hard_lesson_blame_ok}It costs you something to say it. It earns you more.">
+      <Pose who="player" pose="demure" face="convo_grave" reaction="positive" />
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="6" days="10" source="{=loa_hard_lesson_blame_src}An honest captain" />
+      </Effects>
+    </Option>
+    <Option id="study" text="{=loa_hard_lesson_study}Sit up all night with the map and work out where it went wrong."
+            resultText="{=loa_hard_lesson_study_ok}By dawn you can see the mistake. You won't make it twice.">
+      <Pose who="player" pose="closed" face="convo_thinking" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Tactics" value="500" />
+      </Effects>
+    </Option>
+    <Option id="rage" text="{=loa_hard_lesson_rage}Curse the scouts, the weather and the men who ran." trait="-mercy" traitXp="10"
+            resultText="{=loa_hard_lesson_rage_ok}They take it in silence. Fear is a kind of discipline, for a while.">
+      <Pose who="player" pose="aggressive" face="convo_furious" action="act_conversation_threat_point" reaction="negative" />
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="-4" days="7" source="{=loa_hard_lesson_rage_src}The captain's temper" />
+        <Effect type="add_skill_xp" skill="Leadership" value="200" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:minstrels_verse" art="LOA/LoaArt/event/minstrels_verse" trigger="settlement_entered" category="loa:opportunity" weight="8" cooldownDays="90" figures="player"
+         title="{=loa_minstrels_verse_title}Your Name in a Song"
+         text="{=loa_minstrels_verse_text}A minstrel in the tavern is singing about a captain who sounds a great deal like you, though you don't remember fighting a dragon. The room hasn't noticed you yet. The minstrel has.">
+    <ShowIf>
+      <Condition type="in_settlement" kind="town" />
+      <Condition type="clan_tier_at_least" value="2" />
+    </ShowIf>
+    <Pose who="player" pose="normal" face="convo_astonished" />
+    <Option id="coin" text="{=loa_minstrels_verse_coin}Toss the minstrel a purse to keep singing." trait="generosity" traitXp="10"
+            resultText="{=loa_minstrels_verse_coin_ok}By the end of the night the dragon has two heads and the whole town knows your name.">
+      <ValidIf><Condition type="gold_at_least" value="150" /></ValidIf>
+      <Pose who="player" pose="confident" face="convo_merry" reaction="positive" action="act_cheer_1" />
+      <Effects>
+        <Effect type="add_gold" value="-150" />
+        <Effect type="add_renown" value="5" />
+      </Effects>
+    </Option>
+    <Option id="correct" text="{=loa_minstrels_verse_correct}Stand up and tell the room how it really went."
+            resultText="{=loa_minstrels_verse_correct_ok}The truth is less exciting, but the room likes you for it, and the minstrel takes notes."
+            failText="{=loa_minstrels_verse_correct_fail}The room liked the dragon better. Someone throws a crust at you.">
+      <Check skill="Charm" difficulty="60" />
+      <Pose who="player" pose="confident" face="convo_relaxed_happy" reaction="positive" action="act_greeting_front_1" when="success" />
+      <Pose who="player" pose="closed" face="convo_insulted" reaction="negative" when="failure" />
+      <Effects>
+        <Effect type="add_prestige" value="5" />
+        <Effect type="add_skill_xp" skill="Charm" value="200" />
+      </Effects>
+    </Option>
+    <Option id="slip" text="{=loa_minstrels_verse_slip}Pull up your hood and slip out before anyone looks."
+            resultText="{=loa_minstrels_verse_slip_ok}Out in the street you can still hear the chorus. It's catchy, curse it.">
+      <Pose who="player" pose="nervous" face="convo_bemused" />
+    </Option>
+  </Event>
+</Events>

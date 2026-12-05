@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LOA.Adapters;
 using LOA.Integration;
 using LOA.Integration.Content;
 using LOA.Services;
@@ -38,6 +39,7 @@ namespace LOA.Systems.Bands
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.OnAfterSessionLaunchedEvent.AddNonSerializedListener(this, OnAfterSessionLaunched);
             CampaignEvents.OnCharacterCreationIsOverEvent.AddNonSerializedListener(this, OnCharacterCreationIsOver);
+            CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, OnHourlyTick);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -110,6 +112,38 @@ namespace LOA.Systems.Bands
             catch (Exception ex)
             {
                 LoaLog.Error(SystemName, "Failed to close tavern mercenaries", ex);
+            }
+
+            RefreshPartySize("on load");
+        }
+
+        private static void OnHourlyTick()
+        {
+            RefreshPartySize("hourly");
+        }
+
+        /// <summary>
+        /// Batch 6: the game caches the party size limit, and a value read while the save loaded is vanilla's, not
+        /// LOA's. Left stale, troops desert at the next daily tick though the bands fit. Checked at load and every
+        /// hour, so a switch or clan change is picked up too.
+        /// </summary>
+        private static void RefreshPartySize(string when)
+        {
+            try
+            {
+                if (!LoaServices.IsReady || Campaign.Current == null)
+                {
+                    return;
+                }
+
+                if (PartySizeCache.Refresh(TaleWorlds.CampaignSystem.Party.MobileParty.MainParty, out var cached, out var fresh))
+                {
+                    LoaLog.Info(SystemName, $"Party size limit was stale ({when}): cached {cached}, now {fresh}");
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(SystemName, "Failed to refresh the party size limit", ex);
             }
         }
 

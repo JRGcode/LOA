@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Decisions>
+  <Decision id="loa:practice_at_arms" cooldownDays="21" art="LOA/LoaArt/decision/practice_at_arms" icon="LOA/LoaArt/decision/camp_tourney"
+            category="{=loa_decision_cat_character}Character"
+            title="{=loa_decision_practice_at_arms_title}Practice at Arms"
+            text="{=loa_decision_practice_at_arms_text}Set a purse for the best sparring partner in camp. Take the practice blade yourself and see whether the old hands can still teach you something.">
+    <ValidIf>
+      <Condition type="leveled_trait_at_least" trait="loa:arms_veteran" value="0" />
+      <Condition type="event_available" event="loa:decision_practice_at_arms" />
+      <Condition type="gold_at_least" value="600" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-600" />
+      <Effect type="start_event" event="loa:decision_practice_at_arms" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:survey_old_roads" cooldownDays="21" art="LOA/LoaArt/decision/survey_old_roads" icon="LOA/LoaArt/decision/caravan_guides"
+            category="{=loa_decision_cat_adventurer}Adventurer"
+            title="{=loa_decision_survey_old_roads_title}Survey the Old Roads"
+            text="{=loa_decision_survey_old_roads_text}Map an abandoned stretch of road between the old mileposts. What you learn could save the company a hard day's marching.">
+    <ShowIf><Condition type="is_adventurer" /></ShowIf>
+    <ValidIf>
+      <Condition type="leveled_trait_at_least" trait="loa:roadwise" value="0" />
+      <Condition type="event_available" event="loa:decision_survey_old_roads" />
+      <Condition type="provisions_at_least" value="2" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_provisions" value="-2" />
+      <Effect type="start_event" event="loa:decision_survey_old_roads" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:settle_market_dispute" cooldownDays="21" art="LOA/LoaArt/decision/settle_market_dispute" icon="LOA/LoaArt/decision/pay_bonus"
+            category="{=loa_decision_cat_character}Character"
+            title="{=loa_decision_settle_market_dispute_title}Settle a Market Dispute"
+            text="{=loa_decision_settle_market_dispute_text}Two market stalls claim the same delivery. Hear them both before the watch gets called in.">
+    <ValidIf>
+      <Condition type="leveled_trait_at_least" trait="loa:silver_tongue" value="0" />
+      <Condition type="event_available" event="loa:decision_settle_market_dispute" />
+      <Condition type="in_settlement" kind="town" />
+    </ValidIf>
+    <Effects>
+      <Effect type="start_event" event="loa:decision_settle_market_dispute" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:lead_vanguard" major="true" cooldownDays="90" art="LOA/LoaArt/decision/lead_vanguard" icon="LOA/LoaArt/decision/legion_drill"
+            category="{=loa_decision_cat_adventurer}Adventurer"
+            title="{=loa_decision_lead_vanguard_title}Lead the Vanguard"
+            text="{=loa_decision_lead_vanguard_text}Plan an exercise for a charge through narrow ground. You can put yourself in front or teach the sergeants to take the lead.">
+    <ShowIf><Condition type="is_adventurer" /></ShowIf>
+    <ValidIf>
+      <Condition type="leveled_trait_at_least" trait="loa:arms_veteran" value="2" />
+      <Condition type="event_available" event="loa:decision_lead_vanguard" />
+      <Condition type="men_at_least" value="20" />
+      <Condition type="clan_tier_at_least" value="3" />
+      <Condition type="gold_at_least" value="3000" />
+      <Condition type="prestige_at_least" value="100" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="add_prestige" value="-100" />
+      <Effect type="start_event" event="loa:decision_lead_vanguard" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:publish_company_chronicle" major="true" once="true" art="LOA/LoaArt/decision/publish_company_chronicle" icon="LOA/LoaArt/decision/legacy_pathfinder"
+            category="{=loa_decision_cat_adventurer}Adventurer"
+            title="{=loa_decision_publish_company_chronicle_title}Publish the Company Chronicle"
+            text="{=loa_decision_publish_company_chronicle_text}Have a clerk collect the routes and stories you have brought home. Decide whether the finished book belongs in the hands of scouts or patrons.">
+    <ShowIf><Condition type="is_adventurer" /></ShowIf>
+    <ValidIf>
+      <Condition type="leveled_trait_at_least" trait="loa:roadwise" value="2" />
+      <Condition type="event_available" event="loa:decision_publish_company_chronicle" />
+      <Condition type="clan_tier_at_least" value="3" />
+      <Condition type="gold_at_least" value="10000" />
+      <Condition type="prestige_at_least" value="300" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-10000" />
+      <Effect type="add_prestige" value="-300" />
+      <Effect type="start_event" event="loa:decision_publish_company_chronicle" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:convene_patron_council" major="true" once="true" art="LOA/LoaArt/decision/convene_patron_council" icon="LOA/LoaArt/decision/legacy_merchant_prince"
+            category="{=loa_decision_cat_adventurer}Adventurer"
+            title="{=loa_decision_convene_patron_council_title}Convene the Patron Council"
+            text="{=loa_decision_convene_patron_council_text}Invite the patrons who take your word seriously. Ask them to agree on a fair rate for hard work, or to put the company's name before their peers.">
+    <ShowIf><Condition type="is_adventurer" /></ShowIf>
+    <ValidIf>
+      <Condition type="leveled_trait_at_least" trait="loa:silver_tongue" value="2" />
+      <Condition type="event_available" event="loa:decision_convene_patron_council" />
+      <Condition type="in_settlement" kind="town" />
+      <Condition type="clan_tier_at_least" value="3" />
+      <Condition type="gold_at_least" value="8000" />
+      <Condition type="prestige_at_least" value="250" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-8000" />
+      <Effect type="add_prestige" value="-250" />
+      <Effect type="start_event" event="loa:decision_convene_patron_council" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:forage_beyond_camp" cooldownDays="14" art="LOA/LoaArt/decision/forage_beyond_camp" icon="LOA/LoaArt/decision/caravan_guides"
+            category="{=loa_decision_cat_adventurer}Adventurer"
+            title="{=loa_decision_forage_beyond_camp_title}Forage Beyond Camp"
+            text="{=loa_decision_forage_beyond_camp_text}Send a few hands out to gather whatever the countryside can spare. Do this between settlements when the company is low on supplies.">
+    <ShowIf><Condition type="is_adventurer" /></ShowIf>
+    <ValidIf>
+      <Not><Condition type="in_settlement" /></Not>
+      <Not><Condition type="provisions_at_least" value="10" /></Not>
+      <Condition type="men_at_least" value="5" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_provisions" value="6" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:commission_company_ballad" cooldownDays="56" art="LOA/LoaArt/decision/commission_company_ballad" icon="LOA/LoaArt/decision/legacy_living_legend"
+            category="{=loa_decision_cat_character}Character"
+            title="{=loa_decision_commission_company_ballad_title}Commission a Company Ballad"
+            text="{=loa_decision_commission_company_ballad_text}Pay a singer to put one of your company's better stories to music. A good refrain goes further than a letter of introduction.">
+    <ValidIf>
+      <Condition type="in_settlement" kind="town" />
+      <Condition type="gold_at_least" value="2200" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-2200" />
+      <Effect type="add_prestige" value="55" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:hire_local_guide" cooldownDays="28" art="LOA/LoaArt/decision/hire_local_guide" icon="LOA/LoaArt/decision/caravan_guides"
+            category="{=loa_decision_cat_character}Character"
+            title="{=loa_decision_hire_local_guide_title}Hire a Local Guide"
+            text="{=loa_decision_hire_local_guide_text}Pay someone from the town to show your scouts the tracks waggons seldom take and the crossings merchants use in flood season.">
+    <ValidIf>
+      <Condition type="in_settlement" kind="town" />
+      <Condition type="gold_at_least" value="900" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-900" />
+      <Effect type="add_modifier" stat="party_speed" value="4%" days="7" source="{=loa_decision_guide_source}A local guide" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:found_company_salon" major="true" once="true" art="LOA/LoaArt/decision/found_company_salon" icon="LOA/LoaArt/decision/hold_camp_feast"
+            category="{=loa_decision_cat_adventurer}Adventurer"
+            title="{=loa_decision_found_company_salon_title}Sponsor a Company Salon"
+            text="{=loa_decision_found_company_salon_text}Pay a regular purse to performers and scholars who travel with the company. Their gatherings give would-be patrons a reason to remember your name.">
+    <ShowIf><Condition type="is_adventurer" /></ShowIf>
+    <ValidIf>
+      <Condition type="in_settlement" kind="town" />
+      <Condition type="clan_tier_at_least" value="4" />
+      <Condition type="gold_at_least" value="25000" />
+      <Condition type="prestige_at_least" value="600" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-25000" />
+      <Effect type="add_prestige" value="-600" />
+      <Effect type="add_modifier" stat="companion_limit" value="1" source="{=loa_decision_salon_source}The company salon" />
+      <Effect type="add_modifier" stat="contract_prestige" value="8%" source="{=loa_decision_salon_source}The company salon" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:banner_for_outcasts" major="true" once="true" art="LOA/LoaArt/decision/banner_for_outcasts" icon="LOA/LoaArt/decision/sword_sisters_charter"
+            category="{=loa_decision_cat_adventurer}Adventurer"
+            title="{=loa_decision_banner_for_outcasts_title}Offer the Dispossessed a Banner"
+            text="{=loa_decision_banner_for_outcasts_text}Put your mark on a charter for soldiers without a home. The recruits will fill more places on your muster rolls, and you will be responsible for feeding them.">
+    <ShowIf><Condition type="is_adventurer" /></ShowIf>
+    <ValidIf>
+      <Condition type="clan_tier_at_least" value="3" />
+      <Condition type="skill_at_least" skill="Roguery" value="100" />
+      <Condition type="bands_enabled" />
+      <Condition type="gold_at_least" value="15000" />
+      <Condition type="prestige_at_least" value="400" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-15000" />
+      <Effect type="add_prestige" value="-400" />
+      <Effect type="add_modifier" stat="roster_capacity" value="2" source="{=loa_decision_outcast_source}The recruits' charter" />
+      <Effect type="add_modifier" stat="band_refill_cost" value="-8%" source="{=loa_decision_outcast_source}The recruits' charter" />
+      <Effect type="add_modifier" stat="provisions_use" value="8%" source="{=loa_decision_outcast_source}The recruits' charter" />
+    </Effects>
+  </Decision>
+</Decisions>

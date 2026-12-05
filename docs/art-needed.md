@@ -4,6 +4,8 @@ See [LOA art direction and image generation](art-direction.md) for visual refere
 
 Struck-through entries have finished artwork. Integration work is listed where the screen or map still needs to use the new files.
 
+Rows 167 to 194 and the new decision, leveled trait and trait dilemma art are in `LOA_Officers_Legacy_Traits_Art.zip`. Extract it into `src/LOA.Core/_Module/`.
+
 The named artifacts in rows 120 to 122, the batch 2 attachments and decisions, and the expedition art are in `LOA_Art_Pass_120-166.zip`. Extract it into `src/LOA.Core/_Module/`.
 
 Rows 105 to 116 are covered by `LOA_Art_Pass_105-116.zip`. Extract it at the repository root to preserve both modules' paths.
@@ -91,8 +93,8 @@ Content packs set a building's art with `art="<module id>/<path without .png>"` 
 | 38 | ~~Purpose: default~~ | `LoaArt/purpose/default.png` | 96 x 96 | For pack purposes with no `art=`. A plain banner |
 | 39 | ~~Level underline~~ | `LoaArt/ui/level_underline.png` | 30 x 3 | In use: drawn under the tier diamond on show in `LoaCampScreen.xml`. |
 | 61 | ~~Side tab: Artifacts (C14)~~ | `LoaArt/ui/tab_artifacts.png` | 64 x 64 | Painted chalice with an inset gem. |
-| 121 | ~~Side tab: Decisions (C16)~~ | `LoaArt/ui/tab_decisions.png` | 64 x 64 | Painted crossroads signpost or a quill over a sealed order, matched to the camp tabs. The file is in the module; this row was missing (batch 2 note 8). |
-| 122 | ~~Side tab: Stories (C17)~~ | `LoaArt/ui/tab_stories.png` | 64 x 64 | Painted open journal with a ribbon marker, matched to the camp tabs. Only shows while a story is under way. The file is in the module; this row was missing (batch 2 note 8). |
+| 121 | ~~Side tab: Decisions (C16)~~ | `LoaArt/ui/tab_decisions.png` | 64 x 64 | Ivory quill over a folded order with a red wax seal, in a bronze octagon. Transparent PNG, shown at 56 × 56. |
+| 122 | ~~Side tab: Stories (C17)~~ | `LoaArt/ui/tab_stories.png` | 64 x 64 | Open leather journal with a teal ribbon, in a bronze octagon. Transparent PNG, shown at 56 × 56 when a story is under way. |
 | 62 | ~~Artifacts by type and rarity (C12)~~ | `LoaArt/artifact/<type>_<rarity>.png` for helm, armour, blade, circlet, charm, standard, war_table, reliquary and trophy_rack × common, masterwork, famed and illustrious (36), plus `<type>.png` and `default[_<rarity>].png` | 96 x 96 | Painted object in a medallion whose ring matches the rarity colour (grey, blue, violet, gold); famed adds 3 stars, illustrious 5 stars and rays. A unique can name its own `art=` |
 
 These pieces still use vanilla art, and can stay that way:
@@ -159,14 +161,14 @@ Attachments are square tiles and officer posts are round medallions, set by `art
 | 58 | ~~Man-haggler~~ | `LoaArt/officer/man_haggler.png` | 96 x 96 | Chain links |
 | 59 | ~~Chronicler~~ | `LoaArt/officer/chronicler.png` | 96 x 96 | A page and a quill |
 | 113 | ~~Spymaster (C21)~~ | `LoaArt/officer/spymaster.png` | 96 x 96 | Painted eye and half-mask medallion. Opens with the command tent's second tier. |
-| 167 | Sword master (batch 5) | `LoaArt/officer/sword_master.png` | 96 x 96 | A single upright arming sword. Opens with the barracks' second tier. |
-| 168 | Champion (batch 5) | `LoaArt/officer/champion.png` | 96 x 96 | A greatsword over a laurel. Freebooters and brigands only. Opened by the veterans' mess. |
-| 169 | Bodyguard captain (batch 5) | `LoaArt/officer/bodyguard_captain.png` | 96 x 96 | A round shield over a crown. Legitimists and mercenaries only. Opens with the barracks' fourth tier. |
-| 170 | Shield sergeant (batch 5) | `LoaArt/officer/shield_sergeant.png` | 96 x 96 | Three overlapping kite shields. Mercenaries and legitimists only. Opened by the shield-wall yard. |
-| 171 | Pike master (batch 5) | `LoaArt/officer/pike_master.png` | 96 x 96 | Two crossed pikes. Mercenaries only. Opens with the barracks' third tier. |
-| 172 | Master of horse (batch 5) | `LoaArt/officer/master_of_horse.png` | 96 x 96 | A horse's head and a horseshoe. Explorers and legitimists only. Opened by the horse lines. |
-| 173 | Master bowman (batch 5) | `LoaArt/officer/master_bowman.png` | 96 x 96 | A drawn longbow over a target. Explorers and brigands only. Opened by the archery butts. |
-| 174 | Camp button on the map bar (batch 5) | `LoaArt/ui/mapbar_camp.png` | 64 x 64 RGBA, fitted into the bar's icon space | A tent in the style of vanilla's bar icons: a pale, flat silhouette on a transparent canvas, no frame (the bar draws the clan button's frame around it). Until it exists the bar shows `LoaArt/ui/tab_camp.png`; `Integration/CampMapButton.cs` names the file to use. |
+| 167 | ~~Sword master (batch 5)~~ | `LoaArt/officer/sword_master.png` | 96 x 96 | A single upright arming sword. Opens with the barracks' second tier. |
+| 168 | ~~Champion (batch 5)~~ | `LoaArt/officer/champion.png` | 96 x 96 | A greatsword over a laurel. Freebooters and brigands only. Opened by the veterans' mess. |
+| 169 | ~~Bodyguard captain (batch 5)~~ | `LoaArt/officer/bodyguard_captain.png` | 96 x 96 | A round shield over a crown. Legitimists and mercenaries only. Opens with the barracks' fourth tier. |
+| 170 | ~~Shield sergeant (batch 5)~~ | `LoaArt/officer/shield_sergeant.png` | 96 x 96 | Three overlapping kite shields. Mercenaries and legitimists only. Opened by the shield-wall yard. |
+| 171 | ~~Pike master (batch 5)~~ | `LoaArt/officer/pike_master.png` | 96 x 96 | Two crossed pikes. Mercenaries only. Opens with the barracks' third tier. |
+| 172 | ~~Master of horse (batch 5)~~ | `LoaArt/officer/master_of_horse.png` | 96 x 96 | A horse's head and a horseshoe. Explorers and legitimists only. Opened by the horse lines. |
+| 173 | ~~Master bowman (batch 5)~~ | `LoaArt/officer/master_bowman.png` | 96 x 96 | A drawn longbow over a target. Explorers and brigands only. Opened by the archery butts. |
+| 174 | ~~Camp button on the map bar (batch 5)~~ | `LoaArt/ui/mapbar_camp.png` | 64 x 64 RGBA, fitted into the bar's icon space | A tent in the style of vanilla's bar icons: a pale, flat silhouette on a transparent canvas, no frame (the bar draws the clan button's frame around it). Until it exists the bar shows `LoaArt/ui/tab_camp.png`; `Integration/CampMapButton.cs` names the file to use. |
 | 60 | ~~Officer default~~ | `LoaArt/officer/default.png` | 96 x 96 | For pack posts with no art. A plain figure |
 
 The screen draws these states with overlays, so they need no separate art: not built (shaded), idle (a red wash), under way (a gold bar) and chosen (a gold frame). Optional later:
@@ -195,6 +197,8 @@ The picture on the right of the start screen (`LoaStartScreen.xml`). Falls back 
 The big picture in the event window (`LoaEventScreen.xml`), in the style of CK3's event art. Falls back to `event/default` when the named file is absent.
 
 Batch 3: an event with an actor shows the player and the actor as 3D figures in front of its art, as CK3 does: each stands in a 380 x 700 strip along the bottom-left and bottom-right of the picture. Art for those events works best as a scene with no one in the foreground and quiet lower corners. Words Around the Fire (73), A Favour Asked (77) and A Claim on Your Gear (79) now have actors, and their current paintings put people where the figures stand, so they may want repainting as backgrounds. The figures need no art.
+
+Batch 6: events can now say `figures="player"`, which stands the 3D player in the bottom-left 380 x 700 strip even with no actor. All LOA events in `events.xml`, `landing.xml`, `npc_adventurers.xml` and `varek.xml` (rows 66 to 72, 74 to 76, 78, 80 to 93, 114 and 115) now use it, so the left third of their finished art is partly covered. If anything important sits there, it may want repainting or flipping. The new rows 188 to 194 are drawn for it.
 
 | # | Event | File | Size | Notes |
 | --- | --- | --- | --- | --- |
@@ -228,6 +232,13 @@ Batch 3: an event with an actor shows the player and the actor as 3D figures in 
 | 93 | ~~The Gates of Tyal (`loa:varek_tyal_gates`)~~ | `LoaArt/event/varek_tyal_gates.png` | 760 x 760 | Tyal's wooden gates, the company drawn up before them |
 | 114 | ~~Lands Lost (`loa:realm_lost`, C24)~~ | `LoaArt/event/realm_lost.png` | 760 x 760 | An empty hall with a fallen banner; the company's wagons waiting outside |
 | 115 | ~~Beaten to the Board (`loa:rival_took_contract`, C25)~~ | `LoaArt/event/rival_took_contract.png` | 760 x 760 | A town contract board with one notice freshly torn down; a rival company riding out of the gate behind |
+| 188 | ~~A Likeness in Oils (`loa:portrait_painter`, batch 6)~~ | `LoaArt/event/portrait_painter.png` | 760 x 760 | A painter's easel in a sunny town square, brushes and a half-finished canvas turned away from the viewer. No one in the foreground; leave the left third quiet for the player |
+| 189 | ~~Steel at Dawn (`loa:morning_drill`, batch 6)~~ | `LoaArt/event/morning_drill.png` | 760 x 760 | Lines of soldiers drilling with wooden swords on a misty field at dawn, in the middle distance. Left third quiet for the player |
+| 190 | ~~A Tale by the Fire (`loa:fireside_tale`, batch 6)~~ | `LoaArt/event/fireside_tale.png` | 760 x 760 | Soldiers seated round a big campfire at night, cups raised, all looking left towards where the player stands. Left third quiet |
+| 191 | ~~A Face in Still Water (`loa:still_water`, batch 6)~~ | `LoaArt/event/still_water.png` | 760 x 760 | A still forest stream at first light, mist on the water, the camp's tents faint behind. Left third quiet for the player |
+| 192 | ~~The Field is Ours (`loa:victory_speech`, batch 6)~~ | `LoaArt/event/victory_speech.png` | 760 x 760 | A battlefield at dusk, smoke and broken banners, soldiers raising weapons in the middle distance. Left third quiet for the player |
+| 193 | ~~A Hard Lesson (`loa:hard_lesson`, batch 6)~~ | `LoaArt/event/hard_lesson.png` | 760 x 760 | A grey camp after a defeat: bandaged men by low fires, a torn banner on a pole. Left third quiet for the player |
+| 194 | ~~Your Name in a Song (`loa:minstrels_verse`, batch 6)~~ | `LoaArt/event/minstrels_verse.png` | 760 x 760 | A crowded tavern, a minstrel with a lute on a table in the middle distance, a painted dragon on the wall behind. Left third quiet for the player |
 
 ### Contract skill challenges
 
@@ -247,7 +258,7 @@ These are 760 × 760 dilemma backgrounds. The player and patron tableaux overlay
 
 ### Decisions
 
-The picture on each decision card on the camp screen's Decisions tab. Falls back to `decision/default` (96 x 96) when the named file is absent.
+The 924 × 626 detail panel displays the selected decision's square art at 96 × 96 in its header. The 650-wide list uses 44-high rows with the title and availability only. The new adaptations use existing decision icons until their own art is installed, with `decision/default` (96 × 96) as the final fallback.
 
 | # | Decision | File | Size | Notes |
 | --- | --- | --- | --- | --- |
@@ -269,8 +280,99 @@ The picture on each decision card on the camp screen's Decisions tab. Falls back
 | 157 | ~~Map the roads of the world (`loa:legacy_pathfinder`, batch 2)~~ | `LoaArt/decision/legacy_pathfinder.png` | 128 x 128 | A detailed hand-drawn map with a compass and riding gloves |
 | 158 | ~~Open a trading house (`loa:legacy_merchant_prince`, batch 2)~~ | `LoaArt/decision/legacy_merchant_prince.png` | 128 x 128 | A counting house with ledgers, scales and stacked goods |
 | 159 | ~~Let the bards sing (`loa:legacy_living_legend`, batch 2)~~ | `LoaArt/decision/legacy_living_legend.png` | 128 x 128 | A bard singing in a crowded hall, a tapestry of the hero behind |
+| 175 | ~~Name your heir (`loa:name_heir`, batch 6)~~ | `LoaArt/decision/name_heir.png` | 128 x 128 | A captain laying a sword in the open hands of a kneeling heir before the camp |
+| 176 | ~~Restore the rightful forest rulers (`loa:restore_battania_cause`, batch 6)~~ | `LoaArt/decision/restore_battania_cause.png` | 128 x 128 | Battanian clansmen gathering under an old banner in a misty forest glade |
+| 177 | ~~Crown a High King of Battania (`loa:restore_battania_realm`, batch 6)~~ | `LoaArt/decision/restore_battania_realm.png` | 128 x 128 | A torc lifted over a kneeling chieftain among standing stones |
+| 178 | ~~Call the knights of Vlandia home (`loa:restore_vlandia_cause`, batch 6)~~ | `LoaArt/decision/restore_vlandia_cause.png` | 128 x 128 | Mounted knights riding through a castle gate under raised banners |
+| 179 | ~~Seat a Vlandian king (`loa:restore_vlandia_realm`, batch 6)~~ | `LoaArt/decision/restore_vlandia_realm.png` | 128 x 128 | A crown on a cushion before a hall full of kneeling barons |
+| 180 | ~~Raise the northern war-host (`loa:restore_sturgia_cause`, batch 6)~~ | `LoaArt/decision/restore_sturgia_cause.png` | 128 x 128 | Northern warriors with round shields on a frozen riverbank |
+| 181 | ~~Seat a Sturgian ruler on the high seat (`loa:restore_sturgia_realm`, batch 6)~~ | `LoaArt/decision/restore_sturgia_realm.png` | 128 x 128 | A carved wooden high seat in a long hall lit by a fire |
+| 182 | ~~Raise the horsetail standard (`loa:restore_khuzait_cause`, batch 6)~~ | `LoaArt/decision/restore_khuzait_cause.png` | 128 x 128 | A horsetail standard planted on open steppe with riders gathering |
+| 183 | ~~Call the clans to choose a Khan (`loa:restore_khuzait_realm`, batch 6)~~ | `LoaArt/decision/restore_khuzait_realm.png` | 128 x 128 | Clan elders seated in a circle inside a great felt tent |
+| 184 | ~~Answer the call of the Banu (`loa:restore_aserai_cause`, batch 6)~~ | `LoaArt/decision/restore_aserai_cause.png` | 128 x 128 | Riders on camels at an oasis under the banners of the great families |
+| 185 | ~~Raise a new Sultan (`loa:restore_aserai_realm`, batch 6)~~ | `LoaArt/decision/restore_aserai_realm.png` | 128 x 128 | A sultan's turban and a jewelled scimitar on a palace cushion |
+| 186 | ~~Restore the Calradic Empire (`loa:restore_empire_cause`, batch 6)~~ | `LoaArt/decision/restore_empire_cause.png` | 128 x 128 | A torn imperial standard raised again over legionaries |
+| 187 | ~~Raise a new Emperor (`loa:restore_empire_realm`, batch 6)~~ | `LoaArt/decision/restore_empire_realm.png` | 128 x 128 | A purple cloak and a laurel wreath on the steps of a marble senate house |
 | | ~~Grant the Sword Sisters a charter~~ | `LoaArt/decision/sword_sisters_charter.png` | 128 × 128 | A charter with a sword laid across the seal. Keep both shapes legible on a small card. |
 | | ~~Retain the Sword Sisters' finest~~ | `LoaArt/decision/sword_sisters_veterans.png` | 128 × 128 | An armoured sister beside a saddled horse, with a second sister carrying a foot shield. Use a simple silhouette. |
+
+#### New decisions
+
+Use square 128 × 128 paintings with a single focal point readable at 96 × 96. Titles sit beside the artwork, so the painting needs no lettering.
+
+| Decision | File | Subject |
+| --- | --- | --- |
+| ~~Practice at Arms~~ | `LoaArt/decision/practice_at_arms.png` | Two blunted blades crossing. |
+| ~~Survey the Old Roads~~ | `LoaArt/decision/survey_old_roads.png` | A milestone beside an unrolled survey map. |
+| ~~Settle a Market Dispute~~ | `LoaArt/decision/settle_market_dispute.png` | Two merchant seals tied to the same crate. |
+| ~~Lead the Vanguard~~ | `LoaArt/decision/lead_vanguard.png` | A captain's shield with a file of infantry behind it. |
+| ~~Publish the Company Chronicle~~ | `LoaArt/decision/publish_company_chronicle.png` | An open illustrated book with a quill. |
+| ~~Convene the Patron Council~~ | `LoaArt/decision/convene_patron_council.png` | Sealed letters around a circular table. |
+| ~~Forage Beyond Camp~~ | `LoaArt/decision/forage_beyond_camp.png` | A basket of gathered roots and greens. |
+| ~~Commission a Company Ballad~~ | `LoaArt/decision/commission_company_ballad.png` | A worn lute with a folded song sheet. |
+| ~~Hire a Local Guide~~ | `LoaArt/decision/hire_local_guide.png` | A guide's hand pointing to a river crossing. |
+| ~~Sponsor a Company Salon~~ | `LoaArt/decision/found_company_salon.png` | A singer and a scholar sharing a lamplit tent. |
+| ~~Offer the Dispossessed a Banner~~ | `LoaArt/decision/banner_for_outcasts.png` | Rough hands taking hold of a clean company standard. |
+
+### Leveled traits
+
+The Traits tab uses the established 76 × 80 sidebar row, with its armillary icon painted at 56 × 56. The 650-wide trait list uses 44-high rows with names and Bannerlord's star sprites. Trait art appears at 96 × 96 in the 924 × 600 detail panel. Company Purpose uses the same detail art slot with its existing artwork. The Decisions panel reuses Bannerlord's checkbox, denar and food sprites and LOA's Prestige icon.
+
+| Asset | File | Size | Notes |
+| --- | --- | --- | --- |
+| ~~Traits tab~~ | `LoaArt/ui/tab_traits.png` | 64 × 64 | A brass armillary dial with three engraved marks. Transparent edges, same frame and silhouette scale as the other camp tabs. |
+| ~~Arms Veteran~~ | `LoaArt/trait/arms_veteran.png` | 128 × 128 | A nicked training sword over a battered shield. Readable at 90 × 90 on the charcoal card. |
+| ~~Roadwise~~ | `LoaArt/trait/roadwise.png` | 128 × 128 | A split milestone beside a folded survey map. Keep the two shapes distinct. |
+| ~~Silver Tongue~~ | `LoaArt/trait/silver_tongue.png` | 128 × 128 | A silver speaking token laid over a wax-sealed market ledger. |
+
+### Trait decision dilemmas
+
+The six follow-ups show the player figure on the left. Leave the left third of each 760 × 760 illustration quiet and place the main subject at center-right. The game uses existing event art until the named painting is installed.
+
+| Dilemma | File | Subject |
+| --- | --- | --- |
+| ~~A Blunted Blade~~ | `LoaArt/event/decision_practice_at_arms.png` | A practice sword offered across a muddy sparring yard. |
+| ~~The Last Milestone~~ | `LoaArt/event/decision_survey_old_roads.png` | A leaning stone marker above a washed-out road cut. |
+| ~~Two Names on the Crate~~ | `LoaArt/event/decision_settle_market_dispute.png` | Two merchants and a constable around a crate with competing marks. |
+| ~~The First Rank~~ | `LoaArt/event/decision_lead_vanguard.png` | Recruits carrying practice shields into a narrow lane. |
+| ~~A Book With Two Uses~~ | `LoaArt/event/decision_publish_company_chronicle.png` | A clerk's open chronicle with road sketches in the margins. |
+| ~~A Place at the Table~~ | `LoaArt/event/decision_convene_patron_council.png` | Patrons with seals and folded letters at a candlelit table. |
+
+### Road dilemmas, forging and companion invitations
+
+The 22 dilemma backgrounds, four decision illustrations, and shared perfume bottle are in `LOA_Road_Dilemmas_Art.zip`. Extract it into `src/LOA.Core/_Module/`.
+
+The dilemma backgrounds are 760 × 760. Leave the left third quiet for the player figure. The decision illustrations are 128 × 128, shown at 96 × 96 in the detail header. The perfume trinkets use a shared bottle illustration, shown at 60 × 60 in the collection and 96 × 96 in details. Forged inventory equipment and applicants use Bannerlord's own item models and character portraits.
+
+| Asset | File under `LoaArt/` | Subject |
+| --- | --- | --- |
+| ~~Terms at the Tavern~~ | `event/wanderer_duel.png` | A practice weapon and a challenger in a tavern yard. |
+| ~~Wax on Every Box~~ | `event/mystery_wares.png` | A pack mule and three wax-sealed boxes. |
+| ~~Missing companion~~ | `event/mountain_missing_companion.png` | A broken trail vanishing into cloud above a steep rocky slope. |
+| ~~A Scent of the Road~~ | `event/scent_of_the_road.png` | A groom holding reins beside a glassmaker's stall. |
+| ~~The Carrier Oil~~ | `event/perfume_oil.png` | Linen tasting strips and two glass oil jars. |
+| ~~The Heart of the Scent~~ | `event/perfume_heart.png` | Bowls of blossoms, dried lavender, and cedar shavings. |
+| ~~What Remains at Dusk~~ | `event/perfume_fixative.png` | A perfumer sealing blue glass beside a pinched measure of resin. |
+| ~~Perfume bottle~~ | `artifact/perfume_bottle.png` | Blue stoppered glass with thin silver wire around the neck. 128 × 128 source art. |
+| ~~Smith commission~~ | `decision/commission_artifact_forge.png` | Smith's hammer and borrowed blade pattern. |
+| ~~Smith collection~~ | `decision/collect_artifact_forge.png` | Finished equipment wrapped beside an anvil. |
+| ~~Invite companions~~ | `decision/invite_companions.png` | Three travellers waiting outside a tavern. |
+| ~~Review the shortlist~~ | `decision/review_companions.png` | A list of names on a table beside three tankards. |
+| ~~The Bent Crank~~ | `event/vlandian_winches.png` | Wooden jig, pavise and crooked winding crank. |
+| ~~A Bow from Living Ash~~ | `event/battanian_ash_branch.png` | Green ash and a straight billet beside a low fire. |
+| ~~Doors across the Ice~~ | `event/sturgian_river_doors.png` | A makeshift wooden sled on a frozen stream. |
+| ~~The Remount Line~~ | `event/khuzait_remount_line.png` | Three horses tethered in open steppe. |
+| ~~The Cistern Cup~~ | `event/aserai_cistern.png` | An old stone cistern with a rope over the rim. |
+| ~~The Last Watch Bell~~ | `event/imperial_watch.png` | A weathered bronze bell on a shield rack. |
+| ~~A Bent Tang~~ | `event/bent_tang.png` | Disassembled sword grip and fittings on an armourer's table. |
+| ~~Marks in the Reeds~~ | `event/reeds_targets.png` | White cloth markers among wind-bent reeds. |
+| ~~The House with the Closed Shutters~~ | `event/quarantine_house.png` | Closed shutters and fresh bread on a doorstep. |
+| ~~A Litter under Fire~~ | `event/wounded_team.png` | An empty litter and a half-loaded cart after battle. |
+| ~~The Second File~~ | `event/shield_files.png` | A pair of practice ranks turning beside a shield rack. |
+| ~~The Stone in the Harness~~ | `event/stone_in_harness.png` | A tipped cart, torn leather and a deep road rut. |
+| ~~The Current under the Bow~~ | `event/current_under_bow.png` | A ship's bowsprit above a band of moving driftwood. |
+| ~~Cargo to Port~~ | `event/shifting_cargo.png` | Barrels and ropes in the tilted hold of a ship. |
+| ~~A Bell in the Fog~~ | `event/watch_in_fog.png` | A rail watch, a lead line, and the faint silhouette of another boat. |
 
 ### Unique artifacts
 
@@ -348,6 +450,23 @@ Commission requests use the right column of the Artifacts tab. Each card is 560 
 | 166 | ~~The Last Lead~~ | `LoaArt/event/commission_cache.png` | 760 × 760 | An old stone cache near a wooded trail, with a pack and digging tools beside the entrance. |
 
 ~~The Expedition Returns background~~ is `LoaArt/event/commission_return.png` at 760 × 760. The existing rarity medallion from row 62 is drawn at 256 × 256 over the quiet centre of the right-hand panel. The item details and choices sit in the left-hand panel.
+
+## Varek's longer story
+
+Varek's chain now runs through six more scenes and a camp decision. Each event names its own art and a `fallbackArt`, so it shows one of rows 89 to 93 until its picture is installed. Events are drawn for `figures="player"` or an actor standing in the bottom-left strip, as in batch 6. The decision falls back to `decision/pay_bonus` as its icon.
+
+| # | Event | File | Size | Notes |
+| --- | --- | --- | --- | --- |
+| 195 | Hunting Country (`loa:varek_sworn_scouts`) | `LoaArt/event/varek_sworn_scouts.png` | 760 x 760 | A Sturgian huntress kneeling over tracks in snowy hill country, bow across her back, the company small on the road below |
+| 196 | The King's Ear (`loa:varek_jarl_audience`) | `LoaArt/event/varek_jarl_audience.png` | 760 x 760 | A Sturgian lord's hall at night, a lord with a drinking horn on a carved seat, hounds by the fire |
+| 197 | Wolf Sign (`loa:varek_wolf_sign`) | `LoaArt/event/varek_wolf_sign.png` | 760 x 760 | A dead campfire in a birch wood, a grey wolf pelt nailed to a tree as a mark |
+| 198 | The Fence's Price (`loa:varek_fence_talk`) | `LoaArt/event/varek_fence_talk.png` | 760 x 760 | A cluttered back room of stolen goods: furs, silver, weapons, a lamp on a counting table |
+| 199 | The Huntress's Oath (`loa:varek_sworn_oath`) | `LoaArt/event/varek_sworn_oath.png` | 760 x 760 | Night outside Tyal's walls, a lone campfire, a bow and an axe laid side by side |
+| 200 | Rally the Exiles (`loa:decision_varek_rally`) | `LoaArt/event/decision_varek_rally.png` | 760 x 760 | Exiled Sturgians around a big fire, cups raised, banners of a lost clan behind them |
+
+| # | Decision | File | Size | Notes |
+| --- | --- | --- | --- | --- |
+| 201 | Rally the exiles (`loa:varek_rally_exiles`) | `LoaArt/decision/varek_rally_exiles.png` | 128 x 128 | A clan banner with a wolf's-head axe, raised over a crowd |
 
 ## Elsewhere
 

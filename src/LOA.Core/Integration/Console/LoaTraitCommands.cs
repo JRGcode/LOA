@@ -49,7 +49,36 @@ namespace LOA.Integration.Console
                 }
             }
 
+            var leveled = LoaServices.LeveledTraitsOrNull;
+            if (leveled != null)
+            {
+                foreach (var progress in leveled.Progress)
+                {
+                    var target = progress.Next == null ? "maximum rank" : $"{progress.Xp}/{progress.Next.Xp} XP";
+                    text.Append($"\n  {progress.Template.Id}: rank {progress.Level}, {target}, {progress.Contracts}/{progress.Template.ContractsPerAward} qualifying contracts.");
+                }
+            }
+
             return text.ToString();
+        });
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("trait_xp", "loa")]
+        public static string LeveledTraitXp(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count != 2 || !int.TryParse(args[1], NumberStyles.None, CultureInfo.InvariantCulture, out var xp) || xp <= 0)
+            {
+                return "Usage: loa.trait_xp <leveled trait id> <positive XP>.";
+            }
+
+            var service = LoaServices.LeveledTraitsOrNull;
+            if (service?.Find(args[0]) == null)
+            {
+                return $"Unknown leveled trait {args[0]}.";
+            }
+
+            var gained = service.AwardXp(args[0], xp);
+            return gained > 0 ? $"{args[0]} +{gained} XP, rank {service.LevelOf(args[0])}."
+                : "No XP awarded. Check the Trait bonuses setting.";
         });
 
         /// <summary>loa.set_trait &lt;trait&gt; &lt;level&gt; sets the player's level in a trait and re-applies the bonuses.</summary>

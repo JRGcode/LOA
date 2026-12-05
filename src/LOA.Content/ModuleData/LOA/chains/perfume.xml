@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Chains>
+  <Chain id="loa:captains_perfume" journalTitle="{=loa_perfume_journal_title}A Captain's Perfume"
+         journalText="{=loa_perfume_journal_text}You have put a perfumer to work on a blend for the road.">
+    <Entry type="event_option" event="loa:scent_of_the_road" option="premium" />
+    <Entry type="event_option" event="loa:scent_of_the_road" option="ordinary" />
+
+    <Stage id="carrier" days="14" text="{=loa_perfume_stage_carrier}Choose the carrier oil.">
+      <Objective type="event" event="loa:perfume_oil" days="2" text="{=loa_perfume_objective_carrier}Choose the carrier oil." />
+      <Branch option="stop" next="abandoned" />
+      <OnSuccess next="heart" />
+      <OnExpire next="abandoned" />
+    </Stage>
+
+    <Stage id="heart" days="14" text="{=loa_perfume_stage_heart}Choose the heart of the scent.">
+      <Objective type="event" event="loa:perfume_heart" days="2" text="{=loa_perfume_objective_heart}Choose the heart of the scent." />
+      <Branch option="stop" next="abandoned" />
+      <OnSuccess next="fixative" />
+      <OnExpire next="abandoned" />
+    </Stage>
+
+    <Stage id="fixative" days="14" text="{=loa_perfume_stage_fixative}Choose what will hold the scent on the skin.">
+      <Objective type="event" event="loa:perfume_fixative" days="2" text="{=loa_perfume_objective_fixative}Choose what will hold the scent on the skin." />
+      <Branch option="stop" next="abandoned" />
+      <OnSuccess next="bottled" />
+      <OnExpire next="abandoned" />
+    </Stage>
+
+    <Stage id="bottled" text="{=loa_perfume_bottled}The perfumer wraps the finished bottle and hands it over.">
+      <OnStart>
+        <Effect type="give_artifact_by_flags" flags="loa:perfume_glass loa:perfume_oil loa:perfume_heart loa:perfume_fixative"
+                artifacts="loa:perfume_simple loa:perfume_soft loa:perfume_spiced loa:perfume_distilled loa:perfume_masterwork" />
+        <Effect type="clear_flag" flag="loa:perfume_glass" />
+        <Effect type="clear_flag" flag="loa:perfume_oil" />
+        <Effect type="clear_flag" flag="loa:perfume_heart" />
+        <Effect type="clear_flag" flag="loa:perfume_fixative" />
+      </OnStart>
+    </Stage>
+    <Stage id="abandoned" text="{=loa_perfume_abandoned}The work stopped before the perfumer could finish a bottle.">
+      <OnStart>
+        <Effect type="clear_flag" flag="loa:perfume_glass" />
+        <Effect type="clear_flag" flag="loa:perfume_oil" />
+        <Effect type="clear_flag" flag="loa:perfume_heart" />
+        <Effect type="clear_flag" flag="loa:perfume_fixative" />
+      </OnStart>
+    </Stage>
+  </Chain>
+</Chains>

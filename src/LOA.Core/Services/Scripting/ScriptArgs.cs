@@ -23,6 +23,8 @@ namespace LOA.Services.Scripting
 
         /// <summary>A secret, from knows_secret (C21).</summary>
         Secret,
+        LeveledTrait,
+        Artifact,
     }
 
     /// <summary>A reference to a scripted block by id, with where it was written.</summary>

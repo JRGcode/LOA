@@ -9,10 +9,12 @@ using LOA.Systems.Artifacts;
 using LOA.Systems.Bands;
 using LOA.Systems.Camp;
 using LOA.Systems.Contracts;
+using LOA.Systems.Decisions;
 using LOA.Systems.Events;
 using LOA.Systems.Prestige;
 using LOA.Systems.Provisions;
 using LOA.Systems.Rewards;
+using LOA.Systems.Traits;
 
 namespace LOA.Services
 {
@@ -46,12 +48,15 @@ namespace LOA.Services
         private static IRewardWorld? _rewardWorld;
         private static ArtifactState? _artifactState;
         internal static ArtifactCommissionState ArtifactCommissions { get; private set; } = new ArtifactCommissionState();
+        internal static ArtifactForgeState ArtifactForge { get; private set; } = new ArtifactForgeState();
         private static IArtifactWorld? _artifactWorld;
         private static IArtifactNamer? _artifactNamer;
         private static double _daysInYear = DefaultDaysInYear;
         private static EventState? _eventState;
         private static FlagStore? _flags;
         private static LOA.Systems.Decisions.DecisionState? _decisionState;
+        internal static CompanionSearchState CompanionSearch { get; private set; } = new CompanionSearchState();
+        internal static LeveledTraitState LeveledTraitState { get; private set; } = new LeveledTraitState();
         private static LOA.Systems.Chains.ChainState? _chainState;
         private static LOA.Systems.Chains.WhereaboutsCache? _whereabouts;
         private static LOA.Systems.Intrigue.IntrigueState? _intrigueState;
@@ -62,6 +67,11 @@ namespace LOA.Services
         private static LOA.Systems.Starts.PendingStart? _pendingStart;
         private static LOA.Systems.Landing.IRealmWorld? _realm;
         private static Action<ScriptLine>? _landingNotify;
+        private static LOA.Systems.Succession.SuccessionState? _successionState;
+        private static LOA.Systems.Succession.IHeirWorld? _heirs;
+        private static Action<ScriptLine>? _successionNotify;
+        private static LOA.Systems.Restoration.IRestorationWorld? _restoration;
+        private static Action<ScriptLine>? _restorationNotify;
         private static LOA.Systems.NpcAdventurers.NpcAdventurerState? _npcState;
         private static LOA.Systems.NpcAdventurers.INpcWorld? _npcWorld;
         private static Action<ScriptLine>? _npcNotify;
@@ -93,6 +103,8 @@ namespace LOA.Services
 
         /// <summary>Everything loaded from content packs, or null before the first load.</summary>
         public static ContentSet? Content => _content;
+        public static LeveledTraitService? LeveledTraitsOrNull => _content == null || _modifiers == null || _world == null
+            ? null : new LeveledTraitService(_content.LeveledTraits, LeveledTraitState, _modifiers, _world.MainHeroId, _settings.TraitBonusesEnabled);
 
         /// <summary>Scripted conditions and effects from content packs, or null before the first load.</summary>
         public static IScriptLibrary? ScriptLibrary => _content;
@@ -108,15 +120,22 @@ namespace LOA.Services
                 Settlements = _settlements,
                 Spawner = _parties == null || _spawnRegistry == null ? null : Spawner,
                 Artifacts = ArtifactsOrNull,
+                Forge = ForgeOrNull,
+                CompanionSearch = CompanionSearchOrNull,
                 Heroes = _heroes,
                 Flags = _flags,
                 Events = EventsOrNull,
+                EventsEnabled = _settings.EventsEnabled,
                 Chains = ChainsOrNull,
+                ChainsEnabled = _settings.ChainsEnabled,
                 Intrigue = IntrigueOrNull,
                 PlayerParty = _playerParty,
                 Provisions = _provisionStore == null || _troops == null ? null : Provisions,
                 Landing = LandingOrNull,
+                Succession = SuccessionOrNull,
+                Restoration = RestorationOrNull,
                 NpcAdventurers = NpcAdventurersOrNull,
+                LeveledTraits = LeveledTraitsOrNull,
             };
 
         /// <summary>The game's troops and the player's roster, as the band logic sees them.</summary>
@@ -222,6 +241,9 @@ namespace LOA.Services
 
         /// <summary>The game's side of artifacts (towns, items), or null outside a campaign.</summary>
         public static IArtifactWorld? ArtifactWorld => _artifactWorld;
+        public static ArtifactForgeService? ForgeOrNull =>
+            _artifactWorld is IArtifactForgeWorld forge && _world != null && _clock != null && ArtifactsOrNull is ArtifactService artifacts
+                ? new ArtifactForgeService(ArtifactForge, artifacts, forge, _world, _clock) : null;
 
         /// <summary>Event cooldowns and the follow-up queue (C15). Saved by EventsBehavior.</summary>
         public static EventState EventState => _eventState ?? throw new InvalidOperationException("LoaServices has no event state.");
@@ -238,6 +260,9 @@ namespace LOA.Services
 
         /// <summary>When each decision was last taken (C16). Saved by DecisionsBehavior.</summary>
         public static LOA.Systems.Decisions.DecisionState DecisionState => _decisionState ?? throw new InvalidOperationException("LoaServices has no decision state.");
+        public static CompanionSearchService? CompanionSearchOrNull =>
+            _heroes is ICompanionSearchWorld world && _content != null && _clock != null && _random != null
+                ? new CompanionSearchService(CompanionSearch, _content.CompanionArchetypes, world, _clock, _random) : null;
 
         /// <summary>Decisions over the content and the state. A new, stateless service each time.</summary>
         public static LOA.Systems.Decisions.DecisionService Decisions =>
@@ -299,6 +324,36 @@ namespace LOA.Services
         {
             _realm = realm;
             _landingNotify = notify;
+        }
+
+        /// <summary>The named heir (batch 6). Saved by SuccessionBehavior.</summary>
+        public static LOA.Systems.Succession.SuccessionState SuccessionState =>
+            _successionState ?? throw new InvalidOperationException("LoaServices has no succession state.");
+
+        /// <summary>Naming an heir and handing the camp on at the player's death (batch 6). Null before the heir world is set.</summary>
+        public static LOA.Systems.Succession.SuccessionService? SuccessionOrNull =>
+            _heirs == null || _successionState == null
+                ? null
+                : new LOA.Systems.Succession.SuccessionService(_heirs, _successionState, _settings.HeirsEnabled, _successionNotify);
+
+        /// <summary>Sets the player's family and companions as the heir rules see them, and where their messages go. Called when a campaign starts, and by tests.</summary>
+        public static void UseHeirs(LOA.Systems.Succession.IHeirWorld? heirs, Action<ScriptLine>? notify)
+        {
+            _heirs = heirs;
+            _successionNotify = notify;
+        }
+
+        /// <summary>Culture restorations (batch 6): war on the holders of a fallen realm's lands, and its restoration. Null before the restoration world is set.</summary>
+        public static LOA.Systems.Restoration.RestorationService? RestorationOrNull =>
+            _restoration == null
+                ? null
+                : new LOA.Systems.Restoration.RestorationService(_restoration, _settings.RestorationEnabled, _restorationNotify);
+
+        /// <summary>Sets the kingdoms and clans as the culture restorations see them, and where their messages go. Called when a campaign starts, and by tests.</summary>
+        public static void UseRestoration(LOA.Systems.Restoration.IRestorationWorld? world, Action<ScriptLine>? notify)
+        {
+            _restoration = world;
+            _restorationNotify = notify;
         }
 
         /// <summary>Every NPC adventurer company (C25). Saved by NpcAdventurerBehavior.</summary>
@@ -402,13 +457,17 @@ namespace LOA.Services
             _rewardState = new RewardState();
             _artifactState = new ArtifactState();
             ArtifactCommissions = new ArtifactCommissionState();
+            ArtifactForge = new ArtifactForgeState();
             _eventState = new EventState();
             _flags = new FlagStore();
             _decisionState = new LOA.Systems.Decisions.DecisionState();
+            CompanionSearch = new CompanionSearchState();
+            LeveledTraitState = new LeveledTraitState();
             _chainState = new LOA.Systems.Chains.ChainState();
             _whereabouts = new LOA.Systems.Chains.WhereaboutsCache();
             _intrigueState = new LOA.Systems.Intrigue.IntrigueState();
             _npcState = new LOA.Systems.NpcAdventurers.NpcAdventurerState();
+            _successionState = new LOA.Systems.Succession.SuccessionState();
         }
 
         /// <summary>Sets the game world conditions and effects use. Called when a campaign starts, and by tests.</summary>

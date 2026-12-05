@@ -7,18 +7,23 @@
 <Events>
   <Event id="loa:rival_took_contract" art="LOA/LoaArt/event/rival_took_contract" trigger="followup" category="loa:opportunity"
          title="{=loa_rival_took_contract_title}Beaten to the Board"
-         text="{=loa_rival_took_contract_text}Word comes from {TOWN}: the work you were weighing on the contract board is gone. {RIVAL} and their company put their mark on it and rode out the same morning, by all accounts in very good spirits.">
+         text="{=loa_rival_took_contract_text}Word comes from {TOWN}: the work you were weighing on the contract board is gone. {RIVAL} and their company put their mark on it and rode out the same morning, by all accounts in very good spirits." figures="player">
+    <Pose who="player" pose="closed" face="convo_annoyed" />
     <Option id="shrug" text="{=loa_rival_took_contract_shrug}There is always more work."
             tooltip="{=loa_rival_took_contract_shrug_tip}No effect."
-            resultText="{=loa_rival_took_contract_shrug_ok}The boards will fill again. They always do." />
+            resultText="{=loa_rival_took_contract_shrug_ok}The boards will fill again. They always do.">
+      <Pose who="player" pose="hip" face="convo_nonchalant" />
+    </Option>
     <Option id="toast" text="{=loa_rival_took_contract_toast}Raise a cup to them. The roads are wide enough for two."
             tooltip="{=loa_rival_took_contract_toast_tip}+3 relation with {RIVAL}."
             resultText="{=loa_rival_took_contract_toast_ok}You send word wishing them luck. If you ever need extra swords, they may remember it.">
+      <Pose who="player" pose="confident" face="convo_merry" reaction="positive" action="act_cheer_1" />
       <Effects><Effect type="change_relation" value="3" scope="rival" /></Effects>
     </Option>
     <Option id="grudge" text="{=loa_rival_took_contract_grudge}Remember the name. Next time, be faster."
             tooltip="{=loa_rival_took_contract_grudge_tip}-5 relation with {RIVAL}. +3 party morale for 5 days."
             resultText="{=loa_rival_took_contract_grudge_ok}The men take it personally. They march a little harder for the next few days.">
+      <Pose who="player" pose="aggressive" face="convo_bared_teeth" reaction="negative" />
       <Effects>
         <Effect type="change_relation" value="-5" scope="rival" />
         <Effect type="add_modifier" stat="party_morale" value="3" days="5" source="{=loa_rival_took_contract_src}A rival to beat" />

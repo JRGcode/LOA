@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event id="loa:decision_practice_at_arms" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_practice_at_arms" fallbackArt="LOA/LoaArt/event/camp_wrestling"
+         title="{=loa_decision_event_practice_at_arms_title}A Blunted Blade"
+         text="{=loa_decision_event_practice_at_arms_text}The quartermaster buys an hour of the company's best swordsman's time. He pitches you a blunted blade, then points at the muddy end of the yard.">
+    <Pose who="player" pose="normal" face="convo_pondering" />
+    <Option id="spar" text="{=loa_decision_practice_at_arms_spar}Take him on at full speed."
+            resultText="{=loa_decision_practice_at_arms_spar_result}You finally catch the turn of his wrist. On the next pass his blade strikes nothing but air."
+            failText="{=loa_decision_practice_at_arms_spar_failure}You spend more time fishing your sword out of the mud than holding it.">
+      <Check skill="OneHanded" difficulty="65" />
+      <Effects>
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="12" />
+        <Effect type="add_skill_xp" skill="OneHanded" value="350" />
+      </Effects>
+    </Option>
+    <Option id="teach" text="{=loa_decision_practice_at_arms_teach}Make the apprentices show you their weakest guard."
+            resultText="{=loa_decision_practice_at_arms_teach_result}You find a flaw all three share, and fix your own footwork while you show them theirs.">
+      <ShowIf><Condition type="leveled_trait_at_least" trait="loa:arms_veteran" value="1" /></ShowIf>
+      <Effects>
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="8" />
+        <Effect type="add_skill_xp" skill="Leadership" value="250" />
+      </Effects>
+    </Option>
+    <Option id="watch" text="{=loa_decision_practice_at_arms_watch}Watch the bout from the fence."
+            resultText="{=loa_decision_practice_at_arms_watch_result}You let another soldier take your place and study how the champion moves.">
+    </Option>
+  </Event>
+
+  <Event id="loa:decision_survey_old_roads" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_survey_old_roads" fallbackArt="LOA/LoaArt/event/washed_out_ford"
+         title="{=loa_decision_event_survey_old_roads_title}The Last Milestone"
+         text="{=loa_decision_event_survey_old_roads_text}An old milestone leans above a washed-out cut in the hill. The guides disagree about whether the road once ran along the ridge or beneath it.">
+    <Pose who="player" pose="normal" face="convo_pondering" />
+    <Option id="ridge" text="{=loa_decision_survey_old_roads_ridge}Climb the ridge and look for the old roadbed."
+            resultText="{=loa_decision_survey_old_roads_ridge_result}A line of dressed stone leads you to a crossing firm enough for wagons."
+            failText="{=loa_decision_survey_old_roads_ridge_failure}The stonework leads to a quarry. You spend the rest of the morning retracing your steps.">
+      <Check skill="Scouting" difficulty="70" />
+      <Effects>
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="12" />
+        <Effect type="add_skill_xp" skill="Scouting" value="350" />
+      </Effects>
+    </Option>
+    <Option id="water" text="{=loa_decision_survey_old_roads_water}Follow the drainage cuts the road builders left behind."
+            resultText="{=loa_decision_survey_old_roads_water_result}The drains give the road away where the paving is gone. You sketch the safest approach for the drivers.">
+      <ShowIf><Condition type="leveled_trait_at_least" trait="loa:roadwise" value="1" /></ShowIf>
+      <Effects>
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="8" />
+        <Effect type="add_modifier" stat="party_speed" value="3%" days="5" source="{=loa_decision_survey_old_roads_source}The Last Milestone" />
+      </Effects>
+    </Option>
+    <Option id="stop" text="{=loa_decision_survey_old_roads_stop}Mark where the trail ends and turn around."
+            resultText="{=loa_decision_survey_old_roads_stop_result}You leave a cairn so no one follows the broken track by mistake.">
+    </Option>
+  </Event>
+
+  <Event id="loa:decision_settle_market_dispute" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_settle_market_dispute" fallbackArt="LOA/LoaArt/event/contract_challenge_trade"
+         title="{=loa_decision_event_settle_market_dispute_title}Two Names on the Crate"
+         text="{=loa_decision_event_settle_market_dispute_text}The cooper swears the crate is his. The dyer has a receipt just as good. The watchman at the gate is already reaching for his staff.">
+    <Pose who="player" pose="normal" face="convo_pondering" />
+    <Option id="hear" text="{=loa_decision_settle_market_dispute_hear}Hear them both and ask who witnessed the sale."
+            resultText="{=loa_decision_settle_market_dispute_hear_result}You find the porter who switched the marks. Both merchants leave with what they paid for."
+            failText="{=loa_decision_settle_market_dispute_hear_failure}The cooper walks out. The watch takes the crate until a magistrate can hear the case.">
+      <Check skill="Charm" difficulty="70" />
+      <Effects>
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="12" />
+        <Effect type="add_skill_xp" skill="Charm" value="350" />
+      </Effects>
+    </Option>
+    <Option id="bargain" text="{=loa_decision_settle_market_dispute_bargain}Set a price both would accept and let them trade for it."
+            resultText="{=loa_decision_settle_market_dispute_bargain_result}The dyer takes the goods, the cooper takes his money, and the watchman sits back down.">
+      <ShowIf><Condition type="leveled_trait_at_least" trait="loa:silver_tongue" value="1" /></ShowIf>
+      <Effects>
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="8" />
+        <Effect type="add_prestige" value="8" />
+      </Effects>
+    </Option>
+    <Option id="leave" text="{=loa_decision_settle_market_dispute_leave}Leave it to the town watch."
+            resultText="{=loa_decision_settle_market_dispute_leave_result}The watchman waves you on and sends for a clerk.">
+    </Option>
+  </Event>
+
+  <Event id="loa:decision_lead_vanguard" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_lead_vanguard" fallbackArt="LOA/LoaArt/event/contract_challenge_battle"
+         title="{=loa_decision_event_lead_vanguard_title}The First Rank"
+         text="{=loa_decision_event_lead_vanguard_text}The sergeants stack shields at the mouth of a narrow lane. The first file through must clear the way before the files behind it lose their footing.">
+    <Pose who="player" pose="normal" face="convo_pondering" />
+    <Option id="front" text="{=loa_decision_lead_vanguard_front}Take the first shield yourself."
+            resultText="{=loa_decision_lead_vanguard_front_result}The men follow your pace. Once the first gap opens, the whole line knows when to push.">
+      <Effects>
+        <Effect type="add_modifier" stat="hero_hit_points" value="10" days="21" source="{=loa_decision_lead_vanguard_source}The First Rank" />
+        <Effect type="add_modifier" stat="party_morale" value="5" days="21" source="{=loa_decision_lead_vanguard_source}The First Rank" />
+      </Effects>
+    </Option>
+    <Option id="teach" text="{=loa_decision_lead_vanguard_teach}Have the sergeants rehearse the crossing with every file."
+            resultText="{=loa_decision_lead_vanguard_teach_result}By evening even the least experienced file knows where to stand when the lane narrows.">
+      <Effects>
+        <Effect type="add_modifier" stat="troop_damage_taken_infantry" value="-8%" days="21" source="{=loa_decision_lead_vanguard_source}The First Rank" />
+      </Effects>
+    </Option>
+    <Option id="rotate" text="{=loa_decision_lead_vanguard_rotate}Rotate the lead file on a hand signal."
+            resultText="{=loa_decision_lead_vanguard_rotate_result}Every file learns the pace. The strong make space for the wounded before anyone falls behind.">
+      <ShowIf><Condition type="leveled_trait_at_least" trait="loa:arms_veteran" value="3" /></ShowIf>
+      <Effects>
+        <Effect type="add_modifier" stat="troop_damage_taken_infantry" value="-10%" days="21" source="{=loa_decision_lead_vanguard_source}The First Rank" />
+        <Effect type="add_modifier" stat="battle_deaths_infantry" value="-5%" days="21" source="{=loa_decision_lead_vanguard_source}The First Rank" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:decision_publish_company_chronicle" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_publish_company_chronicle" fallbackArt="LOA/LoaArt/event/varek_choice"
+         title="{=loa_decision_event_publish_company_chronicle_title}A Book With Two Uses"
+         text="{=loa_decision_event_publish_company_chronicle_text}The clerk has drawn routes in the margins of the company chronicle. The first copies will either travel in saddle bags or go to patrons who can read the story aloud at supper.">
+    <Pose who="player" pose="normal" face="convo_pondering" />
+    <Option id="maps" text="{=loa_decision_publish_company_chronicle_maps}Put the maps in every scout's hands."
+            resultText="{=loa_decision_publish_company_chronicle_maps_result}Soon every guide carries a copy, with corrections added at each new crossing.">
+      <Effects>
+        <Effect type="add_modifier" stat="map_sight" value="1" source="{=loa_decision_publish_company_chronicle_source}A Book With Two Uses" />
+        <Effect type="add_modifier" stat="provisions_use" value="-5%" source="{=loa_decision_publish_company_chronicle_source}A Book With Two Uses" />
+      </Effects>
+    </Option>
+    <Option id="patrons" text="{=loa_decision_publish_company_chronicle_patrons}Put the story in front of patrons."
+            resultText="{=loa_decision_publish_company_chronicle_patrons_result}The book passes between households. It always comes back to the company better known than before.">
+      <Effects>
+        <Effect type="add_modifier" stat="contract_prestige" value="8%" source="{=loa_decision_publish_company_chronicle_source}A Book With Two Uses" />
+      </Effects>
+    </Option>
+    <Option id="annotate" text="{=loa_decision_publish_company_chronicle_annotate}Print a short roadbook and circulate the full chronicle."
+            resultText="{=loa_decision_publish_company_chronicle_annotate_result}The scouts get a pocket guide. Patrons get the account with every crossing and skirmish intact.">
+      <ShowIf><Condition type="leveled_trait_at_least" trait="loa:roadwise" value="3" /></ShowIf>
+      <Effects>
+        <Effect type="add_modifier" stat="map_sight" value="1" source="{=loa_decision_publish_company_chronicle_source}A Book With Two Uses" />
+        <Effect type="add_modifier" stat="contract_prestige" value="5%" source="{=loa_decision_publish_company_chronicle_source}A Book With Two Uses" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:decision_convene_patron_council" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_convene_patron_council" fallbackArt="LOA/LoaArt/event/officers_quarrel"
+         title="{=loa_decision_event_convene_patron_council_title}A Place at the Table"
+         text="{=loa_decision_event_convene_patron_council_text}The last patron arrives after dark. You have the room until the lamps burn down, and enough goodwill to persuade the council to back one proposal.">
+    <Pose who="player" pose="normal" face="convo_pondering" />
+    <Option id="rates" text="{=loa_decision_convene_patron_council_rates}Get them to sign a fair schedule of rates."
+            resultText="{=loa_decision_convene_patron_council_rates_result}The signed schedule takes some of the haggling out of future work.">
+      <Effects>
+        <Effect type="add_modifier" stat="contract_gold" value="8%" source="{=loa_decision_convene_patron_council_source}A Place at the Table" />
+      </Effects>
+    </Option>
+    <Option id="standing" text="{=loa_decision_convene_patron_council_standing}Ask them to speak for your company to their peers."
+            resultText="{=loa_decision_convene_patron_council_standing_result}Each puts their seal to a letter you can carry to the next commission.">
+      <Effects>
+        <Effect type="add_modifier" stat="contract_prestige" value="12%" source="{=loa_decision_convene_patron_council_source}A Place at the Table" />
+      </Effects>
+    </Option>
+    <Option id="guarantee" text="{=loa_decision_convene_patron_council_guarantee}Offer to be judged on both price and delivery."
+            resultText="{=loa_decision_convene_patron_council_guarantee_result}They sign a modest increase and agree to mention the company whenever a hard job needs doing.">
+      <ShowIf><Condition type="leveled_trait_at_least" trait="loa:silver_tongue" value="3" /></ShowIf>
+      <Effects>
+        <Effect type="add_modifier" stat="contract_gold" value="5%" source="{=loa_decision_convene_patron_council_source}A Place at the Table" />
+        <Effect type="add_modifier" stat="contract_prestige" value="8%" source="{=loa_decision_convene_patron_council_source}A Place at the Table" />
+      </Effects>
+    </Option>
+  </Event>
+</Events>

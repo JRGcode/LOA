@@ -98,6 +98,8 @@ namespace LOA.UI.Camp
         /// <summary>True while the screen is open.</summary>
         public static bool IsOpen => (ScreenManager.TopScreen as MapScreen)?.GetMapView<CampScreenView>() != null;
 
+        internal static void RefreshOpen() => MapScreen.Instance?.GetMapView<CampScreenView>()?._dataSource?.Refresh();
+
         /// <summary>
         /// Opens the screen over the map if it can, on the Purpose tab when <paramref name="showPurpose"/> is true.
         /// Returns why not, or null once it is open.

@@ -105,6 +105,8 @@ namespace LOA
                 LoaServices.UseEvents(new CampaignHeroes(), new CampaignPlayerParty());
                 LoaServices.UseIntrigue(new CampaignIntrigue(), LOA.Systems.Intrigue.IntrigueBehavior.Notify);
                 LoaServices.UseRealm(new CampaignRealm(), LOA.Systems.Landing.LandingBehavior.Notify);
+                LoaServices.UseHeirs(new CampaignHeirs(), LOA.Systems.Succession.SuccessionBehavior.Notify);
+                LoaServices.UseRestoration(new CampaignRestoration(), LOA.Systems.Landing.LandingBehavior.Notify);
                 LoaServices.UseNpcAdventurers(new CampaignNpcAdventurers(LoaServices.Random), LOA.Systems.NpcAdventurers.NpcAdventurerBehavior.Notify,
                     LOA.Systems.NpcAdventurers.NpcAdventurerBehavior.OfferName);
 
@@ -160,6 +162,8 @@ namespace LOA
             starter.AddModel<DiplomacyModel>(new LoaDiplomacyModel());
             // Batch 4: mercenary offers wait for 50 contracts or 10,000 Prestige.
             starter.AddModel<ClanTierModel>(new LoaClanTierModel());
+            // Batch 6: the named heir heads the game's heir choice.
+            starter.AddModel<HeirSelectionCalculationModel>(new LoaHeirSelectionModel());
         }
 
         private static void RegisterBehaviors(CampaignGameStarter starter)
@@ -188,6 +192,7 @@ namespace LOA
 
             // After AdventurerBehavior, whose session launch loads the flag that landing settles.
             starter.AddBehavior(new LOA.Systems.Landing.LandingBehavior());
+            starter.AddBehavior(new LOA.Systems.Succession.SuccessionBehavior());
 
             // After ModifierBehavior, whose session launch restores the saved modifiers and clears the rest, so the
             // trait bonuses (never saved) go back in after it.

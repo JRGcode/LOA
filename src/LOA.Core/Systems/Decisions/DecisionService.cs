@@ -68,6 +68,7 @@ namespace LOA.Systems.Decisions
 
         /// <summary>The cost and the outcome, as lines for the panel.</summary>
         public IReadOnlyList<ScriptLine> Effects { get; }
+        public IReadOnlyList<(ScriptLine Line, bool Met, int Depth)> Requirements { get; internal set; } = Array.Empty<(ScriptLine, bool, int)>();
 
         /// <summary>Days until it can be taken again, 0 when it can.</summary>
         public double CooldownLeft { get; }
@@ -221,7 +222,10 @@ namespace LOA.Systems.Decisions
                     ("DAYS", Math.Ceiling(cooldown).ToString("0", CultureInfo.InvariantCulture))));
             }
 
-            return new DecisionView(template, reasons.Count == 0, reasons, ScriptDescriber.Effects(template.Effects, context), cooldown);
+            return new DecisionView(template, reasons.Count == 0, reasons, ScriptDescriber.Effects(template.Effects, context), cooldown)
+            {
+                Requirements = ScriptDescriber.Requirements(template.ValidIf, context).ToList(),
+            };
         }
 
         private ScriptContext NewContext(DecisionTemplate template)

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CompanionArchetypes>
+  <Archetype id="loa:field_surgeon" name="{=loa_companion_archetype_field_surgeon}Field surgeon">
+    <Skill id="Medicine" min="112" max="145" />
+    <Skill id="Steward" min="52" max="78" />
+    <Skill id="Athletics" min="42" max="65" />
+  </Archetype>
+  <Archetype id="loa:siege_engineer" name="{=loa_companion_archetype_siege_engineer}Siege engineer">
+    <Skill id="Engineering" min="108" max="145" />
+    <Skill id="Crossbow" min="63" max="92" />
+    <Skill id="Crafting" min="54" max="78" />
+  </Archetype>
+  <Archetype id="loa:shield_fighter" name="{=loa_companion_archetype_shield_fighter}Shield fighter">
+    <Skill id="OneHanded" min="110" max="145" />
+    <Skill id="Throwing" min="82" max="115" />
+    <Skill id="Athletics" min="60" max="86" />
+  </Archetype>
+  <Archetype id="loa:longbow_hunter" name="{=loa_companion_archetype_longbow_hunter}Longbow hunter">
+    <Skill id="Bow" min="104" max="143" />
+    <Skill id="Scouting" min="72" max="106" />
+    <Skill id="Athletics" min="55" max="79" />
+  </Archetype>
+  <Archetype id="loa:horse_scout" name="{=loa_companion_archetype_horse_scout}Horse scout">
+    <Skill id="Scouting" min="104" max="145" />
+    <Skill id="Riding" min="87" max="117" />
+    <Skill id="Bow" min="51" max="77" />
+  </Archetype>
+  <Archetype id="loa:company_steward" name="{=loa_companion_archetype_company_steward}Company steward">
+    <Skill id="Steward" min="110" max="145" />
+    <Skill id="Leadership" min="65" max="98" />
+    <Skill id="Trade" min="53" max="83" />
+  </Archetype>
+  <Archetype id="loa:caravan_broker" name="{=loa_companion_archetype_caravan_broker}Caravan broker">
+    <Skill id="Trade" min="114" max="148" />
+    <Skill id="Charm" min="82" max="110" />
+    <Skill id="Riding" min="44" max="75" />
+  </Archetype>
+  <Archetype id="loa:former_sergeant" name="{=loa_companion_archetype_former_sergeant}Former sergeant">
+    <Skill id="Leadership" min="102" max="133" />
+    <Skill id="Tactics" min="81" max="116" />
+    <Skill id="Polearm" min="65" max="95" />
+  </Archetype>
+  <Archetype id="loa:outrider" name="{=loa_companion_archetype_outrider}Outrider">
+    <Skill id="Riding" min="108" max="144" />
+    <Skill id="Polearm" min="92" max="118" />
+    <Skill id="OneHanded" min="50" max="78" />
+  </Archetype>
+  <Archetype id="loa:armourer" name="{=loa_companion_archetype_armourer}Armourer">
+    <Skill id="Crafting" min="112" max="150" />
+    <Skill id="TwoHanded" min="70" max="103" />
+    <Skill id="Engineering" min="48" max="73" />
+  </Archetype>
+  <Archetype id="loa:field_captain" name="{=loa_companion_archetype_field_captain}Field captain">
+    <Skill id="Tactics" min="107" max="141" />
+    <Skill id="Leadership" min="70" max="101" />
+    <Skill id="Crossbow" min="58" max="86" />
+  </Archetype>
+  <Archetype id="loa:smuggler" name="{=loa_companion_archetype_smuggler}Smuggler">
+    <Skill id="Roguery" min="107" max="146" />
+    <Skill id="Trade" min="69" max="104" />
+    <Skill id="Throwing" min="54" max="82" />
+  </Archetype>
+  <Archetype id="loa:negotiator" name="{=loa_companion_archetype_negotiator}Negotiator">
+    <Skill id="Charm" min="109" max="146" />
+    <Skill id="Leadership" min="64" max="94" />
+    <Skill id="Medicine" min="45" max="69" />
+  </Archetype>
+  <Archetype id="loa:free_lance" name="{=loa_companion_archetype_free_lance}Free lance">
+    <Skill id="TwoHanded" min="106" max="145" />
+    <Skill id="Athletics" min="87" max="112" />
+    <Skill id="OneHanded" min="60" max="88" />
+  </Archetype>
+  <Archetype id="loa:crossbow_veteran" name="{=loa_companion_archetype_crossbow_veteran}Crossbow veteran">
+    <Skill id="Crossbow" min="106" max="146" />
+    <Skill id="Tactics" min="69" max="100" />
+    <Skill id="OneHanded" min="56" max="86" />
+  </Archetype>
+  <Archetype id="loa:mountain_guide" name="{=loa_companion_archetype_mountain_guide}Mountain guide">
+    <Skill id="Athletics" min="103" max="141" />
+    <Skill id="Scouting" min="80" max="117" />
+    <Skill id="Medicine" min="48" max="76" />
+  </Archetype>
+</CompanionArchetypes>

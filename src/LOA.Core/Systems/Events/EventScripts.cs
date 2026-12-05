@@ -8,6 +8,16 @@ using LOA.State;
 
 namespace LOA.Systems.Events
 {
+    [LoaCondition("at_sea")]
+    public sealed class AtSeaCondition : ICondition, IDescribedScript
+    {
+        public AtSeaCondition(ScriptArgs args) { }
+
+        public ConditionResult Evaluate(ScriptContext context) =>
+            ConditionResult.Of(context.PlayerParty is ISeaPartyWorld { IsAtSea: true }, "the party is not at sea");
+
+        public ScriptLine Describe(ScriptContext context) => new ScriptLine("{=loa_cond_at_sea}Be at sea", false);
+    }
     internal static class EventArgsCheck
     {
         public static string Trait(ScriptArgs args, string name = "trait")
@@ -41,7 +51,7 @@ namespace LOA.Systems.Events
     /// &lt;Effect type="start_event" event="loa:deserter_returns" [days="5"]/&gt;
     /// </summary>
     [LoaEffect("start_event")]
-    public sealed class StartEventEffect : IEffect
+    public sealed class StartEventEffect : IEffect, IDescribedScript
     {
         private readonly string _event;
         private readonly float _days;
@@ -67,6 +77,8 @@ namespace LOA.Systems.Events
 
         public string EventId => _event;
 
+        public ScriptLine Describe(ScriptContext context) => new ScriptLine("{=loa_fx_open_dilemma}Starts a dilemma", true);
+
         public EffectResult Apply(ScriptContext context)
         {
             if (context.Events == null)
@@ -78,6 +90,31 @@ namespace LOA.Systems.Events
                 ? EffectResult.Done($"queued {_event} in {_days.ToString("0.#", CultureInfo.InvariantCulture)} day(s)")
                 : EffectResult.Skipped($"could not queue {_event}: {reason}");
         }
+    }
+
+    [LoaCondition("event_available")]
+    public sealed class EventAvailableCondition : ICondition, IDescribedScript
+    {
+        private readonly string _event;
+
+        public EventAvailableCondition(ScriptArgs args)
+        {
+            _event = args.Require("event");
+            if (ContentIds.IsValid(_event))
+            {
+                args.Reference(ScriptReferenceKind.Event, _event);
+            }
+            else if (_event.Length > 0)
+            {
+                args.Error("event must be a content id");
+            }
+        }
+
+        public ConditionResult Evaluate(ScriptContext context) =>
+            ConditionResult.Of(context.EventsEnabled && context.Events?.Exists(_event) == true, $"event {_event} is unavailable");
+
+        public ScriptLine Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_cond_dilemma_available}Requires the associated dilemma to be enabled", false);
     }
 
     /// <summary>Sets a story flag, for good or for some days. &lt;Effect type="set_flag" flag="loa:spared_the_deserter" [days="60"]/&gt;</summary>
@@ -413,12 +450,16 @@ namespace LOA.Systems.Events
         }
 
         public ScriptLine? Describe(ScriptContext context) =>
-            new ScriptLine("{=loa_fx_provisions}{VALUE} provisions", _value > 0, ("VALUE", ScriptLine.Signed(_value)));
+            new ScriptLine("{=loa_fx_provisions}{VALUE} provisions", _value > 0, ("VALUE", ScriptLine.Signed(_value)))
+            {
+                Resource = ScriptResource.Provisions,
+                ResourceDelta = _value,
+            };
     }
 
     /// <summary>The player has at least this many provisions. &lt;Condition type="provisions_at_least" value="20"/&gt;</summary>
     [LoaCondition("provisions_at_least")]
-    public sealed class ProvisionsAtLeastCondition : ICondition, IDescribedScript
+    public sealed class ProvisionsAtLeastCondition : ICondition, IDescribedScript, IDescribedNegation
     {
         private readonly int _value;
 
@@ -440,6 +481,9 @@ namespace LOA.Systems.Events
 
         public ScriptLine? Describe(ScriptContext context) =>
             new ScriptLine("{=loa_cond_provisions}Needs {VALUE} provisions", false, ("VALUE", EventArgsCheck.Number(_value)));
+
+        public ScriptLine DescribeNegation() =>
+            new ScriptLine("{=loa_cond_provisions_below}Fewer than {VALUE} provisions", false, ("VALUE", EventArgsCheck.Number(_value)));
     }
 
     /// <summary>
@@ -483,7 +527,7 @@ namespace LOA.Systems.Events
     /// &lt;Condition type="in_settlement" [kind="town castle"]/&gt;
     /// </summary>
     [LoaCondition("in_settlement")]
-    public sealed class InSettlementCondition : ICondition
+    public sealed class InSettlementCondition : ICondition, IDescribedScript, IDescribedNegation
     {
         private static readonly string[] Kinds = { "town", "castle", "village", "hideout" };
         private readonly string[] _kinds;
@@ -512,6 +556,14 @@ namespace LOA.Systems.Events
 
             return ConditionResult.Of(_kinds.Length == 0 || Array.IndexOf(_kinds, kind) >= 0, $"the party is in a {kind}");
         }
+
+        public ScriptLine Describe(ScriptContext context) => new ScriptLine(
+            _kinds.Length == 1 && _kinds[0] == "town" ? "{=loa_cond_inside_town}Be in a town" : "{=loa_cond_inside_settlement}Be in the required settlement",
+            false);
+
+        public ScriptLine DescribeNegation() => new ScriptLine(
+            _kinds.Length == 0 ? "{=loa_cond_outside_settlement}Be away from settlements" : "{=loa_cond_outside_settlement_kind}Be outside the specified settlement type",
+            false);
     }
 
     /// <summary>The player's party has at least this many healthy men. &lt;Condition type="men_at_least" value="20"/&gt;</summary>

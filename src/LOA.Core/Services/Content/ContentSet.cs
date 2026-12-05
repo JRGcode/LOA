@@ -78,6 +78,7 @@ namespace LOA.Services.Content
 
         /// <summary>&lt;Decision&gt;s (C16) on the camp screen's Decisions tab. Decisions can't be merged.</summary>
         public ContentRegistry<DecisionTemplate> Decisions { get; } = new ContentRegistry<DecisionTemplate>("decision", null);
+        public ContentRegistry<CompanionArchetype> CompanionArchetypes { get; } = new ContentRegistry<CompanionArchetype>("companion archetype", null);
 
         /// <summary>&lt;Chain&gt;s (C17): multi-stage stories. Chains can't be merged.</summary>
         public ContentRegistry<ChainTemplate> Chains { get; } = new ContentRegistry<ChainTemplate>("chain", null);
@@ -90,6 +91,7 @@ namespace LOA.Services.Content
 
         /// <summary>&lt;Trait&gt;s (C23): the bonuses each level of a personality trait gives the player. Can't be merged.</summary>
         public ContentRegistry<TraitBonusTemplate> TraitBonuses { get; } = new ContentRegistry<TraitBonusTemplate>("trait", null);
+        public ContentRegistry<LeveledTraitTemplate> LeveledTraits { get; } = new ContentRegistry<LeveledTraitTemplate>("leveled trait", null);
 
         /// <summary>&lt;Dialogue&gt;s (C22): dialogue trees and intrigue scenes. Can't be merged.</summary>
         public ContentRegistry<DialogueTemplate> Dialogues { get; } = new ContentRegistry<DialogueTemplate>("dialogue", null);

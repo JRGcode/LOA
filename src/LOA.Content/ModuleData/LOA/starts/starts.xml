@@ -61,7 +61,7 @@
 
   <Start id="loa:varek" art="LOA/LoaArt/start/varek" type="featured" setting="calradia" storyLevel="high" order="20"
          name="{=loa_start_varek_name}Varek the Exile"
-         text="{=loa_start_varek_text}His clan held Tyal for three generations, until debts and false friends cost them the town. Now Varek has an axe, a few loyal warriors and a claim the north has forgotten. Time to call in old favours."
+         text="{=loa_start_varek_text}His clan held Tyal for three generations, until debts and false friends cost them the town. Now Varek has an axe, a few loyal warriors, Ingrith, the huntress who followed him into exile, and a claim the north has forgotten. Time to call in old favours."
          culture="sturgia" suggestedTown="town:town_S5">
     <Hero name="{=loa_start_varek_hero}Varek" female="false" age="34" equipment="sturgian_veteran_warrior" focusPoints="1">
       <Skill id="TwoHanded" value="120" focus="3" />
@@ -72,12 +72,22 @@
       <Trait id="valor" value="2" />
       <Trait id="honor" value="-1" />
     </Hero>
+    <!-- His companion. The chain loa:varek_reclaims_tyal starts from this start (its <Entry type="start">) and is
+         given her as its "sworn" scope; started from the console, it takes any companion in the party instead. -->
+    <Companion scope="sworn" name="{=loa_start_varek_companion}Ingrith" female="true" age="29" equipment="sturgian_veteran_bowman">
+      <Skill id="Bow" value="110" focus="3" />
+      <Skill id="Scouting" value="90" focus="2" />
+      <Skill id="Athletics" value="60" focus="1" />
+      <Skill id="Medicine" value="40" focus="1" />
+      <Skill id="Charm" value="30" />
+      <Trait id="honor" value="1" />
+      <Trait id="mercy" value="1" />
+    </Companion>
     <Gold value="2000" />
     <Band template="loa:sturgian_veteran_warrior" count="1" />
     <Band template="loa:sturgian_spearman" count="1" />
     <Artifact id="loa:varek_axe" />
     <Purpose id="loa:legitimist" />
     <Intro event="loa:varek_intro" delayDays="1" />
-    <Chain id="loa:varek_reclaims_tyal" />
   </Start>
 </Starts>

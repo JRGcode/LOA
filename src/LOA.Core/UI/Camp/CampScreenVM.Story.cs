@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Linq;
 using LOA.Services;
+using LOA.Services.Scripting;
 using LOA.Systems.Chains;
 using LOA.Systems.Decisions;
 using LOA.UI.Events;
@@ -24,9 +25,12 @@ namespace LOA.UI.Camp
         private const int StoriesTab = 6;
 
         private bool _decisionsOn;
-        private string _decisionsText = string.Empty;
-        private MBBindingList<CampDecisionVM> _decisions = new MBBindingList<CampDecisionVM>();
+        private MBBindingList<CampDecisionVM> _majorDecisions = new MBBindingList<CampDecisionVM>();
+        private MBBindingList<CampDecisionVM> _minorDecisions = new MBBindingList<CampDecisionVM>();
+        private CampDecisionVM? _decisionDetail;
         private bool _hasDecisions;
+        private bool _majorDecisionsOpen = true;
+        private bool _minorDecisionsOpen = true;
         private bool _storiesOn;
         private string _storiesText = string.Empty;
         private MBBindingList<CampStoryVM> _stories = new MBBindingList<CampStoryVM>();
@@ -41,6 +45,15 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string DecisionsHeaderText => new TextObject("{=loa_camp_screen_decisions_header}Decisions").ToString();
         [DataSourceProperty] public string NoDecisionsText => new TextObject("{=loa_camp_screen_decisions_none}There is nothing to decide just now. Decisions open up as your fortunes change.").ToString();
         [DataSourceProperty] public string DecisionsOffText => new TextObject("{=loa_camp_screen_decisions_off}Decisions are switched off in Mod Options.").ToString();
+        [DataSourceProperty] public string MajorDecisionsText => new TextObject("{=loa_camp_decisions_major}Major decisions").ToString();
+        [DataSourceProperty] public string MinorDecisionsText => new TextObject("{=loa_camp_decisions_minor}Minor decisions").ToString();
+        [DataSourceProperty] public bool HasMajorDecisions => MajorDecisions.Count > 0;
+        [DataSourceProperty] public bool HasMinorDecisions => MinorDecisions.Count > 0;
+        [DataSourceProperty] public bool MajorDecisionsOpen { get => _majorDecisionsOpen; set => Set(ref _majorDecisionsOpen, value, nameof(MajorDecisionsOpen)); }
+        [DataSourceProperty] public bool MinorDecisionsOpen { get => _minorDecisionsOpen; set => Set(ref _minorDecisionsOpen, value, nameof(MinorDecisionsOpen)); }
+        [DataSourceProperty] public string MajorDecisionMarker => MajorDecisionsOpen ? "−" : "+";
+        [DataSourceProperty] public string MinorDecisionMarker => MinorDecisionsOpen ? "−" : "+";
+        [DataSourceProperty] public bool HasDecisionDetail => DecisionDetail != null;
 
         [DataSourceProperty] public bool IsStoriesTab => _tab == StoriesTab;
         [DataSourceProperty] public string StoriesTabText => new TextObject("{=loa_camp_screen_tab_stories}Stories").ToString();
@@ -53,6 +66,18 @@ namespace LOA.UI.Camp
         public void ExecuteShowDecisions() => ShowTab(DecisionsTab);
 
         public void ExecuteShowStories() => ShowTab(StoriesTab);
+
+        public void ExecuteToggleMajorDecisions()
+        {
+            MajorDecisionsOpen = !MajorDecisionsOpen;
+            OnPropertyChanged(nameof(MajorDecisionMarker));
+        }
+
+        public void ExecuteToggleMinorDecisions()
+        {
+            MinorDecisionsOpen = !MinorDecisionsOpen;
+            OnPropertyChanged(nameof(MinorDecisionMarker));
+        }
 
         /// <summary>
         /// The Stories tab only shows while a story is under way. The side list collapses hidden tabs.
@@ -67,8 +92,9 @@ namespace LOA.UI.Camp
         // ---- Lists ----
 
         [DataSourceProperty] public bool DecisionsOn { get => _decisionsOn; set => Set(ref _decisionsOn, value, nameof(DecisionsOn)); }
-        [DataSourceProperty] public string DecisionsText { get => _decisionsText; set => Set(ref _decisionsText, value, nameof(DecisionsText)); }
-        [DataSourceProperty] public MBBindingList<CampDecisionVM> Decisions { get => _decisions; set => Set(ref _decisions, value, nameof(Decisions)); }
+        [DataSourceProperty] public MBBindingList<CampDecisionVM> MajorDecisions { get => _majorDecisions; set => Set(ref _majorDecisions, value, nameof(MajorDecisions)); }
+        [DataSourceProperty] public MBBindingList<CampDecisionVM> MinorDecisions { get => _minorDecisions; set => Set(ref _minorDecisions, value, nameof(MinorDecisions)); }
+        [DataSourceProperty] public CampDecisionVM? DecisionDetail { get => _decisionDetail; set => Set(ref _decisionDetail, value, nameof(DecisionDetail)); }
         [DataSourceProperty] public bool HasDecisions { get => _hasDecisions; set => Set(ref _hasDecisions, value, nameof(HasDecisions)); }
         [DataSourceProperty] public bool StoriesOn { get => _storiesOn; set => Set(ref _storiesOn, value, nameof(StoriesOn)); }
         [DataSourceProperty] public string StoriesText { get => _storiesText; set => Set(ref _storiesText, value, nameof(StoriesText)); }
@@ -86,15 +112,25 @@ namespace LOA.UI.Camp
             var decisions = LoaServices.Decisions;
             DecisionsOn = decisions.Enabled;
             var blocked = PersonalBlocked;
-            var list = new MBBindingList<CampDecisionVM>();
+            var major = new MBBindingList<CampDecisionVM>();
+            var minor = new MBBindingList<CampDecisionVM>();
+            CampDecisionVM? selected = null;
             foreach (var view in decisions.Visible())
             {
-                list.Add(new CampDecisionVM(this, view, blocked));
+                var row = new CampDecisionVM(this, view, blocked);
+                (view.Template.Major ? major : minor).Add(row);
+                if (row.Id == DecisionDetail?.Id)
+                {
+                    selected = row;
+                }
             }
 
-            Decisions = list;
-            HasDecisions = list.Count > 0;
-            DecisionsText = new TextObject("{=loa_camp_screen_decisions_text}Choices only you can make. Each one can be taken again once its wait is over.").ToString();
+            MajorDecisions = major;
+            MinorDecisions = minor;
+            HasDecisions = major.Count > 0 || minor.Count > 0;
+            OnPropertyChanged(nameof(HasMajorDecisions));
+            OnPropertyChanged(nameof(HasMinorDecisions));
+            SelectDecision(selected);
 
             var chains = LoaServices.Chains;
             StoriesOn = chains.Enabled;
@@ -116,7 +152,28 @@ namespace LOA.UI.Camp
             }
         }
 
-        /// <summary>Takes a decision from its row, then tells the player and rebuilds the screen.</summary>
+        internal void SelectDecision(CampDecisionVM? row)
+        {
+            if (ReferenceEquals(DecisionDetail, row))
+            {
+                return;
+            }
+
+            if (DecisionDetail != null)
+            {
+                DecisionDetail.IsSelected = false;
+            }
+
+            DecisionDetail = row;
+            if (row != null)
+            {
+                row.IsSelected = true;
+            }
+
+            OnPropertyChanged(nameof(HasDecisionDetail));
+        }
+
+        /// <summary>Takes a decision from its details, then tells the player and rebuilds the screen.</summary>
         internal void TakeDecision(string id, string title)
         {
             ActPersonal(() =>
@@ -138,44 +195,135 @@ namespace LOA.UI.Camp
     public sealed class CampDecisionVM : LoaViewModel
     {
         private readonly CampScreenVM _screen;
-        private readonly string _id;
+        private bool _isSelected;
 
         internal CampDecisionVM(CampScreenVM screen, DecisionView view, string? blocked)
         {
             _screen = screen;
             var template = view.Template;
-            _id = template.Id;
+            Id = template.Id;
             NameText = new TextObject(template.Title).ToString();
             DescriptionText = new TextObject(template.Text).ToString();
             Art = CampArt.Of(template);
             EffectsHeaderText = new TextObject("{=loa_camp_screen_decision_effects}What it does").ToString();
-            EffectsText = view.Effects.Count == 0 ? ScriptLineText.NothingHappens : ScriptLineText.RenderAll(view.Effects, null);
-            HasReasons = !view.Enabled;
-            ReasonsText = view.Enabled ? string.Empty : ScriptLineText.RenderAll(view.Reasons, null);
+            var outcomes = view.Effects.Where(line => !line.IsCost && line.UnlockedBandId == null).ToList();
+            var unitNames = view.Effects.Select(line => line.UnlockedBandId).OfType<string>()
+                .Distinct(StringComparer.Ordinal)
+                .Select(id => ScriptLineText.BandName(id) ?? new TextObject("{=loa_decision_unavailable_unit}Unavailable unit").ToString())
+                .ToList();
+            var effectsText = ScriptLineText.RenderAll(outcomes, null, coloured: false);
+            if (unitNames.Count > 0)
+            {
+                var heading = new TextObject("{=loa_decision_recruitment_units}Unlocks the following units for recruitment:").ToString();
+                var units = heading + "\n" + string.Join("\n", unitNames.Select(name => "• " + name));
+                effectsText = effectsText.Length == 0 ? units : effectsText + "\n" + units;
+            }
+
+            EffectsText = effectsText;
+            Costs = new MBBindingList<CampDecisionCostVM>();
+            var costs = view.Effects.Where(line => line.IsCost).ToList();
+            ExtraCostText = ScriptLineText.RenderAll(costs.Where(line => !line.Resource.HasValue), null, coloured: false);
+            foreach (var group in costs.Where(line => line.Resource.HasValue).GroupBy(line => line.Resource!.Value))
+            {
+                Costs.Add(new CampDecisionCostVM(group.Key, group.Sum(line => -(long)line.ResourceDelta)));
+            }
+
+            Requirements = new MBBindingList<CampRequirementVM>();
+            foreach (var requirement in view.Requirements)
+            {
+                Requirements.Add(new CampRequirementVM(ScriptLineText.Render(requirement.Line, null), requirement.Met, requirement.Depth));
+            }
+
+            if (view.CooldownLeft > 0)
+            {
+                Requirements.Add(new CampRequirementVM(ScriptLineText.Render(view.Reasons.Last(), null), false));
+            }
+
+            if (blocked != null)
+            {
+                Requirements.Add(new CampRequirementVM(blocked, false));
+            }
+
             CanTake = view.Enabled && blocked == null;
             TakeText = new TextObject("{=loa_camp_screen_decision_take}Decide").ToString();
             TakeHint = Hint(blocked
-                ?? (view.Enabled
-                    ? (view.Effects.Count == 0 ? ScriptLineText.NothingHappens : ScriptLineText.RenderAll(view.Effects, null, coloured: false))
-                    : ScriptLineText.RenderAll(view.Reasons, null, coloured: false)));
-            CooldownText = template.CooldownDays <= 0 ? string.Empty
+                ?? (view.Enabled ? (HasEffects ? EffectsText : DescriptionText) : ScriptLineText.RenderAll(view.Reasons, null, coloured: false)));
+            CooldownText = template.Once ? new TextObject("{=loa_decision_once}Once per campaign").ToString()
+                : template.CooldownDays <= 0 ? string.Empty
                 : new TextObject("{=loa_camp_screen_decision_cooldown}Can be taken once every {DAYS} days.")
                     .SetTextVariable("DAYS", template.CooldownDays).ToString();
         }
 
+        internal string Id { get; }
+        [DataSourceProperty] public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value, nameof(IsSelected)); }
+        [DataSourceProperty] public string StatusText => CanTake ? new TextObject("{=loa_decision_available}Ready").ToString()
+            : new TextObject("{=loa_decision_unavailable}Locked").ToString();
         [DataSourceProperty] public string NameText { get; }
         [DataSourceProperty] public string DescriptionText { get; }
         [DataSourceProperty] public string Art { get; }
         [DataSourceProperty] public string EffectsHeaderText { get; }
         [DataSourceProperty] public string EffectsText { get; }
-        [DataSourceProperty] public bool HasReasons { get; }
-        [DataSourceProperty] public string ReasonsText { get; }
+        [DataSourceProperty] public bool HasEffects => EffectsText.Length > 0;
+        [DataSourceProperty] public string CostHeaderText => new TextObject("{=loa_decision_cost_header}Cost").ToString();
+        [DataSourceProperty] public string NoCostText => new TextObject("{=loa_decision_no_cost}No cost").ToString();
+        [DataSourceProperty] public MBBindingList<CampDecisionCostVM> Costs { get; }
+        [DataSourceProperty] public bool HasCosts => Costs.Count > 0;
+        [DataSourceProperty] public string ExtraCostText { get; }
+        [DataSourceProperty] public bool HasExtraCostText => ExtraCostText.Length > 0;
+        [DataSourceProperty] public bool HasAnyCosts => HasCosts || HasExtraCostText;
+        [DataSourceProperty] public string RequirementHeaderText => new TextObject("{=loa_decision_requirements_header}Requirements").ToString();
+        [DataSourceProperty] public string NoRequirementsText => new TextObject("{=loa_decision_no_requirements}No additional requirements").ToString();
+        [DataSourceProperty] public MBBindingList<CampRequirementVM> Requirements { get; }
+        [DataSourceProperty] public bool HasRequirements => Requirements.Count > 0;
         [DataSourceProperty] public bool CanTake { get; }
+        [DataSourceProperty] public float RowOpacity => CanTake ? 1f : 0.68f;
         [DataSourceProperty] public string TakeText { get; }
         [DataSourceProperty] public HintViewModel TakeHint { get; }
         [DataSourceProperty] public string CooldownText { get; }
 
-        public void ExecuteTake() => _screen.TakeDecision(_id, NameText);
+        public void ExecuteSelect() => _screen.SelectDecision(this);
+        public void ExecuteClose() => _screen.SelectDecision(null);
+        public void ExecuteTake() => _screen.TakeDecision(Id, NameText);
+    }
+
+    public sealed class CampRequirementVM : LoaViewModel
+    {
+        internal CampRequirementVM(string text, bool met, int depth = 0)
+        {
+            Text = text;
+            Met = met;
+            Indent = 18 * Math.Min(depth, 12);
+        }
+
+        [DataSourceProperty] public string Text { get; }
+        [DataSourceProperty] public bool Met { get; }
+        [DataSourceProperty] public string Sprite => Met ? "StdAssets\\checkbox_full" : "StdAssets\\checkbox_empty";
+        [DataSourceProperty] public float BoxOpacity => Met ? 1f : 0.65f;
+        [DataSourceProperty] public float Indent { get; }
+        [DataSourceProperty] public float TextWidth => 820 - Indent;
+    }
+
+    public sealed class CampDecisionCostVM : LoaViewModel
+    {
+        internal CampDecisionCostVM(ScriptResource resource, long amount)
+        {
+            IsPrestige = resource == ScriptResource.Prestige;
+            ResourceSprite = resource == ScriptResource.Gold ? "General\\Icons\\Coin@2x" : "General\\Icons\\Food@2x";
+            var resourceName = new TextObject(resource switch
+            {
+                ScriptResource.Gold => "{=loa_decision_cost_gold_name}Denars",
+                ScriptResource.Prestige => "{=loa_decision_cost_prestige_name}Prestige",
+                _ => "{=loa_decision_cost_provisions_name}Provisions",
+            });
+            ResourceHint = new HintViewModel(resourceName);
+            AmountText = amount.ToString("N0", CultureInfo.CurrentCulture);
+        }
+
+        [DataSourceProperty] public string AmountText { get; }
+        [DataSourceProperty] public bool IsPrestige { get; }
+        [DataSourceProperty] public string ResourceSprite { get; }
+        [DataSourceProperty] public string PrestigeArt => CampArt.PrestigeIcon;
+        [DataSourceProperty] public HintViewModel ResourceHint { get; }
     }
 
     /// <summary>One running story on the Stories tab: its title, the stage's text, its objectives and the time left.</summary>

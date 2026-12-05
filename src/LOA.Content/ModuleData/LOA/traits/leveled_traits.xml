@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Traits>
+  <LeveledTrait id="loa:arms_veteran" art="LOA/LoaArt/trait/arms_veteran" fallbackArt="LOA/LoaArt/ui/tab_bands" contractTypes="BeatParties Hideout War" contractsPerAward="4" contractXp="30"
+                name="{=loa_leveled_arms_veteran_name}Arms Veteran" text="{=loa_leveled_arms_veteran_text}Combat and bandit-hunting contracts teach you how to stay on your feet when the line breaks.">
+    <Level xp="30"><Modifier stat="hero_hit_points" value="4" kind="flat" /></Level>
+    <Level xp="90"><Modifier stat="hero_hit_points" value="8" kind="flat" /></Level>
+    <Level xp="180"><Modifier stat="hero_hit_points" value="12" kind="flat" /></Level>
+  </LeveledTrait>
+  <LeveledTrait id="loa:roadwise" art="LOA/LoaArt/trait/roadwise" fallbackArt="LOA/LoaArt/ui/tab_purpose" contractTypes="Escort Transport Vip" contractsPerAward="4" contractXp="30"
+                name="{=loa_leveled_roadwise_name}Roadwise" text="{=loa_leveled_roadwise_text}Escorts and long-haul transport teach you how to keep a company moving through difficult country.">
+    <Level xp="30"><Modifier stat="party_speed" value="0.01" kind="percent" /></Level>
+    <Level xp="90"><Modifier stat="party_speed" value="0.02" kind="percent" /></Level>
+    <Level xp="180"><Modifier stat="party_speed" value="0.03" kind="percent" /></Level>
+  </LeveledTrait>
+  <LeveledTrait id="loa:silver_tongue" art="LOA/LoaArt/trait/silver_tongue" fallbackArt="LOA/LoaArt/ui/tab_intrigue" contractTypes="Deliver Missive" contractsPerAward="4" contractXp="30"
+                name="{=loa_leveled_silver_tongue_name}Silver Tongue" text="{=loa_leveled_silver_tongue_text}Trade deliveries and missives teach you how to ask for a better bargain and get it.">
+    <Level xp="30"><Modifier stat="contract_gold" value="0.03" kind="percent" /></Level>
+    <Level xp="90"><Modifier stat="contract_gold" value="0.06" kind="percent" /></Level>
+    <Level xp="180"><Modifier stat="contract_gold" value="0.09" kind="percent" /></Level>
+  </LeveledTrait>
+</Traits>

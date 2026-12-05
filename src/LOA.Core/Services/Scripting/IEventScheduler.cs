@@ -31,4 +31,9 @@ namespace LOA.Services.Scripting
         /// <summary>Wounds about this share of the healthy regular troops. Returns how many were wounded.</summary>
         int WoundTroops(float share);
     }
+
+    public interface ISeaPartyWorld
+    {
+        bool IsAtSea { get; }
+    }
 }

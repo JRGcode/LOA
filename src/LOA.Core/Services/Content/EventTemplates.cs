@@ -90,10 +90,13 @@ namespace LOA.Services.Content
             Target = target;
             TraitStep = traitStep;
             Subject = subject;
+            Skills = new[] { skill };
         }
 
         /// <summary>A skill id, e.g. charm or roguery.</summary>
         public string Skill { get; }
+        public IReadOnlyList<string> Skills { get; internal init; }
+        public string? Opponent { get; internal init; }
 
         public int Difficulty { get; }
 
@@ -286,6 +289,7 @@ namespace LOA.Services.Content
 
         /// <summary>A background picture, "Module/path" without .png, as camp art. Null for the default.</summary>
         public string? Art { get; }
+        public string? FallbackArt { get; internal set; }
 
         /// <summary>The round icon by the title, same form as <see cref="Art"/>.</summary>
         public string? Icon { get; }
@@ -307,6 +311,63 @@ namespace LOA.Services.Content
         /// <summary>Batch 3: how the people in the window stand while the player chooses.</summary>
         public IReadOnlyList<EventPose> Poses { get; internal set; } = Array.Empty<EventPose>();
 
+        /// <summary>Batch 6: when the 3D player and actor stand in front of the event's art.</summary>
+        public EventFigures Figures { get; internal set; } = EventFigures.Auto;
+
         public bool IsRandom => Trigger != EventTriggers.Followup;
+    }
+
+    /// <summary>
+    /// Batch 6: when the 3D figures stand in front of an event's art, from figures="..." on the event. Auto keeps the
+    /// first rule: in front of the placeholder art, or of any art when the event has an actor. Player always shows the
+    /// player, and the actor beside them when there is one. None shows no one, for art that fills the frame.
+    /// </summary>
+    public enum EventFigures
+    {
+        Auto,
+        Player,
+        None,
+    }
+
+    /// <summary>Batch 6: the rule behind <see cref="EventFigures"/>, kept out of the view model so tests can reach it.</summary>
+    public static class EventFigureRule
+    {
+        public static readonly IReadOnlyList<string> Names = new[] { "auto", "player", "none" };
+
+        public static bool TryParse(string? value, out EventFigures figures)
+        {
+            switch (value)
+            {
+                case null:
+                case "auto":
+                    figures = EventFigures.Auto;
+                    return true;
+                case "player":
+                    figures = EventFigures.Player;
+                    return true;
+                case "none":
+                    figures = EventFigures.None;
+                    return true;
+                default:
+                    figures = EventFigures.Auto;
+                    return false;
+            }
+        }
+
+        /// <summary>Whether the figures show. A preview picture (an artifact being made) always hides them.</summary>
+        public static bool Show(EventFigures figures, bool hasPreviewArt, bool defaultArt, bool hasActor)
+        {
+            if (hasPreviewArt)
+            {
+                return false;
+            }
+
+            return figures switch
+            {
+                EventFigures.Player => true,
+                EventFigures.None => false,
+                _ => defaultArt || hasActor,
+            };
+        }
     }
 }

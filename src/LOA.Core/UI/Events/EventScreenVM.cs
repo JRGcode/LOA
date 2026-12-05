@@ -100,7 +100,7 @@ namespace LOA.UI.Events
             var context = _pending.Context;
             TitleText = Render(template.Title);
             BodyText = Render(template.Text);
-            ArtPath = template.Art != null && LOA.UI.Camp.LoaArtCache.Exists(template.Art) ? template.Art : DefaultArt;
+            ArtPath = new[] { template.Art, template.FallbackArt }.FirstOrDefault(path => path != null && LOA.UI.Camp.LoaArtCache.Exists(path)) ?? DefaultArt;
             _previewArtPath = _pending.PreviewArt?.FirstOrDefault(LOA.UI.Camp.LoaArtCache.Exists) ?? string.Empty;
             OnPropertyChanged(nameof(PreviewArtPath));
             OnPropertyChangedWithValue(HasPreviewArt, nameof(HasPreviewArt));
@@ -125,8 +125,9 @@ namespace LOA.UI.Events
             }
 
             // The 3D player and actor stand in front of the placeholder art, and in front of any event's art when the
-            // event is about someone, as in CK3. Art for events with an actor should leave room for them.
-            ShowFigures = !HasPreviewArt && (ArtPath == DefaultArt || HasActor);
+            // event is about someone, as in CK3, or when it says figures="player" (batch 6). Art for those events should
+            // leave room on the left for them.
+            ShowFigures = EventFigureRule.Show(template.Figures, HasPreviewArt, ArtPath == DefaultArt, HasActor);
             foreach (var pose in template.Poses)
             {
                 ApplyPose(pose);
@@ -385,7 +386,7 @@ namespace LOA.UI.Events
         [DataSourceProperty]
         public bool HasNoIcon => !_hasIcon;
 
-        /// <summary>True when the event uses the placeholder art or is about someone, so the 3D player and actor stand in front of it.</summary>
+        /// <summary>True when the 3D player and actor stand in front of the art: see <see cref="EventFigureRule"/>.</summary>
         [DataSourceProperty]
         public bool ShowFigures { get => _showFigures; set { if (value != _showFigures) { _showFigures = value; OnPropertyChangedWithValue(value, nameof(ShowFigures)); OnPropertyChangedWithValue(ShowActor, nameof(ShowActor)); } } }
 
@@ -469,8 +470,13 @@ namespace LOA.UI.Events
             _choose = choose;
             _id = view.Option.Id;
             _isFavour = view.IsFavour;
-            _isTraitOption = !view.IsFavour && view.TraitGate != null;
-            _optionText = _isTraitOption ? TraitMarked(view.TraitGate!, render(view.Option.Text), context) : render(view.Option.Text);
+            var optionText = render(view.Option.Text);
+            var leveledMarker = LeveledTraitMarker(view, context);
+            _isTraitOption = !view.IsFavour && (view.TraitGate != null || leveledMarker != null);
+            _optionText = !_isTraitOption ? optionText : leveledMarker != null
+                ? new TextObject("{=loa_event_trait_marker}[{LEVEL}] {TEXT}")
+                    .SetTextVariable("LEVEL", leveledMarker).SetTextVariable("TEXT", optionText).ToString()
+                : TraitMarked(view.TraitGate!, optionText, context);
             _isOptionEnabled = view.Enabled;
             _hasOdds = view.Odds != null;
             _oddsText = view.Odds == null ? string.Empty : view.Odds.Chance + "%";
@@ -481,6 +487,19 @@ namespace LOA.UI.Events
         internal static string TraitMarked(TraitGate gate, string text, ScriptContext context) =>
             ScriptLineText.Render(new ScriptLine("{=loa_event_trait_marker}[{LEVEL}] {TEXT}", true,
                 ("LEVEL", TraitGate.LevelValue(gate.Trait, gate.LevelFor(context))), ("TEXT", text)), context);
+
+        private static string? LeveledTraitMarker(EventOptionView view, ScriptContext context)
+        {
+            var gate = view.LeveledTraitGate;
+            var service = context.LeveledTraits;
+            if (gate == null || service?.Find(gate.Trait) is not LeveledTraitTemplate template)
+            {
+                return null;
+            }
+
+            return new TextObject("{=loa_leveled_trait_rank_name}{TRAIT} {RANK}").SetTextVariable("TRAIT", new TextObject(template.Name))
+                .SetTextVariable("RANK", service.LevelOf(gate.Trait)).ToString();
+        }
 
         /// <summary>
         /// The tooltip: the option's own words, what it says about the player's character, what it does, the odds and
@@ -503,6 +522,11 @@ namespace LOA.UI.Events
             {
                 parts.Add(ScriptLineText.Render(new ScriptLine("{=loa_event_trait_gate}Open to you because you are {LEVEL}.", true,
                     ("LEVEL", TraitGate.LevelValue(view.TraitGate.Trait, view.TraitGate.LevelFor(context)))), context));
+            }
+
+            if (view.LeveledTraitGate != null && !view.IsFavour)
+            {
+                parts.Add(ScriptLineText.Render(view.LeveledTraitGate.Describe(context), context));
             }
 
             if (view.TraitLines.Count > 0)

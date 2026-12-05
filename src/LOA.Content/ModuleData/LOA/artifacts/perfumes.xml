@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Artifacts>
+  <Artifact id="loa:perfume_simple" type="loa:charm" rarity="common" art="LOA/LoaArt/artifact/unique/perfume_simple" fallbackArt="LOA/LoaArt/artifact/perfume_bottle"
+            name="{=loa_perfume_simple_name}Camp Lavender"
+            description="{=loa_perfume_simple_desc}A small bottle of clean lavender water. It will cover the smell of a long ride if you apply it before the dust settles.">
+    <Modifier stat="party_morale" value="1" kind="flat" />
+  </Artifact>
+  <Artifact id="loa:perfume_soft" type="loa:charm" rarity="common" art="LOA/LoaArt/artifact/unique/perfume_soft" fallbackArt="LOA/LoaArt/artifact/perfume_bottle"
+            name="{=loa_perfume_soft_name}Sweet Oil"
+            description="{=loa_perfume_soft_desc}The oil holds through an evening meal. Those who lean in recognise the herbs, even if they cannot name them.">
+    <Modifier stat="party_morale" value="2" kind="flat" />
+    <Modifier stat="hero_skill_xp" value="0.02" kind="percent" />
+  </Artifact>
+  <Artifact id="loa:perfume_spiced" type="loa:charm" rarity="common" art="LOA/LoaArt/artifact/unique/perfume_spiced" fallbackArt="LOA/LoaArt/artifact/perfume_bottle"
+            name="{=loa_perfume_spiced_name}Spiced Glass"
+            description="{=loa_perfume_spiced_desc}A warm, peppery scent in a glass bottle you can stopper with one hand. It grows softer the longer it sits on wool.">
+    <Modifier stat="party_morale" value="3" kind="flat" />
+    <Modifier stat="hero_skill_xp" value="0.04" kind="percent" />
+    <Modifier stat="contract_prestige" value="0.03" kind="percent" />
+  </Artifact>
+  <Artifact id="loa:perfume_distilled" type="loa:charm" rarity="common" art="LOA/LoaArt/artifact/unique/perfume_distilled" fallbackArt="LOA/LoaArt/artifact/perfume_bottle"
+            name="{=loa_perfume_distilled_name}Amber Distillate"
+            description="{=loa_perfume_distilled_desc}The perfume opens with bitter orange and dries to resin and wood. The cork is dark from the first precious drops.">
+    <Modifier stat="party_morale" value="4" kind="flat" />
+    <Modifier stat="hero_skill_xp" value="0.06" kind="percent" />
+    <Modifier stat="contract_prestige" value="0.05" kind="percent" />
+  </Artifact>
+  <Artifact id="loa:perfume_masterwork" type="loa:charm" rarity="masterwork" art="LOA/LoaArt/artifact/unique/perfume_masterwork" fallbackArt="LOA/LoaArt/artifact/perfume_bottle"
+            name="{=loa_perfume_masterwork_name}The Fourfold Attar"
+            description="{=loa_perfume_masterwork_desc}Silver wire holds the stopper in the mouth of this blue-glass bottle. The scent changes with the warmth of its wearer, from orange blossom to dry cedar to a trace of amber. Even in a tent that has sheltered horses all winter, people remember who carried it in.">
+    <Modifier stat="party_morale" value="6" kind="flat" />
+    <Modifier stat="hero_skill_xp" value="0.09" kind="percent" />
+    <Modifier stat="contract_prestige" value="0.08" kind="percent" />
+    <Modifier stat="prestige_gain" value="0.08" kind="percent" />
+  </Artifact>
+</Artifacts>

@@ -5,6 +5,7 @@ using System.Linq;
 using LOA.Services;
 using LOA.Services.Content;
 using LOA.Services.Scripting;
+using LOA.Systems.Traits;
 
 namespace LOA.Systems.Events
 {
@@ -52,6 +53,7 @@ namespace LOA.Systems.Events
             Odds = odds;
             IsFavour = isFavour;
             TraitGate = TraitGate.Find(option.ShowIf);
+            LeveledTraitGate = LeveledTraitAtLeastCondition.FindGate(option.ShowIf);
             TraitLines = TraitTagLines(option);
         }
 
@@ -60,6 +62,7 @@ namespace LOA.Systems.Events
         /// an option anyone can see. The window marks such an option with the trait level's name.
         /// </summary>
         public TraitGate? TraitGate { get; }
+        public LeveledTraitAtLeastCondition? LeveledTraitGate { get; }
 
         /// <summary>What the option says about the player's character (C23): one line per tagged trait, with the trait XP it gives.</summary>
         public IReadOnlyList<ScriptLine> TraitLines { get; }
@@ -421,24 +424,41 @@ namespace LOA.Systems.Events
                 return null;
             }
 
+            var skillId = check.Skill;
+            var difficulty = check.Difficulty;
+            if (check.Opponent != null && context.TryGetHero(check.Opponent, out var opponent, out _))
+            {
+                var best = -1;
+                foreach (var candidate in check.Skills)
+                {
+                    if (context.World.TryGetSkill(opponent, candidate, out var opposingSkill) && opposingSkill > best)
+                    {
+                        best = opposingSkill;
+                        skillId = candidate;
+                    }
+                }
+
+                difficulty = Math.Max(difficulty, best);
+            }
+
             var skill = 0;
-            if (context.TryGetHero(check.Subject, out var subject, out _) && context.World.TryGetSkill(subject, check.Skill, out var value))
+            if (context.TryGetHero(check.Subject, out var subject, out _) && context.World.TryGetSkill(subject, skillId, out var value))
             {
                 skill = value;
             }
 
-            var chance = Chance(skill, check.Difficulty);
+            var chance = Chance(skill, difficulty);
             var breakdown = new List<ScriptLine>
             {
                 check.Subject == null ? new ScriptLine("{=loa_odds_skill}{SKILL} {VALUE} against {DIFFICULTY}: {CHANCE}%", chance >= 50,
-                    ("SKILL", "@skill:" + check.Skill), ("VALUE", Number(skill)), ("DIFFICULTY", Number(check.Difficulty)), ("CHANCE", Number(chance)))
+                    ("SKILL", "@skill:" + skillId), ("VALUE", Number(skill)), ("DIFFICULTY", Number(difficulty)), ("CHANCE", Number(chance)))
                     : new ScriptLine("{=loa_odds_scoped_skill}{HERO}: {SKILL} {VALUE} against {DIFFICULTY}: {CHANCE}%", chance >= 50,
-                        ("HERO", "@scope:" + check.Subject), ("SKILL", "@skill:" + check.Skill), ("VALUE", Number(skill)),
-                        ("DIFFICULTY", Number(check.Difficulty)), ("CHANCE", Number(chance))),
+                        ("HERO", "@scope:" + check.Subject), ("SKILL", "@skill:" + skillId), ("VALUE", Number(skill)),
+                        ("DIFFICULTY", Number(difficulty)), ("CHANCE", Number(chance))),
             };
 
             var final = ShiftByTraits(chance, traits, check.Target, check.TraitStep, context, breakdown);
-            return new EventOdds(check.Skill, skill, check.Difficulty, final, breakdown);
+            return new EventOdds(skillId, skill, difficulty, final, breakdown);
         }
 
         /// <summary>50% plus half the gap between the value and the difficulty, held to 5-95%.</summary>

@@ -1,16 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   C20: Varek the Exile's events (Overview, Start screen in the design doc). The intro fires the day after a game
-  begun as Varek starts (starts/starts.xml); the rest are scenes in his chain, "Varek Reclaims Tyal"
-  (chains/varek.xml), and only fire from it. Every option is open to every character.
+  begun as Varek starts (starts/starts.xml); the rest are scenes in his chain, "Varek Reclaims Tyal", and its side
+  chain, "The Fence's Price" (chains/varek.xml), and only fire from them, apart from the rally the decision
+  loa:varek_rally_exiles starts. As LOA's showcase story they use every event feature: the start's companion as the
+  actor (scope "sworn"), checks rolled on the companion's skill (subject), against a hero (opponent) and moved by a
+  hero's traits (target), options shown or greyed out by conditions, failure effects and text, poses on success and
+  failure, and fallback art. Every event has at least one option open to every character.
 -->
 <Events>
   <Event id="loa:varek_intro" art="LOA/LoaArt/event/varek_intro" trigger="followup" setting="calradia" category="loa:story"
          title="{=loa_varek_intro_title}The Exile's Road"
-         text="{=loa_varek_intro_text}Varek wakes before dawn, as he has every day since he was a boy riding out of Tyal behind his father's cart. The men are already at the fire. They followed him for the pay, most of them, and a few for the story. To take back Tyal he will need more than a few. Old Jarl Haldvar in Varcheg once swore he owed Varek's father a life. It is time to find out what that oath is worth.">
+         text="{=loa_varek_intro_text}Varek wakes before dawn, as he has every day since he was a boy riding out of Tyal behind his father's cart. The men are already at the fire. They followed him for the pay, most of them, and a few for the story. To take back Tyal he will need more than a few. Old Jarl Haldvar in Varcheg once swore he owed Varek's father a life. It is time to find out what that oath is worth." figures="player">
+    <Pose who="player" pose="weary" face="convo_pondering" />
     <Option id="vow" text="{=loa_varek_intro_vow}Swear it in front of the men: Tyal, or the grave." trait="valor" traitXp="30"
             tooltip="{=loa_varek_intro_vow_tip}Your company's morale rises for a time."
             resultText="{=loa_varek_intro_vow_ok}The men roar. One of them bangs his shield until the horses stamp.">
+      <Pose who="player" pose="warrior" face="convo_very_stern" reaction="positive" action="act_cheer_2" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="8" days="10" source="{=loa_varek_intro_vow_src}Varek's vow" />
       </Effects>
@@ -18,6 +24,7 @@
     <Option id="plan" text="{=loa_varek_intro_plan}Say nothing. Study the map and count the coin." trait="calculating" traitXp="30"
             tooltip="{=loa_varek_intro_plan_tip}You find a little more coin than you thought you had."
             resultText="{=loa_varek_intro_plan_ok}By the time the fire is out, you know the road to Varcheg and what it will cost.">
+      <Pose who="player" pose="closed" face="convo_thinking" />
       <Effects>
         <Effect type="add_gold" value="300" />
       </Effects>
@@ -26,10 +33,13 @@
 
   <Event id="loa:varek_allies" art="LOA/LoaArt/event/varek_allies" trigger="followup" setting="calradia" category="loa:story"
          title="{=loa_varek_allies_title}Haldvar's Hall"
-         text="{=loa_varek_allies_text}Jarl Haldvar is older than you remember, and his hall is colder. He listens to your claim with his hands folded over his belly. 'Your father saved my life on the ice at Omor,' he says at last. 'I have not forgotten. But I am not the only one who has heard Tyal is weakly held. There is a company calling itself the Grey Wolves asking the same questions you are.'">
+         text="{=loa_varek_allies_text}Jarl Haldvar is older than you remember, and his hall is colder. He listens to your claim with his hands folded over his belly. 'Your father saved my life on the ice at Omor,' he says at last. 'I have not forgotten. But I am not the only one who has heard Tyal is weakly held. There is a company calling itself the Grey Wolves asking the same questions you are.'" figures="player">
+    <Scope name="elder" pick="notable_here" optional="true" />
+    <Pose who="player" pose="demure" face="convo_calm_friendly" action="act_greeting_front_1" />
     <Option id="oath" text="{=loa_varek_allies_oath}Hold him to his oath. A life for a life." trait="honor" traitXp="20"
             tooltip="{=loa_varek_allies_oath_tip}Haldvar's huscarls drill your men for two months: fewer of them die in battle."
             resultText="{=loa_varek_allies_oath_ok}Haldvar sighs and nods. His huscarls will drill your men, and his name will open doors.">
+      <Pose who="player" pose="confident" face="convo_stern" />
       <Effects>
         <Effect type="add_modifier" stat="battle_deaths" value="-15%" days="60" source="{=loa_varek_allies_oath_src}Haldvar's huscarls" />
         <Effect type="set_flag" flag="loa:varek_has_allies" />
@@ -38,46 +48,336 @@
     <Option id="gold" text="{=loa_varek_allies_gold}Offer him a share of Tyal's tolls once it's yours." trait="calculating" traitXp="20"
             tooltip="{=loa_varek_allies_gold_tip}Haldvar lends you gold against the claim."
             resultText="{=loa_varek_allies_gold_ok}'Tolls I understand,' Haldvar says, and sends for his steward.">
+      <Pose who="player" pose="hip" face="convo_relaxed_happy" reaction="positive" />
       <Effects>
         <Effect type="add_gold" value="1500" />
         <Effect type="set_flag" flag="loa:varek_has_allies" />
       </Effects>
     </Option>
+    <Option id="elders" text="{=loa_varek_allies_elders}Ask the elders of Varcheg to speak for you in the hall." trait="calculating" traitXp="20"
+            tooltip="{=loa_varek_allies_elders_tip}A Charm check. If it works, Varcheg's people warm to you, and a notable who speaks for you gains standing."
+            resultText="{=loa_varek_allies_elders_ok}By evening the elders are telling Haldvar what he owes your father. He laughs, and gives in."
+            failText="{=loa_varek_allies_elders_fail}The elders listen politely and go home. Haldvar gives you a bed for the night, and nothing more.">
+      <Check skill="Charm" difficulty="40" />
+      <Pose who="player" pose="normal" face="convo_calm_friendly" reaction="positive" when="success" />
+      <Pose who="player" pose="closed" face="convo_irritable" reaction="negative" when="failure" />
+      <Effects>
+        <Effect type="change_settlement" stat="loyalty" value="3" settlement="varcheg" />
+        <Effect type="change_power" value="10" scope="elder" />
+        <Effect type="set_flag" flag="loa:varek_has_allies" />
+      </Effects>
+    </Option>
     <Option id="leave" text="{=loa_varek_allies_leave}Thank him, and ask nothing. You will do this yourself." trait="valor" traitXp="20"
-            resultText="{=loa_varek_allies_leave_ok}Haldvar looks almost relieved. He wishes you luck, and means it." />
+            resultText="{=loa_varek_allies_leave_ok}Haldvar looks almost relieved. He wishes you luck, and means it.">
+      <Pose who="player" pose="normal" face="convo_grave" action="act_farewell_conversation" />
+    </Option>
   </Event>
 
   <Event id="loa:varek_rival_word" art="LOA/LoaArt/event/varek_rival_word" trigger="followup" setting="calradia" category="loa:story"
          title="{=loa_varek_rival_word_title}The Grey Wolves"
-         text="{=loa_varek_rival_word_text}A shepherd flags you down on the road. Riders came through his valley yesterday, he says, asking after a Sturgian with an old axe and a claim on Tyal. Their captain wears a grey pelt and pays in silver. They are not far behind you.">
+         text="{=loa_varek_rival_word_text}A shepherd flags you down on the road. Riders came through his valley yesterday, he says, asking after a Sturgian with an old axe and a claim on Tyal. Their captain wears a grey pelt and pays in silver. They are not far behind you." figures="player">
+    <Pose who="player" pose="warrior" face="convo_stern" />
     <Option id="turn" text="{=loa_varek_rival_word_turn}Turn and meet them. Let them find what they're looking for." trait="valor" traitXp="20"
             tooltip="{=loa_varek_rival_word_turn_tip}Beat the Grey Wolves before they give up the hunt."
-            resultText="{=loa_varek_rival_word_turn_ok}You give the shepherd a coin and set your men in order." />
+            resultText="{=loa_varek_rival_word_turn_ok}You give the shepherd a coin and set your men in order.">
+      <Pose who="player" pose="aggressive" face="convo_predatory" reaction="positive" action="act_taunt_cheer_1" />
+    </Option>
     <Option id="ready" text="{=loa_varek_rival_word_ready}Find good ground and make them come to you." trait="calculating" traitXp="20"
             tooltip="{=loa_varek_rival_word_ready_tip}Your men rest and dig in: morale rises for a few days. Beat the Grey Wolves before they give up the hunt.">
+      <Pose who="player" pose="confident" face="convo_thinking" action="act_command_unarmed" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_varek_rival_word_ready_src}Good ground" />
+      </Effects>
+    </Option>
+    <Option id="ambush" text="{=loa_varek_rival_word_ambush}Use what the fence sold you. Strike their camp before dawn." trait="calculating" traitXp="20"
+            tooltip="{=loa_varek_rival_word_ambush_tip}Shown because the fence sold out the Grey Wolves. Fewer of your men die in battle for ten days."
+            resultText="{=loa_varek_rival_word_ambush_ok}You know their camp, their sentries and their watchword. They don't know you're coming.">
+      <ShowIf><Condition type="chain_ended" chain="loa:varek_wolf_fence" result="sold_out" /></ShowIf>
+      <Pose who="player" pose="confident" face="convo_predatory" reaction="positive" />
+      <Effects>
+        <Effect type="add_modifier" stat="battle_deaths" value="-20%" days="10" source="{=loa_varek_rival_word_ambush_src}The fence's map" />
+      </Effects>
+    </Option>
+    <Option id="ford" text="{=loa_varek_rival_word_ford}Wait for them at the ford the scout found." trait="valor" traitXp="20"
+            tooltip="{=loa_varek_rival_word_ford_tip}Needs the Grey Wolves' trail found. Your men see further across the map for ten days."
+            resultText="{=loa_varek_rival_word_ford_ok}From the ridge above the ford you will see them long before they see you.">
+      <ValidIf><Condition type="has_flag" flag="loa:varek_wolves_found" /></ValidIf>
+      <Pose who="player" pose="warrior" face="convo_stern" />
+      <Effects>
+        <Effect type="add_modifier" stat="map_sight" value="20%" days="10" source="{=loa_varek_rival_word_ford_src}The ford" />
       </Effects>
     </Option>
   </Event>
 
   <Event id="loa:varek_choice" art="LOA/LoaArt/event/varek_choice" trigger="followup" setting="calradia" category="loa:story"
          title="{=loa_varek_choice_title}The Price of Tyal"
-         text="{=loa_varek_choice_text}The Grey Wolves are scattered, and among their captain's things you find a letter. A merchant house in Varcheg has offered to buy the claim on Tyal, from whoever holds it, for more gold than your father ever saw. Your men watch you read it. Some of them have families. Some of them have only you.">
+         text="{=loa_varek_choice_text}The Grey Wolves are scattered, and among their captain's things you find a letter. A merchant house in Varcheg has offered to buy the claim on Tyal, from whoever holds it, for more gold than your father ever saw. Your men watch you read it. Some of them have families. Some of them have only you." figures="player">
+    <Pose who="player" pose="closed" face="convo_pondering" />
     <Option id="retake" text="{=loa_varek_choice_retake}Burn the letter. Tyal is not for sale. March on it." trait="valor" traitXp="50"
             tooltip="{=loa_varek_choice_retake_tip}Travel to Tyal and make your claim at its gates. Great renown if you get there."
-            resultText="{=loa_varek_choice_retake_ok}The letter curls in the fire. Nobody says a word, but nobody leaves, either." />
+            resultText="{=loa_varek_choice_retake_ok}The letter curls in the fire. Nobody says a word, but nobody leaves, either.">
+      <Pose who="player" pose="warrior" face="convo_very_stern" reaction="positive" action="act_cheer_2" />
+    </Option>
     <Option id="sell" text="{=loa_varek_choice_sell}Sell it. A claim is just a word; gold feeds men." trait="-honor" traitXp="30"
             tooltip="{=loa_varek_choice_sell_tip}The chain ends: you gain a great deal of gold and lose some renown."
-            resultText="{=loa_varek_choice_sell_ok}You sign your father's name for the last time." />
+            resultText="{=loa_varek_choice_sell_ok}You sign your father's name for the last time.">
+      <Pose who="player" pose="weary" face="convo_grave" />
+    </Option>
   </Event>
 
   <Event id="loa:varek_tyal_gates" art="LOA/LoaArt/event/varek_tyal_gates" trigger="followup" setting="calradia" category="loa:story"
          title="{=loa_varek_tyal_gates_title}The Gates of Tyal"
-         text="{=loa_varek_tyal_gates_text}Tyal looks smaller than it did when you were a boy. The gate where your father's cart rolled out is still there, the same crack in the lintel. The townsfolk come out to see the company with the old axe banner, and some of the old ones know it.">
+         text="{=loa_varek_tyal_gates_text}Tyal looks smaller than it did when you were a boy. The gate where your father's cart rolled out is still there, the same crack in the lintel. The townsfolk come out to see the company with the old axe banner, and some of the old ones know it." figures="player">
+    <Pose who="player" pose="normal" face="convo_grave" />
     <Option id="speak" text="{=loa_varek_tyal_gates_speak}Ride to the square and name yourself, and your father." trait="honor" traitXp="30"
-            resultText="{=loa_varek_tyal_gates_speak_ok}An old woman calls your grandfather's name. Then another voice, and another." />
+            resultText="{=loa_varek_tyal_gates_speak_ok}An old woman calls your grandfather's name. Then another voice, and another.">
+      <Pose who="player" pose="confident" face="convo_stern" reaction="positive" action="act_greeting_front_1" />
+    </Option>
     <Option id="banner" text="{=loa_varek_tyal_gates_banner}Raise the banner over the gate and let them come to you." trait="valor" traitXp="30"
-            resultText="{=loa_varek_tyal_gates_banner_ok}By evening the square is full, and the town's lord has sent to ask what you want." />
+            resultText="{=loa_varek_tyal_gates_banner_ok}By evening the square is full, and the town's lord has sent to ask what you want.">
+      <Pose who="player" pose="warrior" face="convo_huge_smile" reaction="positive" action="act_cheer_1" />
+    </Option>
+    <Option id="axe" text="{=loa_varek_tyal_gates_axe}Raise your grandfather's axe over the gate where he fell." trait="valor" traitXp="40"
+            tooltip="{=loa_varek_tyal_gates_axe_tip}Shown while Tyal's Due is equipped. Great prestige."
+            resultText="{=loa_varek_tyal_gates_axe_ok}The old ones know that axe. One of them weeps. The square goes quiet, then roars.">
+      <ShowIf><Condition type="has_artifact" artifact="loa:varek_axe" equipped="true" /></ShowIf>
+      <Pose who="player" pose="warrior" face="convo_very_stern" reaction="positive" action="act_cheer_2" />
+      <Effects><Effect type="add_prestige" value="15" /></Effects>
+    </Option>
+    <Option id="feast" text="{=loa_varek_tyal_gates_feast}Tyal's people are restless and hungry. Buy them a feast in your father's name." trait="generosity" traitXp="30"
+            tooltip="{=loa_varek_tyal_gates_feast_tip}Shown while Tyal's loyalty is low. Costs 1500 denars: Tyal's loyalty and food rise."
+            resultText="{=loa_varek_tyal_gates_feast_ok}Roast oxen in the square, and ale until the barrels ring hollow. Nobody will forget whose name was toasted.">
+      <ShowIf><Condition type="settlement_stat" stat="loyalty" below="60" settlement="tyal" /></ShowIf>
+      <ValidIf><Condition type="gold_at_least" value="1500" /></ValidIf>
+      <Pose who="player" pose="hip" face="convo_relaxed_happy" reaction="positive" />
+      <Effects>
+        <Effect type="add_gold" value="-1500" />
+        <Effect type="change_settlement" stat="loyalty" value="10" settlement="tyal" />
+        <Effect type="change_settlement" stat="food" value="20" settlement="tyal" />
+      </Effects>
+    </Option>
+  </Event>
+  <!-- road_north: the start's companion as the actor. A check on the companion's skill (subject), with a wound on failure. -->
+  <Event id="loa:varek_sworn_scouts" art="LOA/LoaArt/event/varek_sworn_scouts" fallbackArt="LOA/LoaArt/event/varek_intro"
+         trigger="followup" setting="calradia" category="loa:story" actor="sworn"
+         title="{=loa_varek_sworn_scouts_title}Hunting Country"
+         text="{=loa_varek_sworn_scouts_text}{SWORN} has been quiet since the river. At the evening halt the huntress squats by the map and taps the hills. 'Bandits use these passes, and worse. Give me a day ahead of the column and I'll know which ones are clear.'">
+    <Scope name="sworn" pick="party_companion" />
+    <Pose who="actor" pose="confident" face="convo_thinking" />
+    <Pose who="player" pose="normal" face="convo_pondering" />
+    <Option id="scout" text="{=loa_varek_sworn_scouts_scout}Let {SWORN} ride ahead and read the passes."
+            tooltip="{=loa_varek_sworn_scouts_scout_tip}A check on {SWORN}'s Scouting. If it works, {SWORN} learns from it and so do you; if not, {SWORN} comes back hurt and the company slows for a few days."
+            resultText="{=loa_varek_sworn_scouts_scout_ok}{SWORN} is back before dawn with a clear road and a brace of hares."
+            failText="{=loa_varek_sworn_scouts_scout_fail}{SWORN} limps in at noon on a twisted knee, the passes still unread.">
+      <Check skill="Scouting" subject="sworn" difficulty="60" />
+      <Pose who="actor" pose="confident" face="convo_relaxed_happy" reaction="positive" when="success" />
+      <Pose who="actor" pose="weary" face="convo_grave" reaction="negative" when="failure" />
+      <Effects>
+        <Effect type="add_skill_xp" scope="sworn" skill="Scouting" value="800" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="8" />
+      </Effects>
+      <OnFailure><Effect type="wound_companion" scope="sworn" /></OnFailure>
+    </Option>
+    <Option id="hunt" text="{=loa_varek_sworn_scouts_hunt}The passes can wait. Send {SWORN} hunting for the pot."
+            tooltip="{=loa_varek_sworn_scouts_hunt_tip}Shown when {SWORN} has 60 Bow. More food, and {SWORN} practises the bow."
+            resultText="{=loa_varek_sworn_scouts_hunt_ok}Two deer and a boar by nightfall. The men eat well for the first time in a week.">
+      <ShowIf><Condition type="skill_at_least" skill="Bow" value="60" scope="sworn" /></ShowIf>
+      <Pose who="actor" pose="hip" face="convo_huge_smile" reaction="positive" />
+      <Effects>
+        <Effect type="add_provisions" value="6" />
+        <Effect type="add_skill_xp" scope="sworn" skill="Bow" value="500" />
+      </Effects>
+    </Option>
+    <Option id="talk" text="{=loa_varek_sworn_scouts_talk}Sit with {SWORN} instead, and talk about the Tyal you both remember." trait="mercy" traitXp="20"
+            tooltip="{=loa_varek_sworn_scouts_talk_tip}{SWORN} thinks better of you."
+            resultText="{=loa_varek_sworn_scouts_talk_ok}You talk until the fire is embers. Neither of you mentions the passes again.">
+      <Pose who="actor" pose="demure" face="convo_calm_friendly" reaction="positive" />
+      <Effects><Effect type="change_relation" value="5" scope="sworn" /></Effects>
+    </Option>
+    <Option id="march" text="{=loa_varek_sworn_scouts_march}Keep the company together and march."
+            resultText="{=loa_varek_sworn_scouts_march_ok}{SWORN} shrugs and rolls up the map.">
+      <Pose who="actor" pose="closed" face="convo_nonchalant" />
+    </Option>
+  </Event>
+
+  <!-- jarl_audience: shown after talking to the chain's lord. Checks moved by the lord's traits (target) and rolled
+       against the lord (opponent), one rolled on the companion (subject), a favour, a secret and crime. -->
+  <Event id="loa:varek_jarl_audience" art="LOA/LoaArt/event/varek_jarl_audience" fallbackArt="LOA/LoaArt/event/varek_allies"
+         trigger="followup" setting="calradia" category="loa:story" actor="jarl"
+         title="{=loa_varek_jarl_audience_title}The King's Ear"
+         text="{=loa_varek_jarl_audience_text}{JARL} hears you out with a cup in hand. 'Tyal. Your father's town, before the debts. Half the north would like a piece of Tyal, exile. Why should I speak for you, and not for them?'">
+    <Scope name="jarl" pick="random_lord"><Condition type="culture_is" value="sturgia" /></Scope>
+    <Scope name="sworn" pick="party_companion" optional="true" />
+    <Pose who="actor" pose="closed" face="convo_nonchalant" />
+    <Pose who="player" pose="confident" face="convo_stern" />
+    <Option id="persuade" text="{=loa_varek_jarl_audience_persuade}Because the north keeps its oaths, and Tyal was taken by men who don't." trait="honor" traitXp="20"
+            tooltip="{=loa_varek_jarl_audience_persuade_tip}A Charm check, easier if {JARL} values honour. If it works, {JARL} likes you better and owes you a favour."
+            resultText="{=loa_varek_jarl_audience_persuade_ok}{JARL} sets down the cup. 'Well said. I'll say as much to the king.'"
+            failText="{=loa_varek_jarl_audience_persuade_fail}'Oaths,' {JARL} says, 'are what exiles talk about.' The audience is over.">
+      <Check skill="Charm" difficulty="60" target="jarl" />
+      <Pose who="actor" pose="normal" face="convo_calm_friendly" reaction="positive" when="success" />
+      <Pose who="actor" pose="closed" face="convo_irritable" reaction="negative" when="failure" />
+      <Effects>
+        <Effect type="change_relation" value="10" scope="jarl" />
+        <Effect type="add_favour" scope="jarl" strength="weak" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="8" />
+        <Effect type="set_flag" flag="loa:varek_jarl_backs" />
+      </Effects>
+      <OnFailure><Effect type="change_relation" value="-5" scope="jarl" /></OnFailure>
+    </Option>
+    <Option id="duel" text="{=loa_varek_jarl_audience_duel}Because I can beat any sword you name, starting with yours." trait="valor" traitXp="30"
+            tooltip="{=loa_varek_jarl_audience_duel_tip}A practice bout against {JARL}'s best weapon skill. Win for renown; lose and you lose prestige."
+            resultText="{=loa_varek_jarl_audience_duel_ok}You put {JARL} on the rushes twice. The hall laughs, and {JARL} laughs loudest."
+            failText="{=loa_varek_jarl_audience_duel_fail}{JARL} takes the bout, and makes sure the whole hall sees it.">
+      <Check skill="OneHanded TwoHanded Polearm" opponent="jarl" difficulty="55" />
+      <Pose who="player" pose="warrior" face="convo_predatory" reaction="positive" when="success" />
+      <Pose who="player" pose="weary" face="convo_grave" reaction="negative" when="failure" />
+      <Effects>
+        <Effect type="add_renown" value="20" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="8" />
+        <Effect type="set_flag" flag="loa:varek_jarl_backs" />
+      </Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="5" source="{=loa_varek_jarl_audience_duel_src}Lost the bout" /></OnFailure>
+    </Option>
+    <Option id="spy" text="{=loa_varek_jarl_audience_spy}Say little. Have {SWORN} find out what {JARL} would rather the king didn't hear." trait="-honor" traitXp="20"
+            tooltip="{=loa_varek_jarl_audience_spy_tip}Needs {SWORN} to have 20 Roguery, and a check on it. If it works you learn {JARL}'s secret and hold it over them: they owe you, and like you less. If not, {SWORN} is caught and you are a criminal in {JARL}'s realm."
+            resultText="{=loa_varek_jarl_audience_spy_ok}{SWORN} finds you at the stables with what the servants say about {JARL}. The next morning {JARL} agrees to speak for you, very politely."
+            failText="{=loa_varek_jarl_audience_spy_fail}{SWORN} is dragged in by two guards. You pay the fine, and {JARL} remembers your face.">
+      <ValidIf><Condition type="skill_at_least" skill="Roguery" value="20" scope="sworn" /></ValidIf>
+      <Check skill="Roguery" subject="sworn" difficulty="50" />
+      <Pose who="player" pose="hip" face="convo_evil_smile" when="success" />
+      <Pose who="player" pose="closed" face="convo_irritable" reaction="negative" when="failure" />
+      <Effects>
+        <Effect type="reveal_secret" scope="jarl" />
+        <Effect type="secret_to_favour" scope="jarl" />
+        <Effect type="change_relation" value="-10" scope="jarl" />
+        <Effect type="set_flag" flag="loa:varek_jarl_backs" />
+      </Effects>
+      <OnFailure><Effect type="add_crime" value="15" scope="jarl" /></OnFailure>
+    </Option>
+    <Option id="leave" text="{=loa_varek_jarl_audience_leave}You shouldn't. Only don't speak against me."
+            resultText="{=loa_varek_jarl_audience_leave_ok}{JARL} shrugs. 'That much I can promise.'">
+      <Pose who="player" pose="normal" face="convo_grave" action="act_farewell_conversation" />
+    </Option>
+  </Event>
+
+  <!-- wolf_trail: one of two objectives in the stage. A leveled-trait option, and a modifier from the companion's check. -->
+  <Event id="loa:varek_wolf_sign" art="LOA/LoaArt/event/varek_wolf_sign" fallbackArt="LOA/LoaArt/event/varek_rival_word"
+         trigger="followup" setting="calradia" category="loa:story" actor="sworn"
+         title="{=loa_varek_wolf_sign_title}Wolf Sign"
+         text="{=loa_varek_wolf_sign_text}{SWORN} crouches over a churned ford, turning a shod hoofprint over with a knife point. 'Forty horse, maybe more. Grey pelts snagged on the thorns. They came through two days ago and they are in no hurry.'">
+    <Scope name="sworn" pick="party_companion" />
+    <Pose who="actor" pose="confident" face="convo_thinking" />
+    <Option id="follow" text="{=loa_varek_wolf_sign_follow}Have {SWORN} follow the trail to their camp."
+            tooltip="{=loa_varek_wolf_sign_follow_tip}A check on {SWORN}'s Scouting. If it works, the company sees further across the map for ten days."
+            resultText="{=loa_varek_wolf_sign_follow_ok}{SWORN} comes back with their camp, their numbers and the name of their captain."
+            failText="{=loa_varek_wolf_sign_follow_fail}The trail splits three ways at the river. {SWORN} curses and comes back empty-handed.">
+      <Check skill="Scouting" subject="sworn" difficulty="70" />
+      <Pose who="actor" pose="confident" face="convo_predatory" reaction="positive" when="success" />
+      <Pose who="actor" pose="closed" face="convo_irritable" reaction="negative" when="failure" />
+      <Effects>
+        <Effect type="add_modifier" stat="map_sight" value="15%" days="10" source="{=loa_varek_wolf_sign_src}{SWORN}'s trail" />
+        <Effect type="add_skill_xp" scope="sworn" skill="Scouting" value="600" />
+        <Effect type="set_flag" flag="loa:varek_wolves_found" days="30" />
+      </Effects>
+    </Option>
+    <Option id="read" text="{=loa_varek_wolf_sign_read}You have read roads like this before. Read it yourself."
+            tooltip="{=loa_varek_wolf_sign_read_tip}Shown when you are Roadwise. You find the Grey Wolves' trail."
+            resultText="{=loa_varek_wolf_sign_read_ok}{SWORN} watches you work and nods, once. 'You haven't forgotten everything, then.'">
+      <ShowIf><Condition type="leveled_trait_at_least" trait="loa:roadwise" value="1" /></ShowIf>
+      <Effects>
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="6" />
+        <Effect type="set_flag" flag="loa:varek_wolves_found" days="30" />
+      </Effects>
+    </Option>
+    <Option id="mark" text="{=loa_varek_wolf_sign_mark}Mark the ford and move on. Let them come to you."
+            resultText="{=loa_varek_wolf_sign_mark_ok}{SWORN} cuts a notch in a birch by the water and swings back into the saddle." />
+  </Event>
+
+  <!-- sworn_oath: the companion's last scene. Unlocks a band, gives an artifact, an option gated on relation. -->
+  <Event id="loa:varek_sworn_oath" art="LOA/LoaArt/event/varek_sworn_oath" fallbackArt="LOA/LoaArt/event/varek_tyal_gates"
+         trigger="followup" setting="calradia" category="loa:story" actor="sworn"
+         title="{=loa_varek_sworn_oath_title}The Huntress's Oath"
+         text="{=loa_varek_sworn_oath_text}The square is empty at last. {SWORN} sits on the well's edge with a bow across their knees. 'I followed you out of Tyal because there was nowhere else to go. I would follow you anywhere now. I want the oath said properly, in front of the men.'">
+    <Scope name="sworn" pick="party_companion" />
+    <Pose who="actor" pose="demure" face="convo_calm_friendly" />
+    <Option id="huscarl" text="{=loa_varek_sworn_oath_huscarl}Take {SWORN}'s oath, and give the old name: Huscarl of Tyal." trait="honor" traitXp="30"
+            tooltip="{=loa_varek_sworn_oath_huscarl_tip}Unlocks the Huscarls of Tyal band. {SWORN} learns to lead, and thinks better of you."
+            resultText="{=loa_varek_sworn_oath_huscarl_ok}The men bang their shields. By morning a dozen of the best have asked to stand with {SWORN}.">
+      <Pose who="actor" pose="warrior" face="convo_huge_smile" reaction="positive" action="act_cheer_1" />
+      <Effects>
+        <Effect type="unlock_band" band="loa:tyal_huscarls" />
+        <Effect type="add_skill_xp" scope="sworn" skill="Leadership" value="500" />
+        <Effect type="change_relation" value="10" scope="sworn" />
+      </Effects>
+    </Option>
+    <Option id="plunder" text="{=loa_varek_sworn_oath_plunder}No oaths. Share out the Grey Wolves' plunder instead, and keep the best piece for the company." trait="calculating" traitXp="20"
+            tooltip="{=loa_varek_sworn_oath_plunder_tip}You gain a masterwork charm."
+            resultText="{=loa_varek_sworn_oath_plunder_ok}{SWORN} takes the share without a word. You keep a silver charm worked with wolves.">
+      <Pose who="actor" pose="closed" face="convo_nonchalant" />
+      <Effects><Effect type="give_artifact" artifact="loa:charm_masterwork" /></Effects>
+    </Option>
+    <Option id="stay" text="{=loa_varek_sworn_oath_stay}Ask {SWORN} to stay at your side, whatever comes after Tyal." trait="mercy" traitXp="30"
+            tooltip="{=loa_varek_sworn_oath_stay_tip}Needs {SWORN} to think well of you. Your companions are harder to kill for two months."
+            resultText="{=loa_varek_sworn_oath_stay_ok}'Whatever comes,' {SWORN} says, and grips your arm.">
+      <ValidIf><Condition type="relation_at_least" value="5" scope="sworn" /></ValidIf>
+      <Pose who="actor" pose="normal" face="convo_relaxed_happy" reaction="positive" />
+      <Effects>
+        <Effect type="add_modifier" stat="companion_hit_points" value="10" days="60" source="{=loa_varek_sworn_oath_stay_src}Sworn to the exile" />
+        <Effect type="change_relation" value="10" scope="sworn" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <!-- The side chain's talk: a check moved by the notable's traits, crime on failure, and a favour called in. -->
+  <Event id="loa:varek_fence_talk" art="LOA/LoaArt/event/varek_fence_talk" fallbackArt="LOA/LoaArt/event/varek_rival_word"
+         trigger="followup" setting="calradia" category="loa:story" actor="fence"
+         title="{=loa_varek_fence_talk_title}The Fence's Price"
+         text="{=loa_varek_fence_talk_text}{FENCE} doesn't ask how you heard. 'The Grey Wolves are good customers. Good customers are worth a great deal to me. So what are you worth?'">
+    <Scope name="fence" pick="random_notable" />
+    <Pose who="actor" pose="hip" face="convo_nonchalant" />
+    <Option id="buy" text="{=loa_varek_fence_talk_buy}Pay for it, and for their silence after." trait="calculating" traitXp="20"
+            tooltip="{=loa_varek_fence_talk_buy_tip}Costs 500 denars. {FENCE} sells out the Grey Wolves."
+            resultText="{=loa_varek_fence_talk_buy_ok}{FENCE} counts the coins twice and draws you a map in spilled ale.">
+      <ValidIf><Condition type="gold_at_least" value="500" /></ValidIf>
+      <Effects><Effect type="add_gold" value="-500" /></Effects>
+    </Option>
+    <Option id="favour" text="{=loa_varek_fence_talk_favour}Remind {FENCE} of the favour they owe you."
+            tooltip="{=loa_varek_fence_talk_favour_tip}Shown when {FENCE} owes you a favour. Spends it."
+            resultText="{=loa_varek_fence_talk_favour_ok}'Fair is fair,' {FENCE} sighs, and tells you everything.">
+      <ShowIf><Condition type="has_favour" scope="fence" /></ShowIf>
+      <Effects><Effect type="use_favour" scope="fence" /></Effects>
+    </Option>
+    <Option id="threaten" text="{=loa_varek_fence_talk_threaten}Tell {FENCE} what happens to fences who sell to both sides." trait="-mercy" traitXp="20"
+            tooltip="{=loa_varek_fence_talk_threaten_tip}A Roguery check, harder if {FENCE} is brave. If it fails, the watch hears of it."
+            resultText="{=loa_varek_fence_talk_threaten_ok}{FENCE} looks at your hand on your knife, and talks."
+            failText="{=loa_varek_fence_talk_threaten_fail}{FENCE} shouts for the watch. You leave by the window, with nothing.">
+      <Check skill="Roguery" difficulty="60" target="fence" />
+      <Pose who="player" pose="aggressive" face="convo_very_stern" action="act_conversation_threat_point" />
+      <OnFailure><Effect type="add_crime" value="20" scope="fence" /></OnFailure>
+    </Option>
+    <Option id="leave" text="{=loa_varek_fence_talk_leave}Nothing you sell, then."
+            resultText="{=loa_varek_fence_talk_leave_ok}{FENCE} shrugs. There is always another customer." />
+  </Event>
+
+  <!-- The decision loa:varek_rally_exiles starts this. -->
+  <Event id="loa:decision_varek_rally" art="LOA/LoaArt/event/decision_varek_rally" fallbackArt="LOA/LoaArt/event/varek_intro"
+         trigger="followup" setting="calradia" category="loa:story" figures="player"
+         title="{=loa_decision_varek_rally_title}Rally the Exiles"
+         text="{=loa_decision_varek_rally_text}Word has gone round the northern taverns: Varek of Tyal is buying the ale tonight, and any Sturgian who lost a home to the merchants' debts is welcome at his fire.">
+    <Pose who="player" pose="confident" face="convo_relaxed_happy" />
+    <Option id="feast" text="{=loa_decision_varek_rally_feast}Let them drink and tell their stories." trait="generosity" traitXp="20"
+            tooltip="{=loa_decision_varek_rally_feast_tip}Your company's morale rises for a week."
+            resultText="{=loa_decision_varek_rally_feast_ok}It is a long night. By the end of it every man there has a grudge against the same merchants.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="6" days="7" source="{=loa_decision_varek_rally_src}The exiles' feast" /></Effects>
+    </Option>
+    <Option id="drill" text="{=loa_decision_varek_rally_drill}Put them through a hard morning's drill before the ale." trait="valor" traitXp="20"
+            tooltip="{=loa_decision_varek_rally_drill_tip}A Leadership check. Arms Veteran experience if it works; a few men hurt if it doesn't."
+            resultText="{=loa_decision_varek_rally_drill_ok}Sore, sweating and proud of it. Some of them might be worth taking to Tyal."
+            failText="{=loa_decision_varek_rally_drill_fail}The drill turns into a brawl. Some of your own men come away limping.">
+      <Check skill="Leadership" difficulty="40" />
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" /></Effects>
+      <OnFailure><Effect type="wound_troops" share="0.05" /></OnFailure>
+    </Option>
   </Event>
 </Events>

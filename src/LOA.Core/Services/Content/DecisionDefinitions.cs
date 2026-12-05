@@ -26,10 +26,12 @@ namespace LOA.Services.Content
             ICondition? validIf,
             IReadOnlyList<IEffect> effects,
             IReadOnlyList<ScriptReference> references,
-            bool once = false)
+            bool once = false,
+            bool major = false)
         {
             Id = id;
             Once = once;
+            Major = major;
             Category = category;
             Title = title;
             Text = text;
@@ -61,6 +63,7 @@ namespace LOA.Services.Content
 
         /// <summary>Taken at most once a campaign, then no longer listed (batch 2 note 5: permanent late-game rewards).</summary>
         public bool Once { get; }
+        public bool Major { get; }
 
         public string? Setting { get; }
 
@@ -100,7 +103,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "title", "text", "category", "cooldownDays", "icon", "art", "aiWeight", "setting", "once",
+            "id", "mode", "title", "text", "category", "cooldownDays", "icon", "art", "aiWeight", "setting", "once", "major",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set, ScriptParser parser)
@@ -165,6 +168,12 @@ namespace LOA.Services.Content
             {
                 issues.Add(new ContentIssue(file, line, $"{where}: once must be true or false, not \"{onceText}\""));
             }
+            var majorText = EventDefinitions.Attr(element, "major");
+            var major = false;
+            if (majorText != null && !bool.TryParse(majorText, out major))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: major must be true or false, not \"{majorText}\""));
+            }
 
             ICondition? showIf = null;
             ICondition? validIf = null;
@@ -202,7 +211,7 @@ namespace LOA.Services.Content
 
             var references = parser.References.Skip(firstReference).ToList();
             return new DecisionTemplate(id, category, title, text, EventDefinitions.Attr(element, "icon"), EventDefinitions.Attr(element, "art"),
-                cooldown, EventDefinitions.Attr(element, "setting"), aiWeight, showIf, validIf, effects ?? Array.Empty<IEffect>(), references, once);
+                cooldown, EventDefinitions.Attr(element, "setting"), aiWeight, showIf, validIf, effects ?? Array.Empty<IEffect>(), references, once, major);
         }
     }
 }

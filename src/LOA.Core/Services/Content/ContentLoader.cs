@@ -164,6 +164,9 @@ namespace LOA.Services.Content
                 case DecisionDefinitions.RootElement:
                     DecisionDefinitions.Load(root, file, pack, set, parser);
                     break;
+                case CompanionDefinitions.RootElement:
+                    CompanionDefinitions.Load(root, file, pack, set);
+                    break;
                 case ChainDefinitions.RootElement:
                     ChainDefinitions.Load(root, file, pack, set, parser);
                     break;
@@ -291,6 +294,14 @@ namespace LOA.Services.Content
                 case ScriptReferenceKind.Secret:
                     kind = "secret";
                     exists = set.Secrets.Contains(reference.Id);
+                    break;
+                case ScriptReferenceKind.LeveledTrait:
+                    kind = "leveled trait";
+                    exists = set.LeveledTraits.Contains(reference.Id);
+                    break;
+                case ScriptReferenceKind.Artifact:
+                    kind = "artifact";
+                    exists = set.Artifacts.Contains(reference.Id);
                     break;
                 default:
                     kind = "chain";

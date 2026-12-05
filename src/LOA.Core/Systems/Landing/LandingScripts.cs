@@ -165,4 +165,32 @@ namespace LOA.Systems.Landing
         public ScriptLine? Describe(ScriptContext context) =>
             new ScriptLine("{=loa_fx_abandon_realm}Give up your lands and titles and take to the road. Men not in a band leave; artifacts, bands and companions stay", false);
     }
+
+    /// <summary>
+    /// Holds when the player's clan answers to no other ruler: in no kingdom, or ruling its own (batch 6). A vassal or a
+    /// mercenary would drag their liege's realm into the wars it starts.
+    /// &lt;Condition type="serves_no_liege"/&gt;
+    /// </summary>
+    [LoaCondition("serves_no_liege")]
+    public sealed class ServesNoLiegeCondition : ICondition, IDescribedScript
+    {
+        public ServesNoLiegeCondition(ScriptArgs args)
+        {
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (context.Landing == null || context.Landing.Realm.PlayerClanId == null)
+            {
+                return ConditionResult.Fail("landing is not set up in this context");
+            }
+
+            var standing = context.Landing.Realm.Standing;
+            return ConditionResult.Of(standing == RealmStanding.Independent || standing == RealmStanding.Ruler,
+                $"the player's clan is a {standing.ToString().ToLowerInvariant()}");
+        }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_cond_no_liege}Needs your clan sworn to no ruler, as a vassal or a mercenary, unless it rules its own realm", false);
+    }
 }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Decisions>
+  <Decision id="loa:invite_companions" cooldownDays="28" category="{=loa_decision_cat_company}Company"
+            art="LOA/LoaArt/decision/invite_companions" icon="LOA/LoaArt/decision/sword_sisters_charter"
+            title="{=loa_companion_search_title}Invite companions"
+            text="{=loa_decision_invite_companions_text}Put word out in town for people who could fill a place in your company. Meet three candidates with different specialties. You can hire one through the shortlist within seven days. The rest remain wanderers.">
+    <ShowIf><Not><Condition type="companion_search" value="active" /></Not></ShowIf>
+    <ValidIf><Condition type="companion_search" value="invite" /></ValidIf>
+    <Effects><Effect type="companion_search" value="invite" /></Effects>
+  </Decision>
+  <Decision id="loa:review_companions" category="{=loa_decision_cat_company}Company"
+            art="LOA/LoaArt/decision/review_companions" icon="LOA/LoaArt/decision/sword_sisters_charter"
+            title="{=loa_decision_review_companions_title}Review the companion shortlist"
+            text="{=loa_decision_review_companions_text}Speak to the candidates who are still in town. Check their skills and hire one if you have room in the company.">
+    <ShowIf><Condition type="companion_search" value="active" /></ShowIf>
+    <ValidIf><Condition type="companion_search" value="review" /></ValidIf>
+    <Effects><Effect type="companion_search" value="review" /></Effects>
+  </Decision>
+</Decisions>

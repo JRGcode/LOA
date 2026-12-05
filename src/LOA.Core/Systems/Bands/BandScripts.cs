@@ -52,7 +52,7 @@ namespace LOA.Systems.Bands
         }
 
         public ScriptLine? Describe(ScriptContext context) =>
-            new ScriptLine("{=loa_fx_band}Unlocks the {BAND} band", true, ("BAND", "@band:" + _band));
+            new ScriptLine("{=loa_fx_band}Unlocks the {BAND} band", true, ("BAND", "@band:" + _band)) { UnlockedBandId = _band };
     }
 
     /// <summary>

@@ -13,9 +13,10 @@ namespace LOA.Adapters
     /// Settlement.cs (IsTown, IsCastle, IsVillage, IsHideout) and TroopRoster.cs (TotalHealthyCount,
     /// GetCharacterAtIndex, GetElementNumber, GetElementWoundedNumber, WoundTroop).
     /// </summary>
-    internal sealed class CampaignPlayerParty : IPlayerPartyWorld
+    internal sealed class CampaignPlayerParty : IPlayerPartyWorld, ISeaPartyWorld
     {
         private static MobileParty? Party => Campaign.Current == null ? null : MobileParty.MainParty;
+        public bool IsAtSea => Party?.IsCurrentlyAtSea == true;
 
         public string? Terrain
         {

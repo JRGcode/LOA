@@ -15,7 +15,7 @@ namespace LOA.Services.Content
     ///   &lt;Event id="mypack:washed_out_ford" trigger="daily|settlement_entered|battle_won|battle_lost|contract_finished|provisions_low|followup"
     ///          [category="mypack:travel"] [weight="10"] [cooldownDays="60"] [setting="calradia"]
     ///          title="{=..}A washed-out ford" text="{=..}..." [art="MyPack/Art/ford"] [icon="MyPack/Art/ford_icon"]
-    ///          [actor="scope name"] [mode="replace|remove"]&gt;
+    ///          [actor="scope name"] [figures="auto|player|none"] [mode="replace|remove"]&gt;
     ///     &lt;ShowIf&gt; conditions &lt;/ShowIf&gt;
     ///     &lt;Scope name="deserter" pick="companion|notable_here|lord_here|random_lord|random_notable" [optional="true"]&gt; conditions &lt;/Scope&gt;
     ///     &lt;Option id="wade" text="{=..}..." [tooltip="{=..}"] [resultText="{=..}"] [failText="{=..}"] [trait="mercy -generosity"] [traitXp="20"]&gt;
@@ -50,7 +50,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "category", "trigger", "weight", "cooldownDays", "title", "text", "art", "icon", "actor", "setting",
+            "id", "mode", "category", "trigger", "weight", "cooldownDays", "title", "text", "art", "fallbackArt", "icon", "actor", "setting", "figures",
         };
 
         private static readonly HashSet<string> KnownOptionAttributes = new HashSet<string>(StringComparer.Ordinal)
@@ -285,7 +285,8 @@ namespace LOA.Services.Content
             {
                 issues.Add(new ContentIssue(file, line, $"{where} has {options.Count} options; an event window holds at most {MaxOptions}"));
             }
-            else if (options.All(o => LOA.Systems.Events.TraitGate.Find(o.ShowIf) != null))
+            else if (options.All(o => LOA.Systems.Events.TraitGate.Find(o.ShowIf) != null
+                || LOA.Systems.Traits.LeveledTraitAtLeastCondition.FindGate(o.ShowIf) != null))
             {
                 // C23: traits add options, they never lock the player out.
                 issues.Add(new ContentIssue(file, line,
@@ -318,11 +319,19 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{where}: a <{EventPoses.PoseElement} who=\"actor\"> needs actor=\"...\" on the event", isWarning: true));
             }
 
+            var figuresText = Attr(element, "figures");
+            if (!EventFigureRule.TryParse(figuresText, out var figures))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: figures=\"{figuresText}\" must be one of {string.Join(", ", EventFigureRule.Names)}"));
+            }
+
             var references = parser.References.Skip(firstReference).ToList();
             return new EventTemplate(id, category, trigger, weight, cooldown, title, text, Attr(element, "art"), Attr(element, "icon"),
                 actor, Attr(element, "setting"), showIf, scopes, options, references)
             {
                 Poses = poses,
+                Figures = figures,
+                FallbackArt = Attr(element, "fallbackArt"),
             };
         }
 
@@ -466,7 +475,7 @@ namespace LOA.Services.Content
             foreach (var attribute in element.Attributes().Where(a => !a.IsNamespaceDeclaration))
             {
                 var attributeName = attribute.Name.LocalName;
-                if (attributeName != "skill" && attributeName != "difficulty" && attributeName != "target" && attributeName != "traitStep" && attributeName != "subject")
+                if (attributeName != "skill" && attributeName != "difficulty" && attributeName != "target" && attributeName != "traitStep" && attributeName != "subject" && attributeName != "opponent")
                 {
                     issues.Add(new ContentIssue(file, line, $"{where} <{CheckElement}>: unknown attribute {attributeName}"));
                 }
@@ -499,7 +508,18 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{where} <{CheckElement}>: subject=\"{subject}\" must be a scope name"));
             }
 
-            return new EventCheckTemplate(skill, difficulty, target, step, subject);
+            var opponent = Attr(element, "opponent");
+            var skills = skill.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (opponent == null && skills.Length > 1)
+            {
+                issues.Add(new ContentIssue(file, line, $"{where} <{CheckElement}> needs an opponent when listing multiple skills"));
+            }
+            else if (opponent != null && !ScopeNames.IsValid(opponent))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where} <{CheckElement}>: opponent=\"{opponent}\" must be a scope name"));
+            }
+
+            return new EventCheckTemplate(skills[0], difficulty, target, step, subject) { Skills = skills, Opponent = opponent };
         }
 
         private static T? Once<T>(T? existing, string name, string where, string file, int line, List<ContentIssue> issues)

@@ -1,53 +1,163 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  C20: Varek the Exile's chain, "Varek Reclaims Tyal" (Overview, Start screen in the design doc). It starts with a
-  game begun as Varek (starts/starts.xml names it). It covers what the design asks for: gathering allies in Varcheg,
-  a rival company after the same town, and a final choice to retake Tyal or sell the claim. Every stage can time out,
-  and every path ends in a written outcome.
+  C20: Varek the Exile's chain, "Varek Reclaims Tyal" (Overview, Start screen in the design doc), and the short side
+  chain it starts, "The Fence's Price". It starts with a game begun as Varek (its <Entry type="start">), and keeps
+  Ingrith, the companion the start makes, as its "sworn" scope.
+
+  It is LOA's showcase story, so it uses every chain and scripting feature at least once, as a checklist that
+  modders can read and testers can play through:
+    entry:       Entry type="start"; the side chain is started by a start_chain effect and carries the scopes in
+    scopes:      a start companion (sworn), a filtered lord pick (jarl, Sturgian), two fixed settlements, an optional
+                 notable (fence, in the side chain)
+    objectives:  event (with a delay), talk_to, travel_to with an event, defeat_party near the player and near a
+                 saved settlement (with a lifetime), condition, wait; two objectives in one stage
+    exits:       Branch on an option, Branch on an option's success or failure, OnSuccess, OnExpire and OnFail, each
+                 with effects; every stage can time out; four endings, each with effects
+    effects:     gold, modifiers, prestige, renown, trait XP, leveled trait XP, skill XP for the companion, a wounded
+                 companion, relation, a favour, a revealed secret, crime, provisions, wounded troops, a settlement's
+                 stats, a notable's power, a spawned party, a named NPC adventurer company, an unlocked band, an
+                 artifact, flags, a queued event, a started chain
+    conditions:  flags, traits, leveled traits, skills (the companion's too), gold, men, provisions, relation,
+                 artifacts (equipped), favours, secrets, culture, chain_active, chain_ended (with a result)
+  Its decision (decisions/varek.xml), dialogue (dialogues/varek.xml) and events (events/varek.xml) cover the rest.
   Differences from the design: retaking Tyal is a march to its gates and a scene there, not a conquest of the town,
-  as LOA has no way yet to hand a town to the player; and the rival company is a spawned party, not an NPC adventurer
-  company, as NPC adventurers come in a later phase.
+  as LOA has no way yet to hand a town to the player.
 -->
 <Chains>
   <Chain id="loa:varek_reclaims_tyal" setting="calradia"
          journalTitle="{=loa_varek_journal_title}Varek Reclaims Tyal"
-         journalText="{=loa_varek_journal_text}Varek's clan lost Tyal when he was a boy. He means to take it back.">
+         journalText="{=loa_varek_journal_text}Varek's clan lost Tyal when he was a boy. He means to take it back, with {SWORN} at his side.">
+    <Entry type="start" start="loa:varek" />
 
+    <!-- The start's companion fills this; started any other way, any companion in the party does. -->
+    <SaveScope name="sworn" pick="party_companion" />
+    <SaveScope name="jarl" pick="random_lord">
+      <Condition type="culture_is" value="sturgia" />
+    </SaveScope>
+    <SaveScope name="varcheg" settlement="town:town_S1" />
+    <SaveScope name="tyal" settlement="town:town_S5" />
+
+    <!-- An event objective with a delay, and branches on a check's success and failure. -->
+    <Stage id="road_north" days="10"
+           text="{=loa_varek_road_north_text}The road to Varcheg runs through hunting country. {SWORN} wants to ride ahead and read it.">
+      <Objective type="event" event="loa:varek_sworn_scouts" days="2"
+                 text="{=loa_varek_road_north_objective}Hear {SWORN}'s plan for the road" />
+      <Branch option="scout" result="success" next="gather_allies">
+        <Effect type="set_flag" flag="loa:varek_road_scouted" days="60" />
+      </Branch>
+      <Branch option="scout" result="failure" next="tend_sworn" />
+      <OnSuccess next="gather_allies" />
+      <OnExpire next="gather_allies" />
+    </Stage>
+
+    <!-- A wait objective, and a modifier for as long as it lasts. -->
+    <Stage id="tend_sworn" days="10"
+           text="{=loa_varek_tend_sworn_text}{SWORN} came back from the hills with a twisted knee and a story about a bear. The company goes slowly for a few days.">
+      <OnStart>
+        <Effect type="add_modifier" stat="party_speed" value="-10%" days="3" source="{=loa_varek_tend_sworn_src}A wounded scout" />
+      </OnStart>
+      <Objective type="wait" days="3" text="{=loa_varek_tend_sworn_objective}Let {SWORN} heal" />
+      <OnSuccess next="gather_allies" />
+      <OnExpire next="gather_allies" />
+    </Stage>
+
+    <!-- travel_to a saved settlement scope, with an event on arrival. -->
     <Stage id="gather_allies" days="40"
            text="{=loa_varek_gather_allies_text}Jarl Haldvar of Varcheg owes your father a life. Ride to Varcheg and call in the debt.">
-      <Objective type="travel_to" settlement="town:town_S1" event="loa:varek_allies"
+      <Objective type="travel_to" scope="varcheg" event="loa:varek_allies"
                  text="{=loa_varek_gather_allies_objective}Go to Varcheg" />
-      <OnSuccess next="rival_company" />
+      <OnSuccess next="jarl_audience" />
       <OnExpire next="claim_forgotten" />
     </Stage>
 
+    <!-- talk_to a saved hero: the conversation shows the event. A branch with effects on a failed check. -->
+    <Stage id="jarl_audience" days="45"
+           text="{=loa_varek_jarl_audience_text}Haldvar's word carries in Varcheg, not in the king's hall. {JARL} has the king's ear. Find {JARL} and win the support of the lords of the north.">
+      <Objective type="talk_to" scope="jarl" event="loa:varek_jarl_audience"
+                 text="{=loa_varek_jarl_audience_objective}Speak to {JARL}" />
+      <Branch option="duel" result="failure" next="wolf_trail">
+        <Effect type="add_prestige" value="-5" />
+      </Branch>
+      <OnSuccess next="wolf_trail" />
+      <OnExpire next="wolf_trail">
+        <Effect type="add_modifier" stat="party_morale" value="-4" days="7" source="{=loa_varek_jarl_audience_expire_src}No word from the north" />
+      </OnExpire>
+    </Stage>
+
+    <!-- Two objectives at once (an event and a condition), and a side chain started with the scopes. -->
+    <Stage id="wolf_trail" days="30"
+           text="{=loa_varek_wolf_trail_text}A company calling itself the Grey Wolves is after Tyal too. {SWORN} will find their trail; you need the men to follow it. A fence in some town may sell what they know.">
+      <OnStart>
+        <Effect type="start_chain" chain="loa:varek_wolf_fence" />
+      </OnStart>
+      <Objective type="event" event="loa:varek_wolf_sign" days="3"
+                 text="{=loa_varek_wolf_trail_sign}Let {SWORN} find the Grey Wolves' trail" />
+      <Objective type="condition" text="{=loa_varek_wolf_trail_men}Have at least 20 fit men">
+        <Condition type="men_at_least" value="20" />
+      </Objective>
+      <OnSuccess next="rival_company" />
+      <OnExpire next="rival_company">
+        <Effect type="add_modifier" stat="party_morale" value="-5" days="5" source="{=loa_varek_wolf_trail_expire_src}Caught unready" />
+      </OnExpire>
+      <OnFail next="rival_company" />
+    </Stage>
+
+    <!-- defeat_party near the player. OnSuccess spawns a named NPC adventurer company; OnFail ends the chain. -->
     <Stage id="rival_company" days="30"
-           text="{=loa_varek_rival_company_text}A company calling itself the Grey Wolves is after Tyal too, and after you. Beat them before they reach it first.">
+           text="{=loa_varek_rival_company_text}The Grey Wolves know you are coming. Beat them before they reach Tyal first.">
       <OnStart>
         <Effect type="start_event" event="loa:varek_rival_word" days="1" />
       </OnStart>
       <Objective type="defeat_party" spawn="loa:varek_rival_company" tier="3"
                  text="{=loa_varek_rival_company_objective}Defeat the Grey Wolves" />
-      <OnSuccess next="final_choice" />
+      <OnSuccess next="final_choice">
+        <Effect type="add_renown" value="15" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="10" />
+        <Effect type="spawn_npc_adventurer" adventurer="loa:ragna_grey_pelt" settlement="varcheg" />
+      </OnSuccess>
       <OnExpire next="rival_claims" />
       <OnFail next="rival_claims" />
     </Stage>
 
+    <!-- A plain option branch: one option goes on, another ends the chain. -->
     <Stage id="final_choice" days="20"
            text="{=loa_varek_final_choice_text}The Grey Wolves are broken. Among their captain's things is a letter that changes what Tyal is worth.">
       <Objective type="event" event="loa:varek_choice" days="0"
                  text="{=loa_varek_final_choice_objective}Read the Grey Wolves' letter" />
-      <Branch option="retake" next="march_on_tyal" />
+      <Branch option="retake" next="tyal_road" />
       <Branch option="sell" next="claim_sold" />
       <OnExpire next="claim_forgotten" />
     </Stage>
 
+    <!-- defeat_party near a saved settlement, with a lifetime: if they march off, OnFail still goes on. -->
+    <Stage id="tyal_road" days="25"
+           text="{=loa_varek_tyal_road_text}The merchants hired sell-swords to hold the road to Tyal against you. Clear it before they dig in.">
+      <Objective type="defeat_party" spawn="loa:varek_tyal_wardens" scope="tyal" tier="2" days="15"
+                 text="{=loa_varek_tyal_road_objective}Drive off the merchants' sell-swords near Tyal" />
+      <OnSuccess next="march_on_tyal">
+        <Effect type="add_prestige" value="10" />
+      </OnSuccess>
+      <OnExpire next="claim_forgotten" />
+      <OnFail next="march_on_tyal">
+        <Effect type="add_prestige" value="-5" />
+      </OnFail>
+    </Stage>
+
     <Stage id="march_on_tyal" days="30"
            text="{=loa_varek_march_on_tyal_text}No more letters, no more debts. March to Tyal and claim it at its gates.">
-      <Objective type="travel_to" settlement="town:town_S5" event="loa:varek_tyal_gates"
+      <Objective type="travel_to" scope="tyal" event="loa:varek_tyal_gates"
                  text="{=loa_varek_march_on_tyal_objective}Go to Tyal" />
-      <OnSuccess next="tyal_retaken" />
+      <OnSuccess next="sworn_oath" />
       <OnExpire next="claim_forgotten" />
+    </Stage>
+
+    <!-- The companion's own scene: unlocks a band, gives an artifact. -->
+    <Stage id="sworn_oath" days="10"
+           text="{=loa_varek_sworn_oath_text}Tyal has heard your name. That night {SWORN} asks to speak with you alone.">
+      <Objective type="event" event="loa:varek_sworn_oath" days="1"
+                 text="{=loa_varek_sworn_oath_objective}Hear {SWORN} out" />
+      <OnSuccess next="tyal_retaken" />
+      <OnExpire next="tyal_retaken" />
     </Stage>
 
     <!-- Endings -->
@@ -57,7 +167,9 @@
       <OnStart>
         <Effect type="add_prestige" value="60" />
         <Effect type="add_trait_xp" trait="valor" value="100" />
+        <Effect type="add_modifier" stat="prestige_daily" value="1" days="30" source="{=loa_varek_tyal_retaken_src}The exile come home" />
         <Effect type="set_flag" flag="loa:varek_tyal_retaken" />
+        <Effect type="clear_flag" flag="loa:varek_has_allies" />
       </OnStart>
     </Stage>
 
@@ -67,6 +179,7 @@
         <Effect type="add_gold" value="5000" />
         <Effect type="add_prestige" value="-10" />
         <Effect type="set_flag" flag="loa:varek_claim_sold" />
+        <Effect type="clear_flag" flag="loa:varek_has_allies" />
       </OnStart>
     </Stage>
 
@@ -75,6 +188,7 @@
       <OnStart>
         <Effect type="add_prestige" value="-15" />
         <Effect type="set_flag" flag="loa:varek_claim_lost" />
+        <Effect type="clear_flag" flag="loa:varek_has_allies" />
       </OnStart>
     </Stage>
 
@@ -82,7 +196,36 @@
            text="{=loa_varek_claim_forgotten_text}The seasons turned, and Tyal slipped from Varek's thoughts. There are other roads, and other fortunes.">
       <OnStart>
         <Effect type="set_flag" flag="loa:varek_claim_lost" />
+        <Effect type="clear_flag" flag="loa:varek_has_allies" />
       </OnStart>
     </Stage>
+  </Chain>
+
+  <!--
+    The side chain Varek's chain starts in its wolf_trail stage. It has no Entry: only start_chain starts it, and the
+    main chain's scopes (sworn, jarl, varcheg, tyal) come with it. Its fence scope is optional: with no notable to
+    pick, there is no one to talk to and it runs out as "missed". Varek's chain reads how it ended with chain_ended in loa:varek_rival_word.
+  -->
+  <Chain id="loa:varek_wolf_fence" setting="calradia"
+         journalTitle="{=loa_varek_fence_journal_title}The Fence's Price"
+         journalText="{=loa_varek_fence_journal_text}{FENCE} buys and sells what the Grey Wolves steal, and knows where they sleep.">
+    <SaveScope name="fence" pick="random_notable" optional="true" />
+
+    <Stage id="find_fence" days="20"
+           text="{=loa_varek_fence_find_text}Find {FENCE} and learn what the Grey Wolves are planning.">
+      <Objective type="talk_to" scope="fence" event="loa:varek_fence_talk"
+                 text="{=loa_varek_fence_find_objective}Speak to {FENCE}" />
+      <Branch option="leave" next="refused" />
+      <OnSuccess next="sold_out" />
+      <OnExpire next="missed" />
+      <OnFail next="missed" />
+    </Stage>
+
+    <Stage id="sold_out"
+           text="{=loa_varek_fence_sold_out_text}{FENCE} told you where the Grey Wolves camp and how many they are.">
+      <OnStart><Effect type="set_flag" flag="loa:varek_wolves_betrayed" days="60" /></OnStart>
+    </Stage>
+    <Stage id="refused" text="{=loa_varek_fence_refused_text}You left {FENCE} to their trade." />
+    <Stage id="missed" text="{=loa_varek_fence_missed_text}You never found the fence, and the Grey Wolves' plans stayed their own." />
   </Chain>
 </Chains>

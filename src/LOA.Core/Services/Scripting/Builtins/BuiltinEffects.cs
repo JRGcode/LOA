@@ -77,6 +77,10 @@ namespace LOA.Services.Scripting.Builtins
         public ScriptLine? Describe(ScriptContext context) =>
             _scope == null || ScriptContext.NormalizeScopeName(_scope) == ScriptContext.Root
                 ? new ScriptLine("{=loa_fx_gold}{VALUE} gold", _value > 0, ("VALUE", ScriptLine.Signed(_value)))
+                {
+                    Resource = ScriptResource.Gold,
+                    ResourceDelta = _value,
+                }
                 : null;
     }
 

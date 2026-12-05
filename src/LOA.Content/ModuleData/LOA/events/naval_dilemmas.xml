@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event id="loa:current_under_bow" art="LOA/LoaArt/event/current_under_bow" fallbackArt="LOA/LoaArt/event/washed_out_ford" figures="player"
+         trigger="daily" category="loa:travel" weight="9" cooldownDays="32"
+         title="{=loa_current_under_bow_title}The Current under the Bow" text="{=loa_current_under_bow_text}The bow keeps turning back toward land. The crew sees smooth water ahead, but chips of driftwood are moving fast across your wake.">
+    <ShowIf>
+      <Condition type="at_sea" />
+      <Condition type="men_at_least" value="8" />
+      <Condition type="skill_at_least" skill="Mariner" value="0" />
+      <Condition type="skill_at_least" skill="Boatswain" value="0" />
+      <Condition type="skill_at_least" skill="Shipmaster" value="0" />
+    </ShowIf>
+    <Option id="mariner" text="{=loa_current_under_bow_mariner}Climb forward and call the set from the bow."
+            resultText="{=loa_current_under_bow_mariner_success}From the bow you see a band of windless water moving sideways. Your warning gets the oars out in time."
+            failText="{=loa_current_under_bow_mariner_failure}You call the turn too late and two oars tangle.">
+      <Check skill="Mariner" difficulty="65" />
+      <Effects><Effect type="add_modifier" stat="party_morale" value="6" days="5" source="{=loa_current_under_bow_morale}A steady watch" /></Effects>
+      <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
+    </Option>
+    <Option id="boatswain" text="{=loa_current_under_bow_boatswain}Have the crew move the heavy lashings before the next turn."
+            resultText="{=loa_current_under_bow_boatswain_success}With the load even on both sides, the crew can bring her round without slipping across the deck."
+            failText="{=loa_current_under_bow_boatswain_failure}One cask rolls free and goes over the lee rail.">
+      <Check skill="Boatswain" difficulty="75" />
+      <Effects><Effect type="add_modifier" stat="party_healing" value="12%" days="5" source="{=loa_current_under_bow_heal}A crew in good order" /></Effects>
+      <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
+    </Option>
+    <Option id="shipmaster" text="{=loa_current_under_bow_shipmaster}Plot a wider turn using the height of the coast."
+            resultText="{=loa_current_under_bow_shipmaster_success}You clear the worst of the current while the shore is still in view."
+            failText="{=loa_current_under_bow_shipmaster_failure}The detour burns through the next meal's rations.">
+      <Check skill="Shipmaster" difficulty="85" />
+      <Effects><Effect type="add_skill_xp" skill="Shipmaster" value="850" /></Effects>
+      <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
+    </Option>
+    <Option id="pass" text="{=loa_current_under_bow_pass}Leave the matter to the watch." />
+  </Event>
+
+  <Event id="loa:shifting_cargo" art="LOA/LoaArt/event/shifting_cargo" fallbackArt="LOA/LoaArt/event/sandstorm" figures="player"
+         trigger="daily" category="loa:travel" weight="9" cooldownDays="32"
+         title="{=loa_shifting_cargo_title}Cargo to Port" text="{=loa_shifting_cargo_text}Something heavy shifts below deck when the ship heels. The hatch is narrow, the lanterns will not stay lit, and the crew can hear a barrel rolling closer to the stairs.">
+    <ShowIf>
+      <Condition type="at_sea" />
+      <Condition type="men_at_least" value="8" />
+      <Condition type="skill_at_least" skill="Mariner" value="0" />
+      <Condition type="skill_at_least" skill="Boatswain" value="0" />
+      <Condition type="skill_at_least" skill="Shipmaster" value="0" />
+    </ShowIf>
+    <Option id="mariner" text="{=loa_shifting_cargo_mariner}Take a line down the hatch and stop the barrel by hand."
+            resultText="{=loa_shifting_cargo_mariner_success}Two hands back you up, and the barrel comes to rest against a beam."
+            failText="{=loa_shifting_cargo_mariner_failure}It kicks loose in the dark and catches one of the hands across the shins.">
+      <Check skill="Mariner" difficulty="65" />
+      <Effects><Effect type="add_skill_xp" skill="Mariner" value="850" /></Effects>
+      <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
+    </Option>
+    <Option id="boatswain" text="{=loa_shifting_cargo_boatswain}Put the fresh watch on the lines and have them lash the cargo in order."
+            resultText="{=loa_shifting_cargo_boatswain_success}The load is secure before the weather turns again. The watch goes back to its bunks dry."
+            failText="{=loa_shifting_cargo_boatswain_failure}The watch moves the wrong crate and spills a sack of grain.">
+      <Check skill="Boatswain" difficulty="75" />
+      <Effects><Effect type="add_modifier" stat="party_morale" value="6" days="5" source="{=loa_shifting_cargo_morale}A steady watch" /></Effects>
+      <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
+    </Option>
+    <Option id="shipmaster" text="{=loa_shifting_cargo_shipmaster}Change your heading until the hold runs level."
+            resultText="{=loa_shifting_cargo_shipmaster_success}The deck settles long enough to make everything fast."
+            failText="{=loa_shifting_cargo_shipmaster_failure}You run across the swell for too long and give the crew a hard watch.">
+      <Check skill="Shipmaster" difficulty="85" />
+      <Effects><Effect type="add_skill_xp" skill="Shipmaster" value="850" /></Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-4" days="4" source="{=loa_shifting_cargo_low}A hard watch" /></OnFailure>
+    </Option>
+    <Option id="pass" text="{=loa_shifting_cargo_pass}Leave the matter to the watch." />
+  </Event>
+
+  <Event id="loa:watch_in_fog" art="LOA/LoaArt/event/watch_in_fog" fallbackArt="LOA/LoaArt/event/roadside_ambush" figures="player"
+         trigger="daily" category="loa:travel" weight="9" cooldownDays="32"
+         title="{=loa_watch_in_fog_title}A Bell in the Fog" text="{=loa_watch_in_fog_text}A bell sounds to leeward, then again much closer. You have no sight of its boat or the shore. Your lookout asks who will take the next watch.">
+    <ShowIf>
+      <Condition type="at_sea" />
+      <Condition type="men_at_least" value="8" />
+      <Condition type="skill_at_least" skill="Mariner" value="0" />
+      <Condition type="skill_at_least" skill="Boatswain" value="0" />
+      <Condition type="skill_at_least" skill="Shipmaster" value="0" />
+    </ShowIf>
+    <Option id="mariner" text="{=loa_watch_in_fog_mariner}Take the rail watch yourself and mark where the bell is moving."
+            resultText="{=loa_watch_in_fog_mariner_success}The boat slips by in the fog, well clear of your oars. Its crew calls their thanks across the gap."
+            failText="{=loa_watch_in_fog_mariner_failure}A late shout sends the watch running and a man falls across a bench.">
+      <Check skill="Mariner" difficulty="65" />
+      <Effects><Effect type="add_skill_xp" skill="Mariner" value="850" /></Effects>
+      <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
+    </Option>
+    <Option id="boatswain" text="{=loa_watch_in_fog_boatswain}Set two listening stations and relieve them every half-watch."
+            resultText="{=loa_watch_in_fog_boatswain_success}The two watches agree on the bearing before anyone has to shout."
+            failText="{=loa_watch_in_fog_boatswain_failure}Each station hears a different echo and the crew spends the watch arguing.">
+      <Check skill="Boatswain" difficulty="75" />
+      <Effects><Effect type="add_modifier" stat="party_morale" value="6" days="5" source="{=loa_watch_in_fog_morale}A steady watch" /></Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-4" days="4" source="{=loa_watch_in_fog_low}A hard watch" /></OnFailure>
+    </Option>
+    <Option id="shipmaster" text="{=loa_watch_in_fog_shipmaster}Hold the fleet to a short course using the lead line."
+            resultText="{=loa_watch_in_fog_shipmaster_success}The depth changes just where your chart says it should. You know which side the other boat is on."
+            failText="{=loa_watch_in_fog_shipmaster_failure}The course takes longer than expected, and you open the reserve sacks.">
+      <Check skill="Shipmaster" difficulty="85" />
+      <Effects><Effect type="add_skill_xp" skill="Shipmaster" value="850" /></Effects>
+      <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
+    </Option>
+    <Option id="pass" text="{=loa_watch_in_fog_pass}Leave the matter to the watch." />
+  </Event>
+
+</Events>

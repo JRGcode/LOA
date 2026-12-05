@@ -14,6 +14,10 @@ The [modding guide](modding-guide.md#4-dilemmas-events) explains the XML format 
 - [Varek](#varek)
 - [Realm loss](#realm-loss)
 - [Rival adventurers](#rival-adventurers)
+- [Trait decision dilemmas](#trait-decision-dilemmas)
+- [Road encounters and perfume](#road-encounters-and-perfume)
+- [Land skill and culture dilemmas](#land-skill-and-culture-dilemmas)
+- [Naval dilemmas](#naval-dilemmas)
 - [New dilemma drafts](#new-dilemma-drafts)
 
 ## Travel
@@ -614,6 +618,508 @@ A drover tells {GIVER} the enemy has shifted its supplies onto a track used by c
   - Success · The ruts are fresh where the track climbs. From there you can see which turn the wagons took without going near the watchfires.
   - Failure · You follow the wrong branch and come back with a map of last month's route. {GIVER} is unimpressed.
 - **Keep the route you were assigned.**
+
+## Trait decision dilemmas
+
+[Game XML](../src/LOA.Content/ModuleData/LOA/events/trait_decisions.xml) · [Writing rank gates and XP outcomes](modding-guide.md#43-leveled-traits-in-dilemmas)
+
+### A Blunted Blade
+
+`loa:decision_practice_at_arms` · Trigger `followup`
+
+The quartermaster buys an hour of the company's best swordsman's time. He pitches you a blunted blade, then points at the muddy end of the yard.
+
+- **Take him on at full speed.**
+  - Check · OneHanded · Difficulty 65
+  - Outcome · You finally catch the turn of his wrist. On the next pass his blade strikes nothing but air.
+  - Failure · You spend more time fishing your sword out of the mud than holding it.
+- **Make the apprentices show you their weakest guard.**
+  - Trait gate · `loa:arms_veteran` · Rank 1
+  - Outcome · You find a flaw all three share, and fix your own footwork while you show them theirs.
+- **Watch the bout from the fence.**
+  - Outcome · You let another soldier take your place and study how the champion moves.
+
+### The Last Milestone
+
+`loa:decision_survey_old_roads` · Trigger `followup`
+
+An old milestone leans above a washed-out cut in the hill. The guides disagree about whether the road once ran along the ridge or beneath it.
+
+- **Climb the ridge and look for the old roadbed.**
+  - Check · Scouting · Difficulty 70
+  - Outcome · A line of dressed stone leads you to a crossing firm enough for wagons.
+  - Failure · The stonework leads to a quarry. You spend the rest of the morning retracing your steps.
+- **Follow the drainage cuts the road builders left behind.**
+  - Trait gate · `loa:roadwise` · Rank 1
+  - Outcome · The drains give the road away where the paving is gone. You sketch the safest approach for the drivers.
+- **Mark where the trail ends and turn around.**
+  - Outcome · You leave a cairn so no one follows the broken track by mistake.
+
+### Two Names on the Crate
+
+`loa:decision_settle_market_dispute` · Trigger `followup`
+
+The cooper swears the crate is his. The dyer has a receipt just as good. The watchman at the gate is already reaching for his staff.
+
+- **Hear them both and ask who witnessed the sale.**
+  - Check · Charm · Difficulty 70
+  - Outcome · You find the porter who switched the marks. Both merchants leave with what they paid for.
+  - Failure · The cooper walks out. The watch takes the crate until a magistrate can hear the case.
+- **Set a price both would accept and let them trade for it.**
+  - Trait gate · `loa:silver_tongue` · Rank 1
+  - Outcome · The dyer takes the goods, the cooper takes his money, and the watchman sits back down.
+- **Leave it to the town watch.**
+  - Outcome · The watchman waves you on and sends for a clerk.
+
+### The First Rank
+
+`loa:decision_lead_vanguard` · Trigger `followup`
+
+The sergeants stack shields at the mouth of a narrow lane. The first file through must clear the way before the files behind it lose their footing.
+
+- **Take the first shield yourself.**
+  - Outcome · The men follow your pace. Once the first gap opens, the whole line knows when to push.
+- **Have the sergeants rehearse the crossing with every file.**
+  - Outcome · By evening even the least experienced file knows where to stand when the lane narrows.
+- **Rotate the lead file on a hand signal.**
+  - Trait gate · `loa:arms_veteran` · Rank 3
+  - Outcome · Every file learns the pace. The strong make space for the wounded before anyone falls behind.
+
+### A Book With Two Uses
+
+`loa:decision_publish_company_chronicle` · Trigger `followup`
+
+The clerk has drawn routes in the margins of the company chronicle. The first copies will either travel in saddle bags or go to patrons who can read the story aloud at supper.
+
+- **Put the maps in every scout's hands.**
+  - Outcome · Soon every guide carries a copy, with corrections added at each new crossing.
+- **Put the story in front of patrons.**
+  - Outcome · The book passes between households. It always comes back to the company better known than before.
+- **Print a short roadbook and circulate the full chronicle.**
+  - Trait gate · `loa:roadwise` · Rank 3
+  - Outcome · The scouts get a pocket guide. Patrons get the account with every crossing and skirmish intact.
+
+### A Place at the Table
+
+`loa:decision_convene_patron_council` · Trigger `followup`
+
+The last patron arrives after dark. You have the room until the lamps burn down, and enough goodwill to persuade the council to back one proposal.
+
+- **Get them to sign a fair schedule of rates.**
+  - Outcome · The signed schedule takes some of the haggling out of future work.
+- **Ask them to speak for your company to their peers.**
+  - Outcome · Each puts their seal to a letter you can carry to the next commission.
+- **Offer to be judged on both price and delivery.**
+  - Trait gate · `loa:silver_tongue` · Rank 3
+  - Outcome · They sign a modest increase and agree to mention the company whenever a hard job needs doing.
+
+## Road encounters and perfume
+
+[road_encounters.xml](../src/LOA.Content/ModuleData/LOA/events/road_encounters.xml) · [perfume.xml](../src/LOA.Content/ModuleData/LOA/events/perfume.xml)
+
+### Terms at the Tavern
+
+`loa:wanderer_duel` · Trigger `settlement_entered`
+
+{CHALLENGER} has been looking for a company to ride with. Name the usual fee, they say, or face them in a friendly contest fought on their terms. Win, and they will take your oath in place of your coin.
+
+- **Agree to the contest.**
+  - Check · OneHanded TwoHanded Polearm Bow Crossbow Throwing · Difficulty 55 minimum. Uses the opponent's strongest listed skill.
+  - Outcome · The onlookers call it in your favour. {CHALLENGER} keeps their word, puts away their practice weapon and asks where you muster.
+  - Failure · {CHALLENGER} wins cleanly. They offer you a hand up. It is the only offer they make.
+- **Pay the usual hiring fee.**
+  - Outcome · {CHALLENGER} counts the denars into a purse and brings their kit to your company.
+- **Refuse both offers.**
+  - Outcome · Someone at the back asks what a captain is afraid to lose. By supper your company has heard about it.
+
+### Wax on Every Box
+
+`loa:mystery_wares` · Trigger `daily`
+
+A hawker overtakes your party at a watering place. Three boxes hang from the mule, all sealed with identical wax. For the same price you may have any one, but the hawker will not break a seal until the money changes hands.
+
+- **Judge by the weight and the packing before buying.**
+  - Check · Trade · Difficulty 75
+  - Outcome · The smallest box is heavy in the palm. Inside is finely worked silver, wrapped in the remnants of an old cloth.
+  - Failure · The weight turns out to be the packing. There is a little charm at the centre, though its workmanship is ordinary.
+- **Mention the old customs mark and watch which box the hawker protects.**
+  - Check · Roguery · Difficulty 95
+  - Outcome · The hawker reaches for the far saddlebag without thinking. That box holds a blade wrapped in a soldier's cloak.
+  - Failure · The hawker smiles, says they have never left the district, and sells you a plain charm.
+- **Keep your money and let the mule pass.**
+
+### Search for {MISSING}
+
+`loa:mountain_missing_companion` · Trigger `daily`
+
+At the next halt there is a gap where {MISSING}'s horse should be. Someone saw loose stone come down across the track. Now the cloud has closed over the pass.
+
+- **Follow the broken shale before the mist lifts.**
+  - Check · Scouting · Difficulty 80
+  - Outcome · Above the fallen shale, {MISSING} is sheltering with their horse. You lead both down along the old path.
+  - Failure · The trail ends at a drop. When you circle back, you find {MISSING} limping below it.
+- **Lead a roped party across the scree.**
+  - Check · Athletics · Difficulty 85
+  - Outcome · From below a ledge you hear a shout. The line holds long enough to pull {MISSING} up.
+  - Failure · Two of the searchers tumble when a boulder shifts. The others bring them back, with {MISSING} helping carry the last man.
+- **Light fires and wait for an answer.**
+  - Outcome · {MISSING} follows the firelight after dark, battered and unable to put weight on one leg.
+
+### A Scent of the Road
+
+`loa:scent_of_the_road` · Trigger `settlement_entered`
+
+Your groom pinches their nose when you hand over the reins. A perfumer could cure the trouble, they say, but the first thing you will need is a bottle that seals.
+
+- **Have the glassmaker blow a stoppered silver-bound bottle.**
+  - Outcome · The stopper seats with a squeak. The oil will stay in even if your saddle rolls over.
+- **Buy an ordinary green bottle and test the cork.**
+  - Outcome · It will do, provided you keep it upright.
+- **Leave the matter for the next bath.**
+
+### The Carrier Oil
+
+`loa:perfume_oil` · Trigger `followup`
+
+The perfumer rubs two drops into a strip of linen. The cheap oil smells of cooked nuts. The pale oil leaves little scent of its own.
+
+- **Buy the pale first pressing.**
+  - Outcome · It sinks into the cloth without leaving a trace of its own.
+- **Use the oil already on the cook's shelf.**
+  - Outcome · The perfume will have something else to compete with.
+- **Stop spending money on this.**
+
+### The Heart of the Scent
+
+`loa:perfume_heart` · Trigger `followup`
+
+Three bowls sit under cloths. The perfumer uncovers one packed with petals and another full of bruised herbs. You can smell the fresh blossoms from the doorway.
+
+- **Buy the fresh orange blossoms and rose petals.**
+  - Outcome · The petals come wrapped in a damp cloth, cool to the touch.
+- **Ask for dried lavender and a handful of cedar shavings.**
+  - Outcome · A familiar scent, and there is plenty of it.
+- **Thank the perfumer and leave the bowls alone.**
+
+### What Remains at Dusk
+
+`loa:perfume_fixative` · Trigger `followup`
+
+The perfumer can make the scent linger by stirring in a fixative. The cheap resin will hold for supper. A merchant has offered a grain of imported ambergris at a price that makes the perfumer wince.
+
+- **Pay for the imported fixative and seal the bottle.**
+  - Outcome · The perfumer shows you how little to use. It will last a long time.
+- **Finish the blend with local pine resin.**
+  - Outcome · The resin is sharp at first. The warmth of your hand takes the edge off.
+- **Set the unfinished bottle aside.**
+
+## Land skill and culture dilemmas
+
+[skill_and_culture_dilemmas.xml](../src/LOA.Content/ModuleData/LOA/events/skill_and_culture_dilemmas.xml)
+
+### The Bent Crank
+
+`loa:vlandian_winches` · Trigger `daily`
+
+A Vlandian crossbow crew has built a winch large enough to lift its heaviest pavise, but the crank folds whenever the line goes taut. They ask which part of the arrangement you would trust with your fingers.
+
+- **Test the weapon with its own spanning tool.**
+  - Check · Crossbow · Difficulty 65
+  - Outcome · The proper hook fits where the crew's iron lever slipped. They go back to teaching the new hands.
+  - Failure · The hook jumps the notch and takes a bowstring with it.
+- **Brace the frame and move the pivot.**
+  - Check · Engineering · Difficulty 75
+  - Outcome · The new leverage makes the lift steady. A recruit can operate it without a second pair of hands.
+  - Failure · The brace splits along the grain. The carpenters salvage what they can.
+- **Stop the experiment and assign spares by squad.**
+  - Check · Steward · Difficulty 85
+  - Outcome · The quartermaster locates enough reliable gear to drill every file in turn.
+  - Failure · An entire crate on the ledger proves to be missing.
+- **Leave it to the people already there.**
+
+### A Bow from Living Ash
+
+`loa:battanian_ash_branch` · Trigger `daily`
+
+Two Battanian hands bring in a length of green ash and argue over whether it can be bent to a bow. The fire is going cold and the last straight billets are already spoken for.
+
+- **String the old stave and show where it twists.**
+  - Check · Bow · Difficulty 65
+  - Outcome · The bend is easy to see under a light draw. They save the straight half of the new wood.
+  - Failure · The old stave snaps before your point is made.
+- **Split the seasoned billet with one clean stroke.**
+  - Check · TwoHanded · Difficulty 75
+  - Outcome · The split runs true. The fletcher keeps both halves and makes practice blades from the offcuts.
+  - Failure · The billet splinters through the middle.
+- **Set the green piece aside and make a jig for it.**
+  - Check · Crafting · Difficulty 85
+  - Outcome · The wood bends evenly as it dries and stays straight along the grip.
+  - Failure · Your new jig pinches the grain and spoils the stave.
+- **Leave it to the people already there.**
+
+### Doors across the Ice
+
+`loa:sturgian_river_doors` · Trigger `daily`
+
+A Sturgian drover unhinges two doors from an empty wayhouse. The lads want to drag a hurt packer over the frozen stream before the light goes.
+
+- **Cut a straight pull-bar from the nearest sapling.**
+  - Check · TwoHanded · Difficulty 65
+  - Outcome · You fell it across the snow. The sled moves without a lurch.
+  - Failure · The bar splits when they take the first strain.
+- **Set the packer's leg before anyone pulls.**
+  - Check · Medicine · Difficulty 75
+  - Outcome · The packer is pale but can talk all the way to the far bank.
+  - Failure · The splint slides when the sled tips. The others have to carry the packer the last stretch.
+- **Lash the doors in a wide sled and test the weight.**
+  - Check · Engineering · Difficulty 85
+  - Outcome · Both doors float on the crust. Even the heaviest kit crosses with them.
+  - Failure · The lashings slip and a sack of rations goes into the water.
+- **Leave it to the people already there.**
+
+### The Remount Line
+
+`loa:khuzait_remount_line` · Trigger `daily`
+
+A Khuzait rider points out three horses nobody will take. Each has a different bad habit. Your outriders say they can work with any of them if you decide how to begin.
+
+- **Ride the nervous mare first and keep her on the turn.**
+  - Check · Riding · Difficulty 65
+  - Outcome · Once the men see where she braces her neck, she goes round quietly.
+  - Failure · She takes the bit and scatters half the remount line.
+- **Demonstrate the drill from a calm horse before switching mounts.**
+  - Check · Bow · Difficulty 75
+  - Outcome · The younger horses stop shying at the sound of the string.
+  - Failure · A shot strikes a post behind the line. It takes an hour to catch the horses.
+- **Split the outriders into pairs and stagger their practice.**
+  - Check · Tactics · Difficulty 85
+  - Outcome · The timid horses follow the experienced ones. Every pair finishes the course.
+  - Failure · Two pairs meet head-on and lose the rest of the morning.
+- **Leave it to the people already there.**
+
+### The Cistern Cup
+
+`loa:aserai_cistern` · Trigger `daily`
+
+An Aserai well keeper finds your party at an old cistern. The chain has fallen in, and no one can agree whether the cup is still attached. Water is moving at the bottom.
+
+- **Count the skins and ration a draw before sending anyone down.**
+  - Check · Steward · Difficulty 65
+  - Outcome · There is enough to get everyone to the next well with a reserve for stragglers.
+  - Failure · Two skins that looked full leak dry on the stones.
+- **Make a small windlass from the saddle frame.**
+  - Check · Engineering · Difficulty 75
+  - Outcome · The winding bar lifts the cup a span at a time without rubbing the rope raw.
+  - Failure · The rope wedges between the stones. You have to cut it free.
+- **Cast a weighted line through the ring below.**
+  - Check · Throwing · Difficulty 85
+  - Outcome · It catches on the ring at the second throw. The well keeper pulls the chain to the light.
+  - Failure · The weight knocks the ring loose and you lose the borrowed line.
+- **Leave it to the people already there.**
+
+### The Last Watch Bell
+
+`loa:imperial_watch` · Trigger `daily`
+
+A retired Imperial corporal carries the bell from an abandoned watch post. He wants to know if your company remembers how to hold a gate without leaving its own flanks open.
+
+- **Take the corporal's shield and work through the opening drill.**
+  - Check · OneHanded · Difficulty 65
+  - Outcome · He lets you through at the third pass. The men try your change of footing after supper.
+  - Failure · You catch his shield rim in the jaw. He orders water for you and laughs.
+- **Set a spear across the approach and show the second rank where to stand.**
+  - Check · Polearm · Difficulty 75
+  - Outcome · The men learn to close the gate without crossing shafts.
+  - Failure · Two shafts tangle and put their owners on the ground.
+- **Post a reserve where it can watch both approaches.**
+  - Check · Tactics · Difficulty 85
+  - Outcome · The reserve reaches either opening before the first file breaks.
+  - Failure · You post them out of sight of the signal. The corporal rings the bell by himself.
+- **Leave it to the people already there.**
+
+### A Bent Tang
+
+`loa:bent_tang` · Trigger `daily`
+
+A guard brings you a sword that turns in the hand. Its tang has bent inside the grip, and the armourer is about to hammer it straight over the cooking fire.
+
+- **Strip the grip and work the tang over even heat.**
+  - Check · Crafting · Difficulty 65
+  - Outcome · The restored blade sits straight on its new grip. The armourer saves the old fittings.
+  - Failure · You need a second set of rivets before the blade will sit straight.
+- **Try a replacement grip against a shield edge.**
+  - Check · OneHanded · Difficulty 75
+  - Outcome · The balance is right. The guard stops twisting their wrist to compensate.
+  - Failure · The first hit tears the leather and sends the guard back to the armourer.
+- **Fit a practice haft and test the blade at full reach.**
+  - Check · TwoHanded · Difficulty 85
+  - Outcome · A narrow flex shows exactly where the tang needs to be trimmed.
+  - Failure · The haft splits and the parts scatter under the wagons.
+- **Leave it to the people already there.**
+
+### Marks in the Reeds
+
+`loa:reeds_targets` · Trigger `daily`
+
+A squall has moved the reed beds over the practice marks. A few hands want a shoot before you break camp. All they can see now are wet stems and the piece of white cloth they tied to each target.
+
+- **Shoot across the wind and let the next file correct from your first mark.**
+  - Check · Bow · Difficulty 65
+  - Outcome · Your arrow shows the drift. The rest recover most of theirs before you leave.
+  - Failure · The cloth was further downstream than it looked. The arrows are gone.
+- **Have the crossbows wait for a gap in the reeds.**
+  - Check · Crossbow · Difficulty 75
+  - Outcome · The marks show between gusts. Each shot lands while the wind is quiet.
+  - Failure · A soaked string frays as you span it. You finish the drill without it.
+- **Judge the close marks with javelins from the bank.**
+  - Check · Throwing · Difficulty 85
+  - Outcome · The last throw pins a cloth to the reed mat so everyone can see it.
+  - Failure · The throws dive into mud too soft to stand on.
+- **Leave it to the people already there.**
+
+### The House with the Closed Shutters
+
+`loa:quarantine_house` · Trigger `settlement_entered`
+
+A cook swears the cough behind a shutter is the same one that went through your camp last winter. A worried steward asks for help with food and linen before the watch gets involved.
+
+- **Separate the feverish and show the cook where to boil water.**
+  - Check · Medicine · Difficulty 65
+  - Outcome · The worst patients rest undisturbed overnight. The cook comes out for broth in the morning.
+  - Failure · You misjudge how many hands are sick. One carrier comes back unable to stand.
+- **Sort the sacks and issue separate rations at the door.**
+  - Check · Steward · Difficulty 75
+  - Outcome · Nobody needs to go inside for food, and enough supplies are left for the road.
+  - Failure · A bale of damp cloth spoils the flour it was stored with.
+- **Get the watch and the neighbours to agree on a single delivery point.**
+  - Check · Charm · Difficulty 85
+  - Outcome · The shouting stops. A baker promises to bring yesterday's loaves after dark.
+  - Failure · The steward tries to enforce the arrangement before anyone has agreed.
+- **Leave it to the people already there.**
+
+### A Litter under Fire
+
+`loa:wounded_team` · Trigger `battle_won`
+
+The fighting has moved on, but a teamster lies behind a loose horse and a half-loaded cart. You can have the horse turned, the litter carried, or the wound dressed where the teamster fell.
+
+- **Bring the loose horse round by its good side.**
+  - Check · Riding · Difficulty 65
+  - Outcome · It lets you take the lead rope. The teamster rides out on the cleared cart.
+  - Failure · It bolts through the traces and a helper goes down.
+- **Dress the wound before moving the teamster.**
+  - Check · Medicine · Difficulty 75
+  - Outcome · By the time the cart is ready the bleeding has stopped.
+  - Failure · The teamster lives, but the delay leaves the rest of the wounded waiting.
+- **Use long shafts to lift the cart rail and slide a litter underneath.**
+  - Check · Polearm · Difficulty 85
+  - Outcome · The rail rises clear. You carry the teamster without jolting the damaged leg.
+  - Failure · One pole bends and a carrier twists an ankle.
+- **Leave it to the people already there.**
+
+### The Second File
+
+`loa:shield_files` · Trigger `daily`
+
+The shield drill keeps stopping at the same turn. The front file moves too early and the crossbows behind it see nothing but the backs of their own men.
+
+- **Set the front file's pace with spear shafts laid on the ground.**
+  - Check · Polearm · Difficulty 65
+  - Outcome · With fixed marks, both ranks step forward together.
+  - Failure · The men watch their feet and miss the signal.
+- **Give the rear file its own turn and leave room for a reserve.**
+  - Check · Tactics · Difficulty 75
+  - Outcome · The shield line turns and the reserve is already moving to cover it.
+  - Failure · The reserve meets the rear file in the gap you meant to clear.
+- **Hold the rear file's shots until a shield is lifted on signal.**
+  - Check · Crossbow · Difficulty 85
+  - Outcome · The final volley hits only the forward targets. The drill can finally run at speed.
+  - Failure · A bolt hits the wrong practice shield and the sergeant calls a halt.
+- **Leave it to the people already there.**
+
+### The Stone in the Harness
+
+`loa:stone_in_harness` · Trigger `daily`
+
+A small stone has cut through a cart's harness where the leather rubs. The cart has stopped on a slope with the off-side wheel swinging over a rut.
+
+- **Throw a knotted rope over the pin, from clear of the wheel.**
+  - Check · Throwing · Difficulty 65
+  - Outcome · It catches on the first attempt and the men pull the shaft straight.
+  - Failure · The knot pulls through and the first rope frays against the rut.
+- **Lead the team out one horse at a time.**
+  - Check · Riding · Difficulty 75
+  - Outcome · Without a second horse pulling against them they come away smoothly.
+  - Failure · A horse jerks the shaft loose and knocks a carrier down.
+- **Punch a new hole and stitch the good leather back onto the ring.**
+  - Check · Crafting · Difficulty 85
+  - Outcome · The spare strap holds with room to shorten it at the next halt.
+  - Failure · The old leather tears at the fresh stitch. You have to cut up a spare strap.
+- **Leave it to the people already there.**
+
+## Naval dilemmas
+
+[naval_dilemmas.xml](../src/LOA.Content/ModuleData/LOA/events/naval_dilemmas.xml)
+
+### The Current under the Bow
+
+`loa:current_under_bow` · Trigger `daily`
+
+The bow keeps turning back toward land. The crew sees smooth water ahead, but chips of driftwood are moving fast across your wake.
+
+- **Climb forward and call the set from the bow.**
+  - Check · Mariner · Difficulty 65
+  - Outcome · From the bow you see a band of windless water moving sideways. Your warning gets the oars out in time.
+  - Failure · You call the turn too late and two oars tangle.
+- **Have the crew move the heavy lashings before the next turn.**
+  - Check · Boatswain · Difficulty 75
+  - Outcome · With the load even on both sides, the crew can bring her round without slipping across the deck.
+  - Failure · One cask rolls free and goes over the lee rail.
+- **Plot a wider turn using the height of the coast.**
+  - Check · Shipmaster · Difficulty 85
+  - Outcome · You clear the worst of the current while the shore is still in view.
+  - Failure · The detour burns through the next meal's rations.
+- **Leave the matter to the watch.**
+
+### Cargo to Port
+
+`loa:shifting_cargo` · Trigger `daily`
+
+Something heavy shifts below deck when the ship heels. The hatch is narrow, the lanterns will not stay lit, and the crew can hear a barrel rolling closer to the stairs.
+
+- **Take a line down the hatch and stop the barrel by hand.**
+  - Check · Mariner · Difficulty 65
+  - Outcome · Two hands back you up, and the barrel comes to rest against a beam.
+  - Failure · It kicks loose in the dark and catches one of the hands across the shins.
+- **Put the fresh watch on the lines and have them lash the cargo in order.**
+  - Check · Boatswain · Difficulty 75
+  - Outcome · The load is secure before the weather turns again. The watch goes back to its bunks dry.
+  - Failure · The watch moves the wrong crate and spills a sack of grain.
+- **Change your heading until the hold runs level.**
+  - Check · Shipmaster · Difficulty 85
+  - Outcome · The deck settles long enough to make everything fast.
+  - Failure · You run across the swell for too long and give the crew a hard watch.
+- **Leave the matter to the watch.**
+
+### A Bell in the Fog
+
+`loa:watch_in_fog` · Trigger `daily`
+
+A bell sounds to leeward, then again much closer. You have no sight of its boat or the shore. Your lookout asks who will take the next watch.
+
+- **Take the rail watch yourself and mark where the bell is moving.**
+  - Check · Mariner · Difficulty 65
+  - Outcome · The boat slips by in the fog, well clear of your oars. Its crew calls their thanks across the gap.
+  - Failure · A late shout sends the watch running and a man falls across a bench.
+- **Set two listening stations and relieve them every half-watch.**
+  - Check · Boatswain · Difficulty 75
+  - Outcome · The two watches agree on the bearing before anyone has to shout.
+  - Failure · Each station hears a different echo and the crew spends the watch arguing.
+- **Hold the fleet to a short course using the lead line.**
+  - Check · Shipmaster · Difficulty 85
+  - Outcome · The depth changes just where your chart says it should. You know which side the other boat is on.
+  - Failure · The course takes longer than expected, and you open the reserve sacks.
+- **Leave the matter to the watch.**
 
 ## New dilemma drafts
 

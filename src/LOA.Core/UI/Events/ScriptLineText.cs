@@ -4,6 +4,7 @@ using System.Linq;
 using LOA.Adapters;
 using LOA.Services;
 using LOA.Services.Scripting;
+using LOA.Systems.Bands;
 using LOA.Systems.Camp;
 using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.CampaignSystem.Extensions;
@@ -86,12 +87,19 @@ namespace LOA.UI.Events
                 case "artifact":
                     var artifact = LoaServices.Content?.Artifacts.Find(id);
                     return artifact?.Name == null ? id : new TextObject(artifact.Name).ToString();
+                case "culture":
+                    return CampaignRestoration.Adjective(id);
                 case "band":
-                    var band = LoaServices.Content?.Bands.Find(id);
-                    return band?.Name == null ? id : new TextObject(band.Name).ToString();
+                    return BandName(id) ?? id;
                 default:
                     return id;
             }
+        }
+
+        internal static string? BandName(string id)
+        {
+            var band = LoaServices.Content?.Bands.Find(id);
+            return band == null ? null : BandTexts.NameOf(band.Id, band.TroopId);
         }
 
         private static string HeroName(string scope, ScriptContext? context)

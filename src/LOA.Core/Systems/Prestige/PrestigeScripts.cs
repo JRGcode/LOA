@@ -35,7 +35,11 @@ namespace LOA.Systems.Prestige
         }
 
         public ScriptLine? Describe(ScriptContext context) =>
-            new ScriptLine("{=loa_fx_prestige}{VALUE} Prestige", _value > 0, ("VALUE", ScriptLine.Signed(_value)));
+            new ScriptLine("{=loa_fx_prestige}{VALUE} Prestige", _value > 0, ("VALUE", ScriptLine.Signed(_value)))
+            {
+                Resource = ScriptResource.Prestige,
+                ResourceDelta = _value,
+            };
     }
 
     /// <summary>

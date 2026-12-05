@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Varek's chain: a line for any Sturgian lord while the chain runs (chain_active, culture_is on the lord). Asked once
+  a week (a flag that lasts 7 days); every option ends the talk, and one always costs nothing.
+-->
+<Dialogues>
+  <Dialogue id="loa:varek_lord_word" entry="lord" start="ask" setting="calradia"
+            title="{=loa_dlg_varek_lord_title}The claim on Tyal"
+            entryText="{=loa_dlg_varek_lord_entry}My clan held Tyal before the debts. Will you speak for my claim?">
+    <EntryIf>
+      <Condition type="chain_active" chain="loa:varek_reclaims_tyal" />
+      <Condition type="culture_is" value="sturgia" scope="target" />
+      <Not><Condition type="has_flag" flag="loa:varek_lord_asked" /></Not>
+    </EntryIf>
+    <Node id="ask" text="{=loa_dlg_varek_lord_ask}Tyal. I remember your father. What would you have me say, and to whom?">
+      <Option id="backing" text="{=loa_dlg_varek_lord_backing}Only the truth, to anyone who asks: the town was stolen."
+              tooltip="{=loa_dlg_varek_lord_backing_tip}Needs 30 prestige: no lord speaks for a nobody. A Charm check, easier if they value honour. They like you better if it works."
+              resultText="{=loa_dlg_varek_lord_backing_ok}That much is no more than the truth. I will say it."
+              failText="{=loa_dlg_varek_lord_backing_fail}Stolen, bought, lost at dice. Tyal is not my quarrel.">
+        <ValidIf><Condition type="prestige_at_least" value="30" /></ValidIf>
+        <Check skill="Charm" difficulty="40" target="target" />
+        <Effects>
+          <Effect type="change_relation" value="5" scope="target" />
+          <Effect type="set_flag" flag="loa:varek_lord_asked" days="7" />
+        </Effects>
+        <OnFailure><Effect type="set_flag" flag="loa:varek_lord_asked" days="7" /></OnFailure>
+      </Option>
+      <Option id="lean" text="{=loa_dlg_varek_lord_lean}You will, or the king hears what I know about you."
+              tooltip="{=loa_dlg_varek_lord_lean_tip}Shown when you know their secret. Holding it over them makes them owe you; they like you less."
+              resultText="{=loa_dlg_varek_lord_lean_ok}...Then I will speak for you. Once. And we will not talk of this again.">
+        <ShowIf><Condition type="knows_secret" scope="target" /></ShowIf>
+        <Effects>
+          <Effect type="secret_to_favour" scope="target" />
+          <Effect type="change_relation" value="-10" scope="target" />
+          <Effect type="set_flag" flag="loa:varek_lord_asked" days="7" />
+        </Effects>
+      </Option>
+      <Option id="news" text="{=loa_dlg_varek_lord_news}Nothing yet. Only tell me who holds Tyal now."
+              resultText="{=loa_dlg_varek_lord_news_ok}Ask in Tyal itself. The townsfolk will tell you, and they will tell you who they would rather.">
+        <Effects><Effect type="set_flag" flag="loa:varek_lord_asked" days="7" /></Effects>
+      </Option>
+      <Option id="leave" text="{=loa_dlg_varek_lord_leave}Forget I asked."
+              resultText="{=loa_dlg_varek_lord_leave_ok}Already forgotten." />
+    </Node>
+  </Dialogue>
+</Dialogues>

@@ -3,6 +3,29 @@ using LOA.Services.Scripting;
 
 namespace LOA.Systems.Chains
 {
+    [LoaCondition("chain_available")]
+    public sealed class ChainAvailableCondition : ICondition, IDescribedScript
+    {
+        private readonly string _chain;
+
+        public ChainAvailableCondition(ScriptArgs args)
+        {
+            _chain = args.Require("chain");
+            if (ContentIds.IsValid(_chain))
+            {
+                args.Reference(ScriptReferenceKind.Chain, _chain);
+            }
+            else
+            {
+                args.Error("chain must be a content id");
+            }
+        }
+
+        public ConditionResult Evaluate(ScriptContext context) => ConditionResult.Of(
+            context.ChainsEnabled && context.Chains?.Exists(_chain) == true && !context.Chains.IsRunning(_chain), $"chain {_chain} is unavailable");
+
+        public ScriptLine Describe(ScriptContext context) => new ScriptLine("{=loa_cond_chain_available}Requires the story to be enabled and available", false);
+    }
     internal static class ChainArgsCheck
     {
         public static string Chain(ScriptArgs args)

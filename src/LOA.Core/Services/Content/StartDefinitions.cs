@@ -17,6 +17,8 @@ namespace LOA.Services.Content
     ///       &lt;Skill id="TwoHanded" value="120" [focus="3"]/&gt;
     ///       &lt;Trait id="valor" value="1"/&gt;
     ///     &lt;/Hero&gt;
+    ///     &lt;Companion scope="sworn" name="{=..}Ingrith" [female="true"] [age="29"] [culture="sturgia"] [template="wanderer_id"]
+    ///                [face="key"] [equipment="troop_id"]&gt; Skill and Trait as for Hero &lt;/Companion&gt;
     ///     &lt;Gold value="2000"/&gt;
     ///     &lt;Band template="mypack:huscarls" [count="1"]/&gt;
     ///     &lt;Artifact id="mypack:varek_axe"/&gt;
@@ -54,8 +56,11 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> FeaturedChildren = new HashSet<string>(StringComparer.Ordinal)
         {
-            "Hero", "Gold", "Band", "Artifact", "Purpose", "Intro", "Chain",
+            "Hero", "Companion", "Gold", "Band", "Artifact", "Purpose", "Intro", "Chain",
         };
+
+        /// <summary>The most companions a start can give.</summary>
+        public const int MaxCompanions = 4;
 
         private static readonly HashSet<string> RandomChildren = new HashSet<string>(StringComparer.Ordinal) { "Culture", "Roll", "Gold", "Intro", "Chain" };
 
@@ -219,6 +224,7 @@ namespace LOA.Services.Content
             var cultures = new List<StartCultureOption>();
             var offers = new List<StartOffer>();
             var powerLevels = new List<StartPowerLevel>();
+            var companions = new List<StartCompanion>();
             StartStatRates? statRates = null;
             foreach (var child in element.Elements())
             {
@@ -241,6 +247,27 @@ namespace LOA.Services.Content
                         }
 
                         hero = ReadHero(child, childWhere, file, childLine, issues);
+                        break;
+                    case "Companion":
+                        var companion = ReadCompanion(child, childWhere, file, childLine, issues);
+                        if (companion == null)
+                        {
+                            break;
+                        }
+
+                        if (companions.Any(c => c.Scope == companion.Scope))
+                        {
+                            issues.Add(new ContentIssue(file, childLine, $"{where} has two companions with scope=\"{companion.Scope}\". Give each its own scope name"));
+                        }
+                        else if (companions.Count >= MaxCompanions)
+                        {
+                            issues.Add(new ContentIssue(file, childLine, $"{where} has more than {MaxCompanions} companions"));
+                        }
+                        else
+                        {
+                            companions.Add(companion);
+                        }
+
                         break;
                     case "Gold":
                         Unknown(child, new HashSet<string> { "value" }, childWhere, file, childLine, issues);
@@ -381,7 +408,7 @@ namespace LOA.Services.Content
             return new StartTemplate(id, type, name, text, storyLevel, culture, suggestedTown, EventDefinitions.Attr(element, "art"),
                 EventDefinitions.Attr(element, "setting"), order, gold, hero, bands, artifacts, purpose, intro, introDelay, chains,
                 cultures, type == StartTypes.Random ? roll ?? StartRoll.Default : null, points, offers, references, file, line,
-                powerLevels, statRates);
+                powerLevels, statRates, companions);
         }
 
         /// <summary>A &lt;Power id="..." points="..." name="{=...}..."/&gt;, or null when it can't be read.</summary>
@@ -432,8 +459,58 @@ namespace LOA.Services.Content
             var equipment = GameId(element, "equipment", where, file, line, issues);
             var focus = EventDefinitions.Int(element, "focusPoints", 0, 0, 50, where, file, line, issues);
             var attributes = EventDefinitions.Int(element, "attributePoints", 0, 0, 20, where, file, line, issues);
-            var skills = new List<StartSkill>();
-            var traits = new List<StartTrait>();
+            ReadSkillsAndTraits(element, where, file, issues, out var skills, out var traits);
+            return new StartHero(name, female, age, EventDefinitions.Attr(element, "face"), equipment, focus, attributes, skills, traits);
+        }
+
+        /// <summary>
+        /// A &lt;Companion&gt;: a scope name, a first name and what the companion is made from, with the same
+        /// &lt;Skill&gt; and &lt;Trait&gt; children as &lt;Hero&gt;. Null when it can't be read.
+        /// </summary>
+        private static StartCompanion? ReadCompanion(XElement element, string where, string file, int line, List<ContentIssue> issues)
+        {
+            Unknown(element, new HashSet<string> { "scope", "name", "female", "age", "culture", "template", "face", "equipment" }, where, file, line, issues);
+            var scope = EventDefinitions.Attr(element, "scope");
+            if (!ScopeNames.IsValid(scope))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where} needs scope=\"...\", lower case with underscores, e.g. scope=\"sworn\". The start's intro event and chains know the companion by it"));
+                return null;
+            }
+
+            var name = EventDefinitions.Text(element, "name", where, file, line, issues);
+            if (name == null)
+            {
+                return null;
+            }
+
+            bool? female = null;
+            var femaleText = EventDefinitions.Attr(element, "female");
+            if (femaleText != null)
+            {
+                if (femaleText == "true" || femaleText == "false")
+                {
+                    female = femaleText == "true";
+                }
+                else
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where}: female=\"{femaleText}\" must be true or false"));
+                }
+            }
+
+            int? age = EventDefinitions.Attr(element, "age") == null ? (int?)null : EventDefinitions.Int(element, "age", 20, 18, 80, where, file, line, issues);
+            var culture = GameId(element, "culture", where, file, line, issues);
+            var template = GameId(element, "template", where, file, line, issues);
+            var equipment = GameId(element, "equipment", where, file, line, issues);
+            ReadSkillsAndTraits(element, where, file, issues, out var skills, out var traits);
+            return new StartCompanion(scope!, name, female, age, culture, template, EventDefinitions.Attr(element, "face"), equipment, skills, traits, line);
+        }
+
+        /// <summary>The &lt;Skill&gt; and &lt;Trait&gt; children of a &lt;Hero&gt; or &lt;Companion&gt;.</summary>
+        private static void ReadSkillsAndTraits(XElement element, string where, string file, List<ContentIssue> issues,
+            out List<StartSkill> skills, out List<StartTrait> traits)
+        {
+            skills = new List<StartSkill>();
+            traits = new List<StartTrait>();
             foreach (var child in element.Elements())
             {
                 var childLine = ScriptParser.LineOf(child);
@@ -472,12 +549,11 @@ namespace LOA.Services.Content
 
                         break;
                     default:
-                        issues.Add(new ContentIssue(file, childLine, $"<{child.Name.LocalName}> can't go in <Hero>. Use <Skill> or <Trait>"));
+                        issues.Add(new ContentIssue(file, childLine, $"<{child.Name.LocalName}> can't go in <{element.Name.LocalName}>. Use <Skill> or <Trait>"));
                         break;
                 }
             }
 
-            return new StartHero(name, female, age, EventDefinitions.Attr(element, "face"), equipment, focus, attributes, skills, traits);
         }
 
         private static StartCultureOption? ReadCulture(XElement element, string where, string file, int line, List<ContentIssue> issues)

@@ -109,6 +109,12 @@ namespace LOA.Systems.Starts
 
         /// <summary>Dresses the hero in a troop's battle and civilian equipment. False when the troop isn't found.</summary>
         bool CopyEquipment(string troopId);
+
+        /// <summary>
+        /// Makes a start's companion of this culture and puts them in the player's clan and party, with their
+        /// skills, traits and equipment. Returns the new hero's id, or null with the reason it failed.
+        /// </summary>
+        string? AddCompanion(StartCompanion companion, string? cultureId, out string? reason);
     }
 
     /// <summary>The LOA systems a start hands things out through. The game build calls the services; tests fake it.</summary>
@@ -123,16 +129,19 @@ namespace LOA.Systems.Starts
         /// <summary>Sets the camp purpose. Returns why it failed, or null.</summary>
         string? ChoosePurpose(string purposeId);
 
-        /// <summary>Schedules an event some days from now. Returns why it failed, or null.</summary>
-        string? ScheduleEvent(string eventId, int days);
+        /// <summary>
+        /// Schedules an event some days from now, with the start's companions as hero scopes (scope name to hero
+        /// id). Returns why it failed, or null.
+        /// </summary>
+        string? ScheduleEvent(string eventId, int days, IReadOnlyDictionary<string, string> heroes);
 
-        /// <summary>Starts chains whose &lt;Entry type="start"&gt; names this start.</summary>
-        void OnStartChosen(string startId);
+        /// <summary>Starts chains whose &lt;Entry type="start"&gt; names this start, with the start's companions as hero scopes.</summary>
+        void OnStartChosen(string startId, IReadOnlyDictionary<string, string> heroes);
 
         bool IsChainRunning(string chainId);
 
-        /// <summary>Starts a chain. Returns why it failed, or null.</summary>
-        string? StartChain(string chainId);
+        /// <summary>Starts a chain with the start's companions as hero scopes. Returns why it failed, or null.</summary>
+        string? StartChain(string chainId, IReadOnlyDictionary<string, string> heroes);
     }
 
     /// <summary>
@@ -433,15 +442,34 @@ namespace LOA.Systems.Starts
             }
 
             var template = choice.Template;
-            if (template.IntroEvent != null)
+
+            // Companions come before the intro and chains, which know them by their scope names.
+            var heroes = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var companion in template.Companions)
             {
-                Report(problems, "intro " + template.IntroEvent, () => actions.ScheduleEvent(template.IntroEvent, template.IntroDelayDays));
+                Try(problems, "companion " + companion.Scope, () =>
+                {
+                    var heroId = world.AddCompanion(companion, companion.Culture ?? choice.CultureId ?? template.Culture, out var reason);
+                    if (heroId == null)
+                    {
+                        problems.Add($"companion \"{companion.Scope}\" was not made: {reason ?? "unknown reason"}");
+                    }
+                    else
+                    {
+                        heroes[companion.Scope] = heroId;
+                    }
+                });
             }
 
-            Try(problems, "start chains", () => actions.OnStartChosen(choice.StartId));
+            if (template.IntroEvent != null)
+            {
+                Report(problems, "intro " + template.IntroEvent, () => actions.ScheduleEvent(template.IntroEvent, template.IntroDelayDays, heroes));
+            }
+
+            Try(problems, "start chains", () => actions.OnStartChosen(choice.StartId, heroes));
             foreach (var chain in template.Chains)
             {
-                Report(problems, "chain " + chain, () => actions.IsChainRunning(chain) ? null : actions.StartChain(chain));
+                Report(problems, "chain " + chain, () => actions.IsChainRunning(chain) ? null : actions.StartChain(chain, heroes));
             }
 
             return problems;

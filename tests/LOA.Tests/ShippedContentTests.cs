@@ -3,6 +3,10 @@ using System.IO;
 using System.Linq;
 using LOA.Services.Content;
 using LOA.Services.Scripting;
+using LOA.State;
+using LOA.Systems.Artifacts;
+using LOA.Systems.Chains;
+using LOA.Systems.Events;
 using Xunit;
 
 namespace LOA.Tests
@@ -52,6 +56,73 @@ namespace LOA.Tests
             }
 
             Assert.True(set.Events.Entries.Count(e => e.Value.Options.Any(o => LOA.Systems.Events.TraitGate.Find(o.ShowIf) != null)) >= 8);
+        }
+
+        [Fact]
+        public void EveryBaseAndNavalSkillHasAtLeastThreeDistinctDilemmasWithFixedChecks()
+        {
+            var set = Load(new PackSource("LOA", Path.Combine(LoaContent, "LOA")));
+            var skills = new[]
+            {
+                "OneHanded", "TwoHanded", "Polearm", "Bow", "Crossbow", "Throwing",
+                "Riding", "Athletics", "Crafting", "Scouting", "Tactics", "Roguery", "Charm",
+                "Leadership", "Trade", "Steward", "Medicine", "Engineering", "Mariner", "Boatswain", "Shipmaster",
+            };
+            foreach (var skill in skills)
+            {
+                var count = set.Events.Entries.Count(entry => entry.Value.Options.Any(option =>
+                    option.Check is EventCheckTemplate check && check.Opponent == null && string.Equals(check.Skill, skill, StringComparison.OrdinalIgnoreCase)));
+                Assert.True(count >= 3, $"{skill} has {count} distinct dilemmas with fixed checks.");
+            }
+        }
+
+        [Theory]
+        [InlineData(true, "loa:perfume_masterwork", 81600)]
+        [InlineData(false, "loa:perfume_soft", 96150)]
+        public void PerfumeChainUsesAllFourIngredientChoices(bool allPremium, string reward, int remainingGold)
+        {
+            var set = Load(new PackSource("LOA", Path.Combine(LoaContent, "LOA")));
+            var kit = new ScriptTestKit();
+            kit.World.Gold["main_hero"] = 100000;
+            var flags = new FlagStore();
+            var random = new LOA.Services.SeededRandom(9);
+            var artifacts = new ArtifactService(new ArtifactState(), set.ArtifactTypes, set.Artifacts, set.ArtifactNames,
+                kit.World, null, kit.Modifiers, null, random, kit.Clock, null, true, LOA.Services.LoaServices.DefaultDaysInYear);
+            EventService events = null!;
+            ChainService chains = null!;
+            ScriptContext Context(string source) => new ScriptContext(kit.World, kit.Modifiers, kit.Adventurers, kit.Clock, source)
+            {
+                Flags = flags,
+                Artifacts = artifacts,
+                Events = events,
+                Chains = chains,
+            };
+            events = new EventService(set.Events, set.EventCategories, new EventState(), random, kit.Clock, Context, 1f);
+            chains = new ChainService(set.Chains, new ChainState(), random, kit.Clock, Context, events, enabled: true);
+
+            var start = events.PrepareById("loa:scent_of_the_road", "town", null, null, null, force: true, out var reason);
+            Assert.True(start != null, reason);
+            var opening = events.Resolve(start!, "premium");
+            Assert.NotNull(opening);
+            chains.OnEventResolved(opening!);
+            foreach (var id in new[] { "loa:perfume_oil", "loa:perfume_heart", "loa:perfume_fixative" })
+            {
+                kit.Clock.Now += 2;
+                var scene = events.NextDue("town");
+                Assert.NotNull(scene);
+                Assert.Equal(id, scene!.Template.Id);
+                var answer = events.Resolve(scene, allPremium ? "premium" : "ordinary");
+                Assert.NotNull(answer);
+                chains.OnEventResolved(answer!);
+            }
+
+            Assert.Equal(remainingGold, kit.World.GetGold("main_hero"));
+            var bottle = Assert.Single(artifacts.Owned);
+            Assert.Equal(reward, bottle.TemplateId);
+            Assert.Equal(ArtifactSlots.Trinket, bottle.Slot);
+            Assert.Contains("LOA/LoaArt/artifact/perfume_bottle", artifacts.ArtOf(bottle));
+            Assert.Empty(flags.Active(kit.Clock.Now));
+            Assert.Equal("bottled", chains.EndedWith("loa:captains_perfume"));
         }
 
         [Fact]

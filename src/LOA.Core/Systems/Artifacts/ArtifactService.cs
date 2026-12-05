@@ -186,10 +186,15 @@ namespace LOA.Systems.Artifacts
         public IReadOnlyList<string> ArtOf(ArtifactInstance artifact)
         {
             var list = new List<string>();
-            var own = FindTemplate(artifact.TemplateId)?.Art;
-            if (own != null)
+            var template = FindTemplate(artifact.TemplateId);
+            if (template?.Art != null)
             {
-                list.Add(own);
+                list.Add(template.Art);
+            }
+
+            if (template?.FallbackArt != null)
+            {
+                list.Add(template.FallbackArt);
             }
 
             var type = FindType(artifact.TypeId)?.Art;

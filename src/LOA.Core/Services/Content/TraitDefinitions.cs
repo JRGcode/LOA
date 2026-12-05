@@ -56,6 +56,12 @@ namespace LOA.Services.Content
         {
             foreach (var element in root.Elements())
             {
+                if (element.Name.LocalName == LeveledTraitDefinitions.ElementName)
+                {
+                    LeveledTraitDefinitions.Load(element, file, pack, set);
+                    continue;
+                }
+
                 var line = ScriptParser.LineOf(element);
                 if (element.Name.LocalName != TraitElement)
                 {

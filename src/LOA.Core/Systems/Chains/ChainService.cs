@@ -263,12 +263,15 @@ namespace LOA.Systems.Chains
             }
         }
 
-        /// <summary>Starts every chain whose &lt;Entry type="start"&gt; names this LOA start (Phase 6).</summary>
-        public void OnStartChosen(string startId)
+        /// <summary>
+        /// Starts every chain whose &lt;Entry type="start"&gt; names this LOA start (Phase 6), with the start's
+        /// companions as hero scopes, so a SaveScope of the same name takes the companion instead of picking.
+        /// </summary>
+        public void OnStartChosen(string startId, IReadOnlyDictionary<string, string>? heroes = null)
         {
             foreach (var chain in All.Where(c => c.Entries.Any(e => e.Type == ChainEntryTypes.Start && e.Id == startId)).ToList())
             {
-                StartFromEntry(chain, null, null, "start " + startId);
+                StartFromEntry(chain, heroes, null, "start " + startId);
             }
         }
 

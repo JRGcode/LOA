@@ -22,10 +22,12 @@ namespace LOA.Systems.Artifacts
         private const string ArtifactsKey = "loa_artifacts";
         private const string CommissionsKey = "loa_artifact_commissions";
         private const string RequestsKey = "loa_artifact_commission_requests";
+        private const string ForgeKey = "loa_artifact_forge";
 
         private List<string>? _saved = new List<string>();
         private List<string>? _savedCommissions = new List<string>();
         private List<string>? _savedRequests = new List<string>();
+        private List<string>? _savedForge = new List<string>();
         private bool? _applied;
         private bool _loggedTickFailure;
 
@@ -50,12 +52,14 @@ namespace LOA.Systems.Artifacts
                     _saved = LoaServices.ArtifactState.Save();
                     _savedCommissions = LoaServices.ArtifactCommissions.Save();
                     _savedRequests = LoaServices.ArtifactCommissions.SaveRequests();
+                    _savedForge = LoaServices.ArtifactForge.Save();
                 }
 
                 // A save from before C12 has no key, so the player owns no artifacts.
                 dataStore.SyncData(ArtifactsKey, ref _saved);
                 dataStore.SyncData(CommissionsKey, ref _savedCommissions);
                 dataStore.SyncData(RequestsKey, ref _savedRequests);
+                dataStore.SyncData(ForgeKey, ref _savedForge);
             }
             catch (Exception ex)
             {
@@ -73,6 +77,11 @@ namespace LOA.Systems.Artifacts
                     LoaLog.Warn(SystemName, "Skipped damaged artifact commission data in the save");
                 }
                 LoaServices.ArtifactCommissions.LoadRequests(_savedRequests);
+                var skippedForge = LoaServices.ArtifactForge.Load(_savedForge);
+                if (skippedForge > 0)
+                {
+                    LoaLog.Warn(SystemName, $"Skipped {skippedForge} damaged forge line(s) in the save");
+                }
                 if (skipped > 0)
                 {
                     LoaLog.Warn(SystemName, $"Skipped {skipped} damaged artifact line(s) in the save");

@@ -123,6 +123,56 @@ namespace LOA.Services.Content
     }
 
     /// <summary>
+    /// A featured start's &lt;Companion scope="sworn" name="{=..}Ingrith" [female] [age] [culture] [template] [face]
+    /// [equipment]&gt;: a wanderer made for the start, already in the player's clan and party. The scope names them to
+    /// the start's intro event and chains.
+    /// </summary>
+    public sealed class StartCompanion
+    {
+        public StartCompanion(string scope, string name, bool? female, int? age, string? culture, string? template, string? face, string? equipment,
+            IReadOnlyList<StartSkill> skills, IReadOnlyList<StartTrait> traits, int line)
+        {
+            Scope = scope;
+            Name = name;
+            Female = female;
+            Age = age;
+            Culture = culture;
+            Template = template;
+            Face = face;
+            Equipment = equipment;
+            Skills = skills;
+            Traits = traits;
+            Line = line;
+        }
+
+        /// <summary>The scope name the intro event and the start's chains know the companion by.</summary>
+        public string Scope { get; }
+
+        /// <summary>The companion's first name, a text id.</summary>
+        public string Name { get; }
+
+        public bool? Female { get; }
+
+        public int? Age { get; }
+
+        /// <summary>The game's culture id. Null uses the start's culture.</summary>
+        public string? Culture { get; }
+
+        /// <summary>A wanderer character id to make the companion from. Null picks one of the culture and sex.</summary>
+        public string? Template { get; }
+
+        public string? Face { get; }
+
+        public string? Equipment { get; }
+
+        public IReadOnlyList<StartSkill> Skills { get; }
+
+        public IReadOnlyList<StartTrait> Traits { get; }
+
+        public int Line { get; }
+    }
+
+    /// <summary>
     /// A random start's &lt;Culture id="sturgia" [equipment="troop"] bands="loa:a loa:b"/&gt;: a culture it can roll,
     /// the gear for it and the bands it can start with.
     /// </summary>
@@ -309,7 +359,8 @@ namespace LOA.Services.Content
             string file,
             int line,
             IReadOnlyList<StartPowerLevel>? powerLevels = null,
-            StartStatRates? statRates = null)
+            StartStatRates? statRates = null,
+            IReadOnlyList<StartCompanion>? companions = null)
         {
             Id = id;
             Type = type;
@@ -338,6 +389,7 @@ namespace LOA.Services.Content
             Line = line;
             PowerLevels = powerLevels ?? Array.Empty<StartPowerLevel>();
             StatRates = statRates ?? StartStatRates.Default;
+            Companions = companions ?? Array.Empty<StartCompanion>();
         }
 
         public string Id { get; }
@@ -375,6 +427,9 @@ namespace LOA.Services.Content
         public int? Gold { get; }
 
         public StartHero? Hero { get; }
+
+        /// <summary>A featured start's companions, made when the start is applied, in the order listed.</summary>
+        public IReadOnlyList<StartCompanion> Companions { get; }
 
         public IReadOnlyList<StartBand> Bands { get; }
 

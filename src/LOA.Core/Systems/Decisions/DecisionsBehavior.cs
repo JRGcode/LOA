@@ -15,8 +15,10 @@ namespace LOA.Systems.Decisions
     {
         private const string SystemName = DecisionService.SystemName;
         private const string SaveKey = "loa_decisions";
+        private const string SearchKey = "loa_companion_search";
 
         private List<string>? _saved = new List<string>();
+        private List<string>? _savedSearch = new List<string>();
 
         public override void RegisterEvents()
         {
@@ -30,10 +32,12 @@ namespace LOA.Systems.Decisions
                 if (dataStore.IsSaving)
                 {
                     _saved = LoaServices.DecisionState.Save();
+                    _savedSearch = LoaServices.CompanionSearch.Save();
                 }
 
                 // A save from before C16 has no key: no decision has been taken.
                 dataStore.SyncData(SaveKey, ref _saved);
+                dataStore.SyncData(SearchKey, ref _savedSearch);
             }
             catch (Exception ex)
             {
@@ -46,6 +50,10 @@ namespace LOA.Systems.Decisions
             try
             {
                 var skipped = LoaServices.DecisionState.Load(_saved);
+                if (!LoaServices.CompanionSearch.Load(_savedSearch))
+                {
+                    LoaLog.Warn(SystemName, "Skipped a damaged companion shortlist");
+                }
                 if (skipped > 0)
                 {
                     LoaLog.Warn(SystemName, $"Skipped {skipped} damaged decision line(s) in the save");

@@ -204,6 +204,7 @@ namespace LOA.Services.Content
         /// usual, more for mail or a blade, less for a charm. From the XML's <c>value</c>.
         /// </summary>
         public float Value { get; }
+        public IReadOnlyList<string> ForgeItems { get; internal init; } = Array.Empty<string>();
 
         public string Id { get; }
 
@@ -287,8 +288,10 @@ namespace LOA.Services.Content
 
         /// <summary>A game item id given with it to the party's inventory, such as a helmet to wear. Optional.</summary>
         public string? Item { get; }
+        public IReadOnlyList<string> ForgeItems { get; internal init; } = Array.Empty<string>();
 
         public string? Art { get; }
+        public string? FallbackArt { get; internal init; }
 
         /// <summary>Fixed bonuses. When there are none, they are rolled from the type.</summary>
         public IReadOnlyList<CampModifier> Bonuses { get; }

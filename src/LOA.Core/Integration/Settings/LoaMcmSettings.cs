@@ -116,7 +116,7 @@ namespace LOA.Integration.Settings
         public bool ArtifactCommissionsEnabled { get; set; } = true;
 
         [SettingPropertyBool("{=loa_settings_trait_bonuses}Trait bonuses", Order = 1, RequireRestart = false,
-            HintText = "{=loa_settings_trait_bonuses_hint}Your personality traits (Valor, Mercy, Honor, Generosity and Calculating) give bonuses and drawbacks at each level, shown under the trait's name in the game's tooltips. Off takes them away by the next day; your traits are kept.")]
+            HintText = "{=loa_settings_trait_bonuses_hint}Applies personality and leveled trait bonuses. Turning this off pauses leveled trait XP and removes the bonuses by the next day. Your progress is saved.")]
         [SettingPropertyGroup("{=loa_settings_group_artifacts}Artifacts", GroupOrder = 7)]
         public bool TraitBonusesEnabled { get; set; } = true;
 
@@ -154,6 +154,16 @@ namespace LOA.Integration.Settings
             HintText = "{=loa_settings_landing_hint}Found a realm of your own from the camp's Decisions tab once you hold a town or castle, or become landed when a liege grants you one. Landed, towns and villages raise men for you again and the adventurer's camp bonuses end. Abandon your realm to take to the road again. Off hides the realm decisions and leaves your clan as it is.")]
         [SettingPropertyGroup("{=loa_settings_group_landing}Lands and realms", GroupOrder = 10)]
         public bool LandingEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_heirs}Heirs", Order = 1, RequireRestart = false,
+            HintText = "{=loa_settings_heirs_hint}Name an heir from the camp's Decisions tab: a grown member of your family or a companion, who swears into the family. Should you die, your heir joins the company first, so whoever you play on as finds the camp, bands and men as they stand. Off hides the decision and leaves the game's own heir choice as it is.")]
+        [SettingPropertyGroup("{=loa_settings_group_landing}Lands and realms", GroupOrder = 10)]
+        public bool HeirsEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_restoration}Culture restorations", Order = 2, RequireRestart = false,
+            HintText = "{=loa_settings_restoration_hint}When your people's realm is wiped from the map, take up its cause from the camp's Decisions tab: war on every realm holding its lands, then hand the lands you win to one of its noble clans as the restored realm. Off hides these decisions.")]
+        [SettingPropertyGroup("{=loa_settings_group_landing}Lands and realms", GroupOrder = 10)]
+        public bool RestorationEnabled { get; set; } = true;
 
         [SettingPropertyBool("{=loa_settings_npc_adventurers}NPC adventurers", Order = 0, RequireRestart = false,
             HintText = "{=loa_settings_npc_adventurers_hint}Other adventurer companies ride the map, take contracts from the same boards you use, and can be met and hired for a while. Off stops new companies from appearing and leaves the ones there are where they stand.")]

@@ -7,15 +7,19 @@
 <Events>
   <Event id="loa:realm_lost" art="LOA/LoaArt/event/realm_lost" trigger="followup" category="loa:story"
          title="{=loa_realm_lost_title}Lands Lost"
-         text="{=loa_realm_lost_text}The last of your walls has fallen to other hands. Your steward has nothing left to steward, and your vassals have stopped writing. The men at the fire look at you and wait. Some of them remember the free company, and the road.">
+         text="{=loa_realm_lost_text}The last of your walls has fallen to other hands. Your steward has nothing left to steward, and your vassals have stopped writing. The men at the fire look at you and wait. Some of them remember the free company, and the road." figures="player">
+    <Pose who="player" pose="weary" face="convo_beaten" />
     <Option id="take_road" text="{=loa_realm_lost_take_road}Take to the road again. A company needs no walls."
             tooltip="{=loa_realm_lost_take_road_tip}Your clan is an adventurer company again: gives up any kingdom you still hold, and men not in a band leave."
             resultText="{=loa_realm_lost_take_road_ok}By morning the banners are furled and the wagons loaded. It feels like coming home.">
+      <Pose who="player" pose="confident" face="convo_focused_happy" reaction="positive" action="act_command_unarmed" />
       <ValidIf><Condition type="can_abandon_realm" /></ValidIf>
       <Effects><Effect type="abandon_realm" /></Effects>
     </Option>
     <Option id="stay" text="{=loa_realm_lost_stay}Hold on. What was taken can be taken back."
             tooltip="{=loa_realm_lost_stay_tip}Your clan stays landed. You can still abandon your realm later from the Decisions tab."
-            resultText="{=loa_realm_lost_stay_ok}You send the men to sharpen their blades. There will be a reckoning." />
+            resultText="{=loa_realm_lost_stay_ok}You send the men to sharpen their blades. There will be a reckoning.">
+      <Pose who="player" pose="warrior" face="convo_very_stern" />
+    </Option>
   </Event>
 </Events>

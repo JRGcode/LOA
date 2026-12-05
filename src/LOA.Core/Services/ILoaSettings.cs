@@ -79,6 +79,12 @@ namespace LOA.Services
         /// <summary>C24: founding and abandoning a realm. Off hides the realm decisions and stops landing following fiefs; the clan stays as it is.</summary>
         bool LandingEnabled { get; }
 
+        /// <summary>Batch 6: naming an heir from the camp, who inherits the camp when the player dies. Off hides the decision and leaves the game's own heir choice as it is.</summary>
+        bool HeirsEnabled { get; }
+
+        /// <summary>Batch 6: each culture's decisions to take up its fallen realm's cause and restore it. Off hides them.</summary>
+        bool RestorationEnabled { get; }
+
         /// <summary>C25: NPC adventurer companies that take contracts, travel and can be hired. Off stops new companies and freezes the ones there are.</summary>
         bool NpcAdventurersEnabled { get; }
 
@@ -140,6 +146,10 @@ namespace LOA.Services
         public bool StartsEnabled { get; set; } = true;
 
         public bool LandingEnabled { get; set; } = true;
+
+        public bool HeirsEnabled { get; set; } = true;
+
+        public bool RestorationEnabled { get; set; } = true;
 
         public bool NpcAdventurersEnabled { get; set; } = true;
 

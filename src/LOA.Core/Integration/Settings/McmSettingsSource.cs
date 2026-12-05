@@ -63,6 +63,10 @@ namespace LOA.Integration.Settings
 
         public bool LandingEnabled => Current.LandingEnabled;
 
+        public bool HeirsEnabled => Current.HeirsEnabled;
+
+        public bool RestorationEnabled => Current.RestorationEnabled;
+
         public bool NpcAdventurersEnabled => Current.NpcAdventurersEnabled;
 
         public int NpcAdventurerCap => Current.NpcAdventurerCap;

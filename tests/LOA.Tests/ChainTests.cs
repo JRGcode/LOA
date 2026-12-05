@@ -118,6 +118,43 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void MajorDecisionShowsBothMetAndUnmetRequirementsAndIdentifiesResourceCosts()
+        {
+            var service = Service(Decision("a:major", "major=\"true\"", "<ValidIf><Condition type=\"gold_at_least\" value=\"30\"/>"
+                + "<Condition type=\"gold_at_least\" value=\"100\"/></ValidIf>"
+                + "<Effects><Effect type=\"add_gold\" value=\"-100\"/><Effect type=\"add_gold\" value=\"5\"/></Effects>"));
+            _kit.World.Gold["main_hero"] = 50;
+
+            var view = Assert.Single(service.Visible());
+            Assert.True(view.Template.Major);
+            Assert.False(view.Enabled);
+            Assert.Equal(new[] { true, false }, view.Requirements.Select(r => r.Met));
+            Assert.Equal(new[] { true, false }, view.Effects.Select(e => e.IsCost));
+            Assert.Single(view.Reasons);
+        }
+
+        [Fact]
+        public void DecisionPreviewKeepsCostResourcesAndBandIdsSeparateFromLocalizedLines()
+        {
+            var service = Service(Decision("a:charter", string.Empty, "<Effects>"
+                + "<Effect type=\"add_gold\" value=\"-6500\"/>"
+                + "<Effect type=\"add_prestige\" value=\"-300\"/>"
+                + "<Effect type=\"add_provisions\" value=\"-2\"/>"
+                + "<Effect type=\"unlock_band\" band=\"loa:sword_sisters\"/>"
+                + "<Effect type=\"unlock_band\" band=\"loa:veteran_sword_sisters\"/></Effects>"));
+
+            var effects = Assert.Single(service.Visible()).Effects;
+            Assert.Equal(new[]
+            {
+                ((ScriptResource?)ScriptResource.Gold, -6500),
+                ((ScriptResource?)ScriptResource.Prestige, -300),
+                ((ScriptResource?)ScriptResource.Provisions, -2),
+            }, effects.Where(line => line.IsCost).Select(line => (line.Resource, line.ResourceDelta)));
+            Assert.Equal(new[] { "loa:sword_sisters", "loa:veteran_sword_sisters" },
+                effects.Select(line => line.UnlockedBandId).OfType<string>());
+        }
+
+        [Fact]
         public void TakingRaisesTaken()
         {
             var service = Service(Decision("a:raise", string.Empty, SetsFlag));
@@ -348,22 +385,73 @@ namespace LOA.Tests
             Assert.True(_flags.Has("loa:oathbreaker_lost", _kit.Clock.Now));
         }
 
-        /// <summary>Starts Varek's chain as a game begun as Varek does, and plays it to the final choice.</summary>
-        private ChainRun VarekToTheChoice()
+        /// <summary>Starts Varek's chain with Ingrith as the sworn companion, a Sturgian jarl and a fence to find.</summary>
+        private ChainRun StartVarek(bool fence = true)
         {
             LoadShipped();
+            _heroes.Picks["party_companion"] = new List<string> { "hero_ingrith" };
+            _heroes.Picks["random_lord"] = new List<string> { "lord_sturgian" };
+            if (fence)
+            {
+                _heroes.Picks["random_notable"] = new List<string> { "notable_fence" };
+            }
+
+            _kit.World.Heroes.UnionWith(new[] { "hero_ingrith", "lord_sturgian", "notable_fence" });
+            _kit.World.Cultures["lord_sturgian"] = "sturgia";
             _kit.World.Gold["main_hero"] = 2000;
             Start("loa:varek_reclaims_tyal");
             var run = _state.Run("loa:varek_reclaims_tyal")!;
+            Assert.Equal("road_north", run.StageId);
+            Assert.Equal("hero_ingrith", run.Heroes["sworn"]);
+            Assert.Equal("lord_sturgian", run.Heroes["jarl"]);
+            return run;
+        }
+
+        /// <summary>Plays Varek's chain from the start to the Grey Wolves, with every check passing.</summary>
+        private ChainRun VarekToTheRival()
+        {
+            var run = StartVarek();
+            _kit.Clock.Now += 2;
+            Answer("loa:varek_sworn_scouts", "scout");
+            Assert.True(_flags.Has("loa:varek_road_scouted", _kit.Clock.Now));
             Assert.Equal("gather_allies", run.StageId);
 
             _chains.OnSettlementEntered("town_S1");
             Answer("loa:varek_allies", "oath");
             Assert.True(_flags.Has("loa:varek_has_allies", _kit.Clock.Now));
-            Assert.Equal("rival_company", run.StageId);
+            Assert.Equal("jarl_audience", run.StageId);
 
+            TalkTo("lord_sturgian");
+            Answer("loa:varek_jarl_audience", "persuade");
+            Assert.True(_flags.Has("loa:varek_jarl_backs", _kit.Clock.Now));
+            Assert.Equal("wolf_trail", run.StageId);
+
+            // The side chain started with the main chain's scopes and picked its own fence.
+            var side = _state.Run("loa:varek_wolf_fence");
+            Assert.NotNull(side);
+            Assert.Equal("hero_ingrith", side!.Heroes["sworn"]);
+            Assert.Equal("notable_fence", side.Heroes["fence"]);
+            TalkTo("notable_fence");
+            var gold = _kit.World.Gold["main_hero"];
+            Answer("loa:varek_fence_talk", "buy");
+            Assert.Equal(gold - 500, _kit.World.Gold["main_hero"]);
+            Assert.Equal("sold_out", _chains.EndedWith("loa:varek_wolf_fence"));
+
+            // Two objectives: the trail event and at least 20 fit men (the fake party has 20).
+            _kit.Clock.Now += 3;
+            Answer("loa:varek_wolf_sign", "follow");
+            Assert.True(_flags.Has("loa:varek_wolves_found", _kit.Clock.Now));
+            Assert.Equal("rival_company", run.StageId);
+            Assert.Single(run.Parties);
+            return run;
+        }
+
+        /// <summary>Plays Varek's chain to the final choice: the ambush is open because the fence sold the Wolves out.</summary>
+        private ChainRun VarekToTheChoice()
+        {
+            var run = VarekToTheRival();
             _kit.Clock.Now += 1;
-            Answer("loa:varek_rival_word", "turn");
+            Answer("loa:varek_rival_word", "ambush");
             var party = Assert.Single(run.Parties).Value;
             Assert.True(_spawner!.OnPartyDestroyed(party));
             Assert.Equal("final_choice", run.StageId);
@@ -373,16 +461,29 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void VareksChainRetakesTyalAfterTheAlliesTheRivalAndTheChoice()
+        public void VareksChainRetakesTyalAfterTheRoadTheJarlTheWolvesTheChoiceAndTheOath()
         {
             var run = VarekToTheChoice();
             Answer("loa:varek_choice", "retake");
+            Assert.Equal("tyal_road", run.StageId);
+
+            var wardens = Assert.Single(run.Parties).Value;
+            Assert.True(_spawner!.OnPartyDestroyed(wardens));
             Assert.Equal("march_on_tyal", run.StageId);
 
             _chains.OnSettlementEntered("town_S5");
             Answer("loa:varek_tyal_gates", "speak");
+            Assert.Equal("sworn_oath", run.StageId);
+
+            // Staying at Ingrith's side needs her to like you: 5 relation, as the road's "talk" option gives.
+            _heroes.Relations["hero_ingrith"] = 5;
+            _kit.Clock.Now += 1;
+            Answer("loa:varek_sworn_oath", "stay");
+            Assert.Equal(15, _heroes.GetRelationWithPlayer("hero_ingrith"));
             Assert.Equal("tyal_retaken", _chains.EndedWith("loa:varek_reclaims_tyal"));
             Assert.True(_flags.Has("loa:varek_tyal_retaken", _kit.Clock.Now));
+            Assert.False(_flags.Has("loa:varek_has_allies", _kit.Clock.Now));
+            Assert.Empty(_spawnRegistry.Records);
         }
 
         [Fact]
@@ -397,12 +498,72 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void VareksChainEndsWhenTheRivalGetsAwayOrHeNeverGoesToVarcheg()
+        public void AFailedScoutingCheckSendsVareksChainThroughTheWaitStage()
         {
-            LoadShipped();
-            Start("loa:varek_reclaims_tyal");
+            var run = StartVarek();
+            _kit.Clock.Now += 2;
+            _random.Ints(99);
+            Answer("loa:varek_sworn_scouts", "scout");
+            Assert.Equal("tend_sworn", run.StageId);
+            Assert.False(_flags.Has("loa:varek_road_scouted", _kit.Clock.Now));
+
+            _kit.Clock.Now += 3;
+            _chains.Tick();
+            Assert.Equal("gather_allies", run.StageId);
+        }
+
+        [Fact]
+        public void LosingTheJarlsDuelStillGoesOnToTheWolfTrail()
+        {
+            var run = StartVarek();
+            _kit.Clock.Now += 2;
+            Answer("loa:varek_sworn_scouts", "march");
             _chains.OnSettlementEntered("town_S1");
             Answer("loa:varek_allies", "leave");
+            Assert.Equal("jarl_audience", run.StageId);
+
+            TalkTo("lord_sturgian");
+            _random.Ints(99);
+            Answer("loa:varek_jarl_audience", "duel");
+            Assert.Equal("wolf_trail", run.StageId);
+            Assert.False(_flags.Has("loa:varek_jarl_backs", _kit.Clock.Now));
+        }
+
+        [Fact]
+        public void TheAmbushIsHiddenAndTheFenceRunsOutWhenThereIsNoNotableToSellTheWolvesOut()
+        {
+            var run = StartVarek(fence: false);
+            _kit.Clock.Now += 2;
+            Answer("loa:varek_sworn_scouts", "march");
+            _chains.OnSettlementEntered("town_S1");
+            Answer("loa:varek_allies", "leave");
+            TalkTo("lord_sturgian");
+            Answer("loa:varek_jarl_audience", "leave");
+            Assert.Equal("wolf_trail", run.StageId);
+
+            var side = _state.Run("loa:varek_wolf_fence");
+            Assert.NotNull(side);
+            Assert.False(side!.Heroes.ContainsKey("fence"));
+            _kit.Clock.Now += 3;
+            Answer("loa:varek_wolf_sign", "mark");
+            Assert.Equal("rival_company", run.StageId);
+
+            _kit.Clock.Now += 1;
+            var pending = _events.NextDue(null)!;
+            Assert.Equal("loa:varek_rival_word", pending.Template.Id);
+            Assert.Null(_events.Resolve(pending, "ambush"));
+
+            _kit.Clock.Now += 17;
+            _chains.Tick();
+            Assert.Equal("missed", _chains.EndedWith("loa:varek_wolf_fence"));
+        }
+
+        [Fact]
+        public void VareksChainEndsWhenTheWolvesGetAwayOrHeNeverGoesToVarcheg()
+        {
+            var run = VarekToTheRival();
+            _kit.Clock.Now += 1;
+            Answer("loa:varek_rival_word", "turn");
             _kit.Clock.Now += 31;
             _chains.Tick();
             Assert.Equal("rival_claims", _chains.EndedWith("loa:varek_reclaims_tyal"));
@@ -410,6 +571,9 @@ namespace LOA.Tests
             Assert.Empty(_spawnRegistry.Records);
 
             Assert.True(_chains.Start("loa:varek_reclaims_tyal", null, null, force: true, out var reason), reason);
+            _kit.Clock.Now += 11;
+            _chains.Tick();
+            Assert.Equal("gather_allies", _state.Run("loa:varek_reclaims_tyal")!.StageId);
             _kit.Clock.Now += 41;
             _chains.Tick();
             Assert.Equal("claim_forgotten", _chains.EndedWith("loa:varek_reclaims_tyal"));
@@ -661,6 +825,15 @@ namespace LOA.Tests
         {
             _kit.Effect("<Effect type=\"start_chain\" chain=\"Not An Id\"/>");
             Assert.Contains(_kit.Issues, i => !i.IsWarning && i.Message.Contains("chain"));
+        }
+
+        [Fact]
+        public void ATravelObjectiveThatNamesASettlementScopeAsASettlementIsAnError()
+        {
+            var set = _pack.Load(("Chains", Chain("a:road", string.Empty,
+                "<SaveScope name=\"home\" settlement=\"town:town_S1\"/>"
+                + "<Stage id=\"go\"><Objective type=\"travel_to\" settlement=\"home\"/><OnSuccess next=\"done\"/></Stage>" + Ending)));
+            Assert.Contains(set.Issues, i => !i.IsWarning && i.Message.Contains("Use scope=\"home\""));
         }
 
         // ----- Console and clean-up -----

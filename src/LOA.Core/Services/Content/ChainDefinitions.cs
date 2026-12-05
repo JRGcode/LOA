@@ -268,6 +268,14 @@ namespace LOA.Services.Content
 
                 foreach (var objective in stage.Objectives)
                 {
+                    // settlement="name" where name is a settlement scope would wait for a settlement called "name"
+                    // that never exists, so the stage could only time out.
+                    if (objective.SettlementId != null && scopes.Any(s => s.IsSettlement && s.Name == objective.SettlementId))
+                    {
+                        issues.Add(new ContentIssue(file, stage.Line,
+                            $"{where} stage \"{stage.Id}\": settlement=\"{objective.SettlementId}\" names a settlement scope. Use scope=\"{objective.SettlementId}\" instead"));
+                    }
+
                     if (objective.Scope != null && scopes.All(s => s.Name != objective.Scope))
                     {
                         issues.Add(new ContentIssue(file, stage.Line, $"{where} stage \"{stage.Id}\": scope \"{objective.Scope}\" is not a <{ScopeElement}> of this chain"));

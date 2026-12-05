@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event id="loa:scent_of_the_road" art="LOA/LoaArt/event/scent_of_the_road" fallbackArt="LOA/LoaArt/event/tavern_gambler" figures="player"
+         trigger="settlement_entered" category="loa:opportunity" weight="8" cooldownDays="70"
+         title="{=loa_scent_of_the_road_title}A Scent of the Road" text="{=loa_scent_of_the_road_text}Your groom pinches their nose when you hand over the reins. A perfumer could cure the trouble, they say, but the first thing you will need is a bottle that seals.">
+    <ShowIf>
+      <Condition type="in_settlement" kind="town" />
+      <Condition type="men_at_least" value="5" />
+      <Condition type="artifacts_available" />
+      <Condition type="chain_available" chain="loa:captains_perfume" />
+      <Not><Condition type="chain_ended" chain="loa:captains_perfume" /></Not>
+    </ShowIf>
+    <Option id="premium" text="{=loa_scent_of_the_road_premium}Have the glassmaker blow a stoppered silver-bound bottle." resultText="{=loa_scent_of_the_road_premium_result}The stopper seats with a squeak. The oil will stay in even if your saddle rolls over.">
+      <ValidIf><Condition type="gold_at_least" value="2600" /><Condition type="artifacts_available" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-2600" />
+        <Effect type="set_flag" flag="loa:perfume_glass" days="90" />
+      </Effects>
+    </Option>
+    <Option id="ordinary" text="{=loa_scent_of_the_road_ordinary}Buy an ordinary green bottle and test the cork." resultText="{=loa_scent_of_the_road_ordinary_result}It will do, provided you keep it upright.">
+      <ValidIf><Condition type="gold_at_least" value="200" /><Condition type="artifacts_available" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-200" />
+      </Effects>
+    </Option>
+    <Option id="stop" text="{=loa_scent_of_the_road_stop}Leave the matter for the next bath." />
+  </Event>
+
+  <Event id="loa:perfume_oil" art="LOA/LoaArt/event/perfume_oil" fallbackArt="LOA/LoaArt/event/merchant_in_need" figures="player"
+         trigger="followup" category="loa:story"
+         title="{=loa_perfume_oil_title}The Carrier Oil" text="{=loa_perfume_oil_text}The perfumer rubs two drops into a strip of linen. The cheap oil smells of cooked nuts. The pale oil leaves little scent of its own.">
+    <Option id="premium" text="{=loa_perfume_oil_premium}Buy the pale first pressing." resultText="{=loa_perfume_oil_premium_result}It sinks into the cloth without leaving a trace of its own.">
+      <ValidIf><Condition type="gold_at_least" value="3800" /><Condition type="artifacts_available" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-3800" />
+        <Effect type="set_flag" flag="loa:perfume_oil" days="90" />
+      </Effects>
+    </Option>
+    <Option id="ordinary" text="{=loa_perfume_oil_ordinary}Use the oil already on the cook's shelf." resultText="{=loa_perfume_oil_ordinary_result}The perfume will have something else to compete with.">
+      <ValidIf><Condition type="gold_at_least" value="300" /><Condition type="artifacts_available" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-300" />
+      </Effects>
+    </Option>
+    <Option id="stop" text="{=loa_perfume_oil_stop}Stop spending money on this." />
+  </Event>
+
+  <Event id="loa:perfume_heart" art="LOA/LoaArt/event/perfume_heart" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+         trigger="followup" category="loa:story"
+         title="{=loa_perfume_heart_title}The Heart of the Scent" text="{=loa_perfume_heart_text}Three bowls sit under cloths. The perfumer uncovers one packed with petals and another full of bruised herbs. You can smell the fresh blossoms from the doorway.">
+    <Option id="premium" text="{=loa_perfume_heart_premium}Buy the fresh orange blossoms and rose petals." resultText="{=loa_perfume_heart_premium_result}The petals come wrapped in a damp cloth, cool to the touch.">
+      <ValidIf><Condition type="gold_at_least" value="5200" /><Condition type="artifacts_available" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-5200" />
+        <Effect type="set_flag" flag="loa:perfume_heart" days="90" />
+      </Effects>
+    </Option>
+    <Option id="ordinary" text="{=loa_perfume_heart_ordinary}Ask for dried lavender and a handful of cedar shavings." resultText="{=loa_perfume_heart_ordinary_result}A familiar scent, and there is plenty of it.">
+      <ValidIf><Condition type="gold_at_least" value="450" /><Condition type="artifacts_available" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-450" />
+      </Effects>
+    </Option>
+    <Option id="stop" text="{=loa_perfume_heart_stop}Thank the perfumer and leave the bowls alone." />
+  </Event>
+
+  <Event id="loa:perfume_fixative" art="LOA/LoaArt/event/perfume_fixative" fallbackArt="LOA/LoaArt/event/varek_choice" figures="player"
+         trigger="followup" category="loa:story"
+         title="{=loa_perfume_fixative_title}What Remains at Dusk" text="{=loa_perfume_fixative_text}The perfumer can make the scent linger by stirring in a fixative. The cheap resin will hold for supper. A merchant has offered a grain of imported ambergris at a price that makes the perfumer wince.">
+    <Option id="premium" text="{=loa_perfume_fixative_premium}Pay for the imported fixative and seal the bottle." resultText="{=loa_perfume_fixative_premium_result}The perfumer shows you how little to use. It will last a long time.">
+      <ValidIf><Condition type="gold_at_least" value="6800" /><Condition type="artifacts_available" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-6800" />
+        <Effect type="set_flag" flag="loa:perfume_fixative" days="90" />
+      </Effects>
+    </Option>
+    <Option id="ordinary" text="{=loa_perfume_fixative_ordinary}Finish the blend with local pine resin." resultText="{=loa_perfume_fixative_ordinary_result}The resin is sharp at first. The warmth of your hand takes the edge off.">
+      <ValidIf><Condition type="gold_at_least" value="500" /><Condition type="artifacts_available" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-500" />
+      </Effects>
+    </Option>
+    <Option id="stop" text="{=loa_perfume_fixative_stop}Set the unfinished bottle aside." />
+  </Event>
+</Events>

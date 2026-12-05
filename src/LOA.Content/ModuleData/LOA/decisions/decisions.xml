@@ -10,7 +10,7 @@
   (a million gold, a mastered skill, a famous name), can be taken once (once="true") and give permanent bonuses.
 -->
 <Decisions>
-  <Decision id="loa:sword_sisters_charter" art="LOA/LoaArt/decision/sword_sisters_charter" once="true" setting="calradia"
+  <Decision id="loa:sword_sisters_charter" major="true" art="LOA/LoaArt/decision/sword_sisters_charter" once="true" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_sisters_charter_title}Grant the Sword Sisters a charter"
             text="{=loa_sisters_charter_text}The Sword Sisters will send recruits to your camp if you stand surety for their pay and put your name on their charter. Their captains took notice when a woman raised this company. Now they want to see whether it will stand behind them.">
@@ -32,7 +32,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:sword_sisters_veterans" art="LOA/LoaArt/decision/sword_sisters_veterans" once="true" setting="calradia"
+  <Decision id="loa:sword_sisters_veterans" major="true" art="LOA/LoaArt/decision/sword_sisters_veterans" once="true" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_sisters_veterans_title}Retain the Sword Sisters' finest"
             text="{=loa_sisters_veterans_text}The Sisters' senior captains have served under your charter long enough to trust it. Guarantee horses for their riders and armour for their foot, and they'll let their best companies sign on.">
@@ -119,7 +119,7 @@
 
   <!-- C24: landing. Founding needs a town or castle already in hand, taken as an independent company or a mercenary.
        The costs are their own effects; can_found_realm guards them, since later effects run after a skipped one. -->
-  <Decision id="loa:found_realm" art="LOA/LoaArt/decision/found_realm" cooldownDays="30"
+  <Decision id="loa:found_realm" major="true" art="LOA/LoaArt/decision/found_realm" cooldownDays="30"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_found_realm_title}Found a realm"
             text="{=loa_found_realm_text}You hold walls of your own now, and men who would follow your banner anywhere. Raise it over your lands, call yourself a ruler, and let the kingdoms of Calradia decide what to make of you. A landed lord recruits from towns and villages again, but the free company's ways are over.">
@@ -141,7 +141,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:abandon_realm" art="LOA/LoaArt/decision/abandon_realm" cooldownDays="365"
+  <Decision id="loa:abandon_realm" major="true" art="LOA/LoaArt/decision/abandon_realm" cooldownDays="365"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_abandon_realm_title}Abandon your realm"
             text="{=loa_abandon_realm_text}Halls, petitions, taxes and quarrelling vassals. Give it all away and take to the road again with the men who still ride with you. Your towns and castles go to the realm's lords, or to the ruler of their own people.">
@@ -152,6 +152,17 @@
     <ValidIf><Condition type="can_abandon_realm" /></ValidIf>
     <Effects>
       <Effect type="abandon_realm" />
+    </Effects>
+  </Decision>
+  <!-- Batch 6: name an heir. A grown member of the family or a companion takes up the company should the player fall. -->
+  <Decision id="loa:name_heir" major="true" art="LOA/LoaArt/decision/name_heir" cooldownDays="7"
+            category="{=loa_decision_cat_realm}Realm"
+            title="{=loa_name_heir_title}Name your heir"
+            text="{=loa_name_heir_text}A sellsword's luck runs out one day. Before it does, say before the whole camp who takes up the banner, the men and the debts. A companion you name swears an oath to your family and stands as kin.">
+    <ShowIf><Condition type="heirs_enabled" /></ShowIf>
+    <ValidIf><Condition type="has_heir_candidates" /></ValidIf>
+    <Effects>
+      <Effect type="name_heir" />
     </Effects>
   </Decision>
   <!-- Batch 2 note 5: customs of the player's own culture. Each shows only to a character of that culture, and costs
@@ -270,7 +281,7 @@
 
   <!-- Batch 2 note 5: hidden late-game decisions. Each stays off the list until the player has done something great
        (a fortune, a mastered skill, a famous name), can be taken once, and gives bonuses with no end date. -->
-  <Decision id="loa:legacy_war_hall" art="LOA/LoaArt/decision/legacy_war_hall" once="true"
+  <Decision id="loa:legacy_war_hall" major="true" art="LOA/LoaArt/decision/legacy_war_hall" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_war_hall_title}Raise a hall of war"
             text="{=loa_legacy_war_hall_text}You have more gold than most kings. Spend a quarter of a million on a fortified hall that travels with the company: armourers, a treasury, a chapel, and room for the men who would follow such a captain.">
@@ -285,7 +296,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:legacy_captain" art="LOA/LoaArt/decision/legacy_captain" once="true"
+  <Decision id="loa:legacy_captain" major="true" art="LOA/LoaArt/decision/legacy_captain" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_captain_title}Become a captain of legend"
             text="{=loa_legacy_captain_text}Soldiers you have never met tell stories about you. Let them. Write down how you lead, and every sergeant in the company learns it.">
@@ -298,7 +309,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:legacy_tactician" art="LOA/LoaArt/decision/legacy_tactician" once="true"
+  <Decision id="loa:legacy_tactician" major="true" art="LOA/LoaArt/decision/legacy_tactician" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_tactician_title}Write a book of war"
             text="{=loa_legacy_tactician_text}You have won more battles than you can remember. Set down what you know, and the company fights by it long after.">
@@ -310,7 +321,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:legacy_pathfinder" art="LOA/LoaArt/decision/legacy_pathfinder" once="true"
+  <Decision id="loa:legacy_pathfinder" major="true" art="LOA/LoaArt/decision/legacy_pathfinder" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_pathfinder_title}Map the roads of the world"
             text="{=loa_legacy_pathfinder_text}There is no pass, ford or goat track you have not ridden. Your maps are better than any king's.">
@@ -323,7 +334,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:legacy_merchant_prince" art="LOA/LoaArt/decision/legacy_merchant_prince" once="true"
+  <Decision id="loa:legacy_merchant_prince" major="true" art="LOA/LoaArt/decision/legacy_merchant_prince" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_merchant_prince_title}Open a trading house"
             text="{=loa_legacy_merchant_prince_text}Your name is good for credit in every market. Put it on a house of your own, and let it buy and sell for the company.">
@@ -336,7 +347,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:legacy_living_legend" art="LOA/LoaArt/decision/legacy_living_legend" once="true"
+  <Decision id="loa:legacy_living_legend" major="true" art="LOA/LoaArt/decision/legacy_living_legend" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_living_legend_title}Let the bards sing"
             text="{=loa_legacy_living_legend_text}Every hall has a song about you, and most of them are true. Pay the bards well and they will make sure the world never forgets.">

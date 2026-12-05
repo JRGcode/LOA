@@ -28,6 +28,13 @@ namespace LOA.Services.Scripting
         IReadOnlyList<string> Candidates(string pick, string? settlementId);
     }
 
+    public interface IEncounterHeroWorld
+    {
+        int? WandererHirePrice(string heroId);
+        bool RecruitWanderer(string heroId, bool paid);
+        bool WoundPartyCompanion(string heroId);
+    }
+
     /// <summary>The names content uses for the heroes a scope can be picked from.</summary>
     public static class HeroPicks
     {
@@ -39,6 +46,8 @@ namespace LOA.Services.Scripting
 
         /// <summary>A companion in the player's clan.</summary>
         public const string Companion = "companion";
+        public const string PartyCompanion = "party_companion";
+        public const string WandererHere = "wanderer_here";
 
         /// <summary>Any living adult lord who is not in the player's clan.</summary>
         public const string RandomLord = "random_lord";
@@ -46,7 +55,7 @@ namespace LOA.Services.Scripting
         /// <summary>Any living notable.</summary>
         public const string RandomNotable = "random_notable";
 
-        public static readonly IReadOnlyList<string> All = new[] { NotableHere, LordHere, Companion, RandomLord, RandomNotable };
+        public static readonly IReadOnlyList<string> All = new[] { NotableHere, LordHere, Companion, PartyCompanion, WandererHere, RandomLord, RandomNotable };
     }
 
     /// <summary>The trait names content uses, matching vanilla's personality traits (refs/1.5.7 DefaultTraits).</summary>

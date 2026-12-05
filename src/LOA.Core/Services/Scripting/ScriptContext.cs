@@ -62,18 +62,23 @@ namespace LOA.Services.Scripting
 
         /// <summary>The player's artifacts (C12), for give_artifact and has_artifact. Null outside a campaign.</summary>
         public LOA.Systems.Artifacts.ArtifactService? Artifacts { get; set; }
+        public LOA.Systems.Artifacts.ArtifactForgeService? Forge { get; set; }
+        public LOA.Systems.Decisions.CompanionSearchService? CompanionSearch { get; set; }
 
         /// <summary>Hero traits, relations and scope candidates (C15), or null where they aren't set up.</summary>
         public IHeroWorld? Heroes { get; set; }
+        public LOA.Systems.Traits.LeveledTraitService? LeveledTraits { get; set; }
 
         /// <summary>Story flags (C15), for set_flag and has_flag, or null where they aren't set up.</summary>
         public FlagStore? Flags { get; set; }
 
         /// <summary>Queues follow-up events (C15), for start_event, or null where events aren't set up.</summary>
         public IEventScheduler? Events { get; set; }
+        public bool EventsEnabled { get; set; } = true;
 
         /// <summary>Starts and asks about chains (C17), for start_chain, chain_active and chain_ended, or null where chains aren't set up.</summary>
         public IChainStarter? Chains { get; set; }
+        public bool ChainsEnabled { get; set; } = true;
 
         /// <summary>Secrets and favours (C21), or null where intrigue isn't set up.</summary>
         public IIntrigue? Intrigue { get; set; }
@@ -86,6 +91,12 @@ namespace LOA.Services.Scripting
 
         /// <summary>Founding and abandoning a realm (C24), or null where landing isn't set up.</summary>
         public LOA.Systems.Landing.LandingService? Landing { get; set; }
+
+        /// <summary>Naming an heir (batch 6), or null where heirs aren't set up.</summary>
+        public LOA.Systems.Succession.SuccessionService? Succession { get; set; }
+
+        /// <summary>Culture restorations (batch 6), or null outside a campaign.</summary>
+        public LOA.Systems.Restoration.RestorationService? Restoration { get; set; }
 
         /// <summary>NPC adventurer companies (C25), or null where they aren't set up.</summary>
         public LOA.Systems.NpcAdventurers.NpcAdventurerService? NpcAdventurers { get; set; }
