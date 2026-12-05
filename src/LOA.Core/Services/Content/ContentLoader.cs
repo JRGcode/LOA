@@ -45,6 +45,7 @@ namespace LOA.Services.Content
 
             CheckReferences(set);
             ArtifactDefinitions.DropBrokenArtifacts(set);
+            ArtifactCommissionDefinitions.ValidateReferences(set);
             if (_troops != null)
             {
                 DropMissingTroops(set, _troops);
@@ -154,6 +155,9 @@ namespace LOA.Services.Content
                 case ArtifactDefinitions.RootElement:
                     ArtifactDefinitions.Load(root, file, pack, set);
                     break;
+                case EasyArtifactDefinitions.RootElement:
+                    EasyArtifactDefinitions.Load(root, file, pack, set);
+                    break;
                 case EventDefinitions.RootElement:
                     EventDefinitions.Load(root, file, pack, set, parser);
                     break;
@@ -242,6 +246,7 @@ namespace LOA.Services.Content
             ReportLoops(set, set.ScriptedConditions, ScriptReferenceKind.Condition, e => e.Value.References);
             ReportLoops(set, set.ScriptedEffects, ScriptReferenceKind.Effect, e => e.Value.References);
             CheckRegistry(set, set.Events, e => e.Value.References);
+            CheckRegistry(set, set.Contracts, e => e.Value.References);
             CheckRegistry(set, set.Decisions, e => e.Value.References);
             CheckRegistry(set, set.Chains, e => e.Value.References);
             CheckRegistry(set, set.Starts, e => e.Value.References);

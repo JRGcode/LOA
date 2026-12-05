@@ -492,7 +492,9 @@ namespace LOA.Tests
             var ends = new List<ContractEnd>();
             contracts.Ended += e => ends.Add(e);
             var clock = _kit.Clock;
-            var spawner = new PartySpawner(new SpawnRegistry(), _set.Spawns, new FakePartyWorld(), new SeededRandom(11), clock);
+            var parties = new FakePartyWorld();
+            parties.CultureTroops["town_a"] = new List<SpawnTroop> { new SpawnTroop("bandit_chief", 1) };
+            var spawner = new PartySpawner(new SpawnRegistry(), _set.Spawns, parties, new SeededRandom(11), clock);
             var service = new ContractService(contracts, _set.Contracts, new FakeContractWorld(), new FakeContractJournal(), spawner, _prestige,
                 _kit.Modifiers, new SeededRandom(5), clock, null, null, withRewards ? Service() : null);
             return (service, ends);
@@ -530,7 +532,7 @@ namespace LOA.Tests
         // Shipped content
 
         [Fact]
-        public void ShippedTablesAreNamedByEveryContractTierAndOnlyNameRealThings()
+        public void ShippedContractsPayOnlyWhatTheBoardShowsAndTheTablesOnlyNameRealThings()
         {
             var set = new ContentLoader(ScriptTypeRegistry.CreateDefault(), null).Load(new[] { new PackSource("LOA", ShippedContent.LoaPack) });
             Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
@@ -540,7 +542,8 @@ namespace LOA.Tests
 
             foreach (var contract in set.Contracts.Entries.Select(e => e.Value))
             {
-                Assert.All(contract.Tiers, tier => Assert.True(tier.RewardTableId != null && set.RewardTables.Contains(tier.RewardTableId), $"{contract.Id} tier {tier.Level}"));
+                // Batch 2 note 10: a contract pays only what its board shows, so LOA's own contracts name no reward table.
+                Assert.All(contract.Tiers, tier => Assert.True(tier.RewardTableId == null, $"{contract.Id} tier {tier.Level}"));
             }
 
             var modifiers = new ModifierService(new FakeClock());

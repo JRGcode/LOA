@@ -15,7 +15,7 @@
     </Level>
     <Level value="2">
       <Modifier stat="party_morale" value="6" kind="flat" />
-      <Modifier stat="troop_battle_xp" value="0.10" />
+      <Modifier stat="troop_damage" value="0.05" />
       <Modifier stat="battle_deaths" value="0.05" />
     </Level>
     <Level value="-1">

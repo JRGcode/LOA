@@ -44,6 +44,9 @@ namespace LOA
             // C09: the contract map icons are a map view, added when the map screen is pushed. The event fires after
             // the screen is initialised (refs/1.5.7 ScreenManager.PushScreen), so MapScreen.AddMapView can build it.
             TaleWorlds.ScreenSystem.ScreenManager.OnPushScreen += LOA.UI.Contracts.ContractMapIconsView.AttachTo;
+            TaleWorlds.ScreenSystem.ScreenManager.OnPushScreen += LOA.UI.Artifacts.CommissionTrackerView.AttachTo;
+            TaleWorlds.ScreenSystem.ScreenManager.OnPushScreen += LOA.Integration.CampMapButton.AttachTo;
+            LOA.Adapters.MapBarButtons.CheckAtStartup();
 
             // C19: LOA's own new-game button, next to vanilla's SandBox (order 3, refs/1.5.7 SandBoxViewSubModule),
             // disabled when vanilla's is and hidden when starts are switched off.
@@ -134,6 +137,11 @@ namespace LOA
             // AddModel hands each model the one registered before it as BaseModel, so LOA wraps
             // whatever vanilla or an overhaul set up (CampaignGameStarter.AddModel in refs/1.5.7).
             starter.AddModel<PartySpeedModel>(new LoaPartySpeedModel());
+            // Batch 3: troop damage dealt and taken, in field battles and in simulated ones.
+            starter.AddModel<TaleWorlds.MountAndBlade.ComponentInterfaces.AgentApplyDamageModel>(new LoaAgentDamageModel());
+            starter.AddModel<CombatSimulationModel>(new LoaCombatSimulationModel());
+            // Combat officers: troop hit points and horse speed in field battles.
+            starter.AddModel<TaleWorlds.MountAndBlade.AgentStatCalculateModel>(new LoaAgentStatModel());
             starter.AddModel<VolunteerModel>(new LoaVolunteerModel());
             starter.AddModel<PrisonerRecruitmentCalculationModel>(new LoaPrisonerRecruitmentModel());
             starter.AddModel<SettlementAccessModel>(new LoaSettlementAccessModel());
@@ -144,10 +152,14 @@ namespace LOA
             starter.AddModel<MapVisibilityModel>(new LoaMapVisibilityModel());
             starter.AddModel<BattleRewardModel>(new LoaBattleRewardModel());
             starter.AddModel<PartySizeLimitModel>(new LoaPartySizeLimitModel());
+            starter.AddModel<PartyTroopUpgradeModel>(new LoaNpcBandUpgradeModel());
             starter.AddModel<RansomValueCalculationModel>(new LoaRansomValueModel());
             starter.AddModel<CombatXpModel>(new LoaCombatXpModel());
             starter.AddModel<CharacterStatsModel>(new LoaCharacterStatsModel());
             starter.AddModel<GenericXpModel>(new LoaGenericXpModel());
+            starter.AddModel<DiplomacyModel>(new LoaDiplomacyModel());
+            // Batch 4: mercenary offers wait for 50 contracts or 10,000 Prestige.
+            starter.AddModel<ClanTierModel>(new LoaClanTierModel());
         }
 
         private static void RegisterBehaviors(CampaignGameStarter starter)

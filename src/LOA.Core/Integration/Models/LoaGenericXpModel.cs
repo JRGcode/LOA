@@ -21,14 +21,21 @@ namespace LOA.Integration.Models
         public override float GetXpMultiplier(Hero hero)
         {
             var result = BaseModel.GetXpMultiplier(hero);
-            if (hero == null || hero != Hero.MainHero || !LoaServices.IsReady)
+            if (hero == null || !LoaServices.IsReady)
             {
                 return result;
             }
 
             try
             {
-                var breakdown = LoaServices.Modifiers.Calculate(StatKeys.HeroSkillXp);
+                var stat = hero == Hero.MainHero ? StatKeys.HeroSkillXp
+                    : hero.IsPlayerCompanion ? StatKeys.CompanionSkillXp : null;
+                if (stat == null)
+                {
+                    return result;
+                }
+
+                var breakdown = LoaServices.Modifiers.Calculate(stat);
                 // Percents only: a multiplier has no sensible flat part. Never below zero.
                 return breakdown.IsEmpty ? result : result * Math.Max(0f, 1f + breakdown.PercentTotal);
             }

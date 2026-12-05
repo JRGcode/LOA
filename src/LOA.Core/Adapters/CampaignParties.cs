@@ -40,6 +40,23 @@ namespace LOA.Adapters
 
         public int PlayerPartySize => Campaign.Current == null ? 0 : MobileParty.MainParty?.MemberRoster?.TotalManCount ?? 0;
 
+        public (int Ready, int TypicalTier) PlayerFightingForce
+        {
+            get
+            {
+                var roster = Campaign.Current == null ? null : MobileParty.MainParty?.MemberRoster;
+                if (roster == null)
+                {
+                    return (0, 1);
+                }
+
+                var ready = roster.TotalHealthyCount;
+                var tiers = roster.GetTroopRoster().Where(e => e.Character != null)
+                    .Sum(e => Math.Max(0, e.Number - e.WoundedNumber) * Math.Max(1, e.Character.Tier));
+                return (ready, ready > 0 ? Math.Max(1, (int)Math.Round(tiers / (double)ready)) : 1);
+            }
+        }
+
         public IReadOnlyList<SpawnTroop>? PartyTemplateTroops(string templateId)
         {
             var template = Campaign.Current == null ? null : MBObjectManager.Instance?.GetObject<PartyTemplateObject>(templateId);
@@ -60,6 +77,13 @@ namespace LOA.Adapters
             return troop != null && !troop.IsHero;
         }
 
+        // Pinned 1.5.7 CharacterObject.Tier uses the active CharacterStatsModel. UpgradeTargets contains the actual troop tree.
+        public int TroopTier(string troopId) => Campaign.Current == null ? 0 : CharacterObject.Find(troopId)?.Tier ?? 0;
+
+        public IReadOnlyList<string> TroopUpgrades(string troopId) => Campaign.Current == null ? Array.Empty<string>()
+            : CharacterObject.Find(troopId)?.UpgradeTargets.Where(t => t != null && !t.IsHero).Select(t => t.StringId).ToArray()
+                ?? Array.Empty<string>();
+
         public bool BanditClanExists(string clanId) => FindBanditClan(clanId) != null;
 
         public MapPoint AccessiblePoint(MapPoint point)
@@ -72,6 +96,21 @@ namespace LOA.Adapters
 
             var position = ToVec(point);
             return ToPoint(scene.GetAccessiblePointNearPosition(in position, 1f));
+        }
+
+        /// <summary>
+        /// Batch 3: whether the point's navigation face takes land parties. Checked against refs/1.5.7:
+        /// NavigationHelper.IsPositionValidForNavigationType(CampaignVec2, MobileParty.NavigationType.Default), which
+        /// asks the party navigation model about the face's terrain (CoastalSea and OpenSea are naval only).
+        /// </summary>
+        public bool IsLand(MapPoint point)
+        {
+            if (Campaign.Current?.MapSceneWrapper == null)
+            {
+                return true;
+            }
+
+            return NavigationHelper.IsPositionValidForNavigationType(ToVec(point), MobileParty.NavigationType.Default);
         }
 
         public float DistanceToNearestSettlement(MapPoint point)
@@ -103,6 +142,19 @@ namespace LOA.Adapters
 
             var position = ToVec(point);
             return SettlementHelper.FindNearestSettlementToPoint(in position, s => s.IsTown && s.IsActive)?.StringId;
+        }
+
+        public string? NearestHostileTown(MapPoint point)
+        {
+            var faction = Campaign.Current == null ? null : Clan.PlayerClan?.MapFaction;
+            if (faction == null)
+            {
+                return null;
+            }
+
+            var position = ToVec(point);
+            return SettlementHelper.FindNearestSettlementToPoint(in position, s => s.IsTown && s.IsActive
+                && s.MapFaction != null && FactionManager.IsAtWarAgainstFaction(faction, s.MapFaction))?.StringId;
         }
 
         public MapPoint? SettlementPosition(string settlementId)

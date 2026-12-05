@@ -27,6 +27,9 @@
       <xs:enumeration value="skill_at_least">
         <xs:annotation><xs:documentation>The scoped hero's skill is at least value. Attributes: skill (the game's id, e.g. Leadership), value, [scope].</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="rare_window">
+        <xs:annotation><xs:documentation>True for days out of every "every" days, on days that differ per decision or event (a hash of its id). Attributes: every, days.</xs:documentation></xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="culture_is">
         <xs:annotation><xs:documentation>The scoped hero's culture. Attributes: value ("vlandia" or "culture:vlandia"), [scope].</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -36,6 +39,8 @@
       <xs:enumeration value="band_unlocked">
         <xs:annotation><xs:documentation>The player has unlocked this band for camp recruitment. Attributes: band (a band id, e.g. "loa:khuzait_khans_guard").</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="campaign_founder_is_female" />
+      <xs:enumeration value="bands_enabled" />
       <xs:enumeration value="settlement_stat">
         <xs:annotation><xs:documentation>A settlement stat is below a value or at least a value. Attributes: stat (security, loyalty, food, prosperity, hearth or militia), below or at_least, [settlement] (a settlement scope, "town" by default).</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -85,7 +90,7 @@
         <xs:annotation><xs:documentation>The chain has ended, with any result or just this one (C17). Attributes: chain, [result] (an ending stage's id, or expired, failed or stopped).</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="has_favour">
-        <xs:annotation><xs:documentation>The scoped hero owes the player a favour that can be called in now (C21). Attributes: [scope] (usually target), [strength] (strong: leverage only).</xs:documentation></xs:annotation>
+        <xs:annotation><xs:documentation>The scoped hero owes the player a favour that can be called in now (C21). Attributes: [scope] (usually target), [strength] (major: only a major favour passes).</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="crime_at_least">
         <xs:annotation><xs:documentation>The player's crime rating with the scoped hero's faction is at least this much (C21). Attributes: value, [scope].</xs:documentation></xs:annotation>
@@ -161,6 +166,9 @@
       <xs:enumeration value="add_trait_xp">
         <xs:annotation><xs:documentation>Gives the player trait XP as vanilla incidents do; negative moves the other way (C15). Attributes: trait, value (up to 500 either way).</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="add_skill_xp">
+        <xs:annotation><xs:documentation>Gives the scoped hero a direct skill XP award. Attributes: skill, value (1 to 10000), [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="change_relation">
         <xs:annotation><xs:documentation>Changes the player's relation with the scoped hero (C15). Attributes: value, scope.</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -183,10 +191,10 @@
         <xs:annotation><xs:documentation>Gives renown to the scoped hero's clan, or takes it with a negative value (never below zero) (C21). Attributes: value, [scope].</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="add_favour">
-        <xs:annotation><xs:documentation>The scoped hero owes the player a favour (C21). Attributes: [scope], [strength] (weak by default; strong is leverage, resting 84 days between uses).</xs:documentation></xs:annotation>
+        <xs:annotation><xs:documentation>The scoped hero owes the player a favour (C21). Attributes: [scope], [strength] (minor by default; a major favour opens bigger asks and rests 84 days between uses).</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="use_favour">
-        <xs:annotation><xs:documentation>Calls in the favour the scoped hero owes: a weak one is spent, a strong one rests (C21). Attributes: [scope].</xs:documentation></xs:annotation>
+        <xs:annotation><xs:documentation>Calls in the favour the scoped hero owes: a minor one is spent, a major one rests (C21). Attributes: [scope].</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="reveal_secret">
         <xs:annotation><xs:documentation>The player learns the scoped hero's secret, if they have one (C21). Attributes: [scope].</xs:documentation></xs:annotation>
@@ -231,6 +239,9 @@
     <xs:attribute name="skill" type="xs:string" />
     <xs:attribute name="stat" type="xs:string" />
     <xs:attribute name="days" type="xs:decimal" />
+    <xs:attribute name="every" type="xs:positiveInteger">
+      <xs:annotation><xs:documentation>The cycle length in days, for rare_window.</xs:documentation></xs:annotation>
+    </xs:attribute>
     <xs:attribute name="source" type="xs:string" />
     <xs:attribute name="sourceId" type="xs:string" />
     <xs:attribute name="id" type="xs:string" />
@@ -244,6 +255,8 @@
     <xs:attribute name="at_least" type="xs:decimal" />
     <xs:attribute name="distance" type="xs:decimal" />
     <xs:attribute name="spawn" type="xs:string" />
+    <xs:attribute name="matchPlayer" type="xs:boolean" />
+    <xs:attribute name="fallbackSpawn" type="ContentId" />
     <xs:attribute name="tier" type="xs:positiveInteger" />
     <xs:attribute name="artifact" type="xs:string" />
     <xs:attribute name="equipped" type="xs:boolean" />
@@ -265,7 +278,7 @@
     </xs:attribute>
     <xs:attribute name="share" type="xs:decimal" />
     <xs:attribute name="strength" type="xs:string">
-      <xs:annotation><xs:documentation>weak or strong (C21).</xs:documentation></xs:annotation>
+      <xs:annotation><xs:documentation>minor or major (batch 2 note 4); weak and strong, the C21 names, mean the same.</xs:documentation></xs:annotation>
     </xs:attribute>
     <xs:attribute name="secret" type="xs:string">
       <xs:annotation><xs:documentation>A secret id, e.g. "loa:gambling_debts" (C21).</xs:documentation></xs:annotation>
@@ -333,5 +346,44 @@
       </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
+
+  <xs:complexType name="CharacterPose">
+    <xs:annotation><xs:documentation>Batch 3: how the 3D player or actor in the event window stands, looks and reacts. On an event it applies while choosing; on an option, on its outcome page. Unknown names are warned about and skipped in game.</xs:documentation></xs:annotation>
+    <xs:attribute name="who" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="player" />
+          <xs:enumeration value="actor" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="pose" type="xs:string">
+      <xs:annotation><xs:documentation>A conversation body pose, as vanilla's [ib:]: normal, aggressive, closed, confident, demure, hip, nervous, warrior, weary, with 2 (and confident3) for variants.</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="face" type="xs:string">
+      <xs:annotation><xs:documentation>A facial idle, as vanilla's [if:]: convo_annoyed, convo_grave, convo_delighted, convo_predatory and so on.</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="reaction" type="xs:string">
+      <xs:annotation><xs:documentation>positive or negative, as vanilla's [rb:]: played once, then back to the pose.</xs:documentation></xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="action">
+      <xs:annotation><xs:documentation>Any act_ action from the game's warrior action set (as_human_warrior and its female set), such as act_cheer_1, act_greeting_front_1 or act_conversation_threat_point. Played once on top of the pose; an action with a continue-to action, such as a kneel, carries on into it. In game the name is checked against the person's action set first. If it isn't there, the reaction plays instead, if there is one.</xs:documentation></xs:annotation>
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:pattern value="act_[a-z0-9_]+" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="when">
+      <xs:annotation><xs:documentation>Options only: always (default), or only after a passed (success) or failed (failure) check.</xs:documentation></xs:annotation>
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="always" />
+          <xs:enumeration value="success" />
+          <xs:enumeration value="failure" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
 
 </xs:schema>

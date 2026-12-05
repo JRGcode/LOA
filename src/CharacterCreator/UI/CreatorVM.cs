@@ -99,6 +99,9 @@ namespace CharacterCreator.UI
         [DataSourceProperty] public HintViewModel StartHint { get; } = MakeHint(CreatorTexts.StartHint);
         [DataSourceProperty] public HintViewModel AppearanceHint { get; } = MakeHint(CreatorTexts.AppearanceHint);
         [DataSourceProperty] public HintViewModel BannerHint { get; } = MakeHint(CreatorTexts.BannerHint);
+        [DataSourceProperty] public HintViewModel RandomNameHint { get; } = MakeHint(CreatorTexts.RandomNameHint);
+        [DataSourceProperty] public HintViewModel RandomClanHint { get; } = MakeHint(CreatorTexts.RandomClanHint);
+        [DataSourceProperty] public HintViewModel RandomBannerHint { get; } = MakeHint(CreatorTexts.RandomBannerHint);
 
         /// <summary>The name box. Two-way: typing sets the hero's name as it goes.</summary>
         [DataSourceProperty]
@@ -241,6 +244,9 @@ namespace CharacterCreator.UI
         public void ExecuteNextOutfit() => Change(() => _session.CycleOutfit(1));
         public void ExecuteAppearance() => Guard("open the face editor", _openFace);
         public void ExecuteBanner() => Guard("open the banner editor", _openBanner);
+        public void ExecuteRandomName() => Change(_session.RandomName);
+        public void ExecuteRandomClanName() => Change(_session.RandomClanName);
+        public void ExecuteRandomBanner() => Change(_session.RandomBanner);
         public void ExecuteBack() => Guard("go back", _back);
 
         public void ExecuteBegin()

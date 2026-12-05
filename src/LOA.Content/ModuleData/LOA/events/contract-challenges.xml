@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event id="loa:contract_challenge_criminal" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_criminal"
+         title="{=loa_challenge_criminal_title}The Wrong Seal"
+         text="{=loa_challenge_criminal_text}One of {GIVER}'s runners has brought a wax seal taken from a customs clerk. The stamp is genuine. The name engraved on it belongs to a man who hanged last winter.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="try" text="{=loa_challenge_criminal_try}Work out whose seal the guards expect to see."
+            resultText="{=loa_challenge_criminal_success}You spot the date scratched into the handle and send the runner back for the seal currently in use."
+            failText="{=loa_challenge_criminal_failure_pursuit}The runner burns the papers in sight of a lookout. Word reaches {GIVER}, and an armed party rides out after you.">
+      <Check skill="Roguery" difficulty="85" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Roguery" value="900" />
+        <Effect type="change_relation" value="2" scope="giver" />
+      </Effects>
+      <OnFailure>
+        <Effect type="change_relation" value="-2" scope="giver" />
+        <Effect type="spawn_party" spawn="loa:dilemma_border_patrol" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" />
+      </OnFailure>
+    </Option>
+    <Option id="continue" text="{=loa_challenge_criminal_decline}Leave the seal and stick to the agreed plan." />
+  </Event>
+
+  <Event id="loa:contract_challenge_battle" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_battle"
+         title="{=loa_challenge_battle_title}A Map of Old Scars"
+         text="{=loa_challenge_battle_text}{GIVER} has laid out a map with stones to mark the enemy. One village elder insists the stones are in the wrong places. He's the only one at the table who's seen the enemy move.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="try" text="{=loa_challenge_battle_try}Hear the elder out and redraw the enemy's lines."
+            resultText="{=loa_challenge_battle_success}The elder remembers which side of the road the horsemen took. The positions fall into place once you turn the map around."
+            failText="{=loa_challenge_battle_failure}You build the plan around the wrong crossing. {GIVER} catches the mistake in front of everyone.">
+      <Check skill="Tactics" difficulty="75" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Tactics" value="900" />
+        <Effect type="change_relation" value="2" scope="giver" />
+      </Effects>
+      <OnFailure><Effect type="change_relation" value="-2" scope="giver" /></OnFailure>
+    </Option>
+    <Option id="continue" text="{=loa_challenge_battle_decline}Take the original orders and ride." />
+  </Event>
+
+  <Event id="loa:contract_challenge_hunt" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_hunt"
+         title="{=loa_challenge_hunt_title}Tracks in the Verge"
+         text="{=loa_challenge_hunt_text}The trail marked for you in {TOWN} splits at a dry stream. There are fresh prints on both sides, but one set ends at the water's edge.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="try" text="{=loa_challenge_hunt_try}Read the tracks before calling your route."
+            resultText="{=loa_challenge_hunt_success}The dry bank gives them away. They waded upstream before climbing out."
+            failText="{=loa_challenge_hunt_failure}You follow the clearer prints and lose an afternoon at an empty camp. {GIVER} has to send a second guide.">
+      <Check skill="Scouting" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Scouting" value="900" />
+        <Effect type="change_relation" value="2" scope="giver" />
+      </Effects>
+      <OnFailure><Effect type="change_relation" value="-2" scope="giver" /></OnFailure>
+    </Option>
+    <Option id="continue" text="{=loa_challenge_hunt_decline}Ride the route you were given." />
+  </Event>
+
+  <Event id="loa:contract_challenge_trade" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_trade"
+         title="{=loa_challenge_trade_title}A Merchant's Measure"
+         text="{=loa_challenge_trade_text}At the weighhouse in {TOWN}, two merchants offer to handle your supplies. One quotes a better price, but none of the porters will touch his scales.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="try" text="{=loa_challenge_trade_try}Test the merchants' weights and bargain from there."
+            resultText="{=loa_challenge_trade_success}A thumb's worth of lead under the pan explains the low price. The other merchant backs your finding and agrees fair terms."
+            failText="{=loa_challenge_trade_failure}You challenge the honest merchant. The porters show you the false scale after the argument is over.">
+      <Check skill="Trade" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Trade" value="900" />
+        <Effect type="change_relation" value="2" scope="giver" />
+      </Effects>
+      <OnFailure><Effect type="change_relation" value="-2" scope="giver" /></OnFailure>
+    </Option>
+    <Option id="continue" text="{=loa_challenge_trade_decline}Keep to the original terms." />
+  </Event>
+
+  <Event id="loa:contract_challenge_escort" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_escort"
+         title="{=loa_challenge_escort_title}One Set of Orders"
+         text="{=loa_challenge_escort_text}The people riding under your protection have heard three different marching orders. A veteran has already started saddling up, while the wagoners are still trying to find a place for the stragglers.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="try" text="{=loa_challenge_escort_try}Get everyone together and put the route in your own words."
+            resultText="{=loa_challenge_escort_success}By the time you dismiss them, even the wagoners can repeat where the column stops if it gets scattered."
+            failText="{=loa_challenge_escort_failure}The argument turns into a roll call of old grievances. {GIVER} hears about the confusion before the column sets out.">
+      <Check skill="Leadership" difficulty="75" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Leadership" value="900" />
+        <Effect type="change_relation" value="2" scope="giver" />
+      </Effects>
+      <OnFailure><Effect type="change_relation" value="-2" scope="giver" /></OnFailure>
+    </Option>
+    <Option id="continue" text="{=loa_challenge_escort_decline}Let each group keep to its assigned place." />
+  </Event>
+
+  <Event id="loa:contract_challenge_missive" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_missive"
+         title="{=loa_challenge_missive_title}The Courtesy Copy"
+         text="{=loa_challenge_missive_text}Before you leave {TOWN}, {GIVER} asks to hear how you'll present the letter. Its recipient has taken offence at smaller things than a misplaced title.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="try" text="{=loa_challenge_missive_try}Rehearse the introduction and ask about the recipient."
+            resultText="{=loa_challenge_missive_success}You find a form of address that respects the office and leaves the family quarrel alone. {GIVER} smiles for the first time that morning."
+            failText="{=loa_challenge_missive_failure}You mention a title the recipient lost years ago. {GIVER} stops you before you can finish the sentence.">
+      <Check skill="Charm" difficulty="80" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Charm" value="900" />
+        <Effect type="change_relation" value="2" scope="giver" />
+      </Effects>
+      <OnFailure><Effect type="change_relation" value="-2" scope="giver" /></OnFailure>
+    </Option>
+    <Option id="continue" text="{=loa_challenge_missive_decline}Let the seal speak for itself." />
+  </Event>
+
+  <Event id="loa:contract_challenge_raid" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_raid"
+         title="{=loa_challenge_raid_title}The Supply Track"
+         text="{=loa_challenge_raid_text}A drover tells {GIVER} the enemy has shifted its supplies onto a track used by charcoal burners. The track describes a wide loop, and he can't say which part is still watched.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="try" text="{=loa_challenge_raid_try}Walk the ground with the drover and check his account."
+            resultText="{=loa_challenge_raid_success}The ruts are fresh where the track climbs. From there you can see which turn the wagons took without going near the watchfires."
+            failText="{=loa_challenge_raid_failure}You follow the wrong branch and come back with a map of last month's route. {GIVER} is unimpressed.">
+      <Check skill="Scouting" difficulty="90" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Scouting" value="900" />
+        <Effect type="change_relation" value="2" scope="giver" />
+      </Effects>
+      <OnFailure><Effect type="change_relation" value="-2" scope="giver" /></OnFailure>
+    </Option>
+    <Option id="continue" text="{=loa_challenge_raid_decline}Keep the route you were assigned." />
+  </Event>
+
+</Events>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Encyclopedia concepts LOA adds (the notes batch after C25), loaded by the game through the Concepts XmlNode in
+  LOA's SubModule.xml. Concept.Deserialize (refs/1.5.7) reads title, text, group and link_id; link_id is required.
+  group="Clans" lists it under the concept page's Clans filter.
+-->
+<Concepts>
+  <Concept id="loa_concept_adventurers" title="{=loa_concept_adventurers_title}Adventurers" group="Clans" link_id=""
+           text="{=loa_concept_adventurers_text}Adventurer companies are small bands of sell-swords who answer to no lord. Each follows a goal of its own: some hunt bandits, some guard caravans, some chase glory, and some simply wander. They ride off to their own work, grow rich or bloodied by it, and spend their pay on more men. A company's leader's entry says what it is doing now and how its jobs have gone. Hire one and it rides with you until your next contract is done. Use the Adventurers filter on the clan list to see only adventurer companies." />
+</Concepts>

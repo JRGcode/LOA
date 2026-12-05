@@ -19,6 +19,7 @@ namespace LOA.Systems.Intrigue
         public const string TargetScope = "target";
         public const int SecretChance = 50;
         public const double StrongFavourRestDays = 84;
+        public const int MinorFavourDays = 60;
         public const int RevealTries = 10;
 
         private readonly ContentSet? _content;
@@ -68,6 +69,7 @@ namespace LOA.Systems.Intrigue
         /// <summary>One day: the spymaster's search for secrets.</summary>
         public void DailyTick()
         {
+            _state.ExpireFavours(_clock.Now);
             if (IsEnabled)
             {
                 DailyReveal();
@@ -81,7 +83,7 @@ namespace LOA.Systems.Intrigue
         public bool QuestDone(string? giverId)
         {
             if (!IsEnabled || giverId == null || giverId == _world.MainHeroId || !_world.HeroExists(giverId) || !_game!.IsAlive(giverId)
-                || !(_game.IsLord(giverId) || _game.IsNotable(giverId)) || _state.FavourOf(giverId) != null)
+                || !(_game.IsLord(giverId) || _game.IsNotable(giverId)) || OutstandingFavour(giverId) != null)
             {
                 return false;
             }
@@ -92,30 +94,40 @@ namespace LOA.Systems.Intrigue
 
         // ----- favours -----
 
+        public FavourRecord? OutstandingFavour(string heroId) =>
+            _state.FavourOf(heroId) is FavourRecord favour && !favour.IsExpired(_clock.Now) ? favour : null;
+
+        public bool IsExpired(FavourRecord favour) => favour.IsExpired(_clock.Now);
+
+        public int DaysUntilExpiry(FavourRecord favour) => favour.Strong ? 0 : (int)Math.Ceiling(Math.Max(0, favour.ExpiresOn - _clock.Now));
+
         public bool HasFavour(string heroId, bool strongOnly)
         {
-            var favour = _state.FavourOf(heroId);
+            var favour = OutstandingFavour(heroId);
             return favour != null && (!strongOnly || favour.Strong) && IsUsable(favour);
         }
 
-        public bool IsUsable(FavourRecord favour) => !favour.Strong || favour.LastUsedDay < 0 || _clock.Now - favour.LastUsedDay >= StrongFavourRestDays;
+        public bool IsUsable(FavourRecord favour) => favour.Strong
+            ? favour.LastUsedDay < 0 || _clock.Now - favour.LastUsedDay >= StrongFavourRestDays
+            : !IsExpired(favour);
 
         /// <summary>Days until leverage can be called on again, or 0.</summary>
         public int RestDays(FavourRecord favour) =>
-            IsUsable(favour) ? 0 : (int)Math.Ceiling(StrongFavourRestDays - (_clock.Now - favour.LastUsedDay));
+            !favour.Strong || IsUsable(favour) ? 0 : (int)Math.Ceiling(StrongFavourRestDays - (_clock.Now - favour.LastUsedDay));
 
         public void AddFavour(string heroId, bool strong)
         {
-            _state.AddFavour(heroId, strong);
+            _state.AddFavour(heroId, strong, _clock.Now);
             LoaLog.Info(SystemName, $"{heroId} owes a {(strong ? "strong" : "weak")} favour");
             Notify(strong
-                ? new ScriptLine("{=loa_intrigue_favour_strong}You hold leverage over {HERO}: a favour you can call in again and again.", true, ("HERO", "@hero:" + heroId))
-                : new ScriptLine("{=loa_intrigue_favour_weak}{HERO} owes you a favour.", true, ("HERO", "@hero:" + heroId)));
+                ? new ScriptLine("{=loa_intrigue_favour_major}{HERO} owes you a major favour: it opens bigger asks, and rests between uses instead of being spent.", true, ("HERO", "@hero:" + heroId))
+                : new ScriptLine("{=loa_intrigue_favour_minor_expires}{HERO} owes you a minor favour for {DAYS} days.", true,
+                    ("HERO", "@hero:" + heroId), ("DAYS", MinorFavourDays.ToString(System.Globalization.CultureInfo.InvariantCulture))));
         }
 
         public bool UseFavour(string heroId, out string reason)
         {
-            var favour = _state.FavourOf(heroId);
+            var favour = OutstandingFavour(heroId);
             if (favour == null || !IsUsable(favour))
             {
                 reason = favour == null ? "they owe you no favour" : "your leverage over them is resting";

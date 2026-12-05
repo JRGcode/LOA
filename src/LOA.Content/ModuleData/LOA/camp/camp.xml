@@ -3,24 +3,39 @@
      Gold only for now; Prestige prices come with the Prestige system. Drill yard, workshop and shrine come
      with the systems they feed. Purposes marked upcoming="true" get their bonus with contracts. -->
 <Camp>
-  <!-- The central building (U01). It takes no slot; its tiers give the building slots the others need.
-       A camp starts with 1 slot: tier 1 makes it 2, tier 2 makes it 3 and tier 3 makes it 4, the most.
-       Four slots for six buildings, so the player has to choose. -->
+  <!-- The central building (U01; levels reworked in the notes batch after C25). It takes no slot. Every camp starts
+       with level 1 built: one building slot and a small bonus. Levels 2 to 4 each add a slot (4 at most, for six
+       buildings, so the player has to choose) and grow the bonus, so a level 4 tent is worth having for itself. -->
   <Upgrade id="loa:command_tent" order="0" central="true" art="LOA/LoaArt/camp/command_tent"
            name="{=loa_camp_command_tent_name}Command tent"
-           description="{=loa_camp_command_tent_text}The heart of the camp, where the captains meet and the ledgers are kept. A grander tent keeps a bigger camp in order: each tier makes room for more buildings.">
+           description="{=loa_camp_command_tent_text}The heart of the camp, where the captains meet and the ledgers are kept. A grander tent keeps a bigger camp in order: each level makes room for another building, and the men rest a little easier for it.">
+    <Tier gold="0" days="0">
+      <Modifier stat="party_morale" value="1" kind="flat" />
+    </Tier>
     <Tier gold="1500" days="3">
       <Modifier stat="camp_slots" value="1" kind="flat" />
+      <Modifier stat="party_morale" value="2" kind="flat" />
+      <Modifier stat="party_healing" value="0.05" />
     </Tier>
     <Tier gold="4000" days="6">
       <Modifier stat="camp_slots" value="2" kind="flat" />
+      <Modifier stat="party_morale" value="3" kind="flat" />
+      <Modifier stat="party_healing" value="0.10" />
+      <Modifier stat="companion_limit" value="1" kind="flat" />
+      <Modifier stat="companion_skill_xp" value="0.25" />
     </Tier>
     <Tier gold="9000" days="9">
       <Modifier stat="camp_slots" value="3" kind="flat" />
+      <Modifier stat="party_morale" value="5" kind="flat" />
+      <Modifier stat="party_healing" value="0.15" />
+      <Modifier stat="map_sight" value="1" kind="flat" />
+      <Modifier stat="companion_limit" value="2" kind="flat" />
+      <Modifier stat="companion_hit_points" value="20" kind="flat" />
+      <Modifier stat="companion_skill_xp" value="0.50" />
     </Tier>
   </Upgrade>
 
-  <!-- Buildings. Each one takes a slot once its first tier is started. -->
+  <!-- Buildings. Each one takes a slot once its first tier is started. Five levels each (the notes batch after C25); a building holds as many attachments as its level. -->
   <Upgrade id="loa:quartermasters_wagons" order="10" art="LOA/LoaArt/camp/quartermasters_wagons"
            name="{=loa_camp_quartermasters_wagons_name}Quartermaster's wagons"
            description="{=loa_camp_quartermasters_wagons_text}More wagons and a quartermaster to run them: the company carries more provisions and wastes fewer.">
@@ -35,6 +50,14 @@
     <Tier gold="5000" days="7">
       <Modifier stat="provisions_capacity" value="0.75" />
       <Modifier stat="provisions_use" value="-0.15" />
+    </Tier>
+    <Tier gold="9000" days="9">
+      <Modifier stat="provisions_capacity" value="1.00" />
+      <Modifier stat="provisions_use" value="-0.20" />
+    </Tier>
+    <Tier gold="16000" days="11">
+      <Modifier stat="provisions_capacity" value="1.25" />
+      <Modifier stat="provisions_use" value="-0.25" />
     </Tier>
 
     <!-- Attachments: one level each; the building's tier is how many it holds. -->
@@ -53,6 +76,27 @@
                 description="{=loa_camp_att_sutlers_cart_text}A sutler who follows the company and buys in bulk for hired swords. Needs the mercenary purpose.">
       <Modifier stat="provisions_price" value="-0.10" />
     </Attachment>
+    <Attachment id="loa:pack_mules" gold="800" days="2" art="LOA/LoaArt/attachment/pack_mules"
+                name="{=loa_camp_att_pack_mules_name}Pack mules"
+                description="{=loa_camp_att_pack_mules_text}A string of sure-footed mules for the rough country, where wagons bog down.">
+      <Modifier stat="provisions_terrain_cost" value="-0.10" />
+    </Attachment>
+    <Attachment id="loa:smokehouse_wagon" gold="1000" days="3" art="LOA/LoaArt/attachment/smokehouse_wagon"
+                name="{=loa_camp_att_smokehouse_wagon_name}Smokehouse wagon"
+                description="{=loa_camp_att_smokehouse_wagon_text}Meat smoked and salted on the march keeps for weeks, so less of the stores spoil.">
+      <Modifier stat="provisions_use" value="-0.08" />
+    </Attachment>
+    <Attachment id="loa:remount_string" gold="1400" days="3" art="LOA/LoaArt/attachment/remount_string"
+                name="{=loa_camp_att_remount_string_name}Remount string"
+                description="{=loa_camp_att_remount_string_text}Spare horses led behind the column: a rider whose mount falls is back in the saddle, not left in the press.">
+      <Modifier stat="battle_deaths_cavalry" value="-0.15" />
+      <Modifier stat="battle_deaths_horse_archers" value="-0.10" />
+    </Attachment>
+    <Attachment id="loa:armourers_wagon" gold="1600" days="4" art="LOA/LoaArt/attachment/armourers_wagon"
+                name="{=loa_camp_att_armourers_wagon_name}Armourer's wagon"
+                description="{=loa_camp_att_armourers_wagon_text}A forge on wheels to mend mail and plate between battles. Well-kept armour turns blows that would have killed a veteran.">
+      <Modifier stat="battle_deaths_veterans" value="-0.12" />
+    </Attachment>
   </Upgrade>
 
   <Upgrade id="loa:barracks_tents" order="20" art="LOA/LoaArt/camp/barracks_tents"
@@ -60,15 +104,23 @@
            description="{=loa_camp_barracks_tents_text}Room under canvas for more bands, and for bigger ones: each tier raises the band unit cap.">
     <Tier gold="1500" days="4">
       <Modifier stat="roster_capacity" value="1" kind="flat" />
-      <Modifier stat="band_unit_cap" value="2" kind="flat" />
+      <Modifier stat="band_unit_cap" value="1" kind="flat" />
     </Tier>
     <Tier gold="4000" days="6">
       <Modifier stat="roster_capacity" value="2" kind="flat" />
-      <Modifier stat="band_unit_cap" value="4" kind="flat" />
+      <Modifier stat="band_unit_cap" value="2" kind="flat" />
     </Tier>
     <Tier gold="8000" days="8">
       <Modifier stat="roster_capacity" value="3" kind="flat" />
-      <Modifier stat="band_unit_cap" value="8" kind="flat" />
+      <Modifier stat="band_unit_cap" value="3" kind="flat" />
+    </Tier>
+    <Tier gold="14400" days="10">
+      <Modifier stat="roster_capacity" value="4" kind="flat" />
+      <Modifier stat="band_unit_cap" value="4" kind="flat" />
+    </Tier>
+    <Tier gold="25600" days="12">
+      <Modifier stat="roster_capacity" value="5" kind="flat" />
+      <Modifier stat="band_unit_cap" value="5" kind="flat" />
     </Tier>
 
     <Attachment id="loa:guard_posts" gold="800" days="2" art="LOA/LoaArt/attachment/guard_posts" officer="loa:captain_of_the_guard"
@@ -80,6 +132,41 @@
                 name="{=loa_camp_att_drill_posts_name}Drill posts"
                 description="{=loa_camp_att_drill_posts_text}Posts and dummies for daily drill: fresh men learn faster, so bands cost less to refill. Opens the master-at-arms post.">
       <Modifier stat="band_refill_cost" value="-0.05" />
+    </Attachment>
+    <Attachment id="loa:shield_wall_yard" gold="1200" days="3" art="LOA/LoaArt/attachment/shield_wall_yard" officer="loa:shield_sergeant"
+                name="{=loa_camp_att_shield_wall_yard_name}Shield-wall yard"
+                description="{=loa_camp_att_shield_wall_yard_text}A beaten-earth yard where the foot practise locking shields and holding a line.">
+      <Modifier stat="troop_damage_taken_infantry" value="-0.08" />
+      <Modifier stat="battle_deaths_infantry" value="-0.05" />
+    </Attachment>
+    <Attachment id="loa:archery_butts" gold="1200" days="3" art="LOA/LoaArt/attachment/archery_butts" officer="loa:master_bowman"
+                name="{=loa_camp_att_archery_butts_name}Archery butts"
+                description="{=loa_camp_att_archery_butts_text}Straw butts at sixty, a hundred and a hundred and fifty paces. Archers who shoot every day shoot well.">
+      <Modifier stat="troop_damage_archers" value="0.08" />
+      <Modifier stat="battle_deaths_archers" value="-0.05" />
+    </Attachment>
+    <Attachment id="loa:horse_lines" gold="1400" days="3" art="LOA/LoaArt/attachment/horse_lines" officer="loa:master_of_horse"
+                name="{=loa_camp_att_horse_lines_name}Horse lines"
+                description="{=loa_camp_att_horse_lines_text}Picket lines, grooms and a riding ground, so the horsemen drill as often as the foot.">
+      <Modifier stat="troop_damage_cavalry" value="0.08" />
+      <Modifier stat="battle_deaths_cavalry" value="-0.05" />
+    </Attachment>
+    <Attachment id="loa:riding_range" gold="1400" days="3" art="LOA/LoaArt/attachment/riding_range"
+                name="{=loa_camp_att_riding_range_name}Riding range"
+                description="{=loa_camp_att_riding_range_text}Targets set along a galloping track, for men who loose arrows from the saddle.">
+      <Modifier stat="troop_damage_horse_archers" value="0.08" />
+      <Modifier stat="battle_deaths_horse_archers" value="-0.05" />
+    </Attachment>
+    <Attachment id="loa:veterans_mess" gold="1800" days="4" art="LOA/LoaArt/attachment/veterans_mess" officer="loa:champion"
+                name="{=loa_camp_att_veterans_mess_name}Veterans' mess"
+                description="{=loa_camp_att_veterans_mess_text}A tent of their own for the men who have survived the most, with better food and the young ones to fetch it.">
+      <Modifier stat="battle_deaths_veterans" value="-0.10" />
+      <Modifier stat="party_morale" value="2" kind="flat" />
+    </Attachment>
+    <Attachment id="loa:recruiting_table" gold="900" days="2" art="LOA/LoaArt/attachment/recruiting_table"
+                name="{=loa_camp_att_recruiting_table_name}Recruiting table"
+                description="{=loa_camp_att_recruiting_table_text}A table, a ledger and a drummer in every market the company passes. Raising new bands costs less.">
+      <Modifier stat="band_recruit_cost" value="-0.05" />
     </Attachment>
   </Upgrade>
 
@@ -98,11 +185,46 @@
       <Modifier stat="party_healing" value="0.45" />
       <Modifier stat="battle_deaths" value="-0.30" />
     </Tier>
+    <Tier gold="9000" days="9">
+      <Modifier stat="party_healing" value="0.60" />
+      <Modifier stat="battle_deaths" value="-0.40" />
+    </Tier>
+    <Tier gold="16000" days="11">
+      <Modifier stat="party_healing" value="0.75" />
+      <Modifier stat="battle_deaths" value="-0.50" />
+    </Tier>
 
     <Attachment id="loa:herb_carts" gold="900" days="2" art="LOA/LoaArt/attachment/herb_carts" officer="loa:physician"
                 name="{=loa_camp_att_herb_carts_name}Herb carts"
                 description="{=loa_camp_att_herb_carts_text}A cart of dried herbs, poultices and clean linen. Opens the physician post.">
       <Modifier stat="party_healing" value="0.10" />
+    </Attachment>
+    <Attachment id="loa:stretcher_bearers" gold="800" days="2" art="LOA/LoaArt/attachment/stretcher_bearers"
+                name="{=loa_camp_att_stretcher_bearers_name}Stretcher bearers"
+                description="{=loa_camp_att_stretcher_bearers_text}Men whose only job in battle is to carry the fallen out of it.">
+      <Modifier stat="battle_deaths" value="-0.05" />
+    </Attachment>
+    <Attachment id="loa:bonesetters_bench" gold="1000" days="3" art="LOA/LoaArt/attachment/bonesetters_bench"
+                name="{=loa_camp_att_bonesetters_bench_name}Bonesetter's bench"
+                description="{=loa_camp_att_bonesetters_bench_text}Splints, rope and a strong-armed bonesetter for the crushing wounds of the shield wall.">
+      <Modifier stat="battle_deaths_infantry" value="-0.10" />
+    </Attachment>
+    <Attachment id="loa:arrow_pullers" gold="1000" days="3" art="LOA/LoaArt/attachment/arrow_pullers"
+                name="{=loa_camp_att_arrow_pullers_name}Arrow-pullers"
+                description="{=loa_camp_att_arrow_pullers_text}Spoons, tongs and a steady hand for barbed heads. Archers in the skirmish line take the most of them.">
+      <Modifier stat="battle_deaths_archers" value="-0.10" />
+    </Attachment>
+    <Attachment id="loa:farrier_surgeon" gold="1200" days="3" art="LOA/LoaArt/attachment/farrier_surgeon"
+                name="{=loa_camp_att_farrier_surgeon_name}Farrier-surgeon"
+                description="{=loa_camp_att_farrier_surgeon_text}A surgeon who has set as many horses' legs as men's, for riders thrown at the gallop.">
+      <Modifier stat="battle_deaths_cavalry" value="-0.10" />
+      <Modifier stat="battle_deaths_horse_archers" value="-0.10" />
+    </Attachment>
+    <Attachment id="loa:quarantine_tent" gold="900" days="2" art="LOA/LoaArt/attachment/quarantine_tent"
+                name="{=loa_camp_att_quarantine_tent_name}Quarantine tent"
+                description="{=loa_camp_att_quarantine_tent_text}Fevers kept away from the rest of the camp. The sick mend faster and the healthy stay so.">
+      <Modifier stat="party_healing" value="0.05" />
+      <Modifier stat="party_morale" value="2" kind="flat" />
     </Attachment>
   </Upgrade>
 
@@ -118,6 +240,12 @@
     <Tier gold="4000" days="6">
       <Modifier stat="map_sight" value="3" kind="flat" />
     </Tier>
+    <Tier gold="7200" days="8">
+      <Modifier stat="map_sight" value="4" kind="flat" />
+    </Tier>
+    <Tier gold="12800" days="10">
+      <Modifier stat="map_sight" value="5" kind="flat" />
+    </Tier>
 
     <Attachment id="loa:kennels" gold="700" days="2" art="LOA/LoaArt/attachment/kennels" officer="loa:huntsman"
                 name="{=loa_camp_att_kennels_name}Kennels"
@@ -128,6 +256,33 @@
                 name="{=loa_camp_att_climbing_gear_name}Climbing gear"
                 description="{=loa_camp_att_climbing_gear_text}Ropes, hooks and spiked boots for the passes and the marshes. Needs the explorer purpose.">
       <Modifier stat="provisions_terrain_cost" value="-0.15" />
+    </Attachment>
+    <Attachment id="loa:signal_horns" gold="700" days="2" art="LOA/LoaArt/attachment/signal_horns"
+                name="{=loa_camp_att_signal_horns_name}Signal horns"
+                description="{=loa_camp_att_signal_horns_text}Horn calls passed down the column: the company starts and turns without waiting for riders.">
+      <Modifier stat="party_speed" value="0.02" />
+    </Attachment>
+    <Attachment id="loa:outriders_tents" gold="1200" days="3" art="LOA/LoaArt/attachment/outriders_tents"
+                name="{=loa_camp_att_outriders_tents_name}Outriders' tents"
+                description="{=loa_camp_att_outriders_tents_text}Light horsemen who ride ahead and around, and learn to strike and be gone before the enemy closes.">
+      <Modifier stat="troop_damage_taken_horse_archers" value="-0.06" />
+      <Modifier stat="troop_damage_taken_cavalry" value="-0.03" />
+    </Attachment>
+    <Attachment id="loa:hunters_camp" gold="900" days="2" art="LOA/LoaArt/attachment/hunters_camp"
+                name="{=loa_camp_att_hunters_camp_name}Hunters' camp"
+                description="{=loa_camp_att_hunters_camp_text}Hunters who range ahead and bring back game, so the company eats less of its own stores.">
+      <Modifier stat="provisions_use" value="-0.05" />
+    </Attachment>
+    <Attachment id="loa:mapmakers_table" gold="1100" days="3" art="LOA/LoaArt/attachment/mapmakers_table"
+                name="{=loa_camp_att_mapmakers_table_name}Map-maker's table"
+                description="{=loa_camp_att_mapmakers_table_text}Sketch maps of every ford and pass, drawn by the scouts and kept in order.">
+      <Modifier stat="provisions_terrain_cost" value="-0.10" />
+      <Modifier stat="party_speed" value="0.01" />
+    </Attachment>
+    <Attachment id="loa:skirmish_range" gold="1100" days="3" art="LOA/LoaArt/attachment/skirmish_range"
+                name="{=loa_camp_att_skirmish_range_name}Skirmish range"
+                description="{=loa_camp_att_skirmish_range_text}A broken field of stumps and ditches where archers practise shooting from cover.">
+      <Modifier stat="troop_damage_taken_archers" value="-0.08" />
     </Attachment>
   </Upgrade>
 
@@ -142,6 +297,12 @@
     </Tier>
     <Tier gold="7000" days="8">
       <Modifier stat="battle_gold" value="0.30" />
+    </Tier>
+    <Tier gold="12600" days="10">
+      <Modifier stat="battle_gold" value="0.40" />
+    </Tier>
+    <Tier gold="22400" days="12">
+      <Modifier stat="battle_gold" value="0.50" />
     </Tier>
 
     <Attachment id="loa:ledger_clerks" gold="1200" days="3" art="LOA/LoaArt/attachment/ledger_clerks" officer="loa:paymaster"
@@ -158,6 +319,31 @@
                 name="{=loa_camp_att_letters_of_claim_name}Letters of claim"
                 description="{=loa_camp_att_letters_of_claim_text}Sealed letters naming the company the servant of a rightful claim. Needs the legitimist purpose.">
       <Modifier stat="contract_prestige" value="0.10" />
+    </Attachment>
+    <Attachment id="loa:loot_wagons" gold="1000" days="2" art="LOA/LoaArt/attachment/loot_wagons"
+                name="{=loa_camp_att_loot_wagons_name}Loot wagons"
+                description="{=loa_camp_att_loot_wagons_text}Empty wagons brought to every battle, so nothing worth taking is left on the field.">
+      <Modifier stat="battle_loot" value="0.10" />
+    </Attachment>
+    <Attachment id="loa:iron_strongbox" gold="1300" days="3" art="LOA/LoaArt/attachment/iron_strongbox"
+                name="{=loa_camp_att_iron_strongbox_name}Iron strongbox"
+                description="{=loa_camp_att_iron_strongbox_text}A chest bolted to the paymaster's wagon. Less of the battle purse goes missing between field and ledger.">
+      <Modifier stat="battle_gold" value="0.05" />
+    </Attachment>
+    <Attachment id="loa:banner_fund" gold="1500" days="3" art="LOA/LoaArt/attachment/banner_fund"
+                name="{=loa_camp_att_banner_fund_name}Banner fund"
+                description="{=loa_camp_att_banner_fund_text}Silver set aside for new banners, fine harness and gifts at the right feasts. The company's name travels.">
+      <Modifier stat="prestige_gain" value="0.05" />
+    </Attachment>
+    <Attachment id="loa:prowess_bounty" gold="1600" days="4" art="LOA/LoaArt/attachment/prowess_bounty"
+                name="{=loa_camp_att_prowess_bounty_name}Bounty for prowess"
+                description="{=loa_camp_att_prowess_bounty_text}A purse for the man who does the most in each battle. The old hands compete hardest for it.">
+      <Modifier stat="troop_damage_veterans" value="0.06" />
+    </Attachment>
+    <Attachment id="loa:repair_fund" gold="1200" days="3" art="LOA/LoaArt/attachment/repair_fund"
+                name="{=loa_camp_att_repair_fund_name}Repair fund"
+                description="{=loa_camp_att_repair_fund_text}Gold kept back for the smiths and jewellers who mend the company's treasures.">
+      <Modifier stat="artifact_repair_cost" value="-0.15" />
     </Attachment>
   </Upgrade>
 
@@ -320,4 +506,152 @@
            description="{=loa_officer_spymaster_text}Runs the company's eyes and ears: the secrets of the great come to light.">
     <Modifier stat="secret_reveal" min="1" max="10" kind="flat" />
   </Officer>
+  <Officer id="loa:messenger" order="100" skill="Charm" second_skill="Riding" upgrade="loa:command_tent" tier="1" messenger="true"
+           art="LOA/LoaArt/contracts/missive" name="{=loa_officer_messenger_name}Messenger"
+           description="{=loa_officer_messenger_text}Carries your letters to notables and arranges an audience. Assign a hero from your party to send a message." />
+  <!-- Combat officers (batch 5): bonuses in field battles for the heroes in the party, the troops and the horses.
+       Some only serve a company with the right purpose. Simulated battles don't use them. -->
+  <Officer id="loa:sword_master" upgrade="loa:barracks_tents" tier="2" order="110" skill="OneHanded" second_skill="Athletics" traits="Valor" art="LOA/LoaArt/officer/sword_master"
+           name="{=loa_officer_sword_master_name}Sword master"
+           description="{=loa_officer_sword_master_text}Spars with every hero in the company until their blades move without thought: better one-handed skill and harder sword cuts.">
+    <Modifier stat="party_hero_skill_one_handed" min="0.02" max="0.20" />
+    <Modifier stat="swing_damage_one_handed" min="0.02" max="0.10" />
+  </Officer>
+  <Officer id="loa:champion" order="120" skill="TwoHanded" second_skill="Athletics" traits="Valor" purpose="loa:freebooter loa:brigand" art="LOA/LoaArt/officer/champion"
+           name="{=loa_officer_champion_name}Champion"
+           description="{=loa_officer_champion_text}The company's biggest brawler teaches its heroes to swing the great blade: better two-handed skill and heavier two-handed blows.">
+    <Modifier stat="party_hero_skill_two_handed" min="0.02" max="0.20" />
+    <Modifier stat="swing_damage_two_handed" min="0.02" max="0.12" />
+  </Officer>
+  <Officer id="loa:bodyguard_captain" upgrade="loa:barracks_tents" tier="4" order="130" skill="Athletics" second_skill="OneHanded" traits="Honor" purpose="loa:legitimist loa:mercenary" art="LOA/LoaArt/officer/bodyguard_captain"
+           name="{=loa_officer_bodyguard_captain_name}Bodyguard captain"
+           description="{=loa_officer_bodyguard_captain_text}Keeps a ring of shields around the company's heroes: every hero in the party has more health.">
+    <Modifier stat="party_hero_hit_points" min="5" max="40" kind="flat" />
+  </Officer>
+  <Officer id="loa:shield_sergeant" order="140" skill="Leadership" second_skill="OneHanded" traits="Valor" purpose="loa:mercenary loa:legitimist" art="LOA/LoaArt/officer/shield_sergeant"
+           name="{=loa_officer_shield_sergeant_name}Shield sergeant"
+           description="{=loa_officer_shield_sergeant_text}Hardens the foot soldiers in the line: infantry troops have more health.">
+    <Modifier stat="troop_hit_points_infantry" min="2" max="20" kind="flat" />
+  </Officer>
+  <Officer id="loa:pike_master" upgrade="loa:barracks_tents" tier="3" order="150" skill="Polearm" second_skill="Leadership" purpose="loa:mercenary" art="LOA/LoaArt/officer/pike_master"
+           name="{=loa_officer_pike_master_name}Pike master"
+           description="{=loa_officer_pike_master_text}Drills the pike square until it moves as one: polearms thrust and sweep harder, and the heroes handle them better.">
+    <Modifier stat="thrust_damage_polearm" min="0.02" max="0.15" />
+    <Modifier stat="swing_damage_polearm" min="0.02" max="0.10" />
+    <Modifier stat="party_hero_skill_polearm" min="0.02" max="0.15" />
+  </Officer>
+  <Officer id="loa:master_of_horse" order="160" skill="Riding" second_skill="Leadership" purpose="loa:explorer loa:legitimist" art="LOA/LoaArt/officer/master_of_horse"
+           name="{=loa_officer_master_of_horse_name}Master of horse"
+           description="{=loa_officer_master_of_horse_text}Picks, shoes and trains the company's horses: faster mounts, sturdier riders and heroes who ride better.">
+    <Modifier stat="cavalry_mount_speed" min="0.01" max="0.10" />
+    <Modifier stat="party_hero_skill_riding" min="0.02" max="0.15" />
+    <Modifier stat="troop_hit_points_cavalry" min="1" max="10" kind="flat" />
+  </Officer>
+  <Officer id="loa:master_bowman" order="170" skill="Bow" second_skill="Scouting" purpose="loa:explorer loa:brigand" art="LOA/LoaArt/officer/master_bowman"
+           name="{=loa_officer_master_bowman_name}Master bowman"
+           description="{=loa_officer_master_bowman_text}Sets up the butts every evening: heroes shoot better and the archers hit harder.">
+    <Modifier stat="party_hero_skill_bow" min="0.02" max="0.20" />
+    <Modifier stat="troop_damage_archers" min="0.02" max="0.10" />
+  </Officer>
+  <!-- First names by culture (notes batch after C25): a company with no name yet takes "The {first} {second}"
+       from its leader's culture, or from "any" if the culture has none. A purpose's themed name replaces it later
+       unless the player names the company. -->
+  <CultureNames id="loa:names_empire" culture="empire" setting="calradia">
+    <NameWord part="first" text="{=loa_camp_cname_empire_first_purple}Purple" />
+    <NameWord part="first" text="{=loa_camp_cname_empire_first_imperial}Imperial" />
+    <NameWord part="first" text="{=loa_camp_cname_empire_first_iron}Iron" />
+    <NameWord part="first" text="{=loa_camp_cname_empire_first_gilded}Gilded" />
+    <NameWord part="first" text="{=loa_camp_cname_empire_first_eagle}Eagle" />
+    <NameWord part="first" text="{=loa_camp_cname_empire_first_legions}Legion's" />
+    <NameWord part="second" text="{=loa_camp_cname_empire_second_eagles}Eagles" />
+    <NameWord part="second" text="{=loa_camp_cname_empire_second_legion}Legion" />
+    <NameWord part="second" text="{=loa_camp_cname_empire_second_cohort}Cohort" />
+    <NameWord part="second" text="{=loa_camp_cname_empire_second_standard}Standard" />
+    <NameWord part="second" text="{=loa_camp_cname_empire_second_guard}Guard" />
+    <NameWord part="second" text="{=loa_camp_cname_empire_second_sons}Sons" />
+  </CultureNames>
+  <CultureNames id="loa:names_sturgia" culture="sturgia" setting="calradia">
+    <NameWord part="first" text="{=loa_camp_cname_sturgia_first_grey}Grey" />
+    <NameWord part="first" text="{=loa_camp_cname_sturgia_first_frost}Frost" />
+    <NameWord part="first" text="{=loa_camp_cname_sturgia_first_northern}Northern" />
+    <NameWord part="first" text="{=loa_camp_cname_sturgia_first_bear}Bear" />
+    <NameWord part="first" text="{=loa_camp_cname_sturgia_first_wolf}Wolf" />
+    <NameWord part="first" text="{=loa_camp_cname_sturgia_first_winter}Winter" />
+    <NameWord part="second" text="{=loa_camp_cname_sturgia_second_wolves}Wolves" />
+    <NameWord part="second" text="{=loa_camp_cname_sturgia_second_axes}Axes" />
+    <NameWord part="second" text="{=loa_camp_cname_sturgia_second_bears}Bears" />
+    <NameWord part="second" text="{=loa_camp_cname_sturgia_second_druzhina}Druzhina" />
+    <NameWord part="second" text="{=loa_camp_cname_sturgia_second_ravens}Ravens" />
+    <NameWord part="second" text="{=loa_camp_cname_sturgia_second_oars}Oars" />
+  </CultureNames>
+  <CultureNames id="loa:names_aserai" culture="aserai" setting="calradia">
+    <NameWord part="first" text="{=loa_camp_cname_aserai_first_desert}Desert" />
+    <NameWord part="first" text="{=loa_camp_cname_aserai_first_golden}Golden" />
+    <NameWord part="first" text="{=loa_camp_cname_aserai_first_sand}Sand" />
+    <NameWord part="first" text="{=loa_camp_cname_aserai_first_sun}Sun" />
+    <NameWord part="first" text="{=loa_camp_cname_aserai_first_falcon}Falcon" />
+    <NameWord part="first" text="{=loa_camp_cname_aserai_first_scarlet}Scarlet" />
+    <NameWord part="second" text="{=loa_camp_cname_aserai_second_falcons}Falcons" />
+    <NameWord part="second" text="{=loa_camp_cname_aserai_second_scorpions}Scorpions" />
+    <NameWord part="second" text="{=loa_camp_cname_aserai_second_riders}Riders" />
+    <NameWord part="second" text="{=loa_camp_cname_aserai_second_caravan}Caravan" />
+    <NameWord part="second" text="{=loa_camp_cname_aserai_second_spears}Spears" />
+    <NameWord part="second" text="{=loa_camp_cname_aserai_second_jackals}Jackals" />
+  </CultureNames>
+  <CultureNames id="loa:names_vlandia" culture="vlandia" setting="calradia">
+    <NameWord part="first" text="{=loa_camp_cname_vlandia_first_red}Red" />
+    <NameWord part="first" text="{=loa_camp_cname_vlandia_first_lion}Lion" />
+    <NameWord part="first" text="{=loa_camp_cname_vlandia_first_golden}Golden" />
+    <NameWord part="first" text="{=loa_camp_cname_vlandia_first_iron}Iron" />
+    <NameWord part="first" text="{=loa_camp_cname_vlandia_first_silver}Silver" />
+    <NameWord part="first" text="{=loa_camp_cname_vlandia_first_black}Black" />
+    <NameWord part="second" text="{=loa_camp_cname_vlandia_second_lances}Lances" />
+    <NameWord part="second" text="{=loa_camp_cname_vlandia_second_lions}Lions" />
+    <NameWord part="second" text="{=loa_camp_cname_vlandia_second_knights}Knights" />
+    <NameWord part="second" text="{=loa_camp_cname_vlandia_second_banner}Banner" />
+    <NameWord part="second" text="{=loa_camp_cname_vlandia_second_company}Company" />
+    <NameWord part="second" text="{=loa_camp_cname_vlandia_second_crowns}Crowns" />
+  </CultureNames>
+  <CultureNames id="loa:names_battania" culture="battania" setting="calradia">
+    <NameWord part="first" text="{=loa_camp_cname_battania_first_green}Green" />
+    <NameWord part="first" text="{=loa_camp_cname_battania_first_oak}Oak" />
+    <NameWord part="first" text="{=loa_camp_cname_battania_first_highland}Highland" />
+    <NameWord part="first" text="{=loa_camp_cname_battania_first_stag}Stag" />
+    <NameWord part="first" text="{=loa_camp_cname_battania_first_mist}Mist" />
+    <NameWord part="first" text="{=loa_camp_cname_battania_first_thorn}Thorn" />
+    <NameWord part="second" text="{=loa_camp_cname_battania_second_stags}Stags" />
+    <NameWord part="second" text="{=loa_camp_cname_battania_second_fians}Fians" />
+    <NameWord part="second" text="{=loa_camp_cname_battania_second_hounds}Hounds" />
+    <NameWord part="second" text="{=loa_camp_cname_battania_second_oaks}Oaks" />
+    <NameWord part="second" text="{=loa_camp_cname_battania_second_thorns}Thorns" />
+    <NameWord part="second" text="{=loa_camp_cname_battania_second_glen}Glen" />
+  </CultureNames>
+  <CultureNames id="loa:names_khuzait" culture="khuzait" setting="calradia">
+    <NameWord part="first" text="{=loa_camp_cname_khuzait_first_steppe}Steppe" />
+    <NameWord part="first" text="{=loa_camp_cname_khuzait_first_blue}Blue" />
+    <NameWord part="first" text="{=loa_camp_cname_khuzait_first_white}White" />
+    <NameWord part="first" text="{=loa_camp_cname_khuzait_first_sky}Sky" />
+    <NameWord part="first" text="{=loa_camp_cname_khuzait_first_horse}Horse" />
+    <NameWord part="first" text="{=loa_camp_cname_khuzait_first_storm}Storm" />
+    <NameWord part="second" text="{=loa_camp_cname_khuzait_second_riders}Riders" />
+    <NameWord part="second" text="{=loa_camp_cname_khuzait_second_horde}Horde" />
+    <NameWord part="second" text="{=loa_camp_cname_khuzait_second_arrows}Arrows" />
+    <NameWord part="second" text="{=loa_camp_cname_khuzait_second_hawks}Hawks" />
+    <NameWord part="second" text="{=loa_camp_cname_khuzait_second_horses}Horses" />
+    <NameWord part="second" text="{=loa_camp_cname_khuzait_second_wind}Wind" />
+  </CultureNames>
+  <CultureNames id="loa:names_any" culture="any">
+    <NameWord part="first" text="{=loa_camp_cname_any_first_free}Free" />
+    <NameWord part="first" text="{=loa_camp_cname_any_first_wandering}Wandering" />
+    <NameWord part="first" text="{=loa_camp_cname_any_first_black}Black" />
+    <NameWord part="first" text="{=loa_camp_cname_any_first_lucky}Lucky" />
+    <NameWord part="first" text="{=loa_camp_cname_any_first_last}Last" />
+    <NameWord part="first" text="{=loa_camp_cname_any_first_broken}Broken" />
+    <NameWord part="second" text="{=loa_camp_cname_any_second_company}Company" />
+    <NameWord part="second" text="{=loa_camp_cname_any_second_swords}Swords" />
+    <NameWord part="second" text="{=loa_camp_cname_any_second_band}Band" />
+    <NameWord part="second" text="{=loa_camp_cname_any_second_banners}Banners" />
+    <NameWord part="second" text="{=loa_camp_cname_any_second_shields}Shields" />
+    <NameWord part="second" text="{=loa_camp_cname_any_second_spears}Spears" />
+  </CultureNames>
 </Camp>

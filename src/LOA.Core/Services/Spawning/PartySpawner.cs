@@ -22,6 +22,12 @@ namespace LOA.Services.Spawning
         /// <summary>The owner's tier, 1 or more. Each tier above 1 makes the party a quarter bigger.</summary>
         public int Tier { get; set; } = 1;
 
+        /// <summary>Scale the troop quality for spawned opponents in combat contracts.</summary>
+        public bool ContractOpponent { get; set; }
+
+        /// <summary>Use the player's ready headcount and a similar troop tier for a dilemma ambush.</summary>
+        public bool MatchPlayer { get; set; }
+
         /// <summary>Where to spawn around. Null for the player's party.</summary>
         public MapPoint? Near { get; set; }
 
@@ -34,7 +40,7 @@ namespace LOA.Services.Spawning
         /// <summary>Overrides the template's lifetime in days, e.g. so a contract's parties outlast the contract.</summary>
         public double? LifetimeDays { get; set; }
 
-        /// <summary>For a faction party: the settlement whose owner clan it serves. Ignored for bandits.</summary>
+        /// <summary>The settlement whose clan a faction party serves, or whose culture supplies fallback contract recruits.</summary>
         public string? FactionSettlementId { get; set; }
     }
 
@@ -142,7 +148,17 @@ namespace LOA.Services.Spawning
             }
 
             var faction = template.Allegiance == SpawnAllegiance.Faction;
-            if (faction && string.IsNullOrEmpty(request.FactionSettlementId))
+            var factionTown = request.FactionSettlementId;
+            if (faction && request.MatchPlayer && _world.PlayerPosition is MapPoint player)
+            {
+                factionTown = _world.NearestHostileTown(player);
+                if (factionTown == null || _world.SettlementPosition(factionTown) is not MapPoint town || player.DistanceTo(town) > 70f)
+                {
+                    return SpawnResult.Fail("there is no nearby town of a faction at war with the player");
+                }
+            }
+
+            if (faction && string.IsNullOrEmpty(factionTown))
             {
                 return SpawnResult.Fail($"{template.Id} is a faction party, so it needs the settlement whose clan it serves");
             }
@@ -182,7 +198,7 @@ namespace LOA.Services.Spawning
             if (pool.Count == 0 && faction)
             {
                 // A faction party with no troops of its own takes the settlement culture's.
-                pool.AddRange(_world.SettlementCultureTroops(request.FactionSettlementId!) ?? Array.Empty<SpawnTroop>());
+                pool.AddRange(_world.SettlementCultureTroops(factionTown!) ?? Array.Empty<SpawnTroop>());
             }
 
             if (pool.Count == 0)
@@ -208,15 +224,33 @@ namespace LOA.Services.Spawning
                 }
             }
 
-            var size = SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, request.Tier);
-            var troops = SpawnMath.RollTroops(pool, size, _random);
+            IReadOnlyList<KeyValuePair<string, int>>? troops;
+            if (request.MatchPlayer)
+            {
+                var force = _world.PlayerFightingForce;
+                var size = Math.Max(template.MinSize, Math.Min(template.MaxSize, force.Ready));
+                var options = pool.Concat(TrainedTroops(pool, force.TypicalTier)).GroupBy(t => t.TroopId).Select(g => g.First()).ToList();
+                var gap = options.Min(t => Math.Abs(_world.TroopTier(t.TroopId) - force.TypicalTier));
+                troops = SpawnMath.RollTroops(options.Where(t => Math.Abs(_world.TroopTier(t.TroopId) - force.TypicalTier) == gap).ToList(), size, _random);
+            }
+            else
+            {
+                var size = SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, request.Tier);
+                troops = request.ContractOpponent && request.Tier > 1
+                    ? RollContractTroops(pool, size, request.Tier, factionTown)
+                    : SpawnMath.RollTroops(pool, size, _random);
+            }
+            if (troops == null)
+            {
+                return SpawnResult.Fail($"{template.Id} has no trained troops for a tier {request.Tier} contract in this game", warnings);
+            }
             var now = _clock.Now;
             var lifetime = request.LifetimeDays is double days && days > 0 ? days : template.LifetimeDays;
             var expires = now + lifetime;
             var order = new PartyOrder(PartyIdPrefix + LocalName(template.Id), template.ClanId, template.Name, troops, position,
                 template.Tracked, expires, behaviour);
             var partyId = faction
-                ? _world.CreateFactionParty(order, request.FactionSettlementId!, out var error)
+                ? _world.CreateFactionParty(order, factionTown!, out var error)
                 : _world.CreateBanditParty(order, out error);
             if (partyId == null)
             {
@@ -227,6 +261,66 @@ namespace LOA.Services.Spawning
             _registry.Add(record);
             Drive(record);
             return SpawnResult.Success(record, troops.Sum(t => t.Value), warnings);
+        }
+
+        private IReadOnlyList<KeyValuePair<string, int>>? RollContractTroops(IReadOnlyList<SpawnTroop> pool, int size, int tier, string? townId)
+        {
+            var minimumTier = Math.Min(5, tier);
+            var trained = TrainedTroops(pool, minimumTier);
+            if (trained.Count == 0 && townId != null)
+            {
+                // Looter-only templates can draw trained renegades from the posting town's culture.
+                var culture = _world.SettlementCultureTroops(townId) ?? Array.Empty<SpawnTroop>();
+                trained = TrainedTroops(culture, minimumTier);
+                if (trained.Count == 0 && minimumTier > 3)
+                {
+                    trained = TrainedTroops(pool.Concat(culture), 3);
+                }
+            }
+
+            if (trained.Count == 0)
+            {
+                return null;
+            }
+
+            var recruits = tier == 2 ? pool.Where(t => t.TroopId == "looter" || _world.TroopTier(t.TroopId) < 2).ToList() : new List<SpawnTroop>();
+            var recruitCount = recruits.Count == 0 ? 0 : Math.Min(3, size / 7);
+            return SpawnMath.RollTroops(trained, size - recruitCount, _random)
+                .Concat(SpawnMath.RollTroops(recruits, recruitCount, _random))
+                .OrderByDescending(t => t.Value).ThenBy(t => t.Key, StringComparer.Ordinal).ToList();
+        }
+
+        private List<SpawnTroop> TrainedTroops(IEnumerable<SpawnTroop> roots, int minimumTier)
+        {
+            var trained = new List<SpawnTroop>();
+            foreach (var root in roots.Where(t => t.TroopId != "looter"))
+            {
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                var pending = new Queue<string>();
+                pending.Enqueue(root.TroopId);
+                while (pending.Count > 0)
+                {
+                    var troop = pending.Dequeue();
+                    if (troop == "looter" || !seen.Add(troop))
+                    {
+                        continue;
+                    }
+
+                    if (_world.TroopTier(troop) >= minimumTier)
+                    {
+                        trained.Add(new SpawnTroop(troop, root.Weight));
+                    }
+                    else
+                    {
+                        foreach (var upgrade in _world.TroopUpgrades(troop))
+                        {
+                            pending.Enqueue(upgrade);
+                        }
+                    }
+                }
+            }
+
+            return trained;
         }
 
         /// <summary>
@@ -297,8 +391,10 @@ namespace LOA.Services.Spawning
                 return false;
             }
 
+            // End first: destroying the party fires the game's MobilePartyDestroyed, which would end it as Defeated.
+            var ended = _registry.End(partyId, SpawnEndReason.Arrived);
             _world.Destroy(partyId);
-            return _registry.End(partyId, SpawnEndReason.Arrived);
+            return ended;
         }
 
         /// <summary>
@@ -396,7 +492,12 @@ namespace LOA.Services.Spawning
                     var position = _world.PartyPosition(record.PartyId);
                     if (player != null && position != null && position.Value.DistanceTo(player.Value) <= record.Radius)
                     {
-                        _world.GoTo(record.PartyId, _world.AccessiblePoint(SpawnMath.FleePoint(position.Value, player.Value, record.Radius * FleeFactor)));
+                        // Batch 3: a flee point out at sea would leave the party stuck on the shore; it holds instead.
+                        var flee = _world.AccessiblePoint(SpawnMath.FleePoint(position.Value, player.Value, record.Radius * FleeFactor));
+                        if (_world.IsLand(flee))
+                        {
+                            _world.GoTo(record.PartyId, flee);
+                        }
                     }
                     else if (first)
                     {
@@ -417,8 +518,9 @@ namespace LOA.Services.Spawning
                     }
                     else if (at != null && at.Value.DistanceTo(gate.Value) <= ArrivalDistance)
                     {
-                        _world.Destroy(record.PartyId);
+                        // End first, as in OnSettlementEntered, so the destroy isn't taken for a defeat.
                         _registry.End(record.PartyId, SpawnEndReason.Arrived);
+                        _world.Destroy(record.PartyId);
                     }
                     else if (first)
                     {
@@ -437,9 +539,10 @@ namespace LOA.Services.Spawning
         }
 
         /// <summary>
-        /// A standable point at the template's distance from the centre, clear of every settlement. Each failed try
-        /// turns to a new angle and looks a little further out. If none is clear it takes the furthest from any
-        /// settlement and warns.
+        /// A standable point on land at the template's distance from the centre, clear of every settlement. Each failed
+        /// try turns to a new angle and looks a little further out. A point at sea never counts (batch 3: near a
+        /// coastal town half the circle is water). If none is clear it takes the land point furthest from any
+        /// settlement and warns; if none is on land, the centre.
         /// </summary>
         private MapPoint ClearSpawnPoint(MapPoint centre, SpawnTemplate template, List<string> warnings)
         {
@@ -448,6 +551,11 @@ namespace LOA.Services.Spawning
             for (var i = 0; i < SpawnPointTries; i++)
             {
                 var point = _world.AccessiblePoint(SpawnMath.PointAround(centre, template.Distance + (i * SpawnPointStep), _random));
+                if (!_world.IsLand(point))
+                {
+                    continue;
+                }
+
                 var clearance = _world.DistanceToNearestSettlement(point);
                 if (clearance >= SettlementClearance)
                 {
@@ -459,6 +567,12 @@ namespace LOA.Services.Spawning
                     best = point;
                     bestClearance = clearance;
                 }
+            }
+
+            if (bestClearance == float.MinValue)
+            {
+                warnings.Add($"{template.Id}: found no spawn point on land near {centre}; using the centre");
+                return _world.AccessiblePoint(centre);
             }
 
             warnings.Add($"{template.Id}: found no spawn point clear of settlements near {centre}; using the clearest");

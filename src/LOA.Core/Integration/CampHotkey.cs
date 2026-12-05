@@ -23,6 +23,29 @@ namespace LOA.Integration
 
         private static bool _failed;
 
+        /// <summary>
+        /// True when the camp key, or the camp button on the map bar, has something to open. Batch 4 note 1: a
+        /// landed lord's camp key opens the lord's camp, which needs Landing, not Bands.
+        /// </summary>
+        public static bool Usable =>
+            Campaign.Current != null && LoaServices.IsReady
+            && (LoaServices.Settings.BandsEnabled || (LoaServices.Settings.LandingEnabled && !GameClans.IsAdventurer(Clan.PlayerClan)));
+
+        /// <summary>
+        /// Opens the camp the player has: the lord's camp menu for a landed lord, else the camp screen, or the camp
+        /// menu with the camp screen switch off. The menus only open on the open map. Returns why nothing opened, or
+        /// null. Shared by the X key and the map bar's camp button (batch 5), so both open the same thing.
+        /// </summary>
+        public static string? Open(MapScreen map)
+        {
+            var lord = LoaServices.Settings.LandingEnabled && !GameClans.IsAdventurer(Clan.PlayerClan);
+            return lord
+                ? map.IsInMenu ? null : LOA.Systems.Landing.LordCampMenu.TryOpen()
+                : LoaServices.Settings.CampScreenEnabled
+                    ? CampScreenView.TryOpen()
+                    : map.IsInMenu ? null : CampMenu.TryOpen();
+        }
+
         public static void Tick()
         {
             if (_failed)
@@ -32,7 +55,7 @@ namespace LOA.Integration
 
             try
             {
-                if (Campaign.Current == null || !LoaServices.IsReady || !LoaServices.Settings.BandsEnabled)
+                if (!Usable)
                 {
                     return;
                 }
@@ -54,9 +77,7 @@ namespace LOA.Integration
                     return;
                 }
 
-                var reason = LoaServices.Settings.CampScreenEnabled
-                    ? CampScreenView.TryOpen()
-                    : map.IsInMenu ? null : CampMenu.TryOpen();
+                var reason = Open(map);
                 if (reason != null)
                 {
                     LoaLog.Info("Bands", $"Camp hotkey: {reason}");

@@ -136,6 +136,7 @@ namespace LOA.UI.Events
                 Campaign.Current.TimeControlMode = CampaignTimeControlMode.Stop;
                 Campaign.Current.SetTimeControlModeLock(true);
                 UISoundsHelper.PlayUISound("event:/ui/notification/quest_start");
+                _dataSource.BeginEntrance();
                 LoaLog.Info(EventService.SystemName, $"Opened the event window for {_request.Pending.Template.Id}");
             }
             catch (Exception ex)
@@ -167,7 +168,7 @@ namespace LOA.UI.Events
         protected override bool IsEscaped()
         {
             // On an outcome Esc is Continue: it closes an event, or turns a dialogue's page.
-            if (_dataSource?.IsResult == true && !_closing)
+            if (!_closing && _dataSource is { IsResult: true, IsTurning: false })
             {
                 EscapeContinue();
             }
@@ -217,7 +218,10 @@ namespace LOA.UI.Events
         {
             try
             {
-                if (_layer != null && !_closing && _dataSource?.IsResult == true && _layer.Input.IsHotKeyReleased("Exit"))
+                // MapScreen may tick a view more than once a frame. The slide runs on
+                // the wall clock, so that does no harm.
+                _dataSource?.Tick();
+                if (_layer != null && !_closing && _dataSource is { IsResult: true, IsTurning: false } && _layer.Input.IsHotKeyReleased("Exit"))
                 {
                     UISoundsHelper.PlayUISound("event:/ui/default");
                     EscapeContinue();

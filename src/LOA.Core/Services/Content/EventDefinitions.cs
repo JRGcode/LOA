@@ -22,7 +22,9 @@ namespace LOA.Services.Content
     ///       &lt;ShowIf/&gt; &lt;ValidIf/&gt;
     ///       &lt;Check skill="Athletics" difficulty="60" [target="scope"] [traitStep="10"]/&gt;
     ///       &lt;Effects/&gt; &lt;OnFailure/&gt;
+    ///       &lt;Pose who="player|actor" [pose="confident"] [face="convo_delighted"] [reaction="positive"] [action="act_cheer_1"] [when="always|success|failure"]/&gt;
     ///     &lt;/Option&gt;
+    ///     &lt;Pose who="player|actor" [pose="aggressive"] [face="convo_annoyed"] [reaction="negative"]/&gt;
     ///   &lt;/Event&gt;
     /// &lt;/Events&gt;
     /// </code>
@@ -221,6 +223,7 @@ namespace LOA.Services.Content
             ICondition? showIf = null;
             var scopes = new List<EventScopeTemplate>();
             var options = new List<EventOptionTemplate>();
+            var poses = new List<EventPose>();
             foreach (var child in element.Elements())
             {
                 var childLine = ScriptParser.LineOf(child);
@@ -260,9 +263,16 @@ namespace LOA.Services.Content
                         }
 
                         break;
+                    case EventPoses.PoseElement:
+                        if (EventPoses.Read(child, where, file, childLine, issues, onOption: false) is { } pose)
+                        {
+                            poses.Add(pose);
+                        }
+
+                        break;
                     default:
                         issues.Add(new ContentIssue(file, childLine,
-                            $"<{child.Name.LocalName}> can't go in <{EventElement}>. Use <{ShowIfElement}>, <{ScopeElement}> or <{OptionElement}>"));
+                            $"<{child.Name.LocalName}> can't go in <{EventElement}>. Use <{ShowIfElement}>, <{ScopeElement}>, <{OptionElement}> or <{EventPoses.PoseElement}>"));
                         break;
                 }
             }
@@ -303,9 +313,17 @@ namespace LOA.Services.Content
                 }
             }
 
+            if (poses.Any(p => p.Who == PoseTarget.Actor) && actor == null)
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: a <{EventPoses.PoseElement} who=\"actor\"> needs actor=\"...\" on the event", isWarning: true));
+            }
+
             var references = parser.References.Skip(firstReference).ToList();
             return new EventTemplate(id, category, trigger, weight, cooldown, title, text, Attr(element, "art"), Attr(element, "icon"),
-                actor, Attr(element, "setting"), showIf, scopes, options, references);
+                actor, Attr(element, "setting"), showIf, scopes, options, references)
+            {
+                Poses = poses,
+            };
         }
 
         private static EventScopeTemplate? ReadScope(XElement element, string where, string file, int line, List<ContentIssue> issues, ScriptParser parser)
@@ -383,6 +401,7 @@ namespace LOA.Services.Content
             EventCheckTemplate? check = null;
             IReadOnlyList<IEffect>? effects = null;
             IReadOnlyList<IEffect>? onFailure = null;
+            var poses = new List<EventPose>();
             foreach (var child in element.Elements())
             {
                 var childLine = ScriptParser.LineOf(child);
@@ -404,6 +423,13 @@ namespace LOA.Services.Content
                     case FailureElement:
                         onFailure = Once(onFailure, childName, where, file, childLine, issues) ?? parser.ParseEffectBlock(child, file, issues);
                         break;
+                    case EventPoses.PoseElement:
+                        if (EventPoses.Read(child, where, file, childLine, issues, onOption: true) is { } pose)
+                        {
+                            poses.Add(pose);
+                        }
+
+                        break;
                     default:
                         if (readExtraChild?.Invoke(child) == true)
                         {
@@ -411,7 +437,7 @@ namespace LOA.Services.Content
                         }
 
                         issues.Add(new ContentIssue(file, childLine,
-                            $"<{childName}> can't go in <{OptionElement}>. Use <{ShowIfElement}>, <{ValidIfElement}>, <{CheckElement}>, <{EffectsElement}> or <{FailureElement}>"
+                            $"<{childName}> can't go in <{OptionElement}>. Use <{ShowIfElement}>, <{ValidIfElement}>, <{CheckElement}>, <{EffectsElement}>, <{FailureElement}> or <{EventPoses.PoseElement}>"
                             + (extraCheckElement == null ? string.Empty : $", or <{extraCheckElement}>")));
                         break;
                 }
@@ -429,7 +455,10 @@ namespace LOA.Services.Content
             }
 
             return new EventOptionTemplate(id, text, tooltip, resultText, failText, showIf, validIf, check, traits, traitXp,
-                effects ?? Array.Empty<IEffect>(), onFailure ?? Array.Empty<IEffect>());
+                effects ?? Array.Empty<IEffect>(), onFailure ?? Array.Empty<IEffect>())
+            {
+                Poses = poses,
+            };
         }
 
         internal static EventCheckTemplate? ReadCheck(XElement element, string where, string file, int line, List<ContentIssue> issues)
@@ -437,7 +466,7 @@ namespace LOA.Services.Content
             foreach (var attribute in element.Attributes().Where(a => !a.IsNamespaceDeclaration))
             {
                 var attributeName = attribute.Name.LocalName;
-                if (attributeName != "skill" && attributeName != "difficulty" && attributeName != "target" && attributeName != "traitStep")
+                if (attributeName != "skill" && attributeName != "difficulty" && attributeName != "target" && attributeName != "traitStep" && attributeName != "subject")
                 {
                     issues.Add(new ContentIssue(file, line, $"{where} <{CheckElement}>: unknown attribute {attributeName}"));
                 }
@@ -464,7 +493,13 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{where} <{CheckElement}>: target=\"{target}\" must be a scope name"));
             }
 
-            return new EventCheckTemplate(skill, difficulty, target, step);
+            var subject = Attr(element, "subject");
+            if (subject != null && subject != "root" && !ScopeNames.IsValid(subject))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where} <{CheckElement}>: subject=\"{subject}\" must be a scope name"));
+            }
+
+            return new EventCheckTemplate(skill, difficulty, target, step, subject);
         }
 
         private static T? Once<T>(T? existing, string name, string where, string file, int line, List<ContentIssue> issues)

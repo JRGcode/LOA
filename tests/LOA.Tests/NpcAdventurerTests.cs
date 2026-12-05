@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using LOA.Services;
 using LOA.Services.Content;
+using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
+using LOA.Systems.Bands;
 using LOA.Systems.NpcAdventurers;
 using Xunit;
 
@@ -21,6 +23,7 @@ namespace LOA.Tests
             public bool Following;
             public bool Locked;
             public readonly List<(string Troop, int Count)> Added = new List<(string, int)>();
+            public readonly Dictionary<string, int> Troops = new Dictionary<string, int>(StringComparer.Ordinal);
         }
 
         public readonly Dictionary<string, float> Towns = new Dictionary<string, float>(StringComparer.Ordinal)
@@ -54,6 +57,10 @@ namespace LOA.Tests
             var party = "party_" + n;
             var town = spec.NearSettlementId ?? "town_a";
             Parties[party] = new Party { X = Towns.TryGetValue(town, out var x) ? x : 0, Town = town, Men = spec.Troops.Count > 0 ? spec.Troops.Sum(t => t.Count) : spec.DefaultMen };
+            foreach (var troop in spec.Troops)
+            {
+                Parties[party].Troops[troop.TroopId] = troop.Count;
+            }
             HeroParty[hero] = party;
             HeroGold[hero] = spec.Gold;
             reason = string.Empty;
@@ -122,17 +129,21 @@ namespace LOA.Tests
             }
         }
 
-        public void AddTroops(string partyId, string troopId, int count)
+        public bool AddTroops(string partyId, string troopId, int count)
         {
+            Parties[partyId].Troops[troopId] = TroopCount(partyId, troopId) + count;
             Parties[partyId].Men += count;
             Parties[partyId].Added.Add((troopId, count));
+            return true;
         }
+
+        public int TroopCount(string partyId, string troopId) => Parties[partyId].Troops.TryGetValue(troopId, out var count) ? count : 0;
 
         public void LoseMen(string partyId, float share) => Parties[partyId].Men -= (int)Math.Round(Parties[partyId].Men * share);
 
-        public int TroopCost(string troopId) => 20;
+        public int TroopCost(string heroId, string troopId) => 20;
 
-        public string? TroopCulture(string troopId) => troopId.Contains("imperial") ? "empire" : "vlandia";
+        public TroopInfo Troop(string troopId) => new TroopInfo(troopId, troopId, 2, troopId.Contains("imperial") ? "empire" : "vlandia");
 
         public IReadOnlyList<string> Cultures() => new[] { "empire", "vlandia" };
 
@@ -143,6 +154,10 @@ namespace LOA.Tests
         public string CompanyName(string clanId) => "Company " + clanId;
 
         public string SettlementName(string settlementId) => settlementId.ToUpperInvariant();
+
+        public Dictionary<string, NpcProfile> Profiles { get; } = new Dictionary<string, NpcProfile>();
+
+        public void SetProfile(string heroId, NpcProfile profile) => Profiles[heroId] = profile;
 
         public void Remove(string heroId, string clanId, string partyId)
         {
@@ -205,6 +220,12 @@ namespace LOA.Tests
         private NpcAdventurerService Service(ContentSet? set = null, int seed = 1, bool enabled = true, int cap = 15) =>
             new NpcAdventurerService(_state, set ?? Load(), _world, _board, new SeededRandom(seed), _clock, enabled, cap, _messages.Add,
                 (c, o) => _rivalEvents.Add((c.Id, o.Id)));
+
+        private const string Jobs =
+            "<Job id=\"a:guard\" goal=\"a:hunter\" name=\"{=t_job}Guarding {TOWN}\" days=\"3\" gold=\"400\" prestige=\"15\"/>";
+
+        private static AdventurerJobTemplate Job(string id, int weight = 1, int danger = 0, AdventurerJobDistance distance = AdventurerJobDistance.Near) =>
+            new AdventurerJobTemplate(id, "a:hunter", "{=t}" + id, weight, distance, 4, 400, 20, danger);
 
         private static NpcOffer Offer(string id, string town, int gold = 500, int enemy = 10, bool seen = false, int tier = 1) =>
             new NpcOffer(id, town, "a:bandits", tier, gold, 20, enemy, seen, "Bandits near " + town);
@@ -270,70 +291,111 @@ namespace LOA.Tests
         // ----- Planner -----
 
         [Fact]
-        public void AFortuneHunterSkipsOffersTooStrongOrTooFar()
+        public void JobsLoadAndBadOnesAreReported()
         {
-            var offers = new[]
-            {
-                new NpcOfferChoice(Offer("strong", "town_a", gold: 5000, enemy: 50), 0),
-                new NpcOfferChoice(Offer("far", "town_d", gold: 5000, enemy: 5), 400),
-                new NpcOfferChoice(Offer("ok", "town_b", gold: 300, enemy: 15), 30),
-            };
+            var job = Load(Jobs).AdventurerJobs.Find("a:guard")!;
+            Assert.Equal("a:hunter", job.Goal);
+            Assert.Equal(AdventurerJobDistance.Near, job.Distance);
+            Assert.Equal(3, job.Days);
+            Assert.Equal(400, job.Gold);
+            Assert.Equal(15, job.Prestige);
+            Assert.Equal(0, job.Danger);
+            Assert.Equal(1, job.Weight);
+
+            var bad = Load("<Job id=\"a:x\" goal=\"a:hunter\" name=\"{=t}X\" distance=\"moon\"/>", clean: false);
+            Assert.False(bad.AdventurerJobs.Contains("a:x"));
+            Assert.True(bad.ErrorCount > 0);
+
+            var orphan = Load("<Job id=\"a:y\" goal=\"a:nope\" name=\"{=t}Y\"/>", clean: false);
+            Assert.Contains(orphan.Issues, i => i.IsWarning && i.Message.Contains("a:nope"));
+            Assert.Equal(0, orphan.ErrorCount);
+        }
+
+        [Fact]
+        public void AWorkingCompanySkipsJobsTooDangerousForIt()
+        {
+            var jobs = new[] { Job("strong", danger: 50), Job("ok", danger: 15) };
             for (var seed = 0; seed < 20; seed++)
             {
-                var decision = NpcAdventurerPlanner.Choose(AdventurerBehaviour.Contracts, 20, "town_a", offers, new[] { "town_a", "town_b" }, new SeededRandom(seed));
-                Assert.Equal(NpcDecisionKind.TakeOffer, decision.Kind);
-                Assert.Equal("ok", decision.OfferId);
-                Assert.Equal("town_b", decision.TownId);
+                var decision = NpcAdventurerPlanner.Choose(AdventurerBehaviour.Contracts, 20, "town_a", jobs, new[] { "town_a", "town_b" }, new SeededRandom(seed));
+                Assert.Equal(NpcDecisionKind.Job, decision.Kind);
+                Assert.Equal("ok", decision.JobId);
+                Assert.Contains(decision.TownId, new[] { "town_a", "town_b" });
             }
         }
 
         [Fact]
-        public void AFortuneHunterMostlyTakesTheMostAppealingOffer()
+        public void JobsArePickedByWeight()
         {
-            var offers = new[]
-            {
-                new NpcOfferChoice(Offer("best", "town_a", gold: 1000), 0),
-                new NpcOfferChoice(Offer("mid", "town_b", gold: 1000), 40),
-                new NpcOfferChoice(Offer("low", "town_c", gold: 1000), 120),
-                new NpcOfferChoice(Offer("worst", "town_c", gold: 100), 120),
-            };
+            var jobs = new[] { Job("often", weight: 3), Job("rarely", weight: 1), Job("never", weight: 0) };
             var counts = new Dictionary<string, int>();
             var random = new SeededRandom(7);
-            for (var i = 0; i < 600; i++)
+            for (var i = 0; i < 800; i++)
             {
-                var id = NpcAdventurerPlanner.ChooseOffer(20, offers, random)!.Id;
+                var id = NpcAdventurerPlanner.ChooseJob(20, jobs, random)!.Id;
                 counts[id] = (counts.TryGetValue(id, out var n) ? n : 0) + 1;
             }
 
-            Assert.False(counts.ContainsKey("worst"));
-            Assert.True(counts["best"] > counts["mid"] && counts["mid"] > counts["low"], string.Join(", ", counts));
+            Assert.False(counts.ContainsKey("never"));
+            Assert.InRange(counts["often"], 500, 700);
         }
 
         [Fact]
-        public void WithNoOfferAFortuneHunterTravelsToANearTown()
+        public void FarJobsGoPastTheNearTownsAndNearJobsStayClose()
         {
-            var decision = NpcAdventurerPlanner.Choose(AdventurerBehaviour.Contracts, 20, "town_a", Array.Empty<NpcOfferChoice>(),
+            var towns = Enumerable.Range(0, 20).Select(i => "t" + i).ToList();
+            var random = new SeededRandom(5);
+            for (var i = 0; i < 200; i++)
+            {
+                var far = NpcAdventurerPlanner.JobTown(AdventurerJobDistance.Far, towns, random)!;
+                var index = towns.IndexOf(far);
+                Assert.InRange(index, NpcAdventurerPlanner.NearTowns, NpcAdventurerPlanner.NearTowns + NpcAdventurerPlanner.FarTowns - 1);
+                Assert.InRange(towns.IndexOf(NpcAdventurerPlanner.JobTown(AdventurerJobDistance.Near, towns, random)!), 0, NpcAdventurerPlanner.NearTowns - 1);
+            }
+
+            // With only near towns, a far job still finds one.
+            Assert.Equal("t0", NpcAdventurerPlanner.JobTown(AdventurerJobDistance.Far, new[] { "t0" }, random));
+            Assert.Null(NpcAdventurerPlanner.JobTown(AdventurerJobDistance.Near, Array.Empty<string>(), random));
+        }
+
+        [Fact]
+        public void JobPayIsRolledAQuarterEitherWay()
+        {
+            var random = new SeededRandom(9);
+            for (var i = 0; i < 200; i++)
+            {
+                Assert.InRange(NpcAdventurerPlanner.JobGold(400, random), 300, 500);
+            }
+        }
+
+        [Fact]
+        public void WithNoJobItCanDoAWorkingCompanyTravelsToANearTown()
+        {
+            var decision = NpcAdventurerPlanner.Choose(AdventurerBehaviour.Contracts, 20, "town_a", new[] { Job("big", danger: 100) },
                 new[] { "town_a", "town_b" }, new SeededRandom(3));
             Assert.Equal(NpcDecisionKind.Travel, decision.Kind);
             Assert.Equal("town_b", decision.TownId);
         }
 
         [Fact]
-        public void AWandererNeverTakesOffersAndSometimesRests()
+        public void AWandererRestsTravelsAndNowAndThenTakesAJob()
         {
-            var offers = new[] { new NpcOfferChoice(Offer("o", "town_a"), 0) };
-            var kinds = new HashSet<NpcDecisionKind>();
+            var jobs = new[] { Job("odd") };
+            var kinds = new Dictionary<NpcDecisionKind, int>();
             var random = new SeededRandom(11);
-            for (var i = 0; i < 200; i++)
+            for (var i = 0; i < 400; i++)
             {
-                var decision = NpcAdventurerPlanner.Choose(AdventurerBehaviour.Wander, 20, "town_a", offers, new[] { "town_a", "town_b", "town_c" }, random);
-                Assert.NotEqual(NpcDecisionKind.TakeOffer, decision.Kind);
-                Assert.NotEqual("town_a", decision.TownId);
-                kinds.Add(decision.Kind);
+                var decision = NpcAdventurerPlanner.Choose(AdventurerBehaviour.Wander, 20, "town_a", jobs, new[] { "town_a", "town_b", "town_c" }, random);
+                if (decision.Kind == NpcDecisionKind.Travel)
+                {
+                    Assert.NotEqual("town_a", decision.TownId);
+                }
+
+                kinds[decision.Kind] = (kinds.TryGetValue(decision.Kind, out var n) ? n : 0) + 1;
             }
 
-            Assert.Contains(NpcDecisionKind.Rest, kinds);
-            Assert.Contains(NpcDecisionKind.Travel, kinds);
+            Assert.True(kinds[NpcDecisionKind.Travel] > kinds[NpcDecisionKind.Job], string.Join(", ", kinds));
+            Assert.True(kinds[NpcDecisionKind.Rest] > 0 && kinds[NpcDecisionKind.Job] > 0, string.Join(", ", kinds));
         }
 
         [Fact]
@@ -387,6 +449,47 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void TheHourlyPopulationCheckReplacesALossBelowTheMinimum()
+        {
+            var service = Service(cap: 2);
+            service.MaintainPopulation();
+            Assert.Equal(2, service.Companies.Count);
+            var lost = service.Companies[0];
+            service.OnPartyDestroyed(lost.PartyId);
+            Assert.Single(service.Companies);
+
+            service.MaintainPopulation();
+
+            Assert.Equal(2, service.Companies.Count);
+            Assert.DoesNotContain(service.Companies, c => c.Id == lost.Id);
+            Assert.True(_world.LastSpec!.AnyTown);
+        }
+
+        [Fact]
+        public void ACompanyRefillsItsPaidBandAfterReload()
+        {
+            var service = Service();
+            var company = SpawnHunter(service);
+            var id = company.Id;
+            var startingBand = Assert.Single(company.Bands);
+            var (troop, size) = Assert.Single(_world.LastSpec!.Troops);
+            var party = _world.Parties[company.PartyId];
+            party.Troops[troop] -= 2;
+            party.Men -= 2;
+            _world.HeroGold[company.HeroId] = 5000;
+            Assert.Equal(0, _state.Load(_state.Save()));
+            company = service.Find(id)!;
+
+            Assert.Equal(startingBand, service.BuyBand(company));
+            Assert.Equal(startingBand, Assert.Single(company.Bands));
+            Assert.Equal(size, party.Troops[troop]);
+            Assert.Equal((troop, 2), Assert.Single(party.Added));
+            var price = PriceQuote.Create(20, 2, BandService.CompanyFactorFor(1, size),
+                new StatBreakdown(StatKeys.BandRefillCost, Array.Empty<Modifier>(), 0, 0, 0));
+            Assert.Equal(5000 - price.Total, _world.Gold(company.HeroId));
+        }
+
+        [Fact]
         public void ASpawnTheGameRefusesIsReportedAndNotRecorded()
         {
             var service = Service();
@@ -427,22 +530,79 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void AFortuneHunterRidesToAnOfferAndTakesItOnArrival()
+        public void ACompanyRidesToItsGoalsJobAndStartsItOnArrival()
         {
-            var service = Service();
+            var service = Service(Load(Jobs));
             var company = SpawnHunter(service);
-            _board.Posted.Add(Offer("o1", "town_b"));
+            _world.Parties[company.PartyId].Town = null;
+            _clock.Now = 10;
             var decision = service.Plan(company);
-            Assert.Equal(NpcDecisionKind.TakeOffer, decision.Kind);
+            Assert.Equal(NpcDecisionKind.Job, decision.Kind);
+            Assert.Equal("a:guard", decision.JobId);
             Assert.Equal(NpcPlan.Travel, company.Plan);
-            Assert.Equal("town_b", _world.Parties[company.PartyId].GoingTo);
+            Assert.Equal("a:guard", company.WorkTemplateId);
+            Assert.Equal(string.Empty, company.OfferId);
 
+            Assert.Equal(company.TargetTownId, _world.Parties[company.PartyId].GoingTo);
             _world.ArriveAll();
-            service.OnSettlementEntered(company.PartyId, "town_b");
+            service.OnSettlementEntered(company.PartyId, company.TargetTownId);
+
             Assert.Equal(NpcPlan.Working, company.Plan);
-            Assert.Empty(_board.Posted);
+            Assert.InRange(company.WorkDueDay, 13, 15);
+            Assert.InRange(company.WorkGold, 300, 500);
+            Assert.Equal(15, company.WorkPrestige);
+            Assert.Equal(0, company.WorkEnemyMen);
             Assert.Empty(_messages);
-            Assert.Equal(0, company.Rivalry);
+        }
+
+        [Fact]
+        public void CompaniesNeverTakeThePlayersContracts()
+        {
+            var service = Service(Load(Jobs));
+            var company = SpawnHunter(service);
+            _board.Posted.Add(Offer("o1", "town_b", gold: 9000, enemy: 0));
+            for (var i = 0; i < 30; i++)
+            {
+                _clock.Now++;
+                service.DailyTick();
+                _world.ArriveAll();
+                foreach (var c in _state.Companies)
+                {
+                    if (c.Plan == NpcPlan.Travel)
+                    {
+                        service.OnSettlementEntered(c.PartyId, c.TargetTownId);
+                    }
+                }
+            }
+
+            Assert.Single(_board.Posted);
+            Assert.All(_state.Companies, c => Assert.Equal(string.Empty, c.OfferId));
+            Assert.Empty(_rivalEvents);
+            Assert.True(company.ContractsDone + company.ContractsFailed > 0 || company.Plan == NpcPlan.Working || company.Plan == NpcPlan.Travel);
+        }
+
+        [Fact]
+        public void TheLeadersEncyclopediaEntryFollowsTheCompany()
+        {
+            var service = Service(Load(Jobs));
+            var company = SpawnHunter(service);
+            var profile = _world.Profiles[company.HeroId];
+            Assert.Equal("{=t_h}Fortune hunter", profile.GoalName);
+            Assert.Equal("{=t_hd}Gold.", profile.GoalDescription);
+            Assert.Equal(NpcActivity.Resting, profile.Activity);
+
+            service.Plan(company);
+            service.UpdateProfile(company);
+            profile = _world.Profiles[company.HeroId];
+            Assert.Contains(profile.Activity, new[] { NpcActivity.ToJob, NpcActivity.Working });
+            Assert.Equal("{=t_job}Guarding {TOWN}", profile.JobName);
+            Assert.Equal(company.TargetTownId, profile.TownId);
+
+            company.ContractsDone = 3;
+            company.ContractsFailed = 1;
+            service.UpdateProfile(company);
+            Assert.Equal(3, _world.Profiles[company.HeroId].Done);
+            Assert.Equal(1, _world.Profiles[company.HeroId].Failed);
         }
 
         [Fact]
@@ -460,30 +620,18 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void ACompanyRidingForAnOfferThePlayerTookPlansAgain()
+        public void ASaveFromWhenCompaniesRodeForOffersPlansAgain()
         {
-            var service = Service();
+            var service = Service(Load(Jobs));
             var company = SpawnHunter(service);
-            _board.Posted.Add(Offer("o1", "town_c"));
-            service.Plan(company);
-            _board.Posted.Clear();
+            company.Plan = NpcPlan.Travel;
+            company.TargetTownId = "town_c";
+            company.OfferId = "old_offer";
             _clock.Now++;
             service.Advance(company);
-            Assert.Equal(NpcPlan.Idle, company.Plan);
             Assert.Equal(string.Empty, company.OfferId);
-        }
-
-        [Fact]
-        public void TwoCompaniesDontRideForTheSameOffer()
-        {
-            var service = Service();
-            var first = SpawnHunter(service);
-            var second = SpawnHunter(service);
-            _board.Posted.Add(Offer("o1", "town_b"));
-            service.Plan(first);
-            Assert.Equal("o1", first.OfferId);
-            service.Plan(second);
-            Assert.Equal(string.Empty, second.OfferId);
+            Assert.NotEqual("old_offer", company.WorkTemplateId);
+            Assert.True(company.Plan == NpcPlan.Travel || company.Plan == NpcPlan.Working || company.Plan == NpcPlan.Idle);
         }
 
         [Fact]
@@ -597,12 +745,31 @@ namespace LOA.Tests
             var b = service.Spawn(null).Company!;
             service.OnHeroKilled(a.HeroId);
             Assert.Null(_state.Find(a.Id));
+            Assert.DoesNotContain(a.HeroId, _world.Removed);
+            Assert.Equal(1, service.FlushRemovals());
             Assert.Contains(a.HeroId, _world.Removed);
 
             _world.Parties.Remove(b.PartyId);
             _world.DeadHeroes.Add(b.HeroId);
             Assert.Equal(1, service.CheckCompanies());
             Assert.Empty(_state.Companies);
+        }
+
+        [Fact]
+        public void ADestroyedPartyIsNotTakenApartInsideTheGameEvent()
+        {
+            // The game fires MobilePartyDestroyed before it removes the party; destroying it again there crashed the game.
+            var service = Service();
+            var company = service.Spawn(null).Company!;
+            service.OnPartyDestroyed(company.PartyId);
+            Assert.Null(_state.Find(company.Id));
+            Assert.Empty(_world.Removed);
+            Assert.Single(_state.PendingRemovals);
+
+            Assert.Equal(1, service.FlushRemovals());
+            Assert.Contains(company.HeroId, _world.Removed);
+            Assert.Empty(_state.PendingRemovals);
+            Assert.Equal(0, service.FlushRemovals());
         }
 
         [Fact]

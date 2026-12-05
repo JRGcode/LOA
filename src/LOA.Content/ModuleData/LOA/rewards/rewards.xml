@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  C11 reward tables. A finished contract names one per tier (rewards="..." on its <Tier>), and the player
-  chooses one of three different rewards drawn from it by weight. Design: "Troops and rewards", Reward picks.
+  C11 reward tables. A contract tier can name one (rewards="..." on its <Tier>), and the player chooses one of
+  three different rewards drawn from it by weight. LOA's own contracts name none, so they pay only what the
+  board shows (testing notes batch 2); the tables stay for packs and the give_reward effect. Design: "Troops and rewards", Reward picks.
   Ranges follow the design's reward table: gold 500 to 3,000, Prestige 50 to 300, a band, a timed bonus,
   a skill gain, attribute and focus points or an artifact (C12). Higher tiers name better tables.
   Packs can add rewards to these tables with mode="merge".

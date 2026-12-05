@@ -43,6 +43,19 @@ namespace LOA.Systems.Bands
             (StatKeys.BandGrowCost, "General\\Icons\\PartyCost@2x", false),
             (StatKeys.PartyHealing, "General\\Icons\\Health@2x", true),
             (StatKeys.BattleDeaths, "General\\Icons\\Health_Sick@2x", false),
+            // Batch 3: the combat stats that replace troop experience, every kind listed so each bonus has a tooltip.
+            (StatKeys.TroopDamage, "General\\Icons\\Party@2x", true),
+            (StatKeys.TroopDamageInfantry, "General\\Icons\\Party@2x", true),
+            (StatKeys.TroopDamageArchers, "General\\Icons\\Party@2x", true),
+            (StatKeys.TroopDamageCavalry, "General\\Icons\\Party@2x", true),
+            (StatKeys.TroopDamageHorseArchers, "General\\Icons\\Party@2x", true),
+            (StatKeys.TroopDamageVeterans, "General\\Icons\\Party@2x", true),
+            (StatKeys.TroopDamageTaken, "General\\Icons\\Health@2x", false),
+            (StatKeys.TroopDamageTakenInfantry, "General\\Icons\\Health@2x", false),
+            (StatKeys.TroopDamageTakenArchers, "General\\Icons\\Health@2x", false),
+            (StatKeys.TroopDamageTakenCavalry, "General\\Icons\\Health@2x", false),
+            (StatKeys.TroopDamageTakenHorseArchers, "General\\Icons\\Health@2x", false),
+            (StatKeys.TroopDamageTakenVeterans, "General\\Icons\\Health@2x", false),
         };
 
         public static IReadOnlyList<BandBonus> For(ModifierService modifiers)

@@ -10,7 +10,8 @@ namespace LOA.Integration.Models
 {
     /// <summary>
     /// U01: adds LOA's troop_battle_xp modifiers (the Master-at-arms officer) to the experience the player's
-    /// troops, not heroes, earn from hits in real and simulated battles. Wraps whichever model was registered before LOA.
+    /// troops, not heroes, earn from hits in real and simulated battles, plus the troop-class stats
+    /// (troop_battle_xp_infantry and so on, batch 2 note 3) for the attacker's kind and tier. Wraps whichever model was registered before LOA.
     /// Checked against refs/1.5.7: ComponentInterfaces/CombatXpModel.cs (GetXpFromHit, MissionTypeEnum) and
     /// GameComponents/DefaultCombatXpModel.cs.
     /// </summary>
@@ -43,6 +44,16 @@ namespace LOA.Integration.Models
                 if (!breakdown.IsEmpty)
                 {
                     LoaExplained.AddTo(ref result, breakdown);
+                }
+
+                // Batch 2 note 3: the bonus for this troop's kind and, from tier 4, for veterans.
+                foreach (var key in StatKeys.TroopClassKeys(true, attackerTroop.IsMounted, attackerTroop.IsRanged, attackerTroop.Tier))
+                {
+                    var forClass = LoaServices.Modifiers.Calculate(key);
+                    if (!forClass.IsEmpty)
+                    {
+                        LoaExplained.AddTo(ref result, forClass);
+                    }
                 }
             }
             catch (Exception ex)

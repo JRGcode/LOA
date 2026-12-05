@@ -1,0 +1,35 @@
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+      <Children>
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="356" SuggestedHeight="96"
+                HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="24" IsVisible="@IsVisible" DoNotAcceptEvents="true">
+          <Children>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="268" SuggestedHeight="80"
+                    IsVisible="@IsHovered" VerticalAlignment="Center" DoNotAcceptEvents="true">
+              <Children>
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1A1410F4" DoNotAcceptEvents="true" />
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#D4AF5AFF" DoNotAcceptEvents="true" />
+                <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="12" MarginRight="12"
+                                Brush="Loa.Event.Body.Text" Brush.FontSize="16" Brush.TextVerticalAlignment="Center" Text="@HintText" DoNotAcceptEvents="true" />
+              </Children>
+            </Widget>
+            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="80" SuggestedHeight="80"
+                          HorizontalAlignment="Right" VerticalAlignment="Center" DoNotPassEventsToChildren="true"
+                          Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint">
+              <Children>
+                <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@BadgeArt" DoNotAcceptEvents="true" />
+                <LoaCommissionRingWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" RemainingSteps="@RemainingSteps" DoNotAcceptEvents="true" />
+                <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="44" SuggestedHeight="44"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" ImagePath="@TypeArt" DoNotAcceptEvents="true" />
+                <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="16" SuggestedHeight="16"
+                              HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="1" MarginTop="1"
+                              ImagePath="@DilemmaArt" IsVisible="@NeedsAttention" DoNotAcceptEvents="true" />
+              </Children>
+            </ButtonWidget>
+          </Children>
+        </Widget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

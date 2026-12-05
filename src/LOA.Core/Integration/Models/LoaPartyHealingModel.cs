@@ -40,7 +40,17 @@ namespace LOA.Integration.Models
 
             try
             {
-                return CampMath.SurvivalWithDeaths(survival, LoaServices.Modifiers.Calculate(StatKeys.BattleDeaths).PercentTotal);
+                var percent = LoaServices.Modifiers.Calculate(StatKeys.BattleDeaths).PercentTotal;
+                if (agentCharacter != null && !agentCharacter.IsHero)
+                {
+                    // Batch 2 note 3: battle_deaths_infantry and so on, for this troop's kind and, from tier 4, veterans.
+                    foreach (var key in StatKeys.TroopClassKeys(false, agentCharacter.IsMounted, agentCharacter.IsRanged, agentCharacter.Tier))
+                    {
+                        percent += LoaServices.Modifiers.Calculate(key).PercentTotal;
+                    }
+                }
+
+                return CampMath.SurvivalWithDeaths(survival, percent);
             }
             catch (Exception ex)
             {

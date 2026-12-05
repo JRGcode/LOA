@@ -24,6 +24,8 @@ namespace LOA.Integration.Console
             var service = LoaServices.Contracts;
             var now = LoaServices.Clock.Now;
             var text = new StringBuilder($"Contracts switch {LoaServices.Settings.ContractsEnabled}, spawner switch {LoaServices.Settings.SpawnerEnabled}. Prestige {LoaServices.Prestige.Amount:0.#}.");
+            text.Append($"\nFinished with a success: {service.State.Succeeded}. Kingdoms offer mercenary service from {LOA.Systems.Landing.MercenaryOffers.ContractsNeeded}, ")
+                .Append($"or above {LOA.Systems.Landing.MercenaryOffers.PrestigeNeeded:0} Prestige: {(LOA.Systems.Landing.MercenaryOffers.Qualified(service.State.Succeeded, LoaServices.Prestige.Amount) ? "offers open" : "not yet")}.");
             text.Append($"\nActive contracts: {service.State.Active.Count} of {ContractService.MaxActive}");
             foreach (var c in service.State.Active)
             {
@@ -143,7 +145,51 @@ namespace LOA.Integration.Console
                 + string.Join(", ", service.State.Offers.Select(o => $"{o.TemplateId} in {o.TownId}"));
         });
 
-        /// <summary>loa.contract_board replaces the offer in the town the player is in, skipping the daily chance and the map cap.</summary>
+        /// <summary>
+        /// loa.patron_letter [hero id] has a clan leader post a score contract on their town's board now (batch 2 note 12;
+        /// batch 5 moved it from a letter pop-up to the board), skipping the daily chance and the cooldown. With a hero id
+        /// only that town owner posts, trusted or not, even on a full board.
+        /// </summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("patron_letter", "loa")]
+        public static string PatronLetterCommand(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (!ContractsBehavior.Running)
+            {
+                return "Contracts or the spawner is switched off in Mod Options.";
+            }
+
+            var service = LoaServices.Contracts;
+            var offer = service.PostPatron(args != null && args.Count > 0 ? args[0] : null);
+            if (offer == null)
+            {
+                return $"No one would post score work now. It needs the player outside any kingdom, fewer than {ContractService.MaxActive} contracts, "
+                    + $"a score contract in the content, a board with room and no score work on it, and a town owner at war who trusts the player ({ContractService.PatronPrestige} Prestige, or relation {ContractService.PatronRelation}). "
+                    + $"Prestige now {LoaServices.Prestige.Whole}.";
+            }
+
+            ContractsBehavior.PatronNotice(offer);
+            return $"{offer.GiverId} posted {offer.Id} in {offer.TownId}: {offer.TemplateId} tier {offer.Tier} against {offer.TargetId}, score {offer.Parties}.";
+        });
+
+        /// <summary>loa.harder_work asks the town the player is in for harder work, spending Prestige (batch 2 note 9).</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("harder_work", "loa")]
+        public static string HarderWork(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var here = TaleWorlds.CampaignSystem.Settlements.Settlement.CurrentSettlement;
+            if (here == null || !here.IsTown)
+            {
+                return "Enter a town first.";
+            }
+
+            var service = LoaServices.Contracts;
+            var cost = service.HarderWorkCost();
+            var offer = service.AskHarderWork(here.StringId, out var block);
+            return offer == null
+                ? $"Not posted: {block}. Level {service.HarderWorkLevel()}, cost {cost}, Prestige {LoaServices.Prestige.Whole}, cooldown {service.HarderWorkDaysLeft()} day(s) left."
+                : $"Posted {offer.TemplateId} tier {offer.Tier} from {offer.GiverId} for {cost} Prestige.";
+        });
+
+        /// <summary>loa.contract_board fills the board of the town the player is in, and posts in the towns around it, skipping the daily chance and the map cap.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("contract_board", "loa")]
         public static string ContractBoard(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {
@@ -153,9 +199,12 @@ namespace LOA.Integration.Console
                 return "Enter a town first.";
             }
 
-            var offers = LoaServices.Contracts.Refresh(here.StringId);
+            var service = LoaServices.Contracts;
+            var offers = service.FillBoards(here.StringId);
             return $"Posted {offers.Count} offer(s) in {here.StringId} (work it needs comes first): "
-                + string.Join(", ", offers.Select(o => $"{o.TemplateId} tier {o.Tier} from {o.GiverId}"));
+                + string.Join(", ", offers.Select(o => $"{o.TemplateId} tier {o.Tier} from {o.GiverId}"))
+                + $". The map now holds {service.State.Offers.Count}: "
+                + string.Join(", ", service.State.Offers.Where(o => o.TownId != here.StringId).Select(o => $"{o.TemplateId} in {o.TownId}"));
         });
 
         /// <summary>loa.prestige [amount] shows the player's Prestige, or adds (or with a minus, spends) some.</summary>

@@ -580,12 +580,20 @@ namespace LOA.Systems.Events
         private readonly string _spawn;
         private readonly int _tier;
         private readonly float? _days;
+        private readonly bool _matchPlayer;
+        private readonly string? _fallbackSpawn;
 
         public SpawnPartyEffect(ScriptArgs args)
         {
             _spawn = args.Require("spawn");
             _tier = args.OptionalInt("tier") ?? 1;
             _days = args.OptionalFloat("days");
+            _fallbackSpawn = args.Optional("fallbackSpawn");
+            var match = args.Optional("matchPlayer");
+            if (match != null && !bool.TryParse(match, out _matchPlayer))
+            {
+                args.Error("matchPlayer must be true or false");
+            }
             if ((_tier < 1 || _tier > 6 || _days is float d && d <= 0f) && !args.HasErrors)
             {
                 args.Error("tier must be from 1 to 6 and days more than 0");
@@ -605,7 +613,17 @@ namespace LOA.Systems.Events
             }
 
             var owner = context.SpawnOwner ?? "script:" + context.SourceId;
-            var result = context.Spawner.Spawn(new SpawnRequest(_spawn, owner) { Tier = _tier, LifetimeDays = _days });
+            SpawnResult Spawn(string template) => context.Spawner.Spawn(new SpawnRequest(template, owner)
+            {
+                Tier = _tier,
+                LifetimeDays = _days,
+                MatchPlayer = _matchPlayer,
+            });
+            var result = Spawn(_spawn);
+            if (!result.Ok && _fallbackSpawn != null)
+            {
+                result = Spawn(_fallbackSpawn);
+            }
             return result.Ok
                 ? EffectResult.Done($"spawned {_spawn} ({result.Size} men) for {owner}")
                 : EffectResult.Skipped($"couldn't spawn {_spawn}: {result.Error}");

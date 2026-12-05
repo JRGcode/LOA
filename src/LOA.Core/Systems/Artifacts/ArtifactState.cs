@@ -32,6 +32,7 @@ namespace LOA.Systems.Artifacts
         public const string Found = "found";
         public const string Broken = "broken";
         public const string Repaired = "repaired";
+        public const string Improved = "improved";
     }
 
     /// <summary>
@@ -45,7 +46,7 @@ namespace LOA.Systems.Artifacts
 
         public const float FullDurability = 100f;
 
-        private float _durability = FullDurability;
+        private double _durability = FullDurability;
 
         public ArtifactInstance(string id, string templateId, ArtifactRarity rarity, string typeId, string slot)
         {
@@ -84,11 +85,21 @@ namespace LOA.Systems.Artifacts
         /// <summary>0 to 100. At 0 it is broken and gives nothing until repaired.</summary>
         public float Durability
         {
+            get => (float)_durability;
+            set => PreciseDurability = value;
+        }
+
+        // Keep enough precision for thousands of daily subtractions while retaining the public percentage.
+        internal double PreciseDurability
+        {
             get => _durability;
-            set => _durability = float.IsNaN(value) || float.IsInfinity(value) ? 0f : Math.Max(0f, Math.Min(FullDurability, value));
+            set => _durability = double.IsNaN(value) || double.IsInfinity(value) ? 0d : Math.Max(0d, Math.Min(FullDurability, value));
         }
 
         public bool IsBroken => _durability <= 0f;
+
+        /// <summary>How many times Prestige has improved it, 0 to <see cref="ArtifactService.MaxImprovements"/> (batch 2 note 9).</summary>
+        public int Improvements { get; set; }
 
         /// <summary>True while it sits in its slot and gives its bonuses.</summary>
         public bool Equipped { get; set; }
@@ -150,17 +161,22 @@ namespace LOA.Systems.Artifacts
             var lines = new List<string> { "N" + Separator + _next.ToString(CultureInfo.InvariantCulture) };
             foreach (var a in _artifacts)
             {
-                var bonuses = string.Join(ListSeparator.ToString(), a.Bonuses.Select(b => Escape(string.Join(PartSeparator.ToString(),
-                    Escape(b.Stat), b.Value.ToString("R", CultureInfo.InvariantCulture), b.Kind == ModifierKind.Flat ? "flat" : "percent"))));
-                var history = string.Join(ListSeparator.ToString(), a.History.Select(h => Escape(string.Join(PartSeparator.ToString(),
-                    h.Day.ToString("R", CultureInfo.InvariantCulture), Escape(h.Kind), Escape(h.Detail)))));
-                lines.Add(string.Join(Separator.ToString(), "A", Escape(a.Id), Escape(a.TemplateId), ArtifactRarities.Name(a.Rarity), Escape(a.TypeId), Escape(a.Slot),
-                    Escape(a.FixedName), Escape(a.Adjective), Escape(a.Word), Escape(a.Noun),
-                    a.Durability.ToString("R", CultureInfo.InvariantCulture), a.Equipped ? "1" : "0", a.DayGained.ToString("R", CultureInfo.InvariantCulture),
-                    Escape(bonuses), Escape(history)));
+                lines.Add(SaveArtifact(a));
             }
 
             return lines;
+        }
+
+        internal static string SaveArtifact(ArtifactInstance a)
+        {
+            var bonuses = string.Join(ListSeparator.ToString(), a.Bonuses.Select(b => Escape(string.Join(PartSeparator.ToString(),
+                Escape(b.Stat), b.Value.ToString("R", CultureInfo.InvariantCulture), b.Kind == ModifierKind.Flat ? "flat" : "percent"))));
+            var history = string.Join(ListSeparator.ToString(), a.History.Select(h => Escape(string.Join(PartSeparator.ToString(),
+                h.Day.ToString("R", CultureInfo.InvariantCulture), Escape(h.Kind), Escape(h.Detail)))));
+            return string.Join(Separator.ToString(), "A", Escape(a.Id), Escape(a.TemplateId), ArtifactRarities.Name(a.Rarity), Escape(a.TypeId), Escape(a.Slot),
+                Escape(a.FixedName), Escape(a.Adjective), Escape(a.Word), Escape(a.Noun),
+                a.PreciseDurability.ToString("R", CultureInfo.InvariantCulture), a.Equipped ? "1" : "0", a.DayGained.ToString("R", CultureInfo.InvariantCulture),
+                Escape(bonuses), Escape(history), a.Improvements.ToString(CultureInfo.InvariantCulture));
         }
 
         /// <summary>Puts saved artifacts back. A missing list (an old save) is no artifacts. Returns lines skipped.</summary>
@@ -191,9 +207,12 @@ namespace LOA.Systems.Artifacts
                         Adjective = Unescape(p[7]),
                         Word = Unescape(p[8]),
                         Noun = Unescape(p[9]),
-                        Durability = Float(p[10]),
+                        PreciseDurability = Double(p[10]),
                         Equipped = p[11] == "1",
                         DayGained = Double(p[12]),
+                        // Batch 2 note 9: improvements were added as a 16th field; older saves have none.
+                        Improvements = p.Length > 15 && int.TryParse(p[15], NumberStyles.Integer, CultureInfo.InvariantCulture, out var improved)
+                            ? Math.Max(0, Math.Min(ArtifactService.MaxImprovements, improved)) : 0,
                     };
                     foreach (var item in Items(Unescape(p[13])))
                     {

@@ -48,17 +48,45 @@
                                   </Children>
                                 </Widget>
                                 <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="410" SuggestedHeight="20" MarginLeft="100" Brush="CC.Label" Brush.FontSize="16" Text="@NameLabel" />
-                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="410" SuggestedHeight="44" MarginLeft="100" MarginTop="20" Sprite="General\CharacterCreation\name_input_area">
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="362" SuggestedHeight="44" MarginLeft="100" MarginTop="20" Sprite="General\CharacterCreation\name_input_area">
                                   <Children>
                                     <EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="14" MarginRight="14" Brush="CC.Input" Brush.FontSize="26" Text="@NameText" />
                                   </Children>
                                 </Widget>
+                                <!-- Dice: a random name, clan name and banner, drawn with the step brushes so no art is needed -->
+                                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="40" SuggestedHeight="40" MarginLeft="470" MarginTop="22" Brush="CC.Step" UpdateChildrenStates="true" Command.Click="ExecuteRandomName">
+                                  <Children>
+                                    <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="2" MarginRight="2" MarginTop="2" MarginBottom="2" Brush="CC.Step.Fill" DoNotAcceptEvents="true" />
+                                    <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="8" MarginTop="8" Brush="CC.Step.Glyph" DoNotAcceptEvents="true" />
+                                    <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Center" VerticalAlignment="Center" Brush="CC.Step.Glyph" DoNotAcceptEvents="true" />
+                                    <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Right" VerticalAlignment="Bottom" MarginRight="8" MarginBottom="8" Brush="CC.Step.Glyph" DoNotAcceptEvents="true" />
+                                    <HintWidget DataSource="{RandomNameHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                  </Children>
+                                </ButtonWidget>
                                 <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="410" SuggestedHeight="20" MarginLeft="100" MarginTop="68" Brush="CC.Label" Brush.FontSize="16" Text="@ClanLabel" />
-                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="410" SuggestedHeight="36" MarginLeft="100" MarginTop="88" Sprite="General\CharacterCreation\name_input_area">
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="362" SuggestedHeight="36" MarginLeft="100" MarginTop="88" Sprite="General\CharacterCreation\name_input_area">
                                   <Children>
                                     <EditableTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="14" MarginRight="14" Brush="CC.Input" Brush.FontSize="21" Text="@ClanNameText" />
                                   </Children>
                                 </Widget>
+                                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="36" SuggestedHeight="36" MarginLeft="472" MarginTop="88" Brush="CC.Step" UpdateChildrenStates="true" Command.Click="ExecuteRandomClanName">
+                                  <Children>
+                                    <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="2" MarginRight="2" MarginTop="2" MarginBottom="2" Brush="CC.Step.Fill" DoNotAcceptEvents="true" />
+                                    <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="7" MarginTop="7" Brush="CC.Step.Glyph" DoNotAcceptEvents="true" />
+                                    <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Center" VerticalAlignment="Center" Brush="CC.Step.Glyph" DoNotAcceptEvents="true" />
+                                    <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="5" SuggestedHeight="5" HorizontalAlignment="Right" VerticalAlignment="Bottom" MarginRight="7" MarginBottom="7" Brush="CC.Step.Glyph" DoNotAcceptEvents="true" />
+                                    <HintWidget DataSource="{RandomClanHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                  </Children>
+                                </ButtonWidget>
+                                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="28" SuggestedHeight="28" MarginLeft="58" MarginTop="94" Brush="CC.Step" UpdateChildrenStates="true" Command.Click="ExecuteRandomBanner">
+                                  <Children>
+                                    <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="2" MarginRight="2" MarginTop="2" MarginBottom="2" Brush="CC.Step.Fill" DoNotAcceptEvents="true" />
+                                    <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="4" SuggestedHeight="4" HorizontalAlignment="Left" VerticalAlignment="Top" MarginLeft="5" MarginTop="5" Brush="CC.Step.Glyph" DoNotAcceptEvents="true" />
+                                    <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="4" SuggestedHeight="4" HorizontalAlignment="Center" VerticalAlignment="Center" Brush="CC.Step.Glyph" DoNotAcceptEvents="true" />
+                                    <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="4" SuggestedHeight="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" MarginRight="5" MarginBottom="5" Brush="CC.Step.Glyph" DoNotAcceptEvents="true" />
+                                    <HintWidget DataSource="{RandomBannerHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                  </Children>
+                                </ButtonWidget>
                               </Children>
                             </Widget>
                             <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="510" SuggestedHeight="2" MarginTop="12" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.4" />

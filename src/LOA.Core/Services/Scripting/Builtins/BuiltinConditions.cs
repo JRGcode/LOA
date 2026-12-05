@@ -123,4 +123,44 @@ namespace LOA.Services.Scripting.Builtins
             return ConditionResult.Of(string.Equals(culture, _culture, StringComparison.Ordinal), $"{hero}'s culture is {culture ?? "none"}, not {_culture}");
         }
     }
+
+    /// <summary>
+    /// Batch 2 note 7: true for a few days out of every so many, so a decision or event can be rare without saved
+    /// state. Each source (the decision or event's id) opens on its own days, from a stable hash of its id.
+    /// &lt;Condition type="rare_window" every="90" days="7"/&gt;
+    /// </summary>
+    [LoaCondition("rare_window")]
+    public sealed class RareWindowCondition : ICondition
+    {
+        private readonly int _every;
+        private readonly int _days;
+
+        public RareWindowCondition(ScriptArgs args)
+        {
+            _every = Math.Max(1, args.RequireInt("every"));
+            _days = Math.Max(1, Math.Min(_every, args.RequireInt("days")));
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            var day = (long)Math.Floor(context.Clock.Now) + Offset(context.SourceId);
+            var place = (int)(((day % _every) + _every) % _every);
+            return ConditionResult.Of(place < _days, $"opens {_days} day(s) in every {_every}; {_every - place} day(s) until it opens again");
+        }
+
+        /// <summary>FNV-1a over the id, so the offset is the same on every machine and every load.</summary>
+        internal static long Offset(string? id)
+        {
+            unchecked
+            {
+                uint hash = 2166136261;
+                foreach (var c in id ?? string.Empty)
+                {
+                    hash = (hash ^ c) * 16777619;
+                }
+
+                return hash % 100000;
+            }
+        }
+    }
 }

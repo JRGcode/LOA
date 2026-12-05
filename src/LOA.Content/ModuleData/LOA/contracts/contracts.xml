@@ -13,11 +13,12 @@
   <Contract id="loa:clear_the_road" art="LOA/LoaArt/contracts/clear_the_road" type="beat_parties" spawn="loa:road_raiders" days="12" weight="10"
             purposes="loa:mercenary loa:freebooter"
             title="{=loa_contract_clear_the_road_title}Clear the road to {VILLAGE}"
-            description="{=loa_contract_clear_the_road_text}{GIVER} of {TOWN} says raiders have been robbing everyone on the road to {VILLAGE}. Beat the {PARTIES} bands of them before they move on, and {GIVER} will pay you well."
-            outcome="{=loa_contract_clear_the_road_outcome}If you do it, {VILLAGE} grows and {GIVER} gains power in town. If you fail, {VILLAGE} suffers.">
-    <Tier level="1" renown="0" gold="600" prestige="50" relation="5" failRelation="-5" parties="2" rewards="loa:contract_small" />
-    <Tier level="2" renown="150" gold="1400" prestige="120" relation="8" failRelation="-8" parties="2-3" rewards="loa:contract_medium" />
-    <Tier level="3" renown="350" gold="2600" prestige="250" relation="12" failRelation="-12" parties="3" rewards="loa:contract_large" />
+            description="{=loa_contract_clear_the_road_text}Raiders rob everyone on the road to {VILLAGE}. Beat the {PARTIES} bands."
+            outcome="{=loa_contract_clear_the_road_outcome}Success: {VILLAGE} grows and {GIVER} gains power. Failure: {VILLAGE} suffers.">
+    <Tier level="1" renown="0" gold="600" prestige="50" relation="5" failRelation="-5" parties="2" />
+    <Tier level="2" renown="150" gold="1400" prestige="120" relation="8" failRelation="-8" parties="2-3" />
+    <Tier level="3" renown="350" gold="2600" prestige="250" relation="12" failRelation="-12" parties="3" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_battle" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="hearth" value="20" settlement="target" />
       <Effect type="change_power" value="5" scope="giver" />
@@ -31,13 +32,14 @@
   <Contract id="loa:restore_order" art="LOA/LoaArt/contracts/restore_order" type="beat_parties" icon="SPGeneral\MapOverlay\Settlement\icon_security" spawn="loa:town_thugs" target="town" givers="notable lord" days="10" weight="12"
             purposes="loa:mercenary"
             title="{=loa_contract_restore_order_title}Restore order in {TOWN}"
-            description="{=loa_contract_restore_order_text}{TOWN} has grown lawless. Gangs of thugs rob travellers at the gates and the guard can't stop them. {GIVER} wants the {PARTIES} gangs beaten."
-            outcome="{=loa_contract_restore_order_outcome}If you do it, security and loyalty in {TOWN} rise. If you fail, security falls further.">
+            description="{=loa_contract_restore_order_text}Thugs rule the streets of {TOWN}. Beat the {PARTIES} gangs."
+            outcome="{=loa_contract_restore_order_outcome}Success: security and loyalty in {TOWN} rise. Failure: security falls.">
     <Post chance="0.15">
       <Condition type="settlement_stat" stat="security" below="35" />
     </Post>
-    <Tier level="1" renown="0" gold="700" prestige="60" relation="5" failRelation="-5" parties="2" rewards="loa:contract_small" />
-    <Tier level="2" renown="150" gold="1500" prestige="130" relation="8" failRelation="-8" parties="3" rewards="loa:contract_medium" />
+    <Tier level="1" renown="0" gold="700" prestige="60" relation="5" failRelation="-5" parties="2" />
+    <Tier level="2" renown="150" gold="1500" prestige="130" relation="8" failRelation="-8" parties="3" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_battle" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="security" value="15" />
       <Effect type="change_settlement" stat="loyalty" value="5" />
@@ -52,13 +54,14 @@
   <Contract id="loa:supply_run" art="LOA/LoaArt/contracts/supply_run" type="deliver" icon="General\Icons\Food" item="item:grain" target="town" givers="notable lord" days="15" weight="12"
             purposes="loa:legitimist"
             title="{=loa_contract_supply_run_title}Grain for {TOWN}"
-            description="{=loa_contract_supply_run_text}{TOWN}'s granaries are nearly empty. {GIVER} will pay you to bring {AMOUNT} {ITEM} to the town before the people go hungry."
-            outcome="{=loa_contract_supply_run_outcome}If you do it, {TOWN}'s food stores fill and its people are grateful. If you fail, they grow restless.">
+            description="{=loa_contract_supply_run_text}{TOWN}'s granaries are nearly empty. Bring {AMOUNT} {ITEM}."
+            outcome="{=loa_contract_supply_run_outcome}Success: {TOWN}'s food stores fill. Failure: its people grow restless.">
     <Post chance="0.2">
       <Condition type="settlement_stat" stat="food" below="40" />
     </Post>
-    <Tier level="1" renown="0" gold="900" prestige="40" relation="6" failRelation="-4" amount="20" rewards="loa:contract_small" />
-    <Tier level="2" renown="150" gold="1800" prestige="90" relation="9" failRelation="-6" amount="40" rewards="loa:contract_medium" />
+    <Tier level="1" renown="0" gold="900" prestige="40" relation="6" failRelation="-4" amount="20" />
+    <Tier level="2" renown="150" gold="1800" prestige="90" relation="9" failRelation="-6" amount="40" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_trade" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="food" value="40" />
       <Effect type="change_settlement" stat="loyalty" value="5" />
@@ -72,13 +75,14 @@
   <Contract id="loa:defend_villages" art="LOA/LoaArt/contracts/defend_villages" type="beat_parties" icon="General\Icons\Militia" spawn="loa:village_raiders" givers="lord" days="12" weight="12"
             purposes="loa:mercenary loa:freebooter"
             title="{=loa_contract_defend_villages_title}Defend {VILLAGE}"
-            description="{=loa_contract_defend_villages_text}Villages around {TOWN} have been burned, and raiders are gathering near {VILLAGE}. {GIVER} wants the {PARTIES} bands of raiders beaten before {VILLAGE} burns too."
-            outcome="{=loa_contract_defend_villages_outcome}If you do it, {VILLAGE} grows, its militia is strengthened and {TOWN} grows more loyal. If you fail, {VILLAGE} suffers.">
+            description="{=loa_contract_defend_villages_text}Raiders gather near {VILLAGE}. Beat the {PARTIES} bands before it burns."
+            outcome="{=loa_contract_defend_villages_outcome}Success: {VILLAGE} grows, its militia strengthens and {TOWN} grows loyal. Failure: {VILLAGE} suffers.">
     <Post chance="0.15">
       <Condition type="villages_raided" at_least="1" />
     </Post>
-    <Tier level="1" renown="50" gold="900" prestige="80" relation="6" failRelation="-6" parties="2" rewards="loa:contract_small" />
-    <Tier level="2" renown="200" gold="1900" prestige="160" relation="10" failRelation="-10" parties="3" rewards="loa:contract_medium" />
+    <Tier level="1" renown="50" gold="900" prestige="80" relation="6" failRelation="-6" parties="2" />
+    <Tier level="2" renown="200" gold="1900" prestige="160" relation="10" failRelation="-10" parties="3" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_battle" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="hearth" value="30" settlement="target" />
       <Effect type="change_settlement" stat="militia" value="10" settlement="target" />
@@ -93,13 +97,14 @@
   <Contract id="loa:hunt_bandits" art="LOA/LoaArt/contracts/hunt_bandits" type="beat_parties" icon="General\Icons\quest_target_icon" spawn="loa:bandit_gang" target="town" givers="lord" days="12" weight="10"
             purposes="loa:mercenary loa:freebooter"
             title="{=loa_contract_hunt_bandits_title}Hunt the bandits around {TOWN}"
-            description="{=loa_contract_hunt_bandits_text}Bandits swarm the roads around {TOWN}. {GIVER} wants the {PARTIES} worst gangs broken, and will send out a patrol to keep the roads once they are."
-            outcome="{=loa_contract_hunt_bandits_outcome}If you do it, security in {TOWN} rises and {GIVER} sends a patrol out to guard the roads for ten days.">
+            description="{=loa_contract_hunt_bandits_text}Bandits swarm the roads around {TOWN}. Break the {PARTIES} worst gangs."
+            outcome="{=loa_contract_hunt_bandits_outcome}Success: security in {TOWN} rises and a patrol guards the roads for ten days.">
     <Post chance="0.1">
       <Condition type="bandits_near" at_least="2" distance="8" />
     </Post>
-    <Tier level="1" renown="50" gold="800" prestige="70" relation="6" failRelation="-6" parties="2" rewards="loa:contract_small" />
-    <Tier level="2" renown="200" gold="1700" prestige="150" relation="10" failRelation="-10" parties="3" rewards="loa:contract_medium" />
+    <Tier level="1" renown="50" gold="800" prestige="70" relation="6" failRelation="-6" parties="2" />
+    <Tier level="2" renown="200" gold="1700" prestige="150" relation="10" failRelation="-10" parties="3" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_hunt" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="security" value="10" />
       <Effect type="spawn_patrol" spawn="loa:faction_patrol" days="10" />
@@ -107,15 +112,16 @@
   </Contract>
 
   <!-- C10. Escort: a caravan leaves for a nearby town and the player rides with it. Raiders may strike. -->
-  <Contract id="loa:escort_caravan" type="escort" spawn="loa:escort_caravan" givers="notable" days="8" weight="10"
+  <Contract id="loa:escort_caravan" type="escort" spawn="loa:escort_caravan" givers="notable" longRoutes="true" days="8" weight="10"
             purposes="loa:mercenary loa:explorer"
             title="{=loa_contract_escort_caravan_title}Escort a caravan to {TARGET}"
-            description="{=loa_contract_escort_caravan_text}{GIVER} of {TOWN} is sending a caravan to {TARGET} and fears for it on the road. Ride with it and see it safely inside the gates."
-            outcome="{=loa_contract_escort_caravan_outcome}If the caravan arrives with you, {TOWN}'s trade prospers and {GIVER} gains power. If it is lost, {GIVER} loses faith in you.">
+            description="{=loa_contract_escort_caravan_text}Ride with {GIVER}'s caravan to {TARGET} and see it inside the gates."
+            outcome="{=loa_contract_escort_caravan_outcome}Success: {TOWN}'s trade prospers and {GIVER} gains power.">
     <Ambush spawn="loa:caravan_raiders" chance="0.3" />
-    <Tier level="1" renown="0" gold="500" prestige="40" relation="5" failRelation="-5" rewards="loa:contract_small" />
-    <Tier level="2" renown="150" gold="1100" prestige="90" relation="8" failRelation="-8" rewards="loa:contract_medium" />
-    <Tier level="3" renown="350" gold="2000" prestige="180" relation="10" failRelation="-10" rewards="loa:contract_large" />
+    <Tier level="1" renown="0" gold="500" prestige="40" relation="5" failRelation="-5" />
+    <Tier level="2" renown="150" gold="1100" prestige="90" relation="8" failRelation="-8" />
+    <Tier level="3" renown="350" gold="2000" prestige="180" relation="10" failRelation="-10" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_escort" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="prosperity" value="30" />
       <Effect type="change_power" value="5" scope="giver" />
@@ -126,10 +132,11 @@
   <Contract id="loa:bounty_hunt" art="LOA/LoaArt/contracts/bounty_hunt" type="beat_parties" icon="General\Icons\quest_target_icon" spawn="loa:outlaw_band" target="town" givers="lord" days="14" weight="8"
             reportDays="2" purposes="loa:mercenary loa:explorer loa:brigand"
             title="{=loa_contract_bounty_hunt_title}A bounty on outlaws near {TOWN}"
-            description="{=loa_contract_bounty_hunt_text}{GIVER} has put a price on a band of outlaws who have plagued {TOWN} for months. No one knows where they camp, but scouts will send word of where they are seen. Find them and break them."
-            outcome="{=loa_contract_bounty_hunt_outcome}If you do it, security in {TOWN} rises and your name spreads. If you fail, the outlaws grow bolder.">
-    <Tier level="1" renown="50" gold="1200" prestige="120" relation="6" failRelation="-4" parties="1" rewards="loa:contract_small" />
-    <Tier level="2" renown="300" gold="2500" prestige="240" relation="10" failRelation="-6" parties="1" rewards="loa:contract_medium" />
+            description="{=loa_contract_bounty_hunt_text}Outlaws have plagued {TOWN} for months. Scouts will report where they are seen. Break them."
+            outcome="{=loa_contract_bounty_hunt_outcome}Success: security in {TOWN} rises and your name spreads. Failure: the outlaws grow bolder.">
+    <Tier level="1" renown="50" gold="1200" prestige="120" relation="6" failRelation="-4" parties="1" />
+    <Tier level="2" renown="300" gold="2500" prestige="240" relation="10" failRelation="-6" parties="1" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_hunt" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="security" value="15" />
     </OnSuccess>
@@ -142,10 +149,152 @@
   <Contract id="loa:deliver_missive" type="missive" givers="lord" days="12" weight="10"
             reportDays="3" purposes="loa:legitimist loa:scholar"
             title="{=loa_contract_deliver_missive_title}A missive for {LORD}"
-            description="{=loa_contract_deliver_missive_text}{GIVER} needs a letter carried to {LORD}, by someone no one will think to stop. Find {LORD} and hand it over in person. Scouts will send word of where {LORD} was last seen."
-            outcome="{=loa_contract_deliver_missive_outcome}If you do it, {GIVER} thinks better of you. If you fail, {GIVER} remembers.">
+            description="{=loa_contract_deliver_missive_text}Carry {GIVER}'s letter to {LORD} and hand it over in person. Scouts will report where {LORD} was last seen."
+            outcome="{=loa_contract_deliver_missive_outcome}Success: {GIVER} thinks better of you.">
     <Ambush spawn="loa:missive_interceptors" chance="0.2" />
-    <Tier level="1" renown="50" gold="400" prestige="60" relation="6" failRelation="-6" rewards="loa:contract_small" />
-    <Tier level="2" renown="250" gold="900" prestige="130" relation="10" failRelation="-10" rewards="loa:contract_medium" />
+    <Tier level="1" renown="50" gold="400" prestige="60" relation="6" failRelation="-6" />
+    <Tier level="2" renown="250" gold="900" prestige="130" relation="10" failRelation="-10" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_missive" /></OnAccept>
+  </Contract>
+
+  <!-- Clear a hideout: posted only while bandits hold a hideout near the town, which is shown on the map once taken. -->
+  <Contract id="loa:clear_hideout" type="clear_hideout" givers="notable lord" days="15" weight="14"
+            purposes="loa:mercenary loa:explorer"
+            title="{=loa_contract_clear_hideout_title}Destroy the bandit den near {TARGET}"
+            description="{=loa_contract_clear_hideout_text}Bandits raid the roads around {TOWN} from a den near {TARGET}. Clear it."
+            outcome="{=loa_contract_clear_hideout_outcome}Success: {TOWN} is safer and {GIVER} gains power. Failure: the bandits grow bolder.">
+    <Tier level="1" renown="0" gold="900" prestige="90" relation="6" failRelation="-4" />
+    <Tier level="2" renown="150" gold="1800" prestige="180" relation="9" failRelation="-6" />
+    <Tier level="3" renown="350" gold="3000" prestige="300" relation="12" failRelation="-8" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_hunt" /></OnAccept>
+    <OnSuccess>
+      <Effect type="change_settlement" stat="security" value="20" />
+      <Effect type="change_power" value="5" scope="giver" />
+    </OnSuccess>
+    <OnFail>
+      <Effect type="change_settlement" stat="security" value="-5" />
+    </OnFail>
+  </Contract>
+
+  <!-- War: mercenary work for a faction at war, posted by its lords at the higher tiers only. -->
+  <Contract id="loa:war_capture_lords" type="war" goal="capture_lords" days="30" weight="8"
+            purposes="loa:mercenary loa:legitimist"
+            title="{=loa_contract_war_capture_lords_title}Take {TARGET}'s lords prisoner"
+            description="{=loa_contract_war_capture_lords_text}Take {PARTIES} of {TARGET}'s lords prisoner."
+            outcome="{=loa_contract_war_capture_lords_outcome}Success: {GIVER} pays well and remembers.">
+    <Tier level="3" renown="300" gold="4000" prestige="350" relation="10" failRelation="-6" parties="1" />
+    <Tier level="4" renown="600" gold="7500" prestige="600" relation="14" failRelation="-8" parties="2" />
+    <Tier level="5" renown="1000" gold="12000" prestige="900" relation="18" failRelation="-10" parties="3" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_battle" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:war_win_battles" type="war" goal="win_battles" days="30" weight="10"
+            purposes="loa:mercenary"
+            title="{=loa_contract_war_win_battles_title}Break {TARGET}'s armies in the field"
+            description="{=loa_contract_war_win_battles_text}Win {PARTIES} field battles against {TARGET}."
+            outcome="{=loa_contract_war_win_battles_outcome}Success: {GIVER} pays well and your name spreads.">
+    <Tier level="3" renown="300" gold="3500" prestige="300" relation="8" failRelation="-5" parties="2" />
+    <Tier level="4" renown="600" gold="6500" prestige="550" relation="12" failRelation="-7" parties="3" />
+    <Tier level="5" renown="1000" gold="10000" prestige="800" relation="16" failRelation="-9" parties="4" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_battle" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:war_raid_villages" type="war" goal="raid_villages" days="25" weight="8"
+            purposes="loa:mercenary loa:brigand"
+            title="{=loa_contract_war_raid_villages_title}Burn {TARGET}'s villages"
+            description="{=loa_contract_war_raid_villages_text}Raid {PARTIES} of {TARGET}'s villages."
+            outcome="{=loa_contract_war_raid_villages_outcome}Success: {GIVER} pays you. The villagers will not forget.">
+    <Tier level="3" renown="300" gold="3000" prestige="250" relation="8" failRelation="-5" parties="2" />
+    <Tier level="4" renown="600" gold="5500" prestige="450" relation="12" failRelation="-7" parties="3" />
+    <Tier level="5" renown="1000" gold="8500" prestige="700" relation="16" failRelation="-9" parties="4" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_raid" /></OnAccept>
+  </Contract>
+
+  <!-- Batch 2 note 12: war score for a clan leader. Never posted by the daily roll: a leader at war who trusts the player
+       (300 Prestige, or relation 20) posts it on their own town's board (batch 5; it used to come as a letter). The tier
+       is the highest the player's renown opens, or the lowest. parties is the score needed: 3 per lord captured, 2 per
+       field battle won, 1 per village raided. -->
+  <Contract id="loa:war_patron_score" type="war" goal="score" days="45" weight="1"
+            purposes="loa:mercenary loa:legitimist"
+            title="{=loa_contract_war_patron_score_title}Fight {GIVER}'s war with {TARGET}"
+            description="{=loa_contract_war_patron_score_text}{GIVER} has heard of your company and wants it in the war with {TARGET}. Earn {PARTIES} war score: 3 for each lord you take prisoner, 2 for each field battle you win and 1 for each village you raid."
+            outcome="{=loa_contract_war_patron_score_outcome}Success: {GIVER} pays well and will have work for you again.">
+    <Tier level="2" renown="0" gold="3000" prestige="250" relation="10" failRelation="-8" parties="6" />
+    <Tier level="3" renown="300" gold="5000" prestige="400" relation="12" failRelation="-10" parties="10" />
+    <Tier level="4" renown="600" gold="8500" prestige="650" relation="15" failRelation="-12" parties="14" />
+    <Tier level="5" renown="1000" gold="13000" prestige="950" relation="20" failRelation="-14" parties="20" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_battle" /></OnAccept>
+  </Contract>
+
+  <!-- Transport: carry the giver's goods to another town of the faction, anywhere in its lands. -->
+  <Contract id="loa:transport_goods" type="transport" givers="notable" longRoutes="true" days="20" weight="12"
+            purposes="loa:explorer loa:mercenary"
+            title="{=loa_contract_transport_goods_title}Carry goods to {TARGET}"
+            description="{=loa_contract_transport_goods_text}Carry {GIVER}'s sealed load from {TOWN} to {TARGET}."
+            outcome="{=loa_contract_transport_goods_outcome}Success: {TOWN}'s trade prospers and {GIVER} thinks better of you.">
+    <Ambush spawn="loa:caravan_raiders" chance="0.2" />
+    <Tier level="1" renown="0" gold="500" prestige="30" relation="5" failRelation="-5" />
+    <Tier level="2" renown="150" gold="1100" prestige="70" relation="8" failRelation="-8" />
+    <Tier level="3" renown="350" gold="2000" prestige="140" relation="10" failRelation="-10" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_trade" /></OnAccept>
+    <OnSuccess>
+      <Effect type="change_settlement" stat="prosperity" value="20" />
+    </OnSuccess>
+  </Contract>
+
+  <!-- Escort a person: a townsperson rides in the player's party, unhurt, to another town of the faction. -->
+  <Contract id="loa:escort_person" type="escort_person" givers="notable lord" longRoutes="true" days="20" weight="10"
+            purposes="loa:explorer loa:legitimist"
+            title="{=loa_contract_escort_person_title}See a traveller safely to {TARGET}"
+            description="{=loa_contract_escort_person_text}Bring {GIVER}'s traveller to {TARGET}. They ride with you; keep them out of enemy hands."
+            outcome="{=loa_contract_escort_person_outcome}Success: {GIVER} owes you.">
+    <Ambush spawn="loa:missive_interceptors" chance="0.25" />
+    <Tier level="1" renown="0" gold="600" prestige="50" relation="6" failRelation="-6" />
+    <Tier level="2" renown="150" gold="1300" prestige="110" relation="9" failRelation="-9" />
+    <Tier level="3" renown="350" gold="2400" prestige="200" relation="12" failRelation="-12" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_escort" /></OnAccept>
+  </Contract>
+
+  <!-- Batch 3: criminal work. Offered by gang leaders and by notables with Honor or Mercy below 0 (givers="criminal"). -->
+  <Contract id="loa:smuggle_goods" type="transport" givers="criminal" longRoutes="true" days="18" weight="10"
+            purposes="loa:brigand loa:freebooter"
+            title="{=loa_contract_smuggle_goods_title}Smuggle goods to {TARGET}"
+            description="{=loa_contract_smuggle_goods_text}Run {GIVER}'s untaxed load from {TOWN} to {TARGET}. The guards must not see it."
+            outcome="{=loa_contract_smuggle_goods_outcome}Success: {GIVER}'s trade grows and {TOWN}'s watch looks the other way.">
+    <Ambush spawn="loa:faction_patrol" chance="0.25" />
+    <Tier level="1" renown="0" gold="700" prestige="20" relation="6" failRelation="-6" />
+    <Tier level="2" renown="150" gold="1500" prestige="50" relation="9" failRelation="-9" />
+    <Tier level="3" renown="350" gold="2700" prestige="100" relation="12" failRelation="-12" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_criminal" /></OnAccept>
+    <OnSuccess>
+      <Effect type="change_power" value="5" scope="giver" />
+      <Effect type="change_settlement" stat="security" value="-5" />
+    </OnSuccess>
+  </Contract>
+
+  <Contract id="loa:gang_war" art="LOA/LoaArt/contracts/restore_order" type="beat_parties" icon="SPGeneral\MapOverlay\Settlement\icon_security" spawn="loa:town_thugs" target="town" givers="criminal" days="10" weight="10"
+            purposes="loa:brigand loa:freebooter loa:mercenary"
+            title="{=loa_contract_gang_war_title}Break a rival gang near {TOWN}"
+            description="{=loa_contract_gang_war_text}A rival crew is cutting into {GIVER}'s business. Beat their thugs outside {TOWN}."
+            outcome="{=loa_contract_gang_war_outcome}Success: {GIVER} rules {TOWN}'s back streets.">
+    <Tier level="1" renown="0" gold="600" prestige="30" relation="6" failRelation="-6" parties="2" />
+    <Tier level="2" renown="150" gold="1300" prestige="70" relation="9" failRelation="-9" parties="2-3" />
+    <Tier level="3" renown="350" gold="2300" prestige="130" relation="12" failRelation="-12" parties="3" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_criminal" /></OnAccept>
+    <OnSuccess>
+      <Effect type="change_power" value="10" scope="giver" />
+    </OnSuccess>
+  </Contract>
+
+  <Contract id="loa:spirit_away" type="escort_person" givers="criminal" longRoutes="true" days="18" weight="8"
+            purposes="loa:brigand loa:freebooter"
+            title="{=loa_contract_spirit_away_title}Spirit a wanted man to {TARGET}"
+            description="{=loa_contract_spirit_away_text}{GIVER} needs a man with a price on his head taken to {TARGET}. He rides with you; bounty riders will follow."
+            outcome="{=loa_contract_spirit_away_outcome}Success: {GIVER} owes you.">
+    <Ambush spawn="loa:bounty_riders" chance="0.3" />
+    <Tier level="1" renown="0" gold="700" prestige="40" relation="7" failRelation="-7" />
+    <Tier level="2" renown="150" gold="1500" prestige="90" relation="10" failRelation="-10" />
+    <Tier level="3" renown="350" gold="2700" prestige="170" relation="13" failRelation="-13" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_criminal" /></OnAccept>
   </Contract>
 </Contracts>

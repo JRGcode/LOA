@@ -2,6 +2,27 @@ using LOA.Services.Scripting;
 
 namespace LOA.Systems.Bands
 {
+    [LoaCondition("bands_enabled")]
+    public sealed class BandsEnabledCondition : ICondition
+    {
+        public BandsEnabledCondition(ScriptArgs args)
+        {
+        }
+
+        public ConditionResult Evaluate(ScriptContext context) => ConditionResult.Of(context.BandsEnabled, "bands are switched off");
+    }
+
+    [LoaCondition("campaign_founder_is_female")]
+    public sealed class CampaignFounderIsFemaleCondition : ICondition
+    {
+        public CampaignFounderIsFemaleCondition(ScriptArgs args)
+        {
+        }
+
+        public ConditionResult Evaluate(ScriptContext context) => ConditionResult.Of(
+            context.BandUnlocks?.FounderIsFemale == true, "the founding captain was not a woman");
+    }
+
     /// <summary>
     /// Lets the player recruit a band from the camp from now on, whatever its culture or tier.
     /// Unlocks are the player's, so there is no scope. An id that no pack defines is still unlocked, so a

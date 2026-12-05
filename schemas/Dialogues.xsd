@@ -42,13 +42,14 @@
   </xs:complexType>
 
   <xs:complexType name="DialogueOption">
-    <xs:all>
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
       <xs:element name="ShowIf" type="ConditionList" minOccurs="0" />
       <xs:element name="ValidIf" type="ConditionList" minOccurs="0" />
       <xs:element name="Check" type="DialogueCheck" minOccurs="0" />
       <xs:element name="Effects" type="EffectList" minOccurs="0" />
       <xs:element name="OnFailure" type="EffectList" minOccurs="0" />
-    </xs:all>
+      <xs:element name="Pose" type="CharacterPose" minOccurs="0" />
+    </xs:choice>
     <xs:attribute name="id" type="ScopeName" use="required" />
     <xs:attribute name="text" type="xs:string" use="required" />
     <xs:attribute name="tooltip" type="xs:string" />

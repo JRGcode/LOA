@@ -18,6 +18,68 @@ namespace LOA.Integration.Console
     {
         private const string SystemName = ArtifactService.SystemName;
 
+        [CommandLineFunctionality.CommandLineArgumentFunction("commission_offer", "loa")]
+        public static string CommissionOffer(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (!ArtifactCommissions.Enabled || LoaServices.ArtifactCommissions.Active != null)
+            {
+                return "Commissions are disabled or an expedition is already running.";
+            }
+
+            var templates = LoaServices.Content?.ArtifactCommissions;
+            var id = args.FirstOrDefault();
+            if (id == null || templates?.Find(id) == null)
+            {
+                return "Usage: loa.commission_offer <id>. Profiles: " + string.Join(", ", templates?.Entries.Select(e => e.Id) ?? Enumerable.Empty<string>());
+            }
+
+            if (!Adapters.CampaignCommissionHeroes.Eligible().Any())
+            {
+                return "Bring an eligible adult companion or family member into your party.";
+            }
+
+            return ArtifactCommissions.QueuePartyRequest(id)
+                ? "Commission request added to the Artifacts tab."
+                : "There is no room for a request or every eligible traveler has already made one.";
+        });
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("commission_status", "loa")]
+        public static string CommissionStatus(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var trip = LoaServices.ArtifactCommissions.Active;
+            if (trip == null)
+            {
+                var requests = ArtifactCommissions.Requests();
+                return "No funded expedition. Pending requests: " + (requests.Count == 0 ? "none" : string.Join(", ",
+                    requests.Select(r => $"{r.TemplateId} from {r.HeroId} until day {r.ExpiresDay:0.##}")));
+            }
+
+            if (LoaServices.ArtifactCommissions.ReturnedArtifact is ArtifactInstance returned)
+            {
+                return $"Awaiting keep or sell: {LoaServices.Artifacts.NameOf(returned)} ({returned.Rarity}).";
+            }
+
+            var odds = ArtifactRarities.All.Select(rarity => $"{rarity}: {Enumerable.Range(0, 100).Count(roll => trip.RarityAt(roll) == rarity)}%");
+            return $"{trip.TemplateId}, traveler {trip.HeroId}, away {trip.TravelerAway}, elapsed {trip.Elapsed:0.##}/{trip.Days} days, paused {trip.Paused}, "
+                + $"dilemmas {trip.Outcomes.Count}/{trip.Dilemmas.Count} [{string.Join(", ", trip.Outcomes)}]. Current return odds: {string.Join(", ", odds)}.";
+        });
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("commission_step", "loa")]
+        public static string CommissionStep(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var trip = LoaServices.ArtifactCommissions.Active;
+            if (!ArtifactCommissions.Enabled || trip == null || trip.Paused || LoaServices.ArtifactCommissions.ReturnedArtifact != null
+                || Adapters.CampaignCommissionHeroes.IsCaptive(trip.HeroId))
+            {
+                return "No active, unpaused expedition.";
+            }
+
+            var nextDay = trip.Outcomes.Count == trip.Dilemmas.Count ? trip.Days : trip.Dilemmas[trip.Outcomes.Count].Day;
+            trip.Elapsed = System.Math.Max(trip.Elapsed, nextDay);
+            trip.LastTick = LoaServices.Clock.Now;
+            return "Expedition advanced to its next milestone. Close the console and advance campaign time by an hour.";
+        });
+
         /// <summary>loa.artifacts lists the artifacts owned, the slots and the artifact content.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("artifacts", "loa")]
         public static string Artifacts(List<string> args) => ConsoleGuard.Run(SystemName, () =>
@@ -28,7 +90,7 @@ namespace LOA.Integration.Console
             foreach (var a in service.Owned)
             {
                 text.Append($"\n  {a.Id} {(a.Equipped ? "[equipped]" : "[stored]")} {service.NameOf(a)} ({a.TemplateId}, {a.Rarity}, {a.Slot}), "
-                    + $"durability {a.Durability:0.#}, repair {service.RepairCost(a)} gold: {CampTexts.Effects(a.Bonuses)}");
+                    + $"durability {a.Durability:0.#}, improved {a.Improvements}, repair {service.RepairCost(a)} gold: {CampTexts.Effects(ArtifactService.BonusesOf(a))}");
             }
 
             text.Append("\nSlots: ").Append(string.Join(", ", ArtifactSlots.All.Select(s => $"{s}={service.InSlot(s)?.Id ?? "-"}")));
@@ -100,13 +162,29 @@ namespace LOA.Integration.Console
             return result.Ok ? $"Repaired {result.Artifact!.Id} for {result.Gold} gold." : $"Not repaired: {result.Failure}.";
         });
 
+        /// <summary>loa.improve_artifact &lt;artifact id&gt; [free] spends Prestige to improve an artifact (batch 2 note 9); "free" skips the town and the cost.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("improve_artifact", "loa")]
+        public static string ImproveArtifact(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count < 1)
+            {
+                return "Usage: loa.improve_artifact <artifact id> [free]. Without free it needs a town and the Prestige.";
+            }
+
+            var force = args.Count > 1 && args[1] == "free";
+            var result = LoaServices.Artifacts.Improve(args[0], force);
+            return result.Ok
+                ? $"Improved {result.Artifact!.Id} to {result.Artifact.Improvements} of {ArtifactService.MaxImprovements} for {result.Gold} Prestige."
+                : $"Not improved: {result.Failure}.";
+        });
+
         /// <summary>loa.artifact_wear &lt;amount&gt; wears every equipped artifact, to test breaking.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("artifact_wear", "loa")]
         public static string ArtifactWear(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {
             if (args == null || args.Count < 1 || !float.TryParse(args[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var amount) || amount <= 0f)
             {
-                return "Usage: loa.artifact_wear <amount>, e.g. loa.artifact_wear 50. It is scaled by artifact_wear.";
+                return "Usage: loa.artifact_wear <amount>, e.g. loa.artifact_wear 50. Quality and artifact_wear adjust the amount.";
             }
 
             var service = LoaServices.Artifacts;
@@ -116,7 +194,7 @@ namespace LOA.Integration.Console
                 Systems.Bands.CampMenu.Message(ArtifactTexts.BrokeMessage(a, service));
             }
 
-            return $"Wore equipped artifacts by {amount * service.WearFactor:0.#}. Broke: {(broken.Count == 0 ? "none" : string.Join(", ", broken.Select(a => a.Id)))}.";
+            return $"Applied {amount:0.#} base wear to equipped artifacts before quality and modifier adjustments. Broke: {(broken.Count == 0 ? "none" : string.Join(", ", broken.Select(a => a.Id)))}.";
         });
 
         /// <summary>loa.remove_artifact &lt;artifact id&gt; deletes an owned artifact, for testing.</summary>

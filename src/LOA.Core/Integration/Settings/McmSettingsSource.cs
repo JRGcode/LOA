@@ -24,6 +24,8 @@ namespace LOA.Integration.Settings
 
         public bool OfficersEnabled => Current.OfficersEnabled;
 
+        public bool CampMapButtonEnabled => Current.CampMapButtonEnabled;
+
         public bool ProvisionsEnabled => Current.ProvisionsEnabled;
 
         public bool AdventurerWagesOff => Current.AdventurerWagesOff;
@@ -36,9 +38,14 @@ namespace LOA.Integration.Settings
 
         public bool ContractMapIcons => Current.ContractMapIcons;
 
-        public bool RewardPicksEnabled => Current.RewardPicksEnabled;
+        /// <summary>
+        /// Always on. LOA's own contracts name no reward table, so the pick pop-up only comes for a content pack's
+        /// contract that names one; the Mod Options switch for it was removed in batch 5.
+        /// </summary>
+        public bool RewardPicksEnabled => true;
 
         public bool ArtifactsEnabled => Current.ArtifactsEnabled;
+        public bool ArtifactCommissionsEnabled => Current.ArtifactCommissionsEnabled;
 
         public bool TraitBonusesEnabled => Current.TraitBonusesEnabled;
 
@@ -59,6 +66,8 @@ namespace LOA.Integration.Settings
         public bool NpcAdventurersEnabled => Current.NpcAdventurersEnabled;
 
         public int NpcAdventurerCap => Current.NpcAdventurerCap;
+
+        public int ContractVisitDays => Current.ContractVisitDays;
 
 
         public bool ContractPartyColours => Current.ContractPartyColours;

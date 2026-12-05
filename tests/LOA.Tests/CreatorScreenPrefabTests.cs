@@ -39,6 +39,9 @@ namespace LOA.Tests
             ["StartHint"] = "HintViewModel",
             ["AppearanceHint"] = "HintViewModel",
             ["BannerHint"] = "HintViewModel",
+            ["RandomNameHint"] = "HintViewModel",
+            ["RandomClanHint"] = "HintViewModel",
+            ["RandomBannerHint"] = "HintViewModel",
             ["AddHint"] = "HintViewModel",
             ["RemoveHint"] = "HintViewModel",
             ["AddFocusHint"] = "HintViewModel",
@@ -104,7 +107,10 @@ namespace LOA.Tests
         public void TheStatButtonsAreTheClearGoldOnesAndPassTheirStateOn()
         {
             var steps = Prefab().Descendants("ButtonWidget").Where(e => (string?)e.Attribute("Brush") == "CC.Step").ToList();
-            Assert.Equal(6, steps.Count);
+            // Six stat buttons and three dice (name, clan name, banner).
+            Assert.Equal(9, steps.Count);
+            Assert.Equal(new[] { "ExecuteRandomName", "ExecuteRandomClanName", "ExecuteRandomBanner" },
+                steps.Select(b => (string?)b.Attribute("Command.Click")).Where(c => c != null && c.StartsWith("ExecuteRandom", StringComparison.Ordinal)));
             Assert.All(steps, b => Assert.Equal("true", (string?)b.Attribute("UpdateChildrenStates")));
             Assert.DoesNotContain(Prefab().Descendants(), e => ((string?)e.Attribute("Brush"))?.StartsWith("Inventory.Tuple.Extension", StringComparison.Ordinal) == true);
         }

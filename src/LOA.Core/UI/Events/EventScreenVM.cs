@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using LOA.Adapters;
 using LOA.Services;
+using LOA.Services.Content;
 using LOA.Services.Scripting;
 using LOA.Systems.Events;
 using TaleWorlds.CampaignSystem;
@@ -10,6 +11,7 @@ using TaleWorlds.CampaignSystem.ViewModelCollection;
 using TaleWorlds.Core.ViewModelCollection.Information;
 using TaleWorlds.Library;
 using TaleWorlds.Localization;
+using TaleWorlds.MountAndBlade.View;
 
 namespace LOA.UI.Events
 {
@@ -19,10 +21,18 @@ namespace LOA.UI.Events
     /// the options, each with its odds and a tooltip of what it does. After a choice the same window shows the
     /// outcome and what changed. Bound by GUI/Prefabs/LoaEventScreen.xml. Checked against refs/1.5.7:
     /// HeroViewModel (FillFrom), CharacterViewModel's bindings as ClanMembers.xml uses them, HintViewModel.
+    /// Batch 3: each page turn (choice to outcome, outcome to the next dialogue page) slides the window out to the
+    /// left and back in from the right, with a sound (SlideTransition, Widget.PositionXOffset, UISoundsHelper). The
+    /// people stand in their own characteristic pose, or as the event's and option's &lt;Pose&gt; say, and react to a
+    /// check's result.
     /// </summary>
     public sealed class EventScreenVM : ViewModel
     {
         public const string DefaultArt = "LOA/LoaArt/event/default";
+
+        private const string TurnSound = "event:/ui/panels/next";
+        private const string SuccessSound = "event:/ui/notification/quest_finished";
+        private const string FailureSound = "event:/ui/notification/quest_fail";
 
         private readonly Action _close;
         private readonly Func<EventWindowPage?>? _next;
@@ -32,6 +42,7 @@ namespace LOA.UI.Events
         private string _titleText = string.Empty;
         private string _bodyText = string.Empty;
         private string _artPath = DefaultArt;
+        private string _previewArtPath = string.Empty;
         private string _iconPath = string.Empty;
         private bool _hasIcon;
         private HeroViewModel? _player;
@@ -47,6 +58,9 @@ namespace LOA.UI.Events
         private string _continueText = string.Empty;
         private string _checkText = string.Empty;
         private bool _hasCheck;
+        private float _slideOffset = SlideTransition.Distance;
+        private readonly SlideTransition _slide = new SlideTransition();
+        private Hero? _actorHero;
 
         public EventScreenVM(PendingEvent pending, IReadOnlyList<EventOptionView> options, Func<string, EventOutcome?> choose, Action close,
             Func<EventWindowPage?>? next = null)
@@ -56,6 +70,13 @@ namespace LOA.UI.Events
             _close = close;
             _next = next;
             Build(options);
+        }
+
+        public void BeginEntrance()
+        {
+            var now = Environment.TickCount;
+            _slide.Enter(now);
+            SlideOffset = _slide.Offset(now);
         }
 
         public PendingEvent Pending => _pending;
@@ -72,6 +93,7 @@ namespace LOA.UI.Events
             Actor?.OnFinalize();
             Player = null;
             Actor = null;
+            _actorHero = null;
             HasActor = false;
             ActorNameText = string.Empty;
             var template = _pending.Template;
@@ -79,28 +101,35 @@ namespace LOA.UI.Events
             TitleText = Render(template.Title);
             BodyText = Render(template.Text);
             ArtPath = template.Art != null && LOA.UI.Camp.LoaArtCache.Exists(template.Art) ? template.Art : DefaultArt;
+            _previewArtPath = _pending.PreviewArt?.FirstOrDefault(LOA.UI.Camp.LoaArtCache.Exists) ?? string.Empty;
+            OnPropertyChanged(nameof(PreviewArtPath));
+            OnPropertyChangedWithValue(HasPreviewArt, nameof(HasPreviewArt));
             HasIcon = template.Icon != null && LOA.UI.Camp.LoaArtCache.Exists(template.Icon);
             IconPath = HasIcon ? template.Icon! : string.Empty;
 
-            // The 3D player and actor stand in front of the placeholder art. An event with its own painting already
-            // shows its people, so the figures would only hide it.
-            ShowFigures = ArtPath == DefaultArt;
             ContinueText = new TextObject("{=loa_event_continue}Continue").ToString();
 
-            if (Hero.MainHero != null)
+            if (!HasPreviewArt && Hero.MainHero != null)
             {
-                Player = new HeroViewModel();
-                Player.FillFrom(Hero.MainHero);
+                Player = CharacterPoses.CreateStandingFigure(Hero.MainHero);
                 PlayerNameText = Hero.MainHero.Name?.ToString() ?? string.Empty;
             }
 
             var actor = _pending.ActorHeroId == null ? null : CampaignContracts.FindHero(_pending.ActorHeroId);
-            if (actor != null && actor != Hero.MainHero)
+            if (!HasPreviewArt && actor != null && actor != Hero.MainHero)
             {
-                Actor = new HeroViewModel();
-                Actor.FillFrom(actor);
+                Actor = CharacterPoses.CreateStandingFigure(actor);
                 ActorNameText = actor.Name?.ToString() ?? string.Empty;
+                _actorHero = actor;
                 HasActor = true;
+            }
+
+            // The 3D player and actor stand in front of the placeholder art, and in front of any event's art when the
+            // event is about someone, as in CK3. Art for events with an actor should leave room for them.
+            ShowFigures = !HasPreviewArt && (ArtPath == DefaultArt || HasActor);
+            foreach (var pose in template.Poses)
+            {
+                ApplyPose(pose);
             }
 
             foreach (var view in options)
@@ -152,6 +181,14 @@ namespace LOA.UI.Events
                     }
                 }
 
+                if (pending.TextVariables != null)
+                {
+                    foreach (var pair in pending.TextVariables)
+                    {
+                        text.SetTextVariable(pair.Key, pair.Value);
+                    }
+                }
+
                 return text.ToString();
             }
             catch (Exception ex)
@@ -163,10 +200,12 @@ namespace LOA.UI.Events
 
         private void Choose(string optionId)
         {
-            if (IsResult)
+            if (IsResult || _slide.IsRunning)
             {
                 return;
             }
+
+            var option = _pending.Template.Options.FirstOrDefault(o => o.Id == optionId);
 
             EventOutcome? outcome = null;
             try
@@ -184,6 +223,12 @@ namespace LOA.UI.Events
                 return;
             }
 
+            var shown = outcome;
+            Turn(() => ShowOutcome(shown, option), shown.HadCheck ? (shown.Success ? SuccessSound : FailureSound) : TurnSound);
+        }
+
+        private void ShowOutcome(EventOutcome outcome, EventOptionTemplate? option)
+        {
             HasCheck = outcome.HadCheck;
             CheckText = outcome.HadCheck
                 ? ScriptLineText.Colour(outcome.Success
@@ -193,13 +238,91 @@ namespace LOA.UI.Events
             ResultText = Render(outcome.Text);
             ResultLinesText = ScriptLineText.RenderAll(outcome.Lines, _pending.Context);
             IsResult = true;
+
+            // The option's poses for this result. With none for the player, the player takes a check's result well
+            // or badly.
+            var poses = option?.Poses.Where(p => p.AppliesTo(outcome.HadCheck, outcome.Success)).ToList() ?? new List<EventPose>();
+            if (outcome.HadCheck && poses.All(p => p.Who != PoseTarget.Player))
+            {
+                poses.Add(new EventPose(PoseTarget.Player, null, null, outcome.Success ? "positive" : "negative", PoseWhen.Always));
+            }
+
+            foreach (var pose in poses)
+            {
+                ApplyPose(pose);
+            }
+        }
+
+        private void ApplyPose(EventPose pose)
+        {
+            if (pose.Who == PoseTarget.Player)
+            {
+                CharacterPoses.Apply(Player, Hero.MainHero, pose);
+            }
+            else
+            {
+                CharacterPoses.Apply(Actor, _actorHero, pose);
+            }
         }
 
         public void ExecuteContinue() => Advance();
 
+        /// <summary>
+        /// Turns the page: the window slides out, <paramref name="swap"/> changes what it shows while it is off screen,
+        /// and it slides back in. Driven by <see cref="Tick"/>.
+        /// </summary>
+        private void Turn(Action swap, string sound)
+        {
+            if (!_slide.Start(swap, Environment.TickCount))
+            {
+                swap();
+                return;
+            }
+
+            try
+            {
+                UISoundsHelper.PlayUISound(sound);
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Warn(EventService.SystemName, $"Could not play {sound}: {ex.Message}");
+            }
+        }
+
+        /// <summary>Advances the slide and closes the view once the final page is off screen.</summary>
+        public void Tick()
+        {
+            if (!_slide.IsRunning)
+            {
+                return;
+            }
+
+            try
+            {
+                SlideOffset = _slide.Offset(Environment.TickCount);
+                if (_slide.HasExited)
+                {
+                    _close();
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(EventService.SystemName, $"Turning the page in {_pending.Template.Id} failed", ex);
+                SlideOffset = 0f;
+            }
+        }
+
+        /// <summary>True while the window moves. Options and Continue wait.</summary>
+        public bool IsTurning => _slide.IsRunning;
+
         /// <summary>Turns to the next page of a dialogue, or closes the window when there is none.</summary>
         private void Advance()
         {
+            if (_slide.IsRunning)
+            {
+                return;
+            }
+
             EventWindowPage? page = null;
             try
             {
@@ -212,10 +335,16 @@ namespace LOA.UI.Events
 
             if (page == null)
             {
-                _close();
+                _slide.Leave(Environment.TickCount);
                 return;
             }
 
+            var next = page;
+            Turn(() => ShowPage(next), TurnSound);
+        }
+
+        private void ShowPage(EventWindowPage page)
+        {
             _pending = page.Pending;
             _choose = page.Choose;
             IsResult = false;
@@ -256,12 +385,15 @@ namespace LOA.UI.Events
         [DataSourceProperty]
         public bool HasNoIcon => !_hasIcon;
 
-        /// <summary>True when the event uses the placeholder art, so the 3D player and actor stand in front of it.</summary>
+        /// <summary>True when the event uses the placeholder art or is about someone, so the 3D player and actor stand in front of it.</summary>
         [DataSourceProperty]
         public bool ShowFigures { get => _showFigures; set { if (value != _showFigures) { _showFigures = value; OnPropertyChangedWithValue(value, nameof(ShowFigures)); OnPropertyChangedWithValue(ShowActor, nameof(ShowActor)); } } }
 
         [DataSourceProperty]
         public bool ShowActor => _showFigures && _hasActor;
+
+        [DataSourceProperty] public string PreviewArtPath => _previewArtPath;
+        [DataSourceProperty] public bool HasPreviewArt => _previewArtPath.Length > 0;
 
         [DataSourceProperty]
         public HeroViewModel? Player { get => _player; set { if (value != _player) { _player = value; OnPropertyChangedWithValue(value, nameof(Player)); } } }
@@ -313,6 +445,10 @@ namespace LOA.UI.Events
 
         [DataSourceProperty]
         public bool HasCheck { get => _hasCheck; set { if (value != _hasCheck) { _hasCheck = value; OnPropertyChangedWithValue(value, nameof(HasCheck)); } } }
+
+        /// <summary>How far the window has slid from its place during a page turn. Bound to its PositionXOffset.</summary>
+        [DataSourceProperty]
+        public float SlideOffset { get => _slideOffset; set { if (value != _slideOffset) { _slideOffset = value; OnPropertyChangedWithValue(value, nameof(SlideOffset)); } } }
     }
 
     /// <summary>One option in the event window.</summary>

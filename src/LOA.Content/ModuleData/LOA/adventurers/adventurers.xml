@@ -1,14 +1,86 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  C25: NPC adventurers. The goals a generated company can follow, by weight. Fortune hunters ride for the contract
-  boards the player uses, take offers, and buy bands with their pay; wanderers ride from town to town. Content packs
-  can add goals and named adventurers in their own <Adventurers> files.
+  C25: NPC adventurers. The goals a generated company can follow, by weight, and the jobs each goal does. Companies
+  never take the player's contracts: they ride off to their own jobs, are paid or bloodied, and buy bands with the
+  pay; wanderers mostly ride from town to town. What each company is doing shows in its leader's encyclopedia entry.
+  Content packs can add goals, jobs and named adventurers in their own <Adventurers> files.
 -->
 <Adventurers>
+  <Nickname id="loa:ashen_vexilla" culture="empire" setting="calradia" name="{=loa_npc_nick_ashen_vexilla}The Ashen Vexilla" />
+  <Nickname id="loa:last_watch_of_the_eagle" culture="empire" setting="calradia" name="{=loa_npc_nick_last_watch_of_the_eagle}The Last Watch of the Eagle" />
+  <Nickname id="loa:gilded_cohort" culture="empire" setting="calradia" name="{=loa_npc_nick_gilded_cohort}The Gilded Cohort" />
+  <Nickname id="loa:black_briar_lances" culture="vlandia" setting="calradia" name="{=loa_npc_nick_black_briar_lances}The Black Briar Lances" />
+  <Nickname id="loa:red_spur_brotherhood" culture="vlandia" setting="calradia" name="{=loa_npc_nick_red_spur_brotherhood}The Red Spur Brotherhood" />
+  <Nickname id="loa:foxglove_pennons" culture="vlandia" setting="calradia" name="{=loa_npc_nick_foxglove_pennons}The Foxglove Pennons" />
+  <Nickname id="loa:rimebound_axes" culture="sturgia" setting="calradia" name="{=loa_npc_nick_rimebound_axes}The Rimebound Axes" />
+  <Nickname id="loa:black_keel" culture="sturgia" setting="calradia" name="{=loa_npc_nick_black_keel}The Black Keel" />
+  <Nickname id="loa:wolf_ford_oath" culture="sturgia" setting="calradia" name="{=loa_npc_nick_wolf_ford_oath}The Wolf-Ford Oath" />
+  <Nickname id="loa:rowan_ghosts" culture="battania" setting="calradia" name="{=loa_npc_nick_rowan_ghosts}The Rowan Ghosts" />
+  <Nickname id="loa:grey_stags" culture="battania" setting="calradia" name="{=loa_npc_nick_grey_stags}The Grey Stags" />
+  <Nickname id="loa:mosswood_kin" culture="battania" setting="calradia" name="{=loa_npc_nick_mosswood_kin}The Mosswood Kin" />
+  <Nickname id="loa:riders_of_the_red_wind" culture="khuzait" setting="calradia" name="{=loa_npc_nick_riders_of_the_red_wind}The Riders of the Red Wind" />
+  <Nickname id="loa:iron_mare" culture="khuzait" setting="calradia" name="{=loa_npc_nick_iron_mare}The Iron Mare" />
+  <Nickname id="loa:seven_reed_bows" culture="khuzait" setting="calradia" name="{=loa_npc_nick_seven_reed_bows}The Seven Reed Bows" />
+  <Nickname id="loa:copper_falcons" culture="aserai" setting="calradia" name="{=loa_npc_nick_copper_falcons}The Copper Falcons" />
+  <Nickname id="loa:salt_road_spears" culture="aserai" setting="calradia" name="{=loa_npc_nick_salt_road_spears}The Salt Road Spears" />
+  <Nickname id="loa:sons_of_the_ember_well" culture="aserai" setting="calradia" name="{=loa_npc_nick_sons_of_the_ember_well}The Sons of the Ember Well" />
+  <Nickname id="loa:whale_road_oath" culture="nord" setting="calradia" name="{=loa_npc_nick_whale_road_oath}The Whale-Road Oath" />
+  <Nickname id="loa:storm_keel_shields" culture="nord" setting="calradia" name="{=loa_npc_nick_storm_keel_shields}The Storm-Keel Shields" />
+  <Nickname id="loa:skeld_wolves" culture="nord" setting="calradia" name="{=loa_npc_nick_skeld_wolves}The Skeld Wolves" />
+  <Nickname id="loa:free_pennants" name="{=loa_npc_nick_free_pennants}The Free Pennants" />
+  <Nickname id="loa:crooked_banner" name="{=loa_npc_nick_crooked_banner}The Crooked Banner" />
+  <Nickname id="loa:wayward_oaks" name="{=loa_npc_nick_wayward_oaks}The Wayward Oaks" />
+  <Nickname id="loa:flintroad_guard" name="{=loa_npc_nick_flintroad_guard}The Flintroad Guard" />
+
   <Goal id="loa:fortune_hunter" behaviour="contracts" weight="3"
         name="{=loa_npc_goal_fortune_hunter}Fortune hunter"
-        description="{=loa_npc_goal_fortune_hunter_desc}We take whatever the boards pay for, and spend it on more swords. One day the name will be worth more than the coin." />
+        description="{=loa_npc_goal_fortune_hunter_desc}We take whatever work pays, and spend it on more swords. One day the name will be worth more than the coin." />
+  <Goal id="loa:bandit_hunter" behaviour="contracts" weight="2"
+        name="{=loa_npc_goal_bandit_hunter}Bandit hunter"
+        description="{=loa_npc_goal_bandit_hunter_desc}Every town pays for bandit heads, and every road has more of them. The work never runs dry." />
+  <Goal id="loa:caravan_guard" behaviour="contracts" weight="2"
+        name="{=loa_npc_goal_caravan_guard}Caravan guard"
+        description="{=loa_npc_goal_caravan_guard_desc}Merchants pay well to reach the next market alive. We see that they do, and we see the world doing it." />
+  <Goal id="loa:glory_seeker" behaviour="contracts" weight="1"
+        name="{=loa_npc_goal_glory_seeker}Glory seeker"
+        description="{=loa_npc_goal_glory_seeker_desc}Coin is for spending. We want songs. The harder the fight, the better the song." />
   <Goal id="loa:wanderer" behaviour="wander" weight="1"
         name="{=loa_npc_goal_wanderer}Wanderer"
         description="{=loa_npc_goal_wanderer_desc}No one is paying us just now. We ride, we look, and we listen for work." />
+
+  <!-- Jobs: what each goal's companies do on their own. -->
+  <Job id="loa:job_market_guard" goal="loa:fortune_hunter" weight="3" distance="near" days="4" gold="350" prestige="10"
+       name="{=loa_npc_job_market_guard}Guarding the market at {TOWN}" />
+  <Job id="loa:job_debt_collection" goal="loa:fortune_hunter" weight="2" distance="near" days="3" gold="450" prestige="10" danger="8"
+       name="{=loa_npc_job_debt_collection}Collecting debts for a moneylender in {TOWN}" />
+  <Job id="loa:job_fortune_bandits" goal="loa:fortune_hunter" weight="2" distance="near" days="5" gold="600" prestige="25" danger="20"
+       name="{=loa_npc_job_fortune_bandits}Driving bandits off the roads near {TOWN}" />
+  <Job id="loa:job_far_errand" goal="loa:fortune_hunter" weight="1" distance="far" days="6" gold="900" prestige="30" danger="15"
+       name="{=loa_npc_job_far_errand}On a well-paid errand far away in {TOWN}" />
+
+  <Job id="loa:job_bandit_sweep" goal="loa:bandit_hunter" weight="3" distance="near" days="5" gold="550" prestige="25" danger="20"
+       name="{=loa_npc_job_bandit_sweep}Hunting bandits around {TOWN}" />
+  <Job id="loa:job_bounty" goal="loa:bandit_hunter" weight="2" distance="near" days="4" gold="700" prestige="30" danger="30"
+       name="{=loa_npc_job_bounty}Chasing a bandit chief's bounty near {TOWN}" />
+  <Job id="loa:job_hideout_raid" goal="loa:bandit_hunter" weight="1" distance="far" days="7" gold="1200" prestige="50" danger="45"
+       name="{=loa_npc_job_hideout_raid}Raiding a bandit hideout in the hills beyond {TOWN}" />
+
+  <Job id="loa:job_caravan_near" goal="loa:caravan_guard" weight="3" distance="near" days="4" gold="400" prestige="10" danger="10"
+       name="{=loa_npc_job_caravan_near}Guarding a caravan bound for {TOWN}" />
+  <Job id="loa:job_caravan_far" goal="loa:caravan_guard" weight="2" distance="far" days="6" gold="850" prestige="20" danger="15"
+       name="{=loa_npc_job_caravan_far}Seeing a merchant train safely to distant {TOWN}" />
+  <Job id="loa:job_warehouse" goal="loa:caravan_guard" weight="1" distance="near" days="3" gold="250" prestige="5"
+       name="{=loa_npc_job_warehouse}Watching a merchant's warehouse in {TOWN}" />
+
+  <Job id="loa:job_tournament" goal="loa:glory_seeker" weight="2" distance="far" days="3" gold="300" prestige="40"
+       name="{=loa_npc_job_tournament}Fighting for glory at the games in {TOWN}" />
+  <Job id="loa:job_champion" goal="loa:glory_seeker" weight="2" distance="near" days="5" gold="500" prestige="45" danger="35"
+       name="{=loa_npc_job_champion}Taking on a band of raiders no one else would face near {TOWN}" />
+  <Job id="loa:job_duel" goal="loa:glory_seeker" weight="1" distance="near" days="2" gold="150" prestige="30" danger="5"
+       name="{=loa_npc_job_duel}Answering a challenge from a rival company in {TOWN}" />
+
+  <Job id="loa:job_odd_work" goal="loa:wanderer" weight="2" distance="near" days="3" gold="200" prestige="5"
+       name="{=loa_npc_job_odd_work}Taking odd work in {TOWN} to pay for the road" />
+  <Job id="loa:job_escort_pilgrims" goal="loa:wanderer" weight="1" distance="far" days="5" gold="300" prestige="10" danger="5"
+       name="{=loa_npc_job_escort_pilgrims}Seeing a band of pilgrims to {TOWN}" />
 </Adventurers>

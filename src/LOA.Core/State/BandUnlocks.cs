@@ -15,6 +15,16 @@ namespace LOA.State
 
         public int Count => _ids.Count;
 
+        public bool? FounderIsFemale { get; private set; }
+
+        public void RecordFounder(bool isFemale, bool fromCharacterCreation = false)
+        {
+            if (fromCharacterCreation || !FounderIsFemale.HasValue)
+            {
+                FounderIsFemale = isFemale;
+            }
+        }
+
         public bool IsUnlocked(string? templateId) => templateId != null && _ids.Contains(templateId);
 
         /// <summary>Unlocks a band. Returns false if it was already unlocked.</summary>
@@ -31,7 +41,11 @@ namespace LOA.State
         /// <summary>Takes an unlock away. Returns false if it wasn't unlocked.</summary>
         public bool Lock(string templateId) => templateId != null && _ids.Remove(templateId.Trim());
 
-        public void Clear() => _ids.Clear();
+        public void Clear()
+        {
+            _ids.Clear();
+            FounderIsFemale = null;
+        }
 
         /// <summary>Replaces the set with saved data. Blank ids are skipped.</summary>
         public void Load(IEnumerable<string>? templateIds)

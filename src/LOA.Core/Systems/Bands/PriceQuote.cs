@@ -5,13 +5,16 @@ namespace LOA.Systems.Bands
 {
     /// <summary>
     /// A band price with each of its parts, so the menu tooltip can show where the number came from.
-    /// Total = per man × men × company factor, then LOA's modifiers, never below half of per man × men ×
-    /// company factor.
+    /// Total = per man × men × company factor × the band markup, then LOA's modifiers, never below half of the price
+    /// before modifiers.
     /// </summary>
     public sealed class PriceQuote
     {
         /// <summary>The most LOA's modifiers can take off: half the price before modifiers.</summary>
         public const float MinPriceFraction = 0.5f;
+
+        /// <summary>Bands cost a quarter more than the game's recruit price for their men (the notes batch after C25).</summary>
+        public const double BandMarkup = 1.25d;
 
         private PriceQuote(int perMan, int men, int baseCost, float companyFactor, StatBreakdown modifiers, int total, bool floorApplied)
         {
@@ -43,7 +46,7 @@ namespace LOA.Systems.Bands
         /// <summary>True if the discounts went past half price and were cut back.</summary>
         public bool FloorApplied { get; }
 
-        public static PriceQuote Create(int perMan, int men, float companyFactor, StatBreakdown modifiers)
+        public static PriceQuote Create(int perMan, int men, float companyFactor, StatBreakdown modifiers, double markup = BandMarkup)
         {
             if (modifiers == null)
             {
@@ -58,7 +61,7 @@ namespace LOA.Systems.Bands
                 companyFactor = 1f;
             }
 
-            var beforeModifiers = baseCost * (double)companyFactor;
+            var beforeModifiers = baseCost * (double)companyFactor * Math.Max(0d, markup);
             var modified = modifiers.ApplyTo((float)beforeModifiers);
             var floor = beforeModifiers * MinPriceFraction;
             var floorApplied = modified < floor;

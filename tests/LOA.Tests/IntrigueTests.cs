@@ -117,51 +117,55 @@ namespace LOA.Tests
             var record = _state.SetSecret(Lord, "a:debts");
             record.Known = true;
             _state.SetSecret(Notable, null);
-            _state.AddFavour(Lord, true).LastUsedDay = 42.5;
-            _state.AddFavour(Notable, false);
+            _state.AddFavour(Lord, true, 0).LastUsedDay = 42.5;
+            _state.AddFavour(Notable, false, 50);
 
             var lines = _state.Save();
-            Assert.Equal(new[] { "X|lord_a|a:debts|1|0", "X|notable_b||0|0", "F|lord_a|strong|42.5", "F|notable_b|weak|-1" }, lines);
+            Assert.Equal(new[] { "X|lord_a|a:debts|1|0", "X|notable_b||0|0", "F|lord_a|strong|42.5|-1", "F|notable_b|weak|-1|110" }, lines);
 
             var loaded = new IntrigueState();
-            Assert.Equal(0, loaded.Load(lines));
+            Assert.Equal(0, loaded.Load(lines, 90));
             Assert.True(loaded.SecretOf(Lord)!.Known);
             Assert.Equal("a:debts", loaded.SecretOf(Lord)!.SecretId);
             Assert.Null(loaded.SecretOf(Notable)!.SecretId);
             Assert.True(loaded.FavourOf(Lord)!.Strong);
             Assert.Equal(42.5, loaded.FavourOf(Lord)!.LastUsedDay);
             Assert.False(loaded.FavourOf(Notable)!.Strong);
+            Assert.Equal(110, loaded.FavourOf(Notable)!.ExpiresOn);
         }
 
         [Fact]
         public void DamagedSavedLinesAreSkipped()
         {
-            var skipped = _state.Load(new[] { "X|lord_a|a:debts|2|0", "F|lord_a|medium|1", "F|lord_a|weak|soon", "X||a:debts|1|0", "Q|what", "", "F|notable_b|weak|-1" });
+            var skipped = _state.Load(new[] { "X|lord_a|a:debts|2|0", "F|lord_a|medium|1", "F|lord_a|weak|soon", "X||a:debts|1|0", "Q|what", "", "F|notable_b|weak|-1" }, 100);
             Assert.Equal(6, skipped);
             Assert.Empty(_state.Secrets);
             Assert.Single(_state.Favours);
+            Assert.Equal(160, _state.FavourOf(Notable)!.ExpiresOn);
         }
 
         [Fact]
         public void AStrongFavourReplacesAWeakOneButNotTheOtherWay()
         {
-            _state.AddFavour(Lord, false);
-            Assert.True(_state.AddFavour(Lord, true).Strong);
-            Assert.True(_state.AddFavour(Lord, false).Strong);
+            _state.AddFavour(Lord, false, 0);
+            Assert.True(_state.AddFavour(Lord, true, 10).Strong);
+            Assert.True(_state.AddFavour(Lord, false, 100).Strong);
             Assert.Single(_state.Favours);
         }
 
         // ----- Favours -----
 
         [Fact]
-        public void AQuestForALordOrNotableEarnsAWeakFavourOnce()
+        public void AQuestForALordOrNotableEarnsAMinorFavourOnce()
         {
             var intrigue = Service(Secrets(Debts));
             Assert.True(intrigue.QuestDone(Lord));
             Assert.False(_state.FavourOf(Lord)!.Strong);
             Assert.False(intrigue.QuestDone(Lord));
             Assert.True(intrigue.QuestDone(Notable));
-            Assert.Equal(2, _notes.Count(n => n.Template.StartsWith("{=loa_intrigue_favour_weak}", StringComparison.Ordinal)));
+            var notices = _notes.Where(n => n.Template.StartsWith("{=loa_intrigue_favour_minor_expires}", StringComparison.Ordinal)).ToList();
+            Assert.Equal(2, notices.Count);
+            Assert.All(notices, notice => Assert.Equal("60", notice.Variables["DAYS"]));
         }
 
         [Fact]
@@ -192,6 +196,32 @@ namespace LOA.Tests
             Assert.Null(_state.FavourOf(Lord));
             Assert.False(intrigue.UseFavour(Lord, out var reason));
             Assert.Equal("they owe you no favour", reason);
+        }
+
+        [Fact]
+        public void AMinorFavourCountsDownExpiresAndCanBeEarnedAgain()
+        {
+            var intrigue = Service(Secrets(Debts));
+            Assert.True(intrigue.QuestDone(Notable));
+            var minor = _state.FavourOf(Notable)!;
+            intrigue.AddFavour(Lord, true);
+            Assert.Equal(60, intrigue.DaysUntilExpiry(minor));
+
+            _kit.Clock.Now += 59.9;
+            Assert.Equal(1, intrigue.DaysUntilExpiry(minor));
+            Assert.True(intrigue.HasFavour(Notable, false));
+
+            _kit.Clock.Now = minor.ExpiresOn;
+            Assert.Equal(0, intrigue.DaysUntilExpiry(minor));
+            Assert.False(intrigue.HasFavour(Notable, false));
+            Assert.False(intrigue.UseFavour(Notable, out _));
+            Assert.True(intrigue.HasFavour(Lord, true));
+            Assert.True(intrigue.QuestDone(Notable));
+
+            _kit.Clock.Now += 60;
+            intrigue.DailyTick();
+            Assert.Null(_state.FavourOf(Notable));
+            Assert.True(_state.FavourOf(Lord)!.Strong);
         }
 
         [Fact]
@@ -457,6 +487,20 @@ namespace LOA.Tests
             Assert.False(Run("<Effect type=\"add_favour\"/>", Target(intrigue)).Applied);
             Assert.True(Run("<Effect type=\"use_favour\" scope=\"target\"/>", Target(intrigue)).Applied);
             Assert.False(Run("<Effect type=\"use_favour\" scope=\"target\"/>", Target(intrigue)).Applied);
+        }
+
+        [Fact]
+        public void MinorAndMajorAreTheFavourTiers()
+        {
+            var intrigue = Service(Secrets(Debts));
+            Assert.True(Run("<Effect type=\"add_favour\" scope=\"target\" strength=\"minor\"/>", Target(intrigue)).Applied);
+            Assert.False(_state.FavourOf(Lord)!.Strong);
+            Assert.True(Run("<Effect type=\"add_favour\" scope=\"target\" strength=\"major\"/>", Target(intrigue)).Applied);
+            Assert.True(_state.FavourOf(Lord)!.Strong);
+            Assert.Contains(_notes, n => n.Template.StartsWith("{=loa_intrigue_favour_major}", StringComparison.Ordinal));
+
+            _kit.Condition("<Condition type=\"has_favour\" strength=\"huge\"/>");
+            Assert.Contains(_kit.Issues, i => i.ToString().Contains("must be minor or major"));
         }
 
         [Fact]

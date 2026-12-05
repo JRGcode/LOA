@@ -69,13 +69,13 @@ namespace LOA.Tests
             var fee = kit.Bands.QuoteGrow(band);
             var result = kit.Bands.Grow(band.Number);
 
-            // Half of 100 per man × 10 men in the band × 1.05 (one band of 10, before it grew).
+            // Half of 100 per man × 10 men in the band × 1.05 (one band of 10, before it grew) × 1.25 markup.
             Assert.Equal(50, fee.PerMan);
             Assert.Equal(10, fee.Men);
-            Assert.Equal(525, fee.Total);
+            Assert.Equal(656, fee.Total);
             Assert.True(result.Ok);
-            Assert.Equal(525, result.Gold);
-            Assert.Equal(10_000 - 525, kit.Gold);
+            Assert.Equal(656, result.Gold);
+            Assert.Equal(10_000 - 656, kit.Gold);
             Assert.Equal(10, kit.Troops.Party["horseman"]);
             Assert.Equal(10, band.Current);
             Assert.Equal(20, band.FullSize);
@@ -123,7 +123,7 @@ namespace LOA.Tests
             kit.AddModifier(StatKeys.BandGrowCost, -0.20f, ModifierKind.Percent, "test:path");
             var band = GiveHorsemen(kit);
 
-            Assert.Equal(420, kit.Bands.QuoteGrow(band).Total);
+            Assert.Equal(525, kit.Bands.QuoteGrow(band).Total);
         }
 
         [Fact]

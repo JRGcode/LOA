@@ -3,6 +3,12 @@
      PartySpawner. One per behaviour for now, so a tester can reach each with loa.spawn_party. The contracts
      add their own as they are built. Every party belongs to a vanilla bandit clan. -->
 <Spawns>
+  <Spawn id="loa:dilemma_bandits" behaviour="hunt" clan="clan:forest_bandits" template="party_template:forest_bandits_template"
+         min="1" max="500" distance="5" lifetime="3" tracked="true" setting="calradia"
+         name="{=loa_spawn_dilemma_bandits}Roadside bandits" />
+  <Spawn id="loa:dilemma_border_patrol" allegiance="faction" behaviour="hunt"
+         min="1" max="500" distance="5" lifetime="3" tracked="true"
+         name="{=loa_spawn_dilemma_patrol}Border patrol" />
   <Spawn id="loa:roaming_looters" behaviour="patrol" clan="clan:looters" template="party_template:looters_template"
          strength="0.6" min="5" max="30" lifetime="5"
          name="{=loa_spawn_roaming_looters_name}Roaming looters" />

@@ -9,7 +9,7 @@
 <Starts>
   <Start id="loa:custom_adventurer" art="LOA/LoaArt/start/custom" type="custom" storyLevel="low" order="10" points="10"
          name="{=loa_start_custom_name}Make Your Own"
-         text="{=loa_start_custom_text}Your own hero, your own company. Design them, then spend ten points on what the company is for, who marches with it and what it carries.">
+         text="{=loa_start_custom_text}Design your own hero and company, then choose their purpose, bands and artifacts.">
     <Gold value="1000" />
 
     <!-- How strong a start: the points to spend. The first is the default. -->

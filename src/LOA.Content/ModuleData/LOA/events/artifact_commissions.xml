@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event id="loa:commission_pass" trigger="followup" actor="traveler" art="LOA/LoaArt/event/commission_pass"
+         title="{=loa_commission_pass_title}A Road Cut Off"
+         text="{=loa_commission_pass_text}A letter from {TRAVELER} tells of a washed-out crossing. The guides know a dry route, but they want danger pay. The old trail upstream may still be passable.">
+    <Scope name="traveler" pick="companion" />
+    <Option id="fund" text="{=loa_commission_pass_fund}Send 3,000 gold for the guides." tooltip="{=loa_commission_improve}Improves the expedition's chance of a higher-quality artifact."
+            resultText="{=loa_commission_pass_paid}The guides lead the expedition around the flood with the supplies intact.">
+      <ValidIf><Condition type="gold_at_least" value="3000" /></ValidIf>
+      <Effects><Effect type="add_gold" value="-3000" /></Effects>
+    </Option>
+    <Option id="skill" text="{=loa_commission_pass_check}Trust {TRAVELER} to scout the old trail." tooltip="{=loa_commission_check_tip}Success greatly improves the expedition's prospects. Failure worsens them."
+            resultText="{=loa_commission_pass_ok}The old trail gets them through ahead of the other travelers." failText="{=loa_commission_pass_fail}A bank gives way above the trail. They escape, but lose supplies and time.">
+      <Check skill="Scouting" difficulty="85" subject="traveler" />
+      <Effects><Effect type="add_skill_xp" scope="traveler" skill="Scouting" value="1500" /></Effects>
+    </Option>
+    <Option id="decline" text="{=loa_commission_pass_decline}Tell them to wait for the waters to fall." tooltip="{=loa_commission_worsen}Worsens the expedition's chance of a higher-quality artifact."
+            resultText="{=loa_commission_pass_wait}By the time the ford opens, the best leads have gone cold." />
+  </Event>
+
+  <Event id="loa:commission_bargain" trigger="followup" actor="traveler" art="LOA/LoaArt/event/commission_bargain"
+         title="{=loa_commission_bargain_title}A Broker's Price"
+         text="{=loa_commission_bargain_text}{TRAVELER} has found a broker who keeps records of old estates. For a fee the broker will share the best leads. {TRAVELER} asks if you can suggest a better bargain.">
+    <Scope name="traveler" pick="companion" />
+    <Option id="fund" text="{=loa_commission_bargain_fund}Send the broker 5,000 gold." tooltip="{=loa_commission_improve}Improves the expedition's chance of a higher-quality artifact."
+            resultText="{=loa_commission_bargain_paid}The broker opens the ledger and marks the most promising estate.">
+      <ValidIf><Condition type="gold_at_least" value="5000" /></ValidIf>
+      <Effects><Effect type="add_gold" value="-5000" /></Effects>
+    </Option>
+    <Option id="skill" text="{=loa_commission_bargain_check}Use your Trade skill to write a counteroffer." tooltip="{=loa_commission_check_tip}Success greatly improves the expedition's prospects. Failure worsens them."
+            resultText="{=loa_commission_bargain_ok}The broker agrees to exchange records for introductions to your contacts." failText="{=loa_commission_bargain_fail}The broker tears up the letter and turns the expedition away.">
+      <Check skill="Trade" difficulty="100" />
+    </Option>
+    <Option id="decline" text="{=loa_commission_bargain_decline}Ask {TRAVELER} to follow the public leads." tooltip="{=loa_commission_worsen}Worsens the expedition's chance of a higher-quality artifact."
+            resultText="{=loa_commission_bargain_wait}The public records point to estates that have already been picked over." />
+  </Event>
+
+  <Event id="loa:commission_cache" trigger="followup" actor="traveler" art="LOA/LoaArt/event/commission_cache"
+         title="{=loa_commission_cache_title}The Last Lead"
+         text="{=loa_commission_cache_text_crew}{TRAVELER} hears of an old cache just off the road home. The crew has lost its nerve after a rockfall. The road is still clear, but only {TRAVELER} can persuade them to stay for one last search.">
+    <Scope name="traveler" pick="companion" />
+    <Option id="skill" text="{=loa_commission_cache_check}Ask {TRAVELER} to rally the crew for one last search." tooltip="{=loa_commission_check_tip}Success greatly improves the expedition's prospects. Failure worsens them."
+            resultText="{=loa_commission_cache_ok}The crew rallies and discovers the finest pieces in the cache." failText="{=loa_commission_cache_fail}The crew scatters before the search is complete. The last lead goes to waste.">
+      <Check skill="Leadership" difficulty="95" subject="traveler" />
+      <Effects><Effect type="add_skill_xp" scope="traveler" skill="Leadership" value="1500" /></Effects>
+    </Option>
+    <Option id="decline" text="{=loa_commission_cache_decline}Call the expedition home with what it has." tooltip="{=loa_commission_worsen}Worsens the expedition's chance of a higher-quality artifact."
+            resultText="{=loa_commission_cache_wait}The expedition packs what it has and leaves the cache to others." />
+  </Event>
+
+  <Event id="loa:commission_return" trigger="followup" art="LOA/LoaArt/event/commission_return"
+         title="{=loa_commission_return_title}The Expedition Returns"
+         text="{=loa_commission_return_preview}{TRAVELER} lays the expedition's find before you. A buyer has already made an offer.&#10;&#10;{ARTIFACT} · {RARITY}&#10;&#10;{DESCRIPTION}&#10;&#10;{BONUSES}">
+    <Option id="keep" text="{=loa_commission_return_keep}Keep the artifact"
+            resultText="{=loa_commission_return_kept}{ARTIFACT} is stored in your collection." />
+    <Option id="sell" text="{=loa_commission_return_sell}Sell for {PRICE} gold"
+            resultText="{=loa_commission_return_sold}The buyer takes {ARTIFACT} and pays you {PRICE} gold." />
+  </Event>
+</Events>

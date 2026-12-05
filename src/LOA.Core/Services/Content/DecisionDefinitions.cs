@@ -25,9 +25,11 @@ namespace LOA.Services.Content
             ICondition? showIf,
             ICondition? validIf,
             IReadOnlyList<IEffect> effects,
-            IReadOnlyList<ScriptReference> references)
+            IReadOnlyList<ScriptReference> references,
+            bool once = false)
         {
             Id = id;
+            Once = once;
             Category = category;
             Title = title;
             Text = text;
@@ -57,6 +59,9 @@ namespace LOA.Services.Content
 
         public int CooldownDays { get; }
 
+        /// <summary>Taken at most once a campaign, then no longer listed (batch 2 note 5: permanent late-game rewards).</summary>
+        public bool Once { get; }
+
         public string? Setting { get; }
 
         /// <summary>How likely AI adventurers are to take it. Read now, used once NPC adventurers exist.</summary>
@@ -79,7 +84,7 @@ namespace LOA.Services.Content
     /// <code>
     /// &lt;Decisions&gt;
     ///   &lt;Decision id="mypack:hold_camp_feast" title="{=..}Hold a camp feast" text="{=..}..." [category="{=..}Company"]
-    ///             [cooldownDays="60"] [icon="Module/path"] [art="Module/path"] [aiWeight="10"] [setting="calradia"] [mode="replace|remove"]&gt;
+    ///             [cooldownDays="60"] [icon="Module/path"] [art="Module/path"] [aiWeight="10"] [setting="calradia"] [once="true"] [mode="replace|remove"]&gt;
     ///     &lt;ShowIf&gt; conditions &lt;/ShowIf&gt;
     ///     &lt;ValidIf&gt; conditions &lt;/ValidIf&gt;
     ///     &lt;Effects&gt; effects &lt;/Effects&gt;
@@ -95,7 +100,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "title", "text", "category", "cooldownDays", "icon", "art", "aiWeight", "setting",
+            "id", "mode", "title", "text", "category", "cooldownDays", "icon", "art", "aiWeight", "setting", "once",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set, ScriptParser parser)
@@ -154,6 +159,12 @@ namespace LOA.Services.Content
             var category = EventDefinitions.OptionalText(element, "category", where, file, line, issues);
             var cooldown = EventDefinitions.Int(element, "cooldownDays", 0, 0, 3650, where, file, line, issues);
             var aiWeight = EventDefinitions.Int(element, "aiWeight", 0, 0, 1000, where, file, line, issues);
+            var onceText = EventDefinitions.Attr(element, "once");
+            var once = false;
+            if (onceText != null && !bool.TryParse(onceText, out once))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: once must be true or false, not \"{onceText}\""));
+            }
 
             ICondition? showIf = null;
             ICondition? validIf = null;
@@ -191,7 +202,7 @@ namespace LOA.Services.Content
 
             var references = parser.References.Skip(firstReference).ToList();
             return new DecisionTemplate(id, category, title, text, EventDefinitions.Attr(element, "icon"), EventDefinitions.Attr(element, "art"),
-                cooldown, EventDefinitions.Attr(element, "setting"), aiWeight, showIf, validIf, effects ?? Array.Empty<IEffect>(), references);
+                cooldown, EventDefinitions.Attr(element, "setting"), aiWeight, showIf, validIf, effects ?? Array.Empty<IEffect>(), references, once);
         }
     }
 }

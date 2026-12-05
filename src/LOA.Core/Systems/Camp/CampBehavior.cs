@@ -28,6 +28,10 @@ namespace LOA.Systems.Camp
         private const string BuildAttachmentKey = "loa_camp_build_attachment";
         private const string OfficersKey = "loa_camp_officers";
         private const string GivenNameKey = "loa_camp_name_given";
+        private const string LayoutKey = "loa_camp_layout";
+
+        /// <summary>1 since the notes batch after C25: the central building starts at level 1. Missing (0) in older saves.</summary>
+        private const int CurrentLayout = 1;
 
         private List<string> _savedUpgrades = new List<string>();
         private string _savedBuild = string.Empty;
@@ -40,6 +44,10 @@ namespace LOA.Systems.Camp
         private string _savedBuildAttachment = string.Empty;
         private List<string> _savedOfficers = new List<string>();
         private string _savedGivenName = string.Empty;
+
+        /// <summary>Not saved: the culture name is tried on the first hourly tick of each session.</summary>
+        private bool _cultureNameTried;
+        private int _savedLayout;
 
         private bool? _applied;
         private bool _loggedTickFailure;
@@ -70,6 +78,7 @@ namespace LOA.Systems.Camp
                     _savedBuildAttachment = state.Build?.AttachmentId ?? string.Empty;
                     _savedOfficers = state.SaveOfficers();
                     _savedGivenName = state.GivenName ?? string.Empty;
+                    _savedLayout = CurrentLayout;
                 }
 
                 // A save from before C05 has none of these keys, so the camp starts empty with no purpose.
@@ -89,6 +98,10 @@ namespace LOA.Systems.Camp
                 // Testing fixes: the themed name LOA last gave. An older save has none, so a custom name there counts
                 // as the player's own and is kept.
                 dataStore.SyncData(GivenNameKey, ref _savedGivenName);
+
+                // The notes batch after C25: the camp layout. An older save has none (0), so its command tent levels move
+                // up one when it loads (CampService.SetUpCentral).
+                dataStore.SyncData(LayoutKey, ref _savedLayout);
             }
             catch (Exception ex)
             {
@@ -108,6 +121,12 @@ namespace LOA.Systems.Camp
                     LoaLog.Warn(SystemName, $"Skipped {skipped} damaged camp entries in the save");
                 }
 
+                if (LoaServices.Camp.SetUpCentral(oldLayout: _savedLayout < CurrentLayout))
+                {
+                    LoaLog.Info(SystemName, $"Set up the central building for camp layout {CurrentLayout} (saved layout {_savedLayout})");
+                }
+
+                _savedLayout = CurrentLayout;
                 var state = LoaServices.CampState;
                 LoaLog.Info(SystemName, $"Loaded the camp: {state.Tiers.Count} upgrade(s) and {state.Attachments.Count} attachment(s) built, building "
                     + $"{state.Build?.AttachmentId ?? state.Build?.UpgradeId ?? "nothing"}, purpose {state.PurposeId ?? "none"}, {state.Officers.Count} officer(s)");
@@ -126,6 +145,12 @@ namespace LOA.Systems.Camp
             {
                 Sync(force: false);
                 DropMissingOfficers();
+                if (!_cultureNameTried)
+                {
+                    // Once a session: a company with no name yet takes one from its leader's culture.
+                    _cultureNameTried = true;
+                    CampUpgradeMenu.GiveCultureName();
+                }
             }
             catch (Exception ex)
             {

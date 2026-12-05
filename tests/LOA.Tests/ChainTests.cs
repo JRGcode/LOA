@@ -85,6 +85,27 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void AOnceDecisionLeavesTheListAfterItIsTaken()
+        {
+            var service = Service(Decision("a:legacy", "once=\"true\"", SetsFlag));
+            Assert.True(service.Find("a:legacy")!.Once);
+            Assert.Single(service.Visible());
+            Assert.True(service.Take("a:legacy", false, out _, out _));
+
+            _kit.Clock.Now += 1000;
+            Assert.Empty(service.Visible());
+            Assert.False(service.Take("a:legacy", false, out var why, out _));
+            Assert.Contains("once", why, StringComparison.Ordinal);
+        }
+
+        [Fact]
+        public void OnceMustBeTrueOrFalse()
+        {
+            var set = _pack.Load(("Decisions", Decision("a:bad", "once=\"maybe\"", SetsFlag)));
+            Assert.Contains(set.Issues, i => i.ToString().Contains("once must be true or false"));
+        }
+
+        [Fact]
         public void ValidIfGreysItOutAndForceSkipsIt()
         {
             var service = Service(Decision("a:locked", string.Empty, "<ValidIf><Condition type=\"has_flag\" flag=\"a:key\"/></ValidIf>" + SetsFlag));

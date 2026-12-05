@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using LOA.Integration;
@@ -454,10 +455,33 @@ namespace LOA.Systems.Camp
                 return;
             }
 
-            var words = CompanyName.PickThemed(purpose, LoaServices.Random);
+            GiveName(CompanyName.PickThemed(purpose, LoaServices.Random), message: true);
+        }
+
+        /// <summary>
+        /// Gives a company with no name yet a first name themed on the main hero's culture (Hero.Culture.StringId,
+        /// refs/1.5.7 Hero.cs and MBObjectBase), such as "The Grey Wolves". True if it had no name and now has one.
+        /// </summary>
+        internal static bool GiveCultureName()
+        {
+            var party = MobileParty.MainParty;
+            var state = LoaServices.CampState;
+            var hero = Hero.MainHero;
+            if (party?.Party == null || hero?.Culture == null || !string.IsNullOrEmpty(state.GivenName)
+                || CompanyName.Clean(party.Party.CustomName?.ToString()).Length > 0)
+            {
+                return false;
+            }
+
+            var names = LoaServices.Content?.CampCultureNames.Entries.Select(e => e.Value);
+            return GiveName(CompanyName.PickForCulture(names, hero.Culture.StringId, LoaServices.Random), message: false);
+        }
+
+        private static bool GiveName(Tuple<string, string>? words, bool message)
+        {
             if (words == null)
             {
-                return;
+                return false;
             }
 
             var name = CompanyName.Clean(new TextObject("{=loa_camp_name_pattern}The {FIRST} {SECOND}")
@@ -467,13 +491,18 @@ namespace LOA.Systems.Camp
             if (CompanyName.Check(name) != CompanyNameFailure.None)
             {
                 LoaLog.Warn(SystemName, $"Skipped the themed name \"{name}\": it isn't a valid company name");
-                return;
+                return false;
             }
 
-            party.Party.SetCustomName(new TextObject("{=!}" + name));
-            state.GivenName = name;
+            MobileParty.MainParty.Party.SetCustomName(new TextObject("{=!}" + name));
+            LoaServices.CampState.GivenName = name;
             LoaLog.Info(SystemName, $"The company takes the name \"{name}\"");
-            CampMenu.Message(new TextObject("{=loa_camp_name_given}Your company takes the name {NAME}.").SetTextVariable("NAME", name));
+            if (message)
+            {
+                CampMenu.Message(new TextObject("{=loa_camp_name_given}Your company takes the name {NAME}.").SetTextVariable("NAME", name));
+            }
+
+            return true;
         }
 
         /// <summary>Sets the purpose, with the message and log line.</summary>

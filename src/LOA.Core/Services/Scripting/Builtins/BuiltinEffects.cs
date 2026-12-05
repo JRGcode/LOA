@@ -4,6 +4,42 @@ using LOA.Services.Modifiers;
 
 namespace LOA.Services.Scripting.Builtins
 {
+    /// <summary>Gives the scoped hero skill XP as an explicit training award.</summary>
+    [LoaEffect("add_skill_xp")]
+    public sealed class AddSkillXpEffect : IEffect, IDescribedScript
+    {
+        private readonly string _skill;
+        private readonly int _amount;
+        private readonly string? _scope;
+
+        public AddSkillXpEffect(ScriptArgs args)
+        {
+            _skill = args.Require("skill");
+            _amount = args.RequireInt("value");
+            _scope = args.Scope();
+            if ((_amount < 1 || _amount > 10000) && !args.HasErrors)
+            {
+                args.Error("value must be between 1 and 10000 skill XP");
+            }
+        }
+
+        public EffectResult Apply(ScriptContext context)
+        {
+            if (!context.TryGetHero(_scope, out var hero, out var reason))
+            {
+                return EffectResult.Skipped(reason);
+            }
+
+            return context.World.TryAddSkillXp(hero, _skill, _amount)
+                ? EffectResult.Done($"{hero} gained {_amount} {_skill} XP")
+                : EffectResult.Skipped($"{hero} could not gain {_skill} XP");
+        }
+
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine(
+            "{=loa_fx_skill_xp}{HERO} gains {VALUE} {SKILL} XP", true,
+            ("HERO", "@scope:" + ScriptContext.NormalizeScopeName(_scope)), ("VALUE", ScriptLine.Signed(_amount)), ("SKILL", "@skill:" + _skill));
+    }
+
     /// <summary>
     /// Gives the scoped hero gold, or takes it with a negative value (never below zero).
     /// &lt;Effect type="add_gold" value="-500" [scope=".."]/&gt;

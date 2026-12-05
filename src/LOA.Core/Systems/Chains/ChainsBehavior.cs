@@ -282,6 +282,52 @@ namespace LOA.Systems.Chains
             }
         }
 
+        /// <summary>
+        /// Batch 4 note 2: the daily word of where a talk_to objective's hero is, for the story tab ("Word is Varek is
+        /// near Epicrotea"), or empty when the objective isn't talk_to, its hero isn't known, or there is no trace.
+        /// </summary>
+        public static string Whereabouts(ChainObjectiveTemplate objective, ChainRun run)
+        {
+            try
+            {
+                if (objective.Type != ChainObjectiveTypes.TalkTo || objective.Scope == null || !run.Heroes.TryGetValue(objective.Scope, out var heroId))
+                {
+                    return string.Empty;
+                }
+
+                var hero = CampaignContracts.FindHero(heroId);
+                if (hero?.Name == null)
+                {
+                    return string.Empty;
+                }
+
+                var where = LoaServices.Whereabouts.Get(heroId, LoaServices.Clock.Now, HeroLocator.Locate);
+                TextObject text;
+                switch (where.Kind)
+                {
+                    case WhereaboutsKind.In:
+                        text = new TextObject("{=loa_chain_whereabouts_in}Word today: {HERO} is in {PLACE}.");
+                        break;
+                    case WhereaboutsKind.Near:
+                        text = new TextObject("{=loa_chain_whereabouts_near}Word today: {HERO} was seen near {PLACE}.");
+                        break;
+                    case WhereaboutsKind.Prisoner:
+                        text = new TextObject("{=loa_chain_whereabouts_prisoner}Word today: {HERO} is held prisoner near {PLACE}.");
+                        break;
+                    default:
+                        text = new TextObject("{=loa_chain_whereabouts_unknown}No word today of where {HERO} is.");
+                        break;
+                }
+
+                return text.SetTextVariable("HERO", hero.Name.ToString()).SetTextVariable("PLACE", where.Place).ToString();
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Warn(ChainService.SystemName, $"Could not find a hero's whereabouts for {run.ChainId}: {ex.Message}");
+                return string.Empty;
+            }
+        }
+
         /// <summary>Renders a chain's text, setting PLAYER and each scope by its name in capitals, e.g. {OATHBREAKER}.</summary>
         public static string Render(string? template, IReadOnlyDictionary<string, string>? heroes, IReadOnlyDictionary<string, string>? settlements)
         {

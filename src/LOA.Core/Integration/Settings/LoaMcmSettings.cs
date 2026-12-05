@@ -2,6 +2,7 @@ using LOA.Services;
 using MCM.Abstractions.Attributes;
 using MCM.Abstractions.Attributes.v2;
 using MCM.Abstractions.Base.Global;
+using TaleWorlds.Localization;
 
 namespace LOA.Integration.Settings
 {
@@ -13,7 +14,11 @@ namespace LOA.Integration.Settings
     {
         public override string Id => "LOA_v1";
 
-        public override string DisplayName => "{=loa_settings_title}Life of Adventure";
+        /// <summary>
+        /// The page's name in the Mod Options list. Localized here, because MCM shows the settings' DisplayName as it
+        /// is and the raw "{=...}" id would show in the title.
+        /// </summary>
+        public override string DisplayName => new TextObject("{=loa_settings_title}Life of Adventure").ToString();
 
         public override string FolderName => "LOA";
 
@@ -49,6 +54,11 @@ namespace LOA.Integration.Settings
         [SettingPropertyGroup("{=loa_settings_group_bands}Bands", GroupOrder = 2)]
         public bool OfficersEnabled { get; set; } = true;
 
+        [SettingPropertyBool("{=loa_settings_camp_map_button}Camp button on the map bar", Order = 3, RequireRestart = false,
+            HintText = "{=loa_settings_camp_map_button_hint}Adds a Camp button to the map's bottom bar, just before its last button, with a red mark when artifact commissions are waiting. It opens what X opens. Off, the button is not added the next time the map opens; X still works.")]
+        [SettingPropertyGroup("{=loa_settings_group_bands}Bands", GroupOrder = 2)]
+        public bool CampMapButtonEnabled { get; set; } = true;
+
         [SettingPropertyBool("{=loa_settings_provisions}Provisions replace food", Order = 0, RequireRestart = false,
             HintText = "{=loa_settings_provisions_hint}Your company lives on provisions, bought in towns and used up on the march: more on hard ground, less on roads. At zero your men starve and die. Off brings vanilla food back; your stockpile is kept for when you switch it on again.")]
         [SettingPropertyGroup("{=loa_settings_group_upkeep}Upkeep", GroupOrder = 3)]
@@ -79,20 +89,31 @@ namespace LOA.Integration.Settings
         [SettingPropertyGroup("{=loa_settings_group_contracts}Contracts", GroupOrder = 6)]
         public bool ContractMapIcons { get; set; } = true;
 
-        [SettingPropertyBool("{=loa_settings_reward_picks}Reward picks", Order = 2, RequireRestart = false,
-            HintText = "{=loa_settings_reward_picks_hint}A finished contract lets you choose one of three rewards: gold, Prestige, a band, a timed bonus, a skill or character points. Off pays only the contract's base gold and Prestige; picks you were already offered wait until it is back on.")]
-        [SettingPropertyGroup("{=loa_settings_group_contracts}Contracts", GroupOrder = 6)]
-        public bool RewardPicksEnabled { get; set; } = true;
+        /// <summary>
+        /// Not on the Mod Options page since batch 5, and always on. LOA's own contracts name no reward table, so the
+        /// pick pop-up only comes for a content pack's contract that names one.
+        /// </summary>
+        public bool RewardPicksEnabled => true;
 
         [SettingPropertyBool("{=loa_settings_contract_colours}Contract party colours", Order = 3, RequireRestart = false,
             HintText = "{=loa_settings_contract_colours_hint}Parties spawned for contracts get their own name colour on the map: gold for caravans and other friendly parties, violet for raiders, outlaws and other enemies. Off keeps the game's usual colours.")]
         [SettingPropertyGroup("{=loa_settings_group_contracts}Contracts", GroupOrder = 6)]
         public bool ContractPartyColours { get; set; } = true;
 
+        [SettingPropertyInteger("{=loa_settings_contract_visit_days}Days away before new work", 0, 60, "0", Order = 4, RequireRestart = false,
+            HintText = "{=loa_settings_contract_visit_days_hint}Entering a town you haven't visited for this many days posts one to three new contracts in it and the towns around it. 0 posts new work on every visit.")]
+        [SettingPropertyGroup("{=loa_settings_group_contracts}Contracts", GroupOrder = 6)]
+        public int ContractVisitDays { get; set; } = 15;
+
         [SettingPropertyBool("{=loa_settings_artifacts}Artifacts", Order = 0, RequireRestart = false,
             HintText = "{=loa_settings_artifacts_hint}Rare helms, banners, relics and other artifacts, won from rewards and foes, that fill nine slots and give their bonuses while equipped. They wear down and are repaired in towns. Famed ones add Prestige each day. Off takes their bonuses and Prestige away within the hour; artifacts you hold are kept.")]
         [SettingPropertyGroup("{=loa_settings_group_artifacts}Artifacts", GroupOrder = 7)]
         public bool ArtifactsEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_artifact_commissions}Artifact commissions", Order = 2, RequireRestart = false,
+            HintText = "{=loa_settings_artifact_commissions_hint}Companions and family can propose expeditions to find artifacts. Turning this off pauses funded expeditions.")]
+        [SettingPropertyGroup("{=loa_settings_group_artifacts}Artifacts", GroupOrder = 7)]
+        public bool ArtifactCommissionsEnabled { get; set; } = true;
 
         [SettingPropertyBool("{=loa_settings_trait_bonuses}Trait bonuses", Order = 1, RequireRestart = false,
             HintText = "{=loa_settings_trait_bonuses_hint}Your personality traits (Valor, Mercy, Honor, Generosity and Calculating) give bonuses and drawbacks at each level, shown under the trait's name in the game's tooltips. Off takes them away by the next day; your traits are kept.")]
@@ -140,7 +161,7 @@ namespace LOA.Integration.Settings
         public bool NpcAdventurersEnabled { get; set; } = true;
 
         [SettingPropertyInteger("{=loa_settings_npc_adventurer_cap}Most companies at once", 0, 40, "0", Order = 1, RequireRestart = false,
-            HintText = "{=loa_settings_npc_adventurer_cap_hint}How many NPC adventurer companies can be on the map at the same time. New ones appear one a day until there are this many.")]
+            HintText = "{=loa_settings_npc_adventurer_cap_hint}How many NPC adventurer companies can be on the map. The world replaces losses below four companies, or below this limit if it is lower. The population grows by one a day up to this limit.")]
         [SettingPropertyGroup("{=loa_settings_group_npc_adventurers}Other adventurers", GroupOrder = 11)]
         public int NpcAdventurerCap { get; set; } = 15;
     }

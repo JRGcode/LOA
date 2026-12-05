@@ -4,7 +4,9 @@ using System.Globalization;
 using System.Linq;
 using LOA.Services;
 using LOA.Services.Content;
+using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
+using LOA.Systems.Bands;
 
 namespace LOA.Systems.NpcAdventurers
 {
@@ -49,6 +51,7 @@ namespace LOA.Systems.NpcAdventurers
 
         /// <summary>A failed contract costs a company about this share of its men.</summary>
         public const float FailLoss = 0.3f;
+        public const int PopulationFloor = 4;
 
         private readonly NpcAdventurerState _state;
         private readonly ContentSet? _content;
@@ -58,18 +61,20 @@ namespace LOA.Systems.NpcAdventurers
         private readonly IGameClock _clock;
         private readonly bool _enabled;
         private readonly int _cap;
+        private readonly bool _bandsEnabled;
         private readonly Action<ScriptLine>? _notify;
         private readonly Action<NpcCompany, NpcOffer>? _rivalTook;
 
         /// <param name="board">The player's contract board, or null when contracts are off (companies then only travel).</param>
         /// <param name="rivalTook">Called when a company takes an offer the player saw, to offer the rival event.</param>
         public NpcAdventurerService(NpcAdventurerState state, ContentSet? content, INpcWorld world, INpcBoard? board, IRandom random, IGameClock clock,
-            bool enabled, int cap, Action<ScriptLine>? notify = null, Action<NpcCompany, NpcOffer>? rivalTook = null)
+            bool enabled, int cap, Action<ScriptLine>? notify = null, Action<NpcCompany, NpcOffer>? rivalTook = null, bool bandsEnabled = true)
         {
             _state = state ?? throw new ArgumentNullException(nameof(state));
             _content = content;
             _world = world ?? throw new ArgumentNullException(nameof(world));
             _board = board;
+            _bandsEnabled = bandsEnabled;
             _random = random ?? throw new ArgumentNullException(nameof(random));
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _enabled = enabled;
@@ -83,6 +88,8 @@ namespace LOA.Systems.NpcAdventurers
         public bool Enabled => _enabled;
 
         public int Cap => _cap;
+
+        public int MinimumCompanies => Math.Min(_cap, PopulationFloor);
 
         public IReadOnlyList<NpcCompany> Companies => _state.Companies;
 
@@ -102,6 +109,25 @@ namespace LOA.Systems.NpcAdventurers
 
         public AdventurerGoalTemplate? Goal(NpcCompany company) => _content?.AdventurerGoals.Find(company.GoalId);
 
+        public void MaintainPopulation()
+        {
+            FlushRemovals();
+            if (!_enabled)
+            {
+                return;
+            }
+
+            while (_state.Companies.Count < MinimumCompanies)
+            {
+                var spawned = Spawn(null, anyTown: true);
+                if (!spawned.Ok)
+                {
+                    LoaLog.Info(SystemName, $"Could not fill an adventurer vacancy: {spawned.Reason}");
+                    break;
+                }
+            }
+        }
+
         /// <summary>Runs once a day: drops companies that are gone, tops up the population, then moves each company along.</summary>
         public void DailyTick()
         {
@@ -115,6 +141,7 @@ namespace LOA.Systems.NpcAdventurers
                 return;
             }
 
+            FlushRemovals();
             CheckCompanies();
             if (_state.Companies.Count < _cap)
             {
@@ -130,6 +157,7 @@ namespace LOA.Systems.NpcAdventurers
                 try
                 {
                     Advance(company);
+                    UpdateProfile(company);
                 }
                 catch (Exception ex)
                 {
@@ -233,9 +261,16 @@ namespace LOA.Systems.NpcAdventurers
                 return NpcSpawnResult.Fail(named != null ? $"{named.Id} names goal \"{named.Goal}\", which no content defines" : "no adventurer goal has weight");
             }
 
+            var cultures = _world.Cultures();
+            var culture = cultureId ?? named?.Culture;
+            if (cultures.Count > 0 && (culture == null || !cultures.Contains(culture)))
+            {
+                culture = cultures[_random.Next(cultures.Count)];
+            }
+
             var spec = new NpcSpawnSpec
             {
-                CultureId = cultureId ?? named?.Culture,
+                CultureId = culture,
                 HeroName = named?.Name,
                 CompanyName = named?.CompanyName,
                 NearSettlementId = nearSettlementId ?? named?.SpawnNear,
@@ -243,13 +278,30 @@ namespace LOA.Systems.NpcAdventurers
                 Gold = named?.Gold ?? 800 + _random.Next(1501),
                 DefaultMen = goal.Behaviour == AdventurerBehaviour.Contracts ? 12 + _random.Next(11) : 6 + _random.Next(7),
             };
+            var startingBands = new List<BandTemplate>();
             foreach (var band in named?.Bands ?? Array.Empty<AdventurerBandTemplate>())
             {
                 var template = _content?.Bands.Find(band.BandId);
                 if (template != null)
                 {
-                    spec.Troops.Add((template.TroopId, template.Size * band.Count));
+                    startingBands.AddRange(Enumerable.Repeat(template, band.Count));
                 }
+            }
+
+            if (_bandsEnabled && startingBands.Count == 0)
+            {
+                var available = RecruitableBands(culture).OrderBy(b => b.Troop.Tier).ToList();
+                if (available.Count > 0)
+                {
+                    var lowestTier = available[0].Troop.Tier;
+                    var starters = available.Where(b => b.Troop.Tier == lowestTier).ToList();
+                    startingBands.Add(starters[_random.Next(starters.Count)].Template);
+                }
+            }
+
+            foreach (var band in startingBands.GroupBy(b => b.TroopId))
+            {
+                spec.Troops.Add((band.Key, band.Sum(b => b.Size)));
             }
 
             NpcCreated? created;
@@ -276,7 +328,9 @@ namespace LOA.Systems.NpcAdventurers
                 // Spread the first plans out, so a batch of new companies doesn't plan on the same day.
                 NextPlanDay = now + _random.Next(4),
             };
+            company.Bands.AddRange(startingBands.Select(b => b.Id));
             _state.Add(company);
+            UpdateProfile(company);
             LoaLog.Info(SystemName, $"{company.Id} ({Describe(company)}) appeared");
             return NpcSpawnResult.Done(company);
         }
@@ -296,11 +350,13 @@ namespace LOA.Systems.NpcAdventurers
                     break;
 
                 case NpcPlan.Travel:
-                    if (company.OfferId.Length > 0 && FindOffer(company.OfferId) == null)
+                    if (company.OfferId.Length > 0)
                     {
-                        LoaLog.Info(SystemName, $"{company.Id}: offer {company.OfferId} is gone, planning again");
+                        // A save from C25, when companies rode for the player's contract board: plan again instead.
+                        LoaLog.Info(SystemName, $"{company.Id}: was riding for offer {company.OfferId}; companies no longer take contracts, planning again");
                         company.ClearJob();
-                        company.NextPlanDay = now + 1;
+                        company.NextPlanDay = now;
+                        Plan(company);
                     }
                     else if (HasArrived(company))
                     {
@@ -337,7 +393,10 @@ namespace LOA.Systems.NpcAdventurers
             }
         }
 
-        /// <summary>Chooses what the company does next and gives the order. Buys a band first if a fortune hunter has spare gold.</summary>
+        /// <summary>
+        /// Chooses what the company does next and gives the order. Buys a band first if a working company has spare gold.
+        /// Companies never take the player's contracts (the notes batch after C25): they do their goal's own jobs.
+        /// </summary>
         public NpcDecision Plan(NpcCompany company)
         {
             var now = _clock.Now;
@@ -349,15 +408,16 @@ namespace LOA.Systems.NpcAdventurers
 
             var men = _world.Men(company.PartyId);
             var town = _world.TownOf(company.PartyId);
-            var offers = behaviour == AdventurerBehaviour.Contracts ? OfferChoices(company) : new List<NpcOfferChoice>();
-            var decision = NpcAdventurerPlanner.Choose(behaviour, men, town, offers, _world.TownsNear(company.PartyId, NpcAdventurerPlanner.NearTowns + 1), _random);
+            var decision = NpcAdventurerPlanner.Choose(behaviour, men, town, Jobs(company),
+                _world.TownsNear(company.PartyId, NpcAdventurerPlanner.TownsToConsider), _random);
             company.NextPlanDay = now + NpcAdventurerPlanner.PlanGap(_random);
             switch (decision.Kind)
             {
-                case NpcDecisionKind.TakeOffer:
+                case NpcDecisionKind.Job:
                     company.Plan = NpcPlan.Travel;
                     company.TargetTownId = decision.TownId!;
-                    company.OfferId = decision.OfferId!;
+                    company.OfferId = string.Empty;
+                    company.WorkTemplateId = decision.JobId!;
                     if (town == decision.TownId)
                     {
                         Arrive(company);
@@ -373,18 +433,20 @@ namespace LOA.Systems.NpcAdventurers
                     company.Plan = NpcPlan.Travel;
                     company.TargetTownId = decision.TownId!;
                     company.OfferId = string.Empty;
+                    company.WorkTemplateId = string.Empty;
                     _world.GoTo(company.PartyId, decision.TownId!);
                     break;
             }
 
             LoaLog.Info(SystemName, $"{company.Id} plans: {decision.Kind}{(decision.TownId == null ? string.Empty : " to " + decision.TownId)}"
-                + $"{(decision.OfferId == null ? string.Empty : " for " + decision.OfferId)} ({men} men)");
+                + $"{(decision.JobId == null ? string.Empty : " for " + decision.JobId)} ({men} men)");
             return decision;
         }
 
         /// <summary>
         /// The company takes the offer now, wherever it is: the offer leaves the board, and if the player saw it the
-        /// rivalry grows and the rival event is offered. False, with a reason, if it can't.
+        /// rivalry grows and the rival event is offered. False, with a reason, if it can't. Since the notes batch after
+        /// C25 only the loa.npc_take console command calls this, to test the rival event; planning never does.
         /// </summary>
         public bool TakeOffer(NpcCompany company, string offerId, out string reason)
         {
@@ -456,7 +518,7 @@ namespace LOA.Systems.NpcAdventurers
                 company.ContractsFailed++;
             }
 
-            LoaLog.Info(SystemName, $"{company.Id} {(success ? "carried out" : "failed")} its {company.WorkTemplateId} contract ({men} men against {company.WorkEnemyMen})");
+            LoaLog.Info(SystemName, $"{company.Id} {(success ? "carried out" : "failed")} its {company.WorkTemplateId} job ({men} men against {company.WorkEnemyMen})");
             var town = company.TargetTownId;
             company.ClearJob();
             company.NextPlanDay = _clock.Now + 1;
@@ -467,34 +529,82 @@ namespace LOA.Systems.NpcAdventurers
         /// <summary>Buys a band with spare gold, if the company can afford one of its culture. Returns the band bought, or null.</summary>
         public string? BuyBand(NpcCompany company)
         {
-            if (_content == null)
+            if (!_bandsEnabled || _content == null)
             {
                 return null;
             }
 
-            var bands = new List<NpcBandChoice>();
-            foreach (var band in _content.Bands.Entries.Select(e => e.Value).Where(b => b.Recruitable))
+            var owned = company.Bands.Select(id => _content.Bands.Find(id)).OfType<BandTemplate>().ToList();
+            var fullSize = owned.Sum(b => b.Size);
+            var men = _world.Men(company.PartyId);
+            var gold = _world.Gold(company.HeroId);
+            var refillFactor = BandService.CompanyFactorFor(owned.Count, fullSize);
+            foreach (var group in owned.GroupBy(b => b.TroopId))
             {
-                if (!band.IsForCulture(company.CultureId, _world.TroopCulture(band.TroopId)))
+                var missing = Math.Min(group.Sum(b => b.Size) - _world.TroopCount(company.PartyId, group.Key),
+                    NpcAdventurerPlanner.MaxMen - men);
+                if (missing <= 0)
                 {
                     continue;
                 }
 
-                bands.Add(new NpcBandChoice(band.Id, band.TroopId, band.Size, NpcAdventurerPlanner.BandCost(_world.TroopCost(band.TroopId), band.Size)));
+                var cost = BandPrice(company, group.Key, missing, refillFactor, StatKeys.BandRefillCost);
+                if (cost <= gold - NpcAdventurerPlanner.GoldReserve && _world.AddTroops(company.PartyId, group.Key, missing))
+                {
+                    _world.ChangeGold(company.HeroId, -cost);
+                    LoaLog.Info(SystemName, $"{company.Id} refilled {missing} {group.Key} for {cost}");
+                    return group.First().Id;
+                }
             }
 
-            var choice = NpcAdventurerPlanner.ChooseBand(_world.Men(company.PartyId), _world.Gold(company.HeroId), bands, _random);
+            if (owned.Count >= BandService.BaseCapacity)
+            {
+                return null;
+            }
+
+            var bands = RecruitableBands(company.CultureId).Select(b => b.Template)
+                .Where(b => b.Size <= NpcAdventurerPlanner.MaxMen - men)
+                .Select(b => new NpcBandChoice(b.Id, b.TroopId, b.Size,
+                    BandPrice(company, b.TroopId, b.Size, BandService.CompanyFactorFor(owned.Count + 1, fullSize + b.Size), StatKeys.BandRecruitCost)))
+                .ToList();
+            var choice = NpcAdventurerPlanner.ChooseBand(men, gold, bands, _random);
             if (choice == null)
             {
                 return null;
             }
 
             var bought = choice.Value;
+            if (!_world.AddTroops(company.PartyId, bought.TroopId, bought.Size))
+            {
+                return null;
+            }
+
             _world.ChangeGold(company.HeroId, -bought.Cost);
-            _world.AddTroops(company.PartyId, bought.TroopId, bought.Size);
+            company.Bands.Add(bought.BandId);
             LoaLog.Info(SystemName, $"{company.Id} bought {bought.BandId} ({bought.Size} men) for {bought.Cost}");
             return bought.BandId;
         }
+
+        private IEnumerable<(BandTemplate Template, TroopInfo Troop)> RecruitableBands(string? culture)
+        {
+            if (_content == null)
+            {
+                yield break;
+            }
+
+            foreach (var entry in _content.Bands.Entries)
+            {
+                var band = entry.Value;
+                if (band.Recruitable && _world.Troop(band.TroopId) is TroopInfo troop && CampRecruitment.IsOpenByCulture(band, troop, culture))
+                {
+                    yield return (band, troop);
+                }
+            }
+        }
+
+        private int BandPrice(NpcCompany company, string troopId, int men, float factor, string stat) =>
+            PriceQuote.Create(_world.TroopCost(company.HeroId, troopId), men, factor,
+                new StatBreakdown(stat, Array.Empty<Modifier>(), 0, 0, 0)).Total;
 
         /// <summary>What the player pays to hire the company now.</summary>
         public int HireCost(NpcCompany company) => NpcAdventurerPlanner.HireCost(_world.Men(company.PartyId), company.Rivalry);
@@ -604,7 +714,8 @@ namespace LOA.Systems.NpcAdventurers
             var company = _state.FindByParty(partyId);
             if (company != null && _world.PartyOf(company.HeroId) is var party && (party == null || party == partyId))
             {
-                End(company, "its party was destroyed", remove: true);
+                // Inside the game's MobilePartyDestroyed event: the party isn't removed yet, so the rest waits.
+                End(company, "its party was destroyed", remove: true, defer: true);
             }
         }
 
@@ -614,15 +725,34 @@ namespace LOA.Systems.NpcAdventurers
             var company = _state.FindByHero(heroId);
             if (company != null)
             {
-                End(company, "its leader died", remove: true);
+                End(company, "its leader died", remove: true, defer: true);
             }
+        }
+
+        /// <summary>Takes apart the companies that ended inside a game event. Run every hour and before the daily plan.</summary>
+        public int FlushRemovals()
+        {
+            var removals = _state.TakeRemovals();
+            foreach (var removal in removals)
+            {
+                try
+                {
+                    _world.Remove(removal.HeroId, removal.ClanId, removal.PartyId);
+                }
+                catch (Exception ex)
+                {
+                    LoaLog.Error(SystemName, $"Failed to take {removal.CompanyId} out of the game", ex);
+                }
+            }
+
+            return removals.Count;
         }
 
         /// <summary>
         /// Ends the company: forgets it and, with remove, takes what is left of it out of the game. A unique named
         /// adventurer is retired, so it doesn't come back.
         /// </summary>
-        public bool End(NpcCompany company, string reason, bool remove)
+        public bool End(NpcCompany company, string reason, bool remove, bool defer = false)
         {
             if (!_state.Remove(company))
             {
@@ -634,7 +764,11 @@ namespace LOA.Systems.NpcAdventurers
                 _state.Retire(company.DefinitionId);
             }
 
-            if (remove)
+            if (remove && defer)
+            {
+                _state.QueueRemoval(new NpcRemoval(company.Id, company.HeroId, company.ClanId, company.PartyId));
+            }
+            else if (remove)
             {
                 try
                 {
@@ -655,12 +789,12 @@ namespace LOA.Systems.NpcAdventurers
         {
             var job = company.Plan switch
             {
-                NpcPlan.Travel => company.OfferId.Length > 0 ? $"riding to {company.TargetTownId} for {company.OfferId}" : $"riding to {company.TargetTownId}",
+                NpcPlan.Travel => company.WorkTemplateId.Length > 0 ? $"riding to {company.TargetTownId} for {company.WorkTemplateId}" : $"riding to {company.TargetTownId}",
                 NpcPlan.Working => $"on {company.WorkTemplateId} until day {company.WorkDueDay.ToString("0.#", CultureInfo.InvariantCulture)}",
                 NpcPlan.Following => $"hired until day {company.HiredUntilDay.ToString("0.#", CultureInfo.InvariantCulture)}",
                 _ => $"idle, plans on day {company.NextPlanDay.ToString("0.#", CultureInfo.InvariantCulture)}",
             };
-            return $"{_world.CompanyName(company.ClanId)} led by {_world.HeroName(company.HeroId)}, {company.GoalId}, {_world.Men(company.PartyId)} men, "
+            return $"{_world.CompanyName(company.ClanId)} led by {_world.HeroName(company.HeroId)}, {company.GoalId}, {_world.Men(company.PartyId)} men in {company.Bands.Count} registered bands, "
                 + $"{_world.Gold(company.HeroId)} gold, {company.Prestige} Prestige, rivalry {company.Rivalry}, {company.ContractsDone} done/{company.ContractsFailed} failed, {job}";
         }
 
@@ -668,16 +802,50 @@ namespace LOA.Systems.NpcAdventurers
             company.TargetTownId.Length > 0
             && (_world.TownOf(company.PartyId) == company.TargetTownId || _world.Distance(company.PartyId, company.TargetTownId) <= ArriveDistance);
 
+        /// <summary>Writes what the company is doing into its leader's encyclopedia entry. Never throws.</summary>
+        public void UpdateProfile(NpcCompany company)
+        {
+            try
+            {
+                var goal = Goal(company);
+                var job = company.WorkTemplateId.Length > 0 ? _content?.AdventurerJobs.Find(company.WorkTemplateId) : null;
+                var activity = company.Plan switch
+                {
+                    NpcPlan.Following => NpcActivity.Hired,
+                    NpcPlan.Working => NpcActivity.Working,
+                    NpcPlan.Travel => job != null ? NpcActivity.ToJob : NpcActivity.Riding,
+                    _ => NpcActivity.Resting,
+                };
+                _world.SetProfile(company.HeroId, new NpcProfile
+                {
+                    GoalName = goal?.Name ?? "{=loa_npc_goal_unknown}Adventurer",
+                    GoalDescription = goal?.Description ?? string.Empty,
+                    Activity = activity,
+                    TownId = company.TargetTownId.Length > 0 ? company.TargetTownId : _world.TownOf(company.PartyId),
+                    JobName = job?.Name,
+                    Done = company.ContractsDone,
+                    Failed = company.ContractsFailed,
+                });
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Warn(SystemName, $"Could not update {company.Id}'s profile: {ex.Message}");
+            }
+        }
+
+        /// <summary>The jobs of the company's goal.</summary>
+        private IReadOnlyList<AdventurerJobTemplate> Jobs(NpcCompany company) =>
+            _content == null
+                ? Array.Empty<AdventurerJobTemplate>()
+                : _content.AdventurerJobs.Entries.Select(e => e.Value).Where(j => j.Goal == company.GoalId).ToList();
+
         private void Arrive(NpcCompany company)
         {
-            if (company.OfferId.Length > 0)
+            var job = company.WorkTemplateId.Length > 0 ? _content?.AdventurerJobs.Find(company.WorkTemplateId) : null;
+            if (job != null)
             {
-                if (TakeOffer(company, company.OfferId, out var reason))
-                {
-                    return;
-                }
-
-                LoaLog.Info(SystemName, $"{company.Id} reached {company.TargetTownId} but could not take {company.OfferId}: {reason}");
+                StartJob(company, job);
+                return;
             }
 
             var town = company.TargetTownId;
@@ -686,18 +854,20 @@ namespace LOA.Systems.NpcAdventurers
             _world.Release(company.PartyId, town.Length > 0 ? town : null);
         }
 
-        private NpcOffer? FindOffer(string offerId) => _board?.Offers().FirstOrDefault(o => o.Id == offerId);
-
-        /// <summary>The board's offers no other company is already riding for, with this company's distance to each.</summary>
-        private List<NpcOfferChoice> OfferChoices(NpcCompany company)
+        /// <summary>The company reached its job's town: it works there for the job's days, plus up to 2.</summary>
+        private void StartJob(NpcCompany company, AdventurerJobTemplate job)
         {
-            if (_board == null)
-            {
-                return new List<NpcOfferChoice>();
-            }
-
-            var claimed = new HashSet<string>(_state.Companies.Where(c => c != company && c.OfferId.Length > 0).Select(c => c.OfferId), StringComparer.Ordinal);
-            return _board.Offers().Where(o => !claimed.Contains(o.Id)).Select(o => new NpcOfferChoice(o, _world.Distance(company.PartyId, o.TownId))).ToList();
+            var town = company.TargetTownId;
+            company.Plan = NpcPlan.Working;
+            company.OfferId = string.Empty;
+            company.WorkTemplateId = job.Id;
+            company.WorkDueDay = _clock.Now + job.Days + _random.Next(3);
+            company.WorkGold = NpcAdventurerPlanner.JobGold(job.Gold, _random);
+            company.WorkPrestige = job.Prestige;
+            company.WorkEnemyMen = job.Danger;
+            company.WorkWasSeen = false;
+            _world.Release(company.PartyId, town.Length > 0 ? town : null);
+            LoaLog.Info(SystemName, $"{company.Id} started {job.Id} in {town} until day {company.WorkDueDay.ToString("0.#", CultureInfo.InvariantCulture)}");
         }
 
         private void Notify(ScriptLine line)

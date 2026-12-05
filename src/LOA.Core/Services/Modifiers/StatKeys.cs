@@ -12,6 +12,17 @@ namespace LOA.Services.Modifiers
             switch (stat)
             {
                 case BattleDeaths:
+                case BattleDeathsInfantry:
+                case BattleDeathsArchers:
+                case BattleDeathsCavalry:
+                case BattleDeathsHorseArchers:
+                case BattleDeathsVeterans:
+                case TroopDamageTaken:
+                case TroopDamageTakenInfantry:
+                case TroopDamageTakenArchers:
+                case TroopDamageTakenCavalry:
+                case TroopDamageTakenHorseArchers:
+                case TroopDamageTakenVeterans:
                 case BandGrowCost:
                 case BandRecruitCost:
                 case BandRefillCost:
@@ -118,8 +129,134 @@ namespace LOA.Services.Modifiers
         /// <summary>The skill experience the player hero earns, in every skill. Percent; read by LoaGenericXpModel.</summary>
         public const string HeroSkillXp = "hero_skill_xp";
 
+        public const string CompanionLimit = "companion_limit";
+        public const string CompanionHitPoints = "companion_hit_points";
+        public const string CompanionSkillXp = "companion_skill_xp";
+        public const string CompanionDamage = "companion_damage";
+
         /// <summary>The daily chance in percentage points to learn a hero's secret. Flat; read by the intrigue service (C21).</summary>
         public const string SecretReveal = "secret_reveal";
+
+        // Batch 2 note 3: bonuses for one kind of troop, on top of troop_battle_xp and battle_deaths, so barracks and
+        // surgeon attachments can favour infantry, archers and so on. Percent; read by LoaCombatXpModel and
+        // LoaPartyHealingModel through TroopClassKeys. Veterans are troops of tier 4 or higher, of any kind.
+        public const string TroopBattleXpInfantry = "troop_battle_xp_infantry";
+        public const string TroopBattleXpArchers = "troop_battle_xp_archers";
+        public const string TroopBattleXpCavalry = "troop_battle_xp_cavalry";
+        public const string TroopBattleXpHorseArchers = "troop_battle_xp_horse_archers";
+        public const string TroopBattleXpVeterans = "troop_battle_xp_veterans";
+        public const string BattleDeathsInfantry = "battle_deaths_infantry";
+        public const string BattleDeathsArchers = "battle_deaths_archers";
+        public const string BattleDeathsCavalry = "battle_deaths_cavalry";
+        public const string BattleDeathsHorseArchers = "battle_deaths_horse_archers";
+        public const string BattleDeathsVeterans = "battle_deaths_veterans";
+
+        // Batch 3: band troops never upgrade, so experience does nothing for them. These combat stats replace
+        // troop_battle_xp in LOA's content: the damage the player's troops deal and take, in field battles
+        // (LoaAgentDamageModel) and in simulated ones (LoaCombatSimulationModel). Percent. The plain key is every
+        // troop; the others add for one kind and, from tier 4, veterans. Heroes are not troops and get none of it.
+        public const string TroopDamage = "troop_damage";
+        public const string TroopDamageInfantry = "troop_damage_infantry";
+        public const string TroopDamageArchers = "troop_damage_archers";
+        public const string TroopDamageCavalry = "troop_damage_cavalry";
+        public const string TroopDamageHorseArchers = "troop_damage_horse_archers";
+        public const string TroopDamageVeterans = "troop_damage_veterans";
+        public const string TroopDamageTaken = "troop_damage_taken";
+        public const string TroopDamageTakenInfantry = "troop_damage_taken_infantry";
+        public const string TroopDamageTakenArchers = "troop_damage_taken_archers";
+        public const string TroopDamageTakenCavalry = "troop_damage_taken_cavalry";
+        public const string TroopDamageTakenHorseArchers = "troop_damage_taken_horse_archers";
+        public const string TroopDamageTakenVeterans = "troop_damage_taken_veterans";
+
+        // Combat officers: the heroes in the player's party, the player included. Hit points are flat and count on
+        // the map and in battle (LoaCharacterStatsModel). The skill stats are percent of the hero's skill, in battle
+        // only (PartyHeroSkillPatch on the game's effective-skill call), and change the weapon handling and damage
+        // the game works out from that skill.
+        public const string PartyHeroHitPoints = "party_hero_hit_points";
+        public const string PartyHeroSkillOneHanded = "party_hero_skill_one_handed";
+        public const string PartyHeroSkillTwoHanded = "party_hero_skill_two_handed";
+        public const string PartyHeroSkillPolearm = "party_hero_skill_polearm";
+        public const string PartyHeroSkillBow = "party_hero_skill_bow";
+        public const string PartyHeroSkillCrossbow = "party_hero_skill_crossbow";
+        public const string PartyHeroSkillThrowing = "party_hero_skill_throwing";
+        public const string PartyHeroSkillRiding = "party_hero_skill_riding";
+        public const string PartyHeroSkillAthletics = "party_hero_skill_athletics";
+
+        // Combat officers: troop hit points in field battles (LoaAgentStatModel). Flat. The plain key is every troop
+        // of the player's party; the others add for one kind and, from tier 4, veterans. Heroes get none of it.
+        public const string TroopHitPoints = "troop_hit_points";
+        public const string TroopHitPointsInfantry = "troop_hit_points_infantry";
+        public const string TroopHitPointsArchers = "troop_hit_points_archers";
+        public const string TroopHitPointsCavalry = "troop_hit_points_cavalry";
+        public const string TroopHitPointsHorseArchers = "troop_hit_points_horse_archers";
+        public const string TroopHitPointsVeterans = "troop_hit_points_veterans";
+
+        // Combat officers: melee damage by the weapon's skill, for everyone in the player's party, heroes and troops,
+        // in field battles (LoaAgentDamageModel). Percent. Swing is a cut or bash; thrust is a stab.
+        public const string SwingDamageOneHanded = "swing_damage_one_handed";
+        public const string SwingDamageTwoHanded = "swing_damage_two_handed";
+        public const string SwingDamagePolearm = "swing_damage_polearm";
+        public const string ThrustDamagePolearm = "thrust_damage_polearm";
+
+        /// <summary>The speed of the horses the player's party rides in battle, heroes and troops. Percent; read by LoaAgentStatModel.</summary>
+        public const string CavalryMountSpeed = "cavalry_mount_speed";
+
+        /// <summary>The party-hero skill stat for a game skill id ("OneHanded"), or null for a skill with none.</summary>
+        public static string? PartyHeroSkillOf(string skillId) => skillId switch
+        {
+            "OneHanded" => PartyHeroSkillOneHanded,
+            "TwoHanded" => PartyHeroSkillTwoHanded,
+            "Polearm" => PartyHeroSkillPolearm,
+            "Bow" => PartyHeroSkillBow,
+            "Crossbow" => PartyHeroSkillCrossbow,
+            "Throwing" => PartyHeroSkillThrowing,
+            "Riding" => PartyHeroSkillRiding,
+            "Athletics" => PartyHeroSkillAthletics,
+            _ => null,
+        };
+
+        /// <summary>The melee damage stat for a weapon's skill id and strike, or null when none applies.</summary>
+        public static string? MeleeDamageOf(string skillId, bool swing) => (skillId, swing) switch
+        {
+            ("OneHanded", true) => SwingDamageOneHanded,
+            ("TwoHanded", true) => SwingDamageTwoHanded,
+            ("Polearm", true) => SwingDamagePolearm,
+            ("Polearm", false) => ThrustDamagePolearm,
+            _ => null,
+        };
+
+        /// <summary>The tier from which a troop counts as a veteran for the *_veterans stats.</summary>
+        public const int VeteranTier = 4;
+
+        /// <summary>
+        /// The troop-class stats that apply to one troop, for one family: the stat for its kind (infantry, archers,
+        /// cavalry or horse archers) and, at tier 4 or higher, the veterans stat. <paramref name="xp"/> picks
+        /// troop_battle_xp_* when true and battle_deaths_* when false.
+        /// </summary>
+        public static IEnumerable<string> TroopClassKeys(bool xp, bool mounted, bool ranged, int tier) =>
+            TroopClassKeys(xp ? TroopStat.BattleXp : TroopStat.BattleDeaths, mounted, ranged, tier);
+
+        /// <summary>The troop-class stats of one family that apply to one troop: its kind's stat, then veterans from tier 4.</summary>
+        public static IEnumerable<string> TroopClassKeys(TroopStat family, bool mounted, bool ranged, int tier)
+        {
+            var keys = KeysOf(family);
+            yield return mounted && ranged ? keys[3] : mounted ? keys[2] : ranged ? keys[1] : keys[0];
+            if (tier >= VeteranTier)
+            {
+                yield return keys[4];
+            }
+        }
+
+        // Infantry, archers, cavalry, horse archers, veterans.
+        private static string[] KeysOf(TroopStat family) => family switch
+        {
+            TroopStat.BattleXp => new[] { TroopBattleXpInfantry, TroopBattleXpArchers, TroopBattleXpCavalry, TroopBattleXpHorseArchers, TroopBattleXpVeterans },
+            TroopStat.BattleDeaths => new[] { BattleDeathsInfantry, BattleDeathsArchers, BattleDeathsCavalry, BattleDeathsHorseArchers, BattleDeathsVeterans },
+            TroopStat.Damage => new[] { TroopDamageInfantry, TroopDamageArchers, TroopDamageCavalry, TroopDamageHorseArchers, TroopDamageVeterans },
+            TroopStat.HitPoints => new[] { TroopHitPointsInfantry, TroopHitPointsArchers, TroopHitPointsCavalry, TroopHitPointsHorseArchers, TroopHitPointsVeterans },
+            _ => new[] { TroopDamageTakenInfantry, TroopDamageTakenArchers, TroopDamageTakenCavalry, TroopDamageTakenHorseArchers, TroopDamageTakenVeterans },
+        };
+
         /// <summary>The stat for the pay from one kind of contract.</summary>
         public static string ContractGoldOf(ContractType type) => type switch
         {
@@ -137,6 +274,16 @@ namespace LOA.Services.Modifiers
             ContractType.Missive => ContractPrestigeMissive,
             _ => ContractPrestigeBeatParties,
         };
+    }
+
+    /// <summary>The families of troop-class stats.</summary>
+    public enum TroopStat
+    {
+        BattleXp,
+        BattleDeaths,
+        Damage,
+        DamageTaken,
+        HitPoints,
     }
 
     /// <summary>A stat's rules. For now only the cap on LOA's summed percent bonus.</summary>
@@ -183,6 +330,28 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.PartyMorale, null),
             new StatDefinition(StatKeys.RansomValue, null),
             new StatDefinition(StatKeys.TroopBattleXp, null),
+            new StatDefinition(StatKeys.TroopBattleXpInfantry, null),
+            new StatDefinition(StatKeys.TroopBattleXpArchers, null),
+            new StatDefinition(StatKeys.TroopBattleXpCavalry, null),
+            new StatDefinition(StatKeys.TroopBattleXpHorseArchers, null),
+            new StatDefinition(StatKeys.TroopBattleXpVeterans, null),
+            new StatDefinition(StatKeys.BattleDeathsInfantry, null),
+            new StatDefinition(StatKeys.BattleDeathsArchers, null),
+            new StatDefinition(StatKeys.BattleDeathsCavalry, null),
+            new StatDefinition(StatKeys.BattleDeathsHorseArchers, null),
+            new StatDefinition(StatKeys.BattleDeathsVeterans, null),
+            new StatDefinition(StatKeys.TroopDamage, null),
+            new StatDefinition(StatKeys.TroopDamageInfantry, null),
+            new StatDefinition(StatKeys.TroopDamageArchers, null),
+            new StatDefinition(StatKeys.TroopDamageCavalry, null),
+            new StatDefinition(StatKeys.TroopDamageHorseArchers, null),
+            new StatDefinition(StatKeys.TroopDamageVeterans, null),
+            new StatDefinition(StatKeys.TroopDamageTaken, null),
+            new StatDefinition(StatKeys.TroopDamageTakenInfantry, null),
+            new StatDefinition(StatKeys.TroopDamageTakenArchers, null),
+            new StatDefinition(StatKeys.TroopDamageTakenCavalry, null),
+            new StatDefinition(StatKeys.TroopDamageTakenHorseArchers, null),
+            new StatDefinition(StatKeys.TroopDamageTakenVeterans, null),
             new StatDefinition(StatKeys.ContractPrestige, null),
             new StatDefinition(StatKeys.ContractGoldBeatParties, null),
             new StatDefinition(StatKeys.ContractGoldDeliver, null),
@@ -197,7 +366,31 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.PrestigeDaily, null),
             new StatDefinition(StatKeys.HeroHitPoints, null),
             new StatDefinition(StatKeys.HeroSkillXp, null),
+            new StatDefinition(StatKeys.CompanionLimit, null),
+            new StatDefinition(StatKeys.CompanionHitPoints, null),
+            new StatDefinition(StatKeys.CompanionSkillXp, null),
+            new StatDefinition(StatKeys.CompanionDamage, null),
             new StatDefinition(StatKeys.SecretReveal, null),
+            new StatDefinition(StatKeys.PartyHeroHitPoints, null),
+            new StatDefinition(StatKeys.PartyHeroSkillOneHanded, 0.50f),
+            new StatDefinition(StatKeys.PartyHeroSkillTwoHanded, 0.50f),
+            new StatDefinition(StatKeys.PartyHeroSkillPolearm, 0.50f),
+            new StatDefinition(StatKeys.PartyHeroSkillBow, 0.50f),
+            new StatDefinition(StatKeys.PartyHeroSkillCrossbow, 0.50f),
+            new StatDefinition(StatKeys.PartyHeroSkillThrowing, 0.50f),
+            new StatDefinition(StatKeys.PartyHeroSkillRiding, 0.50f),
+            new StatDefinition(StatKeys.PartyHeroSkillAthletics, 0.50f),
+            new StatDefinition(StatKeys.TroopHitPoints, null),
+            new StatDefinition(StatKeys.TroopHitPointsInfantry, null),
+            new StatDefinition(StatKeys.TroopHitPointsArchers, null),
+            new StatDefinition(StatKeys.TroopHitPointsCavalry, null),
+            new StatDefinition(StatKeys.TroopHitPointsHorseArchers, null),
+            new StatDefinition(StatKeys.TroopHitPointsVeterans, null),
+            new StatDefinition(StatKeys.SwingDamageOneHanded, 0.50f),
+            new StatDefinition(StatKeys.SwingDamageTwoHanded, 0.50f),
+            new StatDefinition(StatKeys.SwingDamagePolearm, 0.50f),
+            new StatDefinition(StatKeys.ThrustDamagePolearm, 0.50f),
+            new StatDefinition(StatKeys.CavalryMountSpeed, 0.25f),
         };
     }
 }

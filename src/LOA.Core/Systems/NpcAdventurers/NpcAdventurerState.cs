@@ -56,6 +56,9 @@ namespace LOA.Systems.NpcAdventurers
 
         public string CultureId { get; }
 
+        /// <summary>Band template ids for the band's paid strength. Duplicates are separate bands.</summary>
+        internal List<string> Bands { get; } = new List<string>();
+
         public double CreatedDay { get; }
 
         public int Prestige { get; set; }
@@ -152,9 +155,28 @@ namespace LOA.Systems.NpcAdventurers
 
         internal bool Remove(NpcCompany company) => _companies.Remove(company);
 
+        private readonly List<NpcRemoval> _pendingRemovals = new List<NpcRemoval>();
+
+        /// <summary>
+        /// Removals waiting for the next hourly tick. A company that ends inside one of the game's own events (a party
+        /// being destroyed, a hero being killed) can't be taken apart there: the game is still removing the party, and
+        /// destroying it again crashes it. Not saved: a company that ended is already gone from the state.
+        /// </summary>
+        public IReadOnlyList<NpcRemoval> PendingRemovals => _pendingRemovals;
+
+        internal void QueueRemoval(NpcRemoval removal) => _pendingRemovals.Add(removal);
+
+        internal List<NpcRemoval> TakeRemovals()
+        {
+            var taken = _pendingRemovals.ToList();
+            _pendingRemovals.Clear();
+            return taken;
+        }
+
         public void Clear()
         {
             _companies.Clear();
+            _pendingRemovals.Clear();
             _retired.Clear();
             NextId = 1;
         }
@@ -170,6 +192,7 @@ namespace LOA.Systems.NpcAdventurers
             lines.AddRange(_companies.Select(c => Join("C", c.Id, c.DefinitionId, c.HeroId, c.ClanId, c.PartyId, c.GoalId, c.CultureId, D(c.CreatedDay),
                 I(c.Prestige), c.Plan.ToString(), c.TargetTownId, c.OfferId, c.WorkTemplateId, D(c.WorkDueDay), I(c.WorkGold), I(c.WorkPrestige),
                 I(c.WorkEnemyMen), B(c.WorkWasSeen), D(c.NextPlanDay), D(c.HiredUntilDay), I(c.Rivalry), I(c.ContractsDone), I(c.ContractsFailed), B(c.Met))));
+            lines.AddRange(_companies.SelectMany(c => c.Bands.Select(b => Join("B", c.Id, b))));
             lines.AddRange(_retired.OrderBy(r => r, StringComparer.Ordinal).Select(r => Join("R", r)));
             return lines;
         }
@@ -212,6 +235,12 @@ namespace LOA.Systems.NpcAdventurers
             if (p[0] == "R" && p.Length == 2 && p[1].Length > 0)
             {
                 return _retired.Add(p[1]);
+            }
+
+            if (p[0] == "B" && p.Length == 3 && IsSaveableId(p[2]) && Find(p[1]) is NpcCompany company)
+            {
+                company.Bands.Add(p[2]);
+                return true;
             }
 
             if (p[0] != "C" || p.Length != 25 || p[1].Length == 0 || p[3].Length == 0 || p[4].Length == 0 || p[6].Length == 0
@@ -275,5 +304,25 @@ namespace LOA.Systems.NpcAdventurers
 
         private static bool TryD(string text, out double value) =>
             double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && !double.IsNaN(value) && !double.IsInfinity(value);
+    }
+
+    /// <summary>What is left of an ended company, waiting to be taken out of the game.</summary>
+    public sealed class NpcRemoval
+    {
+        public NpcRemoval(string companyId, string heroId, string clanId, string partyId)
+        {
+            CompanyId = companyId;
+            HeroId = heroId;
+            ClanId = clanId;
+            PartyId = partyId;
+        }
+
+        public string CompanyId { get; }
+
+        public string HeroId { get; }
+
+        public string ClanId { get; }
+
+        public string PartyId { get; }
     }
 }

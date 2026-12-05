@@ -169,6 +169,54 @@ namespace CharacterCreator.Creation
             ClanTyped = true;
         }
 
+        /// <summary>
+        /// The dice by the name box: a new name from the culture's list (NameGenerator.GenerateFirstNameForPlayer in
+        /// refs/1.5.7), not the one shown now where the list allows. It counts as untyped, so a new culture or sex
+        /// rolls again to fit.
+        /// </summary>
+        public void RandomName()
+        {
+            FirstName = Reroll(FirstName, () => CreatorRules.CleanName(NewFirstName()));
+            NameTyped = false;
+        }
+
+        /// <summary>
+        /// The dice by the clan box: a clan name from the culture's list (NameGenerator.GenerateClanName, which names
+        /// Vlandian clans after an origin town: the chosen start town, else one of the culture's towns). Kept like a typed name.
+        /// </summary>
+        public void RandomClanName()
+        {
+            var origin = (StartSettlementId.Length == 0 ? null : Settlement.Find(StartSettlementId))
+                ?? Settlement.All.FirstOrDefault(s => s.IsTown && s.Culture == Culture)
+                ?? Settlement.All.FirstOrDefault(s => s.IsTown);
+            if (origin == null)
+            {
+                return;
+            }
+
+            ClanName = Reroll(ClanName, () => CreatorRules.CleanName(NameGenerator.Current.GenerateClanName(Culture, origin)?.ToString() ?? string.Empty));
+            ClanTyped = true;
+        }
+
+        /// <summary>The dice by the banner: a random clan banner (Banner.CreateRandomClanBanner in refs/1.5.7), set as the editor's Done sets one.</summary>
+        public void RandomBanner() => ApplyBanner(Banner.CreateRandomClanBanner());
+
+        /// <summary>A few tries at a name that differs from the current one; an empty roll keeps the current one.</summary>
+        private static string Reroll(string current, Func<string> roll)
+        {
+            var name = current;
+            for (var i = 0; i < 5; i++)
+            {
+                name = roll();
+                if (name.Length > 0 && name != current)
+                {
+                    return name;
+                }
+            }
+
+            return name.Length > 0 ? name : current;
+        }
+
         /// <summary>Starts at this town (its string id), or at the culture's starting point when empty.</summary>
         public void SetStartSettlement(string? settlementId)
         {
@@ -228,6 +276,15 @@ namespace CharacterCreator.Creation
             var primary = banner.GetPrimaryColor();
             var icon = banner.GetFirstIconColor();
             var clan = Clan.PlayerClan;
+
+            // The editor edits clan.Banner in place, but a random banner is a new object: without this the clan keeps
+            // its old banner (shown on the screen) and only the colours, and so the armour tint, change.
+            // Clan.Banner has a public setter in refs/1.5.7 (Clan.cs).
+            if (!ReferenceEquals(clan.Banner, banner))
+            {
+                clan.Banner = banner;
+            }
+
             clan.Color = primary;
             clan.Color2 = icon;
             clan.UpdateBannerColor(primary, icon);

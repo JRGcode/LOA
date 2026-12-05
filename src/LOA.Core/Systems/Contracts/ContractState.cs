@@ -108,6 +108,12 @@ namespace LOA.Systems.Contracts
         /// <summary>The spawned parties still on the map.</summary>
         public List<string> PartyIds { get; } = new List<string>();
 
+        /// <summary>
+        /// What some types need to remember: the escorted person's hero id for escort_person, or "war" when taking a war
+        /// contract declared the player's war, so ending it makes peace. Null for the rest.
+        /// </summary>
+        public string? Extra { get; internal set; }
+
         /// <summary>The owner id its parties carry in the spawner.</summary>
         public string SpawnOwner => ContractService.SpawnOwnerPrefix + Id;
     }
@@ -140,6 +146,9 @@ namespace LOA.Systems.Contracts
 
         /// <summary>The reward pick a success offered (C11), or null for none.</summary>
         public LOA.Systems.Rewards.PendingPick? Pick { get; internal set; }
+
+        /// <summary>True for a success done within the first half of the time, which paid half again.</summary>
+        public bool Exceptional { get; internal set; }
     }
 
     /// <summary>
@@ -154,6 +163,7 @@ namespace LOA.Systems.Contracts
         private readonly List<ContractOffer> _offers = new List<ContractOffer>();
         private readonly List<ActiveContract> _active = new List<ActiveContract>();
         private readonly HashSet<string> _seen = new HashSet<string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, double> _visits = new Dictionary<string, double>(StringComparer.Ordinal);
 
         /// <summary>Raised once when a contract ends, after it is taken out of the state.</summary>
         public event Action<ContractEnd>? Ended;
@@ -183,6 +193,18 @@ namespace LOA.Systems.Contracts
                 {
                     _seen.Add(id);
                 }
+            }
+        }
+
+        /// <summary>The day the player last entered the town, or null if never.</summary>
+        public double? LastVisit(string townId) => townId != null && _visits.TryGetValue(townId, out var day) ? day : (double?)null;
+
+        /// <summary>Notes that the player entered the town on this day.</summary>
+        public void MarkVisit(string townId, double day)
+        {
+            if (IsSaveableId(townId))
+            {
+                _visits[townId] = day;
             }
         }
 
@@ -224,11 +246,31 @@ namespace LOA.Systems.Contracts
             }
         }
 
+        /// <summary>The day a clan leader last wrote to offer a score contract (batch 2 note 12), or null if none has.</summary>
+        public double? LastPatronDay { get; set; }
+
+        /// <summary>
+        /// Batch 3: the day the player last called on their name for harder work, anywhere on the map, or null if never.
+        /// Saved as an <c>H|day</c> line, which older builds skip.
+        /// </summary>
+        public double? LastHarderDay { get; set; }
+
+        /// <summary>
+        /// Batch 4: how many contracts the player has finished with a success, counted from this build on. Mercenary
+        /// offers wait for 50 of them (or 10,000 Prestige). Saved as a <c>D|count</c> line, which older builds skip;
+        /// an older save starts at 0.
+        /// </summary>
+        public int Succeeded { get; set; }
+
         public void Clear()
         {
             _offers.Clear();
             _active.Clear();
             _seen.Clear();
+            _visits.Clear();
+            LastPatronDay = null;
+            LastHarderDay = null;
+            Succeeded = 0;
             NextId = 1;
         }
 
@@ -239,6 +281,11 @@ namespace LOA.Systems.Contracts
         /// A|id|template|tier|giver|town|target|parties|defeated|start|due|gold|prestige|relation|failRelation|party,party.
         /// Ids can't hold '|' or ',' (content ids are checked, game ids don't use them), so the split is safe.
         /// S|offer for an offer the player has seen (C25).
+        /// V|town|day for the day the player last entered a town.
+        /// E|contract|value for an active contract's Extra; it comes after the A lines.
+        /// L|day for the day a clan leader last wrote with a score contract (batch 2 note 12).
+        /// H|day for the day the player last called on their name for harder work (batch 3 note 11).
+        /// D|count for how many contracts the player has finished with a success (batch 4 note 5).
         /// C07 saves also have B|town|day lines, the day a board was filled; C08 posts offers one at a time, so they are read and dropped.
         /// </summary>
         public List<string> Save()
@@ -247,7 +294,24 @@ namespace LOA.Systems.Contracts
             lines.AddRange(_offers.Select(o => Join("O", o.Id, o.TownId, o.TemplateId, I(o.Tier), o.GiverId, o.TargetId, I(o.Parties), D(o.CreatedDay))));
             lines.AddRange(_active.Select(c => Join("A", c.Id, c.TemplateId, I(c.Tier), c.GiverId, c.TownId, c.TargetId, I(c.Parties), I(c.Defeated),
                 D(c.StartDay), D(c.DueDay), I(c.Gold), I(c.Prestige), I(c.Relation), I(c.FailRelation), string.Join(ListSeparator.ToString(), c.PartyIds))));
+            lines.AddRange(_active.Where(c => IsSaveableId(c.Extra)).Select(c => Join("E", c.Id, c.Extra!)));
             lines.AddRange(_seen.Where(id => _offers.Any(o => o.Id == id)).OrderBy(id => id, StringComparer.Ordinal).Select(id => Join("S", id)));
+            lines.AddRange(_visits.OrderBy(v => v.Key, StringComparer.Ordinal).Select(v => Join("V", v.Key, D(v.Value))));
+            if (LastPatronDay is double patron)
+            {
+                lines.Add(Join("L", D(patron)));
+            }
+
+            if (LastHarderDay is double harder)
+            {
+                lines.Add(Join("H", D(harder)));
+            }
+
+            if (Succeeded > 0)
+            {
+                lines.Add(Join("D", I(Succeeded)));
+            }
+
             return lines;
         }
 
@@ -288,6 +352,27 @@ namespace LOA.Systems.Contracts
                     return true;
 
                 case "B" when p.Length == 3 && p[1].Length > 0 && TryD(p[2], out _):
+                    return true;
+
+                case "V" when p.Length == 3 && p[1].Length > 0 && TryD(p[2], out var visited):
+                    _visits[p[1]] = visited;
+                    return true;
+
+                case "L" when p.Length == 2 && TryD(p[1], out var patronDay):
+                    LastPatronDay = patronDay;
+                    return true;
+
+                case "H" when p.Length == 2 && TryD(p[1], out var harderDay):
+                    LastHarderDay = harderDay;
+                    return true;
+
+                case "D" when p.Length == 2 && int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var succeeded) && succeeded >= 0:
+                    Succeeded = succeeded;
+                    return true;
+
+                // Active lines come before extra lines, so an E line for a contract that isn't there is dropped as damaged.
+                case "E" when p.Length == 3 && p[2].Length > 0 && _active.FirstOrDefault(c => c.Id == p[1]) is ActiveContract owner:
+                    owner.Extra = p[2];
                     return true;
 
                 // Offer lines come before seen lines, so an S line for an offer that isn't there is dropped as damaged.

@@ -76,6 +76,22 @@ namespace LOA.Services.Content
             }
         }
 
+        /// <summary>
+        /// What a town pays for an intact artifact. Type values from 0.75 to 1.5 span each rarity's price range.
+        /// </summary>
+        public static int SellGold(ArtifactRarity rarity, float typeValue)
+        {
+            var (low, high) = rarity switch
+            {
+                ArtifactRarity.Masterwork => (10000, 25000),
+                ArtifactRarity.Famed => (35000, 65000),
+                ArtifactRarity.Illustrious => (75000, 150000),
+                _ => (250, 1000),
+            };
+            var share = Math.Max(0d, Math.Min(1d, (typeValue - 0.75d) / 0.75d));
+            return (int)Math.Round(low + (high - low) * share, MidpointRounding.AwayFromZero);
+        }
+
         /// <summary>The gold a full repair costs, from 0 durability to 100.</summary>
         public static int RepairGold(ArtifactRarity rarity)
         {
@@ -85,6 +101,18 @@ namespace LOA.Services.Content
                 case ArtifactRarity.Famed: return 1500;
                 case ArtifactRarity.Illustrious: return 4000;
                 default: return 250;
+            }
+        }
+
+        /// <summary>The Prestige the first improvement costs (batch 2 note 9); each later one costs that again times its number.</summary>
+        public static int ImprovePrestige(ArtifactRarity rarity)
+        {
+            switch (rarity)
+            {
+                case ArtifactRarity.Masterwork: return 40;
+                case ArtifactRarity.Famed: return 80;
+                case ArtifactRarity.Illustrious: return 150;
+                default: return 20;
             }
         }
 
@@ -132,7 +160,8 @@ namespace LOA.Services.Content
     /// </summary>
     public sealed class ArtifactTypeTemplate
     {
-        public ArtifactTypeTemplate(string id, string slot, string? name, string? noun, string? art, IReadOnlyList<ArtifactRoll> rolls, string? setting, string file, int line)
+        public ArtifactTypeTemplate(string id, string slot, string? name, string? noun, string? art, IReadOnlyList<ArtifactRoll> rolls, string? setting, string file, int line,
+            float value = 1f, string? illustriousDescription = null, IReadOnlyList<ArtifactLore>? illustriousLore = null)
         {
             Id = id;
             Slot = slot;
@@ -143,7 +172,38 @@ namespace LOA.Services.Content
             Setting = setting;
             File = file;
             Line = line;
+            Value = value;
+            _illustriousDescription = illustriousDescription;
+            _illustriousLore = illustriousLore ?? Array.Empty<ArtifactLore>();
         }
+
+        private readonly string? _illustriousDescription;
+        private readonly IReadOnlyList<ArtifactLore> _illustriousLore;
+
+        internal string? IllustriousDescription(string? adjective, string? word)
+        {
+            var adjectiveId = TextId(adjective);
+            var wordId = TextId(word);
+            return _illustriousLore.FirstOrDefault(lore => lore.Adjective == adjectiveId && lore.Word == wordId)?.Text
+                ?? _illustriousDescription;
+        }
+
+        private static string? TextId(string? text)
+        {
+            if (text == null || !text.StartsWith("{=", StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            var end = text.IndexOf('}');
+            return end > 2 ? text.Substring(2, end - 2) : null;
+        }
+
+        /// <summary>
+        /// How much a merchant pays for this type against the rarity's price (the notes batch after C25): 1 for the
+        /// usual, more for mail or a blade, less for a charm. From the XML's <c>value</c>.
+        /// </summary>
+        public float Value { get; }
 
         public string Id { get; }
 
@@ -169,6 +229,20 @@ namespace LOA.Services.Content
         public int Line { get; }
     }
 
+    public sealed class ArtifactLore
+    {
+        internal ArtifactLore(string adjective, string word, string text)
+        {
+            Adjective = adjective;
+            Word = word;
+            Text = text;
+        }
+
+        internal string Adjective { get; }
+        internal string Word { get; }
+        internal string Text { get; }
+    }
+
     /// <summary>
     /// An artifact content can hand out. With a name it is unique: the world holds at most one, and it keeps
     /// its own bonuses if it lists any. Without one, each grant makes a new artifact with a generated name and
@@ -177,10 +251,11 @@ namespace LOA.Services.Content
     public sealed class ArtifactTemplate
     {
         public ArtifactTemplate(string id, string typeId, ArtifactRarity rarity, string? culture, string? name, string? description, string? item, string? art,
-            IReadOnlyList<CampModifier> bonuses, string? setting, string file, int line)
+            IReadOnlyList<CampModifier> bonuses, string? setting, string file, int line, string? story = null)
         {
             Id = id;
             TypeId = typeId;
+            Story = story;
             Rarity = rarity;
             Culture = culture;
             Name = name;
@@ -206,6 +281,9 @@ namespace LOA.Services.Content
         public string? Name { get; }
 
         public string? Description { get; }
+
+        /// <summary>Batch 4 note 3: a few lines of its past, shown in "Its story" under when it was found. Optional.</summary>
+        public string? Story { get; }
 
         /// <summary>A game item id given with it to the party's inventory, such as a helmet to wear. Optional.</summary>
         public string? Item { get; }

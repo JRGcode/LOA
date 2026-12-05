@@ -168,7 +168,7 @@ Use the Part A game. Add gold with `campaign.add_gold_to_hero 20000`, a band or 
 | C4.12 | Take down Reserve stores with a chief forager | The post closes and empties |
 | C4.13 | With Mercenaries, build Sutler's cart, then change purpose | The cart gets a red wash and says it gives nothing now; its bonus leaves the tooltips. It returns with Mercenaries |
 | C4.14 | `loa.officers` and `loa.camp_state` | Posts, holders, aptitudes, candidates, and the attachments built |
-| C4.15 | Officer and building tooltips | No officer or camp building gives troop battle XP; the master-at-arms lowers battle deaths. (Valor +2 does give troop battle XP, Part G) |
+| C4.15 | Officer and building tooltips | No officer or camp building gives troop battle XP; the master-at-arms lowers battle deaths. (Valor +2 gave troop battle XP until batch 3; it now gives troop damage, Part G) |
 
 ### C5. Artifacts and Prestige (testing fixes)
 
@@ -294,7 +294,7 @@ Pick a lord (`<lord>`, name or id), and a notable (`<notable>`) you can reach.
 | Step | Do | You should see |
 | --- | --- | --- |
 | G1 | `loa.traits` | "Trait bonuses on", your five traits and the bonuses in effect (none at 0) |
-| G2 | `loa.set_trait valor 2`, `loa.traits` | "3 trait modifier(s) in effect". Valor +2 with the game's level name: `party_morale 6 flat; troop_battle_xp 0.1 percent; battle_deaths 0.05 percent;` |
+| G2 | `loa.set_trait valor 2`, `loa.traits` | "3 trait modifier(s) in effect". Valor +2 with the game's level name: `party_morale 6 flat; troop_damage 0.05 percent; battle_deaths 0.05 percent;` |
 | G3 | Hover over party morale on the map; `loa.bonuses` | A line for Valor's level name, +6. The three modifiers under the level name |
 | G4 | `loa.set_trait valor 1` | Only morale +3 under the level 1 name |
 | G5 | `loa.set_trait mercy -2`, `loa.traits` | Ransoms +20%, morale -3 |
@@ -374,7 +374,7 @@ All in Mod Options. After each, the game should play on normally; switch each ba
 | K3 | Bands → Camp officers off | Within the hour, officer bonuses leave the tooltips. The Officers tab says they're switched off. Holders kept |
 | K4 | Contracts → Contract icons on the map off | Icons go; boards work. Contracts off also hides them |
 | K5 | Contracts → Contract party colours off | Spawned parties go back to the game's colours at once |
-| K6 | Contracts → Reward picks off, succeed at a contract | Base pay only. Waiting picks stay hidden and return when on |
+| K6 | (Removed in batch 5: the Reward picks switch is gone from Mod Options) | - |
 | K7 | Bands off, `loa.reward_pick loa:contract_small` several times | No band offered; always 3 rewards |
 | K8 | Decisions and chains off, load a save | The Decisions and Stories tabs show nothing to take or follow |
 | K9 | Intrigue off | The Intrigue button is gone, no favour line, quests give no favours |

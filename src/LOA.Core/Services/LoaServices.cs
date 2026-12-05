@@ -45,6 +45,7 @@ namespace LOA.Services
         private static RewardState? _rewardState;
         private static IRewardWorld? _rewardWorld;
         private static ArtifactState? _artifactState;
+        internal static ArtifactCommissionState ArtifactCommissions { get; private set; } = new ArtifactCommissionState();
         private static IArtifactWorld? _artifactWorld;
         private static IArtifactNamer? _artifactNamer;
         private static double _daysInYear = DefaultDaysInYear;
@@ -52,6 +53,7 @@ namespace LOA.Services
         private static FlagStore? _flags;
         private static LOA.Systems.Decisions.DecisionState? _decisionState;
         private static LOA.Systems.Chains.ChainState? _chainState;
+        private static LOA.Systems.Chains.WhereaboutsCache? _whereabouts;
         private static LOA.Systems.Intrigue.IntrigueState? _intrigueState;
         private static LOA.Systems.Intrigue.IIntrigueWorld? _intrigueWorld;
         private static Action<ScriptLine>? _intrigueNotify;
@@ -101,6 +103,7 @@ namespace LOA.Services
             {
                 Library = _content,
                 BandUnlocks = _bandUnlocks,
+                BandsEnabled = _settings.BandsEnabled,
                 Prestige = _prestige,
                 Settlements = _settlements,
                 Spawner = _parties == null || _spawnRegistry == null ? null : Spawner,
@@ -139,7 +142,8 @@ namespace LOA.Services
         public static ProvisionService Provisions => new ProvisionService(ProvisionStore, Troops, Modifiers);
 
         /// <summary>Recruiting bands from the camp. A new, stateless service each time.</summary>
-        public static CampRecruitment Recruitment => new CampRecruitment(Bands, Troops, World, Modifiers, BandUnlocks, _content?.Bands);
+        public static CampRecruitment Recruitment => new CampRecruitment(Bands, Troops, World, Modifiers, BandUnlocks, _content?.Bands,
+            LOA.Adapters.CampaignWorld.MarriageRecruitmentCulture);
 
         /// <summary>The player's camp: upgrades, the build under way and the purpose. Saved by CampBehavior.</summary>
         public static CampState CampState => _campState ?? throw new InvalidOperationException("LoaServices has no camp state.");
@@ -189,7 +193,10 @@ namespace LOA.Services
 
         /// <summary>Contract rules over the state, the spawner and the quest log. A new, stateless service each time.</summary>
         public static ContractService Contracts => new ContractService(ContractState, _content?.Contracts, ContractWorld, ContractJournal, Spawner,
-            Prestige, Modifiers, Random, Clock, _campState?.PurposeId, NewScriptContext, _settings.RewardPicksEnabled ? RewardsOrNull : null);
+            Prestige, Modifiers, Random, Clock, _campState?.PurposeId, NewScriptContext, _settings.RewardPicksEnabled ? RewardsOrNull : null)
+            {
+                VisitDays = Math.Max(0, _settings.ContractVisitDays),
+            };
 
         /// <summary>The reward picks waiting for the player (C11). Saved by RewardsBehavior.</summary>
         public static RewardState RewardState => _rewardState ?? throw new InvalidOperationException("LoaServices has no reward state.");
@@ -208,7 +215,7 @@ namespace LOA.Services
 
         /// <summary>Artifact rules over the state and the content. A new, stateless service each time.</summary>
         public static ArtifactService Artifacts => new ArtifactService(ArtifactState, _content?.ArtifactTypes, _content?.Artifacts, _content?.ArtifactNames,
-            World, _artifactWorld, Modifiers, _prestige, Random, Clock, _artifactNamer, _settings.ArtifactsEnabled);
+            World, _artifactWorld, Modifiers, _prestige, Random, Clock, _artifactNamer, _settings.ArtifactsEnabled, _daysInYear);
 
         /// <summary><see cref="Artifacts"/>, or null before the services and the world are set.</summary>
         public static ArtifactService? ArtifactsOrNull => _artifactState == null || _world == null || _modifiers == null ? null : Artifacts;
@@ -238,6 +245,9 @@ namespace LOA.Services
 
         /// <summary>The running and ended chains (C17). Saved by ChainsBehavior.</summary>
         public static LOA.Systems.Chains.ChainState ChainState => _chainState ?? throw new InvalidOperationException("LoaServices has no chain state.");
+
+        /// <summary>Batch 4 note 2: where the heroes a story asks for were heard of today. Not saved.</summary>
+        public static LOA.Systems.Chains.WhereaboutsCache Whereabouts => _whereabouts ?? throw new InvalidOperationException("LoaServices has no whereabouts.");
 
         /// <summary>Chains over the content and the state. A new, stateless service each time.</summary>
         public static LOA.Systems.Chains.ChainService Chains =>
@@ -306,7 +316,7 @@ namespace LOA.Services
                     _settings.ContractsEnabled && _contractState != null && _contractWorld != null && _contractJournal != null && _parties != null
                         ? new LOA.Systems.NpcAdventurers.ContractBoardForNpcs(Contracts, _npcOfferName)
                         : null,
-                    _random, _clock, _settings.NpcAdventurersEnabled, _settings.NpcAdventurerCap, _npcNotify, ScheduleRivalEvent);
+                    _random, _clock, _settings.NpcAdventurersEnabled, _settings.NpcAdventurerCap, _npcNotify, ScheduleRivalEvent, _settings.BandsEnabled);
 
         /// <summary>Sets the game as NPC companies see it, where their messages go and how offers are named. Called when a campaign starts, and by tests.</summary>
         public static void UseNpcAdventurers(LOA.Systems.NpcAdventurers.INpcWorld? world, Action<ScriptLine>? notify, Func<ContractOffer, string>? offerName = null)
@@ -391,10 +401,12 @@ namespace LOA.Services
             _contractState = new ContractState();
             _rewardState = new RewardState();
             _artifactState = new ArtifactState();
+            ArtifactCommissions = new ArtifactCommissionState();
             _eventState = new EventState();
             _flags = new FlagStore();
             _decisionState = new LOA.Systems.Decisions.DecisionState();
             _chainState = new LOA.Systems.Chains.ChainState();
+            _whereabouts = new LOA.Systems.Chains.WhereaboutsCache();
             _intrigueState = new LOA.Systems.Intrigue.IntrigueState();
             _npcState = new LOA.Systems.NpcAdventurers.NpcAdventurerState();
         }

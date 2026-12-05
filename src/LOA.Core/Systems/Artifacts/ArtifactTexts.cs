@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -130,26 +131,105 @@ namespace LOA.Systems.Artifacts
                 .ToString();
         }
 
-        public static string Bonuses(IEnumerable<CampModifier> bonuses) => CampTexts.Effects(bonuses);
+        public static string Bonuses(IEnumerable<CampModifier> bonuses) => CampTexts.Effects(bonuses, "\n");
 
         public static string Durability(ArtifactInstance artifact) =>
             artifact.IsBroken
                 ? new TextObject("{=loa_artifact_broken}Broken").ToString()
                 : new TextObject("{=loa_artifact_durability}{VALUE}%").SetTextVariable("VALUE", artifact.Durability.ToString("0", CultureInfo.InvariantCulture)).ToString();
 
+        // The pinned CampaignTime uses the campaign's acceleration setting for week and year lengths.
+        internal static string ServiceLife(ArtifactInstance artifact, ArtifactService service)
+        {
+            var remaining = service.RemainingServiceDays(artifact);
+            if (double.IsPositiveInfinity(remaining))
+            {
+                return new TextObject("{=loa_artifact_service_life_no_wear}No daily wear while equipped").ToString();
+            }
+
+            var daysInYear = service.DaysInYear;
+            var daysInWeek = Math.Max(1, TaleWorlds.CampaignSystem.CampaignTime.DaysInWeek);
+            return new TextObject("{=loa_artifact_service_life}About {YEARS}y {WEEKS}w {DAYS}d at daily wear")
+                .SetTextVariable("YEARS", Math.Floor(remaining / daysInYear).ToString("N0", CultureInfo.CurrentCulture))
+                .SetTextVariable("WEEKS", (int)(remaining % daysInYear) / daysInWeek)
+                .SetTextVariable("DAYS", (int)(remaining % daysInYear) % daysInWeek).ToString();
+        }
+
         public static string HistoryLine(ArtifactEvent line)
         {
-            var day = ((int)line.Day).ToString(CultureInfo.InvariantCulture);
+            var day = Date(line.Day);
             switch (line.Kind)
             {
+                case ArtifactEvents.Found when IsPlainSource(line.Detail):
+                    return new TextObject("{=loa_artifact_history_found}{DAY}: found ({SOURCE}).").SetTextVariable("DAY", day).SetTextVariable("SOURCE", line.Detail).ToString();
                 case ArtifactEvents.Found:
-                    return new TextObject("{=loa_artifact_history_found}Day {DAY}: found ({SOURCE}).").SetTextVariable("DAY", day).SetTextVariable("SOURCE", line.Detail).ToString();
+                    // A start, script or console grant records an id ("start:loa:mercenary"), not words to show.
+                    return new TextObject("{=loa_artifact_history_gained}{DAY}: came into your hands.").SetTextVariable("DAY", day).ToString();
                 case ArtifactEvents.Broken:
-                    return new TextObject("{=loa_artifact_history_broken}Day {DAY}: broke.").SetTextVariable("DAY", day).ToString();
+                    return new TextObject("{=loa_artifact_history_broken}{DAY}: broke.").SetTextVariable("DAY", day).ToString();
+                case ArtifactEvents.Improved:
+                    return new TextObject("{=loa_artifact_history_improved}{DAY}: improved by master smiths ({LEVEL} of {MAX}).")
+                        .SetTextVariable("DAY", day).SetTextVariable("LEVEL", line.Detail).SetTextVariable("MAX", ArtifactService.MaxImprovements).ToString();
                 case ArtifactEvents.Repaired:
-                    return new TextObject("{=loa_artifact_history_repaired}Day {DAY}: repaired for {GOLD} gold.").SetTextVariable("DAY", day).SetTextVariable("GOLD", line.Detail).ToString();
+                    return new TextObject("{=loa_artifact_history_repaired}{DAY}: repaired for {GOLD} gold.").SetTextVariable("DAY", day).SetTextVariable("GOLD", line.Detail).ToString();
                 default:
                     return day + ": " + line.Kind;
+            }
+        }
+
+        /// <summary>
+        /// A campaign day as the game writes dates ("Summer 1, 1084"): CampaignTime.ToString in refs/1.5.7, which uses
+        /// the str_date_format game text. Outside a campaign (tests) it falls back to the day number.
+        /// </summary>
+        internal static string Date(double day)
+        {
+            try
+            {
+                if (TaleWorlds.CampaignSystem.Campaign.Current != null)
+                {
+                    return TaleWorlds.CampaignSystem.CampaignTime.Days((float)day).ToString();
+                }
+            }
+            catch (Exception)
+            {
+                // Fall through to the plain day number.
+            }
+
+            return new TextObject("{=loa_date_day}Day {DAY}").SetTextVariable("DAY", ((int)day).ToString(CultureInfo.InvariantCulture)).ToString();
+        }
+
+        /// <summary>True when a found line's source is words to show (a reward's name), not an id or empty.</summary>
+        internal static bool IsPlainSource(string? source) =>
+            !string.IsNullOrWhiteSpace(source) && source!.IndexOf(':') < 0 && source != "console";
+
+        public static string Description(ArtifactInstance artifact, ArtifactService service)
+        {
+            var description = service.DescriptionOf(artifact);
+            if (description == null && artifact.Rarity == ArtifactRarity.Illustrious)
+            {
+                description = "{=loa_artifact_illustrious_description_default}{ARTIFACT} has been repaired with three different metals. Each owner left a mark in a place the next would have to look closely to find.";
+            }
+
+            return description == null ? Generic(artifact) : new TextObject(description)
+                .SetTextVariable("ARTIFACT", service.NameOf(artifact)).ToString();
+        }
+
+        /// <summary>
+        /// The description of an artifact whose content gives none, as the common items a start gives (the notes
+        /// batch after C25): "A common helm."
+        /// </summary>
+        public static string Generic(ArtifactInstance artifact)
+        {
+            var noun = string.IsNullOrEmpty(artifact.Noun) ? SlotName(artifact.Slot) : new TextObject(artifact.Noun).ToString();
+            noun = noun.ToLower(CultureInfo.CurrentCulture);
+            switch (artifact.Rarity)
+            {
+                case ArtifactRarity.Masterwork:
+                    return new TextObject("{=loa_artifact_generic_masterwork}A masterwork {NOUN}.").SetTextVariable("NOUN", noun).ToString();
+                case ArtifactRarity.Famed:
+                    return new TextObject("{=loa_artifact_generic_famed}A famed {NOUN}.").SetTextVariable("NOUN", noun).ToString();
+                default:
+                    return new TextObject("{=loa_artifact_generic_common}A common {NOUN}.").SetTextVariable("NOUN", noun).ToString();
             }
         }
 
@@ -177,6 +257,13 @@ namespace LOA.Systems.Artifacts
         public static TextObject Repaired(ArtifactInstance artifact, int gold, ArtifactService service) =>
             new TextObject("{=loa_artifact_repaired}The smiths repair {NAME} for {GOLD} gold.").SetTextVariable("NAME", service.NameOf(artifact)).SetTextVariable("GOLD", gold);
 
+        public static TextObject Improved(ArtifactInstance artifact, int prestige, ArtifactService service) =>
+            new TextObject("{=loa_artifact_improved}Master smiths improve {NAME} for {PRESTIGE} Prestige. Its bonuses are stronger now.")
+                .SetTextVariable("NAME", service.NameOf(artifact)).SetTextVariable("PRESTIGE", prestige);
+
+        public static TextObject Sold(ArtifactInstance artifact, int gold, ArtifactService service) =>
+            new TextObject("{=loa_artifact_sold}You sell {NAME} for {GOLD} gold.").SetTextVariable("NAME", service.NameOf(artifact)).SetTextVariable("GOLD", gold);
+
         public static TextObject Failure(ArtifactFailure failure)
         {
             switch (failure)
@@ -197,8 +284,14 @@ namespace LOA.Systems.Artifacts
                     return new TextObject("{=loa_artifact_fail_not_damaged}That artifact needs no repair.");
                 case ArtifactFailure.NotInTown:
                     return new TextObject("{=loa_artifact_fail_town}Only a town's smiths can repair artifacts.");
+                case ArtifactFailure.NotInTownToSell:
+                    return new TextObject("{=loa_artifact_fail_town_sell}Only a town's merchants buy artifacts.");
                 case ArtifactFailure.NotEnoughGold:
                     return new TextObject("{=loa_artifact_fail_gold}You don't have the gold for the repair.");
+                case ArtifactFailure.FullyImproved:
+                    return new TextObject("{=loa_artifact_fail_improved}That artifact has been improved as far as any smith can take it.");
+                case ArtifactFailure.NotEnoughPrestige:
+                    return new TextObject("{=loa_artifact_fail_prestige}You don't have the Prestige for that. Master smiths work only for famous captains.");
                 default:
                     return new TextObject("{=loa_artifact_fail_unknown}That can't be done.");
             }

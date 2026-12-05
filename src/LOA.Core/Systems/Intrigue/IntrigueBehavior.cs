@@ -31,6 +31,7 @@ namespace LOA.Systems.Intrigue
 
         private static WeakReference<IntrigueBehavior>? _current;
         private static bool _tickFailed;
+        private bool _sessionLaunched;
 
         private List<string>? _saved = new List<string>();
         private bool _showing;
@@ -104,12 +105,19 @@ namespace LOA.Systems.Intrigue
             catch (Exception ex)
             {
                 _tickFailed = true;
-                LoaLog.Error(SystemName, "The dialogue tick failed; queued dialogues won't show until the game restarts", ex);
+                LoaLog.Error(SystemName, "The dialogue tick failed; queued dialogues won't show until a campaign is next started or loaded", ex);
             }
         }
 
         private void FrameTick(float dt)
         {
+            // Nothing shows before OnSessionLaunched: while a new game is being set up the map, party and screens are
+            // half made, which is what threw at 17:59:22 in the batch 2 log.
+            if (!_sessionLaunched)
+            {
+                return;
+            }
+
             if (_showing || !LoaServices.IsReady || !LoaServices.Settings.IntrigueEnabled)
             {
                 return;
@@ -200,10 +208,11 @@ namespace LOA.Systems.Intrigue
 
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
+            _sessionLaunched = true;
             try
             {
                 _tickFailed = false;
-                var skipped = LoaServices.IntrigueState.Load(_saved);
+                var skipped = LoaServices.IntrigueState.Load(_saved, LoaServices.Clock.Now);
                 if (skipped > 0)
                 {
                     LoaLog.Warn(SystemName, $"Skipped {skipped} damaged intrigue line(s) in the save");
@@ -224,7 +233,7 @@ namespace LOA.Systems.Intrigue
         {
             try
             {
-                if (LoaServices.IsReady && LoaServices.Settings.IntrigueEnabled)
+                if (LoaServices.IsReady)
                 {
                     LoaServices.Intrigue.DailyTick();
                 }

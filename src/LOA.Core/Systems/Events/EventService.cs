@@ -29,6 +29,11 @@ namespace LOA.Systems.Events
 
         public bool Random { get; }
 
+        internal Func<bool>? StillAvailable { get; set; }
+        internal Action<EventOutcome>? AfterResolve { get; set; }
+        internal IReadOnlyDictionary<string, string>? TextVariables { get; set; }
+        internal IReadOnlyList<string>? PreviewArt { get; set; }
+
         /// <summary>The hero standing across from the player, or null.</summary>
         public string? ActorHeroId =>
             Template.Actor != null && Context.HeroScopes.TryGetValue(ScriptContext.NormalizeScopeName(Template.Actor), out var id) ? id : null;
@@ -417,7 +422,7 @@ namespace LOA.Systems.Events
             }
 
             var skill = 0;
-            if (context.TryGetHero(null, out var player, out _) && context.World.TryGetSkill(player, check.Skill, out var value))
+            if (context.TryGetHero(check.Subject, out var subject, out _) && context.World.TryGetSkill(subject, check.Skill, out var value))
             {
                 skill = value;
             }
@@ -425,8 +430,11 @@ namespace LOA.Systems.Events
             var chance = Chance(skill, check.Difficulty);
             var breakdown = new List<ScriptLine>
             {
-                new ScriptLine("{=loa_odds_skill}{SKILL} {VALUE} against {DIFFICULTY}: {CHANCE}%", chance >= 50,
-                    ("SKILL", "@skill:" + check.Skill), ("VALUE", Number(skill)), ("DIFFICULTY", Number(check.Difficulty)), ("CHANCE", Number(chance))),
+                check.Subject == null ? new ScriptLine("{=loa_odds_skill}{SKILL} {VALUE} against {DIFFICULTY}: {CHANCE}%", chance >= 50,
+                    ("SKILL", "@skill:" + check.Skill), ("VALUE", Number(skill)), ("DIFFICULTY", Number(check.Difficulty)), ("CHANCE", Number(chance)))
+                    : new ScriptLine("{=loa_odds_scoped_skill}{HERO}: {SKILL} {VALUE} against {DIFFICULTY}: {CHANCE}%", chance >= 50,
+                        ("HERO", "@scope:" + check.Subject), ("SKILL", "@skill:" + check.Skill), ("VALUE", Number(skill)),
+                        ("DIFFICULTY", Number(check.Difficulty)), ("CHANCE", Number(chance))),
             };
 
             var final = ShiftByTraits(chance, traits, check.Target, check.TraitStep, context, breakdown);
@@ -472,6 +480,11 @@ namespace LOA.Systems.Events
         /// </summary>
         public EventOutcome? Resolve(PendingEvent pending, string optionId)
         {
+            if (pending.StillAvailable?.Invoke() == false)
+            {
+                return null;
+            }
+
             var view = Options(pending).FirstOrDefault(o => o.Option.Id == optionId);
             if (view == null || !view.Enabled)
             {
@@ -509,6 +522,7 @@ namespace LOA.Systems.Events
                 context.HeroScopes.ToDictionary(p => p.Key, p => p.Value), context.SettlementScopes.ToDictionary(p => p.Key, p => p.Value));
             try
             {
+                pending.AfterResolve?.Invoke(outcome);
                 Resolved?.Invoke(outcome);
             }
             catch (Exception ex)

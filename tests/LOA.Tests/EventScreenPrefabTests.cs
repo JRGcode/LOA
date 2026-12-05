@@ -31,6 +31,7 @@ namespace LOA.Tests
             {
                 "ArmorColor1", "ArmorColor2", "BannerCodeText", "BodyProperties", "CharStringId", "EquipmentCode", "IdleAction",
                 "IdleFaceAnim", "IsFemale", "MountCreationKey", "Race", "StanceIndex", "IsHidden", "HasMount",
+                "CustomAnimation", "IsPlayingCustomAnimations", "ShouldLoopCustomAnimation",
             },
             ["HintViewModel"] = new HashSet<string> { "ExecuteBeginHint", "ExecuteEndHint" },
         };

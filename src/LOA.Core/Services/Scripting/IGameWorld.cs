@@ -24,5 +24,8 @@ namespace LOA.Services.Scripting
 
         /// <summary>The hero's skill value. False when no skill has that id.</summary>
         bool TryGetSkill(string heroId, string skillId, out int value);
+
+        /// <summary>Awards XP directly to a living hero's skill. False if the hero or skill is unavailable.</summary>
+        bool TryAddSkillXp(string heroId, string skillId, int amount);
     }
 }

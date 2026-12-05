@@ -21,7 +21,7 @@ namespace LOA.Integration.Console
         public static string Rewards(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {
             var service = LoaServices.Rewards;
-            var text = new StringBuilder($"Reward picks switch {LoaServices.Settings.RewardPicksEnabled}, bands switch {LoaServices.Settings.BandsEnabled}.");
+            var text = new StringBuilder($"Bands switch {LoaServices.Settings.BandsEnabled}.");
             text.Append($"\nWaiting picks: {service.State.Pending.Count}");
             foreach (var pick in service.State.Pending)
             {

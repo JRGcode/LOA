@@ -12,59 +12,72 @@
 -->
 <Artifacts>
   <!-- Types: one per slot. -->
-  <ArtifactType id="loa:helm" slot="helmet" art="LOA/LoaArt/artifact/helm" name="{=loa_artifact_type_helm}Helm" noun="{=loa_artifact_noun_helm}Helm">
+  <ArtifactType id="loa:helm" value="1" slot="helmet" art="LOA/LoaArt/artifact/helm" name="{=loa_artifact_type_helm}Helm" noun="{=loa_artifact_noun_helm}Helm"
+                illustriousDescription="{=loa_artifact_illustrious_helm}{ARTIFACT} still bears the shallow dent of a mace above the right eye. Three names have been scratched inside the brow, each in a different hand and each just below the dent.">
     <Roll stat="party_morale" min="2" max="4" kind="flat" />
     <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
     <Roll stat="map_sight" min="0.04" max="0.08" />
     <Roll stat="party_healing" min="0.05" max="0.1" />
     <Roll stat="hero_hit_points" min="3" max="6" kind="flat" />
   </ArtifactType>
-  <ArtifactType id="loa:armour" slot="armour" art="LOA/LoaArt/artifact/armour" name="{=loa_artifact_type_armour}Armour" noun="{=loa_artifact_noun_armour}Mail">
+  <ArtifactType id="loa:armour" value="1.5" slot="armour" art="LOA/LoaArt/artifact/armour" name="{=loa_artifact_type_armour}Armour" noun="{=loa_artifact_noun_armour}Mail"
+                illustriousDescription="{=loa_artifact_illustrious_armour}{ARTIFACT} is worked so finely that the rings at the shoulder lie flat as scales. A later smith repaired a tear across the ribs with copper rivets, leaving the old wound visible in the weave.">
     <Roll stat="battle_deaths" min="-0.05" max="-0.1" />
     <Roll stat="party_healing" min="0.05" max="0.1" />
     <Roll stat="party_morale" min="1" max="3" kind="flat" />
     <Roll stat="provisions_use" min="-0.03" max="-0.06" />
     <Roll stat="hero_hit_points" min="5" max="10" kind="flat" />
   </ArtifactType>
-  <ArtifactType id="loa:blade" slot="weapon" art="LOA/LoaArt/artifact/blade" name="{=loa_artifact_type_blade}Blade" noun="{=loa_artifact_noun_blade}Blade">
+  <ArtifactType id="loa:blade" value="1.25" slot="weapon" art="LOA/LoaArt/artifact/blade" name="{=loa_artifact_type_blade}Blade" noun="{=loa_artifact_noun_blade}Blade"
+                illustriousDescription="{=loa_artifact_illustrious_blade}{ARTIFACT} has outlasted two hilts and at least three scabbards. Someone inlaid a slender silver line down the fuller, stopping just short of an old nick that every smith since has left untouched.">
     <Roll stat="battle_gold" min="0.05" max="0.1" />
     <Roll stat="battle_loot" min="0.05" max="0.1" />
     <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
     <Roll stat="party_morale" min="2" max="4" kind="flat" />
     <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+    <IllustriousLore adjective="loa_artifact_adjective_empire" word="loa_artifact_word_any_dawn"
+                     text="{=loa_artifact_lore_imperial_dawn_blade}A pale gold sunburst opens along the fuller, its rays nearly worn away where generations of hands have drawn the sword. Under the guard, an inscription names the first legionary over the walls at dawn. The city's name was filed off long ago." />
   </ArtifactType>
-  <ArtifactType id="loa:circlet" slot="regalia" art="LOA/LoaArt/artifact/circlet" name="{=loa_artifact_type_circlet}Circlet" noun="{=loa_artifact_noun_circlet}Circlet">
+  <ArtifactType id="loa:circlet" value="1.25" slot="regalia" art="LOA/LoaArt/artifact/circlet" name="{=loa_artifact_type_circlet}Circlet" noun="{=loa_artifact_noun_circlet}Circlet"
+                illustriousDescription="{=loa_artifact_illustrious_circlet}{ARTIFACT} shows nine empty seats beneath a canopy of beaten gold. The jeweler gave each seat a different heraldic device. One was chiseled away and filled with darker metal.">
     <Roll stat="prestige_gain" min="0.05" max="0.1" />
     <Roll stat="contract_gold" min="0.04" max="0.08" />
     <Roll stat="ransom_value" min="0.05" max="0.1" />
     <Roll stat="contract_prestige" min="0.05" max="0.1" />
+    <Roll stat="companion_limit" min="1" max="1" kind="flat" />
   </ArtifactType>
-  <ArtifactType id="loa:charm" slot="trinket" art="LOA/LoaArt/artifact/charm" name="{=loa_artifact_type_charm}Charm" noun="{=loa_artifact_noun_charm}Charm">
+  <ArtifactType id="loa:charm" value="0.75" slot="trinket" art="LOA/LoaArt/artifact/charm" name="{=loa_artifact_type_charm}Charm" noun="{=loa_artifact_noun_charm}Charm"
+                illustriousDescription="{=loa_artifact_illustrious_charm}{ARTIFACT} opens on a hinge almost too fine to see. Inside, a traveler tucked a scrap of road map and a strand of blue wool. The fold is worn thin from years of being opened at crossroads.">
     <Roll stat="map_sight" min="0.05" max="0.1" />
     <Roll stat="party_speed" min="0.01" max="0.03" />
     <Roll stat="provisions_price" min="-0.04" max="-0.08" />
     <Roll stat="party_healing" min="0.05" max="0.1" />
     <Roll stat="hero_skill_xp" min="0.04" max="0.08" />
   </ArtifactType>
-  <ArtifactType id="loa:standard" slot="banner" art="LOA/LoaArt/artifact/standard" name="{=loa_artifact_type_standard}Standard" noun="{=loa_artifact_noun_standard}Standard">
+  <ArtifactType id="loa:standard" value="1" slot="banner" art="LOA/LoaArt/artifact/standard" name="{=loa_artifact_type_standard}Standard" noun="{=loa_artifact_noun_standard}Standard"
+                illustriousDescription="{=loa_artifact_illustrious_standard}{ARTIFACT} carries the names of its bearers in the hem, where rain and sunlight could do the least harm. Two of the names were stitched in the same red thread used to mend a spear hole through the crest.">
     <Roll stat="party_morale" min="3" max="6" kind="flat" />
     <Roll stat="party_speed" min="0.02" max="0.04" />
     <Roll stat="roster_capacity" min="2" max="4" kind="flat" />
     <Roll stat="band_refill_cost" min="-0.04" max="-0.08" />
   </ArtifactType>
-  <ArtifactType id="loa:war_table" slot="war_table" art="LOA/LoaArt/artifact/war_table" name="{=loa_artifact_type_war_table}War table" noun="{=loa_artifact_noun_war_table}Table">
+  <ArtifactType id="loa:war_table" value="1" slot="war_table" art="LOA/LoaArt/artifact/war_table" name="{=loa_artifact_type_war_table}War table" noun="{=loa_artifact_noun_war_table}Table"
+                illustriousDescription="{=loa_artifact_illustrious_war_table}{ARTIFACT} has a river of blue stone inlaid between its folding leaves. Beneath the shortest crossing, a commander cut a small notch to record the place where an army slipped past his scouts.">
     <Roll stat="contract_gold" min="0.05" max="0.1" />
     <Roll stat="contract_prestige" min="0.05" max="0.1" />
     <Roll stat="map_sight" min="0.05" max="0.1" />
     <Roll stat="band_recruit_cost" min="-0.04" max="-0.08" />
+    <Roll stat="companion_damage" min="0.12" max="0.20" />
   </ArtifactType>
-  <ArtifactType id="loa:reliquary" slot="reliquary" art="LOA/LoaArt/artifact/reliquary" name="{=loa_artifact_type_reliquary}Reliquary" noun="{=loa_artifact_noun_reliquary}Reliquary">
+  <ArtifactType id="loa:reliquary" value="1.25" slot="reliquary" art="LOA/LoaArt/artifact/reliquary" name="{=loa_artifact_type_reliquary}Reliquary" noun="{=loa_artifact_noun_reliquary}Reliquary"
+                illustriousDescription="{=loa_artifact_illustrious_reliquary}{ARTIFACT} has doors of hammered silver worn smooth by pilgrims. Inside lies the plain wooden latch from a hospice that kept its doors open through a siege.">
     <Roll stat="party_healing" min="0.08" max="0.15" />
     <Roll stat="party_morale" min="2" max="4" kind="flat" />
     <Roll stat="prestige_gain" min="0.04" max="0.08" />
     <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
   </ArtifactType>
-  <ArtifactType id="loa:trophy_rack" slot="trophy_rack" art="LOA/LoaArt/artifact/trophy_rack" name="{=loa_artifact_type_trophy_rack}Trophy rack" noun="{=loa_artifact_noun_trophy_rack}Rack">
+  <ArtifactType id="loa:trophy_rack" value="0.75" slot="trophy_rack" art="LOA/LoaArt/artifact/trophy_rack" name="{=loa_artifact_type_trophy_rack}Trophy rack" noun="{=loa_artifact_noun_trophy_rack}Rack"
+                illustriousDescription="{=loa_artifact_illustrious_trophy_rack}{ARTIFACT} is carved from a captured gate beam, still black around the old hinge pins. Its trophies are arranged with the smallest at the center, where a child once hung a sling beside the spoils of war.">
     <Roll stat="prestige_gain" min="0.05" max="0.1" />
     <Roll stat="battle_gold" min="0.05" max="0.1" />
     <Roll stat="battle_loot" min="0.05" max="0.1" />
@@ -103,18 +116,21 @@
   <!-- Unique artifacts. -->
   <Artifact id="loa:oak_standard" art="LOA/LoaArt/artifact/unique/oak_standard" type="loa:standard" rarity="famed" culture="battania" setting="calradia"
             name="{=loa_artifact_oak_standard_name}The Oak Standard"
-            description="{=loa_artifact_oak_standard_description}A banner of green wool sewn with an oak, carried by the clans of the high forest. Men who march beneath it don't break easily.">
+            description="{=loa_artifact_oak_standard_description}A banner of green wool sewn with an oak, carried by the clans of the high forest. Men who march beneath it don't break easily."
+            story="{=loa_artifact_oak_standard_story}It flew over the ford at Seonon, where the clans held the line for three days. It has never been taken in battle.">
     <Modifier stat="party_morale" value="8" kind="flat" />
     <Modifier stat="party_speed" value="0.04" />
     <Modifier stat="battle_deaths" value="-0.06" />
   </Artifact>
   <Artifact id="loa:senate_seal" art="LOA/LoaArt/artifact/unique/senate_seal" type="loa:circlet" rarity="illustrious" culture="empire" setting="calradia"
             name="{=loa_artifact_senate_seal_name}The Seal of the Old Senate"
-            description="{=loa_artifact_senate_seal_description}A gold signet from the days before the empire split. Merchants and magistrates still bow to its mark.">
+            description="{=loa_artifact_senate_seal_description}A gold signet from the days before the empire split. Merchants and magistrates still bow to its mark."
+            story="{=loa_artifact_senate_seal_story}The last senator to wear it fled the capital the night the empire split, and was never seen again.">
     <Modifier stat="prestige_gain" value="0.15" />
     <Modifier stat="contract_gold" value="0.1" />
     <Modifier stat="contract_prestige" value="0.1" />
     <Modifier stat="ransom_value" value="0.1" />
+    <Modifier stat="companion_limit" value="2" kind="flat" />
   </Artifact>
   <Artifact id="loa:wolfskin_mantle" art="LOA/LoaArt/artifact/unique/wolfskin_mantle" type="loa:armour" rarity="famed" culture="sturgia" setting="calradia"
             name="{=loa_artifact_wolfskin_mantle_name}The Wolfskin Mantle"
@@ -123,11 +139,13 @@
     <Modifier stat="party_healing" value="0.1" />
     <Modifier stat="party_morale" value="3" kind="flat" />
     <Modifier stat="hero_hit_points" value="10" kind="flat" />
+    <Modifier stat="companion_hit_points" value="25" kind="flat" />
   </Artifact>
   <!-- C20: Varek's start artifact. -->
   <Artifact id="loa:varek_axe" art="LOA/LoaArt/artifact/unique/varek_axe" type="loa:blade" rarity="famed" culture="sturgia" setting="calradia"
             name="{=loa_artifact_varek_axe_name}Tyal's Due"
-            description="{=loa_artifact_varek_axe_description}A long-hafted Sturgian axe, the head notched by three generations of Varek's clan. His grandfather swore it would hang again in the hall at Tyal.">
+            description="{=loa_artifact_varek_axe_description}A long-hafted Sturgian axe, the head notched by three generations of Varek's clan. His grandfather swore it would hang again in the hall at Tyal."
+            story="{=loa_artifact_varek_axe_story}It left Tyal with Varek's clan when they were driven out. Every one of them has carried it hoping to bring it home.">
     <Modifier stat="party_morale" value="5" kind="flat" />
     <Modifier stat="prestige_gain" value="0.1" />
     <Modifier stat="hero_skill_xp" value="0.1" />
@@ -148,7 +166,8 @@
   </Artifact>
   <Artifact id="loa:hundred_lists_lance" art="LOA/LoaArt/artifact/unique/hundred_lists_lance" type="loa:trophy_rack" rarity="famed" culture="vlandia" setting="calradia"
             name="{=loa_artifact_hundred_lists_lance_name}The Lance of a Hundred Lists"
-            description="{=loa_artifact_hundred_lists_lance_description}A tourney lance scored with the names of every knight it unhorsed. Visitors always ask.">
+            description="{=loa_artifact_hundred_lists_lance_description}A tourney lance scored with the names of every knight it unhorsed. Visitors always ask."
+            story="{=loa_artifact_hundred_lists_lance_story}Its last owner rode in a hundred tourneys and lost only once, to a squire no one had heard of.">
     <Modifier stat="prestige_gain" value="0.1" />
     <Modifier stat="battle_gold" value="0.1" />
     <Modifier stat="ransom_value" value="0.1" />

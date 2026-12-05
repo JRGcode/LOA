@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="LOA.Tests" />
+    <Reference Include="System.Drawing" />
   </ItemGroup>
 
   <!-- Character Creator is its own module (src/CharacterCreator) and an optional dependency. Private=false keeps its

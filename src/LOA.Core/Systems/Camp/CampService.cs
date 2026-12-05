@@ -237,6 +237,44 @@ namespace LOA.Systems.Camp
 
         public bool HasFreeSlot => !UsesSlots || UsedSlots < SlotCount;
 
+        /// <summary>
+        /// Every camp has its central building's level 1 built (the notes batch after C25). A camp saved before that
+        /// counted the central building's levels from 0, so with <paramref name="oldLayout"/> its built level, and a
+        /// level being built, move up one and the camp keeps the slots it paid for. Returns true if anything changed.
+        /// </summary>
+        public bool SetUpCentral(bool oldLayout)
+        {
+            var central = Central;
+            if (central == null || central.Tiers.Count == 0)
+            {
+                return false;
+            }
+
+            var changed = false;
+            var tier = _state.TierOf(central.Id);
+            if (oldLayout && tier > 0)
+            {
+                tier = Math.Min(tier + 1, central.Tiers.Count);
+                _state.SetTier(central.Id, tier);
+                changed = true;
+            }
+
+            var build = _state.Build;
+            if (oldLayout && build != null && !build.IsAttachment && build.UpgradeId == central.Id)
+            {
+                _state.Build = new CampBuild(build.UpgradeId, Math.Min(build.Tier + 1, central.Tiers.Count), build.DaysLeft, build.GoldPaid);
+                changed = true;
+            }
+
+            if (tier == 0)
+            {
+                _state.SetTier(central.Id, 1);
+                changed = true;
+            }
+
+            return changed;
+        }
+
         // ---- Upgrades ----
 
         public IReadOnlyList<CampUpgradeChoice> UpgradeChoices() => Upgrades.Select(Choice).ToList();
@@ -581,10 +619,19 @@ namespace LOA.Systems.Camp
         /// wrong purpose keeps its post filled (<see cref="IsPostAvailable"/>) but closes it.
         /// </summary>
         public bool IsPostOpen(CampOfficerTemplate post) =>
-            !HasOpener(post) || UpgradeOpens(post) || OpenersOf(post).Any(IsAttachmentActive);
+            FitsPurpose(post) && (!HasOpener(post) || UpgradeOpens(post) || OpenersOf(post).Any(IsAttachmentActive));
+
+        /// <summary>
+        /// Combat officers: true when the company's purpose lets the post work. A post that names purposes is closed
+        /// under any other, or with no purpose chosen; its holder keeps it, as with an attachment under the wrong purpose.
+        /// </summary>
+        public bool FitsPurpose(CampOfficerTemplate post) => post.FitsPurpose(_state.PurposeId);
 
         /// <summary>The hero holding a post, or null.</summary>
         public string? OfficerOf(string postId) => _state.OfficerOf(postId);
+
+        public bool CanSendMessages(CampOfficerTemplate post) => _officersEnabled && post.SendsMessages && IsPostOpen(post)
+            && OfficerOf(post.Id) is string hero && _heroes?.IsAvailable(hero) == true;
 
         /// <summary>The post a hero holds, or null.</summary>
         public string? PostOf(string heroId) => _state.Officers.FirstOrDefault(o => o.Value == heroId).Key;

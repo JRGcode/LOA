@@ -50,7 +50,7 @@
                                   <Children>
                                     <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteSelect">
                                       <Children>
-                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="26" MarginRight="14" Brush="Loa.Event.Option.Text" Brush.FontSize="23" Text="@NameText" />
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="46" MarginRight="40" Brush="Loa.Event.Option.Text" Brush.FontSize="23" Text="@NameText" />
                                       </Children>
                                     </ButtonWidget>
                                     <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" MarginLeft="6" MarginTop="10" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" IsVisible="@IsSelected" />
@@ -72,7 +72,7 @@
                                   <Children>
                                     <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteSelect">
                                       <Children>
-                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="26" MarginRight="14" Brush="Loa.Event.Option.Text" Brush.FontSize="23" Text="@NameText" />
+                                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="46" MarginRight="40" Brush="Loa.Event.Option.Text" Brush.FontSize="23" Text="@NameText" />
                                       </Children>
                                     </ButtonWidget>
                                     <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="6" MarginLeft="6" MarginTop="10" MarginBottom="10" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" IsVisible="@IsSelected" />

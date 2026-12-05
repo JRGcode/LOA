@@ -7,6 +7,7 @@ using LOA.Services.Spawning;
 using LOA.Systems.Contracts;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.Core;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
@@ -25,6 +26,13 @@ namespace LOA.Adapters
     /// C10 adds: Hero.AllAliveHeroes, GetCampaignPosition (CampaignVec2.Invalid when unknown), IsClanLeader, IsActive,
     /// IsChild, MapFaction, Clan.IsNoble, IsMinorFaction, IsEliminated, MobileParty.MainParty.Position and
     /// SettlementHelper.FindNearestSettlementToPoint.
+    /// Batch 3 adds Hero.IsGangLeader (Occupation.GangLeader), GetTraitLevel and DefaultTraits.Honor and Mercy.
+    /// The notes batch after C25 adds: Hideout.All, IsInfested and Settlement; Settlement.IsVisible,
+    /// CampaignEventDispatcher.OnHideoutSpotted and VisualTrackerManager.RegisterObject (as HideoutCampaignBehavior and
+    /// the bandit hideout issues reveal one); Kingdom.All, IsEliminated, IsAtWarWith and Name; DeclareWarAction.ApplyByQuest;
+    /// MakePeaceAction.Apply; and, as FamilyFeudIssueBehavior makes its escorted person, HeroCreator.CreateSpecialHero,
+    /// Hero.SetNewOccupation, ChangeState, AddCompanionAction.Apply, AddHeroToPartyAction.Apply, EndCaptivityAction.ApplyByEscape,
+    /// RemoveCompanionAction.ApplyAfterQuest and KillCharacterAction.ApplyByRemove.
     /// </summary>
     internal sealed class CampaignContracts : IContractWorld
     {
@@ -109,12 +117,51 @@ namespace LOA.Adapters
             return lord.StringId;
         }
 
+        public IReadOnlyList<string> TownHomeLords(string townId)
+        {
+            var settlement = FindSettlement(townId);
+            if (settlement == null || Campaign.Current == null)
+            {
+                return Array.Empty<string>();
+            }
+
+            var playerFaction = Clan.PlayerClan?.MapFaction;
+            return Clan.All
+                .Where(c => c != null && !c.IsEliminated && !c.IsBanditFaction && c != Clan.PlayerClan && c != settlement.OwnerClan
+                    && c.Kingdom != null && c.HomeSettlement == settlement)
+                .Where(c => playerFaction == null || c.MapFaction == null || !FactionManager.IsAtWarAgainstFaction(playerFaction, c.MapFaction))
+                .Select(c => c.Leader)
+                .Where(h => h != null && h.IsAlive && !h.IsPrisoner && h != Hero.MainHero)
+                .Select(h => h.StringId)
+                .ToList();
+        }
+
         public bool IsLord(string heroId) => FindHero(heroId)?.IsLord == true;
 
         public float HeroPower(string heroId)
         {
             var hero = FindHero(heroId);
             return hero != null && hero.IsNotable ? Math.Max(0f, hero.Power) : 0f;
+        }
+
+        public bool IsCriminal(string heroId)
+        {
+            var hero = FindHero(heroId);
+            return hero != null && hero.IsNotable
+                && (hero.IsGangLeader || hero.GetTraitLevel(DefaultTraits.Honor) < 0 || hero.GetTraitLevel(DefaultTraits.Mercy) < 0);
+        }
+
+        // Pinned 1.5.7 Settlement.MapFaction and ChangeCrimeRatingAction.Apply use the town's jurisdiction and native crime rules.
+        public bool AddCrimeAtTown(string townId, float amount)
+        {
+            var faction = FindSettlement(townId)?.MapFaction;
+            if (faction == null)
+            {
+                return false;
+            }
+
+            ChangeCrimeRatingAction.Apply(faction, amount, showNotification: true);
+            return true;
         }
 
         public int ClanGold(string heroId) => Math.Max(0, FindHero(heroId)?.Clan?.Gold ?? 0);
@@ -186,6 +233,20 @@ namespace LOA.Adapters
             return settlement?.MapFaction != null && playerFaction != null && FactionManager.IsAtWarAgainstFaction(playerFaction, settlement.MapFaction);
         }
 
+        public float? LandRouteDistance(string fromTownId, string toTownId)
+        {
+            var origin = FindSettlement(fromTownId);
+            var destination = FindSettlement(toTownId);
+            if (origin?.MapFaction == null || destination?.MapFaction == null
+                || FactionManager.IsAtWarAgainstFaction(origin.MapFaction, destination.MapFaction))
+            {
+                return null;
+            }
+
+            var distance = Campaign.Current.Models.MapDistanceModel.GetDistance(origin, destination, false, false, MobileParty.NavigationType.Default);
+            return distance >= 0f && distance < float.MaxValue ? distance : (float?)null;
+        }
+
         public IReadOnlyList<string> MissiveRecipients()
         {
             if (Campaign.Current == null || Hero.AllAliveHeroes == null)
@@ -202,6 +263,169 @@ namespace LOA.Adapters
                 .OrderBy(id => id, StringComparer.Ordinal)
                 .ToList();
         }
+
+        public IReadOnlyList<string> InfestedHideouts() =>
+            Campaign.Current == null || Hideout.All == null
+                ? (IReadOnlyList<string>)Array.Empty<string>()
+                : Hideout.All.Where(h => h?.Settlement != null && h.IsInfested).Select(h => h.Settlement.StringId)
+                    .OrderBy(id => id, StringComparer.Ordinal).ToList();
+
+        public bool HideoutInfested(string hideoutId) => FindSettlement(hideoutId)?.Hideout?.IsInfested == true;
+
+        public void RevealHideout(string hideoutId)
+        {
+            var settlement = FindSettlement(hideoutId);
+            if (settlement?.Hideout == null || MobileParty.MainParty == null)
+            {
+                return;
+            }
+
+            if (!settlement.IsVisible)
+            {
+                settlement.IsVisible = true;
+                CampaignEventDispatcher.Instance.OnHideoutSpotted(MobileParty.MainParty.Party, settlement.Party);
+            }
+
+            Campaign.Current.VisualTrackerManager?.RegisterObject(settlement);
+        }
+
+        public IReadOnlyList<string> TownEnemies(string townId)
+        {
+            var faction = FindSettlement(townId)?.MapFaction;
+            if (faction == null || Kingdom.All == null)
+            {
+                return Array.Empty<string>();
+            }
+
+            var own = Clan.PlayerClan?.Kingdom;
+            return Kingdom.All
+                .Where(k => k != null && !k.IsEliminated && k != own && k != faction && k.IsAtWarWith(faction))
+                .Select(k => k.StringId)
+                .OrderBy(id => id, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        public bool AtWar(string townId, string factionId)
+        {
+            var faction = FindSettlement(townId)?.MapFaction;
+            var kingdom = FindKingdom(factionId);
+            return faction != null && kingdom != null && !kingdom.IsEliminated && kingdom.IsAtWarWith(faction);
+        }
+
+        public bool PlayerInKingdom => Campaign.Current != null && Clan.PlayerClan?.Kingdom != null;
+
+        public bool PlayerAtWarWith(string factionId)
+        {
+            var kingdom = FindKingdom(factionId);
+            var player = Clan.PlayerClan?.MapFaction;
+            return kingdom != null && player != null && FactionManager.IsAtWarAgainstFaction(player, kingdom);
+        }
+
+        public void DeclarePlayerWar(string factionId)
+        {
+            var kingdom = FindKingdom(factionId);
+            if (kingdom != null && Clan.PlayerClan != null && Clan.PlayerClan.Kingdom == null && !Clan.PlayerClan.IsAtWarWith(kingdom))
+            {
+                DeclareWarAction.ApplyByQuest(Clan.PlayerClan, kingdom);
+            }
+        }
+
+        public void MakePlayerPeace(string factionId)
+        {
+            var kingdom = FindKingdom(factionId);
+            if (kingdom != null && Clan.PlayerClan != null && Clan.PlayerClan.Kingdom == null && Clan.PlayerClan.IsAtWarWith(kingdom))
+            {
+                MakePeaceAction.Apply(Clan.PlayerClan, kingdom);
+            }
+        }
+
+        public IReadOnlyList<string> FactionTowns(string townId)
+        {
+            var settlement = FindSettlement(townId);
+            var faction = settlement?.MapFaction;
+            if (faction == null || Town.AllTowns == null)
+            {
+                return Array.Empty<string>();
+            }
+
+            var playerFaction = Clan.PlayerClan?.MapFaction;
+            return Town.AllTowns
+                .Where(t => t?.Settlement != null && t.Settlement != settlement && t.Settlement.MapFaction == faction)
+                .Where(t => playerFaction == null || !FactionManager.IsAtWarAgainstFaction(playerFaction, faction))
+                .Select(t => t.Settlement.StringId)
+                .OrderBy(id => id, StringComparer.Ordinal)
+                .ToList();
+        }
+
+        public string? CreateVip(string townId)
+        {
+            var settlement = FindSettlement(townId);
+            var culture = settlement?.Culture;
+            if (culture == null || MobileParty.MainParty == null || Clan.PlayerClan == null)
+            {
+                return null;
+            }
+
+            var template = MBObjectManager.Instance?.GetObject<CharacterObject>("townsman_" + culture.StringId) ?? culture.Merchant ?? culture.Townsman;
+            if (template == null)
+            {
+                return null;
+            }
+
+            var hero = HeroCreator.CreateSpecialHero(template, settlement);
+            hero.SetNewOccupation(Occupation.Wanderer);
+            hero.ChangeState(Hero.CharacterStates.Active);
+            AddCompanionAction.Apply(Clan.PlayerClan, hero);
+            AddHeroToPartyAction.Apply(hero, MobileParty.MainParty);
+            return hero.StringId;
+        }
+
+        public bool VipWithPlayer(string heroId)
+        {
+            var hero = FindHero(heroId);
+            return hero != null && hero.IsAlive && !hero.IsPrisoner && hero.PartyBelongedTo == MobileParty.MainParty;
+        }
+
+        public void RemoveVip(string heroId)
+        {
+            var hero = FindHero(heroId);
+            if (hero == null)
+            {
+                return;
+            }
+
+            if (hero.IsPlayerCompanion)
+            {
+                if (hero.IsPrisoner)
+                {
+                    EndCaptivityAction.ApplyByEscape(hero, null, showNotification: false);
+                }
+
+                RemoveCompanionAction.ApplyAfterQuest(Clan.PlayerClan, hero);
+            }
+
+            if (hero.IsAlive)
+            {
+                hero.Clan = null;
+                KillCharacterAction.ApplyByRemove(hero);
+            }
+        }
+
+        /// <summary>Restores an escorted person's health after a battle, so they can't fall.</summary>
+        internal static void HealHero(string heroId)
+        {
+            var hero = FindHero(heroId);
+            if (hero != null && hero.IsAlive)
+            {
+                hero.HitPoints = hero.MaxHitPoints;
+            }
+        }
+
+        /// <summary>The kingdom's name, for contract texts. Null if there is no such kingdom.</summary>
+        internal static TaleWorlds.Localization.TextObject? FactionName(string? factionId) => factionId == null ? null : FindKingdom(factionId)?.Name;
+
+        internal static Kingdom? FindKingdom(string id) =>
+            Campaign.Current == null || string.IsNullOrEmpty(id) || Kingdom.All == null ? null : Kingdom.All.FirstOrDefault(k => k?.StringId == id);
 
         /// <summary>The item's name, for contract texts. Null if the game has no such item.</summary>
         internal static TaleWorlds.Localization.TextObject? ItemName(string? itemId) => itemId == null ? null : FindItem(itemId)?.Name;

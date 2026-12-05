@@ -85,7 +85,11 @@ namespace LOA.Systems.Bands
         public static TextObject ChoiceHint(RecruitChoice choice)
         {
             var lines = new StringBuilder();
-            if (choice.ByUnlock)
+            if (choice.ByMarriage)
+            {
+                lines.Append(new TextObject("{=loa_camp_choice_marriage}Recruited through your spouse's culture.")).Append('\n');
+            }
+            else if (choice.ByUnlock)
             {
                 lines.Append(new TextObject("{=loa_camp_choice_unlocked}Won to your banner.")).Append('\n');
             }
@@ -95,8 +99,32 @@ namespace LOA.Systems.Bands
                 lines.Append(Failure(choice.Failure)).Append("\n\n");
             }
 
-            lines.Append(PriceTooltip(choice.Quote));
+            lines.Append(PriceSummary(choice.Quote));
             return new TextObject("{=loa_camp_choice_hint}{LINES}").SetTextVariable("LINES", lines.ToString());
+        }
+
+        /// <summary>
+        /// A price without the sums (the notes batch after C25): the cost, then each bonus that changed it by its
+        /// source name, so every bonus still shows where it comes from.
+        /// </summary>
+        public static TextObject PriceSummary(PriceQuote quote, bool inProvisions = false)
+        {
+            var lines = new StringBuilder();
+            lines.Append((inProvisions
+                    ? new TextObject("{=loa_price_summary_provisions}Cost: {TOTAL}{ICON}").SetTextVariable("ICON", ProvisionsIcon)
+                    : new TextObject("{=loa_price_summary}Cost: {TOTAL}{ICON}").SetTextVariable("ICON", GoldIcon))
+                .SetTextVariable("TOTAL", quote.Total));
+            foreach (var modifier in quote.Modifiers.Modifiers)
+            {
+                var value = modifier.Kind == ModifierKind.Percent
+                    ? Percent(modifier.Value)
+                    : modifier.Value.ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture);
+                lines.Append('\n').Append(new TextObject("{=loa_price_modifier}{SOURCE}: {VALUE}")
+                    .SetTextVariable("SOURCE", modifier.SourceName)
+                    .SetTextVariable("VALUE", value));
+            }
+
+            return new TextObject("{=loa_price_tooltip}{LINES}").SetTextVariable("LINES", lines.ToString());
         }
 
         /// <summary>A price's parts, one per line, for a menu tooltip or list hint.</summary>
@@ -138,11 +166,9 @@ namespace LOA.Systems.Bands
 
         /// <summary>A band's size line: its men, its full size and the most it can grow to.</summary>
         public static TextObject SizeLine(Band band, int maxSize, int unitCap) =>
-            new TextObject("{=loa_band_size_line}Full size {FULL} of {MAX} (unit cap {CAP} × {STEP})")
+            new TextObject("{=loa_band_size_line_plain}Full size {FULL} of {MAX} men")
                 .SetTextVariable("FULL", band.FullSize)
-                .SetTextVariable("MAX", maxSize)
-                .SetTextVariable("CAP", unitCap)
-                .SetTextVariable("STEP", band.BaseSize);
+                .SetTextVariable("MAX", maxSize);
 
         /// <summary>The hint on a band's Grow button: what growing does, the unit cap and its sources, and the fee.</summary>
         public static TextObject GrowHint(Band band, int maxSize, int unitCap, StatBreakdown capSources, PriceQuote? fee)
@@ -155,11 +181,9 @@ namespace LOA.Systems.Bands
                     .SetTextVariable("NEXT", band.FullSize + band.BaseSize)).Append("\n\n");
             }
 
-            lines.Append(new TextObject("{=loa_band_grow_cap}Unit cap: {CAP} × {STEP} men, so at most {MAX} men in this band.")
-                .SetTextVariable("CAP", unitCap)
-                .SetTextVariable("STEP", band.BaseSize)
+            // No sums here (the notes batch after C25): the most the band can hold, and the bonuses that raise it by source.
+            lines.Append(new TextObject("{=loa_band_grow_cap_plain}At most {MAX} men in this band.")
                 .SetTextVariable("MAX", maxSize));
-            lines.Append('\n').Append(new TextObject("{=loa_band_grow_cap_base}Base: {BASE}").SetTextVariable("BASE", BandService.BaseUnitCap));
             foreach (var modifier in capSources.Modifiers)
             {
                 lines.Append('\n').Append(new TextObject("{=loa_price_modifier}{SOURCE}: {VALUE}")
@@ -174,7 +198,7 @@ namespace LOA.Systems.Bands
             }
             else
             {
-                lines.Append(PriceTooltip(fee, baseLabel: new TextObject("{=loa_price_base_grow}Growth fee: {PER_MAN} per man in the band × {MEN} = {BASE}")));
+                lines.Append(PriceSummary(fee));
             }
 
             return new TextObject("{=loa_band_grow_hint}{LINES}").SetTextVariable("LINES", lines.ToString());

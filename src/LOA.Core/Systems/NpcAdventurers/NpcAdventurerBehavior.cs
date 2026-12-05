@@ -33,6 +33,7 @@ namespace LOA.Systems.NpcAdventurers
         {
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
+            CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, OnHourlyTick);
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
             CampaignEvents.MobilePartyDestroyed.AddNonSerializedListener(this, OnPartyDestroyed);
             CampaignEvents.HeroKilledEvent.AddNonSerializedListener(this, OnHeroKilled);
@@ -99,6 +100,7 @@ namespace LOA.Systems.NpcAdventurers
                     LoaLog.Info(SystemName, $"NPC adventurers {(s.Enabled ? "on" : "off")}: {s.Companies.Count} compan{(s.Companies.Count == 1 ? "y" : "ies")}, cap {s.Cap}");
                 });
                 AddDialogue(starter);
+                LOA.Integration.EncyclopediaAdventurers.AddClanFilter();
             }
             catch (Exception ex)
             {
@@ -106,7 +108,13 @@ namespace LOA.Systems.NpcAdventurers
             }
         }
 
-        private void OnDailyTick() => Safely("run the daily planner", s => s.DailyTick());
+        private void OnDailyTick()
+        {
+            Safely("keep companies out of kingdoms", _ => LOA.Adapters.CampaignNpcAdventurers.KeepCompaniesIndependent());
+            Safely("run the daily planner", s => s.DailyTick());
+        }
+
+        private void OnHourlyTick() => Safely("maintain the adventurer population", s => s.MaintainPopulation());
 
         private void OnSettlementEntered(MobileParty party, Settlement settlement, Hero hero)
         {

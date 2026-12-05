@@ -42,4 +42,14 @@
       <Tags />
     </SubModule>
   </SubModules>
+  <!-- The Adventurers concept in the encyclopedia (ModuleData/loa_concepts.xml), loaded by Campaign through LoadXML("Concepts"). -->
+  <Xmls>
+    <XmlNode>
+      <XmlName id="Concepts" path="loa_concepts" />
+      <IncludedGameTypes>
+        <GameType value="Campaign" />
+        <GameType value="CampaignStoryMode" />
+      </IncludedGameTypes>
+    </XmlNode>
+  </Xmls>
 </Module>

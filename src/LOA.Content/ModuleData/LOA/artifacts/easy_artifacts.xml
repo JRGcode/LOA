@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Unique artifacts in the easy format (testing notes batch 4 note 4). Each one needs a name, a slot and its
+  bonuses; the rest is optional. Without an id, one is made from the pack and the name ("The Silver Horn" in
+  pack "mypack" is mypack:silver_horn); these set their own so a name can be reworded later. Plain text gets a
+  text id (loa_artifact_ferryman_lantern_name), so it can still be translated. A bonus of "+8" adds 8 to the
+  stat; "+4%" raises it by 4%; "-6%" lowers it. See docs/modding-guide.md for every attribute and stat.
+
+  Slots: helmet, armour, weapon, regalia, trinket (the adventurer's own), banner, war_table, reliquary,
+  trophy_rack (the camp's).
+  Rarity: common, masterwork, famed (the default) or illustrious.
+  Give one to yourself to test it: loa.give_artifact loa:ferryman_lantern
+-->
+<EasyArtifacts>
+  <Artifact id="loa:ferryman_lantern" art="LOA/LoaArt/artifact/unique/ferryman_lantern" name="The Ferryman's Lantern" slot="trinket" rarity="famed" culture="aserai" setting="calradia"
+            description="A pierced brass lantern that once hung over the river crossings below Quyaz. Its light carries a long way."
+            story="The ferryman who owned it never lost a passenger in forty years, or so the river towns say.">
+    <Bonus stat="map_sight" value="+10%" />
+    <Bonus stat="party_speed" value="+3%" />
+    <Bonus stat="party_morale" value="+4" />
+  </Artifact>
+
+  <Artifact id="loa:shield_wall_drum" art="LOA/LoaArt/artifact/unique/shield_wall_drum" name="The Shield-Wall Drum" slot="banner" rarity="famed" culture="sturgia" setting="calradia"
+            description="A war drum of stretched elk hide. When it beats, the line closes up."
+            story="It was beaten at every battle of the long war against the Khuzaits, and split only once.">
+    <Bonus stat="troop_damage_taken" value="-6%" />
+    <Bonus stat="party_morale" value="+6" />
+  </Artifact>
+
+  <Artifact id="loa:moneylender_ledger" art="LOA/LoaArt/artifact/unique/moneylender_ledger" name="The Moneylender's Ledger" slot="war_table" rarity="masterwork" setting="calradia"
+            description="A fat book of debts, many of them owed by people who would rather you never read it.">
+    <Bonus stat="contract_gold" value="+8%" />
+    <Bonus stat="ransom_value" value="+10%" />
+  </Artifact>
+</EasyArtifacts>

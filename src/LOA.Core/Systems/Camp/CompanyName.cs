@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using LOA.Services;
 using LOA.Services.Content;
 
@@ -67,6 +69,29 @@ namespace LOA.Systems.Camp
             var first = purpose.FirstWords[random.Next(purpose.FirstWords.Count)];
             var second = purpose.SecondWords[random.Next(purpose.SecondWords.Count)];
             return Tuple.Create(first, second);
+        }
+
+        /// <summary>
+        /// A first name's two words for the player's culture: the words for that culture, or for "any" when it has
+        /// none. Null when there are no words for it.
+        /// </summary>
+        public static Tuple<string, string>? PickForCulture(IEnumerable<CampCultureNamesTemplate>? names, string? cultureId, IRandom random)
+        {
+            var all = (names ?? Enumerable.Empty<CampCultureNamesTemplate>()).Where(n => n.FirstWords.Count > 0 && n.SecondWords.Count > 0).ToList();
+            var pool = all.Where(n => string.Equals(n.Culture, cultureId, StringComparison.Ordinal)).ToList();
+            if (pool.Count == 0)
+            {
+                pool = all.Where(n => n.Culture == "any").ToList();
+            }
+
+            if (pool.Count == 0)
+            {
+                return null;
+            }
+
+            var first = pool.SelectMany(n => n.FirstWords).ToList();
+            var second = pool.SelectMany(n => n.SecondWords).ToList();
+            return Tuple.Create(first[random.Next(first.Count)], second[random.Next(second.Count)]);
         }
 
         /// <summary>

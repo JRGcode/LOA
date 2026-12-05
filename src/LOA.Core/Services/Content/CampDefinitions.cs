@@ -27,7 +27,8 @@ namespace LOA.Services.Content
     ///     &lt;Modifier stat="band_recruit_cost" value="-0.15"/&gt;
     ///   &lt;/Purpose&gt;
     ///   &lt;Officer id="mypack:paymaster" name="{=..}Paymaster" skill="Trade" [second_skill="Steward"] [traits="Calculating,-Generosity"]
-    ///            [upgrade="mypack:war_chest" tier="2"] [description=".."] [order="10"] [art=".."] [setting=".."] [mode="replace|remove"]&gt;
+    ///            [upgrade="mypack:war_chest" tier="2"] [purpose="mypack:mercenary mypack:freebooter"] [description=".."] [order="10"]
+    ///            [art=".."] [setting=".."] [mode="replace|remove"]&gt;
     ///     &lt;Modifier stat="contract_gold" min="0.02" max="0.15" [kind="percent|flat"]/&gt;
     ///   &lt;/Officer&gt;
     /// &lt;/Camp&gt;
@@ -49,6 +50,7 @@ namespace LOA.Services.Content
         public const string UpgradeElement = "Upgrade";
         public const string PurposeElement = "Purpose";
         public const string NameWordElement = "NameWord";
+        public const string CultureNamesElement = "CultureNames";
         public const string AttachmentElement = "Attachment";
         public const string OfficerElement = "Officer";
         public const string TierElement = "Tier";
@@ -68,6 +70,11 @@ namespace LOA.Services.Content
             "id", "mode", "name", "description", "contracts", "upcoming", "order", "setting", "art",
         };
 
+        private static readonly HashSet<string> CultureNamesAttributes = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "id", "mode", "culture", "setting",
+        };
+
         private static readonly HashSet<string> AttachmentAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
             "id", "name", "description", "gold", "days", "purpose", "officer", "order", "art",
@@ -75,7 +82,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> OfficerAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "name", "description", "skill", "second_skill", "traits", "upgrade", "tier", "order", "art", "setting",
+            "id", "mode", "name", "description", "skill", "second_skill", "traits", "upgrade", "tier", "order", "art", "setting", "messenger", "purpose",
         };
 
         /// <summary>The game's skill ids in 1.5.7 (TaleWorlds.Core DefaultSkills).</summary>
@@ -127,8 +134,16 @@ namespace LOA.Services.Content
                         break;
                     }
 
+                    case CultureNamesElement:
+                    {
+                        var names = ReadCultureNames(element, file, line, issues, out var id, out var mode);
+                        set.AddIssues(issues);
+                        applied = Usable(id, names, mode, issues) && set.CampCultureNames.Apply(set, pack, id, mode, names, file, line);
+                        break;
+                    }
+
                     default:
-                        set.AddIssue(new ContentIssue(file, line, $"<{name}> can't go in <{RootElement}>. Use <{UpgradeElement}>, <{PurposeElement}> or <{OfficerElement}>"));
+                        set.AddIssue(new ContentIssue(file, line, $"<{name}> can't go in <{RootElement}>. Use <{UpgradeElement}>, <{PurposeElement}>, <{OfficerElement}> or <{CultureNamesElement}>"));
                         continue;
                 }
 
@@ -308,8 +323,29 @@ namespace LOA.Services.Content
                 tier = 1;
             }
 
+            // Combat officers: a post only some purposes can fill, a space-separated list of purpose ids.
+            var purposes = new List<string>();
+            foreach (var part in (Attr(element, "purpose") ?? string.Empty).Split(new[] { ' ', '\t', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (!ContentIds.IsValid(part))
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label}: purpose \"{part}\" must be an id such as \"mypack:mercenary\""));
+                }
+                else if (!purposes.Contains(part))
+                {
+                    purposes.Add(part);
+                }
+            }
+
             var modifiers = ReadOfficerModifiers(element, label, file, issues);
-            if (modifiers.Count == 0)
+            var messenger = Attr(element, "messenger");
+            var sendsMessages = messenger == "true" || messenger == "1";
+            if (messenger != null && !sendsMessages && messenger != "false" && messenger != "0")
+            {
+                issues.Add(new ContentIssue(file, line, $"{label}: messenger must be true or false"));
+            }
+
+            if (modifiers.Count == 0 && !sendsMessages)
             {
                 issues.Add(new ContentIssue(file, line, $"{label} grants nothing: add a <{ModifierElement} stat=\"..\" min=\"..\" max=\"..\">", isWarning: true));
             }
@@ -324,7 +360,7 @@ namespace LOA.Services.Content
             }
 
             return new CampOfficerTemplate(id, name, description, skill ?? string.Empty, second, traits, upgrade, tier, order, modifiers, art,
-                Attr(element, "setting"), file, line);
+                Attr(element, "setting"), file, line, sendsMessages, purposes);
         }
 
         /// <summary>A skill id. An unknown one is kept with a warning, as it then counts as 0.</summary>
@@ -475,6 +511,44 @@ namespace LOA.Services.Content
 
             return new CampPurposeTemplate(id, name, description, contracts, upcoming, order, modifiers, Attr(element, "setting"), file, line, art,
                 firstWords, secondWords);
+        }
+
+        /// <summary>&lt;CultureNames id=".." culture=".."&gt; with &lt;NameWord&gt; lines in both parts.</summary>
+        private static CampCultureNamesTemplate? ReadCultureNames(XElement element, string file, int line, List<ContentIssue> issues, out string id, out ContentMode mode)
+        {
+            if (!ReadHead(element, CultureNamesElement, CultureNamesAttributes, "mypack:names_sturgia", file, line, issues, out id, out mode))
+            {
+                return null;
+            }
+
+            var label = $"<{CultureNamesElement} id=\"{id}\">";
+            if (mode == ContentMode.Remove)
+            {
+                return null;
+            }
+
+            var culture = Attr(element, "culture");
+            if (culture == null)
+            {
+                issues.Add(new ContentIssue(file, line, $"{label} needs a culture, the game's id such as culture=\"sturgia\", or culture=\"any\""));
+            }
+
+            foreach (var child in element.Elements().Where(c => c.Name.LocalName == ModifierElement))
+            {
+                issues.Add(new ContentIssue(file, ScriptParser.LineOf(child), $"{label}: <{ModifierElement}> can't go here. Use <{NameWordElement}>"));
+            }
+
+            var first = new List<string>();
+            var second = new List<string>();
+            ReadNameWords(element, label, file, issues, first, second);
+            if (first.Count == 0 && !issues.Any(i => !i.IsWarning))
+            {
+                issues.Add(new ContentIssue(file, line, $"{label} needs <{NameWordElement}> lines in both parts, first and second"));
+            }
+
+            return issues.Any(i => !i.IsWarning) || culture == null
+                ? null
+                : new CampCultureNamesTemplate(id, culture, first, second, Attr(element, "setting"), file, line);
         }
 
         /// <summary>

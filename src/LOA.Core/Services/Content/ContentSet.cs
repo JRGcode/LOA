@@ -43,6 +43,9 @@ namespace LOA.Services.Content
         /// <summary>&lt;Purpose&gt;s the company can choose. Purposes can't be merged.</summary>
         public ContentRegistry<CampPurposeTemplate> CampPurposes { get; } = new ContentRegistry<CampPurposeTemplate>("purpose", null);
 
+        /// <summary>&lt;CultureNames&gt;: words for the company's first name by culture. They can't be merged.</summary>
+        public ContentRegistry<CampCultureNamesTemplate> CampCultureNames { get; } = new ContentRegistry<CampCultureNamesTemplate>("culture names", null);
+
         /// <summary>Officer posts heroes in the party can fill (U01). Posts cannot be merged.</summary>
         public ContentRegistry<CampOfficerTemplate> CampOfficers { get; } = new ContentRegistry<CampOfficerTemplate>("officer post", null);
 
@@ -60,6 +63,9 @@ namespace LOA.Services.Content
 
         /// <summary>&lt;Artifact&gt;s (C12) content and the console can hand out. Artifacts can't be merged.</summary>
         public ContentRegistry<ArtifactTemplate> Artifacts { get; } = new ContentRegistry<ArtifactTemplate>("artifact", null);
+
+        public ContentRegistry<ArtifactCommissionTemplate> ArtifactCommissions { get; } =
+            new ContentRegistry<ArtifactCommissionTemplate>("artifact commission", null);
 
         /// <summary>&lt;ArtifactNames&gt; (C12): the words generated artifact names use. Merge adds words.</summary>
         public ContentRegistry<ArtifactNameList> ArtifactNames { get; } = new ContentRegistry<ArtifactNameList>("artifact name list", ArtifactNameList.Merge);
@@ -91,8 +97,13 @@ namespace LOA.Services.Content
         /// <summary>&lt;Goal&gt;s (C25): what NPC adventurer companies are after. Can't be merged.</summary>
         public ContentRegistry<AdventurerGoalTemplate> AdventurerGoals { get; } = new ContentRegistry<AdventurerGoalTemplate>("adventurer goal", null);
 
+        public ContentRegistry<AdventurerNickname> AdventurerNicknames { get; } = new ContentRegistry<AdventurerNickname>("adventurer nickname", null);
+
         /// <summary>&lt;Adventurer&gt;s (C25): named NPC adventurers from content packs. Can't be merged.</summary>
         public ContentRegistry<NamedAdventurerTemplate> NamedAdventurers { get; } = new ContentRegistry<NamedAdventurerTemplate>("adventurer", null);
+
+        /// <summary>Work NPC companies do on their own, by goal (the notes batch after C25).</summary>
+        public ContentRegistry<AdventurerJobTemplate> AdventurerJobs { get; } = new ContentRegistry<AdventurerJobTemplate>("adventurer job", null);
 
 
         public ICondition? FindCondition(string id)

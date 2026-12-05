@@ -3,6 +3,7 @@ using System.Text;
 using LOA.Adapters;
 using LOA.Services.Content;
 using LOA.Systems.Bands;
+using LOA.Systems.Intrigue;
 using TaleWorlds.Localization;
 
 namespace LOA.Systems.Contracts
@@ -35,9 +36,36 @@ namespace LOA.Systems.Contracts
         public static TextObject ItemName(ContractTemplate? template) =>
             CampaignContracts.ItemName(template?.ItemId) ?? new TextObject("{=loa_contract_goods}goods");
 
-        /// <summary>The target's name: the lord for a missive, else the settlement.</summary>
+        /// <summary>
+        /// The target's name: the lord for a missive, the kingdom for a war contract, the nearest town, castle or village
+        /// for a hideout (every hideout is just called "Hideout", batch 3 note 1), else the settlement.
+        /// </summary>
         public static TextObject TargetName(ContractTemplate? template, string targetId) =>
-            template?.Target == ContractTarget.Lord ? HeroName(targetId) : SettlementName(targetId);
+            template?.Target == ContractTarget.Lord ? HeroName(targetId)
+            : template?.Target == ContractTarget.Faction ? CampaignContracts.FactionName(targetId) ?? new TextObject("{=loa_contract_some_kingdom}an enemy kingdom")
+            : template?.Type == ContractType.Hideout ? HideoutPlace(targetId)
+            : SettlementName(targetId);
+
+        /// <summary>The town, castle or village nearest a hideout, or the hideout's own name if there is none.</summary>
+        public static TextObject HideoutPlace(string hideoutId)
+        {
+            var world = new CampaignContracts();
+            var point = world.SettlementPosition(hideoutId);
+            var near = point == null ? null : world.NearestSettlement(point.Value);
+            return SettlementName(near ?? hideoutId);
+        }
+
+        /// <summary>A war contract's goal as a count of deeds, for the quest log and the board.</summary>
+        public static TextObject WarGoalName(WarGoal goal)
+        {
+            switch (goal)
+            {
+                case WarGoal.CaptureLords: return new TextObject("{=loa_contract_quest_task_name_capture}Lords captured");
+                case WarGoal.RaidVillages: return new TextObject("{=loa_contract_quest_task_name_raid}Villages raided");
+                case WarGoal.Score: return new TextObject("{=loa_contract_quest_task_name_score}War score");
+                default: return new TextObject("{=loa_contract_quest_task_name_battles}Battles won");
+            }
+        }
 
         /// <summary>
         /// A content text with the contract's variables filled in: {GIVER}, {TOWN}, {TARGET} and {VILLAGE} (both the
@@ -75,12 +103,40 @@ namespace LOA.Systems.Contracts
                 case ContractType.Deliver: return new TextObject("{=loa_contract_quest_task_name_deliver}Goods handed over");
                 case ContractType.Escort: return new TextObject("{=loa_contract_quest_task_name_escort}Caravan arrived");
                 case ContractType.Missive: return new TextObject("{=loa_contract_quest_task_name_missive}Missive handed over");
+                case ContractType.Hideout: return new TextObject("{=loa_contract_quest_task_name_hideout}Hideout cleared");
+                case ContractType.War: return WarGoalName(template!.Goal);
+                case ContractType.Transport: return new TextObject("{=loa_contract_quest_task_name_transport}Goods delivered");
+                case ContractType.Vip: return new TextObject("{=loa_contract_quest_task_name_vip}Arrived safely");
                 default: return new TextObject("{=loa_contract_quest_task}Parties beaten");
             }
         }
 
         public static TextObject Task(ActiveContract contract, ContractTemplate? template) =>
-            template?.Type == ContractType.Escort
+            template?.Type == ContractType.Hideout
+                ? new TextObject("{=loa_contract_quest_task_hideout}Attack the bandit hideout near {TARGET} and clear it.")
+                    .SetTextVariable("TARGET", HideoutPlace(contract.TargetId))
+            : template?.Type == ContractType.War
+                ? (template.Goal == WarGoal.CaptureLords
+                    ? new TextObject("{=loa_contract_quest_task_capture}Take {PARTIES} lord(s) of {TARGET} prisoner.")
+                    : template.Goal == WarGoal.RaidVillages
+                        ? new TextObject("{=loa_contract_quest_task_raid}Raid {PARTIES} village(s) of {TARGET}.")
+                    : template.Goal == WarGoal.Score
+                        ? new TextObject("{=loa_contract_quest_task_score}Earn {PARTIES} war score against {TARGET}: 3 for each lord taken prisoner, 2 for each field battle won, 1 for each village raided.")
+                        : new TextObject("{=loa_contract_quest_task_battles}Win {PARTIES} field battle(s) against {TARGET}."))
+                    .SetTextVariable("PARTIES", contract.Parties)
+                    .SetTextVariable("TARGET", TargetName(template, contract.TargetId))
+            : template?.Type == ContractType.Transport
+                ? new TextObject("{=loa_contract_quest_task_transport}Carry {GIVER}'s goods from {TOWN} to {TARGET}.")
+                    .SetTextVariable("GIVER", HeroName(contract.GiverId))
+                    .SetTextVariable("TOWN", SettlementName(contract.TownId))
+                    .SetTextVariable("TARGET", SettlementName(contract.TargetId))
+            : template?.Type == ContractType.Vip
+                ? new TextObject("{=loa_contract_quest_task_vip}Bring {PERSON} safely from {TOWN} to {TARGET}. They ride in your party and can't be hurt, but if they are taken or leave it, the contract fails.")
+                    .SetTextVariable("PERSON", contract.Extra == null || contract.Extra == ContractService.WarExtra
+                        ? new TextObject("{=loa_contract_vip_someone}your charge") : HeroName(contract.Extra))
+                    .SetTextVariable("TOWN", SettlementName(contract.TownId))
+                    .SetTextVariable("TARGET", SettlementName(contract.TargetId))
+            : template?.Type == ContractType.Escort
                 ? new TextObject("{=loa_contract_quest_task_escort}Ride with the caravan from {TOWN} to {TARGET} and stay with it until it is inside the gates.")
                     .SetTextVariable("TOWN", SettlementName(contract.TownId))
                     .SetTextVariable("TARGET", SettlementName(contract.TargetId))
@@ -112,7 +168,12 @@ namespace LOA.Systems.Contracts
         /// <summary>The board entry's title line: who, what, the tier and the danger (or the goods, for a delivery).</summary>
         public static string OfferLine(ContractOffer offer, ContractQuote quote) =>
             (quote.Template.Type == ContractType.Escort || quote.Template.Type == ContractType.Missive
+                || quote.Template.Type == ContractType.Transport || quote.Template.Type == ContractType.Vip
                 ? new TextObject("{=loa_contract_offer_line_travel}{GIVER}: {TITLE} (tier {TIER}, to {TARGET}, {DANGER})")
+                    .SetTextVariable("TARGET", TargetName(quote.Template, offer.TargetId))
+                    .SetTextVariable("DANGER", Danger(quote.Danger))
+            : quote.Template.Type == ContractType.War
+                ? new TextObject("{=loa_contract_offer_line_war}{GIVER}: {TITLE} (tier {TIER}, against {TARGET}, {DANGER})")
                     .SetTextVariable("TARGET", TargetName(quote.Template, offer.TargetId))
                     .SetTextVariable("DANGER", Danger(quote.Danger))
             : quote.Template.Type == ContractType.Deliver
@@ -152,37 +213,195 @@ namespace LOA.Systems.Contracts
                 .SetTextVariable("RELATION", quote.Tier.FailRelation.ToString(CultureInfo.InvariantCulture)));
             text.Append('\n').Append(new TextObject("{=loa_contract_offer_days}Time: {DAYS} days.")
                 .SetTextVariable("DAYS", quote.Template.Days.ToString("0.#", CultureInfo.InvariantCulture)));
-            if (template.Type == ContractType.Deliver)
+            text.Append('\n').Append(DangerLine(offer, quote));
+            var rule = RuleLine(offer, quote);
+            if (rule != null)
             {
-                text.Append('\n').Append(new TextObject("{=loa_contract_offer_goods}Goods: {AMOUNT} {ITEM}. You carry {HAVE}.")
-                    .SetTextVariable("AMOUNT", offer.Parties)
-                    .SetTextVariable("ITEM", ItemName(template))
-                    .SetTextVariable("HAVE", quote.Have));
-            }
-            else if (!template.BeatsParties)
-            {
-                text.Append('\n').Append(template.AmbushSpawnId == null
-                    ? new TextObject("{=loa_contract_offer_danger_road}Danger: {DANGER}. No one is known to be lying in wait.")
-                        .SetTextVariable("DANGER", Danger(quote.Danger))
-                    : new TextObject("{=loa_contract_offer_danger_ambush}Danger: {DANGER}. Ambushers of about {ENEMY} men may strike on the way, against your {PLAYER}.")
-                        .SetTextVariable("DANGER", Danger(quote.Danger))
-                        .SetTextVariable("ENEMY", quote.EnemyMen)
-                        .SetTextVariable("PLAYER", quote.PlayerMen));
-                if (template.Type == ContractType.Escort)
-                {
-                    text.Append('\n').Append(new TextObject("{=loa_contract_offer_escort_rule}Stay with the caravan: if it reaches {TARGET} without you, or is destroyed, the contract fails.")
-                        .SetTextVariable("TARGET", SettlementName(offer.TargetId)));
-                }
-            }
-            else
-            {
-                text.Append('\n').Append(new TextObject("{=loa_contract_offer_danger_men}Danger: {DANGER}. About {ENEMY} men in all, against your {PLAYER}.")
-                    .SetTextVariable("DANGER", Danger(quote.Danger))
-                    .SetTextVariable("ENEMY", quote.EnemyMen)
-                    .SetTextVariable("PLAYER", quote.PlayerMen));
+                text.Append('\n').Append(rule);
             }
 
             return text.ToString();
+        }
+
+        // ---- The contract board window (the notes batch after C25, after CK3's contract window) ----
+
+        /// <summary>The kind of work, for the board's type line.</summary>
+        public static TextObject TypeName(ContractTemplate template)
+        {
+            switch (template.Type)
+            {
+                case ContractType.Deliver: return new TextObject("{=loa_contract_type_deliver}Delivery");
+                case ContractType.Escort: return new TextObject("{=loa_contract_type_escort}Caravan escort");
+                case ContractType.Missive: return new TextObject("{=loa_contract_type_missive}Missive");
+                case ContractType.Hideout: return new TextObject("{=loa_contract_type_hideout}Hideout clearing");
+                case ContractType.War: return new TextObject("{=loa_contract_type_war}Mercenary work: {GOAL}").SetTextVariable("GOAL", WarGoalName(template.Goal));
+                case ContractType.Transport: return new TextObject("{=loa_contract_type_transport}Transport");
+                case ContractType.Vip: return new TextObject("{=loa_contract_type_vip}Personal escort");
+                default: return new TextObject("{=loa_contract_type_beat}Hunt");
+            }
+        }
+
+        /// <summary>"Caravan escort · Danger: Moderate · 12 days".</summary>
+        public static string BoardTypeLine(ContractQuote quote) =>
+            new TextObject("{=loa_contract_board_type_line}{TYPE}  ·  Danger: {DANGER}  ·  {DAYS} days")
+                .SetTextVariable("TYPE", TypeName(quote.Template))
+                .SetTextVariable("DANGER", Danger(quote.Danger))
+                .SetTextVariable("DAYS", quote.Template.Days.ToString("0.#", CultureInfo.InvariantCulture))
+                .ToString();
+
+        /// <summary>The giver's line under their name: "Posted in Tyal".</summary>
+        public static string BoardGiverLine(ContractOffer offer) =>
+            new TextObject("{=loa_contract_board_giver_line}Posted in {TOWN}").SetTextVariable("TOWN", SettlementName(offer.TownId)).ToString();
+
+        /// <summary>The description, then what the work does for the town when it says.</summary>
+        public static string BoardDescription(ContractOffer offer, ContractQuote quote)
+        {
+            var template = quote.Template;
+            var text = new StringBuilder();
+            text.Append(Fill(template.Description, template, offer.GiverId, offer.TownId, offer.TargetId, offer.Parties));
+            if (template.Outcome != null)
+            {
+                text.Append("\n\n").Append(Fill(template.Outcome, template, offer.GiverId, offer.TownId, offer.TargetId, offer.Parties));
+            }
+
+            if (quote.AddsCrime)
+            {
+                text.Append("\n\n").Append(new TextObject("{=loa_contract_board_criminal_acceptance}Accepting this work raises your crime rating with the faction that governs {TOWN}.")
+                    .SetTextVariable("TOWN", SettlementName(offer.TownId)));
+            }
+
+            return text.ToString();
+        }
+
+        /// <summary>When a success is exceptional: "Finish within 6 days".</summary>
+        public static string BoardExceptionalWhen(ContractQuote quote) =>
+            new TextObject("{=loa_contract_board_exceptional_when}Finish within {DAYS} days")
+                .SetTextVariable("DAYS", (quote.Template.Days * ContractService.ExceptionalShare).ToString("0.#", CultureInfo.InvariantCulture))
+                .ToString();
+
+        /// <summary>When a success is plain: "Finish within 12 days".</summary>
+        public static string BoardSuccessWhen(ContractQuote quote) =>
+            new TextObject("{=loa_contract_board_success_when}Finish within {DAYS} days")
+                .SetTextVariable("DAYS", quote.Template.Days.ToString("0.#", CultureInfo.InvariantCulture))
+                .ToString();
+
+        /// <summary>A success's gold. Exceptional pays half again.</summary>
+        public static string BoardGold(ContractQuote quote, bool exceptional) =>
+            (exceptional ? ContractService.ExceptionalAmount(quote.Gold) : quote.Gold).ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>A success's Prestige, shown beside LOA's Prestige icon (batch 3 note 3). Exceptional pays half again.</summary>
+        public static string BoardPrestige(ContractQuote quote, bool exceptional) =>
+            (exceptional ? ContractService.ExceptionalAmount(quote.Prestige) : quote.Prestige).ToString(CultureInfo.InvariantCulture);
+
+        /// <summary>What else a success brings, one reward a line, under the gold and Prestige row.</summary>
+        public static string BoardRewards(ContractOffer offer, ContractQuote quote, bool exceptional)
+        {
+            var text = new StringBuilder();
+            if (quote.Tier.Relation != 0)
+            {
+                text.Append('\n').Append(new TextObject("{=loa_contract_board_reward_relation}+{RELATION} relation with {GIVER}")
+                    .SetTextVariable("RELATION", quote.Tier.Relation)
+                    .SetTextVariable("GIVER", HeroName(offer.GiverId)));
+            }
+
+            if (quote.Tier.RewardTableId != null)
+            {
+                text.Append('\n').Append(new TextObject("{=loa_contract_board_reward_pick}A reward of your choosing from {GIVER}")
+                    .SetTextVariable("GIVER", HeroName(offer.GiverId)));
+            }
+
+            // IntrigueService.QuestDone: a finished quest leaves a lord or notable owing a minor favour, unless they owe one
+            // already, so the line shows only when they owe none (batch 3 note 2).
+            if (LOA.Services.LoaServices.IsReady && LOA.Services.LoaServices.Settings.IntrigueEnabled
+                && LOA.Services.LoaServices.IntrigueOrNull is IntrigueService intrigue && intrigue.OutstandingFavour(offer.GiverId) == null)
+            {
+                text.Append('\n').Append(new TextObject("{=loa_contract_board_reward_favour}{GIVER} owes you a favour")
+                    .SetTextVariable("GIVER", HeroName(offer.GiverId)));
+            }
+
+            return text.ToString().TrimStart('\n');
+        }
+
+        /// <summary>When the contract fails: if it goes wrong, is abandoned or runs out of time.</summary>
+        public static string BoardFailureWhen(ContractQuote quote) =>
+            new TextObject("{=loa_contract_board_failure_when}Abandoned, or not done in {DAYS} days")
+                .SetTextVariable("DAYS", quote.Template.Days.ToString("0.#", CultureInfo.InvariantCulture))
+                .ToString();
+
+        /// <summary>What failing costs, and what makes this kind of contract fail.</summary>
+        public static string BoardFailures(ContractOffer offer, ContractQuote quote)
+        {
+            var text = new StringBuilder();
+            text.Append(quote.Tier.FailRelation != 0
+                ? new TextObject("{=loa_contract_board_fail_relation}{RELATION} relation with {GIVER}")
+                    .SetTextVariable("RELATION", quote.Tier.FailRelation.ToString(CultureInfo.InvariantCulture))
+                    .SetTextVariable("GIVER", HeroName(offer.GiverId))
+                : new TextObject("{=loa_contract_board_fail_nothing}No pay, and no harm done"));
+            var rule = RuleLine(offer, quote);
+            if (rule != null)
+            {
+                text.Append('\n').Append(rule);
+            }
+
+            return text.ToString();
+        }
+
+        /// <summary>What lies in wait, for the failures tab.</summary>
+        public static string BoardDangers(ContractOffer offer, ContractQuote quote) => DangerLine(offer, quote).ToString();
+
+        /// <summary>A rule of this kind of contract that makes it fail, or null when it has none.</summary>
+        private static TextObject? RuleLine(ContractOffer offer, ContractQuote quote)
+        {
+            var template = quote.Template;
+            switch (template.Type)
+            {
+                case ContractType.War:
+                    return new TextObject("{=loa_contract_offer_war_rule}Unless you serve a kingdom, you are at war with {TARGET} until it ends.")
+                        .SetTextVariable("TARGET", TargetName(template, offer.TargetId));
+                case ContractType.Escort:
+                    return new TextObject("{=loa_contract_offer_escort_rule}Fails if the caravan is lost or arrives without you.");
+                case ContractType.Vip:
+                    return new TextObject("{=loa_contract_offer_vip_rule}Fails if your charge is captured or leaves your party.");
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>The danger, and the enemy against the player's men where the contract knows them.</summary>
+        private static TextObject DangerLine(ContractOffer offer, ContractQuote quote)
+        {
+            var template = quote.Template;
+            if (template.Type == ContractType.Deliver)
+            {
+                return new TextObject("{=loa_contract_offer_goods}{AMOUNT} {ITEM} needed. You carry {HAVE}.")
+                    .SetTextVariable("AMOUNT", offer.Parties)
+                    .SetTextVariable("ITEM", ItemName(template))
+                    .SetTextVariable("HAVE", quote.Have);
+            }
+
+            if (template.Type == ContractType.Hideout)
+            {
+                return new TextObject("{=loa_contract_offer_danger_hideout}Bandits on home ground. Only some of your men go in.");
+            }
+
+            if (template.Type == ContractType.War)
+            {
+                return new TextObject("{=loa_contract_offer_danger_war}{TARGET}'s lords ride with armies.")
+                    .SetTextVariable("TARGET", TargetName(template, offer.TargetId));
+            }
+
+            if (!template.BeatsParties)
+            {
+                return template.AmbushSpawnId == null
+                    ? new TextObject("{=loa_contract_offer_danger_road}No known ambush.")
+                    : new TextObject("{=loa_contract_offer_danger_ambush}Possible ambush: about {ENEMY} men against your {PLAYER}.")
+                        .SetTextVariable("ENEMY", quote.EnemyMen)
+                        .SetTextVariable("PLAYER", quote.PlayerMen);
+            }
+
+            return new TextObject("{=loa_contract_offer_danger_men}About {ENEMY} men against your {PLAYER}.")
+                .SetTextVariable("ENEMY", quote.EnemyMen)
+                .SetTextVariable("PLAYER", quote.PlayerMen);
         }
 
         public static TextObject Accepted(ActiveContract contract, ContractTemplate? template) =>
@@ -200,6 +419,12 @@ namespace LOA.Systems.Contracts
             var title = Title(template, end.Contract);
             switch (end.Outcome)
             {
+                case ContractOutcome.Succeeded when end.Exceptional:
+                    return new TextObject("{=loa_contract_succeeded_exceptional}Exceptional success: {TITLE}. Done with time to spare, {GIVER} pays you {GOLD} denars, and you gain {PRESTIGE} Prestige.")
+                        .SetTextVariable("TITLE", title)
+                        .SetTextVariable("GIVER", HeroName(end.Contract.GiverId))
+                        .SetTextVariable("GOLD", end.Gold)
+                        .SetTextVariable("PRESTIGE", ((int)end.Prestige).ToString(CultureInfo.InvariantCulture));
                 case ContractOutcome.Succeeded:
                     return new TextObject("{=loa_contract_succeeded}Contract done: {TITLE}. {GIVER} pays you {GOLD} denars, and you gain {PRESTIGE} Prestige.")
                         .SetTextVariable("TITLE", title)
@@ -225,13 +450,18 @@ namespace LOA.Systems.Contracts
                 .SetTextVariable("MAX", max);
 
         public static TextObject ContractLine(ActiveContract contract, ContractTemplate? template, double now) =>
-            (template?.Type == ContractType.Escort || template?.Type == ContractType.Missive
+            (template?.Type == ContractType.Escort || template?.Type == ContractType.Missive || template?.Type == ContractType.Hideout
+                || template?.Type == ContractType.Transport || template?.Type == ContractType.Vip
                 ? new TextObject("{=loa_contract_camp_entry_travel}{TITLE}: to {TARGET}, {DAYS} day(s) left.")
                     .SetTextVariable("TARGET", TargetName(template, contract.TargetId))
             : template?.Type == ContractType.Deliver
                 ? new TextObject("{=loa_contract_camp_entry_deliver}{TITLE}: carrying {DONE} of {ALL} {ITEM}, {DAYS} day(s) left.")
                     .SetTextVariable("DONE", new CampaignContracts().PlayerItemCount(template.ItemId!))
                     .SetTextVariable("ITEM", ItemName(template))
+            : template?.Type == ContractType.War
+                ? new TextObject("{=loa_contract_camp_entry_war}{TITLE}: {GOAL} {DONE} of {ALL}, {DAYS} day(s) left.")
+                    .SetTextVariable("GOAL", WarGoalName(template.Goal))
+                    .SetTextVariable("DONE", contract.Defeated)
                 : new TextObject("{=loa_contract_camp_entry}{TITLE}: {DONE} of {ALL} beaten, {DAYS} day(s) left.")
                     .SetTextVariable("DONE", contract.Defeated))
                 .SetTextVariable("TITLE", Title(template, contract))

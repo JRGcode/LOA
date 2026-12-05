@@ -45,6 +45,7 @@ namespace LOA.UI.Camp
         public const string TierOff = "LOA/LoaArt/ui/tier_off";
         public const string TierNext = "LOA/LoaArt/ui/tier_next";
         public const string LabelIcon = "LOA/LoaArt/ui/label_icon";
+        public const string PrestigeIcon = "LOA/LoaArt/ui/prestige";
         public const string Plate = "LOA/LoaArt/ui/plate";
         public const string TabCamp = "LOA/LoaArt/ui/tab_camp";
         public const string TabBands = "LOA/LoaArt/ui/tab_bands";
@@ -142,6 +143,15 @@ namespace LOA.UI.Camp
         private string? _selectedPost;
         private string _officersText = string.Empty;
         private MBBindingList<CampPostVM> _posts = new MBBindingList<CampPostVM>();
+        private MBBindingList<CampPostVM> _closedPosts = new MBBindingList<CampPostVM>();
+        private string _openPostsHeader = string.Empty;
+        private string _closedPostsHeader = string.Empty;
+        private bool _hasOpenPosts;
+        private bool _hasClosedPosts;
+
+        // Batch 5: the officer list's two sections fold away. Available posts start shown, unavailable ones folded.
+        private bool _showOpenPosts = true;
+        private bool _showClosedPosts;
         private CampPostDetailVM? _postDetail;
         private bool _hasPostDetail;
 
@@ -239,6 +249,69 @@ namespace LOA.UI.Camp
 
         public void ExecuteClose() => _close();
 
+        internal string? MessengerBlock(CampOfficerTemplate post, CampService camp) => _personalBlocked()
+            ?? (camp.CanSendMessages(post) ? null : new TextObject("{=loa_messenger_appoint}Appoint an available messenger first.").ToString());
+
+        internal void SendMessage(string postId)
+        {
+            try
+            {
+                var camp = LoaServices.Camp;
+                var post = camp.FindOfficer(postId);
+                if (post == null || MessengerBlock(post, camp) != null)
+                {
+                    return;
+                }
+
+                var choices = CampaignMessenger.Recipients().Select(recipient => new InquiryElement(recipient.Id,
+                    recipient.Settlement.Length == 0 ? recipient.Name : new TextObject("{=loa_messenger_recipient}{NAME} · {SETTLEMENT}")
+                        .SetTextVariable("NAME", recipient.Name).SetTextVariable("SETTLEMENT", recipient.Settlement).ToString(), null)).ToList();
+                if (choices.Count == 0)
+                {
+                    CampMenu.Message(new TextObject("{=loa_messenger_no_recipients}No notables are available to contact."));
+                    return;
+                }
+
+                _close();
+                MBInformationManager.ShowMultiSelectionInquiry(new MultiSelectionInquiryData(
+                    new TextObject("{=loa_messenger_title}Send a message").ToString(),
+                    new TextObject("{=loa_messenger_pick}Choose a notable to speak with. You can search by name or settlement.").ToString(),
+                    choices, isExitShown: true, minSelectableOptionCount: 1, maxSelectableOptionCount: 1,
+                    affirmativeText: new TextObject("{=loa_messenger_send}Send message").ToString(),
+                    negativeText: new TextObject("{=loa_messenger_cancel}Cancel").ToString(),
+                    affirmativeAction: selected => StartMessengerConversation(postId, selected.FirstOrDefault()?.Identifier as string),
+                    negativeAction: _ => { }, isSeachAvailable: true), pauseGameActiveState: true);
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error("Camp", "Could not open the messenger's recipient list", ex);
+            }
+        }
+
+        private static void StartMessengerConversation(string postId, string? heroId)
+        {
+            if (heroId == null)
+            {
+                return;
+            }
+
+            try
+            {
+                var camp = LoaServices.Camp;
+                var post = camp.FindOfficer(postId);
+                if (post != null && camp.CanSendMessages(post) && CampaignMessenger.OpenConversation(heroId))
+                {
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error("Camp", $"Could not open a messenger conversation for {heroId}", ex);
+            }
+
+            CampMenu.Message(new TextObject("{=loa_messenger_unavailable}The messenger couldn't arrange a conversation right now."));
+        }
+
         private void ShowTab(int tab)
         {
             if (_tab == tab)
@@ -271,7 +344,9 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string TitleText { get => _titleText; set => Set(ref _titleText, value, nameof(TitleText)); }
         [DataSourceProperty] public string GoldText { get => _goldText; set => Set(ref _goldText, value, nameof(GoldText)); }
         [DataSourceProperty] public string PrestigeText { get => _prestigeText; set => Set(ref _prestigeText, value, nameof(PrestigeText)); }
-        [DataSourceProperty] public HintViewModel PrestigeHint => Hint(LOA.Systems.Prestige.PrestigeTexts.Hint());
+        [DataSourceProperty] public HintViewModel PrestigeHint => Hint(new TextObject("{=loa_camp_screen_prestige_tip}Prestige").ToString() + "\n" + LOA.Systems.Prestige.PrestigeTexts.Hint());
+        [DataSourceProperty] public HintViewModel GoldHint => Hint(new TextObject("{=loa_camp_screen_gold_tip}Your purse").ToString());
+        [DataSourceProperty] public string PrestigeIconArt => CampArt.PrestigeIcon;
         [DataSourceProperty] public string SlotsText { get => _slotsText; set => Set(ref _slotsText, value, nameof(SlotsText)); }
         [DataSourceProperty] public HintViewModel SlotsHint { get => _slotsHint; set => Set(ref _slotsHint, value, nameof(SlotsHint)); }
         [DataSourceProperty] public string RenameText => new TextObject("{=loa_camp_screen_rename}Rename").ToString();
@@ -474,7 +549,38 @@ namespace LOA.UI.Camp
 
         /// <summary>"3 of 5 open posts filled", and a note when officer bonuses are off.</summary>
         [DataSourceProperty] public string OfficersText { get => _officersText; set => Set(ref _officersText, value, nameof(OfficersText)); }
+        /// <summary>The posts that can be filled now and whose bonus counts.</summary>
         [DataSourceProperty] public MBBindingList<CampPostVM> Posts { get => _posts; set => Set(ref _posts, value, nameof(Posts)); }
+
+        /// <summary>Batch 5: the posts nothing opens yet, or that the company's purpose closes.</summary>
+        [DataSourceProperty] public MBBindingList<CampPostVM> ClosedPosts { get => _closedPosts; set => Set(ref _closedPosts, value, nameof(ClosedPosts)); }
+
+        /// <summary>"Available posts (5)", the first section's divider.</summary>
+        [DataSourceProperty] public string OpenPostsHeader { get => _openPostsHeader; set => Set(ref _openPostsHeader, value, nameof(OpenPostsHeader)); }
+
+        /// <summary>"Unavailable posts (12)", the second section's divider.</summary>
+        [DataSourceProperty] public string ClosedPostsHeader { get => _closedPostsHeader; set => Set(ref _closedPostsHeader, value, nameof(ClosedPostsHeader)); }
+
+        [DataSourceProperty] public bool HasOpenPosts { get => _hasOpenPosts; set => Set(ref _hasOpenPosts, value, nameof(HasOpenPosts)); }
+        [DataSourceProperty] public bool HasClosedPosts { get => _hasClosedPosts; set => Set(ref _hasClosedPosts, value, nameof(HasClosedPosts)); }
+        [DataSourceProperty] public bool ShowOpenPosts { get => _showOpenPosts; set => Set(ref _showOpenPosts, value, nameof(ShowOpenPosts)); }
+        [DataSourceProperty] public bool ShowClosedPosts { get => _showClosedPosts; set => Set(ref _showClosedPosts, value, nameof(ShowClosedPosts)); }
+
+        /// <summary>The fold mark on each divider: "-" while the section shows, "+" while it is folded.</summary>
+        [DataSourceProperty] public string OpenPostsMark => _showOpenPosts ? "-" : "+";
+        [DataSourceProperty] public string ClosedPostsMark => _showClosedPosts ? "-" : "+";
+
+        public void ExecuteToggleOpenPosts()
+        {
+            ShowOpenPosts = !ShowOpenPosts;
+            OnPropertyChanged(nameof(OpenPostsMark));
+        }
+
+        public void ExecuteToggleClosedPosts()
+        {
+            ShowClosedPosts = !ShowClosedPosts;
+            OnPropertyChanged(nameof(ClosedPostsMark));
+        }
         [DataSourceProperty] public CampPostDetailVM? PostDetail { get => _postDetail; set => Set(ref _postDetail, value, nameof(PostDetail)); }
         [DataSourceProperty] public bool HasPostDetail { get => _hasPostDetail; set => Set(ref _hasPostDetail, value, nameof(HasPostDetail)); }
 
@@ -519,14 +625,15 @@ namespace LOA.UI.Camp
                 CanRename = main != null;
                 RenameHint = Hint(new TextObject("{=loa_camp_screen_rename_tip}Give your company a name. It shows on the map and over the camp.").ToString());
                 var gold = LoaServices.World.MainHeroId is string hero ? LoaServices.World.GetGold(hero) : 0;
-                GoldText = new TextObject("{=loa_camp_screen_gold}Your purse: {GOLD}{GOLD_ICON}")
-                    .SetTextVariable("GOLD", gold).SetTextVariable("GOLD_ICON", BandTexts.GoldIcon).ToString();
-                PrestigeText = LOA.Systems.Prestige.PrestigeTexts.Line(LoaServices.Prestige, LoaServices.Modifiers);
+                // Icons, not names, in the top left corner (the notes batch after C25); the hints name them.
+                GoldText = gold.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
+                PrestigeText = LOA.Systems.Prestige.PrestigeTexts.Amount(LoaServices.Prestige, LoaServices.Modifiers);
 
                 RefreshBands(gold, blocked);
                 RefreshArtifacts();
                 RefreshStory();
                 RefreshIntrigue();
+                RaiseStoriesTabPlace();
                 HasCamp = CampUpgradeMenu.Applies();
                 if (HasCamp)
                 {
@@ -546,6 +653,9 @@ namespace LOA.UI.Camp
                     Purposes = new MBBindingList<CampPurposeVM>();
                     PurposeText = string.Empty;
                     Posts = new MBBindingList<CampPostVM>();
+                    ClosedPosts = new MBBindingList<CampPostVM>();
+                    HasOpenPosts = false;
+                    HasClosedPosts = false;
                     OfficersText = string.Empty;
                     _selectedPost = null;
                     PostDetail = null;
@@ -707,10 +817,13 @@ namespace LOA.UI.Camp
             }
 
             PickerTitleText = new TextObject("{=loa_camp_screen_pick_title}Build an attachment").ToString();
-            PickerSubtitleText = new TextObject("{=loa_camp_screen_pick_subtitle}{BUILDING}: {USED} of {SLOTS} places used")
-                .SetTextVariable("BUILDING", CampTexts.NameOf(upgrade))
-                .SetTextVariable("USED", camp.UsedAttachmentSlots(upgrade.Id))
-                .SetTextVariable("SLOTS", camp.AttachmentSlots(upgrade.Id)).ToString();
+            var pickerSlots = camp.AttachmentSlots(upgrade.Id);
+            PickerSubtitleText = (pickerSlots == 0
+                    ? new TextObject("{=loa_camp_screen_pick_subtitle_none}{BUILDING}: build its first level to open a place")
+                    : new TextObject("{=loa_camp_screen_pick_subtitle}{BUILDING}: {USED} of {SLOTS} places used")
+                        .SetTextVariable("USED", camp.UsedAttachmentSlots(upgrade.Id))
+                        .SetTextVariable("SLOTS", pickerSlots))
+                .SetTextVariable("BUILDING", CampTexts.NameOf(upgrade)).ToString();
             var options = new MBBindingList<CampAttachmentOptionVM>();
             foreach (var attachment in upgrade.Attachments)
             {
@@ -756,18 +869,24 @@ namespace LOA.UI.Camp
                     .SetTextVariable("FILLED", filled).SetTextVariable("OPEN", open).ToString();
             if (!LoaServices.Settings.OfficersEnabled)
             {
-                text += " " + new TextObject("{=loa_camp_screen_officers_off}Officer bonuses are switched off in Mod Options.").ToString();
+                text += " " + new TextObject("{=loa_camp_screen_officers_effects_off}Officer bonuses and services are switched off in Mod Options.").ToString();
             }
 
             OfficersText = text;
 
             var list = new MBBindingList<CampPostVM>();
+            var closed = new MBBindingList<CampPostVM>();
             foreach (var post in posts)
             {
-                list.Add(new CampPostVM(this, post, camp, post.Id == _selectedPost));
+                (camp.IsPostOpen(post) ? list : closed).Add(new CampPostVM(this, post, camp, post.Id == _selectedPost));
             }
 
             Posts = list;
+            ClosedPosts = closed;
+            HasOpenPosts = list.Count > 0;
+            HasClosedPosts = closed.Count > 0;
+            OpenPostsHeader = new TextObject("{=loa_camp_screen_posts_open}Available posts ({COUNT})").SetTextVariable("COUNT", list.Count).ToString();
+            ClosedPostsHeader = new TextObject("{=loa_camp_screen_posts_closed}Unavailable posts ({COUNT})").SetTextVariable("COUNT", closed.Count).ToString();
 
             var selected = _selectedPost == null ? null : camp.FindOfficer(_selectedPost);
             if (selected == null)
@@ -1096,9 +1215,12 @@ namespace LOA.UI.Camp
             }
 
             HasAttachments = true;
-            AttachmentsHeaderText = new TextObject("{=loa_camp_screen_att_header}Attachments: {USED} of {SLOTS}")
-                .SetTextVariable("USED", camp.UsedAttachmentSlots(upgrade.Id))
-                .SetTextVariable("SLOTS", camp.AttachmentSlots(upgrade.Id)).ToString();
+            var headerSlots = camp.AttachmentSlots(upgrade.Id);
+            AttachmentsHeaderText = headerSlots == 0
+                ? new TextObject("{=loa_camp_screen_att_header_none}Attachments: open at level 1").ToString()
+                : new TextObject("{=loa_camp_screen_att_header}Attachments: {USED} of {SLOTS}")
+                    .SetTextVariable("USED", camp.UsedAttachmentSlots(upgrade.Id))
+                    .SetTextVariable("SLOTS", headerSlots).ToString();
             AttachmentsHint = Hint(new TextObject("{=loa_camp_screen_att_header_tip}A building holds as many attachments as its level. Each is built once and gives its bonus while it stands; some open an officer post, and some work only under one purpose.").ToString());
             var filled = upgrade.Attachments.Where(a => camp.IsAttachmentBuilt(a.Id) || camp.State.Build?.AttachmentId == a.Id).ToList();
             var open = camp.AttachmentSlots(upgrade.Id);
@@ -1537,7 +1659,8 @@ namespace LOA.UI.Camp
             TitleText = CampTexts.NameOf(post);
             Art = CampArt.Of(post);
             DescriptionText = post.Description == null ? string.Empty : new TextObject(post.Description).ToString();
-            RangeText = new TextObject("{=loa_camp_screen_post_range}Bonus by aptitude, 0 to 100: {RANGE}").SetTextVariable("RANGE", CampTexts.OfficerRange(post)).ToString();
+            RangeText = post.Modifiers.Count == 0 ? string.Empty : new TextObject("{=loa_camp_screen_post_range}Bonus by aptitude, 0 to 100: {RANGE}")
+                .SetTextVariable("RANGE", CampTexts.OfficerRange(post)).ToString();
             var heroes = camp.Heroes;
             var traits = string.Join(", ", post.Traits.Select(t => t.Reversed
                 ? new TextObject("{=loa_aptitude_trait_against}{TRAIT} (against)").SetTextVariable("TRAIT", heroes?.TraitName(t.Trait) ?? t.Trait).ToString()
@@ -1558,6 +1681,10 @@ namespace LOA.UI.Camp
             CanRemove = blocked == null && hero != null;
             RemoveText = new TextObject("{=loa_camp_screen_post_remove}Dismiss").ToString();
             RemoveHint = Hint(blocked ?? new TextObject("{=loa_camp_screen_post_remove_tip}Empties the post. The hero stays in your party.").ToString());
+            ShowMessenger = post.SendsMessages;
+            var messageBlocked = ShowMessenger ? screen.MessengerBlock(post, camp) : null;
+            CanSendMessage = ShowMessenger && messageBlocked == null;
+            MessageHint = Hint(messageBlocked ?? new TextObject("{=loa_messenger_tip}Choose a notable and open a conversation with them.").ToString());
 
             CandidatesHeaderText = new TextObject("{=loa_camp_screen_post_candidates}Who could serve").ToString();
             foreach (var candidate in camp.Candidates(post))
@@ -1580,6 +1707,10 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public bool CanRemove { get; }
         [DataSourceProperty] public string RemoveText { get; }
         [DataSourceProperty] public HintViewModel RemoveHint { get; }
+        [DataSourceProperty] public bool ShowMessenger { get; }
+        [DataSourceProperty] public bool CanSendMessage { get; }
+        [DataSourceProperty] public string SendMessageText => new TextObject("{=loa_messenger_send}Send message").ToString();
+        [DataSourceProperty] public HintViewModel MessageHint { get; }
         [DataSourceProperty] public string CandidatesHeaderText { get; }
         [DataSourceProperty] public MBBindingList<CampCandidateVM> Candidates { get; } = new MBBindingList<CampCandidateVM>();
         [DataSourceProperty] public bool HasCandidates { get; }
@@ -1593,6 +1724,8 @@ namespace LOA.UI.Camp
         }
 
         public void ExecuteClose() => _screen.ClosePost();
+
+        public void ExecuteSendMessage() => _screen.SendMessage(_id);
     }
 
     /// <summary>One hero who could hold a post: portrait, name, aptitude and its step, the bonus they would give, and Appoint.</summary>
@@ -1672,6 +1805,7 @@ namespace LOA.UI.Camp
             var code = CampaignTroops.CodeOf(band.TroopId);
             Image = code == null ? null : new CharacterImageIdentifierVM(code);
             NameText = BandTexts.NameOf(band);
+            TierIcon = TierIconOf(LoaServices.Troops.GetTroop(band.TroopId)?.Tier ?? 0);
             StrengthText = new TextObject("{=loa_camp_screen_band_strength}{CURRENT} of {FULL} men").SetTextVariable("CURRENT", band.Current).SetTextVariable("FULL", band.FullSize).ToString();
 
             var service = LoaServices.Bands;
@@ -1680,7 +1814,7 @@ namespace LOA.UI.Camp
             RefillGoldText = band.IsFull
                 ? new TextObject("{=loa_camp_screen_full}Full").ToString()
                 : new TextObject("{=loa_camp_screen_refill_band}Refill {COST}{GOLD_ICON}").SetTextVariable("COST", goldQuote.Total).SetTextVariable("GOLD_ICON", BandTexts.GoldIcon).ToString();
-            RefillGoldHint = Hint(blocked ?? (band.IsFull ? BandTexts.Failure(BandFailure.AlreadyFull).ToString() : BandTexts.PriceTooltip(goldQuote).ToString()));
+            RefillGoldHint = Hint(blocked ?? (band.IsFull ? BandTexts.Failure(BandFailure.AlreadyFull).ToString() : BandTexts.PriceSummary(goldQuote).ToString()));
 
             ShowProvisions = provisions && !band.IsFull;
             if (ShowProvisions)
@@ -1688,7 +1822,7 @@ namespace LOA.UI.Camp
                 var provisionQuote = service.QuoteRefill(band, RefillPayment.Provisions);
                 CanRefillProvisions = blocked == null && LoaServices.ProvisionStore.Whole >= provisionQuote.Total;
                 RefillProvisionsText = new TextObject("{=loa_camp_screen_refill_band_provisions}{COST}{ICON}").SetTextVariable("COST", provisionQuote.Total).SetTextVariable("ICON", BandTexts.ProvisionsIcon).ToString();
-                RefillProvisionsHint = Hint(blocked ?? BandTexts.PriceTooltip(provisionQuote, inProvisions: true).ToString());
+                RefillProvisionsHint = Hint(blocked ?? BandTexts.PriceSummary(provisionQuote, inProvisions: true).ToString());
             }
             else
             {
@@ -1726,9 +1860,17 @@ namespace LOA.UI.Camp
 
         public int Number { get; }
 
+        /// <summary>
+        /// The game's troop tier icon sprite, as the recruit screen shows it (CampaignUIHelper.GetCharacterTierData,
+        /// refs/1.5.7: "General\TroopTierIcons\icon_tier_" + tier, tiers 1 to 7), or empty.
+        /// </summary>
+        internal static string TierIconOf(int tier) => tier >= 1 && tier <= 7 ? "General\\TroopTierIcons\\icon_tier_" + tier : string.Empty;
+
         [DataSourceProperty] public CharacterImageIdentifierVM? Image { get; }
         [DataSourceProperty] public bool HasImage => Image != null;
         [DataSourceProperty] public string NameText { get; }
+        [DataSourceProperty] public string TierIcon { get; }
+        [DataSourceProperty] public bool HasTierIcon => TierIcon.Length > 0;
         [DataSourceProperty] public string StrengthText { get; }
         [DataSourceProperty] public bool CanRefillGold { get; }
         [DataSourceProperty] public string RefillGoldText { get; }
@@ -1802,10 +1944,10 @@ namespace LOA.UI.Camp
             var code = CampaignTroops.CodeOf(choice.Template.TroopId);
             Image = code == null ? null : new CharacterImageIdentifierVM(code);
             NameText = BandTexts.NameOf(choice.Template.Id, choice.Template.TroopId);
-            DetailText = new TextObject("{=loa_camp_screen_recruit_detail}Tier {TIER}, {MEN} men")
-                .SetTextVariable("TIER", choice.Troop.Tier).SetTextVariable("MEN", choice.Template.Size).ToString();
+            DetailText = new TextObject("{=loa_camp_screen_recruit_size}x{MEN}").SetTextVariable("MEN", choice.Template.Size).ToString();
+            TierIcon = CampBandVM.TierIconOf(choice.Troop.Tier);
             CanRecruit = blocked == null && choice.CanRecruit;
-            RecruitText = new TextObject("{=loa_camp_screen_recruit}Recruit: {PRICE}{GOLD_ICON}")
+            RecruitText = new TextObject("{=loa_camp_screen_recruit_price}{PRICE}{GOLD_ICON}")
                 .SetTextVariable("PRICE", choice.Quote.Total).SetTextVariable("GOLD_ICON", BandTexts.GoldIcon).ToString();
             RecruitHint = Hint(blocked ?? BandTexts.ChoiceHint(choice).ToString());
         }
@@ -1814,6 +1956,8 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public bool HasImage => Image != null;
         [DataSourceProperty] public string NameText { get; }
         [DataSourceProperty] public string DetailText { get; }
+        [DataSourceProperty] public string TierIcon { get; }
+        [DataSourceProperty] public bool HasTierIcon => TierIcon.Length > 0;
         [DataSourceProperty] public bool CanRecruit { get; }
         [DataSourceProperty] public string RecruitText { get; }
         [DataSourceProperty] public HintViewModel RecruitHint { get; }

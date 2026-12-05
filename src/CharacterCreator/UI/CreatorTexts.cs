@@ -31,6 +31,9 @@ namespace CharacterCreator.UI
         public static string ClanLabel => T("{=cc_clan_label}Clan");
         public static string NameHint => T("{=cc_name_hint}Click to type your hero's name");
         public static string ClanHint => T("{=cc_clan_hint}Click to type your clan's name");
+        public static string RandomNameHint => T("{=cc_random_name_hint}A random name from your culture");
+        public static string RandomClanHint => T("{=cc_random_clan_hint}A random clan name from your culture");
+        public static string RandomBannerHint => T("{=cc_random_banner_hint}A random banner");
         public static string NeedName => T("{=cc_need_name}Give your hero a name.");
         public static string NeedClanName => T("{=cc_need_clan_name}Give your clan a name.");
         public static string StatsOverBudget => T("{=cc_stats_over}Your stats cost more points than you have left. Take some off.");

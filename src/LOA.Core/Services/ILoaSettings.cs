@@ -21,6 +21,9 @@ namespace LOA.Services
         /// <summary>U01: the camp menu offers the Gauntlet camp and bands screen. Off leaves only the menu's own lists.</summary>
         bool CampScreenEnabled { get; }
 
+        /// <summary>Batch 5: a Camp button just before the last map bar button, with an alert. Off, it isn't added when the map next opens.</summary>
+        bool CampMapButtonEnabled { get; }
+
         /// <summary>U01: camp officer posts give their bonuses. Off keeps who holds each post but stops the bonuses.</summary>
         bool OfficersEnabled { get; }
 
@@ -50,6 +53,7 @@ namespace LOA.Services
 
         /// <summary>C12: artifacts, their slots, wear and repairs. Off takes their bonuses and fame away; artifacts held are kept.</summary>
         bool ArtifactsEnabled { get; }
+        bool ArtifactCommissionsEnabled { get; }
 
         /// <summary>C23: bonuses from the player's personality traits. Off takes them away; the traits are kept.</summary>
         bool TraitBonusesEnabled { get; }
@@ -80,6 +84,9 @@ namespace LOA.Services
 
         /// <summary>C25: the most NPC adventurer companies on the map at once.</summary>
         int NpcAdventurerCap { get; }
+
+        /// <summary>Days away from a town before entering it posts new contracts there and nearby. 0 posts on every visit.</summary>
+        int ContractVisitDays { get; }
     }
 
     /// <summary>The design's defaults: full lockdown.</summary>
@@ -94,6 +101,8 @@ namespace LOA.Services
         public bool BandsEnabled { get; set; } = true;
 
         public bool CampScreenEnabled { get; set; } = true;
+
+        public bool CampMapButtonEnabled { get; set; } = true;
 
         public bool OfficersEnabled { get; set; } = true;
 
@@ -114,6 +123,7 @@ namespace LOA.Services
         public bool ContractPartyColours { get; set; } = true;
 
         public bool ArtifactsEnabled { get; set; } = true;
+        public bool ArtifactCommissionsEnabled { get; set; } = true;
 
         public bool TraitBonusesEnabled { get; set; } = true;
 
@@ -134,5 +144,7 @@ namespace LOA.Services
         public bool NpcAdventurersEnabled { get; set; } = true;
 
         public int NpcAdventurerCap { get; set; } = 15;
+
+        public int ContractVisitDays { get; set; } = 15;
     }
 }

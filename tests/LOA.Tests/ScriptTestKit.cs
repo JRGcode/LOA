@@ -23,6 +23,7 @@ namespace LOA.Tests
         public Dictionary<string, string> Cultures { get; } = new Dictionary<string, string>();
 
         public Dictionary<string, int> Skills { get; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<(string Hero, string Skill), int> SkillXp { get; } = new Dictionary<(string, string), int>();
 
         public bool HeroExists(string heroId) => Heroes.Contains(heroId);
 
@@ -36,13 +37,18 @@ namespace LOA.Tests
 
         public bool TryGetSkill(string heroId, string skillId, out int value)
         {
-            value = 0;
-            if (!Skills.ContainsKey(skillId))
+            return Skills.TryGetValue(heroId + ":" + skillId, out value) || Skills.TryGetValue(skillId, out value);
+        }
+
+        public bool TryAddSkillXp(string heroId, string skillId, int amount)
+        {
+            if (!HeroExists(heroId) || !TryGetSkill(heroId, skillId, out _) || amount <= 0)
             {
                 return false;
             }
 
-            value = Skills[skillId];
+            var key = (heroId, skillId);
+            SkillXp[key] = (SkillXp.TryGetValue(key, out var previous) ? previous : 0) + amount;
             return true;
         }
     }

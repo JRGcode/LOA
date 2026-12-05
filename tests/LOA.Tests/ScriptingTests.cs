@@ -34,6 +34,35 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void RareWindowOpensForItsDaysInEveryCycle()
+        {
+            const string xml = "<Condition type=\"rare_window\" every=\"30\" days=\"3\"/>";
+            var open = 0;
+            for (var day = 0; day < 300; day++)
+            {
+                _kit.Clock.Now = day + 0.5;
+                if (_kit.Check(xml, _kit.Context("loa:some_decision")).Passed)
+                {
+                    open++;
+                }
+            }
+
+            Assert.Equal(30, open);
+
+            var openDays = new System.Collections.Generic.List<int>();
+            for (var day = 0; day < 30; day++)
+            {
+                _kit.Clock.Now = day;
+                if (_kit.Check(xml, _kit.Context("loa:other_decision")).Passed)
+                {
+                    openDays.Add(day);
+                }
+            }
+
+            Assert.Equal(3, openDays.Count);
+        }
+
+        [Fact]
         public void CultureIsTakesTheCulturePrefix()
         {
             _kit.World.Cultures["main_hero"] = "vlandia";

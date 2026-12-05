@@ -1,0 +1,273 @@
+<!-- The notes batch after C25: the contract board window, laid out after CK3's contract window. Bound to
+     LOA.UI.Contracts.ContractBoardVM by ContractBoardView.
+     Top: the town's board title and a close X.
+     Left: the offers, each a card with the giver's portrait, the title, the giver's name and the tier stars.
+     Right: the chosen offer. The giver's portrait, name and where it is posted, the tier stars; the title, the type line
+     (kind, danger, days) and the description; then two tabs. Potential Rewards shows Exceptional Success (done within
+     half the time, half again in pay) and Success; Potential Failures shows Failure and the Dangers. Take Contract sits
+     at the bottom right.
+     The window is vanilla's Frame1Brush. Every container has a fixed size: a StretchToParent child of a ListPanel
+     collapses to nothing. -->
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.6">
+      <Children>
+
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1400" SuggestedHeight="840" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Children>
+            <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1Brush" />
+
+            <!-- ==================== Top: title and close ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1000" SuggestedHeight="60" MarginLeft="50" MarginTop="34">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Title.Text" Brush.FontSize="34" Brush.TextHorizontalAlignment="Left" Text="@HeaderText" />
+              </Children>
+            </Widget>
+            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="44" SuggestedHeight="44" HorizontalAlignment="Right" MarginRight="30" MarginTop="30" Brush="Popup.Cancel.Button" Command.Click="ExecuteClose">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="24" Text="X" />
+                <HintWidget DataSource="{CloseHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+              </Children>
+            </ButtonWidget>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1300" SuggestedHeight="2" MarginLeft="50" MarginTop="102" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.5" />
+
+            <!-- ==================== Left: the offers ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="440" SuggestedHeight="34" MarginLeft="50" MarginTop="116">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Camp.Plate.SubText" Brush.TextHorizontalAlignment="Left" Text="@OffersHeaderText" />
+              </Children>
+            </Widget>
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="440" SuggestedHeight="640" MarginLeft="50" MarginTop="156">
+              <Children>
+                <ScrollablePanel Id="OfferScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" InnerPanel="OfferClip\OfferInner" ClipRect="OfferClip" AutoHideScrollBars="true" VerticalScrollbar="..\OfferScrollbar">
+                  <Children>
+                    <Widget Id="OfferClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                      <Children>
+                        <ListPanel Id="OfferInner" DataSource="{Offers}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                          <ItemTemplate>
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="426" SuggestedHeight="104" MarginBottom="8" Command.Click="ExecuteSelect">
+                              <Children>
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1A120CFF" AlphaFactor="0.75" />
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.18" IsVisible="@IsSelected" />
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#E8C56FFF" IsVisible="@IsSelected" />
+
+                                <!-- The giver -->
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="72" SuggestedHeight="92" MarginLeft="8" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.5">
+                                  <Children>
+                                    <ImageIdentifierWidget DataSource="{Image}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="3" MarginRight="3" MarginTop="3" MarginBottom="3" AdditionalArgs="@AdditionalArgs" ImageId="@Id" TextureProviderName="@TextureProviderName" />
+                                  </Children>
+                                </Widget>
+
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="320" SuggestedHeight="30" MarginLeft="94" MarginTop="8">
+                                  <Children>
+                                    <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="26" SuggestedHeight="26" VerticalAlignment="Center" ImagePath="@ContractIconArt" IsVisible="@HasContractIconArt" DoNotAcceptEvents="true" />
+                                    <ImageWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="26" SuggestedHeight="26" VerticalAlignment="Center" Sprite="@ContractIconSprite" IsHidden="@HasContractIconArt" DoNotAcceptEvents="true" />
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="34" Brush="Loa.Camp.Plate.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" Text="@TitleText" />
+                                  </Children>
+                                </Widget>
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="320" SuggestedHeight="24" MarginLeft="94" MarginTop="40">
+                                  <Children>
+                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Camp.Plate.SubText" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Text="@GiverNameText" />
+                                  </Children>
+                                </Widget>
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="320" SuggestedHeight="20" MarginLeft="94" MarginTop="72">
+                                  <Children>
+                                    <ListPanel DataSource="{Stars}" WidthSizePolicy="CoverChildren" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                                      <ItemTemplate>
+                                        <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="20" SuggestedHeight="20" MarginRight="3" ImagePath="@Art" DoNotAcceptEvents="true" />
+                                      </ItemTemplate>
+                                    </ListPanel>
+                                  </Children>
+                                </Widget>
+                              </Children>
+                            </ButtonWidget>
+                          </ItemTemplate>
+                        </ListPanel>
+                      </Children>
+                    </Widget>
+                  </Children>
+                </ScrollablePanel>
+                <ScrollbarWidget Id="OfferScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" MarginRight="-6" AlignmentAxis="Vertical" Handle="OfferScrollbarHandle" MaxValue="100" MinValue="0">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" AlphaFactor="0.6" />
+                    <ImageWidget Id="OfferScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="40" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                  </Children>
+                </ScrollbarWidget>
+              </Children>
+            </Widget>
+
+            <!-- The line between the list and the chosen offer -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="2" SuggestedHeight="680" MarginLeft="514" MarginTop="116" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.3" />
+
+            <!-- ==================== Right: the chosen offer ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="830" SuggestedHeight="700" MarginLeft="540" MarginTop="116" IsVisible="@HasSelection">
+              <Children>
+
+                <!-- The giver: portrait, name, where it is posted, and the stars -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="96" SuggestedHeight="124" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.5">
+                  <Children>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsVisible="@HasGiverImage">
+                      <Children>
+                        <ImageIdentifierWidget DataSource="{GiverImage}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="4" MarginRight="4" MarginTop="4" MarginBottom="4" AdditionalArgs="@AdditionalArgs" ImageId="@Id" TextureProviderName="@TextureProviderName" />
+                      </Children>
+                    </Widget>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#E8C56FFF" AlphaFactor="0.6" />
+                  </Children>
+                </Widget>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="700" SuggestedHeight="36" MarginLeft="116" MarginTop="6">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Camp.Plate.Text" Brush.FontSize="26" Brush.TextHorizontalAlignment="Left" Text="@GiverNameText" />
+                  </Children>
+                </Widget>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="700" SuggestedHeight="26" MarginLeft="116" MarginTop="44">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Camp.Plate.SubText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@GiverLineText" />
+                  </Children>
+                </Widget>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="28" MarginLeft="116" MarginTop="84">
+                  <Children>
+                    <ListPanel DataSource="{Stars}" WidthSizePolicy="CoverChildren" HeightSizePolicy="StretchToParent" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                      <ItemTemplate>
+                        <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="28" SuggestedHeight="28" MarginRight="4" ImagePath="@Art" DoNotAcceptEvents="true" />
+                      </ItemTemplate>
+                    </ListPanel>
+                  </Children>
+                </Widget>
+
+                <!-- Title, type line and description -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="820" SuggestedHeight="44" MarginTop="140">
+                  <Children>
+                    <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="38" SuggestedHeight="38" VerticalAlignment="Center" ImagePath="@ContractIconArt" IsVisible="@HasContractIconArt" DoNotAcceptEvents="true" />
+                    <ImageWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="38" SuggestedHeight="38" VerticalAlignment="Center" Sprite="@ContractIconSprite" IsHidden="@HasContractIconArt" DoNotAcceptEvents="true" />
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="48" Brush="Popup.Title.Text" Brush.FontSize="30" Brush.TextHorizontalAlignment="Left" Text="@TitleText" />
+                  </Children>
+                </Widget>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="820" SuggestedHeight="28" MarginTop="186">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Camp.Plate.SubText" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@TypeText" />
+                  </Children>
+                </Widget>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="820" SuggestedHeight="2" MarginTop="222" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.4" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="820" SuggestedHeight="140" MarginTop="234">
+                  <Children>
+                    <ScrollablePanel Id="DescScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" InnerPanel="DescClip\DescInner" ClipRect="DescClip" AutoHideScrollBars="true" VerticalScrollbar="..\DescScrollbar">
+                      <Children>
+                        <Widget Id="DescClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                          <Children>
+                            <ListPanel Id="DescInner" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                              <Children>
+                                <RichTextWidget WidthSizePolicy="Fixed" SuggestedWidth="800" HeightSizePolicy="CoverChildren" Brush="Loa.Event.Body.Text" Brush.FontSize="19" Text="@DescriptionText" />
+                              </Children>
+                            </ListPanel>
+                          </Children>
+                        </Widget>
+                      </Children>
+                    </ScrollablePanel>
+                    <ScrollbarWidget Id="DescScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" MarginRight="-4" AlignmentAxis="Vertical" Handle="DescScrollbarHandle" MaxValue="100" MinValue="0">
+                      <Children>
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" AlphaFactor="0.6" />
+                        <ImageWidget Id="DescScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="40" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                      </Children>
+                    </ScrollbarWidget>
+                  </Children>
+                </Widget>
+
+                <!-- The tabs -->
+                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="44" MarginTop="390" Command.Click="ExecuteShowRewards">
+                  <Children>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1A120CFF" AlphaFactor="0.75" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.3" IsVisible="@IsRewardsTab" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#E8C56FFF" IsVisible="@IsRewardsTab" />
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="20" Text="@RewardsTabText" />
+                  </Children>
+                </ButtonWidget>
+                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="44" MarginLeft="270" MarginTop="390" Command.Click="ExecuteShowFailures">
+                  <Children>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1A120CFF" AlphaFactor="0.75" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.3" IsVisible="@IsFailuresTab" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#E8C56FFF" IsVisible="@IsFailuresTab" />
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="20" Text="@FailuresTabText" />
+                  </Children>
+                </ButtonWidget>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="820" SuggestedHeight="2" MarginTop="434" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.4" />
+
+                <!-- Potential Rewards: Exceptional Success, then Success -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="820" SuggestedHeight="180" MarginTop="446" IsVisible="@IsRewardsTab">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="400" Sprite="BlankWhiteSquare_9" Color="#2E4A22FF" AlphaFactor="0.35">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" MarginLeft="14" MarginTop="8" Brush="Popup.Title.Text" Brush.FontSize="22" Brush.TextHorizontalAlignment="Left" Text="@ExceptionalHeaderText" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" MarginLeft="14" MarginTop="40" Brush="Loa.Camp.Plate.SubText" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Text="@ExceptionalWhenText" />
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="300" SuggestedHeight="26" MarginLeft="14" MarginTop="70">
+                          <Children>
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="22" SuggestedHeight="22" VerticalAlignment="Center" Sprite="General\Icons\Coin@2x" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="100" MarginLeft="28" Brush="Loa.Event.Body.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@ExceptionalGoldText" />
+                            <HintWidget DataSource="{GoldHint}" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="128" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                            <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="22" SuggestedHeight="22" MarginLeft="140" VerticalAlignment="Center" ImagePath="@PrestigeIconArt" DoNotAcceptEvents="true" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="100" MarginLeft="168" Brush="Loa.Event.Body.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@ExceptionalPrestigeText" />
+                            <HintWidget DataSource="{PrestigeHint}" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="128" MarginLeft="140" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                          </Children>
+                        </Widget>
+                        <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="76" MarginLeft="14" MarginRight="10" MarginTop="100" Brush="Loa.Event.Body.Text" Brush.FontSize="18" Brush.TextVerticalAlignment="Top" Text="@ExceptionalText" />
+                      </Children>
+                    </Widget>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="400" HorizontalAlignment="Right" Sprite="BlankWhiteSquare_9" Color="#1A120CFF" AlphaFactor="0.5">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" MarginLeft="14" MarginTop="8" Brush="Popup.Title.Text" Brush.FontSize="22" Brush.TextHorizontalAlignment="Left" Text="@SuccessHeaderText" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" MarginLeft="14" MarginTop="40" Brush="Loa.Camp.Plate.SubText" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Text="@SuccessWhenText" />
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="300" SuggestedHeight="26" MarginLeft="14" MarginTop="70">
+                          <Children>
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="22" SuggestedHeight="22" VerticalAlignment="Center" Sprite="General\Icons\Coin@2x" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="100" MarginLeft="28" Brush="Loa.Event.Body.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@SuccessGoldText" />
+                            <HintWidget DataSource="{GoldHint}" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="128" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                            <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="22" SuggestedHeight="22" MarginLeft="140" VerticalAlignment="Center" ImagePath="@PrestigeIconArt" DoNotAcceptEvents="true" />
+                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="100" MarginLeft="168" Brush="Loa.Event.Body.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@SuccessPrestigeText" />
+                            <HintWidget DataSource="{PrestigeHint}" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="128" MarginLeft="140" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                          </Children>
+                        </Widget>
+                        <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="76" MarginLeft="14" MarginRight="10" MarginTop="100" Brush="Loa.Event.Body.Text" Brush.FontSize="18" Brush.TextVerticalAlignment="Top" Text="@SuccessText" />
+                      </Children>
+                    </Widget>
+                  </Children>
+                </Widget>
+
+                <!-- Potential Failures: Failure, then the Dangers -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="820" SuggestedHeight="180" MarginTop="446" IsVisible="@IsFailuresTab">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="400" Sprite="BlankWhiteSquare_9" Color="#5A1E18FF" AlphaFactor="0.35">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" MarginLeft="14" MarginTop="8" Brush="Popup.Title.Text" Brush.FontSize="22" Brush.TextHorizontalAlignment="Left" Text="@FailureHeaderText" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" MarginLeft="14" MarginTop="40" Brush="Loa.Camp.Plate.SubText" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Text="@FailureWhenText" />
+                        <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="104" MarginLeft="14" MarginRight="10" MarginTop="70" Brush="Loa.Event.Body.Text" Brush.FontSize="17" Brush.TextVerticalAlignment="Top" Text="@FailureText" />
+                      </Children>
+                    </Widget>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="400" HorizontalAlignment="Right" Sprite="BlankWhiteSquare_9" Color="#1A120CFF" AlphaFactor="0.5">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" MarginLeft="14" MarginTop="8" Brush="Popup.Title.Text" Brush.FontSize="22" Brush.TextHorizontalAlignment="Left" Text="@DangerHeaderText" />
+                        <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="134" MarginLeft="14" MarginRight="10" MarginTop="40" Brush="Loa.Event.Body.Text" Brush.FontSize="17" Brush.TextVerticalAlignment="Top" Text="@DangerText" />
+                      </Children>
+                    </Widget>
+                  </Children>
+                </Widget>
+
+                <!-- Take Contract -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="280" SuggestedHeight="58" HorizontalAlignment="Right" MarginRight="10" VerticalAlignment="Bottom" MarginBottom="10">
+                  <Children>
+                    <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" IsEnabled="@CanTake" Command.Click="ExecuteTake">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Text="@TakeText" />
+                      </Children>
+                    </ButtonWidget>
+                    <HintWidget DataSource="{TakeHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                  </Children>
+                </Widget>
+
+              </Children>
+            </Widget>
+
+          </Children>
+        </Widget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

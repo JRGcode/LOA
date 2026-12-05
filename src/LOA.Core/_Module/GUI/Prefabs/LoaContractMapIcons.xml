@@ -37,6 +37,14 @@
                                   ImagePath="LOA/LoaArt/contracts/star" DoNotAcceptEvents="true" />
                   </ItemTemplate>
                 </ListPanel>
+                <!-- Batch 2 note 11: 2 or more offers in the town show their count on the badge's top right corner -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="28" SuggestedHeight="28" HorizontalAlignment="Right" MarginTop="2" MarginRight="2" IsVisible="@HasMore" DoNotAcceptEvents="true">
+                  <Children>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#3A1E10FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#E8C56FFF" DoNotAcceptEvents="true" />
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="18" Brush.FontColor="#F4E2B0FF" Text="@CountText" DoNotAcceptEvents="true" />
+                  </Children>
+                </Widget>
               </Children>
             </ButtonWidget>
           </ItemTemplate>

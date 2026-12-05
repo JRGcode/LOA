@@ -198,11 +198,24 @@ namespace LOA.Tests
         [Fact]
         public void EliteBandsAreUnlockOnly()
         {
-            var unlockOnly = Shipped.Bands.Entries.Where(e => !e.Value.Recruitable).Select(e => e.Value).ToList();
+            var elites = new[] { "loa:battanian_fian_champion", "loa:imperial_elite_cataphract", "loa:aserai_vanguard_faris",
+                "loa:khuzait_khans_guard", "loa:druzhinnik_champion", "loa:vlandian_banner_knight" };
+            foreach (var id in elites)
+            {
+                var band = Shipped.Bands.Find(id)!;
+                Assert.False(band.Recruitable);
+                Assert.Equal(4, band.Size);
+            }
+        }
 
-            Assert.Equal(6, unlockOnly.Count);
-            Assert.All(unlockOnly, t => Assert.Equal(4, t.Size));
-            Assert.Contains(unlockOnly, t => t.Id == "loa:khuzait_khans_guard");
+        [Fact]
+        public void SwordSistersUseUnlockOnlyBandsAndBothDecisionsLoad()
+        {
+            var bands = Shipped.Bands.Entries.Select(e => e.Value).Where(b => b.TroopId.StartsWith("sword_sisters_", StringComparison.Ordinal)).ToList();
+            Assert.Equal(4, bands.Count);
+            Assert.All(bands, b => Assert.False(b.Recruitable));
+            Assert.NotNull(Shipped.Decisions.Find("loa:sword_sisters_charter"));
+            Assert.NotNull(Shipped.Decisions.Find("loa:sword_sisters_veterans"));
         }
 
         private static ContentSet LoadShipped()

@@ -110,7 +110,7 @@
             resultText="{=loa_roadside_ambush_avoid_ok}You leave them waiting for a column that never comes."
             failText="{=loa_roadside_ambush_avoid_fail}They see you go and give chase.">
       <Check skill="Scouting" difficulty="55" />
-      <OnFailure><Effect type="spawn_party" spawn="loa:road_ambushers" days="2" /></OnFailure>
+      <OnFailure><Effect type="spawn_party" spawn="loa:dilemma_bandits" matchPlayer="true" days="3" /></OnFailure>
     </Option>
     <!-- C23: a trait option, open only to a devious captain. -->
     <Option id="bait" text="{=loa_roadside_ambush_bait}Leave a cart of wine on the road, and take them while they drink." trait="-honor" traitXp="10"
@@ -175,20 +175,25 @@
             resultText="{=loa_stranger_at_camp_away_ok}He finishes his stew and goes without a word." />
   </Event>
 
-  <Event id="loa:officers_quarrel" art="LOA/LoaArt/event/officers_quarrel" trigger="daily" category="loa:camp" weight="10" cooldownDays="40"
+  <Event id="loa:officers_quarrel" art="LOA/LoaArt/event/officers_quarrel" trigger="daily" category="loa:camp" weight="10" cooldownDays="40" actor="rival"
          title="{=loa_officers_quarrel_title}Words Around the Fire"
          text="{=loa_officers_quarrel_text}{RIVAL} and the men around them have been drinking, and someone has said something about cowardice. Knives are out by the time you arrive.">
     <ShowIf><Condition type="men_at_least" value="20" /></ShowIf>
     <Scope name="rival" pick="companion" />
+    <Pose who="actor" pose="aggressive" face="convo_furious" action="act_conversation_threat_point" />
     <Option id="calm" text="{=loa_officers_quarrel_calm}Step between them and talk them down." trait="mercy"
             resultText="{=loa_officers_quarrel_calm_ok}The knives go back in their sheaths. By morning they are laughing about it."
             failText="{=loa_officers_quarrel_calm_fail}They hear you out, but the bad blood stays.">
       <Check skill="Charm" difficulty="50" target="rival" />
+      <Pose who="actor" pose="normal" face="convo_relaxed_happy" reaction="positive" when="success" />
+      <Pose who="actor" face="convo_annoyed" when="failure" />
       <Effects><Effect type="change_relation" value="3" scope="rival" /></Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="5" source="{=loa_officers_quarrel_src}A quarrel in camp" /></OnFailure>
     </Option>
     <Option id="punish" text="{=loa_officers_quarrel_punish}Have them both flogged. Discipline first." trait="-mercy"
             resultText="{=loa_officers_quarrel_punish_ok}No one draws a knife in your camp again, though they look at you differently.">
+      <Pose who="player" pose="warrior" face="convo_very_stern" />
+      <Pose who="actor" pose="weary" face="convo_insulted" reaction="negative" />
       <Effects>
         <Effect type="change_relation" value="-5" scope="rival" />
         <Effect type="add_modifier" stat="party_morale" value="-3" days="5" source="{=loa_officers_quarrel_punish_src}A flogging in camp" />
@@ -198,6 +203,8 @@
     <Option id="oath" text="{=loa_officers_quarrel_oath}Remind them both of the oath they swore to the company." trait="honor" traitXp="10"
             resultText="{=loa_officers_quarrel_oath_ok}They know you keep your own word. Shamed, they shake hands in front of the whole camp.">
       <ShowIf><Condition type="trait_at_least" trait="honor" value="1" /></ShowIf>
+      <Pose who="player" pose="confident" />
+      <Pose who="actor" pose="demure" face="convo_grateful" reaction="positive" action="act_main_story_conspirator_kneel_down_1" />
       <Effects>
         <Effect type="change_relation" value="5" scope="rival" />
         <Effect type="add_modifier" stat="party_morale" value="3" days="5" source="{=loa_officers_quarrel_oath_src}An oath remembered" />
@@ -296,12 +303,15 @@
     </Option>
   </Event>
 
-  <Event id="loa:follower_request" art="LOA/LoaArt/event/follower_request" trigger="daily" category="loa:camp" weight="8" cooldownDays="50"
+  <Event id="loa:follower_request" art="LOA/LoaArt/event/follower_request" trigger="daily" category="loa:camp" weight="8" cooldownDays="50" actor="follower"
          title="{=loa_follower_request_title}A Favour Asked"
          text="{=loa_follower_request_text}{FOLLOWER} comes to you privately. Their family's village is on the brink, they say. A loan, a small one, would see them through the winter.">
     <Scope name="follower" pick="companion" />
+    <Pose who="actor" pose="nervous" face="convo_worried" />
     <Option id="give" text="{=loa_follower_request_give}Give the money, and call it a gift." trait="generosity" traitXp="20">
       <ValidIf><Condition type="gold_at_least" value="400" /></ValidIf>
+      <Pose who="player" face="convo_calm_friendly" />
+      <Pose who="actor" pose="normal" face="convo_grateful" reaction="positive" />
       <Effects>
         <Effect type="add_gold" value="-400" />
         <Effect type="change_relation" value="10" scope="follower" />
@@ -309,6 +319,7 @@
     </Option>
     <Option id="loan" text="{=loa_follower_request_loan}Lend it, to be paid back from their wages.">
       <ValidIf><Condition type="gold_at_least" value="400" /></ValidIf>
+      <Pose who="actor" pose="normal" face="convo_relaxed_happy" reaction="positive" />
       <Effects>
         <Effect type="add_gold" value="-200" />
         <Effect type="change_relation" value="3" scope="follower" />
@@ -316,6 +327,7 @@
     </Option>
     <Option id="refuse" text="{=loa_follower_request_refuse}Refuse. Everyone has a family in trouble." trait="-generosity"
             resultText="{=loa_follower_request_refuse_ok}They nod stiffly and go.">
+      <Pose who="actor" pose="closed" face="convo_dismayed" reaction="negative" />
       <Effects><Effect type="change_relation" value="-5" scope="follower" /></Effects>
     </Option>
   </Event>
@@ -340,7 +352,7 @@
             resultText="{=loa_artifact_old_owner_move_ok}He watches you go, muttering the old owner's name." />
   </Event>
 
-  <Event id="loa:artifact_rival_claim" art="LOA/LoaArt/event/artifact_rival_claim" trigger="settlement_entered" category="loa:artifact" weight="6" cooldownDays="120"
+  <Event id="loa:artifact_rival_claim" art="LOA/LoaArt/event/artifact_rival_claim" trigger="settlement_entered" category="loa:artifact" weight="6" cooldownDays="120" actor="claimant"
          title="{=loa_artifact_rival_claim_title}A Claim on Your Gear"
          text="{=loa_artifact_rival_claim_text}{CLAIMANT} confronts you in the street before a crowd. The famed piece you carry was stolen from their family, they say, and they want it back, or satisfaction.">
     <ShowIf>
@@ -348,10 +360,15 @@
       <Condition type="artifacts_at_least" value="1" />
     </ShowIf>
     <Scope name="claimant" pick="notable_here" />
+    <Pose who="actor" pose="aggressive" face="convo_angry" />
+    <Pose who="player" pose="closed" face="convo_stern" />
     <Option id="face_down" text="{=loa_artifact_rival_claim_face}Face them down in front of the crowd." trait="valor"
             resultText="{=loa_artifact_rival_claim_face_ok}They back away. The crowd remembers who stood their ground."
             failText="{=loa_artifact_rival_claim_face_fail}The crowd takes their side. You leave to jeers.">
       <Check skill="Charm" difficulty="55" target="claimant" />
+      <Pose who="player" pose="confident" face="convo_predatory" when="success" />
+      <Pose who="actor" pose="nervous" face="convo_beaten" reaction="negative" when="success" />
+      <Pose who="actor" pose="confident" face="convo_mocking_teasing" reaction="positive" action="act_taunt_01" when="failure" />
       <Effects>
         <Effect type="add_prestige" value="10" />
         <Effect type="change_relation" value="-10" scope="claimant" />
@@ -360,6 +377,7 @@
     </Option>
     <Option id="pay" text="{=loa_artifact_rival_claim_pay}Offer them gold for their trouble." trait="generosity">
       <ValidIf><Condition type="gold_at_least" value="500" /></ValidIf>
+      <Pose who="actor" pose="normal" face="convo_approving" reaction="positive" />
       <Effects>
         <Effect type="add_gold" value="-500" />
         <Effect type="change_relation" value="10" scope="claimant" />
@@ -367,6 +385,7 @@
     </Option>
     <Option id="ignore" text="{=loa_artifact_rival_claim_ignore}Walk past without a word."
             resultText="{=loa_artifact_rival_claim_ignore_ok}They shout after you, but do not follow.">
+      <Pose who="actor" face="convo_insulted" reaction="negative" />
       <Effects><Effect type="change_relation" value="-5" scope="claimant" /></Effects>
     </Option>
   </Event>
@@ -489,7 +508,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:contract_bonus" art="LOA/LoaArt/event/contract_bonus" trigger="contract_finished" category="loa:opportunity" weight="8" cooldownDays="30"
+  <Event id="loa:contract_bonus" art="LOA/LoaArt/event/contract_bonus" trigger="settlement_entered" category="loa:opportunity" weight="4" cooldownDays="30"
          title="{=loa_contract_bonus_title}A Grateful Patron"
          text="{=loa_contract_bonus_text}Word of your work has spread. A messenger finds you with a sealed letter from a minor noble who heard of the job and would like to hire you, if your price is fair.">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>

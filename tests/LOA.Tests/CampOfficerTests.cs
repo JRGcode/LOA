@@ -74,7 +74,8 @@ namespace LOA.Tests
             + "</Officer>\n"
             + "<Officer id=\"a:chronicler\" order=\"40\" skill=\"Charm\" upgrade=\"a:command\" tier=\"2\" name=\"{=a_ch}Chronicler\">\n"
             + "  <Modifier stat=\"contract_prestige\" min=\"0.02\" max=\"0.25\"/>\n"
-            + "</Officer>";
+            + "</Officer>"
+            + "<Officer id=\"a:messenger\" skill=\"Charm\" order=\"100\" messenger=\"true\" upgrade=\"a:command\" tier=\"1\" name=\"{=a_msg}Messenger\"/>";
 
         private const double Year = 84;
 
@@ -106,6 +107,24 @@ namespace LOA.Tests
         private float Percent(string stat) => _kit.Modifiers.Calculate(stat).PercentTotal;
 
         private CampOfficerTemplate Post(string id) => _camp.FindOfficer(id)!;
+
+        [Fact]
+        public void MessagingRequiresAnOpenPostAndAnAssignedAvailableOfficer()
+        {
+            var post = Post("a:messenger");
+            Assert.True(post.SendsMessages);
+            Assert.Empty(post.Modifiers);
+            Assert.False(_camp.CanSendMessages(post));
+
+            _camp.SetTier("a:command", 1);
+            Assert.False(_camp.CanSendMessages(post));
+            Assert.True(_camp.AssignOfficer(post.Id, "ulric").Ok);
+            Assert.True(_camp.CanSendMessages(post));
+            Assert.False(Service(officersEnabled: false).CanSendMessages(post));
+
+            _heroes.Away.Add("ulric");
+            Assert.False(_camp.CanSendMessages(post));
+        }
 
         // ---- Aptitude ----
 
@@ -284,7 +303,7 @@ namespace LOA.Tests
             Assert.True(_camp.IsPostOpen(Post("a:paymaster")));
             Assert.False(_camp.IsPostOpen(Post("a:forager")));
             Assert.False(_camp.IsPostOpen(Post("a:chronicler")));
-            Assert.Equal(new[] { "a:paymaster", "a:forager", "a:haggler", "a:chronicler" }, _camp.Officers.Select(o => o.Id).ToArray());
+            Assert.Equal(new[] { "a:paymaster", "a:forager", "a:haggler", "a:chronicler", "a:messenger" }, _camp.Officers.Select(o => o.Id).ToArray());
         }
 
         [Fact]

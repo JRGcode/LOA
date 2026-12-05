@@ -20,8 +20,12 @@ namespace LOA.Systems.Artifacts
     {
         private const string SystemName = ArtifactService.SystemName;
         private const string ArtifactsKey = "loa_artifacts";
+        private const string CommissionsKey = "loa_artifact_commissions";
+        private const string RequestsKey = "loa_artifact_commission_requests";
 
         private List<string>? _saved = new List<string>();
+        private List<string>? _savedCommissions = new List<string>();
+        private List<string>? _savedRequests = new List<string>();
         private bool? _applied;
         private bool _loggedTickFailure;
 
@@ -33,6 +37,7 @@ namespace LOA.Systems.Artifacts
             CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, OnHourlyTick);
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
             CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
+            CampaignEvents.ConversationEnded.AddNonSerializedListener(this, OnConversationEnded);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -43,10 +48,14 @@ namespace LOA.Systems.Artifacts
                 {
                     // Saved even with the switch off, so switching it back on finds them.
                     _saved = LoaServices.ArtifactState.Save();
+                    _savedCommissions = LoaServices.ArtifactCommissions.Save();
+                    _savedRequests = LoaServices.ArtifactCommissions.SaveRequests();
                 }
 
                 // A save from before C12 has no key, so the player owns no artifacts.
                 dataStore.SyncData(ArtifactsKey, ref _saved);
+                dataStore.SyncData(CommissionsKey, ref _savedCommissions);
+                dataStore.SyncData(RequestsKey, ref _savedRequests);
             }
             catch (Exception ex)
             {
@@ -59,6 +68,11 @@ namespace LOA.Systems.Artifacts
             try
             {
                 var skipped = LoaServices.ArtifactState.Load(_saved);
+                if (!LoaServices.ArtifactCommissions.Load(_savedCommissions))
+                {
+                    LoaLog.Warn(SystemName, "Skipped damaged artifact commission data in the save");
+                }
+                LoaServices.ArtifactCommissions.LoadRequests(_savedRequests);
                 if (skipped > 0)
                 {
                     LoaLog.Warn(SystemName, $"Skipped {skipped} damaged artifact line(s) in the save");
@@ -74,12 +88,31 @@ namespace LOA.Systems.Artifacts
             }
         }
 
+        private static void OnConversationEnded(IEnumerable<CharacterObject> characters)
+        {
+            try
+            {
+                if (ArtifactCommissions.Enabled)
+                {
+                    foreach (var (heroId, townId) in Adapters.CampaignCommissionHeroes.TavernWanderers(characters))
+                    {
+                        ArtifactCommissions.OfferFromTavern(heroId, townId);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(SystemName, "Could not record a tavern commission request", ex);
+            }
+        }
+
         private void OnHourlyTick()
         {
             try
             {
                 Sync(force: false);
                 TellFound();
+                ArtifactCommissions.Tick();
             }
             catch (Exception ex)
             {

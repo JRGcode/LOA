@@ -46,7 +46,7 @@ namespace LOA.Tests
             + "<Artifact id=\"a:helm_masterwork\" type=\"a:helm\" rarity=\"masterwork\"/>"
             + "<Artifact id=\"a:helm_famed\" type=\"a:helm\" rarity=\"famed\"/>"
             + "<Artifact id=\"a:helm_illustrious\" type=\"a:helm\" rarity=\"illustrious\"/>"
-            + "<Artifact id=\"a:wolf_helm\" type=\"a:helm\" rarity=\"famed\" name=\"{=a_wolf}The Wolf Helm\" item=\"battania_helmet_a\" art=\"T/art/wolf\">"
+            + "<Artifact id=\"a:wolf_helm\" type=\"a:helm\" rarity=\"famed\" name=\"{=a_wolf}The Wolf Helm\" story=\"{=a_wolf_story}Worn by a raider king.\" item=\"battania_helmet_a\" art=\"T/art/wolf\">"
             + "<Modifier stat=\"party_morale\" value=\"5\" kind=\"flat\"/>"
             + "<Modifier stat=\"party_speed\" value=\"0.05\"/>"
             + "</Artifact>"
@@ -79,8 +79,9 @@ namespace LOA.Tests
             return set;
         }
 
-        private ArtifactService Service(int seed = 7, bool enabled = true) => new ArtifactService(_state, _set.ArtifactTypes, _set.Artifacts, _set.ArtifactNames,
-            _world, _artifactWorld, _modifiers, _prestige, new SeededRandom(seed), _clock, null, enabled);
+        private ArtifactService Service(int seed = 7, bool enabled = true, double daysInYear = LoaServices.DefaultDaysInYear) =>
+            new ArtifactService(_state, _set.ArtifactTypes, _set.Artifacts, _set.ArtifactNames,
+                _world, _artifactWorld, _modifiers, _prestige, new SeededRandom(seed), _clock, null, enabled, daysInYear);
 
         private ArtifactInstance Grant(ArtifactService service, string id)
         {
@@ -121,6 +122,19 @@ namespace LOA.Tests
 
             Assert.True(set.ErrorCount > 0);
             Assert.All(set.Issues.Where(i => !i.IsWarning), i => Assert.Equal(4, i.Line));
+        }
+
+        [Fact]
+        public void AnArtifactCanCarryAStoryAndItsStoryOnlyRecordsWhenItWasFound()
+        {
+            // Batch 4 note 3.
+            Assert.Equal("{=a_wolf_story}Worn by a raider king.", _set.Artifacts.Find("a:wolf_helm")!.Story);
+            Assert.Null(_set.Artifacts.Find("a:helm_common")!.Story);
+
+            var service = Service();
+            var wolf = Grant(service, "a:wolf_helm");
+            Assert.Equal("{=a_wolf_story}Worn by a raider king.", service.StoryOf(wolf));
+            Assert.Equal(ArtifactEvents.Found, Assert.Single(wolf.History).Kind);
         }
 
         [Fact]
@@ -328,21 +342,23 @@ namespace LOA.Tests
         public void OnlyEquippedArtifactsWearAndABrokenOneGivesNothing()
         {
             var service = Service();
-            var worn = Grant(service, "a:wolf_helm");
+            var worn = Grant(service, "a:helm_common");
             var stored = Grant(service, "a:standard_common");
             service.Equip(worn.Id);
 
             service.DailyTick();
-            Assert.Equal(100f - ArtifactService.DailyWear, worn.Durability, 3);
+            var dailyWear = 100d / LoaServices.DefaultDaysInYear;
+            Assert.Equal(100d - dailyWear, worn.Durability, 3);
             Assert.Equal(100f, stored.Durability);
 
             service.BattleWear();
-            Assert.Equal(100f - ArtifactService.DailyWear - ArtifactService.BattleWearAmount, worn.Durability, 3);
+            Assert.Equal(100d - dailyWear - ArtifactService.BattleWearAmount, worn.Durability, 3);
 
             var broken = service.Wear(500f);
             Assert.Same(worn, Assert.Single(broken));
             Assert.True(worn.IsBroken);
-            Assert.Equal(ArtifactEvents.Broken, worn.History.Last().Kind);
+            // Batch 4 note 3: breaking, repairing and improving are not written into its story.
+            Assert.DoesNotContain(worn.History, h => h.Kind == ArtifactEvents.Broken);
             Assert.DoesNotContain(_modifiers.GetActive(), m => m.SourceId == ArtifactService.BonusSource(worn.Id));
             Assert.Empty(service.Wear(5f));
         }
@@ -358,6 +374,52 @@ namespace LOA.Tests
             service.Wear(10f);
 
             Assert.Equal(95f, helm.Durability, 3);
+        }
+
+        [Theory]
+        [InlineData("common", 1f, 84)]
+        [InlineData("masterwork", 0.5f, 420)]
+        [InlineData("famed", 0.25f, 1680)]
+        [InlineData("illustrious", 0.1f, 4200)]
+        public void ArtifactQualitySetsServiceLifeAndScalesBattleWear(string rarity, float battleFactor, int days)
+        {
+            var service = Service();
+            var helm = Grant(service, "a:helm_" + rarity);
+            Assert.Equal(days, service.RemainingServiceDays(helm));
+            service.Equip(helm.Id);
+            service.DailyTick();
+            service.BattleWear();
+
+            Assert.Equal(100d - 100d / days - ArtifactService.BattleWearAmount * battleFactor, helm.Durability, 4);
+            _modifiers.Add(new Modifier(StatKeys.ArtifactWear, -1f, ModifierKind.Percent, "test:wear", "{=!}Test"));
+            Assert.True(double.IsPositiveInfinity(service.RemainingServiceDays(helm)));
+        }
+
+        [Theory]
+        [InlineData("common", 84, 84)]
+        [InlineData("illustrious", 84, 4200)]
+        [InlineData("common", 24, 24)]
+        [InlineData("illustrious", 24, 1200)]
+        public void ArtifactBreaksOnTheForecastDayEvenAcrossReloads(string rarity, int yearLength, int lifespan)
+        {
+            var service = Service(daysInYear: yearLength);
+            var helm = Grant(service, "a:helm_" + rarity);
+            service.Equip(helm.Id);
+            Assert.Equal(lifespan, service.RemainingServiceDays(helm));
+            for (var days = 1; days < lifespan; days++)
+            {
+                Assert.Empty(service.DailyTick());
+                if (days == lifespan / 2)
+                {
+                    Assert.Equal(0, _state.Load(_state.Save()));
+                    helm = Assert.Single(service.Owned);
+                    Assert.Equal(lifespan - days, service.RemainingServiceDays(helm));
+                }
+            }
+
+            Assert.Equal(1d, service.RemainingServiceDays(helm));
+            Assert.Same(helm, Assert.Single(service.DailyTick()));
+            Assert.Equal(0d, service.RemainingServiceDays(helm));
         }
 
         [Fact]
@@ -397,7 +459,145 @@ namespace LOA.Tests
             Assert.Equal(250, done.Gold);
             Assert.Equal(50, _world.Gold["main_hero"]);
             Assert.Equal(100f, helm.Durability);
-            Assert.Equal(ArtifactEvents.Repaired, helm.History.Last().Kind);
+            Assert.DoesNotContain(helm.History, h => h.Kind == ArtifactEvents.Repaired);
+        }
+
+        // Improving with Prestige (batch 2 note 9)
+
+        [Fact]
+        public void ImprovingSpendsRisingPrestigeAndRaisesTheBonuses()
+        {
+            var service = Service();
+            var helm = Grant(service, "a:helm_common");
+            var first = helm.Bonuses[0].Value;
+            Assert.Equal(20, ArtifactService.ImproveCost(helm));
+
+            _artifactWorld.Town = false;
+            _prestige.Load(1000f);
+            Assert.Equal(ArtifactFailure.NotInTown, service.Improve(helm.Id).Failure);
+            _artifactWorld.Town = true;
+            _prestige.Load(10f);
+            Assert.Equal(ArtifactFailure.NotEnoughPrestige, service.Improve(helm.Id).Failure);
+            Assert.Equal(0, helm.Improvements);
+
+            _prestige.Load(1000f);
+            var done = service.Improve(helm.Id);
+            Assert.True(done.Ok);
+            Assert.Equal(20, done.Gold);
+            Assert.Equal(980f, _prestige.Amount, 3);
+            Assert.Equal(1, helm.Improvements);
+            Assert.DoesNotContain(helm.History, h => h.Kind == ArtifactEvents.Improved);
+            Assert.Equal(first * 1.15f, ArtifactService.BonusesOf(helm)[0].Value, 4);
+            Assert.Equal(first, helm.Bonuses[0].Value, 4);
+            Assert.Equal(40, ArtifactService.ImproveCost(helm));
+
+            Assert.True(service.Improve(helm.Id).Ok);
+            Assert.True(service.Improve(helm.Id).Ok);
+            Assert.Equal(ArtifactService.MaxImprovements, helm.Improvements);
+            Assert.Equal(0, ArtifactService.ImproveCost(helm));
+            Assert.Equal(ArtifactFailure.FullyImproved, service.Improve(helm.Id).Failure);
+            Assert.Equal(1000f - 20f - 40f - 60f, _prestige.Amount, 3);
+        }
+
+        [Fact]
+        public void AnEquippedImprovedArtifactAddsTheRaisedBonus()
+        {
+            var service = Service();
+            var helm = Grant(service, "a:helm_common");
+            Assert.True(service.Equip(helm.Id).Ok);
+            var stat = helm.Bonuses[0].Stat;
+            var before = _modifiers.Calculate(stat).ApplyTo(100f);
+            Assert.True(service.Improve(helm.Id, force: true).Ok);
+            var after = _modifiers.Calculate(stat).ApplyTo(100f);
+            Assert.NotEqual(before, after);
+        }
+
+        [Fact]
+        public void ImprovementsSurviveSaveAndOldLinesLoadAsNone()
+        {
+            var service = Service();
+            var helm = Grant(service, "a:helm_common");
+            Assert.True(service.Improve(helm.Id, force: true).Ok);
+            Assert.True(service.Improve(helm.Id, force: true).Ok);
+
+            var lines = _state.Save();
+            var copy = new ArtifactState();
+            Assert.Equal(0, copy.Load(lines));
+            Assert.Equal(2, copy.Find(helm.Id)!.Improvements);
+
+            var old = lines.Select(l => l.StartsWith("A|", StringComparison.Ordinal) ? l.Substring(0, l.LastIndexOf('|')) : l).ToList();
+            var fromOld = new ArtifactState();
+            Assert.Equal(0, fromOld.Load(old));
+            Assert.Equal(0, fromOld.Find(helm.Id)!.Improvements);
+        }
+
+        // Selling (the notes batch after C25)
+
+        [Fact]
+        public void TheSellPriceFollowsRarityAndTypeValueAndHalvesWhenBroken()
+        {
+            var set = _pack.Load(("Artifacts", Content.Replace("<ArtifactType id=\"a:standard\" slot=\"banner\"", "<ArtifactType id=\"a:standard\" slot=\"banner\" value=\"1.5\"")));
+            Assert.Equal(0, set.ErrorCount);
+            Assert.Equal(1.5f, set.ArtifactTypes.Find("a:standard")!.Value);
+            Assert.Equal(1f, set.ArtifactTypes.Find("a:helm")!.Value);
+
+            var service = new ArtifactService(_state, set.ArtifactTypes, set.Artifacts, set.ArtifactNames,
+                _world, _artifactWorld, _modifiers, _prestige, new SeededRandom(7), _clock, null, true);
+            var common = Grant(service, "a:helm_common");
+            Assert.Equal(500, service.SellPrice(common));
+            Assert.Equal(15000, service.SellPrice(Grant(service, "a:helm_masterwork")));
+            Assert.Equal(45000, service.SellPrice(Grant(service, "a:helm_famed")));
+            Assert.Equal(100000, service.SellPrice(Grant(service, "a:helm_illustrious")));
+            Assert.Equal(1000, service.SellPrice(Grant(service, "a:standard_common")));
+
+            common.Durability = 0f;
+            Assert.Equal(250, service.SellPrice(common));
+        }
+
+        [Theory]
+        [InlineData("abc")]
+        [InlineData("0")]
+        [InlineData("-1")]
+        [InlineData("101")]
+        public void ABadTypeValueIsAWarningAndCountsAsOne(string value)
+        {
+            var set = _pack.Load(("Artifacts", Content.Replace("<ArtifactType id=\"a:standard\" slot=\"banner\"", "<ArtifactType id=\"a:standard\" slot=\"banner\" value=\"" + value + "\"")));
+
+            Assert.Equal(0, set.ErrorCount);
+            Assert.Contains(set.Issues, i => i.IsWarning && i.Message.Contains("value"));
+            Assert.Equal(1f, set.ArtifactTypes.Find("a:standard")!.Value);
+        }
+
+        [Fact]
+        public void SellingNeedsATownThenPaysAndRemovesTheArtifact()
+        {
+            var service = Service();
+            var helm = Grant(service, "a:helm_common");
+            _world.Gold["main_hero"] = 50;
+
+            _artifactWorld.Town = false;
+            Assert.Equal(ArtifactFailure.NotInTownToSell, service.Sell(helm.Id).Failure);
+            Assert.NotNull(service.Find(helm.Id));
+
+            _artifactWorld.Town = true;
+            var done = service.Sell(helm.Id);
+            Assert.True(done.Ok);
+            Assert.Equal(500, done.Gold);
+            Assert.Equal(550, _world.Gold["main_hero"]);
+            Assert.Null(service.Find(helm.Id));
+            Assert.Equal(ArtifactFailure.NotFound, service.Sell(helm.Id).Failure);
+        }
+
+        [Theory]
+        [InlineData("test", true)]
+        [InlineData("contract", true)]
+        [InlineData("console", false)]
+        [InlineData("start:loa:noble", false)]
+        [InlineData("", false)]
+        [InlineData(null, false)]
+        public void OnlyAPlainSourceIsShownInTheStory(string? source, bool plain)
+        {
+            Assert.Equal(plain, ArtifactTexts.IsPlainSource(source));
         }
 
         [Fact]
@@ -622,8 +822,8 @@ namespace LOA.Tests
 
             Assert.Equal(9, set.ArtifactTypes.Entries.Count());
             Assert.Equal(ArtifactSlots.All.OrderBy(s => s), set.ArtifactTypes.Entries.Select(e => e.Value.Slot).Distinct().OrderBy(s => s));
-            Assert.Equal(34, set.Artifacts.Entries.Count());
-            Assert.Equal(7, set.Artifacts.Entries.Count(e => e.Value.IsUnique));
+            Assert.Equal(37, set.Artifacts.Entries.Count());
+            Assert.Equal(10, set.Artifacts.Entries.Count(e => e.Value.IsUnique));
 
             var state = new ArtifactState();
             var service = new ArtifactService(state, set.ArtifactTypes, set.Artifacts, set.ArtifactNames, _world, _artifactWorld, _modifiers, _prestige,

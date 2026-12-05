@@ -4,6 +4,7 @@ using System.Text;
 using LOA.Integration;
 using LOA.Services;
 using LOA.Systems.Bands;
+using LOA.UI.Contracts;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.GameMenus;
 using TaleWorlds.CampaignSystem.Settlements;
@@ -31,6 +32,10 @@ namespace LOA.Systems.Contracts
             starter.AddGameMenuOption(TownMenuId, "loa_town_contract_deliver", "{=loa_contract_deliver_label}{LOA_CONTRACT_DELIVER}",
                 args => CampMenu.Guard(() => DeliverCondition(args)),
                 args => CampMenu.Guard(DeliverAll),
+                index: 6);
+            starter.AddGameMenuOption(TownMenuId, "loa_town_contract_harder", "{=loa_contract_harder_option}{LOA_CONTRACT_HARDER}",
+                args => CampMenu.Guard(() => HarderCondition(args)),
+                args => CampMenu.Guard(AskHarder),
                 index: 6);
         }
 
@@ -111,6 +116,70 @@ namespace LOA.Systems.Contracts
             return true;
         }
 
+        // Batch 2 note 9: Prestige buys harder, better-paid work than the player's renown opens.
+        private static bool HarderCondition(MenuCallbackArgs args)
+        {
+            if (!Applies() || CurrentTown() is not Settlement town)
+            {
+                return false;
+            }
+
+            var service = LoaServices.Contracts;
+            var level = service.HarderWorkLevel();
+            if (level == 0)
+            {
+                return false;
+            }
+
+            var cost = service.HarderWorkCost();
+            MBTextManager.SetTextVariable("LOA_CONTRACT_HARDER", new TextObject("{=loa_contract_harder}Call on your name for harder work ({PRESTIGE} Prestige)")
+                .SetTextVariable("PRESTIGE", cost));
+            switch (service.CanAskHarderWork(town.StringId))
+            {
+                case HarderWorkBlock.BoardFull:
+                    args.IsEnabled = false;
+                    args.Tooltip = new TextObject("{=loa_contract_harder_full}The board here is full. Take or let lapse some of its work first.");
+                    break;
+                case HarderWorkBlock.NotEnoughPrestige:
+                    args.IsEnabled = false;
+                    args.Tooltip = new TextObject("{=loa_contract_harder_prestige}You need {PRESTIGE} Prestige. You have {HAVE}.")
+                        .SetTextVariable("PRESTIGE", cost).SetTextVariable("HAVE", LoaServices.Prestige.Whole);
+                    break;
+                case HarderWorkBlock.Cooldown:
+                    args.IsEnabled = false;
+                    args.Tooltip = new TextObject("{=loa_contract_harder_cooldown}Your name was called on too recently. You can call on it again in {DAYS} day(s), in any town.")
+                        .SetTextVariable("DAYS", service.HarderWorkDaysLeft());
+                    break;
+                case HarderWorkBlock.NoWork:
+                    return false;
+                default:
+                    args.Tooltip = new TextObject("{=loa_contract_harder_tooltip}Spend {PRESTIGE} Prestige to have the town's great men post a level {LEVEL} contract: harder than your renown has earned yet, with bigger enemies and better pay. You can do this once every {DAYS} days, across the map.")
+                        .SetTextVariable("PRESTIGE", cost).SetTextVariable("LEVEL", level).SetTextVariable("DAYS", ContractService.HarderWorkCooldownDays);
+                    break;
+            }
+
+            return true;
+        }
+
+        private static void AskHarder()
+        {
+            if (CurrentTown() is not Settlement town)
+            {
+                return;
+            }
+
+            var cost = LoaServices.Contracts.HarderWorkCost();
+            if (LoaServices.Contracts.AskHarderWork(town.StringId, out _) == null)
+            {
+                CampMenu.Message(new TextObject("{=loa_contract_harder_failed}No one here has harder work to give. Try another town."));
+                return;
+            }
+
+            CampMenu.Message(new TextObject("{=loa_contract_harder_done}You spend {PRESTIGE} Prestige letting the town know who you are. Harder work goes up on the board.")
+                .SetTextVariable("PRESTIGE", cost));
+            ShowBoard();
+        }
+
         private static void ShowBoard()
         {
             if (CurrentTown() is not Settlement town)
@@ -120,15 +189,16 @@ namespace LOA.Systems.Contracts
 
             var service = LoaServices.Contracts;
             var elements = new List<InquiryElement>();
+            var entries = new List<ContractBoardEntry>();
             var board = service.Board(town.StringId);
 
-            // C25: NPC companies that take an offer the player has looked at become rivals.
             service.State.MarkSeen(board.Select(o => o.Id));
             foreach (var offer in board)
             {
                 var quote = service.Quote(offer);
                 if (quote != null)
                 {
+                    entries.Add(new ContractBoardEntry(offer, quote));
                     elements.Add(new InquiryElement(offer.Id, ContractTexts.OfferLine(offer, quote), null, true, ContractTexts.OfferHint(offer, quote)));
                 }
             }
@@ -136,6 +206,16 @@ namespace LOA.Systems.Contracts
             if (elements.Count == 0)
             {
                 CampMenu.Message(new TextObject("{=loa_contract_board_none}No one here has work for your company now. Work is rare: look for it in other towns."));
+                return;
+            }
+
+            // The notes batch after C25: the CK3-style board window. The list below is the fallback if it can't open.
+            var canTake = service.CanAccept() == AcceptBlock.None;
+            var blocked = canTake ? null : new TextObject("{=loa_contract_board_full}You already hold {MAX} contracts. Finish or abandon one first.")
+                .SetTextVariable("MAX", ContractService.MaxActive).ToString();
+            if (ContractBoardView.TryOpen(new ContractBoardRequest(town.Name.ToString(), entries, canTake, blocked,
+                id => CampMenu.Guard(() => AcceptOffer(id)), () => { })))
+            {
                 return;
             }
 
@@ -154,11 +234,14 @@ namespace LOA.Systems.Contracts
 
         private static void Accept(List<InquiryElement> selected)
         {
-            if (selected.FirstOrDefault()?.Identifier is not string offerId)
+            if (selected.FirstOrDefault()?.Identifier is string offerId)
             {
-                return;
+                AcceptOffer(offerId);
             }
+        }
 
+        private static void AcceptOffer(string offerId)
+        {
             var service = LoaServices.Contracts;
             var result = service.Accept(offerId);
             if (result.Contract is not ActiveContract contract)

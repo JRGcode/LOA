@@ -79,6 +79,24 @@ namespace LOA.Adapters
             return hero?.CharacterObject == null ? null : CharacterCode.CreateFrom(hero.CharacterObject);
         }
 
+        /// <summary>
+        /// Batch 3: opens a hero's encyclopedia page over whatever screen is on top. False if there is no such hero.
+        /// Checked against refs/1.5.7: Hero.EncyclopediaLink and EncyclopediaManager.GoToLink(string), as HeroVM does;
+        /// EncyclopediaData puts its layer (order 310) on ScreenManager.TopScreen, above the camp screen's 203.
+        /// </summary>
+        public static bool OpenEncyclopedia(string heroId)
+        {
+            var hero = Find(heroId);
+            var manager = Campaign.Current?.EncyclopediaManager;
+            if (hero == null || manager == null)
+            {
+                return false;
+            }
+
+            manager.GoToLink(hero.EncyclopediaLink);
+            return true;
+        }
+
         private static bool Serves(Hero? hero) =>
             hero != null && hero != Hero.MainHero && hero.IsActive && !hero.IsPrisoner;
 

@@ -4,9 +4,11 @@
      Left: one scroll with the event's text and, straight under it, its options (up to four), each a wide button with
      its odds on the right and a tooltip of what it does. After a choice the options give way to the outcome: Success
      or Failure for a check, the result text, what changed, and Continue.
-     Right: the event's art (LoaArtWidget, Modules/LOA/LoaArt). On the placeholder art the player and the event's
-     actor stand in front of it as 3D characters with their banners (CharacterTableauWidget bound to a HeroViewModel,
-     as vanilla's Clan/ClanMembers.xml does), their names under them. An event with its own painting shows no figures.
+     Right: the event's art (LoaArtWidget, Modules/LOA/LoaArt). On the placeholder art, and on any art when the event
+     has an actor, the player and the actor stand in front of it as 3D characters with their banners
+     (CharacterTableauWidget bound to a HeroViewModel, as vanilla's Clan/ClanMembers.xml does), their names under them.
+     They hold their pose and play a reaction once (IdleAction, IdleFaceAnim, CustomAnimation).
+     PositionXOffset is bound to SlideOffset for entering, turning pages and leaving.
      The window is vanilla's Frame1Brush; text styles are in GUI/Brushes/LoaEvent.xml.
      Every container has a fixed size: a StretchToParent child of a ListPanel collapses to nothing. -->
 <Prefab>
@@ -14,7 +16,7 @@
     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.6">
       <Children>
 
-        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1500" SuggestedHeight="860" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1500" SuggestedHeight="860" HorizontalAlignment="Center" VerticalAlignment="Center" PositionXOffset="@SlideOffset">
           <Children>
             <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1Brush" />
 
@@ -23,11 +25,17 @@
               <Children>
                 <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@ArtPath" />
                 <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1.Border" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="316" SuggestedHeight="316" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="@HasPreviewArt">
+                  <Children>
+                    <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1Brush" />
+                    <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="256" SuggestedHeight="256" HorizontalAlignment="Center" VerticalAlignment="Center" ImagePath="@PreviewArtPath" />
+                  </Children>
+                </Widget>
 
                 <!-- The player, left -->
                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="380" SuggestedHeight="700" HorizontalAlignment="Left" VerticalAlignment="Bottom" ClipContents="true" IsVisible="@ShowFigures">
                   <Children>
-                    <CharacterTableauWidget DataSource="{Player}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="760" HorizontalAlignment="Center" VerticalAlignment="Bottom" PositionYOffset="60" BannerCodeText="@BannerCodeText" BodyProperties="@BodyProperties" CharStringId="@CharStringId" ClipContents="false" EquipmentCode="@EquipmentCode" IsFemale="@IsFemale" MountCreationKey="@MountCreationKey" StanceIndex="@StanceIndex" ArmorColor1="@ArmorColor1" ArmorColor2="@ArmorColor2" Race="@Race" IdleAction="@IdleAction" IdleFaceAnim="@IdleFaceAnim" DoNotUseCustomScale="true" IsEnabled="false" />
+                    <CharacterTableauWidget DataSource="{Player}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="760" HorizontalAlignment="Center" VerticalAlignment="Bottom" PositionYOffset="60" BannerCodeText="@BannerCodeText" BodyProperties="@BodyProperties" CharStringId="@CharStringId" ClipContents="false" EquipmentCode="@EquipmentCode" IsFemale="@IsFemale" MountCreationKey="@MountCreationKey" StanceIndex="@StanceIndex" ArmorColor1="@ArmorColor1" ArmorColor2="@ArmorColor2" Race="@Race" IdleAction="@IdleAction" IdleFaceAnim="@IdleFaceAnim" CustomAnimation="@CustomAnimation" IsPlayingCustomAnimations="@IsPlayingCustomAnimations" ShouldLoopCustomAnimation="@ShouldLoopCustomAnimation" DoNotUseCustomScale="true" IsEnabled="false" />
                     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" VerticalAlignment="Bottom" MarginBottom="14" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.55">
                       <Children>
                         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Event.Name.Text" Text="@PlayerNameText" />
@@ -39,7 +47,7 @@
                 <!-- The actor, right -->
                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="380" SuggestedHeight="700" HorizontalAlignment="Right" VerticalAlignment="Bottom" ClipContents="true" IsVisible="@ShowActor">
                   <Children>
-                    <CharacterTableauWidget DataSource="{Actor}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="760" HorizontalAlignment="Center" VerticalAlignment="Bottom" PositionYOffset="60" BannerCodeText="@BannerCodeText" BodyProperties="@BodyProperties" CharStringId="@CharStringId" ClipContents="false" EquipmentCode="@EquipmentCode" IsFemale="@IsFemale" MountCreationKey="@MountCreationKey" StanceIndex="@StanceIndex" ArmorColor1="@ArmorColor1" ArmorColor2="@ArmorColor2" Race="@Race" IdleAction="@IdleAction" IdleFaceAnim="@IdleFaceAnim" DoNotUseCustomScale="true" IsEnabled="false" />
+                    <CharacterTableauWidget DataSource="{Actor}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="760" HorizontalAlignment="Center" VerticalAlignment="Bottom" PositionYOffset="60" BannerCodeText="@BannerCodeText" BodyProperties="@BodyProperties" CharStringId="@CharStringId" ClipContents="false" EquipmentCode="@EquipmentCode" IsFemale="@IsFemale" MountCreationKey="@MountCreationKey" StanceIndex="@StanceIndex" ArmorColor1="@ArmorColor1" ArmorColor2="@ArmorColor2" Race="@Race" IdleAction="@IdleAction" IdleFaceAnim="@IdleFaceAnim" CustomAnimation="@CustomAnimation" IsPlayingCustomAnimations="@IsPlayingCustomAnimations" ShouldLoopCustomAnimation="@ShouldLoopCustomAnimation" DoNotUseCustomScale="true" IsEnabled="false" />
                     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" VerticalAlignment="Bottom" MarginBottom="14" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.55">
                       <Children>
                         <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Event.Name.Text" Text="@ActorNameText" />
@@ -89,19 +97,19 @@
                                   </Children>
                                 </ListPanel>
 
-                            <!-- The options -->
+                            <!-- The options. The words sit well inside the green button and wrap onto a second line (the notes batch after C25). -->
                             <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="626" MarginTop="26" IsVisible="@IsChoosing">
                               <Children>
                                 <ListPanel DataSource="{Options}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
                                   <ItemTemplate>
-                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="626" SuggestedHeight="64" MarginBottom="10">
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="626" SuggestedHeight="78" MarginBottom="10">
                                       <Children>
                                         <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" IsEnabled="@IsOptionEnabled" Command.Click="ExecuteChoose">
                                           <Children>
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="22" MarginRight="90" Brush="Loa.Event.Option.Text" Text="@OptionText" IsVisible="@IsPlain" />
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="22" MarginRight="90" Brush="Loa.Event.Option.Text" Brush.FontColor="#C9A0E8FF" Text="@OptionText" IsVisible="@IsFavour" />
-                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="22" MarginRight="90" Brush="Loa.Event.Option.Text" Brush.FontColor="#E8C16AFF" Text="@OptionText" IsVisible="@IsTraitOption" />
-                                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="80" HorizontalAlignment="Right" MarginRight="16" Brush="Loa.Event.Odds.Text" Text="@OddsText" IsVisible="@HasOdds" />
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="34" MarginRight="104" MarginTop="12" MarginBottom="12" Brush="Loa.Event.Option.Text" Brush.FontSize="19" Text="@OptionText" IsVisible="@IsPlain" />
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="34" MarginRight="104" MarginTop="12" MarginBottom="12" Brush="Loa.Event.Option.Text" Brush.FontSize="19" Brush.FontColor="#C9A0E8FF" Text="@OptionText" IsVisible="@IsFavour" />
+                                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="34" MarginRight="104" MarginTop="12" MarginBottom="12" Brush="Loa.Event.Option.Text" Brush.FontSize="19" Brush.FontColor="#E8C16AFF" Text="@OptionText" IsVisible="@IsTraitOption" />
+                                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="80" HorizontalAlignment="Right" MarginRight="26" Brush="Loa.Event.Odds.Text" Text="@OddsText" IsVisible="@HasOdds" />
                                             <HintWidget DataSource="{Hint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
                                           </Children>
                                         </ButtonWidget>

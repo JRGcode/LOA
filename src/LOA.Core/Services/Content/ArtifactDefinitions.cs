@@ -17,7 +17,7 @@ namespace LOA.Services.Content
     ///     &lt;Roll stat="party_speed" min="0.02" max="0.04"/&gt;
     ///   &lt;/ArtifactType&gt;
     ///   &lt;Artifact id="mypack:banner" type="mypack:war_banner" rarity="masterwork" [culture="battania"]
-    ///             [name="{=..}The Oak Standard"] [description=".."] [item="item_id"] [art=".."] [setting="calradia"]&gt;
+    ///             [name="{=..}The Oak Standard"] [description=".."] [story=".."] [item="item_id"] [art=".."] [setting="calradia"]&gt;
     ///     [&lt;Modifier stat="party_morale" value="8" kind="flat"/&gt;]
     ///   &lt;/Artifact&gt;
     ///   &lt;ArtifactNames id="mypack:battanian" culture="battania|any" [adjective="{=..}Battanian"] [mode="merge"]&gt;
@@ -42,11 +42,11 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownStats = new HashSet<string>(StatCatalog.Defaults.Select(s => s.Key), StringComparer.Ordinal);
 
-        private static readonly HashSet<string> TypeAttributes = new HashSet<string>(StringComparer.Ordinal) { "id", "mode", "slot", "name", "noun", "art", "setting" };
+        private static readonly HashSet<string> TypeAttributes = new HashSet<string>(StringComparer.Ordinal) { "id", "mode", "slot", "name", "noun", "art", "setting", "value", "illustriousDescription" };
 
         private static readonly HashSet<string> ArtifactAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "type", "rarity", "culture", "name", "description", "item", "art", "setting",
+            "id", "mode", "type", "rarity", "culture", "name", "description", "story", "item", "art", "setting",
         };
 
         private static readonly HashSet<string> NamesAttributes = new HashSet<string>(StringComparer.Ordinal) { "id", "mode", "culture", "adjective" };
@@ -80,14 +80,18 @@ namespace LOA.Services.Content
                         break;
                     }
 
+                    case ArtifactCommissionDefinitions.ElementName:
+                        ArtifactCommissionDefinitions.Load(element, file, line, pack, set);
+                        break;
+
                     default:
-                        set.AddIssue(new ContentIssue(file, line, $"<{element.Name.LocalName}> can't go in <{RootElement}>. Use <{TypeElement}>, <{ArtifactElement}> or <{NamesElement}>"));
+                        set.AddIssue(new ContentIssue(file, line, $"<{element.Name.LocalName}> can't go in <{RootElement}>"));
                         break;
                 }
             }
         }
 
-        private static void Apply<T>(ContentSet set, ContentRegistry<T> registry, LoadedPack pack, string id, ContentMode mode, T? value, string file, int line, List<ContentIssue> issues)
+        internal static void Apply<T>(ContentSet set, ContentRegistry<T> registry, LoadedPack pack, string id, ContentMode mode, T? value, string file, int line, List<ContentIssue> issues)
             where T : class
         {
             set.AddIssues(issues);
@@ -132,7 +136,7 @@ namespace LOA.Services.Content
             }
         }
 
-        private static bool ReadHeader(XElement element, string elementName, HashSet<string> known, string file, int line, List<ContentIssue> issues, out string id, out ContentMode mode, bool canMerge)
+        internal static bool ReadHeader(XElement element, string elementName, HashSet<string> known, string file, int line, List<ContentIssue> issues, out string id, out ContentMode mode, bool canMerge)
         {
             id = Attr(element, "id") ?? string.Empty;
             mode = ContentMode.Replace;
@@ -191,9 +195,27 @@ namespace LOA.Services.Content
             }
 
             var rolls = new List<ArtifactRoll>();
+            var lore = new List<ArtifactLore>();
             foreach (var child in element.Elements())
             {
                 var childLine = ScriptParser.LineOf(child);
+                if (child.Name.LocalName == "IllustriousLore")
+                {
+                    var adjective = Attr(child, "adjective");
+                    var word = Attr(child, "word");
+                    var description = Attr(child, "text");
+                    if (adjective == null || word == null || description == null || lore.Any(l => l.Adjective == adjective && l.Word == word))
+                    {
+                        issues.Add(new ContentIssue(file, childLine, $"{where}: <IllustriousLore> needs a unique adjective/word pair and description text"));
+                    }
+                    else
+                    {
+                        lore.Add(new ArtifactLore(adjective, word, description));
+                    }
+
+                    continue;
+                }
+
                 if (child.Name.LocalName != RollElement)
                 {
                     issues.Add(new ContentIssue(file, childLine, $"{where}: <{child.Name.LocalName}> can't go here. Use <{RollElement} stat=\"..\" min=\"..\" max=\"..\"/>"));
@@ -220,7 +242,16 @@ namespace LOA.Services.Content
             }
 
             var art = ContentArt.Read(element, where, file, line, issues);
-            return new ArtifactTypeTemplate(id, slot!, Attr(element, "name"), Attr(element, "noun"), art, rolls, Attr(element, "setting"), file, line);
+            var value = 1f;
+            var valueText = Attr(element, "value");
+            if (valueText != null && (!TryFloat(valueText, out value) || value <= 0f || value > 100f))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where} has value=\"{valueText}\"; it must be a number above 0 and at most 100. 1 was used", isWarning: true));
+                value = 1f;
+            }
+
+            return new ArtifactTypeTemplate(id, slot!, Attr(element, "name"), Attr(element, "noun"), art, rolls, Attr(element, "setting"), file, line, value,
+                Attr(element, "illustriousDescription"), lore);
         }
 
         private static ArtifactRoll? ReadRoll(XElement element, string where, string file, int line, List<ContentIssue> issues)
@@ -317,7 +348,7 @@ namespace LOA.Services.Content
             }
 
             var art = ContentArt.Read(element, where, file, line, issues);
-            return new ArtifactTemplate(id, type, rarity, culture, Attr(element, "name"), Attr(element, "description"), item, art, bonuses, Attr(element, "setting"), file, line);
+            return new ArtifactTemplate(id, type, rarity, culture, Attr(element, "name"), Attr(element, "description"), item, art, bonuses, Attr(element, "setting"), file, line, Attr(element, "story"));
         }
 
         private static ArtifactNameList? ReadNames(XElement element, string file, int line, List<ContentIssue> issues, out string id, out ContentMode mode)

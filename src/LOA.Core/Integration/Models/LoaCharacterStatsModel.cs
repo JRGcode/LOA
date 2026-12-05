@@ -25,17 +25,34 @@ namespace LOA.Integration.Models
         public override ExplainedNumber MaxHitpoints(CharacterObject character, bool includeDescriptions = false)
         {
             var result = BaseModel.MaxHitpoints(character, includeDescriptions);
-            if (character == null || !character.IsHero || !LoaServices.IsReady || character.HeroObject != Hero.MainHero)
+            if (character?.IsHero != true || character.HeroObject == null || !LoaServices.IsReady)
             {
                 return result;
             }
 
             try
             {
-                var breakdown = LoaServices.Modifiers.Calculate(StatKeys.HeroHitPoints);
-                if (!breakdown.IsEmpty)
+                var hero = character.HeroObject;
+                var stat = hero == Hero.MainHero ? StatKeys.HeroHitPoints
+                    : hero.IsPlayerCompanion ? StatKeys.CompanionHitPoints : null;
+                if (stat != null)
                 {
-                    LoaExplained.AddTo(ref result, breakdown);
+                    var breakdown = LoaServices.Modifiers.Calculate(stat);
+                    if (!breakdown.IsEmpty)
+                    {
+                        LoaExplained.AddTo(ref result, breakdown);
+                    }
+                }
+
+                // Combat officers: every hero riding with the player's party, the player included.
+                var main = TaleWorlds.CampaignSystem.Party.MobileParty.MainParty;
+                if (main != null && (hero == Hero.MainHero || hero.PartyBelongedTo == main))
+                {
+                    var party = LoaServices.Modifiers.Calculate(StatKeys.PartyHeroHitPoints);
+                    if (!party.IsEmpty)
+                    {
+                        LoaExplained.AddTo(ref result, party);
+                    }
                 }
             }
             catch (Exception ex)

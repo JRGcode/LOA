@@ -27,7 +27,7 @@ namespace LOA.Integration.Console
                 return NotSetUp;
             }
 
-            var text = new StringBuilder($"NPC adventurers {(service.Enabled ? "on" : "off")}: {service.Companies.Count} of at most {service.Cap}.");
+            var text = new StringBuilder($"NPC adventurers {(service.Enabled ? "on" : "off")}: {service.Companies.Count} (minimum {service.MinimumCompanies}, cap {service.Cap}).");
             foreach (var company in service.Companies)
             {
                 text.Append($"\n  {company.Id}{(company.DefinitionId.Length > 0 ? $" ({company.DefinitionId})" : string.Empty)}{(company.Met ? ", met" : string.Empty)}: {service.Describe(company)}");
@@ -67,7 +67,7 @@ namespace LOA.Integration.Console
             }
 
             var decision = service.Plan(company);
-            return $"{company.Id} chose {decision.Kind}{(decision.TownId != null ? " to " + decision.TownId : string.Empty)}{(decision.OfferId != null ? " for " + decision.OfferId : string.Empty)}. Now: {service.Describe(company)}";
+            return $"{company.Id} chose {decision.Kind}{(decision.TownId != null ? " to " + decision.TownId : string.Empty)}{(decision.JobId != null ? " for " + decision.JobId : string.Empty)}. Now: {service.Describe(company)}";
         });
 
         /// <summary>

@@ -43,6 +43,7 @@ namespace LOA.Systems.Events
         // The behaviour of the running campaign, for the frame tick and the console. Weak, so a left game can go.
         private static WeakReference<EventsBehavior>? _current;
         private static bool _tickFailed;
+        private bool _sessionLaunched;
 
         private List<string>? _savedEvents = new List<string>();
         private List<string>? _savedFlags = new List<string>();
@@ -113,7 +114,7 @@ namespace LOA.Systems.Events
             {
                 // Logged once, then it stays off for the session rather than failing every frame.
                 _tickFailed = true;
-                LoaLog.Error(SystemName, "The event window tick failed; events won't show until the game restarts", ex);
+                LoaLog.Error(SystemName, "The event window tick failed; events won't show until a campaign is next started or loaded", ex);
             }
         }
 
@@ -214,6 +215,13 @@ namespace LOA.Systems.Events
 
         private void FrameTick(float dt)
         {
+            // Nothing shows before OnSessionLaunched: while a new game is being set up the map, party and screens are
+            // half made, which is what threw at 17:59:22 in the batch 2 log.
+            if (!_sessionLaunched)
+            {
+                return;
+            }
+
             if (_showing)
             {
                 return;
@@ -235,11 +243,25 @@ namespace LOA.Systems.Events
                 }
 
                 _pending = next;
+                var owner = next.Owner;
+                const string contractPrefix = LOA.Systems.Contracts.ContractService.SpawnOwnerPrefix;
+                if (owner?.StartsWith(contractPrefix, StringComparison.Ordinal) == true)
+                {
+                    var contractId = owner.Substring(contractPrefix.Length);
+                    next.StillAvailable = () => LoaServices.Settings.ContractsEnabled
+                        && LoaServices.ContractState.Find(contractId) != null;
+                }
             }
 
             _freeSeconds += dt;
             if (_freeSeconds < DelaySeconds)
             {
+                return;
+            }
+
+            if (_pending.StillAvailable?.Invoke() == false)
+            {
+                DropPending();
                 return;
             }
 
@@ -335,6 +357,7 @@ namespace LOA.Systems.Events
 
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
+            _sessionLaunched = true;
             try
             {
                 _tickFailed = false;

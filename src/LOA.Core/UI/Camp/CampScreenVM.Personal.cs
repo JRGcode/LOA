@@ -33,6 +33,7 @@ namespace LOA.UI.Camp
         private bool _hasArtifacts;
         private CampArtifactDetailVM? _artifactDetail;
         private bool _hasArtifactDetail;
+        private MBBindingList<CampCommissionRequestVM> _commissionRequests = new MBBindingList<CampCommissionRequestVM>();
 
         // ---- Tabs and fixed labels ----
 
@@ -60,6 +61,12 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public bool HasArtifacts { get => _hasArtifacts; set => Set(ref _hasArtifacts, value, nameof(HasArtifacts)); }
         [DataSourceProperty] public CampArtifactDetailVM? ArtifactDetail { get => _artifactDetail; set => Set(ref _artifactDetail, value, nameof(ArtifactDetail)); }
         [DataSourceProperty] public bool HasArtifactDetail { get => _hasArtifactDetail; set => Set(ref _hasArtifactDetail, value, nameof(HasArtifactDetail)); }
+        [DataSourceProperty] public MBBindingList<CampCommissionRequestVM> CommissionRequests { get => _commissionRequests; set => Set(ref _commissionRequests, value, nameof(CommissionRequests)); }
+        [DataSourceProperty] public bool CommissionsOn => ArtifactCommissions.Enabled;
+        [DataSourceProperty] public bool HasCommissionRequests => CommissionRequests.Count > 0;
+        [DataSourceProperty] public string CommissionCountText => CommissionRequests.Count.ToString(CultureInfo.CurrentCulture);
+        [DataSourceProperty] public string CommissionHeaderText => new TextObject("{=loa_commission_requests_header}Artifact commissions").ToString();
+        [DataSourceProperty] public string NoCommissionRequestsText => new TextObject("{=loa_commission_requests_empty}No commission requests are waiting.").ToString();
 
         // ---- Actions ----
 
@@ -171,8 +178,72 @@ namespace LOA.UI.Camp
             }
 
             HasArtifactDetail = ArtifactDetail != null;
+
+            var requests = new MBBindingList<CampCommissionRequestVM>();
+            foreach (var request in ArtifactCommissions.Requests())
+            {
+                if (ArtifactCommissions.Profile(request) is ArtifactCommissionTemplate profile)
+                {
+                    requests.Add(new CampCommissionRequestVM(this, request, profile, service));
+                }
+            }
+
+            CommissionRequests = requests;
+            OnPropertyChanged(nameof(HasCommissionRequests));
+            OnPropertyChanged(nameof(CommissionCountText));
+            OnPropertyChanged(nameof(CommissionsOn));
         }
 
+    }
+
+    public sealed class CampCommissionRequestVM : ViewModel
+    {
+        private readonly CampScreenVM _screen;
+        private readonly ArtifactCommissionRequest _request;
+
+        internal CampCommissionRequestVM(CampScreenVM screen, ArtifactCommissionRequest request, ArtifactCommissionTemplate profile, ArtifactService service)
+        {
+            _screen = screen;
+            _request = request;
+            var type = service.FindType(profile.Type);
+            Art = type?.Art is string path && LoaArtCache.Exists(path) ? path : "LOA/LoaArt/artifact/default";
+            TitleText = new TextObject("{=loa_commission_request_type}{TYPE} · {RARITY}")
+                .SetTextVariable("TYPE", new TextObject(type?.Name ?? "{=loa_commission_unknown_type}artifact"))
+                .SetTextVariable("RARITY", ArtifactTexts.RarityName(profile.Target)).ToString();
+            var traveler = CampaignCommissionName(request);
+            TravelerText = new TextObject("{=loa_commission_request_route}{TRAVELER} → {DESTINATION} · {DAYS} days")
+                .SetTextVariable("TRAVELER", traveler).SetTextVariable("DESTINATION", new TextObject(profile.Destination))
+                .SetTextVariable("DAYS", profile.Days).ToString();
+            var expires = Math.Max(0, (int)Math.Ceiling(request.ExpiresDay - LoaServices.Clock.Now));
+            ExpiryText = new TextObject("{=loa_commission_request_expires}Expires in {DAYS}d").SetTextVariable("DAYS", expires).ToString();
+            FundText = new TextObject("{=loa_commission_request_fund}Fund · {GOLD} gold")
+                .SetTextVariable("GOLD", ArtifactExpedition.Quote(profile, request.Skill).ToString("N0", CultureInfo.CurrentCulture)).ToString();
+            var blocker = screen.PersonalBlocked is string reason ? new TextObject(reason) : ArtifactCommissions.FundBlocker(request);
+            CanFund = blocker == null;
+            FundHint = new HintViewModel(blocker ?? new TextObject("{=loa_commission_request_fund_hint}Pay up front and send the traveler. Their choices on the road affect what they find."));
+        }
+
+        private static string CampaignCommissionName(ArtifactCommissionRequest request)
+        {
+            var name = LOA.Adapters.CampaignCommissionHeroes.Name(request.HeroId);
+            return request.TavernTownId == null ? name
+                : new TextObject("{=loa_commission_request_tavern_traveler}{TRAVELER} of the {TOWN} tavern")
+                    .SetTextVariable("TRAVELER", name)
+                    .SetTextVariable("TOWN", LOA.Adapters.CampaignCommissionHeroes.TownName(request.TavernTownId)).ToString();
+        }
+
+        [DataSourceProperty] public string Art { get; }
+        [DataSourceProperty] public string TitleText { get; }
+        [DataSourceProperty] public string TravelerText { get; }
+        [DataSourceProperty] public string ExpiryText { get; }
+        [DataSourceProperty] public string FundText { get; }
+        [DataSourceProperty] public string DeclineText => new TextObject("{=loa_commission_decline}Decline").ToString();
+        [DataSourceProperty] public bool CanFund { get; }
+        [DataSourceProperty] public HintViewModel FundHint { get; }
+
+        public void ExecuteFund() => _screen.ActPersonal(() => ArtifactCommissions.Accept(_request));
+
+        public void ExecuteDecline() => _screen.ActPersonal(() => ArtifactCommissions.Decline(_request));
     }
 
     /// <summary>
@@ -307,7 +378,7 @@ namespace LOA.UI.Camp
         /// <summary>The hover text: name, rarity and slot, bonuses and durability.</summary>
         internal static string Summary(ArtifactInstance artifact, ArtifactService service)
         {
-            var bonuses = ArtifactTexts.Bonuses(artifact.Bonuses);
+            var bonuses = ArtifactTexts.Bonuses(ArtifactService.BonusesOf(artifact));
             return service.NameOf(artifact) + "\n" + Info(artifact)
                 + (bonuses.Length == 0 ? string.Empty : "\n" + bonuses)
                 + "\n" + new TextObject("{=loa_camp_screen_artifact_durability}Durability: {VALUE}").SetTextVariable("VALUE", ArtifactTexts.Durability(artifact)).ToString();
@@ -324,6 +395,8 @@ namespace LOA.UI.Camp
 
         private readonly CampScreenVM _screen;
         private readonly string _id;
+        private readonly int _price;
+        private readonly string _name;
 
         internal CampArtifactDetailVM(CampScreenVM screen, ArtifactInstance artifact, ArtifactService service, string? blocked)
         {
@@ -339,13 +412,13 @@ namespace LOA.UI.Camp
             IsMasterwork = rarity.IsMasterwork;
             IsFamed = rarity.IsFamed;
             IsIllustrious = rarity.IsIllustrious;
-            var description = service.DescriptionOf(artifact);
-            DescriptionText = description == null ? string.Empty : new TextObject(description).ToString();
+            DescriptionText = ArtifactTexts.Description(artifact, service);
 
             BonusHeaderText = new TextObject("{=loa_camp_screen_artifact_bonuses}While equipped").ToString();
-            var bonuses = ArtifactTexts.Bonuses(artifact.Bonuses);
+            var bonuses = ArtifactTexts.Bonuses(ArtifactService.BonusesOf(artifact));
             BonusText = bonuses.Length == 0 ? new TextObject("{=loa_camp_screen_artifact_no_bonuses}No bonuses.").ToString() : bonuses;
             DurabilityText = new TextObject("{=loa_camp_screen_artifact_durability}Durability: {VALUE}").SetTextVariable("VALUE", ArtifactTexts.Durability(artifact)).ToString();
+            ServiceLifeText = ArtifactTexts.ServiceLife(artifact, service);
             IsBroken = artifact.IsBroken;
             BrokenText = new TextObject("{=loa_camp_screen_artifact_broken}It is broken and gives nothing until a town's smiths repair it.").ToString();
             var fame = ArtifactRarities.Fame(artifact.Rarity);
@@ -388,8 +461,44 @@ namespace LOA.UI.Camp
             RepairHint = Hint(repairProblem
                 ?? new TextObject("{=loa_camp_screen_artifact_repair_tip}The town's smiths restore it to full for {GOLD} gold.").SetTextVariable("GOLD", cost).ToString());
 
+            // Batch 2 note 9: Prestige improves an artifact at a town's smiths.
+            var improveCost = ArtifactService.ImproveCost(artifact);
+            var prestige = LoaServices.Prestige.Whole;
+            var fully = artifact.Improvements >= ArtifactService.MaxImprovements;
+            var improveProblem = blocked
+                ?? (!service.Enabled ? ArtifactTexts.Failure(ArtifactFailure.Disabled).ToString() : null)
+                ?? (fully ? ArtifactTexts.Failure(ArtifactFailure.FullyImproved).ToString() : null)
+                ?? (!inTown ? new TextObject("{=loa_camp_screen_artifact_improve_town}Only a town's master smiths can improve artifacts.").ToString() : null)
+                ?? (prestige < improveCost ? ArtifactTexts.Failure(ArtifactFailure.NotEnoughPrestige).ToString() : null);
+            CanImprove = improveProblem == null;
+            ImproveText = fully
+                ? new TextObject("{=loa_camp_screen_artifact_improved_full}Fully improved").ToString()
+                : new TextObject("{=loa_camp_screen_artifact_improve}Improve {PRESTIGE} Prestige").SetTextVariable("PRESTIGE", improveCost).ToString();
+            ImproveHint = Hint(improveProblem
+                ?? new TextObject("{=loa_camp_screen_artifact_improve_tip}Master smiths raise every bonus by {STEP}% of its first size, for {PRESTIGE} Prestige. Improved {LEVEL} of {MAX} times; each costs more than the last.")
+                    .SetTextVariable("STEP", (int)Math.Round(ArtifactService.ImprovementStep * 100f)).SetTextVariable("PRESTIGE", improveCost)
+                    .SetTextVariable("LEVEL", artifact.Improvements).SetTextVariable("MAX", ArtifactService.MaxImprovements).ToString());
+
+            var price = service.SellPrice(artifact);
+            var sellProblem = blocked ?? (!inTown ? ArtifactTexts.Failure(ArtifactFailure.NotInTownToSell).ToString() : null);
+            CanSell = sellProblem == null;
+            SellText = new TextObject("{=loa_camp_screen_artifact_sell}Sell {GOLD}{GOLD_ICON}")
+                .SetTextVariable("GOLD", price).SetTextVariable("GOLD_ICON", BandTexts.GoldIcon).ToString();
+            SellHint = Hint(sellProblem
+                ?? new TextObject("{=loa_camp_screen_artifact_sell_tip}The town's merchants pay {GOLD} gold for it. It is gone for good.").SetTextVariable("GOLD", price).ToString());
+            _price = price;
+            _name = NameText;
+
             HistoryHeaderText = new TextObject("{=loa_camp_screen_artifact_history}Its story").ToString();
-            var lines = artifact.History.Skip(Math.Max(0, artifact.History.Count - HistoryLines)).Select(ArtifactTexts.HistoryLine);
+            // Batch 4 note 3: only when it was found, then its own story if it has one. Older saves also hold repairs,
+            // improvements and breaks; those are no longer shown.
+            var lines = artifact.History.Where(h => h.Kind == ArtifactEvents.Found).Take(HistoryLines).Select(ArtifactTexts.HistoryLine).ToList();
+            var story = service.StoryOf(artifact);
+            if (story != null)
+            {
+                lines.Add(new TextObject(story).ToString());
+            }
+
             HistoryText = string.Join("\n", lines);
         }
 
@@ -403,6 +512,7 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string DescriptionText { get; }
         [DataSourceProperty] public string BonusHeaderText { get; }
         [DataSourceProperty] public string BonusText { get; }
+        [DataSourceProperty] public string ServiceLifeText { get; }
         [DataSourceProperty] public string DurabilityText { get; }
         [DataSourceProperty] public bool IsBroken { get; }
         [DataSourceProperty] public string BrokenText { get; }
@@ -420,6 +530,12 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public bool CanRepair { get; }
         [DataSourceProperty] public string RepairText { get; }
         [DataSourceProperty] public HintViewModel RepairHint { get; }
+        [DataSourceProperty] public bool CanImprove { get; }
+        [DataSourceProperty] public string ImproveText { get; }
+        [DataSourceProperty] public HintViewModel ImproveHint { get; }
+        [DataSourceProperty] public bool CanSell { get; }
+        [DataSourceProperty] public string SellText { get; }
+        [DataSourceProperty] public HintViewModel SellHint { get; }
         [DataSourceProperty] public string HistoryHeaderText { get; }
         [DataSourceProperty] public string HistoryText { get; }
         [DataSourceProperty] public HintViewModel CloseHint => Hint(new TextObject("{=loa_camp_screen_close}Close").ToString());
@@ -455,6 +571,38 @@ namespace LOA.UI.Camp
                 var result = service.Repair(id);
                 CampMenu.Message(result.Ok ? ArtifactTexts.Repaired(result.Artifact!, result.Gold, service) : ArtifactTexts.Failure(result.Failure));
             });
+        }
+
+        public void ExecuteImprove()
+        {
+            var id = _id;
+            _screen.ActPersonal(() =>
+            {
+                var service = LoaServices.Artifacts;
+                var result = service.Improve(id);
+                CampMenu.Message(result.Ok ? ArtifactTexts.Improved(result.Artifact!, result.Gold, service) : ArtifactTexts.Failure(result.Failure));
+            });
+        }
+
+        /// <summary>Asks first: a sale can't be undone.</summary>
+        public void ExecuteSell()
+        {
+            var id = _id;
+            InformationManager.ShowInquiry(new InquiryData(
+                new TextObject("{=loa_camp_screen_artifact_sell_title}Sell an artifact").ToString(),
+                new TextObject("{=loa_camp_screen_artifact_sell_ask}Sell {NAME} to the town's merchants for {GOLD} gold? It is gone for good.")
+                    .SetTextVariable("NAME", _name).SetTextVariable("GOLD", _price).ToString(),
+                isAffirmativeOptionShown: true,
+                isNegativeOptionShown: true,
+                affirmativeText: new TextObject("{=loa_camp_screen_artifact_sell_yes}Sell").ToString(),
+                negativeText: new TextObject("{=loa_camp_cancel}Cancel").ToString(),
+                affirmativeAction: () => _screen.ActPersonal(() =>
+                {
+                    var service = LoaServices.Artifacts;
+                    var result = service.Sell(id);
+                    CampMenu.Message(result.Ok ? ArtifactTexts.Sold(result.Artifact!, result.Gold, service) : ArtifactTexts.Failure(result.Failure));
+                }),
+                negativeAction: () => { }));
         }
 
         public void ExecuteClose() => _screen.CloseArtifact();

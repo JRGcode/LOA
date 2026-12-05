@@ -82,15 +82,29 @@ namespace LOA.Services.Spawning
         /// <summary>Everyone in the player's party, heroes and wounded included.</summary>
         int PlayerPartySize { get; }
 
+        (int Ready, int TypicalTier) PlayerFightingForce { get; }
+
+        string? NearestHostileTown(MapPoint point);
+
         /// <summary>The party template's troops, each weighted by its stack size, or null if the game has no such template.</summary>
         IReadOnlyList<SpawnTroop>? PartyTemplateTroops(string templateId);
 
         bool TroopExists(string troopId);
 
+        int TroopTier(string troopId);
+
+        IReadOnlyList<string> TroopUpgrades(string troopId);
+
         bool BanditClanExists(string clanId);
 
         /// <summary>The nearest point a party can stand on.</summary>
         MapPoint AccessiblePoint(MapPoint point);
+
+        /// <summary>
+        /// Batch 3: true when a land party can stand at the point and the player can ride to it. The accessible point
+        /// near a coastal town can be on the sea's navigation mesh, where a land party sits out of reach.
+        /// </summary>
+        bool IsLand(MapPoint point);
 
         /// <summary>How far the point is from the centre of the nearest settlement of any kind, or float.MaxValue if there are none.</summary>
         float DistanceToNearestSettlement(MapPoint point);

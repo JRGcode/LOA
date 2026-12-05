@@ -48,19 +48,23 @@
     <xs:attribute name="target" type="ScopeName">
       <xs:annotation><xs:documentation>A scope whose traits also move the odds, the other way round.</xs:documentation></xs:annotation>
     </xs:attribute>
+    <xs:attribute name="subject" type="ScopeName">
+      <xs:annotation><xs:documentation>Hero scope whose skill is rolled. Defaults to the player.</xs:documentation></xs:annotation>
+    </xs:attribute>
     <xs:attribute name="traitStep" type="xs:nonNegativeInteger">
       <xs:annotation><xs:documentation>Percent per trait level, 0 to 25. 10 by default. The total from traits is capped at 25 either way.</xs:documentation></xs:annotation>
     </xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="EventOption">
-    <xs:all>
+    <xs:choice minOccurs="0" maxOccurs="unbounded">
       <xs:element name="ShowIf" type="ConditionList" minOccurs="0" />
       <xs:element name="ValidIf" type="ConditionList" minOccurs="0" />
       <xs:element name="Check" type="EventCheck" minOccurs="0" />
       <xs:element name="Effects" type="EffectList" minOccurs="0" />
       <xs:element name="OnFailure" type="EffectList" minOccurs="0" />
-    </xs:all>
+      <xs:element name="Pose" type="CharacterPose" minOccurs="0" />
+    </xs:choice>
     <xs:attribute name="id" type="ScopeName" use="required" />
     <xs:attribute name="text" type="xs:string" use="required" />
     <xs:attribute name="tooltip" type="xs:string" />
@@ -94,6 +98,7 @@
     <xs:sequence>
       <xs:element name="ShowIf" type="ConditionList" minOccurs="0" />
       <xs:element name="Scope" type="EventScope" minOccurs="0" maxOccurs="unbounded" />
+      <xs:element name="Pose" type="CharacterPose" minOccurs="0" maxOccurs="unbounded" />
       <xs:element name="Option" type="EventOption" minOccurs="0" maxOccurs="unbounded" />
     </xs:sequence>
     <xs:attribute name="id" type="ContentId" use="required" />

@@ -8,6 +8,7 @@ using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
 using LOA.Services.Spawning;
 using LOA.Systems.Contracts;
+using LOA.Systems.Events;
 using LOA.Systems.Prestige;
 using Xunit;
 
@@ -21,13 +22,18 @@ namespace LOA.Tests
         private readonly string _root = Path.Combine(Path.GetTempPath(), "loa_contract_tests_" + Guid.NewGuid().ToString("N"));
 
         /// <summary>Loads a contracts.xml whose body starts on line 3, with <see cref="Raiders"/> as the only spawn.</summary>
-        public ContentSet Load(string body, string spawns = Raiders)
+        public ContentSet Load(string body, string spawns = Raiders, string? events = null)
         {
             var source = new PackSource("ModA", Path.Combine(_root, "ModA", "ModuleData", "LOA"));
             Directory.CreateDirectory(source.Directory);
             File.WriteAllText(Path.Combine(source.Directory, PackManifest.FileName), "<LoaPack id=\"a\" apiVersion=\"1\"/>");
             File.WriteAllText(Path.Combine(source.Directory, "spawns.xml"), "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Spawns>\n" + spawns + "\n</Spawns>");
             File.WriteAllText(Path.Combine(source.Directory, "contracts.xml"), "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Contracts>\n" + body + "\n</Contracts>");
+            if (events != null)
+            {
+                File.WriteAllText(Path.Combine(source.Directory, "events.xml"), "<Events>" + events + "</Events>");
+            }
+
             return new ContentLoader(ScriptTypeRegistry.CreateDefault(), null).Load(new[] { source });
         }
 
@@ -78,7 +84,8 @@ namespace LOA.Tests
         public IReadOnlyList<string> TownVillages(string townId) => Villages.TryGetValue(townId, out var v) ? v : new List<string>();
 
         public bool HeroAlive(string heroId) =>
-            !Dead.Contains(heroId) && (Notables.Values.Any(n => n.Contains(heroId)) || Lords.ContainsValue(heroId) || Recipients.Contains(heroId));
+            !Dead.Contains(heroId) && (Notables.Values.Any(n => n.Contains(heroId)) || Lords.ContainsValue(heroId) || Recipients.Contains(heroId)
+                || HomeLords.Values.Any(l => l.Contains(heroId)));
 
         /// <summary>Lords who can take a missive (C10), with their places in <see cref="HeroPositions"/>.</summary>
         public List<string> Recipients { get; } = new List<string>();
@@ -102,7 +109,73 @@ namespace LOA.Tests
 
         public bool HostileToPlayer(string settlementId) => Hostile.Contains(settlementId);
 
+        public HashSet<(string From, string To)> BlockedRoutes { get; } = new HashSet<(string, string)>();
+
+        public float? LandRouteDistance(string fromTownId, string toTownId) =>
+            !BlockedRoutes.Contains((fromTownId, toTownId)) && Positions.TryGetValue(fromTownId, out var from)
+                && Positions.TryGetValue(toTownId, out var to) ? from.DistanceTo(to) : (float?)null;
+
         public IReadOnlyList<string> MissiveRecipients() => Recipients;
+
+        public List<string> Hideouts { get; } = new List<string>();
+
+        public List<string> Revealed { get; } = new List<string>();
+
+        public IReadOnlyList<string> InfestedHideouts() => Hideouts;
+
+        public bool HideoutInfested(string hideoutId) => Hideouts.Contains(hideoutId);
+
+        public void RevealHideout(string hideoutId) => Revealed.Add(hideoutId);
+
+        /// <summary>Kingdoms at war with each town's faction.</summary>
+        public Dictionary<string, List<string>> Enemies { get; } = new Dictionary<string, List<string>>();
+
+        public IReadOnlyList<string> TownEnemies(string townId) => Enemies.TryGetValue(townId, out var e) ? e : new List<string>();
+
+        public bool AtWar(string townId, string factionId) => TownEnemies(townId).Contains(factionId);
+
+        public bool PlayerInKingdom { get; set; }
+
+        public HashSet<string> PlayerWars { get; } = new HashSet<string>();
+
+        public bool PlayerAtWarWith(string factionId) => PlayerWars.Contains(factionId);
+
+        public void DeclarePlayerWar(string factionId) => PlayerWars.Add(factionId);
+
+        public void MakePlayerPeace(string factionId) => PlayerWars.Remove(factionId);
+
+        /// <summary>Other towns of each town's faction.</summary>
+        public Dictionary<string, List<string>> Kin { get; } = new Dictionary<string, List<string>>();
+
+        public IReadOnlyList<string> FactionTowns(string townId) => Kin.TryGetValue(townId, out var k) ? k : new List<string>();
+
+        public bool CanMakeVip { get; set; } = true;
+
+        public HashSet<string> Vips { get; } = new HashSet<string>();
+
+        public List<string> RemovedVips { get; } = new List<string>();
+
+        private int _vips;
+
+        public string? CreateVip(string townId)
+        {
+            if (!CanMakeVip)
+            {
+                return null;
+            }
+
+            var id = "vip_" + ++_vips;
+            Vips.Add(id);
+            return id;
+        }
+
+        public bool VipWithPlayer(string heroId) => Vips.Contains(heroId);
+
+        public void RemoveVip(string heroId)
+        {
+            Vips.Remove(heroId);
+            RemovedVips.Add(heroId);
+        }
 
         /// <summary>Each town's lord, if it has one the player can work for.</summary>
         public Dictionary<string, string> Lords { get; } = new Dictionary<string, string>();
@@ -119,9 +192,25 @@ namespace LOA.Tests
 
         public string? TownLord(string townId) => Lords.TryGetValue(townId, out var lord) ? lord : null;
 
+        public Dictionary<string, List<string>> HomeLords { get; } = new Dictionary<string, List<string>>();
+
+        public IReadOnlyList<string> TownHomeLords(string townId) => HomeLords.TryGetValue(townId, out var lords) ? lords : new List<string>();
+
         public bool IsLord(string heroId) => Lords.ContainsValue(heroId) || Recipients.Contains(heroId);
 
         public float HeroPower(string heroId) => Power.TryGetValue(heroId, out var p) ? p : 100;
+
+        public HashSet<string> Criminals { get; } = new HashSet<string>();
+
+        public bool IsCriminal(string heroId) => Criminals.Contains(heroId);
+
+        public List<(string Town, float Crime)> CrimeChanges { get; } = new List<(string, float)>();
+
+        public bool AddCrimeAtTown(string townId, float amount)
+        {
+            CrimeChanges.Add((townId, amount));
+            return true;
+        }
 
         public int ClanGold(string heroId) => ClanGolds.TryGetValue(heroId, out var g) ? g : 10000;
 
@@ -377,6 +466,8 @@ namespace LOA.Tests
             Assert.Equal(ContractTemplate.DefaultIcon(ContractType.BeatParties), markers[1].Sprite);
             Assert.Equal(ContractTemplate.DefaultArt(ContractType.Deliver), markers[0].Art);
             Assert.Equal(1, markers[1].Tier);
+            Assert.Equal(1, markers[0].Count);
+            Assert.Equal(2, markers[1].Count);
             Assert.Empty(ContractMapMarkers.Build(Array.Empty<ContractOffer>(), set.Contracts.Find));
         }
 
@@ -395,6 +486,8 @@ namespace LOA.Tests
             Assert.True(ContractMapMarkers.Changed(new[] { a }, new[] { new ContractMarker("town_a", "o1", "a:x", "S9") }));
             Assert.True(ContractMapMarkers.Changed(new[] { a }, new[] { new ContractMarker("town_a", "o1", "a:x", "S1", "LOA/x") }));
             Assert.True(ContractMapMarkers.Changed(new[] { a }, new[] { new ContractMarker("town_a", "o1", "a:x", "S1", null, 2) }));
+            Assert.True(ContractMapMarkers.Changed(new[] { a }, new[] { new ContractMarker("town_a", "o1", "a:x", "S1", null, 0, 3) }));
+            Assert.Equal(1, new ContractMarker("t", "o", "a:x", "S", null, 0, 0).Count);
             Assert.Equal(ContractMarker.MaxStars, new ContractMarker("t", "o", "a:x", "S", null, 9).Tier);
             Assert.Equal(0, new ContractMarker("t", "o", "a:x", "S", null, -1).Tier);
         }
@@ -444,6 +537,7 @@ namespace LOA.Tests
 
         public ContractServiceTests()
         {
+            _parties.CultureTroops["town_a"] = new List<SpawnTroop> { new SpawnTroop("bandit_chief", 1) };
             _modifiers = new ModifierService(_clock);
             _state.Ended += e => _ends.Add(e);
             _registry.Ended += (r, reason) =>
@@ -585,11 +679,11 @@ namespace LOA.Tests
         }
 
         [Theory]
-        [InlineData(3, 2)]
-        [InlineData(10, 2)]
-        [InlineData(15, 3)]
-        [InlineData(52, 10)]
-        public void TheMapHoldsOneOfferForEveryFiveTownsAndAtLeastTwo(int towns, int cap)
+        [InlineData(3, 6)]
+        [InlineData(10, 6)]
+        [InlineData(15, 7)]
+        [InlineData(52, 26)]
+        public void TheMapHoldsOneOfferForEveryTwoTownsAndAtLeastSix(int towns, int cap)
         {
             Use(Always);
             Towns(towns);
@@ -597,21 +691,22 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void PostingStopsAtTheMapCapWithOneOfferPerTown()
+        public void PostingStopsAtTheMapCapWithAtMostThreeOffersPerTown()
         {
             Use(Always);
             Towns(12);
 
-            Assert.Equal(2, Service().PostDaily());
+            // The five towns nearest the player post one a day each, until the map holds its cap of six.
+            Assert.Equal(ContractService.NearOfferTowns, Service().PostDaily());
+            Assert.Equal(1, Service().PostDaily());
             Assert.Equal(0, Service().PostDaily());
 
-            Assert.Equal(2, _state.Offers.Count);
-            Assert.Equal(2, _state.Offers.Select(o => o.TownId).Distinct().Count());
+            Assert.Equal(6, _state.Offers.Count);
+            Assert.All(_state.Offers.GroupBy(o => o.TownId), g => Assert.True(g.Count() <= ContractService.MaxOffersPerTown));
 
-            // Once they lapse, other towns get their turn.
+            // Once they lapse, the towns post again.
             _clock.Now += ContractService.OfferDays;
-            Assert.Equal(2, Service().PostDaily());
-            Assert.Equal(2, _state.Offers.Count);
+            Assert.Equal(ContractService.NearOfferTowns, Service().PostDaily());
         }
 
         [Fact]
@@ -648,12 +743,12 @@ namespace LOA.Tests
         {
             Use(Always);
             TownsInARow(20);
-            _world.PlayerPos = new MapPoint(41, 0); // nearest: town_4, town_5, town_3
+            _world.PlayerPos = new MapPoint(41, 0); // nearest five: town_4, town_5, town_3, town_6, town_2
 
             for (var day = 0; day < 30; day++)
             {
                 Service().PostDaily();
-                Assert.All(_state.Offers, o => Assert.Contains(o.TownId, new[] { "town_3", "town_4", "town_5" }));
+                Assert.All(_state.Offers, o => Assert.Contains(o.TownId, new[] { "town_2", "town_3", "town_4", "town_5", "town_6" }));
                 _state.ClearOffers();
             }
         }
@@ -665,9 +760,9 @@ namespace LOA.Tests
             TownsInARow(20);
             _world.PlayerPos = new MapPoint(0, 0);
             Service().PostDaily();
-            Assert.Equal(3, _state.Offers.Count);
+            Assert.Equal(ContractService.NearOfferTowns, _state.Offers.Count);
 
-            // Still among the six nearest: kept.
+            // Still among the ten nearest: kept.
             _world.PlayerPos = new MapPoint(30, 0);
             Service().PostDaily();
             Assert.Contains(_state.Offers, o => o.TownId == "town_0");
@@ -686,7 +781,7 @@ namespace LOA.Tests
             TownsInARow(20);
             _world.Renown = 1000;
             _world.PlayerPos = new MapPoint(0, 0);
-            var near = new[] { "town_0", "town_1", "town_2" };
+            var near = new[] { "town_0", "town_1", "town_2", "town_3", "town_4" };
 
             ContractOffer? far = null;
             for (var day = 0; day < 300 && far == null; day++)
@@ -709,6 +804,82 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void ATownBoardHoldsUpToThreeOffers()
+        {
+            Use(Always);
+            Towns(1);
+
+            for (var day = 0; day < 10; day++)
+            {
+                Service().PostDaily();
+            }
+
+            Assert.Equal(ContractService.MaxOffersPerTown, _state.OffersIn("town_0").Count);
+        }
+
+        [Fact]
+        public void EnteringATownAfterLongAwayPostsWorkThereAndNearby()
+        {
+            Use(Always);
+            TownsInARow(20);
+            _world.PlayerPos = new MapPoint(100, 0);
+
+            // A first visit posts 1 to 3 offers, the first in the town itself, the rest in its nearest towns.
+            var posted = Service().OnTownEntered("town_10");
+            Assert.InRange(posted, 1, ContractService.MaxVisitOffers);
+            Assert.NotEmpty(_state.OffersIn("town_10"));
+            Assert.All(_state.Offers, o => Assert.Contains(o.TownId, new[] { "town_8", "town_9", "town_10", "town_11", "town_12" }));
+            Assert.Equal(_clock.Now, _state.LastVisit("town_10"));
+
+            // Back within the visit days: nothing new.
+            _clock.Now += ContractService.DefaultVisitDays - 1;
+            Assert.Equal(0, Service().OnTownEntered("town_10"));
+
+            // Away long enough since the last visit: new work.
+            _clock.Now += ContractService.DefaultVisitDays;
+            Assert.InRange(Service().OnTownEntered("town_10"), 1, ContractService.MaxVisitOffers);
+        }
+
+        [Fact]
+        public void EveryVisitPostsWorkWhenTheSettingIsZero()
+        {
+            Use(Always);
+            TownsInARow(20);
+            var service = Service();
+            service.VisitDays = 0;
+
+            Assert.True(service.OnTownEntered("town_10") > 0);
+            _state.ClearOffers();
+            Assert.True(service.OnTownEntered("town_10") > 0);
+            Assert.Equal(0, service.OnTownEntered("village_1"));
+        }
+
+        [Fact]
+        public void VisitsSurviveASaveAndLoad()
+        {
+            Use(Always);
+            TownsInARow(3);
+            _clock.Now = 42.5;
+            Service().OnTownEntered("town_1");
+
+            var loaded = new ContractState();
+            loaded.Load(_state.Save());
+
+            Assert.Equal(42.5, loaded.LastVisit("town_1"));
+            Assert.Null(loaded.LastVisit("town_2"));
+        }
+
+        [Fact]
+        public void ALordWhoseHomeIsTheTownCanGiveWorkThere()
+        {
+            Use("<Contract id=\"a:lord\" type=\"beat_parties\" spawn=\"a:raiders\" givers=\"lord\" target=\"town\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"500\" parties=\"2\"/></Contract>");
+            Assert.Empty(Service().Refresh("town_a"));
+            _world.HomeLords["town_a"] = new List<string> { "home_lord" };
+
+            Assert.Equal("home_lord", Post().GiverId);
+        }
+
+        [Fact]
         public void WithoutAPlayerPlaceEveryTownMayPost()
         {
             Use(Always);
@@ -727,6 +898,36 @@ namespace LOA.Tests
 
         private readonly FakeSettlementWorld _settlements = new FakeSettlementWorld();
         private readonly ScriptTestKit _kit = new ScriptTestKit();
+
+        [Fact]
+        public void AcceptanceQueuesOneChallengeWithTheContractScopes()
+        {
+            var contract = Clear.Replace("</Contract>", "<OnAccept><Effect type=\"start_event\" event=\"a:trial\"/></OnAccept></Contract>");
+            _set = _pack.Load(contract, events: "<Event id=\"a:trial\" title=\"{=a_title}Trial\" text=\"{=a_body}Trial\" trigger=\"followup\">"
+                + "<Option id=\"try\" text=\"{=a_option}Try\"><Check skill=\"Roguery\" difficulty=\"70\"/></Option></Event>");
+            Assert.True(_set.ErrorCount == 0, string.Join(Environment.NewLine, _set.Issues));
+            var queue = new EventState();
+            var events = new EventService(_set.Events, _set.EventCategories, queue, new SeededRandom(13), _clock, id => _kit.Context(id));
+            var service = new ContractService(_state, _set.Contracts, _world, _journal, Spawner(), _prestige, _modifiers,
+                new SeededRandom(14), _clock, _purpose, id =>
+                {
+                    var context = _kit.Context(id);
+                    context.Events = events;
+                    return context;
+                });
+            Assert.False(service.StartDirect("a:clear", 5, "town_a").Ok);
+            Assert.Empty(queue.Queue);
+            var result = service.StartDirect("a:clear", 1, "town_a");
+            Assert.True(result.Ok, result.Error);
+            var active = result.Contract!;
+
+            var queued = Assert.Single(queue.Queue);
+            Assert.Equal(active.SpawnOwner, queued.Owner);
+            Assert.Equal(active.GiverId, queued.Heroes["giver"]);
+            Assert.Equal(active.TownId, queued.Settlements["town"]);
+            Assert.Equal(active.TargetId, queued.Settlements["target"]);
+            Assert.Equal("a:trial", queued.EventId);
+        }
 
         private ContractService Scripted() =>
             new ContractService(_state, _set.Contracts, _world, _journal, Spawner(), _prestige, _modifiers, new SeededRandom(_seed++), _clock, _purpose,
@@ -840,7 +1041,8 @@ namespace LOA.Tests
 
             Assert.Equal(5, _world.Items["grain"]);
             Assert.Equal(ContractOutcome.Succeeded, Assert.Single(_ends).Outcome);
-            Assert.Equal(500, _world.Gold);
+            // Handed over at once: an exceptional success, 500 × 1.5.
+            Assert.Equal(750, _world.Gold);
             Assert.Equal(60f, _settlements.Stats["town_a"][SettlementStat.Food], 3);
             Assert.NotNull(Scripted().Deliver(contract.Id));
         }
@@ -881,6 +1083,151 @@ namespace LOA.Tests
             Assert.InRange(twos / (double)tiers.Count, 0.55, 0.78); // weights 1 and 2: about two in three
             _world.Renown = 99;
             Assert.All(Service().Refresh("town_a"), o => Assert.Equal(1, o.Tier));
+        }
+
+        [Fact]
+        public void PrestigeBuysATierAboveWhatRenownOpens()
+        {
+            Use();
+            var service = Service();
+            Assert.Equal(2, service.HarderWorkLevel());
+            Assert.Equal(2 * ContractService.HarderWorkPrestigePerLevel, service.HarderWorkCost());
+
+            _prestige.Load(50f);
+            Assert.Null(service.AskHarderWork("town_a", out var block));
+            Assert.Equal(HarderWorkBlock.NotEnoughPrestige, block);
+            Assert.Equal(50f, _prestige.Amount, 3);
+
+            _prestige.Load(500f);
+            var offer = Service().AskHarderWork("town_a", out block);
+            Assert.NotNull(offer);
+            Assert.Equal(HarderWorkBlock.None, block);
+            Assert.Equal(2, offer!.Tier);
+            Assert.Equal(500f - (2 * ContractService.HarderWorkPrestigePerLevel), _prestige.Amount, 3);
+
+            // Once renown opens every tier, the highest is what Prestige buys.
+            _world.Renown = 100;
+            Assert.Equal(2, Service().HarderWorkLevel());
+            Assert.Equal(HarderWorkBlock.NoWork, Service().CanAskHarderWork("not_a_town"));
+        }
+
+        [Fact]
+        public void HarderWorkNeedsRoomOnTheBoard()
+        {
+            Use();
+            _prestige.Load(5000f);
+            for (var i = 0; i < ContractService.MaxOffersPerTown; i++)
+            {
+                Assert.NotNull(Service().AskHarderWork("town_a", out _));
+                _state.LastHarderDay = null; // past the cooldown, without the offers lapsing
+            }
+
+            Assert.Null(Service().AskHarderWork("town_a", out var block));
+            Assert.Equal(HarderWorkBlock.BoardFull, block);
+        }
+
+        [Fact]
+        public void HarderWorkCostsThreeTimesAndRestsFifteenDaysAcrossTheMap()
+        {
+            // Batch 3: 120 Prestige a level, then 15 days before the player can call on their name in any town.
+            Use();
+            _world.Notables["town_b"] = new List<string> { "notable_b" };
+            _prestige.Load(5000f);
+            Assert.Equal(120, ContractService.HarderWorkPrestigePerLevel);
+            Assert.NotNull(Service().AskHarderWork("town_a", out _));
+
+            _clock.Now += ContractService.HarderWorkCooldownDays - 1;
+            Assert.Equal(HarderWorkBlock.Cooldown, Service().CanAskHarderWork("town_b"));
+            Assert.Equal(1, Service().HarderWorkDaysLeft());
+            Assert.Null(Service().AskHarderWork("town_b", out var block));
+            Assert.Equal(HarderWorkBlock.Cooldown, block);
+
+            _clock.Now += 1;
+            Assert.Equal(0, Service().HarderWorkDaysLeft());
+            Assert.Equal(HarderWorkBlock.None, Service().CanAskHarderWork("town_b"));
+            Assert.NotNull(Service().AskHarderWork("town_a", out _));
+        }
+
+        [Fact]
+        public void TheHarderWorkCooldownIsSaved()
+        {
+            _state.LastHarderDay = 42.5d;
+            var loaded = new ContractState();
+            Assert.Equal(0, loaded.Load(_state.Save()));
+            Assert.Equal(42.5d, loaded.LastHarderDay);
+            Assert.Null(new ContractState().LastHarderDay);
+        }
+
+        [Fact]
+        public void TheSucceededCountIsSavedAndOldSavesStartAtZero()
+        {
+            // Batch 4 note 5: a D|count line; a save from before it has none.
+            Assert.DoesNotContain(_state.Save(), l => l.StartsWith("D|", StringComparison.Ordinal));
+            _state.Succeeded = 37;
+            var loaded = new ContractState();
+            Assert.Equal(0, loaded.Load(_state.Save()));
+            Assert.Equal(37, loaded.Succeeded);
+            Assert.Equal(0, new ContractState().Succeeded);
+            loaded.Clear();
+            Assert.Equal(0, loaded.Succeeded);
+        }
+
+        [Fact]
+        public void CriminalWorkComesOnlyFromCriminals()
+        {
+            // Batch 3: givers="criminal" is gang leaders and notables of bad character; the adapter decides who is one.
+            Use(Clear.Replace("days=\"10\"", "days=\"10\" givers=\"criminal\""));
+            _world.Criminals.Add("notable_3");
+            for (var i = 0; i < 50; i++)
+            {
+                Assert.Equal("notable_3", Assert.Single(Service().Refresh("town_a")).GiverId);
+            }
+
+            _world.Criminals.Clear();
+            Assert.Empty(Service().Refresh("town_a"));
+        }
+
+        [Fact]
+        public void CriminalsAreNotCountedTwice()
+        {
+            Use(Clear.Replace("days=\"10\"", "days=\"10\" givers=\"notable criminal\""));
+            _world.Notables["town_a"] = new List<string> { "boss" };
+            _world.Criminals.Add("boss");
+            Assert.Equal("boss", Assert.Single(Service().Refresh("town_a")).GiverId);
+        }
+
+        [Theory]
+        [InlineData("criminal", true, true)]
+        [InlineData("notable criminal", true, true)]
+        [InlineData("notable criminal", false, false)]
+        [InlineData("notable", true, false)]
+        public void CrimeAppliesOnceForAcceptedCriminalWorkInThePostingTown(string givers, bool criminalGiver, bool addsCrime)
+        {
+            Use(Clear.Replace("days=\"10\"", $"days=\"10\" givers=\"{givers}\""));
+            _world.Notables["town_a"] = new List<string> { "boss" };
+            if (criminalGiver)
+            {
+                _world.Criminals.Add("boss");
+            }
+
+            var offer = Post();
+            Assert.NotEqual(offer.TownId, offer.TargetId);
+            Assert.Equal(addsCrime, Service().Quote(offer)!.AddsCrime);
+            _parties.CreateFailure = "no room";
+            Assert.False(Service().Accept(offer.Id).Ok);
+            Assert.Empty(_world.CrimeChanges);
+
+            _parties.CreateFailure = null;
+            Assert.True(Service().Accept(offer.Id).Ok);
+            Assert.False(Service().Accept(offer.Id).Ok);
+            if (addsCrime)
+            {
+                Assert.Equal(("town_a", (float)ContractService.CriminalAcceptanceCrime), Assert.Single(_world.CrimeChanges));
+            }
+            else
+            {
+                Assert.Empty(_world.CrimeChanges);
+            }
         }
 
         [Fact]
@@ -1022,15 +1369,47 @@ namespace LOA.Tests
             Assert.Contains($"progress:{contract.Id}:1", _journal.Calls);
             Assert.Empty(_ends);
 
+            // Past half the 10 days, so a plain success: the quoted pay.
+            _clock.Now += 6;
             Beat(contract.PartyIds[0]);
 
             var end = Assert.Single(_ends);
             Assert.Equal(ContractOutcome.Succeeded, end.Outcome);
+            Assert.False(end.Exceptional);
             Assert.Equal(500, _world.Gold);
             Assert.Equal(60, _prestige.Whole);
             Assert.Equal(5, _world.RelationWithPlayer(contract.GiverId));
             Assert.Empty(_state.Active);
             Assert.Contains($"close:{contract.Id}:Succeeded", _journal.Calls);
+        }
+
+        [Fact]
+        public void FinishingInTheFirstHalfOfTheTimeIsAnExceptionalSuccessThatPaysHalfAgain()
+        {
+            Use();
+            var contract = StartOk();
+            Beat(contract.PartyIds[0]);
+            _clock.Now += 5;
+            Beat(contract.PartyIds[0]);
+
+            var end = Assert.Single(_ends);
+            Assert.True(end.Exceptional);
+            Assert.Equal(750, end.Gold);
+            Assert.Equal(750, _world.Gold);
+            Assert.Equal(60, _prestige.Whole);
+        }
+
+        [Theory]
+        [InlineData(0d, true)]
+        [InlineData(5d, true)]
+        [InlineData(5.01d, false)]
+        [InlineData(10d, false)]
+        public void AnExceptionalSuccessIsDoneWithinHalfTheTime(double daysTaken, bool exceptional)
+        {
+            var contract = new ActiveContract("c", "t", 1, "giver", "town", "target", 1, 0d, 10d, 100, 40, 5, -6);
+            Assert.Equal(exceptional, ContractService.IsExceptional(contract, daysTaken));
+            Assert.Equal(150, ContractService.ExceptionalAmount(100));
+            Assert.Equal(62, ContractService.ExceptionalAmount(41));
         }
 
         [Fact]
@@ -1143,8 +1522,11 @@ namespace LOA.Tests
             Assert.True(Service().End(b.Id, ContractOutcome.Cancelled));
             Assert.False(Service().End("nope", ContractOutcome.Failed));
 
-            Assert.Equal(500, _world.Gold);
+            // Ended at once: an exceptional success, 500 × 1.5.
+            Assert.Equal(750, _world.Gold);
             Assert.Equal(new[] { ContractOutcome.Succeeded, ContractOutcome.Cancelled }, _ends.Select(e => e.Outcome));
+            // Batch 4: only the success counts towards mercenary offers.
+            Assert.Equal(1, _state.Succeeded);
         }
 
         [Fact]

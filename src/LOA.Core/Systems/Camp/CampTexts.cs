@@ -34,6 +34,28 @@ namespace LOA.Systems.Camp
             [StatKeys.PartyMorale] = "{=loa_stat_party_morale}Party morale",
             [StatKeys.RansomValue] = "{=loa_stat_ransom_value}Prisoner ransoms",
             [StatKeys.TroopBattleXp] = "{=loa_stat_troop_battle_xp}Troop battle experience",
+            [StatKeys.TroopBattleXpInfantry] = "{=loa_stat_troop_battle_xp_infantry}Infantry battle experience",
+            [StatKeys.TroopBattleXpArchers] = "{=loa_stat_troop_battle_xp_archers}Archer battle experience",
+            [StatKeys.TroopBattleXpCavalry] = "{=loa_stat_troop_battle_xp_cavalry}Cavalry battle experience",
+            [StatKeys.TroopBattleXpHorseArchers] = "{=loa_stat_troop_battle_xp_horse_archers}Horse archer battle experience",
+            [StatKeys.TroopBattleXpVeterans] = "{=loa_stat_troop_battle_xp_veterans}Veteran (tier 4+) battle experience",
+            [StatKeys.BattleDeathsInfantry] = "{=loa_stat_battle_deaths_infantry}Deaths among struck-down infantry",
+            [StatKeys.BattleDeathsArchers] = "{=loa_stat_battle_deaths_archers}Deaths among struck-down archers",
+            [StatKeys.BattleDeathsCavalry] = "{=loa_stat_battle_deaths_cavalry}Deaths among struck-down cavalry",
+            [StatKeys.BattleDeathsHorseArchers] = "{=loa_stat_battle_deaths_horse_archers}Deaths among struck-down horse archers",
+            [StatKeys.BattleDeathsVeterans] = "{=loa_stat_battle_deaths_veterans}Deaths among struck-down veterans (tier 4+)",
+            [StatKeys.TroopDamage] = "{=loa_stat_troop_damage}Troop damage",
+            [StatKeys.TroopDamageInfantry] = "{=loa_stat_troop_damage_infantry}Infantry damage",
+            [StatKeys.TroopDamageArchers] = "{=loa_stat_troop_damage_archers}Archer damage",
+            [StatKeys.TroopDamageCavalry] = "{=loa_stat_troop_damage_cavalry}Cavalry damage",
+            [StatKeys.TroopDamageHorseArchers] = "{=loa_stat_troop_damage_horse_archers}Horse archer damage",
+            [StatKeys.TroopDamageVeterans] = "{=loa_stat_troop_damage_veterans}Veteran (tier 4+) damage",
+            [StatKeys.TroopDamageTaken] = "{=loa_stat_troop_damage_taken}Damage troops take",
+            [StatKeys.TroopDamageTakenInfantry] = "{=loa_stat_troop_damage_taken_infantry}Damage infantry take",
+            [StatKeys.TroopDamageTakenArchers] = "{=loa_stat_troop_damage_taken_archers}Damage archers take",
+            [StatKeys.TroopDamageTakenCavalry] = "{=loa_stat_troop_damage_taken_cavalry}Damage cavalry take",
+            [StatKeys.TroopDamageTakenHorseArchers] = "{=loa_stat_troop_damage_taken_horse_archers}Damage horse archers take",
+            [StatKeys.TroopDamageTakenVeterans] = "{=loa_stat_troop_damage_taken_veterans}Damage veterans (tier 4+) take",
             [StatKeys.ContractPrestige] = "{=loa_stat_contract_prestige}Contract Prestige",
             [StatKeys.ContractGoldBeatParties] = "{=loa_stat_contract_gold_beat_parties}Pay from fighting contracts",
             [StatKeys.ContractGoldDeliver] = "{=loa_stat_contract_gold_deliver}Pay from delivery contracts",
@@ -48,7 +70,31 @@ namespace LOA.Systems.Camp
             [StatKeys.PrestigeDaily] = "{=loa_stat_prestige_daily}Prestige each day",
             [StatKeys.HeroHitPoints] = "{=loa_stat_hero_hit_points}Your hit points",
             [StatKeys.HeroSkillXp] = "{=loa_stat_hero_skill_xp}Your skill experience",
+            [StatKeys.CompanionLimit] = "{=loa_stat_companion_limit}Companion limit",
+            [StatKeys.CompanionHitPoints] = "{=loa_stat_companion_hit_points}Companion hit points",
+            [StatKeys.CompanionSkillXp] = "{=loa_stat_companion_skill_xp}Companion skill experience",
+            [StatKeys.CompanionDamage] = "{=loa_stat_companion_damage}Companion damage in battle",
             [StatKeys.SecretReveal] = "{=loa_stat_secret_reveal}Daily chance to learn a secret",
+            [StatKeys.PartyHeroHitPoints] = "{=loa_stat_party_hero_hit_points}Hit points of heroes in your party",
+            [StatKeys.PartyHeroSkillOneHanded] = "{=loa_stat_party_hero_skill_one_handed}Party heroes' one-handed skill in battle",
+            [StatKeys.PartyHeroSkillTwoHanded] = "{=loa_stat_party_hero_skill_two_handed}Party heroes' two-handed skill in battle",
+            [StatKeys.PartyHeroSkillPolearm] = "{=loa_stat_party_hero_skill_polearm}Party heroes' polearm skill in battle",
+            [StatKeys.PartyHeroSkillBow] = "{=loa_stat_party_hero_skill_bow}Party heroes' bow skill in battle",
+            [StatKeys.PartyHeroSkillCrossbow] = "{=loa_stat_party_hero_skill_crossbow}Party heroes' crossbow skill in battle",
+            [StatKeys.PartyHeroSkillThrowing] = "{=loa_stat_party_hero_skill_throwing}Party heroes' throwing skill in battle",
+            [StatKeys.PartyHeroSkillRiding] = "{=loa_stat_party_hero_skill_riding}Party heroes' riding skill in battle",
+            [StatKeys.PartyHeroSkillAthletics] = "{=loa_stat_party_hero_skill_athletics}Party heroes' athletics skill in battle",
+            [StatKeys.TroopHitPoints] = "{=loa_stat_troop_hit_points}Troop hit points in battle",
+            [StatKeys.TroopHitPointsInfantry] = "{=loa_stat_troop_hit_points_infantry}Infantry hit points in battle",
+            [StatKeys.TroopHitPointsArchers] = "{=loa_stat_troop_hit_points_archers}Archer hit points in battle",
+            [StatKeys.TroopHitPointsCavalry] = "{=loa_stat_troop_hit_points_cavalry}Cavalry hit points in battle",
+            [StatKeys.TroopHitPointsHorseArchers] = "{=loa_stat_troop_hit_points_horse_archers}Horse archer hit points in battle",
+            [StatKeys.TroopHitPointsVeterans] = "{=loa_stat_troop_hit_points_veterans}Veteran (tier 4+) hit points in battle",
+            [StatKeys.SwingDamageOneHanded] = "{=loa_stat_swing_damage_one_handed}Swing damage with one-handed weapons",
+            [StatKeys.SwingDamageTwoHanded] = "{=loa_stat_swing_damage_two_handed}Swing damage with two-handed weapons",
+            [StatKeys.SwingDamagePolearm] = "{=loa_stat_swing_damage_polearm}Swing damage with polearms",
+            [StatKeys.ThrustDamagePolearm] = "{=loa_stat_thrust_damage_polearm}Thrust damage with polearms",
+            [StatKeys.CavalryMountSpeed] = "{=loa_stat_cavalry_mount_speed}Speed of your party's horses in battle",
         };
 
         /// <summary>Why a company name was refused, for the rename box.</summary>
@@ -201,6 +247,11 @@ namespace LOA.Systems.Camp
         /// <summary>"Opened by Reserve stores (Quartermaster's wagons)" or "Opened by Command tent, tier 2".</summary>
         public static TextObject PostOpener(CampOfficerTemplate post, CampService camp)
         {
+            if (!camp.FitsPurpose(post))
+            {
+                return PostPurposes(post, camp);
+            }
+
             var openers = camp.OpenersOf(post).Select(a => new TextObject("{=loa_camp_officer_opener_att}{ATTACHMENT} ({UPGRADE})")
                 .SetTextVariable("ATTACHMENT", NameOf(a))
                 .SetTextVariable("UPGRADE", NameOfUpgrade(a.UpgradeId, camp)).ToString()).ToList();
@@ -225,10 +276,29 @@ namespace LOA.Systems.Camp
             return text;
         }
 
-        /// <summary>"Provisions carried +25%, Provisions used on the march -5%".</summary>
-        public static string Effects(IEnumerable<CampModifier> modifiers)
+        /// <summary>"Only a company with the Mercenary or Legitimist purpose has this post."</summary>
+        public static TextObject PostPurposes(CampOfficerTemplate post, CampService camp) =>
+            new TextObject("{=loa_camp_officer_purpose_only}Only a company with the {LIST} purpose has this post.")
+                .SetTextVariable("LIST", PurposeList(post, camp));
+
+        /// <summary>The names of the purposes a post works under, "Mercenary or Legitimist".</summary>
+        public static string PurposeList(CampOfficerTemplate post, CampService camp)
         {
-            return string.Join(", ", modifiers.Select(m =>
+            var names = post.Purposes.Select(id => camp.FindPurpose(id) is { } purpose ? NameOf(purpose) : id).ToList();
+            if (names.Count <= 1)
+            {
+                return names.FirstOrDefault() ?? string.Empty;
+            }
+
+            return new TextObject("{=loa_camp_officer_purpose_or}{FIRST} or {LAST}")
+                .SetTextVariable("FIRST", string.Join(", ", names.Take(names.Count - 1)))
+                .SetTextVariable("LAST", names[names.Count - 1]).ToString();
+        }
+
+        /// <summary>"Provisions carried +25%, Provisions used on the march -5%".</summary>
+        public static string Effects(IEnumerable<CampModifier> modifiers, string separator = ", ")
+        {
+            return string.Join(separator, modifiers.Select(m =>
             {
                 var name = StatNames.TryGetValue(m.Stat, out var text) ? new TextObject(text).ToString() : m.Stat;
                 var value = m.Kind == ModifierKind.Percent

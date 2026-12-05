@@ -36,6 +36,8 @@ namespace LOA.Integration.Patches
             ApplyOne("MapFoodInfoPatch", () => MapFoodInfoPatch.Apply(harmony));
             ApplyOne("PartyFoodTooltipPatch", () => PartyFoodTooltipPatch.Apply(harmony));
             ApplyOne("SpawnedPartyNameplatePatch", () => SpawnedPartyNameplatePatch.Apply(harmony));
+            ApplyOne("NpcSettlementRecruitmentPatch", () => NpcSettlementRecruitmentPatch.Apply(harmony));
+            ApplyOne("PartyHeroSkillPatch", () => PartyHeroSkillPatch.Apply(harmony));
         }
 
         // Runs while the game loads, so one failing patch is logged and skipped, never thrown.

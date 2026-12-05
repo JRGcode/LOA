@@ -6,15 +6,19 @@ namespace LOA.Systems.Intrigue
 {
     internal static class IntrigueArgsCheck
     {
+        /// <summary>
+        /// The favour's tier (batch 2 note 4): "minor" (called in once) or "major" (rests between uses and opens bigger
+        /// asks). "weak" and "strong", the C21 names, still work.
+        /// </summary>
         public static bool Strong(ScriptArgs args)
         {
             var strength = args.Optional("strength");
-            if (strength != null && strength != "weak" && strength != "strong")
+            if (strength != null && strength != "minor" && strength != "major" && strength != "weak" && strength != "strong")
             {
-                args.Error($"strength=\"{strength}\" must be weak or strong");
+                args.Error($"strength=\"{strength}\" must be minor or major");
             }
 
-            return strength == "strong";
+            return strength == "major" || strength == "strong";
         }
 
         public static string Scope(string? scope) => "@scope:" + ScriptContext.NormalizeScopeName(scope);
@@ -142,8 +146,8 @@ namespace LOA.Systems.Intrigue
         }
 
         public ScriptLine? Describe(ScriptContext context) => _strong
-            ? new ScriptLine("{=loa_fx_favour_strong}Leverage over {HERO}", true, ("HERO", IntrigueArgsCheck.Scope(_scope)))
-            : new ScriptLine("{=loa_fx_favour_weak}{HERO} owes you a favour", true, ("HERO", IntrigueArgsCheck.Scope(_scope)));
+            ? new ScriptLine("{=loa_fx_favour_major}{HERO} owes you a major favour", true, ("HERO", IntrigueArgsCheck.Scope(_scope)))
+            : new ScriptLine("{=loa_fx_favour_minor}{HERO} owes you a minor favour", true, ("HERO", IntrigueArgsCheck.Scope(_scope)));
     }
 
     /// <summary>
@@ -298,7 +302,7 @@ namespace LOA.Systems.Intrigue
         }
 
         public ScriptLine? Describe(ScriptContext context) => _strong
-            ? new ScriptLine("{=loa_cond_favour_strong}Needs leverage over {HERO}", false, ("HERO", IntrigueArgsCheck.Scope(_scope)))
+            ? new ScriptLine("{=loa_cond_favour_major}Needs a major favour from {HERO}", false, ("HERO", IntrigueArgsCheck.Scope(_scope)))
             : new ScriptLine("{=loa_cond_favour}Needs a favour {HERO} owes you", false, ("HERO", IntrigueArgsCheck.Scope(_scope)));
     }
 

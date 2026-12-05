@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Artifacts>
+  <ArtifactCommission id="loa:commission_blade" type="loa:blade" target="masterwork" skill="Scouting" cost="40000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_ports}the ports across the sea">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_standard" type="loa:standard" target="famed" skill="Leadership" cost="65000" premiumPerSkill="70" days="30"
+                      destination="{=loa_commission_destination_frontier}the far side of the eastern frontier">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_charm" type="loa:charm" target="common" skill="Trade" cost="15000" premiumPerSkill="25" days="30"
+                      destination="{=loa_commission_destination_caravans}the distant caravan cities">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_helm" type="loa:helm" target="famed" skill="Smithing" cost="62000" premiumPerSkill="70" days="30"
+                      destination="{=loa_commission_destination_helm}the royal armouries of the old hill kingdoms">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_armour" type="loa:armour" target="masterwork" skill="Trade" cost="43000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_armour}the mail markets beyond the southern mountains">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_circlet" type="loa:circlet" target="illustrious" skill="Charm" cost="105000" premiumPerSkill="100" days="30"
+                      destination="{=loa_commission_destination_circlet}the island courts of the far western sea">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_war_table" type="loa:war_table" target="famed" skill="Tactics" cost="67000" premiumPerSkill="65" days="30"
+                      destination="{=loa_commission_destination_war_table}the abandoned fortresses of the eastern marches">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_reliquary" type="loa:reliquary" target="masterwork" skill="Medicine" cost="39000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_reliquary}the mountain shrines beyond the northern passes">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_trophy_rack" type="loa:trophy_rack" target="masterwork" skill="Scouting" cost="40000" premiumPerSkill="55" days="30"
+                      destination="{=loa_commission_destination_trophy_rack}the hunting lodges beyond the wide grasslands">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+</Artifacts>

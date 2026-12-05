@@ -8,8 +8,9 @@ namespace LOA.Systems.Contracts
     /// <summary>One map icon: a town with work on offer, and the sprite for the kind of work.</summary>
     public sealed class ContractMarker
     {
-        public ContractMarker(string townId, string offerId, string templateId, string sprite, string? art = null, int tier = 0)
+        public ContractMarker(string townId, string offerId, string templateId, string sprite, string? art = null, int tier = 0, int count = 1)
         {
+            Count = Math.Max(1, count);
             TownId = townId;
             OfferId = offerId;
             TemplateId = templateId;
@@ -35,6 +36,9 @@ namespace LOA.Systems.Contracts
 
         /// <summary>The offer's tier, shown as that many stars (at most <see cref="MaxStars"/>).</summary>
         public int Tier { get; }
+
+        /// <summary>How many offers the town has (batch 2 note 11): 2 or more shows a count on the icon.</summary>
+        public int Count { get; }
     }
 
     /// <summary>
@@ -49,23 +53,30 @@ namespace LOA.Systems.Contracts
         /// </summary>
         public static IReadOnlyList<ContractMarker> Build(IEnumerable<ContractOffer> offers, Func<string, ContractTemplate?> template)
         {
-            var markers = new Dictionary<string, ContractMarker>(StringComparer.Ordinal);
+            var first = new Dictionary<string, (ContractOffer Offer, ContractTemplate Template)>(StringComparer.Ordinal);
+            var counts = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var offer in offers)
             {
-                if (markers.ContainsKey(offer.TownId) || !(template(offer.TemplateId) is ContractTemplate t))
+                if (!(template(offer.TemplateId) is ContractTemplate t))
                 {
                     continue;
                 }
 
-                markers[offer.TownId] = new ContractMarker(offer.TownId, offer.Id, t.Id, t.MapIcon, t.MapArt, offer.Tier);
+                counts[offer.TownId] = counts.TryGetValue(offer.TownId, out var n) ? n + 1 : 1;
+                if (!first.ContainsKey(offer.TownId))
+                {
+                    first[offer.TownId] = (offer, t);
+                }
             }
 
-            return markers.Values.OrderBy(m => m.TownId, StringComparer.Ordinal).ToList();
+            return first
+                .Select(p => new ContractMarker(p.Key, p.Value.Offer.Id, p.Value.Template.Id, p.Value.Template.MapIcon, p.Value.Template.MapArt, p.Value.Offer.Tier, counts[p.Key]))
+                .OrderBy(m => m.TownId, StringComparer.Ordinal).ToList();
         }
 
         /// <summary>True if the markers differ from the last ones shown, so the view rebuilds its list only then.</summary>
         public static bool Changed(IReadOnlyList<ContractMarker> before, IReadOnlyList<ContractMarker> after) =>
             before.Count != after.Count
-            || before.Zip(after, (a, b) => a.OfferId != b.OfferId || a.Sprite != b.Sprite || a.Art != b.Art || a.Tier != b.Tier).Any(d => d);
+            || before.Zip(after, (a, b) => a.OfferId != b.OfferId || a.Sprite != b.Sprite || a.Art != b.Art || a.Tier != b.Tier || a.Count != b.Count).Any(d => d);
     }
 }

@@ -37,7 +37,7 @@ The **Foundation** phase is built and passed its in-game checks:
 - conditions and effects
 - the content-pack loader
 
-The **core loop**, **Contracts**, **Decisions, events and chains**, **Start screen** and **Intrigue** phases are built. Each task has its notes and an in-game check script in [docs/tasks](docs/tasks).
+The **core loop**, **Contracts**, **Decisions, events and chains**, **Start screen** and **Intrigue** phases are built. Each task has its notes and an in-game check script in [docs/tasks](docs/tasks). To add your own artifacts, dilemmas, camp buildings or story chains, see the [modding guide](docs/modding-guide.md).
 
 | Task | What it adds | State |
 | --- | --- | --- |
@@ -58,8 +58,14 @@ The **core loop**, **Contracts**, **Decisions, events and chains**, **Start scre
 | C21, C22 | Intrigue: secrets the spymaster turns up, favours earned from vanilla quests or held over a secret, called in through Bannerlord's own conversations, and the camp screen's Intrigue tab | Built, in-game check open |
 | C23 | Trait bonuses: each level of Valor, Mercy, Honor, Generosity and Calculating gives modifiers under the game's name for it, and eight events gain a gold option open only to a character with a trait | Built, in-game check open |
 | C24 | Landing: found a realm from a fief you hold, abandon it to take to the road again, a vassal granted land is landed, and losing the last fief offers the road. A landed clan recruits from towns and villages again | Built, in-game check open |
-| C25 | NPC adventurers: rival companies spawn across the map, ride for the same contract boards, take offers the player saw (with a message and an event), buy bands with their pay, and can be met and hired to ride with the player until their next contract ends | Built, in-game check open |
+| C25 | NPC adventurers: rival companies spawn across the map, ride for the same contract boards, take offers the player saw (with a message and an event), buy bands with their pay, and can be met and hired to ride with the player until their next contract ends. After testing they no longer take contracts | Built, in-game check open |
+| Notes after C25 | 25 fixes from testing. Contract work: a contract board window after Crusader Kings 3's contract window (exceptional success pays half again), work posted when you return to a town and by lords, hideout, war, transport and personal escort contracts. Camp work: a culture camp name, the command tent at level 1 of 4 with buildings to level 5, icons for Prestige and gold, cleaner band cards, 25% dearer bands and selling artifacts. Adventurers no longer take contracts and are in the encyclopedia. Character Creator gets dice for the name, clan name and banner | Built, in-game check open |
 | UI pass | Tighter event and start windows with icons and colours, Make Your Own first and a Narrative section, no Random Adventurer, Begin without the starting options, no troop XP bonuses, and Character Creator: a one-screen creator where the 10 points are spent | Built, in-game check open |
+| Testing notes batch 2 | 13 notes from testing. The banner die and the building panel fixed. Six or more attachments per building with troop-class bonuses. Minor and major favours. Culture decisions and hidden one-time Legacy decisions. Calendar dates in item stories. The Stories tab shows only while a story runs. Contracts pay only what the board shows, and the map icon counts offers. Prestige improves artifacts and buys harder contracts, and a clan leader at war may write to offer a score contract. NPC adventurer clans stay out of kingdoms | Built, in-game check open |
+| Testing notes batch 3 | Contract titles name the nearest place; favours name who owes them; a Prestige icon; shorter texts. Combat stats (troop damage dealt and taken) replace troop XP. The barracks add 1 band unit per level. Dilemmas turn the page with a slide and sound, and show posed 3D characters. Gang leaders and notables of bad character offer criminal contracts. A favour's portrait opens the encyclopedia. Calling on your name costs 3 times as much, once every 15 days. Spawned parties stay out of the sea | Built, in-game check open |
+| Testing notes batch 4 | Lords no longer offer an adventurer mercenary service, and a lord warns before the vassal oath that it ends the adventurer playstyle. A landed player can give up their holdings from the camp key and ride as an adventurer again. Mercenary offers wait for 50 finished contracts or 10,000 Prestige. The Stories tab says once a day where a person you must talk to is. Artifact stories record only when they were found, plus a written story. An easy artifact file format, and a [modding guide](docs/modding-guide.md) | Built, in-game check open |
+| Pose actions | A dilemma's `<Pose>` can play any game action from the warrior action set (`action="act_cheer_1"`), checked against the person's action set in game, with the reaction as a fallback. Three events use it | Built, in-game check open |
+| Testing notes batch 5 | Seven combat officer posts (hero skill and health, troop health, weapon damage, horse speed), some only for some purposes, under a folding "Unavailable posts" divider. A Camp button second from the end of the map bar, with a red "!" while commission requests wait. Contract map icons leave with the pop-up played backwards. A clan leader's score contract is posted on their town's board instead of a letter pop-up | Built, in-game check open |
 
 **The camp screen (U01)** is a full window opened with X on the map, laid out after Crusader Kings 3's holding screen. It has eight tabs:
 
@@ -67,7 +73,7 @@ The **core loop**, **Contracts**, **Decisions, events and chains**, **Start scre
 - **Bands:** grow, shrink and refill bands. Every bonus that applies is listed with its source.
 - **Purpose:** choose the company's purpose. Each purpose shows its bonuses and the contracts it favours.
 - **Officers:** appoint companions to camp posts by aptitude.
-- **Artifacts:** equip, store and repair the artifacts you own, in five carried slots and four camp slots.
+- **Artifacts:** equip, store, repair and sell the artifacts you own, in five carried slots and four camp slots. Selling needs a town.
 - **Decisions:** actions the company can take, with their cost, requirements and cooldown.
 - **Stories:** the journal of running chains, with each stage's objectives and the days left.
 - **Intrigue:** the secrets you know, each with Expose and Hold it over them, and the favours lords and notables owe you. Favours are called in by talking to whoever owes them.

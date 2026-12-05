@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Helpers;
 using LOA.Services;
+using LOA.Systems.Bands;
 using LOA.Systems.NpcAdventurers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
@@ -78,17 +79,10 @@ namespace LOA.Adapters
                 hero.SetName(name, name);
             }
 
-            var clan = Clan.CreateClan("loa_npc_company");
-            TextObject companyName;
-            if (!string.IsNullOrEmpty(spec.CompanyName))
-            {
-                companyName = new TextObject(spec.CompanyName);
-            }
-            else
-            {
-                companyName = new TextObject("{=loa_npc_company_name}{LEADER}'s Company");
-                companyName.SetTextVariable("LEADER", hero.FirstName ?? hero.Name);
-            }
+            var clan = Clan.CreateClan(LOA.Integration.GameClans.NpcCompanyIdStem);
+            var companyName = string.IsNullOrEmpty(spec.CompanyName)
+                ? PickCompanyName(culture.StringId)
+                : new TextObject(spec.CompanyName);
 
             clan.ChangeClanName(companyName, companyName);
             clan.Culture = culture;
@@ -116,6 +110,7 @@ namespace LOA.Adapters
             }
 
             FillRoster(party, culture, spec);
+            party.Party.SetCustomName(companyName);
             Lock(party);
             CampaignEventDispatcher.Instance.OnClanCreated(clan, false);
             return new NpcCreated(hero.StringId, clan.StringId, party.StringId, culture.StringId);
@@ -250,18 +245,28 @@ namespace LOA.Adapters
             if (party != null)
             {
                 Lock(party);
+                if (party.ActualClan?.Name is TextObject name)
+                {
+                    party.Party.SetCustomName(name);
+                }
             }
         }
 
-        public void AddTroops(string partyId, string troopId, int count)
+        public bool AddTroops(string partyId, string troopId, int count)
         {
             var party = FindParty(partyId);
             var troop = FindTroop(troopId);
-            if (party != null && troop != null && count > 0)
+            if (party == null || troop == null || count <= 0)
             {
-                party.MemberRoster.AddToCounts(troop, count);
+                return false;
             }
+
+            party.MemberRoster.AddToCounts(troop, count);
+            return true;
         }
+
+        public int TroopCount(string partyId, string troopId) =>
+            FindTroop(troopId) is CharacterObject troop ? FindParty(partyId)?.MemberRoster.GetTroopCount(troop) ?? 0 : 0;
 
         public void LoseMen(string partyId, float share)
         {
@@ -288,19 +293,20 @@ namespace LOA.Adapters
             }
         }
 
-        public int TroopCost(string troopId)
+        public int TroopCost(string heroId, string troopId)
         {
             var troop = FindTroop(troopId);
             var model = Campaign.Current?.Models?.PartyWageModel;
-            if (troop == null || model == null || Hero.MainHero == null)
+            var buyer = FindHero(heroId);
+            if (troop == null || model == null || buyer == null)
             {
                 return 0;
             }
 
-            return Math.Max(0, model.GetTroopRecruitmentCost(troop, Hero.MainHero, false).RoundedResultNumber);
+            return Math.Max(0, model.GetTroopRecruitmentCost(troop, buyer, false).RoundedResultNumber);
         }
 
-        public string? TroopCulture(string troopId) => FindTroop(troopId)?.Culture?.StringId;
+        public TroopInfo? Troop(string troopId) => LoaServices.Troops.GetTroop(troopId);
 
         public IReadOnlyList<string> Cultures() =>
             UsableCultures().Select(c => c.StringId).OrderBy(id => id, StringComparer.Ordinal).ToList();
@@ -318,6 +324,65 @@ namespace LOA.Adapters
         public string CompanyName(string clanId) => FindClan(clanId)?.Name?.ToString() ?? clanId;
 
         public string SettlementName(string settlementId) => FindSettlement(settlementId)?.Name?.ToString() ?? settlementId;
+
+        /// <summary>
+        /// Sets Hero.EncyclopediaText (public setter, saved with the hero; EncyclopediaHeroPageVM shows it as the page's
+        /// text), checked in refs/1.5.7 Hero.cs. {newline} is the game's own line break in TextObjects.
+        /// </summary>
+        public void SetProfile(string heroId, NpcProfile profile)
+        {
+            try
+            {
+                var hero = FindHero(heroId);
+                if (hero == null || profile == null)
+                {
+                    return;
+                }
+
+                if (hero.Clan is Clan clan && clan.Name?.GetID() == "loa_npc_company_name")
+                {
+                    var name = PickCompanyName(clan.Culture?.StringId);
+                    clan.ChangeClanName(name, name);
+                    hero.PartyBelongedTo?.Party.SetCustomName(name);
+                }
+
+                var town = profile.TownId == null ? null : FindSettlement(profile.TownId)?.Name;
+                TextObject activity;
+                switch (profile.Activity)
+                {
+                    case NpcActivity.Working when profile.JobName != null:
+                        activity = new TextObject(profile.JobName);
+                        break;
+                    case NpcActivity.ToJob:
+                        activity = new TextObject("{=loa_npc_activity_to_job}Riding to {TOWN} for work");
+                        break;
+                    case NpcActivity.Riding:
+                        activity = new TextObject("{=loa_npc_activity_riding}Riding to {TOWN}, looking for work");
+                        break;
+                    case NpcActivity.Hired:
+                        activity = new TextObject("{=loa_npc_activity_hired}Riding with you, under contract");
+                        break;
+                    default:
+                        activity = town != null
+                            ? new TextObject("{=loa_npc_activity_resting}Resting in {TOWN}")
+                            : new TextObject("{=loa_npc_activity_resting_road}Resting on the road");
+                        break;
+                }
+
+                activity.SetTextVariable("TOWN", town ?? TextObject.GetEmpty());
+                var text = new TextObject("{=loa_npc_profile}An adventurer company: {GOAL}. {DESCRIPTION}{newline}{newline}Now: {ACTIVITY}.{newline}Jobs done: {DONE}. Jobs failed: {FAILED}.");
+                text.SetTextVariable("GOAL", new TextObject(profile.GoalName));
+                text.SetTextVariable("DESCRIPTION", new TextObject(profile.GoalDescription));
+                text.SetTextVariable("ACTIVITY", activity);
+                text.SetTextVariable("DONE", profile.Done);
+                text.SetTextVariable("FAILED", profile.Failed);
+                hero.EncyclopediaText = text;
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Warn(NpcAdventurerService.SystemName, $"Could not write {heroId}'s encyclopedia entry: {ex.Message}");
+            }
+        }
 
         public void Remove(string heroId, string clanId, string partyId)
         {
@@ -390,6 +455,21 @@ namespace LOA.Adapters
             }
         }
 
+        private TextObject PickCompanyName(string? culture)
+        {
+            var options = LoaServices.Content?.AdventurerNicknames.Entries.Select(e => e.Value).ToList();
+            var pool = options?.Where(n => n.Culture != null && n.Culture == culture).ToList();
+            if (pool != null && pool.Count > 0)
+            {
+                return new TextObject(pool[_random.Next(pool.Count)].Name);
+            }
+
+            var fallback = options?.Where(n => n.Culture == null).ToList();
+            return fallback != null && fallback.Count > 0
+                ? new TextObject(fallback[_random.Next(fallback.Count)].Name)
+                : new TextObject("{=loa_npc_nick_generic}The Free Pennants");
+        }
+
         private static IEnumerable<CultureObject> UsableCultures()
         {
             if (Campaign.Current == null || MBObjectManager.Instance == null)
@@ -452,6 +532,51 @@ namespace LOA.Adapters
                 .Select(t => t.Settlement)
                 .OrderBy(s => main.Position.Distance(s.GatePosition))
                 .FirstOrDefault();
+        }
+
+        /// <summary>
+        /// Puts back any company that vanilla diplomacy pulled into kingdom politics before LoaDiplomacyModel stopped it
+        /// (older saves): a company in a kingdom leaves it, and a company at war with a kingdom or clan makes peace.
+        /// Bandits stay enemies. Checked against refs/1.5.7: ChangeKingdomAction.ApplyByLeaveKingdom and
+        /// ApplyByLeaveKingdomAsMercenary, Clan.IsUnderMercenaryService and FactionsAtWarWith, MakePeaceAction.Apply.
+        /// </summary>
+        public static void KeepCompaniesIndependent()
+        {
+            if (Campaign.Current == null)
+            {
+                return;
+            }
+
+            foreach (var clan in Clan.All.Where(c => LOA.Integration.GameClans.IsNpcCompany(c) && !c.IsEliminated).ToList())
+            {
+                try
+                {
+                    if (clan.Kingdom != null)
+                    {
+                        var kingdom = clan.Kingdom.StringId;
+                        if (clan.IsUnderMercenaryService)
+                        {
+                            ChangeKingdomAction.ApplyByLeaveKingdomAsMercenary(clan, false);
+                        }
+                        else
+                        {
+                            ChangeKingdomAction.ApplyByLeaveKingdom(clan, false);
+                        }
+
+                        LoaLog.Info("NpcAdventurers", $"{clan.StringId} left {kingdom}: adventurer companies stay out of kingdoms");
+                    }
+
+                    foreach (var enemy in clan.FactionsAtWarWith.Where(f => f != null && !f.IsBanditFaction && f != clan).ToList())
+                    {
+                        MakePeaceAction.Apply(clan, enemy);
+                        LoaLog.Info("NpcAdventurers", $"{clan.StringId} made peace with {enemy.StringId}");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    LoaLog.Error("NpcAdventurers", $"Failed to take {clan.StringId} out of kingdom politics", ex);
+                }
+            }
         }
 
         private static Hero? FindHero(string heroId) =>

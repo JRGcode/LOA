@@ -1,10 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LOA.Adapters;
 using LOA.Integration;
 using LOA.Services;
 using LOA.Services.Spawning;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.MapEvents;
+using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
 using TaleWorlds.Localization;
@@ -17,6 +22,11 @@ namespace LOA.Systems.Contracts
     /// when Contracts or the spawner is switched off. Added after SpawnBehavior, so the spawn records are loaded
     /// before Reconcile runs in OnAfterSessionLaunched. Follows refs/1.5.7 CampaignEvents (OnSessionLaunchedEvent,
     /// OnAfterSessionLaunchedEvent, DailyTickEvent). The key is in State/SaveIds.md. Nothing here throws into the game.
+    /// The notes batch after C25 adds the clear_hideout, war, transport and escort_person contracts, through
+    /// MapEventEnded (IsPlayerMapEvent, IsHideoutBattle, IsFieldBattle, HasWinner, WinningSide, PlayerSide,
+    /// GetMapEventSide and MapEventSide.OtherSide.MapFaction), HeroPrisonerTaken, RaidCompletedEvent (as
+    /// RaidEventComponent fires it), SettlementEntered and CanHeroDieEvent (as FamilyFeudIssueBehavior keeps its
+    /// escorted person alive).
     /// </summary>
     internal sealed class ContractsBehavior : CampaignBehaviorBase
     {
@@ -30,6 +40,135 @@ namespace LOA.Systems.Contracts
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.OnAfterSessionLaunchedEvent.AddNonSerializedListener(this, OnAfterSessionLaunched);
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
+            CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
+            CampaignEvents.MapEventEnded.AddNonSerializedListener(this, OnMapEventEnded);
+            CampaignEvents.HeroPrisonerTaken.AddNonSerializedListener(this, OnHeroPrisonerTaken);
+            CampaignEvents.RaidCompletedEvent.AddNonSerializedListener(this, OnRaidCompleted);
+            CampaignEvents.CanHeroDieEvent.AddNonSerializedListener(this, CanHeroDie);
+        }
+
+        /// <summary>A hideout won counts for clear_hideout, a field battle won against a kingdom for war; escorted people heal.</summary>
+        private void OnMapEventEnded(MapEvent mapEvent)
+        {
+            try
+            {
+                if (mapEvent == null || !mapEvent.IsPlayerMapEvent || !Running)
+                {
+                    return;
+                }
+
+                var service = LoaServices.Contracts;
+                foreach (var vip in service.VipIds())
+                {
+                    CampaignContracts.HealHero(vip);
+                }
+
+                if (!mapEvent.HasWinner || mapEvent.WinningSide != mapEvent.PlayerSide)
+                {
+                    return;
+                }
+
+                if (mapEvent.IsHideoutBattle && mapEvent.MapEventSettlement != null)
+                {
+                    service.OnHideoutWon(mapEvent.MapEventSettlement.StringId);
+                }
+                else if (mapEvent.IsFieldBattle)
+                {
+                    var enemy = mapEvent.GetMapEventSide(mapEvent.PlayerSide)?.OtherSide?.MapFaction;
+                    if (enemy != null)
+                    {
+                        service.OnWarDeed(Services.Content.WarGoal.WinBattles, enemy.StringId);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to count a battle for contracts", ex);
+            }
+        }
+
+        /// <summary>A lord the player's party takes prisoner counts for war contracts against the lord's kingdom.</summary>
+        private void OnHeroPrisonerTaken(PartyBase capturer, Hero prisoner)
+        {
+            try
+            {
+                if (capturer == null || capturer != PartyBase.MainParty || prisoner == null || !prisoner.IsLord || prisoner.MapFaction == null || !Running)
+                {
+                    return;
+                }
+
+                LoaServices.Contracts.OnWarDeed(Services.Content.WarGoal.CaptureLords, prisoner.MapFaction.StringId);
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to count a prisoner for contracts", ex);
+            }
+        }
+
+        /// <summary>A village the player raids to the ground counts for war contracts against its kingdom.</summary>
+        private void OnRaidCompleted(BattleSideEnum winnerSide, RaidEventComponent raidEvent)
+        {
+            try
+            {
+                var mapEvent = raidEvent?.MapEvent;
+                var village = raidEvent?.MapEventSettlement;
+                if (mapEvent == null || village == null || !mapEvent.IsPlayerMapEvent || !village.IsVillage || mapEvent.PlayerSide != winnerSide
+                    || village.SettlementHitPoints > 0f || village.MapFaction == null || !Running)
+                {
+                    return;
+                }
+
+                LoaServices.Contracts.OnWarDeed(Services.Content.WarGoal.RaidVillages, village.MapFaction.StringId);
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to count a raid for contracts", ex);
+            }
+        }
+
+        /// <summary>The person an escort_person contract has in the player's care can't die.</summary>
+        private void CanHeroDie(Hero hero, KillCharacterAction.KillCharacterActionDetail detail, ref bool result)
+        {
+            try
+            {
+                if (result && hero != null && Running && LoaServices.Contracts.VipIds().Contains(hero.StringId))
+                {
+                    result = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to check an escorted person", ex);
+            }
+        }
+
+        /// <summary>Entering a town not visited for a while posts new work in it and the towns around it.</summary>
+        private void OnSettlementEntered(MobileParty party, Settlement settlement, Hero hero)
+        {
+            try
+            {
+                if (party == null || party != MobileParty.MainParty || settlement == null || !settlement.IsTown || !Running)
+                {
+                    return;
+                }
+
+                var service = LoaServices.Contracts;
+                service.OnArrived(settlement.StringId);
+                if (Clan.PlayerClan == null || !GameClans.IsAdventurer(Clan.PlayerClan))
+                {
+                    return;
+                }
+
+                var posted = service.OnTownEntered(settlement.StringId);
+                if (posted > 0)
+                {
+                    LoaLog.Info(ContractService.SystemName, $"Entering {settlement.StringId} posted {posted} offer(s) there and nearby; {service.State.Offers.Count} on the map");
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to post work on entering a town", ex);
+            }
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -186,6 +325,14 @@ namespace LOA.Systems.Contracts
                         {
                             LoaLog.Info(ContractService.SystemName, $"Posted {posted} offer(s); {service.State.Offers.Count} of {service.MapCap} on the map");
                         }
+
+                        // Batch 2 note 12: a clan leader at war who trusts the player may post score work on their town's
+                        // board. Batch 5: a short notice says so, where it used to be a letter in a pop-up.
+                        var patron = service.PatronDaily();
+                        if (patron != null)
+                        {
+                            PatronNotice(patron);
+                        }
                     }
                 }
 
@@ -195,6 +342,22 @@ namespace LOA.Systems.Contracts
             {
                 LoaLog.Error(ContractService.SystemName, "The daily contracts tick failed", ex);
             }
+        }
+
+        /// <summary>
+        /// Batch 5: tells the player a clan leader has posted score work for them, in the log line at the bottom left, as
+        /// other contract news is told. The offer is on the town's board and its map icon; it is taken there.
+        /// </summary>
+        internal static void PatronNotice(ContractOffer offer)
+        {
+            var template = LoaServices.Contracts.Template(offer.TemplateId);
+            InformationManager.DisplayMessage(new InformationMessage(
+                new TextObject("{=loa_contract_patron_posted}{GIVER} has posted work for your company on the contract board in {TOWN}: the war with {TARGET}.")
+                    .SetTextVariable("GIVER", ContractTexts.HeroName(offer.GiverId))
+                    .SetTextVariable("TOWN", ContractTexts.SettlementName(offer.TownId))
+                    .SetTextVariable("TARGET", ContractTexts.TargetName(template, offer.TargetId))
+                    .ToString(),
+                Colors.Yellow));
         }
 
         private static void OnSpawnEnded(SpawnRecord record, SpawnEndReason reason)
@@ -213,6 +376,7 @@ namespace LOA.Systems.Contracts
         {
             try
             {
+                LoaServices.EventState.RemoveOwnedBy(end.Contract.SpawnOwner);
                 LoaLog.Info(ContractService.SystemName,
                     $"{end.Contract.Id} ({end.Contract.TemplateId} tier {end.Contract.Tier}) {end.Outcome}: {end.Reason}; gold {end.Gold}, Prestige {end.Prestige:0.#}, relation {end.Relation}");
                 var color = end.Outcome == ContractOutcome.Succeeded ? Colors.Green : end.Outcome == ContractOutcome.Failed ? Colors.Red : Colors.White;

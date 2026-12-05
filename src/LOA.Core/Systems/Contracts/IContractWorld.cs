@@ -45,11 +45,26 @@ namespace LOA.Systems.Contracts
         /// </summary>
         string? TownLord(string townId);
 
+        /// <summary>
+        /// Leaders of other clans whose home is the town and who can give work there, wherever they are on the map:
+        /// alive, not the player, not a prisoner, in a kingdom and not at war with the player. Not the town's owner.
+        /// </summary>
+        IReadOnlyList<string> TownHomeLords(string townId);
+
         /// <summary>True if the hero is a lord (a clan member), not a notable.</summary>
         bool IsLord(string heroId);
 
         /// <summary>A notable's power, 0 or more. 0 for anyone else.</summary>
         float HeroPower(string heroId);
+
+        /// <summary>
+        /// Batch 3: true for a notable who gives criminal work: a gang leader, or a notable who is devious or cruel
+        /// (Honor or Mercy below 0).
+        /// </summary>
+        bool IsCriminal(string heroId);
+
+        /// <summary>Applies crime to the faction that governs the posting town.</summary>
+        bool AddCrimeAtTown(string townId, float amount);
 
         /// <summary>The gold of the hero's clan (its leader's purse). 0 if there is none.</summary>
         int ClanGold(string heroId);
@@ -78,11 +93,57 @@ namespace LOA.Systems.Contracts
         /// <summary>True if the settlement's faction is at war with the player's (C10).</summary>
         bool HostileToPlayer(string settlementId);
 
+        /// <summary>Distance over land between towns that can trade with each other, or null if no route is available.</summary>
+        float? LandRouteDistance(string fromTownId, string toTownId);
+
         /// <summary>
         /// Lords a missive can go to (C10): living, free, adult leaders of noble clans that aren't the player's clan
         /// or at war with it, in a stable order.
         /// </summary>
         IReadOnlyList<string> MissiveRecipients();
+
+        /// <summary>Hideouts with bandits in them now, by settlement id, in a stable order (clear_hideout).</summary>
+        IReadOnlyList<string> InfestedHideouts();
+
+        bool HideoutInfested(string hideoutId);
+
+        /// <summary>Shows the hideout on the map and tracks it, as spotting it would.</summary>
+        void RevealHideout(string hideoutId);
+
+        /// <summary>
+        /// Kingdoms at war with the town's faction (war contracts): not eliminated and not the player's own kingdom,
+        /// in a stable order.
+        /// </summary>
+        IReadOnlyList<string> TownEnemies(string townId);
+
+        /// <summary>True if the town's faction is at war with the kingdom.</summary>
+        bool AtWar(string townId, string factionId);
+
+        /// <summary>True if the player's clan is in a kingdom, as a vassal or a mercenary.</summary>
+        bool PlayerInKingdom { get; }
+
+        bool PlayerAtWarWith(string factionId);
+
+        /// <summary>The player's clan declares war on the kingdom. Only for a clan outside any kingdom.</summary>
+        void DeclarePlayerWar(string factionId);
+
+        /// <summary>The player's clan makes peace with the kingdom.</summary>
+        void MakePlayerPeace(string factionId);
+
+        /// <summary>Other towns of the town's faction that aren't hostile to the player, in a stable order (transport, escort_person).</summary>
+        IReadOnlyList<string> FactionTowns(string townId);
+
+        /// <summary>
+        /// Makes a townsperson of the town's culture who joins the player's party as a companion for an escort_person
+        /// contract. Returns their hero id, or null if the game couldn't make one.
+        /// </summary>
+        string? CreateVip(string townId);
+
+        /// <summary>True if the hero is alive, free and in the player's party.</summary>
+        bool VipWithPlayer(string heroId);
+
+        /// <summary>Takes the escorted person out of the player's clan and the game.</summary>
+        void RemoveVip(string heroId);
     }
 
     /// <summary>

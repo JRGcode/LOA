@@ -45,6 +45,10 @@ namespace LOA.Tests
         public MapPoint? PlayerPosition { get; set; } = new MapPoint(0, 0);
 
         public int PlayerPartySize { get; set; } = 20;
+        public (int Ready, int TypicalTier) PlayerFightingForce { get; set; } = (20, 2);
+        public string? HostileTown { get; set; }
+
+        public string? NearestHostileTown(MapPoint point) => HostileTown;
 
         public Dictionary<string, List<SpawnTroop>> Templates { get; } = new Dictionary<string, List<SpawnTroop>>
         {
@@ -71,9 +75,22 @@ namespace LOA.Tests
 
         public bool TroopExists(string troopId) => Troops.Contains(troopId);
 
+        public Dictionary<string, int> TroopTiers { get; } = new Dictionary<string, int> { ["looter"] = 1, ["bandit_chief"] = 5 };
+
+        public Dictionary<string, string[]> Upgrades { get; } = new Dictionary<string, string[]>();
+
+        public int TroopTier(string troopId) => TroopTiers.TryGetValue(troopId, out var tier) ? tier : 0;
+
+        public IReadOnlyList<string> TroopUpgrades(string troopId) => Upgrades.TryGetValue(troopId, out var troops) ? troops : Array.Empty<string>();
+
         public bool BanditClanExists(string clanId) => Clans.Contains(clanId);
 
         public MapPoint AccessiblePoint(MapPoint point) => point;
+
+        /// <summary>Marks points as sea, to fake a coast. Null: all land.</summary>
+        public Func<MapPoint, bool>? Sea { get; set; }
+
+        public bool IsLand(MapPoint point) => Sea == null || !Sea(point);
 
         /// <summary>Replaces the settlement distance, to fake a crowded map.</summary>
         public Func<MapPoint, float>? Clearance { get; set; }
@@ -140,9 +157,13 @@ namespace LOA.Tests
 
         public void GoToSettlement(string partyId, string settlementId) => Orders.Add($"settlement:{partyId}:{settlementId}");
 
+        /// <summary>Called inside Destroy, as the game fires MobilePartyDestroyed before it removes the party.</summary>
+        public Action<string>? OnDestroyed { get; set; }
+
         public void Destroy(string partyId)
         {
             Orders.Add("destroy:" + partyId);
+            OnDestroyed?.Invoke(partyId);
             Parties.Remove(partyId);
         }
 
@@ -435,6 +456,37 @@ namespace LOA.Tests
 
         private const string Raiders = "<Spawn id=\"a:raiders\" behaviour=\"patrol\" template=\"looters_template\" min=\"5\" max=\"40\" lifetime=\"2\" tracked=\"true\" name=\"{=a_r}Raiders\"/>";
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void MatchedPatrolUsesReadyTroopsAndRequiresAHostileFaction(bool enemy)
+        {
+            Use("<Spawn id=\"a:patrol\" allegiance=\"faction\" behaviour=\"hunt\" min=\"1\" max=\"500\" />");
+            _world.PlayerPartySize = 45;
+            _world.PlayerFightingForce = (28, 4);
+            _world.HostileTown = enemy ? "town_a" : null;
+            _world.CultureTroops["town_a"] = new List<SpawnTroop> { new SpawnTroop("levy", 1) };
+            _world.Troops.Add("levy");
+            _world.TroopTiers["levy"] = 1;
+            _world.Troops.Add("trained");
+            _world.TroopTiers["trained"] = 4;
+            _world.Upgrades["levy"] = new[] { "trained" };
+
+            var result = _spawner.Spawn(new SpawnRequest("a:patrol", "event:test") { MatchPlayer = true });
+
+            Assert.Equal(enemy, result.Ok);
+            if (enemy)
+            {
+                Assert.Equal(28, result.Size);
+                var patrol = Assert.Single(_world.FactionCreated);
+                Assert.Equal(new KeyValuePair<string, int>("trained", 28), Assert.Single(patrol.Value.Troops));
+            }
+            else
+            {
+                Assert.Empty(_world.FactionCreated);
+            }
+        }
+
         [Fact]
         public void ASpawnCreatesALockedPartyNearThePlayerAndRegistersIt()
         {
@@ -458,6 +510,51 @@ namespace LOA.Tests
             Assert.Equal("contract:test", record.OwnerId);
             Assert.Equal(102, record.ExpiresDay);
             Assert.Equal(new[] { "patrol:" + record.PartyId }, _world.Orders);
+        }
+
+        [Theory]
+        [InlineData(2, 3, "footman")]
+        [InlineData(3, 0, "swordsman")]
+        [InlineData(4, 0, "veteran")]
+        public void CombatContractRostersPromoteTroopsAndCapOrRemoveLooters(int tier, int looters, string trained)
+        {
+            Use(Raiders);
+            _world.CultureTroops["town_a"] = new List<SpawnTroop> { new SpawnTroop("recruit", 1) };
+            _world.TroopTiers["recruit"] = 1;
+            _world.TroopTiers["footman"] = 2;
+            _world.TroopTiers["swordsman"] = 3;
+            _world.TroopTiers["veteran"] = 4;
+            _world.Upgrades["recruit"] = new[] { "footman" };
+            _world.Upgrades["footman"] = new[] { "swordsman" };
+            _world.Upgrades["swordsman"] = new[] { "veteran" };
+            var result = _spawner.Spawn(new SpawnRequest("a:raiders", "contract:test")
+            {
+                Tier = tier, ContractOpponent = true, FactionSettlementId = "town_a",
+            });
+
+            Assert.True(result.Ok, result.Error);
+            var roster = Assert.Single(_world.Created).Troops;
+            Assert.Equal(looters, roster.Where(t => t.Key == "looter").Sum(t => t.Value));
+            Assert.Equal(result.Size - looters, Assert.Single(roster, t => t.Key == trained).Value);
+            Assert.Equal(result.Size, roster.Sum(t => t.Value));
+        }
+
+        [Fact]
+        public void ACombatContractUsesTheEnemyTemplatesOwnUpgradeTreeFirst()
+        {
+            Use(Raiders);
+            _world.Templates["looters_template"].Add(new SpawnTroop("bandit_trainee", 2));
+            _world.TroopTiers["bandit_trainee"] = 2;
+            _world.TroopTiers["bandit_veteran"] = 3;
+            _world.Upgrades["bandit_trainee"] = new[] { "bandit_veteran" };
+            _world.CultureTroops["town_a"] = new List<SpawnTroop> { new SpawnTroop("bandit_chief", 1) };
+            var result = _spawner.Spawn(new SpawnRequest("a:raiders", "contract:test")
+            {
+                Tier = 3, ContractOpponent = true, FactionSettlementId = "town_a",
+            });
+
+            Assert.True(result.Ok, result.Error);
+            Assert.Equal("bandit_veteran", Assert.Single(Assert.Single(_world.Created).Troops).Key);
         }
 
         [Fact]
@@ -493,6 +590,37 @@ namespace LOA.Tests
                 Assert.Empty(result.Warnings);
                 Assert.True(_world.DistanceToNearestSettlement(_world.Parties[result.Record!.PartyId]) >= PartySpawner.SettlementClearance);
             }
+        }
+
+        [Fact]
+        public void APartyIsNeverSpawnedAtSea()
+        {
+            // Batch 3: near Vostrum bandits stood in the water, out of the player's reach. Everything south of the
+            // centre is sea here.
+            Use(Raiders);
+            _world.Sea = p => p.Y < 0f;
+
+            for (var i = 0; i < 40; i++)
+            {
+                var result = _spawner.Spawn(new SpawnRequest("a:raiders", "console"));
+                Assert.True(result.Ok, result.Error);
+                Assert.DoesNotContain(result.Warnings, w => w.Contains("on land"));
+            }
+
+            Assert.All(_world.Created, c => Assert.True(_world.IsLand(c.Position), $"spawned at sea at {c.Position}"));
+        }
+
+        [Fact]
+        public void WithNoLandTheCentreIsUsedWithAWarning()
+        {
+            Use(Raiders);
+            _world.Sea = p => p.DistanceTo(new MapPoint(0, 0)) > 0.01f;
+
+            var result = _spawner.Spawn(new SpawnRequest("a:raiders", "console"));
+
+            Assert.True(result.Ok, result.Error);
+            Assert.Contains(result.Warnings, w => w.Contains("on land"));
+            Assert.Equal(0f, _world.Created.Single().Position.DistanceTo(new MapPoint(0, 0)), 3);
         }
 
         [Fact]
@@ -645,6 +773,23 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void AnArrivalIsNotTakenForADefeat()
+        {
+            // The game fires MobilePartyDestroyed when LOA removes an arrived party. An escort caravan that reached its
+            // town used to end as Defeated, so its contract failed.
+            Use("<Spawn id=\"a:smugglers\" behaviour=\"travel\" template=\"looters_template\" min=\"5\" max=\"9\" distance=\"0\"/>");
+            _world.OnDestroyed = id => _spawner.OnPartyDestroyed(id);
+            var entered = SpawnOk("a:smugglers");
+            Assert.True(_spawner.OnSettlementEntered(entered.PartyId, "town_a"));
+
+            var ticked = SpawnOk("a:smugglers");
+            _world.Parties[ticked.PartyId] = new MapPoint(9, 0);
+            _spawner.Tick();
+
+            Assert.Equal(new[] { SpawnEndReason.Arrived, SpawnEndReason.Arrived }, _ends.Select(e => e.Reason).ToArray());
+        }
+
+        [Fact]
         public void TravelWithNowhereToGoFails()
         {
             Use("<Spawn id=\"a:smugglers\" behaviour=\"travel\" template=\"looters_template\" min=\"5\" max=\"9\"/>");
@@ -738,8 +883,9 @@ namespace LOA.Tests
             Assert.Equal(Enum.GetValues(typeof(SpawnBehaviour)).Cast<SpawnBehaviour>().OrderBy(b => b), spawns.Select(s => s.Behaviour).Distinct().OrderBy(b => b));
             Assert.All(spawns, s => Assert.StartsWith("{=loa_spawn_", s.Name));
 
-            // C07, C08, C10: every shipped contract spawns a party LOA ships (or delivers an item, or carries a
-            // missive), its ambush is a spawn LOA ships, it has an outcome text, and its first tier is in reach early on.
+            // C07, C08, C10: every shipped contract spawns a party LOA ships (or is a kind that takes no spawn), its
+            // ambush is a spawn LOA ships, it has an outcome text, and its first tier is in reach early on. War
+            // contracts (the notes batch after C25) are kept for the higher tiers.
             var contracts = set.Contracts.Entries.Select(e => e.Value).ToList();
             Assert.NotEmpty(contracts);
             Assert.All(contracts, c =>
@@ -748,7 +894,7 @@ namespace LOA.Tests
                 {
                     Assert.NotNull(c.ItemId);
                 }
-                else if (c.Type != ContractType.Missive)
+                else if (!ContractTemplate.TakesNoSpawn(c.Type))
                 {
                     Assert.NotNull(set.Spawns.Find(c.SpawnId));
                 }
@@ -761,7 +907,10 @@ namespace LOA.Tests
                 Assert.StartsWith("{=loa_contract_", c.Title);
                 Assert.StartsWith("{=loa_contract_", c.Description);
                 Assert.StartsWith("{=loa_contract_", c.Outcome);
-                Assert.Contains(c.Tiers, t => t.Renown <= 50);
+                if (c.Type != ContractType.War)
+                {
+                    Assert.Contains(c.Tiers, t => t.Renown <= 50);
+                }
 
                 // C09: every map icon is a sprite name (placeholders must be in a sprite category vanilla always loads).
                 Assert.Matches(@"^[A-Za-z0-9_@.\\-]{1,200}$", c.MapIcon);

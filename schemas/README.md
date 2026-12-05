@@ -19,6 +19,7 @@ Current schemas:
 | `Contracts.xsd` | `<Contracts>` | Contracts town notables post on the board: their type, spawn, time and pay by tier |
 | `Rewards.xsd` | `<Rewards>` | Reward tables: the weighted rewards a pick of three draws from when a contract pays out |
 | `Artifacts.xsd` | `<Artifacts>` | Artifact types (a slot and the bonuses a generated artifact rolls), artifacts by rarity or as named uniques, and the culture word lists generated names use |
+| `EasyArtifacts.xsd` | `<EasyArtifacts>` | The short way to add unique artifacts: a name, a slot word, plain text and bonuses written as `+8` or `+4%`. Ids and text ids are made for you |
 | `Events.xsd` | `<Events>` | Events: pop-ups with a title, text, art, the characters involved and options with skill checks, and the categories that share cooldowns |
 | `Decisions.xsd` | `<Decisions>` | Decisions: actions on the camp screen’s Decisions tab, with requirements, cost and effects |
 | `Chains.xsd` | `<Chains>` | Chains: multi-stage stories with saved scopes, objectives, branches and endings |
@@ -34,4 +35,4 @@ Check all content with:
 dotnet run --project tools/LOA.XmlCheck -- src/LOA.Content
 ```
 
-Content packs use the same schemas, so a schema change is a change to the modding API.
+Content packs use the same schemas, so a schema change is a change to the modding API. The [modding guide](../docs/modding-guide.md) shows how to write each kind of content.

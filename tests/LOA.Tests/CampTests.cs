@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using LOA.Services;
 using LOA.Services.Content;
 using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
@@ -105,6 +106,32 @@ namespace LOA.Tests
             Assert.Equal(new[] { "{=a_n1}Royal", "{=a_n3}Crown's" }, royal.FirstWords);
             Assert.Equal(new[] { "{=a_n2}Guard" }, royal.SecondWords);
             Assert.Empty(set.CampPurposes.Find("a:plain")!.FirstWords);
+        }
+
+        [Fact]
+        public void CultureNamesLoadAndPickTheLeadersCultureOrAny()
+        {
+            var set = _pack.Load(
+                "<CultureNames id=\"a:north\" culture=\"sturgia\">\n"
+                + "  <NameWord part=\"first\" text=\"{=a_c1}Grey\"/>\n"
+                + "  <NameWord part=\"second\" text=\"{=a_c2}Wolves\"/>\n"
+                + "</CultureNames>\n"
+                + "<CultureNames id=\"a:any\" culture=\"any\">\n"
+                + "  <NameWord part=\"first\" text=\"{=a_c3}Free\"/>\n"
+                + "  <NameWord part=\"second\" text=\"{=a_c4}Company\"/>\n"
+                + "</CultureNames>\n"
+                + "<CultureNames id=\"a:bad\" culture=\"empire\"><NameWord part=\"first\" text=\"{=a_c5}Purple\"/></CultureNames>\n"
+                + "<CultureNames id=\"a:noculture\"><NameWord part=\"first\" text=\"{=a_c6}X\"/><NameWord part=\"second\" text=\"{=a_c7}Y\"/></CultureNames>");
+
+            Assert.False(set.CampCultureNames.Contains("a:bad"));
+            Assert.False(set.CampCultureNames.Contains("a:noculture"));
+            Assert.True(set.ErrorCount >= 2, string.Join(Environment.NewLine, set.Issues));
+            var names = set.CampCultureNames.Entries.Select(e => e.Value).ToList();
+            var random = new SeededRandom(1);
+            Assert.Equal(Tuple.Create("{=a_c1}Grey", "{=a_c2}Wolves"), CompanyName.PickForCulture(names, "sturgia", random));
+            Assert.Equal(Tuple.Create("{=a_c3}Free", "{=a_c4}Company"), CompanyName.PickForCulture(names, "khuzait", random));
+            Assert.Null(CompanyName.PickForCulture(names.Where(n => n.Culture != "any"), "khuzait", random));
+            Assert.Null(CompanyName.PickForCulture(null, "sturgia", random));
         }
 
         [Fact]
@@ -588,6 +615,68 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void ANewCampStartsWithTheCentralBuildingsFirstLevel()
+        {
+            Assert.True(_camp.SetUpCentral(oldLayout: false));
+            Assert.Equal(1, _state.TierOf("a:tent"));
+            Assert.False(_camp.SetUpCentral(oldLayout: false));
+            Assert.Equal(1, _state.TierOf("a:tent"));
+        }
+
+        [Fact]
+        public void AnOldSavesCentralLevelsMoveUpOneToKeepItsSlots()
+        {
+            _camp.SetTier("a:tent", 1);
+            Assert.True(_camp.SetUpCentral(oldLayout: true));
+            Assert.Equal(2, _state.TierOf("a:tent"));
+
+            // Never past the last level.
+            Assert.True(_camp.SetUpCentral(oldLayout: true));
+            Assert.Equal(2, _state.TierOf("a:tent"));
+        }
+
+        [Fact]
+        public void AnOldSavesCentralBuildMovesUpOneToo()
+        {
+            _state.Load(null, "a:tent", 1, 1, 100, null, -1);
+            Assert.True(_camp.SetUpCentral(oldLayout: true));
+            Assert.Equal(1, _state.TierOf("a:tent"));
+            Assert.Equal(2, _state.Build!.Tier);
+            Assert.Equal(100, _state.Build.GoldPaid);
+        }
+
+        [Fact]
+        public void ShippedCampHasAFourLevelTentAndFiveLevelBuildings()
+        {
+            ContentSet? set = null;
+            for (var dir = new System.IO.DirectoryInfo(AppContext.BaseDirectory); dir != null && set == null; dir = dir.Parent)
+            {
+                if (System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "LOA.sln")))
+                {
+                    var source = new PackSource("LOA", System.IO.Path.Combine(dir.FullName, "src", "LOA.Content", "ModuleData", "LOA"));
+                    set = new ContentLoader(LOA.Services.Scripting.ScriptTypeRegistry.CreateDefault()).Load(new[] { source });
+                }
+            }
+
+            Assert.NotNull(set);
+            foreach (var upgrade in set.CampUpgrades.Entries.Select(e => e.Value))
+            {
+                Assert.Equal(upgrade.Central ? 4 : 5, upgrade.Tiers.Count);
+            }
+
+            var tent = set.CampUpgrades.Find("loa:command_tent")!;
+            Assert.Equal(0, tent.Tiers[0].Gold);
+            Assert.Contains(tent.Tiers[2].Modifiers, m => m.Stat == StatKeys.CompanionLimit && m.Value == 1);
+            Assert.Contains(tent.Tiers[3].Modifiers, m => m.Stat == StatKeys.CompanionHitPoints && m.Value == 20);
+            Assert.Contains(tent.Tiers[3].Modifiers, m => m.Stat == StatKeys.CompanionSkillXp && m.Value == 0.5f);
+
+            foreach (var culture in new[] { "empire", "sturgia", "aserai", "vlandia", "battania", "khuzait", "any" })
+            {
+                Assert.Contains(set.CampCultureNames.Entries, e => e.Value.Culture == culture && e.Value.FirstWords.Count > 0 && e.Value.SecondWords.Count > 0);
+            }
+        }
+
+        [Fact]
         public void AFirstTierUnderWayTakesItsSlot()
         {
             _camp.SetTier("a:tent", 1);
@@ -648,14 +737,27 @@ namespace LOA.Tests
             Assert.All(set.CampUpgrades.Entries, e => Assert.All(e.Value.Tiers, t => Assert.NotEmpty(t.Modifiers)));
 
             var attachments = set.CampUpgrades.Entries.SelectMany(e => e.Value.Attachments).ToList();
-            Assert.Equal(11, attachments.Count);
+            // Batch 2 note 3: every building offers at least six attachments, more than its five levels can hold.
+            Assert.All(set.CampUpgrades.Entries.Where(e => !e.Value.Central), e => Assert.True(e.Value.Attachments.Count >= 6, e.Value.Id));
             Assert.All(attachments, a => Assert.NotEmpty(a.Modifiers));
-            Assert.All(attachments, a => Assert.True(a.Art != null && File.Exists(Path.Combine(repo, "src", "LOA.Core", "_Module", a.Art.Substring("LOA/".Length) + ".png")), a.Id));
+            // A picture not drawn yet falls back to attachment/default, but must have its row in docs/art-needed.md.
+            var artNeeded = File.ReadAllText(Path.Combine(repo, "docs", "art-needed.md"));
+            Assert.All(attachments, a => Assert.True(a.Art != null
+                && (File.Exists(Path.Combine(repo, "src", "LOA.Core", "_Module", a.Art.Substring("LOA/".Length) + ".png"))
+                    || artNeeded.Contains(a.Art.Substring("LOA/".Length) + ".png")), a.Id));
             Assert.All(attachments.Where(a => a.Purpose != null), a => Assert.NotNull(set.CampPurposes.Find(a.Purpose!)));
 
             var officers = set.CampOfficers.Entries.Select(e => e.Value).ToList();
-            Assert.Equal(9, officers.Count);
-            Assert.All(officers, o => Assert.True(o.Art != null && File.Exists(Path.Combine(repo, "src", "LOA.Core", "_Module", o.Art.Substring("LOA/".Length) + ".png")), o.Id));
+            // 10 posts, then the 7 combat posts of batch 5.
+            Assert.Equal(17, officers.Count);
+            Assert.All(officers.SelectMany(o => o.Purposes), p => Assert.NotNull(set.CampPurposes.Find(p)));
+            var messenger = Assert.Single(officers, officer => officer.SendsMessages);
+            Assert.Equal("loa:messenger", messenger.Id);
+            Assert.Equal("loa:command_tent", messenger.UpgradeId);
+            Assert.Equal(1, messenger.Tier);
+            Assert.All(officers, o => Assert.True(o.Art != null
+                && (File.Exists(Path.Combine(repo, "src", "LOA.Core", "_Module", o.Art.Substring("LOA/".Length) + ".png"))
+                    || artNeeded.Contains(o.Art.Substring("LOA/".Length) + ".png")), o.Id));
             Assert.All(attachments.Where(a => a.Officer != null), a => Assert.NotNull(set.CampOfficers.Find(a.Officer!)));
             Assert.All(officers, o => Assert.True(o.UpgradeId != null || attachments.Any(a => a.Officer == o.Id), o.Id + " has nothing to open it"));
             Assert.True(File.Exists(Path.Combine(repo, "src", "LOA.Core", "_Module", "LoaArt", "officer", "default.png")));

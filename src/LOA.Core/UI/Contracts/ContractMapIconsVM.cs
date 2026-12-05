@@ -52,9 +52,23 @@ namespace LOA.UI.Contracts
             {
                 Stars.Add(new ContractMapStarVM());
             }
+
+            HasMore = marker.Count > 1;
+            CountText = HasMore ? marker.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
         }
 
+        /// <summary>True when the town has 2 or more offers: a count shows on the badge's corner.</summary>
+        [DataSourceProperty]
+        public bool HasMore { get; }
+
+        /// <summary>The number of offers in the town, when there are 2 or more.</summary>
+        [DataSourceProperty]
+        public string CountText { get; }
+
         public ContractMarker Marker { get; }
+
+        /// <summary>The icon's pop-up, played forwards when it arrives and backwards when it leaves (batch 5).</summary>
+        internal ContractIconPop Pop { get; } = new ContractIconPop();
 
         [DataSourceProperty]
         public float X

@@ -52,7 +52,15 @@ namespace LOA.Systems.Artifacts
         /// <summary>Repairs need a town's smiths.</summary>
         NotInTown,
 
+        /// <summary>Sales need a town's merchants (the notes batch after C25).</summary>
+        NotInTownToSell,
+
         NotEnoughGold,
+
+        /// <summary>It has been improved as far as it goes (batch 2 note 9).</summary>
+        FullyImproved,
+
+        NotEnoughPrestige,
     }
 
     /// <summary>What an artifact action did.</summary>
@@ -75,7 +83,7 @@ namespace LOA.Systems.Artifacts
         /// <summary>For an equip, the artifact that was in the slot and went back to storage.</summary>
         public ArtifactInstance? Replaced { get; }
 
-        /// <summary>Gold paid, for a repair.</summary>
+        /// <summary>Gold paid, for a repair, or gold received, for a sale.</summary>
         public int Gold { get; }
 
         public static ArtifactResult Fail(ArtifactFailure failure, ArtifactInstance? artifact = null) => new ArtifactResult(failure, artifact, null, 0);
@@ -97,11 +105,17 @@ namespace LOA.Systems.Artifacts
         /// <summary>Every artifact bonus's source id starts with this, so they can all be cleared at once.</summary>
         public const string SourcePrefix = "loa_artifact:";
 
-        /// <summary>Durability an equipped artifact loses each day.</summary>
-        public const float DailyWear = 0.25f;
-
         /// <summary>Durability each equipped artifact loses in a battle the player fights.</summary>
         public const float BattleWearAmount = 2f;
+
+        // A fraction of one day's wear. Keeps rounding from adding a day after thousands of daily ticks.
+        private const double WearTolerance = 1e-7;
+
+        /// <summary>How many times Prestige can improve one artifact (batch 2 note 9).</summary>
+        public const int MaxImprovements = 3;
+
+        /// <summary>Each improvement raises every bonus by this share of its rolled size.</summary>
+        public const float ImprovementStep = 0.15f;
 
         private readonly ArtifactState _state;
         private readonly ContentRegistry<ArtifactTypeTemplate>? _types;
@@ -118,7 +132,7 @@ namespace LOA.Systems.Artifacts
 
         public ArtifactService(ArtifactState state, ContentRegistry<ArtifactTypeTemplate>? types, ContentRegistry<ArtifactTemplate>? templates,
             ContentRegistry<ArtifactNameList>? names, IGameWorld world, IArtifactWorld? artifactWorld, ModifierService modifiers, PrestigeStore? prestige,
-            IRandom random, IGameClock clock, IArtifactNamer? namer = null, bool enabled = true)
+            IRandom random, IGameClock clock, IArtifactNamer? namer = null, bool enabled = true, double daysInYear = LoaServices.DefaultDaysInYear)
         {
             _state = state ?? throw new ArgumentNullException(nameof(state));
             _types = types;
@@ -132,11 +146,14 @@ namespace LOA.Systems.Artifacts
             _clock = clock ?? throw new ArgumentNullException(nameof(clock));
             _namer = namer ?? PlainArtifactNamer.Instance;
             _enabled = enabled;
+            DaysInYear = daysInYear > 0d && !double.IsInfinity(daysInYear) ? daysInYear : LoaServices.DefaultDaysInYear;
         }
 
         public ArtifactState State => _state;
 
         public bool Enabled => _enabled;
+
+        public double DaysInYear { get; }
 
         public IReadOnlyList<ArtifactInstance> Owned => _state.Artifacts;
 
@@ -154,7 +171,12 @@ namespace LOA.Systems.Artifacts
         public string NameOf(ArtifactInstance artifact) => _namer.Name(artifact);
 
         /// <summary>The artifact's description from its content, or null.</summary>
-        public string? DescriptionOf(ArtifactInstance artifact) => FindTemplate(artifact.TemplateId)?.Description;
+        public string? DescriptionOf(ArtifactInstance artifact) => FindTemplate(artifact.TemplateId)?.Description
+            ?? (artifact.Rarity == ArtifactRarity.Illustrious && artifact.FixedName == null
+                ? FindType(artifact.TypeId)?.IllustriousDescription(artifact.Adjective, artifact.Word) : null);
+
+        /// <summary>Batch 4 note 3: a unique's own story from its <c>story=</c> attribute, shown under when it was found. Null when it has none.</summary>
+        public string? StoryOf(ArtifactInstance artifact) => FindTemplate(artifact.TemplateId)?.Story;
 
         /// <summary>
         /// The art to try for it, best first; the screen shows the first file that exists, else its default.
@@ -209,6 +231,64 @@ namespace LOA.Systems.Artifacts
                 return ArtifactResult.Fail(ArtifactFailure.AlreadyOwned);
             }
 
+            return Grant(template, source);
+        }
+
+        internal ArtifactResult RollCommission(string typeId, ArtifactRarity rarity, string source)
+        {
+            if (!_enabled)
+            {
+                return ArtifactResult.Fail(ArtifactFailure.Disabled);
+            }
+
+            var template = new ArtifactTemplate(typeId, typeId, rarity, null, null, null, null, null,
+                Array.Empty<CampModifier>(), null, string.Empty, 0);
+            return RollArtifact(template, source);
+        }
+
+        internal ArtifactResult KeepCommission(ArtifactInstance artifact)
+        {
+            if (!_enabled || Find(artifact.Id) != null)
+            {
+                return ArtifactResult.Fail(!_enabled ? ArtifactFailure.Disabled : ArtifactFailure.AlreadyOwned);
+            }
+
+            _state.Add(artifact);
+            return ArtifactResult.Success(artifact);
+        }
+
+        internal ArtifactResult SellCommission(ArtifactInstance artifact, int quotedPrice)
+        {
+            if (!_enabled || _world.MainHeroId == null || quotedPrice <= 0 || Find(artifact.Id) != null)
+            {
+                return ArtifactResult.Fail(!_enabled ? ArtifactFailure.Disabled : ArtifactFailure.NotFound);
+            }
+
+            _world.ChangeGold(_world.MainHeroId, quotedPrice);
+            return ArtifactResult.Success(artifact, gold: quotedPrice);
+        }
+
+        private ArtifactResult Grant(ArtifactTemplate template, string source)
+        {
+            var result = RollArtifact(template, source);
+            if (result.Artifact == null)
+            {
+                return result;
+            }
+
+            _state.Add(result.Artifact);
+            _state.NewlyFound.Add(result.Artifact);
+            if (template.Item != null)
+            {
+                _artifactWorld?.GiveItem(template.Item);
+            }
+
+            Refresh();
+            return result;
+        }
+
+        private ArtifactResult RollArtifact(ArtifactTemplate template, string source)
+        {
             var type = FindType(template.TypeId);
             if (type == null || (template.Bonuses.Count == 0 && type.Rolls.Count == 0))
             {
@@ -233,14 +313,6 @@ namespace LOA.Systems.Artifacts
 
             artifact.Bonuses.AddRange(template.Bonuses.Count > 0 ? template.Bonuses : Roll(type, template.Rarity));
             artifact.Record(_clock.Now, ArtifactEvents.Found, source ?? string.Empty);
-            _state.Add(artifact);
-            _state.NewlyFound.Add(artifact);
-            if (template.Item != null)
-            {
-                _artifactWorld?.GiveItem(template.Item);
-            }
-
-            Refresh();
             return ArtifactResult.Success(artifact);
         }
 
@@ -351,36 +423,179 @@ namespace LOA.Systems.Artifacts
             }
 
             artifact.Durability = ArtifactInstance.FullDurability;
-            artifact.Record(_clock.Now, ArtifactEvents.Repaired, cost.ToString(System.Globalization.CultureInfo.InvariantCulture));
             Refresh();
             return ArtifactResult.Success(artifact, gold: cost);
+        }
+
+        /// <summary>Its bonuses as they apply now: the rolled values, raised by its improvements.</summary>
+        public static List<CampModifier> BonusesOf(ArtifactInstance artifact)
+        {
+            var factor = 1f + ImprovementStep * Math.Max(0, Math.Min(MaxImprovements, artifact.Improvements));
+            return artifact.Bonuses.Select(b => new CampModifier(b.Stat, b.Value * factor, b.Kind)).ToList();
+        }
+
+        /// <summary>
+        /// The Prestige the next improvement costs (batch 2 note 9, a use for Prestige as in CK3): the rarity's base
+        /// times the improvement's number, so the third costs three times the first. 0 when it can't be improved.
+        /// </summary>
+        public static int ImproveCost(ArtifactInstance artifact)
+        {
+            if (artifact.Improvements >= MaxImprovements)
+            {
+                return 0;
+            }
+
+            return ArtifactRarities.ImprovePrestige(artifact.Rarity) * (artifact.Improvements + 1);
+        }
+
+        /// <summary>
+        /// Spends Prestige to improve an artifact, raising its bonuses. Like a repair it needs a town's smiths, unless
+        /// <paramref name="force"/> (the console), which also skips the cost.
+        /// </summary>
+        public ArtifactResult Improve(string id, bool force = false)
+        {
+            if (!_enabled && !force)
+            {
+                return ArtifactResult.Fail(ArtifactFailure.Disabled);
+            }
+
+            var artifact = _state.Find(id);
+            if (artifact == null)
+            {
+                return ArtifactResult.Fail(ArtifactFailure.NotFound);
+            }
+
+            if (artifact.Improvements >= MaxImprovements)
+            {
+                return ArtifactResult.Fail(ArtifactFailure.FullyImproved, artifact);
+            }
+
+            var cost = force ? 0 : ImproveCost(artifact);
+            if (!force)
+            {
+                if (_artifactWorld == null || !_artifactWorld.InTown())
+                {
+                    return ArtifactResult.Fail(ArtifactFailure.NotInTown, artifact);
+                }
+
+                if (_prestige == null || !_prestige.TrySpend(cost))
+                {
+                    return ArtifactResult.Fail(ArtifactFailure.NotEnoughPrestige, artifact);
+                }
+            }
+
+            artifact.Improvements++;
+            Refresh();
+            return ArtifactResult.Success(artifact, gold: cost);
+        }
+
+        /// <summary>
+        /// What a town's merchants pay by rarity and type, with half paid for a broken artifact.
+        /// </summary>
+        public int SellPrice(ArtifactInstance artifact)
+        {
+            var price = ArtifactRarities.SellGold(artifact.Rarity, FindType(artifact.TypeId)?.Value ?? 1f);
+            return artifact.IsBroken ? (price + 1) / 2 : price;
+        }
+
+        /// <summary>Sells an artifact to a town's merchants for <see cref="SellPrice"/>. It is gone for good.</summary>
+        public ArtifactResult Sell(string id)
+        {
+            var artifact = _state.Find(id);
+            if (artifact == null)
+            {
+                return ArtifactResult.Fail(ArtifactFailure.NotFound);
+            }
+
+            if (_artifactWorld == null || !_artifactWorld.InTown())
+            {
+                return ArtifactResult.Fail(ArtifactFailure.NotInTownToSell, artifact);
+            }
+
+            var hero = _world.MainHeroId;
+            if (hero == null)
+            {
+                return ArtifactResult.Fail(ArtifactFailure.NotFound, artifact);
+            }
+
+            var price = SellPrice(artifact);
+            _state.Remove(artifact);
+            _world.ChangeGold(hero, price);
+            Refresh();
+            return ArtifactResult.Success(artifact, gold: price);
         }
 
         /// <summary>How much durability wear takes now for each point of base wear, from artifact_wear.</summary>
         public float WearFactor => Math.Max(0f, _modifiers.Calculate(StatKeys.ArtifactWear).ApplyTo(1f));
 
+        private static double BattleWearFactor(ArtifactRarity rarity)
+        {
+            switch (rarity)
+            {
+                case ArtifactRarity.Masterwork: return 0.5f;
+                case ArtifactRarity.Famed: return 0.25f;
+                case ArtifactRarity.Illustrious: return 0.1f;
+                default: return 1f;
+            }
+        }
+
+        private double DailyWear(ArtifactRarity rarity)
+        {
+            var serviceYears = rarity switch
+            {
+                ArtifactRarity.Masterwork => 5,
+                ArtifactRarity.Famed => 20,
+                ArtifactRarity.Illustrious => 50,
+                _ => 1,
+            };
+            return ArtifactInstance.FullDurability / (DaysInYear * serviceYears);
+        }
+
+        /// <summary>Days of equipped use left at the current passive wear rate. Battles add separate wear.</summary>
+        public double RemainingServiceDays(ArtifactInstance artifact)
+        {
+            if (artifact.IsBroken)
+            {
+                return 0;
+            }
+
+            var dailyLoss = DailyWear(artifact.Rarity) * WearFactor;
+            return dailyLoss > 0d
+                ? Math.Max(1d, Math.Ceiling(artifact.PreciseDurability / dailyLoss - WearTolerance))
+                : double.PositiveInfinity;
+        }
+
         /// <summary>The day's wear on equipped artifacts. Returns those it broke.</summary>
-        public IReadOnlyList<ArtifactInstance> DailyTick() => Wear(DailyWear);
+        public IReadOnlyList<ArtifactInstance> DailyTick() => ApplyWear(DailyWear);
 
         /// <summary>A battle's wear on equipped artifacts. Returns those it broke.</summary>
         public IReadOnlyList<ArtifactInstance> BattleWear() => Wear(BattleWearAmount);
 
         /// <summary>Takes durability from every equipped, unbroken artifact, changed by artifact_wear. Returns those it broke.</summary>
-        public IReadOnlyList<ArtifactInstance> Wear(float amount)
+        public IReadOnlyList<ArtifactInstance> Wear(float amount) =>
+            amount > 0f ? ApplyWear(rarity => amount * BattleWearFactor(rarity)) : Array.Empty<ArtifactInstance>();
+
+        private IReadOnlyList<ArtifactInstance> ApplyWear(Func<ArtifactRarity, double> baseWear)
         {
             var broken = new List<ArtifactInstance>();
-            if (!_enabled || amount <= 0f)
+            if (!_enabled)
             {
                 return broken;
             }
 
-            var loss = amount * WearFactor;
+            var factor = WearFactor;
+            if (factor == 0f)
+            {
+                return broken;
+            }
+
             foreach (var artifact in _state.Equipped.Where(a => !a.IsBroken).ToList())
             {
-                artifact.Durability -= loss;
+                var loss = baseWear(artifact.Rarity) * factor;
+                var remaining = artifact.PreciseDurability - loss;
+                artifact.PreciseDurability = remaining <= loss * WearTolerance ? 0d : remaining;
                 if (artifact.IsBroken)
                 {
-                    artifact.Record(_clock.Now, ArtifactEvents.Broken, string.Empty);
                     broken.Add(artifact);
                 }
             }
@@ -430,7 +645,7 @@ namespace LOA.Systems.Artifacts
                 }
 
                 var source = BonusSource(artifact.Id);
-                foreach (var m in artifact.Bonuses)
+                foreach (var m in BonusesOf(artifact))
                 {
                     _modifiers.Add(new Modifier(m.Stat, m.Value, m.Kind, source, name));
                 }

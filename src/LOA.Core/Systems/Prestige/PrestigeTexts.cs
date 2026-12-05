@@ -21,6 +21,21 @@ namespace LOA.Systems.Prestige
             return line;
         }
 
+        /// <summary>
+        /// The number alone, for beside the Prestige icon (the notes batch after C25): "45", or "45 (+0.5)" when
+        /// something pays it daily.
+        /// </summary>
+        public static string Amount(PrestigeStore store, ModifierService modifiers)
+        {
+            var daily = PrestigeStore.Daily(modifiers);
+            var amount = store.Whole.ToString(CultureInfo.InvariantCulture);
+            return daily > 0f
+                ? new TextObject("{=loa_prestige_amount_daily}{PRESTIGE} (+{DAILY} a day)")
+                    .SetTextVariable("PRESTIGE", amount)
+                    .SetTextVariable("DAILY", daily.ToString("0.##", CultureInfo.InvariantCulture)).ToString()
+                : amount;
+        }
+
         /// <summary>The hover text: what Prestige is for.</summary>
         public static string Hint() =>
             new TextObject("{=loa_prestige_hint}Prestige is your company's fame. Contracts, famed artifacts and deeds earn it, and decisions and upgrades spend it. Equipped famed and illustrious artifacts add some each day.").ToString();

@@ -253,8 +253,29 @@ namespace LOA.Systems.Landing
         }
 
         /// <summary>
-        /// When a campaign loads: a clan still flagged as an adventurer that rules a kingdom, or holds a town or castle as
-        /// a vassal, is landed. This settles saves from before LOA or from before C24, where the flag was set regardless.
+        /// Batch 4 note 1: the player swore fealty to a kingdom as its vassal (vanilla's oath, or a defection). An oath
+        /// ends the free company: the clan is landed and plays the vanilla way. A mercenary contract is not an oath and
+        /// leaves the company as it was.
+        /// </summary>
+        public LandingReaction OnSworeFealty(string realmName)
+        {
+            if (!Enabled || _realm.PlayerClanId == null || !IsAdventurer)
+            {
+                return LandingReaction.None;
+            }
+
+            _adventurers.Set(_realm.PlayerClanId, false);
+            LoaLog.Info(SystemName, $"{_realm.PlayerClanId} swore fealty to {realmName}; landed");
+            _notify?.Invoke(new ScriptLine(
+                "{=loa_landing_sworn}You are sworn to {REALM}. Your free company is now a lord's household: towns and villages raise men for you again, and the adventurer's camp bonuses end. To take to the road again, give up your holdings from the camp menu.",
+                true, ("REALM", realmName)));
+            return LandingReaction.Landed;
+        }
+
+        /// <summary>
+        /// When a campaign loads: a clan still flagged as an adventurer that rules a kingdom, or is sworn to one as a
+        /// vassal, is landed. This settles saves from before LOA or from before C24, where the flag was set regardless,
+        /// and (batch 4) saves where the player swore fealty while still an adventurer.
         /// </summary>
         public LandingReaction SettleOnLoad()
         {
@@ -264,7 +285,7 @@ namespace LOA.Systems.Landing
             }
 
             var standing = _realm.Standing;
-            if (standing != RealmStanding.Ruler && !(standing == RealmStanding.Vassal && _realm.FiefCount > 0))
+            if (standing != RealmStanding.Ruler && standing != RealmStanding.Vassal)
             {
                 return LandingReaction.None;
             }

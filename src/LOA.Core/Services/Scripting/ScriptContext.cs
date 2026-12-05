@@ -49,6 +49,8 @@ namespace LOA.Services.Scripting
         /// <summary>The player's unlocked bands, for unlock_band and band_unlocked, or null where bands aren't set up.</summary>
         public BandUnlocks? BandUnlocks { get; set; }
 
+        public bool BandsEnabled { get; set; } = true;
+
         /// <summary>The player's Prestige, for add_prestige and prestige_at_least, or null where it isn't set up.</summary>
         public LOA.Systems.Prestige.PrestigeStore? Prestige { get; set; }
 

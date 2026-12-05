@@ -301,11 +301,15 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void OnLoadARulerOrAVassalWithLandIsLanded()
+        public void OnLoadARulerOrAVassalIsLanded()
         {
+            // Batch 4 note 1: an oath lands the clan, so a vassal with no fief is landed too.
             Adventurer();
             _realm.Standing = RealmStanding.Vassal;
-            Assert.Equal(LandingReaction.None, Service().SettleOnLoad());
+            Assert.Equal(LandingReaction.Landed, Service().SettleOnLoad());
+            Assert.False(_kit.Adventurers.IsAdventurer("player_clan"));
+
+            Adventurer();
             _realm.FiefCount = 1;
             Assert.Equal(LandingReaction.Landed, Service().SettleOnLoad());
             Assert.False(_kit.Adventurers.IsAdventurer("player_clan"));
@@ -320,6 +324,28 @@ namespace LOA.Tests
             _realm.FiefCount = 3;
             Assert.Equal(LandingReaction.None, Service().SettleOnLoad());
             Assert.Equal(LandingReaction.None, Service(enabled: false).SettleOnLoad());
+
+            // A mercenary's contract is no oath.
+            _realm.Standing = RealmStanding.Mercenary;
+            Assert.Equal(LandingReaction.None, Service().SettleOnLoad());
+            Assert.True(_kit.Adventurers.IsAdventurer("player_clan"));
+        }
+
+        [Fact]
+        public void SwearingFealtyLandsAnAdventurer()
+        {
+            Adventurer();
+            Assert.Equal(LandingReaction.None, Service(enabled: false).OnSworeFealty("Vlandia"));
+            Assert.True(_kit.Adventurers.IsAdventurer("player_clan"));
+
+            Assert.Equal(LandingReaction.Landed, Service().OnSworeFealty("Vlandia"));
+            Assert.False(_kit.Adventurers.IsAdventurer("player_clan"));
+            Assert.Contains(_notes, n => n.Template.Contains("loa_landing_sworn"));
+
+            // Already landed: nothing more to say.
+            var said = _notes.Count;
+            Assert.Equal(LandingReaction.None, Service().OnSworeFealty("Vlandia"));
+            Assert.Equal(said, _notes.Count);
         }
 
         [Fact]

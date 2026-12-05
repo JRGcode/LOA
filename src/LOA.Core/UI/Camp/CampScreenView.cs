@@ -181,7 +181,12 @@ namespace LOA.UI.Camp
 
         protected override bool IsEscaped()
         {
-            Close();
+            // The encyclopedia, opened from a favour's portrait, closes on Esc before the screen does.
+            if (MapScreen?.EncyclopediaScreenManager?.IsEncyclopediaOpen != true)
+            {
+                Close();
+            }
+
             return true;
         }
 
@@ -229,6 +234,13 @@ namespace LOA.UI.Camp
         {
             try
             {
+                // Batch 3: a favour's portrait opens the encyclopedia over the screen; Esc closes that first.
+                // MapScreen.EncyclopediaScreenManager.IsEncyclopediaOpen, checked against refs/1.5.7.
+                if (MapScreen?.EncyclopediaScreenManager?.IsEncyclopediaOpen == true)
+                {
+                    return;
+                }
+
                 if (_layer != null && !_closing && _layer.Input.IsHotKeyReleased("Exit"))
                 {
                     UISoundsHelper.PlayUISound("event:/ui/default");

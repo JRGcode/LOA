@@ -11,13 +11,14 @@ namespace LOA.Systems.Bands
     /// <summary>One band the camp offers: its template, troop and price, and whether it can be recruited now.</summary>
     public sealed class RecruitChoice
     {
-        public RecruitChoice(BandTemplate template, TroopInfo troop, bool byUnlock, PriceQuote quote, BandFailure failure)
+        public RecruitChoice(BandTemplate template, TroopInfo troop, bool byUnlock, PriceQuote quote, BandFailure failure, bool byMarriage)
         {
             Template = template;
             Troop = troop;
             ByUnlock = byUnlock;
             Quote = quote;
             Failure = failure;
+            ByMarriage = byMarriage;
         }
 
         public BandTemplate Template { get; }
@@ -26,6 +27,8 @@ namespace LOA.Systems.Bands
 
         /// <summary>True if only an unlock opens it: another culture's band, a tier 6 band, a reward-only band.</summary>
         public bool ByUnlock { get; }
+
+        public bool ByMarriage { get; }
 
         public PriceQuote Quote { get; }
 
@@ -57,9 +60,10 @@ namespace LOA.Systems.Bands
         private readonly ModifierService _modifiers;
         private readonly BandUnlocks _unlocks;
         private readonly ContentRegistry<BandTemplate>? _templates;
+        private readonly Func<string?>? _alliedCulture;
 
         public CampRecruitment(BandService bands, ITroopWorld troops, IGameWorld world, ModifierService modifiers, BandUnlocks unlocks,
-            ContentRegistry<BandTemplate>? templates)
+            ContentRegistry<BandTemplate>? templates, Func<string?>? alliedCulture = null)
         {
             _bands = bands ?? throw new ArgumentNullException(nameof(bands));
             _troops = troops ?? throw new ArgumentNullException(nameof(troops));
@@ -67,6 +71,7 @@ namespace LOA.Systems.Bands
             _modifiers = modifiers ?? throw new ArgumentNullException(nameof(modifiers));
             _unlocks = unlocks ?? throw new ArgumentNullException(nameof(unlocks));
             _templates = templates;
+            _alliedCulture = alliedCulture;
         }
 
         /// <summary>The player hero's culture id, or null.</summary>
@@ -81,6 +86,11 @@ namespace LOA.Systems.Bands
             && troop.Tier >= MinTier && troop.Tier <= MaxTier
             && template.IsForCulture(heroCultureId, troop.CultureId);
 
+        public static bool IsOpenByAlliance(BandTemplate template, TroopInfo troop, string? heroCultureId, string? alliedCultureId) =>
+            !string.IsNullOrEmpty(alliedCultureId)
+            && !string.Equals(heroCultureId, alliedCultureId, StringComparison.Ordinal)
+            && IsOpenByCulture(template, troop, alliedCultureId);
+
         /// <summary>
         /// Every band the camp offers now, open or greyed out: own-culture bands first, then unlocked ones, each
         /// by tier then id. Bands whose troop is missing from the game are left out.
@@ -94,11 +104,12 @@ namespace LOA.Systems.Bands
 
             _bands.Reconcile();
             var culture = HeroCultureId;
+            var alliedCulture = _alliedCulture?.Invoke();
             var gold = Gold();
             var choices = new List<RecruitChoice>();
             foreach (var entry in _templates.Entries)
             {
-                var choice = ChoiceFor(entry.Value, culture, gold);
+                var choice = ChoiceFor(entry.Value, culture, alliedCulture, gold);
                 if (choice != null && choice.Failure != BandFailure.NotRecruitable)
                 {
                     choices.Add(choice);
@@ -122,7 +133,7 @@ namespace LOA.Systems.Bands
             }
 
             _bands.Reconcile();
-            return ChoiceFor(template, HeroCultureId, Gold());
+            return ChoiceFor(template, HeroCultureId, _alliedCulture?.Invoke(), Gold());
         }
 
         /// <summary>What recruiting the band costs now, with the company factor counting the new band.</summary>
@@ -148,7 +159,7 @@ namespace LOA.Systems.Bands
             }
 
             _bands.Reconcile();
-            var choice = ChoiceFor(template, HeroCultureId, Gold());
+            var choice = ChoiceFor(template, HeroCultureId, _alliedCulture?.Invoke(), Gold());
             if (choice == null)
             {
                 return BandResult.Fail(BandFailure.NoTroop);
@@ -179,7 +190,7 @@ namespace LOA.Systems.Bands
             return BandResult.Done(given.Band!, given.Men, choice.Quote.Total);
         }
 
-        private RecruitChoice? ChoiceFor(BandTemplate template, string? culture, int gold)
+        private RecruitChoice? ChoiceFor(BandTemplate template, string? culture, string? alliedCulture, int gold)
         {
             var troop = _troops.GetTroop(template.TroopId);
             if (troop == null)
@@ -189,9 +200,10 @@ namespace LOA.Systems.Bands
 
             var byCulture = IsOpenByCulture(template, troop, culture);
             var unlocked = _unlocks.IsUnlocked(template.Id);
+            var byMarriage = !byCulture && !unlocked && IsOpenByAlliance(template, troop, culture, alliedCulture);
             var quote = Quote(template);
             BandFailure failure;
-            if (!byCulture && !unlocked)
+            if (!byCulture && !unlocked && !byMarriage)
             {
                 failure = BandFailure.NotRecruitable;
             }
@@ -208,7 +220,7 @@ namespace LOA.Systems.Bands
                 failure = BandFailure.None;
             }
 
-            return new RecruitChoice(template, troop, !byCulture, quote, failure);
+            return new RecruitChoice(template, troop, !byCulture, quote, failure, byMarriage);
         }
 
         private int Gold() => _world.MainHeroId is string hero ? _world.GetGold(hero) : 0;

@@ -43,6 +43,40 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void MarriageAccessOpensRecruitableBandsButKeepsTierAndRewardRestrictions()
+        {
+            var kit = Kit();
+            var recruitment = new CampRecruitment(kit.Bands, kit.Troops, kit.World, kit.Modifiers, kit.Unlocks, kit.Content.Bands, () => "vlandia");
+
+            Assert.True(recruitment.Choice("test:crossbows")!.CanRecruit);
+            Assert.True(recruitment.Choice("test:crossbows")!.ByUnlock);
+            Assert.True(recruitment.Choice("test:crossbows")!.ByMarriage);
+            Assert.Equal(BandFailure.NotRecruitable, recruitment.Choice("test:cataphracts")!.Failure);
+            Assert.Equal(BandFailure.NotRecruitable, recruitment.Choice("test:khans_guard")!.Failure);
+            Assert.True(recruitment.Recruit("test:crossbows").Ok);
+        }
+
+        [Fact]
+        public void FounderAndBandsConditionsFollowTheCampaignRecordAndSetting()
+        {
+            var kit = new ScriptTestKit();
+            var unlocks = new BandUnlocks();
+            var context = kit.Context();
+            context.BandUnlocks = unlocks;
+            const string founder = "<Condition type=\"campaign_founder_is_female\" />";
+            const string bands = "<Condition type=\"bands_enabled\" />";
+
+            Assert.False(kit.Check(founder, context).Passed);
+            unlocks.RecordFounder(false);
+            unlocks.RecordFounder(true, fromCharacterCreation: true);
+            unlocks.RecordFounder(false);
+            Assert.True(kit.Check(founder, context).Passed);
+            Assert.True(kit.Check(bands, context).Passed);
+            context.BandsEnabled = false;
+            Assert.False(kit.Check(bands, context).Passed);
+        }
+
+        [Fact]
         public void AnUnlockOpensAnotherCulturesOrATierSixOrARewardOnlyBand()
         {
             var kit = Kit();
@@ -90,11 +124,11 @@ namespace LOA.Tests
 
             var result = kit.Recruitment.Recruit("test:legion");
 
-            // 10 men × 100 × 1.05 (a company of one band of 10).
+            // 10 men × 100 × 1.05 (a company of one band of 10) × 1.25 markup.
             Assert.True(result.Ok);
-            Assert.Equal(1050, result.Gold);
+            Assert.Equal(1313, result.Gold);
             Assert.Equal(10, result.Men);
-            Assert.Equal(3950, kit.Gold);
+            Assert.Equal(3687, kit.Gold);
             Assert.Equal(10, kit.Troops.Party["imperial_legionary"]);
             var band = Assert.Single(kit.Ledger.Bands);
             Assert.Equal(1, band.Number);
@@ -112,7 +146,7 @@ namespace LOA.Tests
             // Two bands, 20 men: 1 + 0.10 + 0.10 = ×1.2.
             Assert.Equal(1000, quote.BaseCost);
             Assert.Equal(1.2f, quote.CompanyFactor, 3);
-            Assert.Equal(1200, quote.Total);
+            Assert.Equal(1500, quote.Total);
         }
 
         [Fact]
@@ -139,12 +173,12 @@ namespace LOA.Tests
             kit.AddModifier(StatKeys.BandRecruitCost, -0.2f, ModifierKind.Percent, "test:banner");
 
             var quote = kit.Recruitment.Choice("test:legion")!.Quote;
-            Assert.Equal(840, quote.Total);
+            Assert.Equal(1050, quote.Total);
             Assert.Equal("test:banner", Assert.Single(quote.Modifiers.Modifiers).SourceId);
 
             kit.AddModifier(StatKeys.BandRecruitCost, -0.9f, ModifierKind.Percent, "test:miracle");
             var floored = kit.Recruitment.Choice("test:legion")!.Quote;
-            Assert.Equal(525, floored.Total);
+            Assert.Equal(656, floored.Total);
             Assert.True(floored.FloorApplied);
         }
 

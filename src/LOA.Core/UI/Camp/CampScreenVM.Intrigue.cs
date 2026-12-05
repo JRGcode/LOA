@@ -76,7 +76,7 @@ namespace LOA.UI.Camp
                     }
                 }
 
-                foreach (var favour in intrigue.State.Favours.Values.OrderBy(f => NameOf(f.HeroId), StringComparer.CurrentCulture))
+                foreach (var favour in intrigue.State.Favours.Values.Where(f => !intrigue.IsExpired(f)).OrderBy(f => NameOf(f.HeroId), StringComparer.CurrentCulture))
                 {
                     favours.Add(new CampFavourVM(favour, intrigue));
                 }
@@ -130,10 +130,10 @@ namespace LOA.UI.Camp
                 .SetTextVariable("EFFECTS", lines.Count == 0 ? ScriptLineText.NothingHappens : ScriptLineText.RenderAll(lines, null, coloured: false)).ToString());
             HoldText = new TextObject("{=loa_camp_screen_secret_hold}Hold it over them").ToString();
             HoldHint = Hint(blocked ?? (secret.StrongFavour
-                ? new TextObject("{=loa_camp_screen_secret_hold_strong}Keep quiet, for a price: you gain leverage over {HERO}, a favour you can call in again every {DAYS} days.")
+                ? new TextObject("{=loa_camp_screen_secret_hold_major}Keep quiet, for a price: {HERO} owes you a major favour, with bigger asks, that you can call in again every {DAYS} days.")
                     .SetTextVariable("HERO", NameText).SetTextVariable("DAYS", IntrigueService.StrongFavourRestDays.ToString("0", CultureInfo.InvariantCulture)).ToString()
-                : new TextObject("{=loa_camp_screen_secret_hold_weak}Keep quiet, for a price: {HERO} owes you a favour, called in once.")
-                    .SetTextVariable("HERO", NameText).ToString()));
+                : new TextObject("{=loa_camp_screen_secret_hold_minor_expires}Keep quiet, for a price: {HERO} owes you one minor favour for {DAYS} days.")
+                    .SetTextVariable("HERO", NameText).SetTextVariable("DAYS", IntrigueService.MinorFavourDays).ToString()));
         }
 
         [DataSourceProperty] public CharacterImageIdentifierVM? Image { get; }
@@ -155,23 +155,31 @@ namespace LOA.UI.Camp
     /// <summary>One favour owed: who owes it, weak or leverage, and whether it can be called in now.</summary>
     public sealed class CampFavourVM : LoaViewModel
     {
+        private readonly string _heroId;
+
         internal CampFavourVM(FavourRecord favour, IntrigueService intrigue)
         {
+            _heroId = favour.HeroId;
+            PortraitHint = Hint(new TextObject("{=loa_camp_screen_favour_encyclopedia}Open their encyclopedia page, to find them.").ToString());
             var code = CampaignPartyHeroes.CodeOf(favour.HeroId);
             Image = code == null ? null : new CharacterImageIdentifierVM(code);
             NameText = CampScreenVM.NameOf(favour.HeroId);
             KindText = favour.Strong
-                ? new TextObject("{=loa_camp_screen_favour_strong}Leverage").ToString()
-                : new TextObject("{=loa_camp_screen_favour_weak}A favour").ToString();
+                ? new TextObject("{=loa_camp_screen_favour_major}Major favour").ToString()
+                : new TextObject("{=loa_camp_screen_favour_minor}Minor favour").ToString();
             var rest = intrigue.RestDays(favour);
             IsReady = rest == 0;
+            HasExpiry = !favour.Strong;
+            var daysLeft = intrigue.DaysUntilExpiry(favour);
+            DaysLeftText = HasExpiry ? new TextObject("{=loa_camp_screen_favour_days_left}{DAYS} {?SINGULAR}day{?}days{\\?} left")
+                .SetTextVariable("DAYS", daysLeft).SetTextVariable("SINGULAR", daysLeft == 1 ? 1 : 0).ToString() : string.Empty;
             StatusText = IsReady
                 ? new TextObject("{=loa_camp_screen_favour_ready}Ready to call in").ToString()
                 : new TextObject("{=loa_camp_screen_favour_resting}Resting: {DAYS} day(s)").SetTextVariable("DAYS", rest).ToString();
             RowHint = Hint(favour.Strong
                 ? new TextObject("{=loa_camp_screen_favour_strong_tip}Never spent: after each use it rests {DAYS} days. Talk to them to call it in.")
                     .SetTextVariable("DAYS", IntrigueService.StrongFavourRestDays.ToString("0", CultureInfo.InvariantCulture)).ToString()
-                : new TextObject("{=loa_camp_screen_favour_weak_tip}Spent when used. Talk to them to call it in.").ToString());
+                : new TextObject("{=loa_camp_screen_favour_weak_expiry_tip}Talk to them to call it in before it expires.").ToString());
         }
 
         [DataSourceProperty] public CharacterImageIdentifierVM? Image { get; }
@@ -180,6 +188,30 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string KindText { get; }
         [DataSourceProperty] public bool IsReady { get; }
         [DataSourceProperty] public string StatusText { get; }
+        [DataSourceProperty] public bool HasExpiry { get; }
+        [DataSourceProperty] public string DaysLeftText { get; }
         [DataSourceProperty] public HintViewModel RowHint { get; }
+        [DataSourceProperty] public HintViewModel PortraitHint { get; }
+
+        /// <summary>The portrait is a button over the row's hint, so it shows its own hint.</summary>
+        public void ExecuteBeginPortraitHint() => PortraitHint.ExecuteBeginHint();
+
+        public void ExecuteEndPortraitHint() => PortraitHint.ExecuteEndHint();
+
+        /// <summary>Batch 3: a click on the portrait opens the hero's encyclopedia page.</summary>
+        public void ExecuteOpenEncyclopedia()
+        {
+            try
+            {
+                if (!CampaignPartyHeroes.OpenEncyclopedia(_heroId))
+                {
+                    LoaLog.Warn("Intrigue", $"No encyclopedia page for {_heroId}");
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error("Intrigue", $"Could not open the encyclopedia for {_heroId}", ex);
+            }
+        }
     }
 }

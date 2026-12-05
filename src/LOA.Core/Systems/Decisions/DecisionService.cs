@@ -17,6 +17,8 @@ namespace LOA.Systems.Decisions
 
         public double LastTaken(string decisionId) => _taken.TryGetValue(decisionId, out var day) ? day : Never;
 
+        public bool HasTaken(string decisionId) => _taken.ContainsKey(decisionId);
+
         public void MarkTaken(string decisionId, double day) => _taken[decisionId] = day;
 
         public bool Forget(string decisionId) => _taken.Remove(decisionId);
@@ -117,6 +119,11 @@ namespace LOA.Systems.Decisions
 
             foreach (var template in All.OrderBy(d => d.Category ?? string.Empty, StringComparer.Ordinal).ThenBy(d => d.Id, StringComparer.Ordinal))
             {
+                if (template.Once && _state.HasTaken(template.Id))
+                {
+                    continue;
+                }
+
                 var context = NewContext(template);
                 if (template.ShowIf != null && !Passes(template.ShowIf, context))
                 {
@@ -156,6 +163,12 @@ namespace LOA.Systems.Decisions
             var context = NewContext(template);
             if (!force)
             {
+                if (template.Once && _state.HasTaken(template.Id))
+                {
+                    message = "it can only be taken once, and it has been";
+                    return false;
+                }
+
                 if (template.ShowIf != null && !Passes(template.ShowIf, context))
                 {
                     message = "it isn't open to you now";

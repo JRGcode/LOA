@@ -21,6 +21,43 @@ namespace LOA.Services.Content
 
         /// <summary>Carry a letter to a lord and hand it over in conversation (C10).</summary>
         Missive,
+
+        /// <summary>Clear a bandit hideout near the town. Content writes clear_hideout. The hideout is shown on the map when it is taken.</summary>
+        Hideout,
+
+        /// <summary>
+        /// Mercenary work for the town's faction against a kingdom it is at war with: capture its lords, beat its
+        /// parties or raid its villages, as the contract's goal says. Content writes war.
+        /// </summary>
+        War,
+
+        /// <summary>Carry a sealed package to a town of the same faction, anywhere in its lands. Content writes transport.</summary>
+        Transport,
+
+        /// <summary>
+        /// A person joins the player's party and must be brought to a town of the same faction. They can't die and
+        /// heal after each battle. Content writes escort_person.
+        /// </summary>
+        Vip,
+    }
+
+    /// <summary>What a war contract counts.</summary>
+    public enum WarGoal
+    {
+        /// <summary>Lords of the enemy kingdom the player's party takes prisoner.</summary>
+        CaptureLords,
+
+        /// <summary>Field battles the player's side wins against the enemy kingdom.</summary>
+        WinBattles,
+
+        /// <summary>Villages of the enemy kingdom the player raids to the end.</summary>
+        RaidVillages,
+
+        /// <summary>
+        /// War score against the enemy kingdom (batch 2 note 12): every deed counts, a captured lord for 3, a field battle won
+        /// for 2 and a raided village for 1. Score contracts are never posted on a board; a clan leader offers them by letter.
+        /// </summary>
+        Score,
     }
 
     /// <summary>Who may give a contract.</summary>
@@ -34,6 +71,12 @@ namespace LOA.Services.Content
 
         /// <summary>The lord who owns the town. Their clan's wealth sets the pay.</summary>
         Lord = 2,
+
+        /// <summary>
+        /// Batch 3: the town's underworld, for criminal work. Gang leaders, and notables of bad character (devious or
+        /// cruel: Honor or Mercy below 0). Their power sets the pay, as for any notable.
+        /// </summary>
+        Criminal = 4,
     }
 
     /// <summary>What a contract is about: where its parties spawn and what its effects change.</summary>
@@ -50,6 +93,15 @@ namespace LOA.Services.Content
 
         /// <summary>A lord to carry a missive to (C10). Implied by the missive type. The target id is a hero id.</summary>
         Lord,
+
+        /// <summary>An infested bandit hideout near the town. Implied by the clear_hideout type.</summary>
+        Hideout,
+
+        /// <summary>A kingdom at war with the town's faction. Implied by the war type. The target id is the kingdom's id.</summary>
+        Faction,
+
+        /// <summary>Another town of the town's faction, anywhere in its lands. Implied by transport and escort_person.</summary>
+        FactionTown,
     }
 
     /// <summary>One tier of a contract: who can take it, how hard it is and what it pays.</summary>
@@ -96,10 +148,13 @@ namespace LOA.Services.Content
         /// <summary>The reward table the player picks one of three rewards from on success (C11), or null for none.</summary>
         public string? RewardTableId { get; internal set; }
 
-        /// <summary>A roll for the contract's size: the party count, the amount for a delivery, or 1 for an escort or missive.</summary>
+        /// <summary>
+        /// A roll for the contract's size: the party count (deeds for a war contract), the amount for a delivery, or 1 for
+        /// a single job such as an escort or missive.
+        /// </summary>
         internal int Size(ContractType type, IRandom random) =>
             type == ContractType.Deliver ? Amount
-            : type == ContractType.Escort || type == ContractType.Missive ? 1
+            : ContractTemplate.IsSingleJob(type) ? 1
             : random.Next(MinParties, MaxParties + 1);
     }
 
@@ -111,6 +166,9 @@ namespace LOA.Services.Content
     {
         public const int MaxTierLevel = 5;
         public const int MaxParties = 6;
+
+        /// <summary>The most war score a score contract's tier can ask for (batch 2 note 12); parties caps every other kind at 6.</summary>
+        public const int MaxScore = 40;
         public const int DefaultWeight = 10;
         public const float DefaultDays = 12f;
 
@@ -123,6 +181,7 @@ namespace LOA.Services.Content
             Givers = ContractGivers.Notable;
             Target = ContractTarget.Village;
             PostChance = DefaultPostChance;
+            OnAccept = Array.Empty<IEffect>();
             OnSuccess = Array.Empty<IEffect>();
             OnFail = Array.Empty<IEffect>();
             Id = id;
@@ -152,6 +211,11 @@ namespace LOA.Services.Content
         /// <summary>The spawn template the contract's parties come from. Empty for a delivery.</summary>
         public string SpawnId { get; }
 
+        /// <summary>Effects run once after the contract has been accepted.</summary>
+        public IReadOnlyList<IEffect> OnAccept { get; internal set; }
+
+        public IReadOnlyList<ScriptReference> References { get; internal set; } = Array.Empty<ScriptReference>();
+
         /// <summary>What doing it does for the town, for the offer's tooltip, a localizable string. Null: nothing shown.</summary>
         public string? Outcome { get; internal set; }
 
@@ -160,6 +224,9 @@ namespace LOA.Services.Content
 
         /// <summary>What it is about. A village by default.</summary>
         public ContractTarget Target { get; internal set; }
+
+        /// <summary>Lets caravan, escort and transport work choose longer land routes across friendly borders.</summary>
+        public bool LongRoutes { get; internal set; }
 
         /// <summary>For a delivery, the game item id to bring, without the "item:" prefix.</summary>
         public string? ItemId { get; internal set; }
@@ -187,9 +254,24 @@ namespace LOA.Services.Content
                 case ContractType.Deliver: return "LOA/LoaArt/contracts/delivery";
                 case ContractType.Escort: return "LOA/LoaArt/contracts/escort";
                 case ContractType.Missive: return "LOA/LoaArt/contracts/missive";
+                case ContractType.Transport: return "LOA/LoaArt/contracts/delivery";
+                case ContractType.Vip: return "LOA/LoaArt/contracts/escort";
                 default: return "LOA/LoaArt/contracts/fight";
             }
         }
+
+        /// <summary>True for types whose tiers take neither parties nor an amount: the job is done once.</summary>
+        public static bool IsSingleJob(ContractType type) =>
+            type == ContractType.Escort || type == ContractType.Missive || type == ContractType.Hideout
+            || type == ContractType.Transport || type == ContractType.Vip;
+
+        /// <summary>True for types that take no spawn: their foes are the game's own, or there are none.</summary>
+        public static bool TakesNoSpawn(ContractType type) =>
+            type == ContractType.Deliver || type == ContractType.Missive || type == ContractType.Hideout
+            || type == ContractType.War || type == ContractType.Transport || type == ContractType.Vip;
+
+        /// <summary>For a war contract, what it counts.</summary>
+        public WarGoal Goal { get; internal set; }
 
         /// <summary>The highest tier level it has, for its map icon's stars. 0 with no tiers.</summary>
         public int TopTier => Tiers.Count == 0 ? 0 : Tiers.Max(t => t.Level);
@@ -204,6 +286,8 @@ namespace LOA.Services.Content
             {
                 case ContractType.Deliver: return "General\\Icons\\Coin@2x";
                 case ContractType.Escort: return "General\\TroopTypeIcons\\icon_troop_type_cavalry";
+                case ContractType.Transport:
+                case ContractType.Vip:
                 case ContractType.Missive: return "General\\Icons\\quest_target_icon";
                 default: return "General\\TroopTypeIcons\\icon_troop_type_infantry";
             }

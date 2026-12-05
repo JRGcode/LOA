@@ -26,7 +26,7 @@ The adventurer can own **artifacts**: helms, blades, banners, relics and other n
 - **Rarity:** a generated artifact rolls 1 to 4 different bonuses (one per rarity step) from its type's rolls, scaled ×1, ×1.5, ×2 or ×3. Rolls go through `IRandom`. Flat rolls are whole and never 0.
 - **Service:** `Systems/Artifacts/ArtifactService.cs`, with no game code.
   - `Grant`, `Equip`, `Unequip`, `Remove` and `Repair`.
-  - `DailyTick` wears each equipped artifact 0.25 a day, and `BattleWear` wears it 2 a battle, both raised or lowered by `artifact_wear`. At 0 it breaks, and gives no bonus until repaired.
+  - `DailyTick` wears equipped artifacts using the campaign calendar and each rarity's service life. `BattleWear` adds wear scaled by rarity. Both use `artifact_wear`. At zero durability the artifact breaks and its bonuses return on repair. [Current wear balance and checks](artifact-wear-messenger-contract-tiers-in-game-check.md#artifact-service-life)
   - Repairs need a town and gold: the rarity's price (250, 600, 1,500 or 4,000) for the share missing, changed by `artifact_repair_cost`.
   - Fame: famed 0.5 and illustrious 1 Prestige a day, through the `prestige_daily` stat, paid even when broken or stored.
 - **Bonuses:** every equipped bonus goes through the modifier service. The source id is `loa_artifact:<artifact id>` and the source name is the artifact's name, so the tooltip shows "The Oak Standard".

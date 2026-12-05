@@ -12,44 +12,30 @@ namespace LOA.Systems.NpcAdventurers
         /// <summary>Stay put until the next planning day.</summary>
         Rest,
 
-        /// <summary>Ride to a town to take an offer posted there.</summary>
-        TakeOffer,
+        /// <summary>Ride to a town to do one of the goal's jobs there (never the player's contract board).</summary>
+        Job,
 
         /// <summary>Ride to a town for no job in particular.</summary>
         Travel,
     }
 
-    /// <summary>A planning day's choice. OfferId is set for TakeOffer, TownId for TakeOffer and Travel.</summary>
+    /// <summary>A planning day's choice. JobId is set for Job, TownId for Job and Travel.</summary>
     public readonly struct NpcDecision
     {
-        public NpcDecision(NpcDecisionKind kind, string? townId = null, string? offerId = null)
+        public NpcDecision(NpcDecisionKind kind, string? townId = null, string? jobId = null)
         {
             Kind = kind;
             TownId = townId;
-            OfferId = offerId;
+            JobId = jobId;
         }
 
         public NpcDecisionKind Kind { get; }
 
         public string? TownId { get; }
 
-        public string? OfferId { get; }
+        public string? JobId { get; }
 
         public static NpcDecision Rest => new NpcDecision(NpcDecisionKind.Rest);
-    }
-
-    /// <summary>An offer with the company's distance to its town.</summary>
-    public readonly struct NpcOfferChoice
-    {
-        public NpcOfferChoice(NpcOffer offer, float distance)
-        {
-            Offer = offer;
-            Distance = distance;
-        }
-
-        public NpcOffer Offer { get; }
-
-        public float Distance { get; }
     }
 
     /// <summary>A band a company could buy, priced for it.</summary>
@@ -74,19 +60,14 @@ namespace LOA.Systems.NpcAdventurers
 
     /// <summary>
     /// The daily planner's rules (C25), pure logic over a seeded <see cref="IRandom"/> so tests can check the choices.
-    /// A fortune hunter takes the best-paying offer it is strong enough for, weighing pay against the ride; a wanderer
-    /// rides to a town near it. Bands are bought with spare gold, keeping a reserve.
+    /// Since the notes batch after C25, companies never take the player's contracts: a working company picks one of its
+    /// goal's jobs it is strong enough for, by weight, in a town near it or farther off; a wanderer mostly rides from
+    /// town to town and now and then takes a job. Bands are bought with spare gold, keeping a reserve.
     /// </summary>
     public static class NpcAdventurerPlanner
     {
-        /// <summary>A company takes on an offer whose enemy has at most this many times its men.</summary>
+        /// <summary>A company takes on a job whose enemy has at most this many times its men.</summary>
         public const float StrengthMargin = 1.2f;
-
-        /// <summary>Offers farther than this (map units) are ignored.</summary>
-        public const float MaxOfferDistance = 250f;
-
-        /// <summary>Distance at which an offer's appeal halves.</summary>
-        public const float DistanceHalving = 40f;
 
         /// <summary>Gold a company keeps after buying a band.</summary>
         public const int GoldReserve = 500;
@@ -94,78 +75,119 @@ namespace LOA.Systems.NpcAdventurers
         /// <summary>A company stops buying bands at this many men.</summary>
         public const int MaxMen = 60;
 
-        /// <summary>A band costs a company this many times its troops' recruit price.</summary>
-        public const float BandPriceFactor = 1.5f;
 
         /// <summary>How many of the nearest towns a company may ride to with no job.</summary>
         public const int NearTowns = 6;
 
+        /// <summary>How many towns past the near ones a "far" job may send a company to.</summary>
+        public const int FarTowns = 10;
+
         /// <summary>The chance a wanderer rests instead of moving on.</summary>
         public const float WanderRestChance = 0.25f;
 
-        /// <summary>The planning day's choice for a company with this goal behaviour.</summary>
-        public static NpcDecision Choose(AdventurerBehaviour behaviour, int men, string? currentTownId, IReadOnlyList<NpcOfferChoice> offers,
-            IReadOnlyList<string> nearTowns, IRandom random)
+        /// <summary>The chance a wanderer that moves on takes a job on the way.</summary>
+        public const float WanderJobChance = 0.3f;
+
+        /// <summary>How many towns, nearest first, the service passes to <see cref="Choose"/>.</summary>
+        public const int TownsToConsider = NearTowns + FarTowns + 1;
+
+        /// <summary>
+        /// The planning day's choice for a company with this goal behaviour. <paramref name="towns"/> are the towns
+        /// nearest the company, nearest first; <paramref name="jobs"/> are its goal's jobs.
+        /// </summary>
+        public static NpcDecision Choose(AdventurerBehaviour behaviour, int men, string? currentTownId, IReadOnlyList<AdventurerJobTemplate> jobs,
+            IReadOnlyList<string> towns, IRandom random)
         {
             if (random == null)
             {
                 throw new ArgumentNullException(nameof(random));
             }
 
+            var all = towns ?? Array.Empty<string>();
             if (behaviour == AdventurerBehaviour.Contracts)
             {
-                var offer = ChooseOffer(men, offers, random);
-                if (offer != null)
+                var job = JobDecision(men, jobs, all, random);
+                if (job != null)
                 {
-                    return new NpcDecision(NpcDecisionKind.TakeOffer, offer.TownId, offer.Id);
+                    return job.Value;
                 }
             }
-            else if (random.NextFloat() < WanderRestChance)
+            else
             {
-                return NpcDecision.Rest;
+                if (random.NextFloat() < WanderRestChance)
+                {
+                    return NpcDecision.Rest;
+                }
+
+                if (random.NextFloat() < WanderJobChance)
+                {
+                    var job = JobDecision(men, jobs, all, random);
+                    if (job != null)
+                    {
+                        return job.Value;
+                    }
+                }
             }
 
-            var towns = (nearTowns ?? Array.Empty<string>()).Where(t => t != currentTownId).Take(NearTowns).ToList();
-            return towns.Count == 0 ? NpcDecision.Rest : new NpcDecision(NpcDecisionKind.Travel, towns[random.Next(towns.Count)]);
+            var near = all.Where(t => t != currentTownId).Take(NearTowns).ToList();
+            return near.Count == 0 ? NpcDecision.Rest : new NpcDecision(NpcDecisionKind.Travel, near[random.Next(near.Count)]);
         }
 
-        /// <summary>True if a company with this many men takes on an enemy this size.</summary>
-        public static bool StrongEnough(int men, int enemyMen) => enemyMen <= men * StrengthMargin;
-
-        /// <summary>How much a company wants an offer: its pay, halved for every <see cref="DistanceHalving"/> of ride.</summary>
-        public static float Appeal(int gold, float distance) => gold / (1f + Math.Max(0f, distance) / DistanceHalving);
-
-        /// <summary>
-        /// One of the three most appealing offers the company is strong enough for and can reach, weighted 3, 2, 1, or
-        /// null if there is none.
-        /// </summary>
-        public static NpcOffer? ChooseOffer(int men, IReadOnlyList<NpcOfferChoice> offers, IRandom random)
+        /// <summary>A job and a town for it, or null when the company is strong enough for none or there is no town.</summary>
+        private static NpcDecision? JobDecision(int men, IReadOnlyList<AdventurerJobTemplate> jobs, IReadOnlyList<string> towns, IRandom random)
         {
-            var best = (offers ?? Array.Empty<NpcOfferChoice>())
-                .Where(o => o.Distance <= MaxOfferDistance && StrongEnough(men, o.Offer.EnemyMen))
-                .OrderByDescending(o => Appeal(o.Offer.Gold, o.Distance))
-                .ThenBy(o => o.Offer.Id, StringComparer.Ordinal)
-                .Take(3)
+            var job = ChooseJob(men, jobs, random);
+            var town = job == null ? null : JobTown(job.Distance, towns, random);
+            return job == null || town == null ? (NpcDecision?)null : new NpcDecision(NpcDecisionKind.Job, town, job.Id);
+        }
+
+        /// <summary>One of the jobs the company is strong enough for, by weight, or null if there is none.</summary>
+        public static AdventurerJobTemplate? ChooseJob(int men, IReadOnlyList<AdventurerJobTemplate> jobs, IRandom random)
+        {
+            var usable = (jobs ?? Array.Empty<AdventurerJobTemplate>())
+                .Where(j => j.Weight > 0 && StrongEnough(men, j.Danger))
+                .OrderBy(j => j.Id, StringComparer.Ordinal)
                 .ToList();
-            if (best.Count == 0)
+            var total = usable.Sum(j => j.Weight);
+            if (total <= 0)
             {
                 return null;
             }
 
-            var weights = new[] { 3, 2, 1 };
-            var total = weights.Take(best.Count).Sum();
             var roll = random.Next(total);
-            for (var i = 0; i < best.Count; i++)
+            foreach (var job in usable)
             {
-                roll -= weights[i];
+                roll -= job.Weight;
                 if (roll < 0)
                 {
-                    return best[i].Offer;
+                    return job;
                 }
             }
 
-            return best[0].Offer;
+            return usable[usable.Count - 1];
         }
+
+        /// <summary>
+        /// The town for a job: one of the <see cref="NearTowns"/> nearest for a near job (the one it is in included),
+        /// one of the next <see cref="FarTowns"/> for a far job (the near ones if there are no others), or null.
+        /// </summary>
+        public static string? JobTown(AdventurerJobDistance distance, IReadOnlyList<string> towns, IRandom random)
+        {
+            var all = towns ?? Array.Empty<string>();
+            var choices = distance == AdventurerJobDistance.Far ? all.Skip(NearTowns).Take(FarTowns).ToList() : new List<string>();
+            if (choices.Count == 0)
+            {
+                choices = all.Take(NearTowns).ToList();
+            }
+
+            return choices.Count == 0 ? null : choices[random.Next(choices.Count)];
+        }
+
+        /// <summary>A job's pay for one company: 75% to 125% of its gold.</summary>
+        public static int JobGold(int gold, IRandom random) => (int)Math.Round(Math.Max(0, gold) * (0.75f + 0.5f * random.NextFloat()));
+
+        /// <summary>True if a company with this many men takes on an enemy this size.</summary>
+        public static bool StrongEnough(int men, int enemyMen) => enemyMen <= men * StrengthMargin;
 
         /// <summary>
         /// The band a company buys with spare gold: a random one of those it can afford while keeping
@@ -178,14 +200,11 @@ namespace LOA.Systems.NpcAdventurers
                 return null;
             }
 
-            var affordable = (bands ?? Array.Empty<NpcBandChoice>()).Where(b => b.Cost > 0 && b.Cost + GoldReserve <= gold).ToList();
+            var affordable = (bands ?? Array.Empty<NpcBandChoice>()).Where(b => b.Cost >= 0 && b.Cost <= gold - GoldReserve).ToList();
             return affordable.Count == 0 ? (NpcBandChoice?)null : affordable[random.Next(affordable.Count)];
         }
 
-        /// <summary>What a band costs a company.</summary>
-        public static int BandCost(int troopCost, int size) => (int)Math.Ceiling(Math.Max(0, troopCost) * Math.Max(0, size) * BandPriceFactor);
-
-        /// <summary>The chance a company carries out a contract against an enemy this size: 0.9 with no enemy, else 0.1 to 0.95.</summary>
+        /// <summary>The chance a company carries out a job against an enemy this size: 0.9 with no enemy, else 0.1 to 0.95.</summary>
         public static float SuccessChance(int men, int enemyMen)
         {
             if (enemyMen <= 0)

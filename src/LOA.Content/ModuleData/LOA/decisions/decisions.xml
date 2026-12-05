@@ -2,11 +2,59 @@
 <!--
   C18: LOA's starter decisions, from the design's Decisions table (Quests and story, Decisions). Each shows its cost
   and outcome before the player commits, and each has a cooldown. "Put word out for old debts" starts the chain
-  "The Oathbreaker's Debt" (chains/chains.xml) through the chain's decision entry. Changing camp purpose already has
+  "The Oathbreaker's Debt" (chains/chains.xml) through the chain's decision entry, and only shows for a week in
+  every 45 days, so it is rare (batch 2 note 7). Changing camp purpose already has
   its own control on the Camp tab; seeking a patron, commissioning an artifact, hiring a legendary company and
   declaring a vendetta wait for the systems they need.
+  Batch 2 note 5 adds customs for each culture, and hidden Legacy decisions that show only after a great deed
+  (a million gold, a mastered skill, a famous name), can be taken once (once="true") and give permanent bonuses.
 -->
 <Decisions>
+  <Decision id="loa:sword_sisters_charter" art="LOA/LoaArt/decision/sword_sisters_charter" once="true" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_sisters_charter_title}Grant the Sword Sisters a charter"
+            text="{=loa_sisters_charter_text}The Sword Sisters will send recruits to your camp if you stand surety for their pay and put your name on their charter. Their captains took notice when a woman raised this company. Now they want to see whether it will stand behind them.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="campaign_founder_is_female" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="clan_tier_at_least" value="3" />
+      <Condition type="prestige_at_least" value="300" />
+      <Condition type="gold_at_least" value="6500" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-6500" />
+      <Effect type="add_prestige" value="-300" />
+      <Effect type="unlock_band" band="loa:sword_sisters" />
+      <Effect type="unlock_band" band="loa:veteran_sword_sisters" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:sword_sisters_veterans" art="LOA/LoaArt/decision/sword_sisters_veterans" once="true" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_sisters_veterans_title}Retain the Sword Sisters' finest"
+            text="{=loa_sisters_veterans_text}The Sisters' senior captains have served under your charter long enough to trust it. Guarantee horses for their riders and armour for their foot, and they'll let their best companies sign on.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="campaign_founder_is_female" />
+      <Condition type="band_unlocked" band="loa:sword_sisters" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="clan_tier_at_least" value="4" />
+      <Condition type="prestige_at_least" value="900" />
+      <Condition type="gold_at_least" value="12000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-12000" />
+      <Effect type="add_prestige" value="-900" />
+      <Effect type="unlock_band" band="loa:mounted_sword_sisters" />
+      <Effect type="unlock_band" band="loa:foot_sword_sisters" />
+    </Effects>
+  </Decision>
+
   <Decision id="loa:hold_camp_feast" art="LOA/LoaArt/decision/hold_camp_feast" cooldownDays="60"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_hold_camp_feast_title}Hold a camp feast"
@@ -60,6 +108,8 @@
       <Condition type="is_adventurer" />
       <Not><Condition type="chain_active" chain="loa:oathbreaker" /></Not>
       <Not><Condition type="chain_ended" chain="loa:oathbreaker" /></Not>
+      <!-- Batch 2 note 7: a rare decision, open for a week in every 45 days. -->
+      <Condition type="rare_window" every="45" days="7" />
     </ShowIf>
     <ValidIf><Condition type="gold_at_least" value="100" /></ValidIf>
     <Effects>
@@ -102,6 +152,205 @@
     <ValidIf><Condition type="can_abandon_realm" /></ValidIf>
     <Effects>
       <Effect type="abandon_realm" />
+    </Effects>
+  </Decision>
+  <!-- Batch 2 note 5: customs of the player's own culture. Each shows only to a character of that culture, and costs
+       gold or provisions for a month's bonus to the troops that culture fields best. -->
+  <Decision id="loa:legion_drill" art="LOA/LoaArt/decision/legion_drill" cooldownDays="60" setting="calradia"
+            category="{=loa_decision_cat_customs}Customs"
+            title="{=loa_legion_drill_title}Drill in the legion's manner"
+            text="{=loa_legion_drill_text}An old centurion's manual, bought from a pawnbroker in Lycaron: marching order, the testudo, the long javelin throw. The men grumble at the Imperial fuss and fight better for it.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="culture_is" value="empire" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="800" />
+      <Condition type="men_at_least" value="10" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-800" />
+      <Effect type="add_modifier" stat="troop_damage_taken_infantry" value="-10%" days="30" source="{=loa_legion_drill_src}Legion drill" />
+      <Effect type="add_modifier" stat="battle_deaths_infantry" value="-10%" days="30" source="{=loa_legion_drill_guard_src}Legion drill" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:winter_oath" art="LOA/LoaArt/decision/winter_oath" cooldownDays="60" setting="calradia"
+            category="{=loa_decision_cat_customs}Customs"
+            title="{=loa_winter_oath_title}Swear the winter oath"
+            text="{=loa_winter_oath_text}Around the fire, every man drinks from the same horn and swears to hold the line until the thaw. A Sturgian shield wall that has sworn does not break.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="culture_is" value="sturgia" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="provisions_at_least" value="8" />
+      <Condition type="men_at_least" value="10" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_provisions" value="-8" />
+      <Effect type="add_modifier" stat="battle_deaths_infantry" value="-15%" days="30" source="{=loa_winter_oath_src}The winter oath" />
+      <Effect type="add_modifier" stat="party_morale" value="6" days="14" source="{=loa_winter_oath_mood_src}The winter oath" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:caravan_guides" art="LOA/LoaArt/decision/caravan_guides" cooldownDays="60" setting="calradia"
+            category="{=loa_decision_cat_customs}Customs"
+            title="{=loa_caravan_guides_title}Hire caravan guides"
+            text="{=loa_caravan_guides_text}Banu guides know every well and shaded wadi between here and the next city. They are not cheap, and they never get lost.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="culture_is" value="aserai" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="600" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-600" />
+      <Effect type="add_modifier" stat="provisions_use" value="-20%" days="30" source="{=loa_caravan_guides_src}Caravan guides" />
+      <Effect type="add_modifier" stat="provisions_terrain_cost" value="-25%" days="30" source="{=loa_caravan_guides_ground_src}Caravan guides" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:camp_tourney" art="LOA/LoaArt/decision/camp_tourney" cooldownDays="60" setting="calradia"
+            category="{=loa_decision_cat_customs}Customs"
+            title="{=loa_camp_tourney_title}Hold a tourney in camp"
+            text="{=loa_camp_tourney_text}Lances, a cleared field and a purse for the winner. Every rider in the company wants to unhorse a sergeant in front of the rest.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="culture_is" value="vlandia" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="1500" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-1500" />
+      <Effect type="add_modifier" stat="troop_damage_cavalry" value="10%" days="30" source="{=loa_camp_tourney_src}Camp tourney" />
+      <Effect type="add_prestige" value="15" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:forest_ambush_drills" art="LOA/LoaArt/decision/forest_ambush_drills" cooldownDays="60" setting="calradia"
+            category="{=loa_decision_cat_customs}Customs"
+            title="{=loa_forest_ambush_drills_title}Drill forest ambushes"
+            text="{=loa_forest_ambush_drills_text}Up before dawn, into the trees, silent until the signal. The Battanian way of war is patience, then a storm of arrows.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="culture_is" value="battania" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="provisions_at_least" value="5" />
+      <Condition type="men_at_least" value="10" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_provisions" value="-5" />
+      <Effect type="add_modifier" stat="troop_damage_archers" value="10%" days="30" source="{=loa_forest_ambush_drills_src}Forest ambush drills" />
+      <Effect type="add_modifier" stat="map_sight" value="1" days="30" source="{=loa_forest_ambush_drills_sight_src}Forest ambush drills" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:steppe_ride" art="LOA/LoaArt/decision/steppe_ride" cooldownDays="60" setting="calradia"
+            category="{=loa_decision_cat_customs}Customs"
+            title="{=loa_steppe_ride_title}Ride the steppe circuit"
+            text="{=loa_steppe_ride_text}A week of hard riding with the remounts, shooting at a gallop at hides staked across the grass. The horses come back lean and the riders come back deadly.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="culture_is" value="khuzait" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="provisions_at_least" value="6" />
+      <Condition type="men_at_least" value="10" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_provisions" value="-6" />
+      <Effect type="add_modifier" stat="troop_damage_horse_archers" value="10%" days="30" source="{=loa_steppe_ride_src}Steppe circuit" />
+      <Effect type="add_modifier" stat="party_speed" value="3%" days="30" source="{=loa_steppe_ride_pace_src}Steppe circuit" />
+    </Effects>
+  </Decision>
+
+  <!-- Batch 2 note 5: hidden late-game decisions. Each stays off the list until the player has done something great
+       (a fortune, a mastered skill, a famous name), can be taken once, and gives bonuses with no end date. -->
+  <Decision id="loa:legacy_war_hall" art="LOA/LoaArt/decision/legacy_war_hall" once="true"
+            category="{=loa_decision_cat_legacy}Legacy"
+            title="{=loa_legacy_war_hall_title}Raise a hall of war"
+            text="{=loa_legacy_war_hall_text}You have more gold than most kings. Spend a quarter of a million on a fortified hall that travels with the company: armourers, a treasury, a chapel, and room for the men who would follow such a captain.">
+    <ShowIf>
+      <Condition type="gold_at_least" value="1000000" />
+    </ShowIf>
+    <Effects>
+      <Effect type="add_gold" value="-250000" />
+      <Effect type="add_modifier" stat="roster_capacity" value="2" source="{=loa_legacy_war_hall_src}Hall of war" />
+      <Effect type="add_modifier" stat="party_morale" value="10" source="{=loa_legacy_war_hall_mood_src}Hall of war" />
+      <Effect type="add_prestige" value="200" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:legacy_captain" art="LOA/LoaArt/decision/legacy_captain" once="true"
+            category="{=loa_decision_cat_legacy}Legacy"
+            title="{=loa_legacy_captain_title}Become a captain of legend"
+            text="{=loa_legacy_captain_text}Soldiers you have never met tell stories about you. Let them. Write down how you lead, and every sergeant in the company learns it.">
+    <ShowIf>
+      <Condition type="skill_at_least" skill="Leadership" value="275" />
+    </ShowIf>
+    <Effects>
+      <Effect type="add_modifier" stat="party_morale" value="15" source="{=loa_legacy_captain_src}Captain of legend" />
+      <Effect type="add_modifier" stat="troop_damage" value="5%" source="{=loa_legacy_captain_xp_src}Captain of legend" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:legacy_tactician" art="LOA/LoaArt/decision/legacy_tactician" once="true"
+            category="{=loa_decision_cat_legacy}Legacy"
+            title="{=loa_legacy_tactician_title}Write a book of war"
+            text="{=loa_legacy_tactician_text}You have won more battles than you can remember. Set down what you know, and the company fights by it long after.">
+    <ShowIf>
+      <Condition type="skill_at_least" skill="Tactics" value="275" />
+    </ShowIf>
+    <Effects>
+      <Effect type="add_modifier" stat="battle_deaths" value="-15%" source="{=loa_legacy_tactician_src}Book of war" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:legacy_pathfinder" art="LOA/LoaArt/decision/legacy_pathfinder" once="true"
+            category="{=loa_decision_cat_legacy}Legacy"
+            title="{=loa_legacy_pathfinder_title}Map the roads of the world"
+            text="{=loa_legacy_pathfinder_text}There is no pass, ford or goat track you have not ridden. Your maps are better than any king's.">
+    <ShowIf>
+      <Condition type="skill_at_least" skill="Scouting" value="275" />
+    </ShowIf>
+    <Effects>
+      <Effect type="add_modifier" stat="party_speed" value="5%" source="{=loa_legacy_pathfinder_src}Your own maps" />
+      <Effect type="add_modifier" stat="map_sight" value="2" source="{=loa_legacy_pathfinder_sight_src}Your own maps" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:legacy_merchant_prince" art="LOA/LoaArt/decision/legacy_merchant_prince" once="true"
+            category="{=loa_decision_cat_legacy}Legacy"
+            title="{=loa_legacy_merchant_prince_title}Open a trading house"
+            text="{=loa_legacy_merchant_prince_text}Your name is good for credit in every market. Put it on a house of your own, and let it buy and sell for the company.">
+    <ShowIf>
+      <Condition type="skill_at_least" skill="Trade" value="275" />
+    </ShowIf>
+    <Effects>
+      <Effect type="add_modifier" stat="provisions_price" value="-25%" source="{=loa_legacy_merchant_prince_src}Your trading house" />
+      <Effect type="add_modifier" stat="contract_gold" value="10%" source="{=loa_legacy_merchant_prince_gold_src}Your trading house" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:legacy_living_legend" art="LOA/LoaArt/decision/legacy_living_legend" once="true"
+            category="{=loa_decision_cat_legacy}Legacy"
+            title="{=loa_legacy_living_legend_title}Let the bards sing"
+            text="{=loa_legacy_living_legend_text}Every hall has a song about you, and most of them are true. Pay the bards well and they will make sure the world never forgets.">
+    <ShowIf>
+      <Condition type="prestige_at_least" value="5000" />
+      <Condition type="clan_tier_at_least" value="6" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="20000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-20000" />
+      <Effect type="add_modifier" stat="prestige_gain" value="20%" source="{=loa_legacy_living_legend_src}Songs of your deeds" />
+      <Effect type="add_modifier" stat="prestige_daily" value="2" source="{=loa_legacy_living_legend_daily_src}Songs of your deeds" />
     </Effects>
   </Decision>
 </Decisions>

@@ -103,7 +103,7 @@ namespace LOA.UI.Contracts
                     Refresh();
                 }
 
-                Place();
+                Place(dt);
             }
             catch (Exception ex)
             {
@@ -163,37 +163,86 @@ namespace LOA.UI.Contracts
             }
 
             _markers = markers;
+            var oldIcons = new Dictionary<string, ContractMapIconVM>(StringComparer.Ordinal);
+            foreach (var old in _dataSource!.Icons)
+            {
+                oldIcons[old.Marker.TownId] = old;
+            }
+
             var icons = new MBBindingList<ContractMapIconVM>();
             foreach (var marker in markers)
             {
                 var townId = marker.TownId;
-                icons.Add(new ContractMapIconVM(marker, () => Hint(marker), () => GoTo(townId)));
+                var icon = new ContractMapIconVM(marker, () => Hint(marker), () => GoTo(townId));
+                if (oldIcons.TryGetValue(townId, out var previous))
+                {
+                    // A town whose icon was leaving gets work again: it pops back up from where it had got to.
+                    icon.Pop.Age = previous.Pop.Age;
+                    oldIcons.Remove(townId);
+                }
+
+                icons.Add(icon);
+            }
+
+            // Batch 5: a town with no work left keeps its icon until the pop-up has played backwards (see Place).
+            foreach (var gone in oldIcons.Values)
+            {
+                gone.Pop.IsLeaving = true;
+                icons.Add(gone);
             }
 
             _dataSource!.Icons = icons;
         }
 
-        private void Place()
+        private void Place(float dt)
         {
             var camera = MapScreen.MapCameraView?.Camera;
             var scale = ScreenManager.Scale;
+            List<ContractMapIconVM>? left = null;
             foreach (var icon in _dataSource!.Icons)
             {
                 var settlement = CampaignContracts.FindSettlement(icon.Marker.TownId);
                 if (camera == null || settlement == null)
                 {
                     icon.IsVisible = false;
+                    if (icon.Pop.IsLeaving)
+                    {
+                        (left ??= new List<ContractMapIconVM>()).Add(icon);
+                    }
+
                     continue;
                 }
 
                 float x = -5000f, y = -5000f, w = -1f;
                 MBWindowManager.WorldToScreenInsideUsableArea(camera, settlement.GatePosition.AsVec3(), ref x, ref y, ref w);
                 var onScreen = w > 0f && x > -1000f && y > -1000f;
-                icon.IsVisible = onScreen;
+
+                // A new icon pops up once it is on screen; a leaving one plays it backwards on screen or off, so
+                // it is always removed.
+                var offset = onScreen || icon.Pop.IsLeaving ? icon.Pop.Advance(dt) : 0f;
                 if (onScreen)
                 {
                     icon.X = x - HalfWidth * scale;
-                    icon.Y = y - Lift * scale;
+                    icon.Y = y - (Lift - offset) * scale;
+                }
+
+                icon.IsVisible = onScreen && !icon.Pop.HasLeft;
+                if (icon.Pop.HasLeft)
+                {
+                    (left ??= new List<ContractMapIconVM>()).Add(icon);
+                }
+            }
+
+            if (left != null)
+            {
+                foreach (var icon in left)
+                {
+                    if (icon.IsHovered)
+                    {
+                        icon.ExecuteEndHint();
+                    }
+
+                    _dataSource.Icons.Remove(icon);
                 }
             }
         }

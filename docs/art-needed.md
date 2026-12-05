@@ -1,6 +1,12 @@
 # Art needed
 
+See [LOA art direction and image generation](art-direction.md) for visual references, reusable prompts, and export checks.
+
 Struck-through entries have finished artwork. Integration work is listed where the screen or map still needs to use the new files.
+
+The named artifacts in rows 120 to 122, the batch 2 attachments and decisions, and the expedition art are in `LOA_Art_Pass_120-166.zip`. Extract it into `src/LOA.Core/_Module/`.
+
+Rows 105 to 116 are covered by `LOA_Art_Pass_105-116.zip`. Extract it at the repository root to preserve both modules' paths.
 
 ## Contract map icons (C09)
 
@@ -52,6 +58,8 @@ Rows 19b, 61 and 62 are in `LOA_Artifact_Art_19b_61-62.zip`. Extract it into `sr
 
 The window is drawn by `src/LOA.Core/_Module/GUI/Prefabs/LoaCampScreen.xml`, laid out after CK3's holding screen. Its own art is plain PNG files under `src/LOA.Core/_Module/LoaArt/`, loaded at run time by `LoaArtWidget` (`src/LOA.Core/UI/Camp/LoaArt.cs`). To replace a piece, overwrite its PNG at the same size. No sprite sheet is needed.
 
+The Messenger officer uses the existing sealed-letter `LoaArt/contracts/missive.png` in the standard square officer art slots.
+
 The placeholders are flat shapes drawn by `tools/art/draw_placeholders.py`. Run it with `python tools/art/draw_placeholders.py [camp] [ui] [purpose] [attachment] [officer] [artifact]`. It only writes files that don't exist yet, so painted art is kept. Add `--force` to overwrite the groups named.
 
 The backdrop (`camp/backdrop.png`) and the command tent (`camp/command_tent.png` and `_building`) are painted already, so they have no rows.
@@ -73,7 +81,7 @@ Content packs set a building's art with `art="<module id>/<path without .png>"` 
 | 28 | ~~Tier diamonds~~ | `LoaArt/ui/tier_on.png`, `tier_off.png`, `tier_next.png` | 64 x 64 each | One each for built, not built, and the next tier to build |
 | 29 | ~~Label icon~~ | `LoaArt/ui/label_icon.png` | 48 x 48 | The small diamond on each building's name plate |
 | 30 | ~~Header plate~~ | `LoaArt/ui/plate.png` | 300 x 44, drawn at 760 x 60 | Behind the window title |
-| 31 | ~~Side tabs~~ | `LoaArt/ui/tab_camp.png`, `tab_bands.png`, `tab_purpose.png`, `tab_officers.png` | 64 x 64 each | A tent, a banner, a compass and a figure with a chain of office, or similar |
+| 31 | ~~Side tabs~~ | `LoaArt/ui/tab_camp.png`, `tab_bands.png`, `tab_purpose.png`, `tab_officers.png` | 64 x 64 each | A tent, a banner, a compass and a figure with a chain of office. All sidebar icons render at 56 x 56 in 76 x 80 rows. The dividers and selection mark use existing Gauntlet sprites. |
 | 32 | ~~Purpose: Mercenaries~~ | `LoaArt/purpose/mercenary.png` | 96 x 96 | A round medallion. Placeholder: a sword over a coin |
 | 33 | ~~Purpose: Explorers~~ | `LoaArt/purpose/explorer.png` | 96 x 96 | A compass rose |
 | 34 | ~~Purpose: Freebooters~~ | `LoaArt/purpose/freebooter.png` | 96 x 96 | A loot sack |
@@ -83,6 +91,8 @@ Content packs set a building's art with `art="<module id>/<path without .png>"` 
 | 38 | ~~Purpose: default~~ | `LoaArt/purpose/default.png` | 96 x 96 | For pack purposes with no `art=`. A plain banner |
 | 39 | ~~Level underline~~ | `LoaArt/ui/level_underline.png` | 30 x 3 | In use: drawn under the tier diamond on show in `LoaCampScreen.xml`. |
 | 61 | ~~Side tab: Artifacts (C14)~~ | `LoaArt/ui/tab_artifacts.png` | 64 x 64 | Painted chalice with an inset gem. |
+| 121 | ~~Side tab: Decisions (C16)~~ | `LoaArt/ui/tab_decisions.png` | 64 x 64 | Painted crossroads signpost or a quill over a sealed order, matched to the camp tabs. The file is in the module; this row was missing (batch 2 note 8). |
+| 122 | ~~Side tab: Stories (C17)~~ | `LoaArt/ui/tab_stories.png` | 64 x 64 | Painted open journal with a ribbon marker, matched to the camp tabs. Only shows while a story is under way. The file is in the module; this row was missing (batch 2 note 8). |
 | 62 | ~~Artifacts by type and rarity (C12)~~ | `LoaArt/artifact/<type>_<rarity>.png` for helm, armour, blade, circlet, charm, standard, war_table, reliquary and trophy_rack × common, masterwork, famed and illustrious (36), plus `<type>.png` and `default[_<rarity>].png` | 96 x 96 | Painted object in a medallion whose ring matches the rarity colour (grey, blue, violet, gold); famed adds 3 stars, illustrious 5 stars and rays. A unique can name its own `art=` |
 
 These pieces still use vanilla art, and can stay that way:
@@ -114,6 +124,31 @@ Attachments are square tiles and officer posts are round medallions, set by `art
 | 48 | ~~Ledger clerks~~ | `LoaArt/attachment/ledger_clerks.png` | 96 x 96 | War chest. A ledger and quill |
 | 49 | ~~Ransom cages~~ | `LoaArt/attachment/ransom_cages.png` | 96 x 96 | War chest, brigand purpose. A barred cage |
 | 50 | ~~Letters of claim~~ | `LoaArt/attachment/letters_of_claim.png` | 96 x 96 | War chest, legitimist purpose. A sealed scroll |
+| 123 | ~~Pack mules (batch 2)~~ | `LoaArt/attachment/pack_mules.png` | 96 x 96 | Quartermaster's wagons. A laden mule |
+| 124 | ~~Smokehouse wagon (batch 2)~~ | `LoaArt/attachment/smokehouse_wagon.png` | 96 x 96 | Wagons. Hanging smoked hams |
+| 125 | ~~Remount string (batch 2)~~ | `LoaArt/attachment/remount_string.png` | 96 x 96 | Wagons. A horse's head with a lead rope |
+| 126 | ~~Armourer's wagon (batch 2)~~ | `LoaArt/attachment/armourers_wagon.png` | 96 x 96 | Wagons. An anvil and a mail shirt |
+| 127 | ~~Shield-wall yard (batch 2)~~ | `LoaArt/attachment/shield_wall_yard.png` | 96 x 96 | Barracks. Two overlapping round shields |
+| 128 | ~~Archery butts (batch 2)~~ | `LoaArt/attachment/archery_butts.png` | 96 x 96 | Barracks. A straw target with arrows in it |
+| 129 | ~~Horse lines (batch 2)~~ | `LoaArt/attachment/horse_lines.png` | 96 x 96 | Barracks. A horseshoe on a picket post |
+| 130 | ~~Riding range (batch 2)~~ | `LoaArt/attachment/riding_range.png` | 96 x 96 | Barracks. A horseman's bow and a target on a pole |
+| 131 | ~~Veterans' mess (batch 2)~~ | `LoaArt/attachment/veterans_mess.png` | 96 x 96 | Barracks. A dented tankard on a scarred table |
+| 132 | ~~Recruiting table (batch 2)~~ | `LoaArt/attachment/recruiting_table.png` | 96 x 96 | Barracks. A drum and a ledger |
+| 133 | ~~Stretcher bearers (batch 2)~~ | `LoaArt/attachment/stretcher_bearers.png` | 96 x 96 | Surgeon's tent. A canvas stretcher |
+| 134 | ~~Bonesetter's bench (batch 2)~~ | `LoaArt/attachment/bonesetters_bench.png` | 96 x 96 | Surgeon's tent. A splint and bandage |
+| 135 | ~~Arrow-pullers (batch 2)~~ | `LoaArt/attachment/arrow_pullers.png` | 96 x 96 | Surgeon's tent. Tongs holding a barbed arrowhead |
+| 136 | ~~Farrier-surgeon (batch 2)~~ | `LoaArt/attachment/farrier_surgeon.png` | 96 x 96 | Surgeon's tent. A horseshoe crossed with a lancet |
+| 137 | ~~Quarantine tent (batch 2)~~ | `LoaArt/attachment/quarantine_tent.png` | 96 x 96 | Surgeon's tent. A small tent with a hanging lamp |
+| 138 | ~~Signal horns (batch 2)~~ | `LoaArt/attachment/signal_horns.png` | 96 x 96 | Scouts' lodge. A curved horn |
+| 139 | ~~Outriders' tents (batch 2)~~ | `LoaArt/attachment/outriders_tents.png` | 96 x 96 | Scouts' lodge. A pennant on a lance |
+| 140 | ~~Hunters' camp (batch 2)~~ | `LoaArt/attachment/hunters_camp.png` | 96 x 96 | Scouts' lodge. A brace of game birds |
+| 141 | ~~Map-maker's table (batch 2)~~ | `LoaArt/attachment/mapmakers_table.png` | 96 x 96 | Scouts' lodge. A sketch map and dividers |
+| 142 | ~~Skirmish range (batch 2)~~ | `LoaArt/attachment/skirmish_range.png` | 96 x 96 | Scouts' lodge. An arrow in a tree stump |
+| 143 | ~~Loot wagons (batch 2)~~ | `LoaArt/attachment/loot_wagons.png` | 96 x 96 | War chest. A cart heaped with arms and plate |
+| 144 | ~~Iron strongbox (batch 2)~~ | `LoaArt/attachment/iron_strongbox.png` | 96 x 96 | War chest. A bolted iron chest |
+| 145 | ~~Banner fund (batch 2)~~ | `LoaArt/attachment/banner_fund.png` | 96 x 96 | War chest. A furled banner and coins |
+| 146 | ~~Bounty for prowess (batch 2)~~ | `LoaArt/attachment/prowess_bounty.png` | 96 x 96 | War chest. A purse tied with a red ribbon |
+| 147 | ~~Repair fund (batch 2)~~ | `LoaArt/attachment/repair_fund.png` | 96 x 96 | War chest. A jeweller's hammer and a gem |
 | 51 | ~~Attachment default~~ | `LoaArt/attachment/default.png` | 96 x 96 | For pack attachments with no art. A hammer |
 | 52 | ~~Captain of the guard~~ | `LoaArt/officer/captain_of_the_guard.png` | 96 x 96 | A shield |
 | 53 | ~~Master-at-arms~~ | `LoaArt/officer/master_at_arms.png` | 96 x 96 | Crossed swords |
@@ -123,7 +158,15 @@ Attachments are square tiles and officer posts are round medallions, set by `art
 | 57 | ~~Paymaster~~ | `LoaArt/officer/paymaster.png` | 96 x 96 | A stack of coins |
 | 58 | ~~Man-haggler~~ | `LoaArt/officer/man_haggler.png` | 96 x 96 | Chain links |
 | 59 | ~~Chronicler~~ | `LoaArt/officer/chronicler.png` | 96 x 96 | A page and a quill |
-| 113 | Spymaster (C21) | `LoaArt/officer/spymaster.png` | 96 x 96 | Placeholder: an eye in a dark half-mask. Opens with the command tent's second tier |
+| 113 | ~~Spymaster (C21)~~ | `LoaArt/officer/spymaster.png` | 96 x 96 | Painted eye and half-mask medallion. Opens with the command tent's second tier. |
+| 167 | Sword master (batch 5) | `LoaArt/officer/sword_master.png` | 96 x 96 | A single upright arming sword. Opens with the barracks' second tier. |
+| 168 | Champion (batch 5) | `LoaArt/officer/champion.png` | 96 x 96 | A greatsword over a laurel. Freebooters and brigands only. Opened by the veterans' mess. |
+| 169 | Bodyguard captain (batch 5) | `LoaArt/officer/bodyguard_captain.png` | 96 x 96 | A round shield over a crown. Legitimists and mercenaries only. Opens with the barracks' fourth tier. |
+| 170 | Shield sergeant (batch 5) | `LoaArt/officer/shield_sergeant.png` | 96 x 96 | Three overlapping kite shields. Mercenaries and legitimists only. Opened by the shield-wall yard. |
+| 171 | Pike master (batch 5) | `LoaArt/officer/pike_master.png` | 96 x 96 | Two crossed pikes. Mercenaries only. Opens with the barracks' third tier. |
+| 172 | Master of horse (batch 5) | `LoaArt/officer/master_of_horse.png` | 96 x 96 | A horse's head and a horseshoe. Explorers and legitimists only. Opened by the horse lines. |
+| 173 | Master bowman (batch 5) | `LoaArt/officer/master_bowman.png` | 96 x 96 | A drawn longbow over a target. Explorers and brigands only. Opened by the archery butts. |
+| 174 | Camp button on the map bar (batch 5) | `LoaArt/ui/mapbar_camp.png` | 64 x 64 RGBA, fitted into the bar's icon space | A tent in the style of vanilla's bar icons: a pale, flat silhouette on a transparent canvas, no frame (the bar draws the clan button's frame around it). Until it exists the bar shows `LoaArt/ui/tab_camp.png`; `Integration/CampMapButton.cs` names the file to use. |
 | 60 | ~~Officer default~~ | `LoaArt/officer/default.png` | 96 x 96 | For pack posts with no art. A plain figure |
 
 The screen draws these states with overlays, so they need no separate art: not built (shaded), idle (a red wash), under way (a gold bar) and chosen (a gold frame). Optional later:
@@ -150,6 +193,8 @@ The picture on the right of the start screen (`LoaStartScreen.xml`). Falls back 
 ### Events
 
 The big picture in the event window (`LoaEventScreen.xml`), in the style of CK3's event art. Falls back to `event/default` when the named file is absent.
+
+Batch 3: an event with an actor shows the player and the actor as 3D figures in front of its art, as CK3 does: each stands in a 380 x 700 strip along the bottom-left and bottom-right of the picture. Art for those events works best as a scene with no one in the foreground and quiet lower corners. Words Around the Fire (73), A Favour Asked (77) and A Claim on Your Gear (79) now have actors, and their current paintings put people where the figures stand, so they may want repainting as backgrounds. The figures need no art.
 
 | # | Event | File | Size | Notes |
 | --- | --- | --- | --- | --- |
@@ -181,8 +226,24 @@ The big picture in the event window (`LoaEventScreen.xml`), in the style of CK3'
 | 91 | ~~The Grey Wolves (`loa:varek_rival_word`)~~ | `LoaArt/event/varek_rival_word.png` | 760 x 760 | A rival company under a grey wolf banner |
 | 92 | ~~The Price of Tyal (`loa:varek_choice`)~~ | `LoaArt/event/varek_choice.png` | 760 x 760 | A letter unrolled on a camp table by candlelight |
 | 93 | ~~The Gates of Tyal (`loa:varek_tyal_gates`)~~ | `LoaArt/event/varek_tyal_gates.png` | 760 x 760 | Tyal's wooden gates, the company drawn up before them |
-| 114 | Lands Lost (`loa:realm_lost`, C24) | `LoaArt/event/realm_lost.png` | 760 x 760 | An empty hall with a fallen banner; the company's wagons waiting outside |
-| 115 | Beaten to the Board (`loa:rival_took_contract`, C25) | `LoaArt/event/rival_took_contract.png` | 760 x 760 | A town contract board with one notice freshly torn down; a rival company riding out of the gate behind |
+| 114 | ~~Lands Lost (`loa:realm_lost`, C24)~~ | `LoaArt/event/realm_lost.png` | 760 x 760 | An empty hall with a fallen banner; the company's wagons waiting outside |
+| 115 | ~~Beaten to the Board (`loa:rival_took_contract`, C25)~~ | `LoaArt/event/rival_took_contract.png` | 760 x 760 | A town contract board with one notice freshly torn down; a rival company riding out of the gate behind |
+
+### Contract skill challenges
+
+The seven challenge backgrounds, two Sword Sisters decision cards, and expedition return background are in `LOA_Contract_Challenge_Art.zip`. Extract it into `src/LOA.Core/_Module/`.
+
+These are 760 × 760 dilemma backgrounds. The player and patron tableaux overlay the lower-left and lower-right, so leave those areas quiet and keep foreground people out of the paint. Put the key prop near the upper centre where it will stay visible.
+
+| Dilemma | File | Size | Notes |
+| --- | --- | --- | --- |
+| ~~The Wrong Seal~~ | `LoaArt/event/contract_challenge_criminal.png` | 760 × 760 | A customs wax seal and ledger under a single lantern in a back room. |
+| ~~A Map of Old Scars~~ | `LoaArt/event/contract_challenge_battle.png` | 760 × 760 | A campaign table with a village map and stones marking troop positions. |
+| ~~Tracks in the Verge~~ | `LoaArt/event/contract_challenge_hunt.png` | 760 × 760 | Boot prints split at a dry stream bed, with scrub and broken reeds. |
+| ~~A Merchant's Measure~~ | `LoaArt/event/contract_challenge_trade.png` | 760 × 760 | An old weighhouse with a set of scales and sacks left along the back wall. |
+| ~~One Set of Orders~~ | `LoaArt/event/contract_challenge_escort.png` | 760 × 760 | A hitching yard at dawn with a wagon, tack and rolled route orders. |
+| ~~The Courtesy Copy~~ | `LoaArt/event/contract_challenge_missive.png` | 760 × 760 | A folded letter bearing wax and a draft of its salutation on a writing desk. |
+| ~~The Supply Track~~ | `LoaArt/event/contract_challenge_raid.png` | 760 × 760 | Deep wagon ruts on a woodland rise, with distant watchfires in the upper background. |
 
 ### Decisions
 
@@ -194,8 +255,22 @@ The picture on each decision card on the camp screen's Decisions tab. Falls back
 | 95 | ~~Pay the men a bonus (`loa:pay_bonus`)~~ | `LoaArt/decision/pay_bonus.png` | 128 x 128 | A paymaster counting coins into hands |
 | 96 | ~~Drill the company hard (`loa:drill_company`)~~ | `LoaArt/decision/drill_company.png` | 128 x 128 | A shield wall drilling in the mud |
 | 97 | ~~Put word out for old debts (`loa:seek_old_debts`)~~ | `LoaArt/decision/seek_old_debts.png` | 128 x 128 | A messenger with sealed letters |
-| 115 | Found a realm (`loa:found_realm`, C24) | `LoaArt/decision/found_realm.png` | 128 x 128 | A new banner raised over a keep's walls |
-| 116 | Abandon your realm (`loa:abandon_realm`, C24) | `LoaArt/decision/abandon_realm.png` | 128 x 128 | A crown left on an empty throne |
+| 115 | ~~Found a realm (`loa:found_realm`, C24)~~ | `LoaArt/decision/found_realm.png` | 128 x 128 | A new banner raised over a keep's walls |
+| 116 | ~~Abandon your realm (`loa:abandon_realm`, C24)~~ | `LoaArt/decision/abandon_realm.png` | 128 x 128 | A crown left on an empty throne |
+| 148 | ~~Drill in the legion's manner (`loa:legion_drill`, batch 2)~~ | `LoaArt/decision/legion_drill.png` | 128 x 128 | Infantry in a tight testudo on a dusty drill field |
+| 149 | ~~Swear the winter oath (`loa:winter_oath`, batch 2)~~ | `LoaArt/decision/winter_oath.png` | 128 x 128 | Sturgian warriors passing a drinking horn by a fire in the snow |
+| 150 | ~~Hire caravan guides (`loa:caravan_guides`, batch 2)~~ | `LoaArt/decision/caravan_guides.png` | 128 x 128 | A robed guide pointing across dunes to a distant well |
+| 151 | ~~Hold a tourney in camp (`loa:camp_tourney`, batch 2)~~ | `LoaArt/decision/camp_tourney.png` | 128 x 128 | Two riders with couched lances meeting on a cleared field |
+| 152 | ~~Drill forest ambushes (`loa:forest_ambush_drills`, batch 2)~~ | `LoaArt/decision/forest_ambush_drills.png` | 128 x 128 | Archers crouched among ferns and tall trees at dawn |
+| 153 | ~~Ride the steppe circuit (`loa:steppe_ride`, batch 2)~~ | `LoaArt/decision/steppe_ride.png` | 128 x 128 | Horse archers shooting at a gallop across open grass |
+| 154 | ~~Raise a hall of war (`loa:legacy_war_hall`, batch 2)~~ | `LoaArt/decision/legacy_war_hall.png` | 128 x 128 | A great timber hall on wagons, with banners and an armoury |
+| 155 | ~~Become a captain of legend (`loa:legacy_captain`, batch 2)~~ | `LoaArt/decision/legacy_captain.png` | 128 x 128 | A captain before ranks of saluting soldiers |
+| 156 | ~~Write a book of war (`loa:legacy_tactician`, batch 2)~~ | `LoaArt/decision/legacy_tactician.png` | 128 x 128 | An open book of battle maps with carved unit markers |
+| 157 | ~~Map the roads of the world (`loa:legacy_pathfinder`, batch 2)~~ | `LoaArt/decision/legacy_pathfinder.png` | 128 x 128 | A detailed hand-drawn map with a compass and riding gloves |
+| 158 | ~~Open a trading house (`loa:legacy_merchant_prince`, batch 2)~~ | `LoaArt/decision/legacy_merchant_prince.png` | 128 x 128 | A counting house with ledgers, scales and stacked goods |
+| 159 | ~~Let the bards sing (`loa:legacy_living_legend`, batch 2)~~ | `LoaArt/decision/legacy_living_legend.png` | 128 x 128 | A bard singing in a crowded hall, a tapestry of the hero behind |
+| | ~~Grant the Sword Sisters a charter~~ | `LoaArt/decision/sword_sisters_charter.png` | 128 × 128 | A charter with a sword laid across the seal. Keep both shapes legible on a small card. |
+| | ~~Retain the Sword Sisters' finest~~ | `LoaArt/decision/sword_sisters_veterans.png` | 128 × 128 | An armoured sister beside a saddled horse, with a second sister carrying a foot shield. Use a simple silhouette. |
 
 ### Unique artifacts
 
@@ -210,6 +285,9 @@ A portrait for each named artifact, on the Artifacts tab (60 x 60 in the list, 9
 | 102 | ~~The Bow of the Endless Steppe (`loa:steppe_bow`)~~ | `LoaArt/artifact/unique/steppe_bow.png` | 96 x 96 | A Khuzait horn bow |
 | 103 | ~~The Nahasa Astrolabe (`loa:nahasa_astrolabe`)~~ | `LoaArt/artifact/unique/nahasa_astrolabe.png` | 96 x 96 | A brass astrolabe |
 | 104 | ~~The Lance of a Hundred Lists (`loa:hundred_lists_lance`)~~ | `LoaArt/artifact/unique/hundred_lists_lance.png` | 96 x 96 | A tourney lance scored with names |
+| 120 | ~~The Ferryman's Lantern (`loa:ferryman_lantern`)~~ | `LoaArt/artifact/unique/ferryman_lantern.png` | 96 x 96 | A pierced brass Aserai lantern, glowing |
+| 121 | ~~The Shield-Wall Drum (`loa:shield_wall_drum`)~~ | `LoaArt/artifact/unique/shield_wall_drum.png` | 96 x 96 | A Sturgian war drum with a hide head and painted shield rim |
+| 122 | ~~The Moneylender's Ledger (`loa:moneylender_ledger`)~~ | `LoaArt/artifact/unique/moneylender_ledger.png` | 96 x 96 | A thick ledger bound in leather, a brass clasp and coins on it |
 
 ## Intrigue (C21, C22)
 
@@ -217,29 +295,64 @@ The camp screen's eighth tab. Secrets and favours show the heroes' own portraits
 
 | # | Piece | File | Size | Notes |
 | --- | --- | --- | --- | --- |
-| 112 | Side tab: Intrigue | `LoaArt/ui/tab_intrigue.png` | 64 x 64 | Placeholder: a sealed letter with a red wax seal, drawn by `tools/art/draw_placeholders.py`. Should match the other painted tabs (row 31) |
+| 112 | ~~Side tab: Intrigue~~ | `LoaArt/ui/tab_intrigue.png` | 64 x 64 | Painted parchment letter with red wax, matched to the camp tabs. |
 
 Row 113, the spymaster's medallion, is with the other officers above.
 
 ## Character Creator (stand-alone module)
 
-The one-screen creator (`src/CharacterCreator/_Module/GUI/Prefabs/CharacterCreatorScreen.xml`, brushes in `GUI/Brushes/CharacterCreator.xml`) has no art of its own yet. It uses flat colours and vanilla sprites, so every row below is a placeholder. The module may ship on its own, so its art goes under `src/CharacterCreator/_Module/`, not LOA's `LoaArt/`, and must not depend on LOA.
+The Character Creator artwork is under `src/CharacterCreator/_Module/GUI/Art/` and is self-contained.
+
+**Pending integration.** The creator still uses the brushes and sprites listed below. Bind the painted assets in `CharacterCreatorScreen.xml` and `GUI/Brushes/CharacterCreator.xml`. The 70% dim overlay continues to use `CC.Dim`.
 
 | # | Piece | Placeholder now | Where it's set | Size on screen | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 105 | Screen background | `BlankWhiteSquare_9` tinted `#0F0C0AFF` | prefab, the first widget | full screen | A dark painted backdrop behind the three columns, such as a tent interior or a map table, kept dim in the middle so the hero stands out |
-| 106 | Column and window frames | vanilla `Frame1Brush` over a flat `#1A1410FF` fill | prefab | the side columns, about 560 wide; the town list, about 760 x 760 | A parchment or dark-wood panel with a gold edge, 9-sliced so it stretches |
-| 107 | Stat − and + buttons | `CC.Step`: a gold square with a dark fill and the sign drawn as bars | brushes `CC.Step`, `CC.Step.Fill` and `CC.Step.Glyph` | 26 x 26 | Default, hover, pressed and disabled states. Must stay easy to read at this size: vanilla's small round ones were too faint |
-| 108 | Option and town rows | `CC.Row`: `BlankWhiteSquare_9` tinted `#3B2F25B0` | brush `CC.Row` | 510 x 34 (option), 700 x 56 (town) | A thin dark plate with hover and selected states. The gold bar on the left marks the selected one |
-| 109 | "+" tile in a grid (Bands) | `StdAssets\plus_button_default` on the `tuple_portrait_slot` frame | prefab, `IsAddTile` | 44 x 44 on a 96 x 120 tile | A clearer add sign that matches row 107 |
-| 110 | Dimmed screen behind the town list | `CC.Dim`: black at 70% | brush `CC.Dim` | full screen | Flat colour is fine. Listed so it isn't missed if the backdrop changes |
-| 111 | Section dividers | `BlankWhiteSquare_9` tinted `#E8C56FFF` at 40% | prefab | 510 x 2 | A thin gold rule, perhaps with a small ornament in the middle |
+| 105 | ~~Screen background~~ | `BlankWhiteSquare_9` tinted `#0F0C0AFF` | prefab, the first widget | full screen | Painted tent interior with a dim centre for the hero. `screen_background.png`, 1920 x 1080. |
+| 106 | ~~Column and window frames~~ | vanilla `Frame1Brush` over a flat `#1A1410FF` fill | prefab | the side columns, about 560 wide; the town list, about 760 x 760 | Dark oak with a gold border. `window_frame.png`, 192 x 192, with 24 px insets on all four sides for nine-slice stretching. |
+| 107 | ~~Stat − and + buttons~~ | `CC.Step`: a gold square with a dark fill and the sign drawn as bars | brushes `CC.Step`, `CC.Step.Fill` and `CC.Step.Glyph` | 26 x 26 | Painted gold-edged buttons. `step_<sign>_<state>.png` includes normal, hover, pressed and disabled at 26 x 26. |
+| 108 | ~~Option and town rows~~ | `CC.Row`: `BlankWhiteSquare_9` tinted `#3B2F25B0` | brush `CC.Row` | 510 x 34 (option), 700 x 56 (town) | Dark plates with normal, hover and selected states at each size. `option_row_<state>.png` and `town_row_<state>.png`. Keep the existing left gold selection bar. |
+| 109 | ~~"+" tile in a grid (Bands)~~ | `StdAssets\plus_button_default` on the `tuple_portrait_slot` frame | prefab, `IsAddTile` | 44 x 44 on a 96 x 120 tile | `add_tile.png`, 44 x 44. Matches the stat buttons. |
+| 110 | ~~Dimmed screen behind the town list~~ | `CC.Dim`: black at 70% | brush `CC.Dim` | full screen | Keep the existing 70% black `CC.Dim` brush. |
+| 120 | ~~Dice buttons (random name, clan name, banner)~~ | `CC.Step` with three pips drawn as `CC.Step.Glyph` squares | prefab, `ExecuteRandom*` buttons | 40 x 40, 36 x 36 and 28 x 28 | Painted ivory die on the stat button frames. `dice_<state>.png` is 64 x 64 for each of normal, hover and pressed. Pending prefab and brush integration. |
+| 111 | ~~Section dividers~~ | `BlankWhiteSquare_9` tinted `#E8C56FFF` at 40% | prefab | 510 x 2 | `section_divider.png`, 510 x 2. A fine gold rule. |
+
+## Contract board window and camp header (notes after C25)
+
+The contract title uses the existing map work symbol at 26 × 26 in the list and 38 × 38 in the selected heading. Each PNG keeps its transparent padding, and the map's sprite fallback also works on the board.
+
+Rows 117 to 120 are in `LOA_Art_Pass_117-120.zip`. Extract it at the repository root. The three LOA icons use the existing bindings. The standalone Character Creator dice are under `src/CharacterCreator/_Module/GUI/Art/`.
+
+| # | Piece | File | Size | Notes |
+| --- | --- | --- | --- | --- |
+| 117 | ~~Prestige icon~~ | `LoaArt/ui/prestige.png` | 64 x 64, shown at 28 x 28 | Painted gold laurel. Shown beside Prestige in the camp header, next to the vanilla gold icon. |
+| 118 | ~~Tier star, lit~~ | `LoaArt/ui/star_on.png` | 64 x 64, shown at 18 to 28 | Painted gold star based on the map badge star (row 19b). Lit through the contract's tier. |
+| 119 | ~~Tier star, dim~~ | `LoaArt/ui/star_off.png` | 64 x 64, shown at 18 to 28 | Matching unlit star with a muted bronze rim and dark inset centre. |
+
+## Artifact commission expeditions
+
+See the [artifact commission brief](tasks/artifact-commissions.md#campaign-hud). The tracker is an 80 × 80 circular badge on the right edge of the campaign HUD, inside the HUD safe area. The badge, countdown ring, and 44 × 44 artifact symbol share one center. Keep the left side clear for the tooltip to open inward. Match the dark backing and antique brass of the contract map markers.
+
+| # | Piece | File | Size | Notes |
+| --- | --- | --- | --- | --- |
+| 160 | ~~Expedition badge backing~~ | `LoaArt/commission/badge.png` | 160 × 160 RGBA, shown at 80 × 80 | Dark circular backing with a quiet center. Leave the outer 12 px of the source for the separate ring. Transparent corners. |
+| 161 | ~~Countdown ring~~ | `LoaArt/commission/ring_track.png`, `LoaArt/commission/ring_fill.png` | 160 × 160 RGBA each, shown at 80 × 80 | Two concentric rings with identical bounds and a 10 px stroke in the source files. Muted bronze track and bright gold fill. Supply both as complete circles. The HUD clips the fill in a radial sweep from 12 o'clock as the return approaches. |
+| 162 | ~~Expedition artifact symbols~~ | `LoaArt/commission/<type>.png` and `LoaArt/commission/default.png` | 88 × 88 RGBA each, shown at 44 × 44 | One pale, readable silhouette per supported type. Use the shapes from row 62 as references. Keep the canvas transparent and the symbol centered. Use a reliquary silhouette as the generic fallback. |
+| 163 | ~~Dilemma indicator~~ | `LoaArt/commission/dilemma.png` | 32 × 32 RGBA, shown at 16 × 16 | A sealed letter on a small dark disc, overlaid at the tracker's upper-left edge. Keep clearance from the center symbol. |
+
+Commission requests use the right column of the Artifacts tab. Each card is 560 × 158 and uses the existing artifact type art at 56 × 56. The Artifacts tab's 20 × 20 request count uses existing Gauntlet sprites. All nine artifact types have expedition silhouettes for the existing 44 × 44 tracker slot. The dilemma window uses these full-bleed backgrounds and falls back to `LoaArt/event/default.png` when their PNGs are missing. Leave the lower-left and lower-right figure strips quiet for the hero tableaux. The returned artifact uses row 62. The map marker's entrance animates its existing art.
+
+| # | Event | File | Size | Notes |
+| --- | --- | --- | --- | --- |
+| 164 | ~~A Road Cut Off~~ | `LoaArt/event/commission_pass.png` | 760 × 760 | A swollen ford with the trail breaking away upstream. Place the damaged crossing near the upper center. |
+| 165 | ~~A Broker's Price~~ | `LoaArt/event/commission_bargain.png` | 760 × 760 | A broker's study with shelves of ledgers and an open register on a desk in the middle distance. |
+| 166 | ~~The Last Lead~~ | `LoaArt/event/commission_cache.png` | 760 × 760 | An old stone cache near a wooded trail, with a pack and digging tools beside the entrance. |
+
+~~The Expedition Returns background~~ is `LoaArt/event/commission_return.png` at 760 × 760. The existing rarity medallion from row 62 is drawn at 256 × 256 over the quiet centre of the right-hand panel. The item details and choices sit in the left-hand panel.
 
 ## Elsewhere
 
 Beyond the lists above, LOA has no other placeholder art. Events can also name a small `icon=` (96 x 96, top left of the window), but none does yet. The menus, tooltips and quest log use text and vanilla's own widgets. Possible later pieces:
 
-- a Prestige currency icon for the camp header and tooltips. Prestige is text only now;
 - an MCM or module icon.
 
 ## Attachment places (camp screen, U01, after the fifth test)

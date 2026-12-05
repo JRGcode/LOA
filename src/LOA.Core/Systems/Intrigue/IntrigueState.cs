@@ -26,16 +26,17 @@ namespace LOA.Systems.Intrigue
     }
 
     /// <summary>
-    /// A favour a hero owes the player (C21). A weak favour, earned by doing a quest for them, is spent on use. A
+    /// A favour a hero owes the player (C21). A weak favour expires or is spent on use. A
     /// strong one is leverage from a secret: it is never spent, but rests between uses.
     /// </summary>
     public sealed class FavourRecord
     {
-        public FavourRecord(string heroId, bool strong, double lastUsedDay)
+        public FavourRecord(string heroId, bool strong, double lastUsedDay, double expiresOn)
         {
             HeroId = heroId;
             Strong = strong;
             LastUsedDay = lastUsedDay;
+            ExpiresOn = expiresOn;
         }
 
         public string HeroId { get; }
@@ -44,11 +45,15 @@ namespace LOA.Systems.Intrigue
 
         /// <summary>The day it was last used, or a negative number if never.</summary>
         public double LastUsedDay { get; set; }
+
+        public double ExpiresOn { get; }
+
+        public bool IsExpired(double now) => !Strong && now >= ExpiresOn;
     }
 
     /// <summary>
     /// Everything intrigue saves (C21), kept as plain lines under the save key <c>loa_intrigue</c>:
-    /// <c>X|hero|secret|known|used</c> and <c>F|hero|weak or strong|last used</c>.
+    /// <c>X|hero|secret|known|used</c> and <c>F|hero|weak or strong|last used|expiry</c>.
     /// </summary>
     public sealed class IntrigueState
     {
@@ -71,20 +76,28 @@ namespace LOA.Systems.Intrigue
         public FavourRecord? FavourOf(string heroId) => _favours.TryGetValue(heroId, out var favour) ? favour : null;
 
         /// <summary>Adds a favour. A strong one replaces a weak one; a weak one never weakens a strong one.</summary>
-        public FavourRecord AddFavour(string heroId, bool strong)
+        public FavourRecord AddFavour(string heroId, bool strong, double now)
         {
-            if (_favours.TryGetValue(heroId, out var existing))
+            if (_favours.TryGetValue(heroId, out var existing) && !existing.IsExpired(now))
             {
                 existing.Strong |= strong;
                 return existing;
             }
 
-            var favour = new FavourRecord(heroId, strong, -1);
+            var favour = new FavourRecord(heroId, strong, -1, now + IntrigueService.MinorFavourDays);
             _favours[heroId] = favour;
             return favour;
         }
 
         public bool RemoveFavour(string heroId) => _favours.Remove(heroId);
+
+        public void ExpireFavours(double now)
+        {
+            foreach (var favour in _favours.Values.Where(f => f.IsExpired(now)).ToArray())
+            {
+                _favours.Remove(favour.HeroId);
+            }
+        }
 
         /// <summary>Drops everything about a hero who left the game.</summary>
         public void ForgetHero(string heroId)
@@ -114,7 +127,8 @@ namespace LOA.Systems.Intrigue
             {
                 if (EventState.IsSaveable(favour.HeroId))
                 {
-                    lines.Add(string.Join("|", "F", favour.HeroId, favour.Strong ? "strong" : "weak", Number(favour.LastUsedDay)));
+                    lines.Add(string.Join("|", "F", favour.HeroId, favour.Strong ? "strong" : "weak", Number(favour.LastUsedDay),
+                        Number(favour.Strong ? -1 : favour.ExpiresOn)));
                 }
             }
 
@@ -122,7 +136,7 @@ namespace LOA.Systems.Intrigue
         }
 
         /// <summary>Replaces the state with saved lines. Returns how many damaged lines were skipped.</summary>
-        public int Load(IEnumerable<string>? lines)
+        public int Load(IEnumerable<string>? lines, double now)
         {
             Clear();
             var skipped = 0;
@@ -136,8 +150,20 @@ namespace LOA.Systems.Intrigue
                         record.Known = parts[3] == "1";
                         record.Used = parts[4] == "1";
                         break;
-                    case "F" when parts.Length == 4 && parts[1].Length > 0 && (parts[2] == "weak" || parts[2] == "strong") && TryNumber(parts[3], out var used):
-                        _favours[parts[1]] = new FavourRecord(parts[1], parts[2] == "strong", used);
+                    case "F" when (parts.Length == 4 || parts.Length == 5) && parts[1].Length > 0
+                        && (parts[2] == "weak" || parts[2] == "strong") && TryNumber(parts[3], out var used):
+                        var expiry = now + IntrigueService.MinorFavourDays;
+                        if (parts.Length == 5 && !TryNumber(parts[4], out expiry))
+                        {
+                            skipped++;
+                            break;
+                        }
+
+                        var favour = new FavourRecord(parts[1], parts[2] == "strong", used, expiry);
+                        if (!favour.IsExpired(now))
+                        {
+                            _favours[parts[1]] = favour;
+                        }
                         break;
                     default:
                         skipped++;

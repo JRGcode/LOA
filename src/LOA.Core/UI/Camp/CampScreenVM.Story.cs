@@ -54,6 +54,16 @@ namespace LOA.UI.Camp
 
         public void ExecuteShowStories() => ShowTab(StoriesTab);
 
+        /// <summary>
+        /// The Stories tab only shows while a story is under way. The side list collapses hidden tabs.
+        /// </summary>
+        [DataSourceProperty] public bool ShowStoriesTab => StoriesOn && HasStories;
+
+        private void RaiseStoriesTabPlace()
+        {
+            OnPropertyChanged(nameof(ShowStoriesTab));
+        }
+
         // ---- Lists ----
 
         [DataSourceProperty] public bool DecisionsOn { get => _decisionsOn; set => Set(ref _decisionsOn, value, nameof(DecisionsOn)); }
@@ -99,6 +109,11 @@ namespace LOA.UI.Camp
             StoriesText = new TextObject("{=loa_camp_screen_stories_text}{RUNNING} under way, {ENDED} finished.")
                 .SetTextVariable("RUNNING", stories.Count)
                 .SetTextVariable("ENDED", chains.State.Ended.Count).ToString();
+            if (_tab == StoriesTab && !ShowStoriesTab)
+            {
+                // The last story just ended while its tab was open: fall back to Decisions, which is always there.
+                ShowTab(DecisionsTab);
+            }
         }
 
         /// <summary>Takes a decision from its row, then tells the player and rebuilds the screen.</summary>
@@ -172,10 +187,12 @@ namespace LOA.UI.Camp
             TitleText = ChainTexts.Render(entry.Chain.JournalTitle, run.Heroes, run.Settlements);
             var text = entry.Stage.Text ?? entry.Chain.JournalText;
             StageText = ChainTexts.Render(text, run.Heroes, run.Settlements);
+            // Batch 4 note 2: an open talk_to objective adds the day's word of where its hero is, under its line.
             var lines = entry.Objectives
-                .Select(o => (Line: WithDue(ChainTexts.Objective(o.Objective, run), o.DueInDays), o.Done))
+                .Select(o => (Line: WithDue(ChainTexts.Objective(o.Objective, run), o.DueInDays), o.Done,
+                    Where: o.Done ? string.Empty : ChainTexts.Whereabouts(o.Objective, run)))
                 .Where(o => o.Line.Length > 0)
-                .Select(o => ScriptLineText.Colour((o.Done ? "✓ " : "• ") + o.Line, o.Done))
+                .Select(o => ScriptLineText.Colour((o.Done ? "✓ " : "• ") + o.Line, o.Done) + (o.Where.Length > 0 ? "\n    " + o.Where : string.Empty))
                 .ToList();
             ObjectivesText = string.Join("\n", lines);
             HasDaysLeft = entry.DaysLeft != null;

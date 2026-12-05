@@ -181,6 +181,45 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void LongEscortsUseReachableTownsBeyondTheLocalPoolAndGetMoreTime()
+        {
+            Use(Escort.Replace("days=\"8\"", "days=\"8\" longRoutes=\"true\""));
+            for (var i = 1; i <= 3; i++)
+            {
+                var name = "town_local_" + i;
+                _world.Notables[name] = new List<string> { "notable_" + name };
+                _world.Positions[name] = new MapPoint(25 + i * 10, 0);
+                _parties.Settlements[name] = _world.Positions[name];
+            }
+
+            var targets = new HashSet<string>();
+            for (var i = 0; i < 50; i++)
+            {
+                var offer = Assert.Single(Service().Refresh("town_a"));
+                targets.Add(offer.TargetId);
+                if (offer.TargetId == "town_c")
+                {
+                    var result = Service().Accept(offer.Id);
+                    Assert.True(result.Ok, result.Error);
+                    Assert.Equal(22d, result.Contract!.DueDay - result.Contract.StartDay);
+                    var caravan = _registry.Find(Assert.Single(result.Contract.PartyIds))!;
+                    Assert.Equal(result.Contract.DueDay + ContractService.PartyExtraDays, caravan.ExpiresDay);
+                    break;
+                }
+
+                _state.ClearOffers();
+            }
+
+            Assert.Contains("town_c", targets);
+            _world.BlockedRoutes.Add(("town_a", "town_c"));
+            for (var i = 0; i < 20; i++)
+            {
+                _state.ClearOffers();
+                Assert.NotEqual("town_c", Assert.Single(Service().Refresh("town_a")).TargetId);
+            }
+        }
+
+        [Fact]
         public void AnEscortSpawnsOneCaravanTravellingToTheTarget()
         {
             Use(Escort);
@@ -206,7 +245,8 @@ namespace LOA.Tests
 
             var end = Assert.Single(_ends);
             Assert.Equal(ContractOutcome.Succeeded, end.Outcome);
-            Assert.Equal(500, end.Gold);
+            // Arrived at once: an exceptional success, 500 × 1.5.
+            Assert.Equal(750, end.Gold);
         }
 
         [Fact]
@@ -441,7 +481,8 @@ namespace LOA.Tests
 
             var end = Assert.Single(_ends);
             Assert.Equal(ContractOutcome.Succeeded, end.Outcome);
-            Assert.Equal(400, end.Gold);
+            // Handed over at once: an exceptional success, 400 × 1.5.
+            Assert.Equal(600, end.Gold);
             Assert.Empty(Service().MissivesFor(contract.TargetId));
             Assert.NotNull(Service().HandOverMissive(contract.Id));
         }

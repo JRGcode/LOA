@@ -1,7 +1,47 @@
 using System.Collections.Generic;
+using LOA.Systems.Bands;
 
 namespace LOA.Systems.NpcAdventurers
 {
+    /// <summary>What a company is doing, for its leader's encyclopedia entry.</summary>
+    public enum NpcActivity
+    {
+        Resting,
+
+        Riding,
+
+        ToJob,
+
+        Working,
+
+        Hired,
+    }
+
+    /// <summary>
+    /// What a company's leader's encyclopedia entry shows (the notes batch after C25): its goal, what it is doing now
+    /// and its record, so the player can see companies going about their own business.
+    /// </summary>
+    public sealed class NpcProfile
+    {
+        /// <summary>The goal's name text ("{=loa_...}Fortune hunter").</summary>
+        public string GoalName { get; set; } = string.Empty;
+
+        /// <summary>The goal's description text.</summary>
+        public string GoalDescription { get; set; } = string.Empty;
+
+        public NpcActivity Activity { get; set; }
+
+        /// <summary>The town it is in, riding to or working at, or null.</summary>
+        public string? TownId { get; set; }
+
+        /// <summary>The job's name text, with {TOWN}, while riding to or doing a job.</summary>
+        public string? JobName { get; set; }
+
+        public int Done { get; set; }
+
+        public int Failed { get; set; }
+    }
+
     /// <summary>What a new company is made from. Null fields are the adapter's choice.</summary>
     public sealed class NpcSpawnSpec
     {
@@ -11,7 +51,7 @@ namespace LOA.Systems.NpcAdventurers
         /// <summary>The leader's name text ("{=loa_...}Name"), or null for one from the culture's names.</summary>
         public string? HeroName { get; set; }
 
-        /// <summary>The company's name text, or null for "&lt;leader&gt;'s Company".</summary>
+        /// <summary>The company's name text, or null for a generic nickname.</summary>
         public string? CompanyName { get; set; }
 
         /// <summary>The settlement it appears at, or null for a town near the player.</summary>
@@ -102,16 +142,17 @@ namespace LOA.Systems.NpcAdventurers
         /// <summary>Puts LOA's control back on a loaded party: no AI decisions of its own, quest-owned.</summary>
         void Relock(string partyId);
 
-        void AddTroops(string partyId, string troopId, int count);
+        bool AddTroops(string partyId, string troopId, int count);
+
+        int TroopCount(string partyId, string troopId);
 
         /// <summary>Loses about this share of the party's regular men (a failed contract).</summary>
         void LoseMen(string partyId, float share);
 
         /// <summary>A troop's recruit price.</summary>
-        int TroopCost(string troopId);
+        int TroopCost(string heroId, string troopId);
 
-        /// <summary>A troop's culture id, or null.</summary>
-        string? TroopCulture(string troopId);
+        TroopInfo? Troop(string troopId);
 
         /// <summary>The culture ids a generated company can have.</summary>
         IReadOnlyList<string> Cultures();
@@ -126,6 +167,9 @@ namespace LOA.Systems.NpcAdventurers
 
         /// <summary>A settlement's name, for messages.</summary>
         string SettlementName(string settlementId);
+
+        /// <summary>Writes the company's profile into its leader's encyclopedia entry.</summary>
+        void SetProfile(string heroId, NpcProfile profile);
 
         /// <summary>
         /// Takes the company out of the game: removes its party, then its hero unless they are a prisoner, then its

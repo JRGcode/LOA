@@ -320,7 +320,8 @@ namespace LOA.Systems.Bands
 
             var troop = _troops.GetTroop(band.TroopId);
             var perMan = troop == null ? 0 : ProvisionRules.RefillPerMan(troop.Tier, troop.IsMounted);
-            return PriceQuote.Create(perMan, band.Missing, CompanyFactor, _modifiers.Calculate(StatKeys.BandRefillCost));
+            // Provisions are not marked up: the band markup is on gold prices.
+            return PriceQuote.Create(perMan, band.Missing, CompanyFactor, _modifiers.Calculate(StatKeys.BandRefillCost), markup: 1d);
         }
 
         /// <summary>The price of refilling a band, in gold or provisions.</summary>

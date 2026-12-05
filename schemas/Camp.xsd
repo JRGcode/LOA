@@ -137,6 +137,32 @@
             </xs:attribute>
           </xs:complexType>
         </xs:element>
+        <xs:element name="CultureNames">
+          <xs:annotation><xs:documentation>Words for the company's first name by culture, "The {first} {second}". A company with no name yet takes one from its leader's culture, or from culture="any" when the culture has no words. A purpose's themed name replaces it later unless the player names the company.</xs:documentation></xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="NameWord" minOccurs="0" maxOccurs="unbounded">
+                <xs:complexType>
+                  <xs:attribute name="part" use="required">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:enumeration value="first" />
+                        <xs:enumeration value="second" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:attribute>
+                  <xs:attribute name="text" type="xs:string" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+            <xs:attribute name="id" type="ContentId" use="required" />
+            <xs:attribute name="mode" type="CampMode" />
+            <xs:attribute name="culture" type="xs:string">
+              <xs:annotation><xs:documentation>The game's culture id, such as "sturgia", or "any". Needed unless mode="remove".</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="setting" type="xs:string" />
+          </xs:complexType>
+        </xs:element>
         <xs:element name="Purpose">
           <xs:annotation><xs:documentation>A company purpose: a standing bonus and the contracts it favours. Its NameWord lines give a themed company name when the purpose is chosen and the player hasn't named the company.</xs:documentation></xs:annotation>
           <xs:complexType>
@@ -190,6 +216,7 @@
               <xs:annotation><xs:documentation>The main skill, the game's id: OneHanded, TwoHanded, Polearm, Bow, Crossbow, Throwing, Riding, Athletics, Crafting, Tactics, Scouting, Roguery, Charm, Trade, Leadership, Steward, Medicine or Engineering. Needed unless mode="remove".</xs:documentation></xs:annotation>
             </xs:attribute>
             <xs:attribute name="second_skill" type="xs:string" />
+            <xs:attribute name="messenger" type="xs:boolean" />
             <xs:attribute name="traits" type="xs:string">
               <xs:annotation><xs:documentation>Comma-separated traits that count: Mercy, Valor, Honor, Generosity, Calculating. A "-" in front makes one count against the post.</xs:documentation></xs:annotation>
             </xs:attribute>
@@ -207,6 +234,12 @@
             </xs:attribute>
             <xs:attribute name="order" type="xs:int" />
             <xs:attribute name="art" type="CampArt" />
+            <xs:attribute name="purpose">
+              <xs:annotation><xs:documentation>Space-separated purpose ids. The post can only be filled, and only counts, while the company has one of them. Leave it out for every purpose.</xs:documentation></xs:annotation>
+              <xs:simpleType>
+                <xs:list itemType="ContentId" />
+              </xs:simpleType>
+            </xs:attribute>
             <xs:attribute name="setting" type="xs:string" />
           </xs:complexType>
         </xs:element>

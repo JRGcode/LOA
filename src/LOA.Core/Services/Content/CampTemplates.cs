@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LOA.Services.Modifiers;
 
 namespace LOA.Services.Content
@@ -103,6 +104,41 @@ namespace LOA.Services.Content
 
         /// <summary>The tier, 1 to <see cref="Tiers"/>.Count, or null.</summary>
         public CampTier? Tier(int tier) => tier >= 1 && tier <= Tiers.Count ? Tiers[tier - 1] : null;
+    }
+
+    /// <summary>
+    /// Words for the company's first name, themed on the player's culture (the notes batch after C25): "The {first}
+    /// {second}", such as "The Grey Wolves". Given once, when the company has no name yet, and replaced by a purpose's
+    /// themed name later unless the player names the company themselves.
+    /// </summary>
+    public sealed class CampCultureNamesTemplate
+    {
+        public CampCultureNamesTemplate(string id, string culture, IReadOnlyList<string> firstWords, IReadOnlyList<string> secondWords,
+            string? setting, string file, int line)
+        {
+            Id = id;
+            Culture = culture;
+            FirstWords = firstWords ?? Array.Empty<string>();
+            SecondWords = secondWords ?? Array.Empty<string>();
+            Setting = setting;
+            File = file;
+            Line = line;
+        }
+
+        public string Id { get; }
+
+        /// <summary>The game's culture id, such as "sturgia", or "any" for every culture without words of its own.</summary>
+        public string Culture { get; }
+
+        public IReadOnlyList<string> FirstWords { get; }
+
+        public IReadOnlyList<string> SecondWords { get; }
+
+        public string? Setting { get; }
+
+        public string File { get; }
+
+        public int Line { get; }
     }
 
     /// <summary>
@@ -274,8 +310,10 @@ namespace LOA.Services.Content
     public sealed class CampOfficerTemplate
     {
         public CampOfficerTemplate(string id, string? name, string? description, string skill, string? secondSkill, IReadOnlyList<CampOfficerTrait> traits,
-            string? upgradeId, int tier, int order, IReadOnlyList<CampOfficerModifier> modifiers, string? art, string? setting, string file, int line)
+            string? upgradeId, int tier, int order, IReadOnlyList<CampOfficerModifier> modifiers, string? art, string? setting, string file, int line, bool sendsMessages = false,
+            IReadOnlyList<string>? purposes = null)
         {
+            Purposes = purposes ?? Array.Empty<string>();
             Id = id;
             Name = name;
             Description = description;
@@ -286,6 +324,7 @@ namespace LOA.Services.Content
             Tier = tier;
             Order = order;
             Modifiers = modifiers ?? Array.Empty<CampOfficerModifier>();
+            SendsMessages = sendsMessages;
             Art = art;
             Setting = setting;
             File = file;
@@ -315,6 +354,13 @@ namespace LOA.Services.Content
         public int Order { get; }
 
         public IReadOnlyList<CampOfficerModifier> Modifiers { get; }
+        public bool SendsMessages { get; }
+
+        /// <summary>The purposes under which the post can be filled and counts. Empty for every purpose.</summary>
+        public IReadOnlyList<string> Purposes { get; }
+
+        /// <summary>True when the post works under this purpose: it names none, or names this one.</summary>
+        public bool FitsPurpose(string? purposeId) => Purposes.Count == 0 || (purposeId != null && Purposes.Contains(purposeId));
 
         /// <summary>Its icon on the camp screen, or null for the default icon.</summary>
         public string? Art { get; }

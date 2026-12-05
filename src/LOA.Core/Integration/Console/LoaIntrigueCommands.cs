@@ -33,11 +33,13 @@ namespace LOA.Integration.Console
                 text.Append($"\n  {Name(secret.HeroId)} ({secret.HeroId}): {secret.SecretId}{(secret.Used ? ", used" : string.Empty)}");
             }
 
-            text.Append($"\nFavours owed: {state.Favours.Count}");
-            foreach (var favour in state.Favours.Values)
+            var favours = state.Favours.Values.Where(f => !intrigue.IsExpired(f)).ToList();
+            text.Append($"\nFavours owed: {favours.Count}");
+            foreach (var favour in favours)
             {
                 var rest = intrigue.RestDays(favour);
-                text.Append($"\n  {Name(favour.HeroId)} ({favour.HeroId}): {(favour.Strong ? "strong (leverage)" : "weak")}{(rest > 0 ? $", resting {rest}d" : string.Empty)}");
+                var timing = favour.Strong ? (rest > 0 ? $", resting {rest}d" : string.Empty) : $", expires in {intrigue.DaysUntilExpiry(favour)}d";
+                text.Append($"\n  {Name(favour.HeroId)} ({favour.HeroId}): {(favour.Strong ? "strong (leverage)" : "weak")}{timing}");
             }
 
             return text.ToString();
@@ -49,10 +51,11 @@ namespace LOA.Integration.Console
         {
             if (args == null || args.Count < 1)
             {
-                return "Usage: loa.give_favour <hero id or name> [strong].";
+                return "Usage: loa.give_favour <hero id or name> [major]. A favour is minor unless major (or the older word strong) is given.";
             }
 
-            var strong = args.Count > 1 && string.Equals(args[args.Count - 1], "strong", StringComparison.OrdinalIgnoreCase);
+            var strong = args.Count > 1 && (string.Equals(args[args.Count - 1], "major", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(args[args.Count - 1], "strong", StringComparison.OrdinalIgnoreCase));
             var hero = FindHero(strong ? args.Take(args.Count - 1) : args);
             if (hero == null || hero == Hero.MainHero)
             {
@@ -60,7 +63,7 @@ namespace LOA.Integration.Console
             }
 
             LoaServices.Intrigue.AddFavour(hero.StringId, strong);
-            return $"{hero.Name} owes you a {(strong ? "strong" : "weak")} favour.";
+            return $"{hero.Name} owes you a {(strong ? "major" : "minor")} favour.";
         });
 
         /// <summary>loa.quest_favour &lt;hero&gt; runs the rule for a quest done for the hero, as if one had just succeeded.</summary>

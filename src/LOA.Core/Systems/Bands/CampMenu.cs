@@ -74,6 +74,9 @@ namespace LOA.Systems.Bands
         /// <summary>WhyClosed's last reason, checked after every other one. The camp screen allows the camp menu.</summary>
         internal const string OtherMenuOpen = "Another menu is open. Leave it first.";
 
+        /// <summary>WhyClosed's reason for a landed clan, which opens the lord's camp instead when Landing is on (batch 4).</summary>
+        internal const string NotAdventurer = "Only adventurers make camp.";
+
         /// <summary>Why the camp can't open now, or null if it can: on the map, free, with Bands on.</summary>
 
         public static string? WhyClosed()
@@ -90,7 +93,7 @@ namespace LOA.Systems.Bands
 
             if (!GameClans.IsAdventurer(Clan.PlayerClan))
             {
-                return "Only adventurers make camp.";
+                return NotAdventurer;
             }
 
             if (Hero.MainHero.IsPrisoner)
@@ -115,6 +118,12 @@ namespace LOA.Systems.Bands
         public static string? TryOpen()
         {
             var reason = WhyClosed();
+            if (reason == NotAdventurer && LOA.Systems.Landing.LordCampMenu.WhyClosed() == null)
+            {
+                // Batch 4 note 1: a landed lord gets the lord's camp, with the way back to the road.
+                return LOA.Systems.Landing.LordCampMenu.TryOpen();
+            }
+
             if (reason != null)
             {
                 return reason;
@@ -312,7 +321,7 @@ namespace LOA.Systems.Bands
                 }
 
                 lines.Append(new TextObject("{=loa_camp_refill_band}{BAND}, {MISSING} missing:").SetTextVariable("BAND", BandTexts.NameOf(band)).SetTextVariable("MISSING", band.Missing))
-                    .Append('\n').Append(BandTexts.PriceTooltip(quote, inProvisions));
+                    .Append('\n').Append(BandTexts.PriceSummary(quote, inProvisions));
             }
 
             var funds = inProvisions

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using LOA.Services.Scripting;
 
@@ -82,12 +83,13 @@ namespace LOA.Services.Content
     /// <summary>A skill check on an option: &lt;Check skill="charm" difficulty="80" [target="lord"] [traitStep="10"]/&gt;.</summary>
     public sealed class EventCheckTemplate
     {
-        public EventCheckTemplate(string skill, int difficulty, string? target, int traitStep)
+        public EventCheckTemplate(string skill, int difficulty, string? target, int traitStep, string? subject = null)
         {
             Skill = skill;
             Difficulty = difficulty;
             Target = target;
             TraitStep = traitStep;
+            Subject = subject;
         }
 
         /// <summary>A skill id, e.g. charm or roguery.</summary>
@@ -100,6 +102,9 @@ namespace LOA.Services.Content
 
         /// <summary>Success chance points per trait level. The design's starting point is 10.</summary>
         public int TraitStep { get; }
+
+        /// <summary>The hero whose skill is rolled. Defaults to the player.</summary>
+        public string? Subject { get; }
     }
 
     /// <summary>One choice in an event window.</summary>
@@ -166,6 +171,64 @@ namespace LOA.Services.Content
 
         /// <summary>Run instead of <see cref="Effects"/> when the check fails.</summary>
         public IReadOnlyList<IEffect> OnFailure { get; }
+
+        /// <summary>Batch 3: how the people in the window stand and react on this option's outcome page.</summary>
+        public IReadOnlyList<EventPose> Poses { get; internal set; } = Array.Empty<EventPose>();
+    }
+
+    /// <summary>Who an &lt;Pose&gt; is for.</summary>
+    public enum PoseTarget
+    {
+        Player,
+        Actor,
+    }
+
+    /// <summary>When an option's &lt;Pose&gt; applies on its outcome page.</summary>
+    public enum PoseWhen
+    {
+        Always,
+        Success,
+        Failure,
+    }
+
+    /// <summary>
+    /// Batch 3: a &lt;Pose&gt; on an event or option. How the 3D player or actor stands (a conversation body pose such as
+    /// "aggressive"), their face ("convo_annoyed") and a one-off reaction ("positive" or "negative"), as vanilla
+    /// dialogue lines do with [ib:], [if:] and [rb:], or a one-off game action ("act_cheer_1"). On an event it applies
+    /// while choosing; on an option, on its outcome page.
+    /// </summary>
+    public sealed class EventPose
+    {
+        public EventPose(PoseTarget who, string? pose, string? face, string? reaction, PoseWhen when, string? action = null)
+        {
+            Who = who;
+            Pose = pose;
+            Face = face;
+            Reaction = reaction;
+            When = when;
+            Action = action;
+        }
+
+        public PoseTarget Who { get; }
+
+        /// <summary>A conversation body pose id, from Sandbox's conversation_animations.xml. Null keeps the hero's own.</summary>
+        public string? Pose { get; }
+
+        /// <summary>A facial idle such as "convo_grave". Null keeps the hero's own.</summary>
+        public string? Face { get; }
+
+        /// <summary>"positive" or "negative": played once, then back to the pose. Null for none.</summary>
+        public string? Reaction { get; }
+
+        /// <summary>An act_ action from the warrior action set, played once in place of the reaction; the reaction
+        /// is the fallback when the game doesn't have it. Null for none.</summary>
+        public string? Action { get; }
+
+        public PoseWhen When { get; }
+
+        /// <summary>True if an option's pose applies to an outcome with this result.</summary>
+        public bool AppliesTo(bool hadCheck, bool success) =>
+            When == PoseWhen.Always || (hadCheck && (When == PoseWhen.Success) == success);
     }
 
     /// <summary>An &lt;Event&gt;: a CK3-style pop-up with a story and 1 to 4 options (C15).</summary>
@@ -240,6 +303,9 @@ namespace LOA.Services.Content
 
         /// <summary>Scripted blocks and events it names, checked once every pack has loaded.</summary>
         public IReadOnlyList<ScriptReference> References { get; }
+
+        /// <summary>Batch 3: how the people in the window stand while the player chooses.</summary>
+        public IReadOnlyList<EventPose> Poses { get; internal set; } = Array.Empty<EventPose>();
 
         public bool IsRandom => Trigger != EventTriggers.Followup;
     }

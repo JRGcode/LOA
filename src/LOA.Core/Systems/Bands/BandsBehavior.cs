@@ -24,17 +24,20 @@ namespace LOA.Systems.Bands
         private const string SystemName = "Bands";
         private const string BandsKey = "loa_bands";
         private const string UnlocksKey = "loa_unlocked_bands";
+        private const string FounderKey = "loa_bands_founder";
 
         private const string BackstreetMenuId = "town_backstreet";
         private const string TavernMercenariesOptionId = "recruit_mercenaries";
 
         private List<SavedBand>? _savedBands;
         private List<string>? _savedUnlocks;
+        private int _savedFounder;
 
         public override void RegisterEvents()
         {
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.OnAfterSessionLaunchedEvent.AddNonSerializedListener(this, OnAfterSessionLaunched);
+            CampaignEvents.OnCharacterCreationIsOverEvent.AddNonSerializedListener(this, OnCharacterCreationIsOver);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -46,10 +49,12 @@ namespace LOA.Systems.Bands
                     // Always saved, even with the switch off, so turning Bands back on finds the bands again.
                     _savedBands = LoaServices.BandLedger.Bands.Select(SavedBand.From).ToList();
                     _savedUnlocks = LoaServices.BandUnlocks.ToList();
+                    _savedFounder = LoaServices.BandUnlocks.FounderIsFemale is bool female ? (female ? 2 : 1) : 0;
                 }
 
                 dataStore.SyncData(BandsKey, ref _savedBands);
                 dataStore.SyncData(UnlocksKey, ref _savedUnlocks);
+                dataStore.SyncData(FounderKey, ref _savedFounder);
             }
             catch (Exception ex)
             {
@@ -72,6 +77,10 @@ namespace LOA.Systems.Bands
                 }
 
                 LoaServices.BandUnlocks.Load(_savedUnlocks);
+                if (_savedFounder == 1 || _savedFounder == 2)
+                {
+                    LoaServices.BandUnlocks.RecordFounder(_savedFounder == 2);
+                }
                 LoaServices.Bands.Reconcile();
                 LoaLog.Info(SystemName, $"Loaded {bands.Count} band(s) and {LoaServices.BandUnlocks.Count} band unlock(s)");
                 _savedBands = null;
@@ -91,11 +100,24 @@ namespace LOA.Systems.Bands
             // After every behaviour's OnSessionLaunched, so the vanilla backstreet menu and its options exist.
             try
             {
+                if (Hero.MainHero != null)
+                {
+                    LoaServices.BandUnlocks.RecordFounder(Hero.MainHero.IsFemale);
+                }
+
                 CloseTavernMercenaries(starter);
             }
             catch (Exception ex)
             {
                 LoaLog.Error(SystemName, "Failed to close tavern mercenaries", ex);
+            }
+        }
+
+        private static void OnCharacterCreationIsOver(int index)
+        {
+            if (LoaServices.IsReady && Hero.MainHero != null)
+            {
+                LoaServices.BandUnlocks.RecordFounder(Hero.MainHero.IsFemale, fromCharacterCreation: true);
             }
         }
 

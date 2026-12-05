@@ -2,7 +2,10 @@
 <!--
   Contracts: the work town notables and lords post when their town needs it (C07, C08, C10). Each contract has a
   type, which decides how it is won (beat_parties: beat every party it spawns; deliver: hand over goods in the
-  town; escort: see a caravan to a nearby town; missive: hand a letter to a lord), up to five tiers opened by
+  town; escort: see a caravan to a nearby town; missive: hand a letter to a lord; clear_hideout: clear a bandit
+  hideout near the town; war: capture lords, win battles or raid villages of a kingdom at war with the town;
+  transport: carry goods to another town of the faction; escort_person: bring a person to another town of the
+  faction), up to five tiers opened by
   the player's renown, an optional <Post> that says when a town posts it, an optional <Ambush> of parties that
   hunt the player while it runs, and optional <OnSuccess> and <OnFail> effects on the world.
   A contract can't be merged: replace it whole, or remove it with mode="remove".
@@ -41,6 +44,35 @@
       <xs:enumeration value="missive">
         <xs:annotation><xs:documentation>Carry a letter to a lord near the town and hand it over in conversation. Cancelled if the lord dies. Takes no spawn, item, target, parties or amount; use Ambush for parties that try to stop the player.</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="clear_hideout">
+        <xs:annotation><xs:documentation>Clear the nearest bandit hideout within 50 map units of the town, which is shown on the map when it is taken. Only posted while there is one. Succeeds when the player wins the hideout battle; cancelled if the hideout empties some other way. Takes no spawn, item, target, parties or amount.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="war">
+        <xs:annotation><xs:documentation>Mercenary work against a kingdom at war with the town's faction, set by goal; each tier's parties is how many deeds it needs. Given by lords unless givers says otherwise. A player clan outside any kingdom goes to war with that kingdom on taking it, and makes peace when it ends; a player in a kingdom is offered it only against kingdoms their own is at war with. Cancelled if the war ends. Takes no spawn, item, target or amount.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="transport">
+        <xs:annotation><xs:documentation>Carry the giver's goods to another town of the town's faction, anywhere in its lands. Succeeds on entering that town. Takes no spawn, item, target, parties or amount; use Ambush for parties that try to stop the player.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="escort_person">
+        <xs:annotation><xs:documentation>A townsperson joins the player's party as a companion who can't be hurt or killed, to be brought to another town of the town's faction. Succeeds on entering that town with them; fails if they are taken prisoner or leave the party. They leave the game when it ends. Takes no spawn, item, target, parties or amount; use Ambush for parties that try to stop the player.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="WarGoal">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="capture_lords">
+        <xs:annotation><xs:documentation>Each lord of the kingdom the player's party takes prisoner counts.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="win_battles">
+        <xs:annotation><xs:documentation>Each field battle the player wins against the kingdom counts.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="raid_villages">
+        <xs:annotation><xs:documentation>Each of the kingdom's villages the player raids to the ground counts.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="score">
+        <xs:annotation><xs:documentation>War score: every deed against the kingdom counts, 3 for a lord taken prisoner, 2 for a field battle won and 1 for a village raided; each tier's parties is the score needed, up to 40. A score contract is never posted on a board. Instead a clan leader at war, who trusts the player through their Prestige or the leader's relation with them, writes to offer it.</xs:documentation></xs:annotation>
+      </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
 
@@ -56,9 +88,9 @@
   </xs:simpleType>
 
   <xs:simpleType name="ContractGivers">
-    <xs:annotation><xs:documentation>Who may give it, space separated: notable (paid by their power), lord (the town owner's clan leader, paid by their clan's wealth), or both. Default notable.</xs:documentation></xs:annotation>
+    <xs:annotation><xs:documentation>Who may give it, space separated: notable (paid by their power), lord (the town owner's clan leader, paid by their clan's wealth), criminal (gang leaders and devious or cruel notables, paid by their power), or a mix. Default notable.</xs:documentation></xs:annotation>
     <xs:restriction base="xs:string">
-      <xs:pattern value="(notable|lord)( (notable|lord))?" />
+      <xs:pattern value="(notable|lord|criminal)( (notable|lord|criminal)){0,2}" />
     </xs:restriction>
   </xs:simpleType>
 
@@ -84,7 +116,8 @@
 
   <xs:simpleType name="ContractParties">
     <xs:restriction base="xs:string">
-      <xs:pattern value="[1-6](-[1-6])?" />
+      <!-- Up to 40 for a score contract (batch 2 note 12); the loader holds every other kind to 6. -->
+      <xs:pattern value="([1-9]|[1-3][0-9]|40)(-([1-9]|[1-3][0-9]|40))?" />
     </xs:restriction>
   </xs:simpleType>
 
@@ -144,7 +177,7 @@
                     <xs:annotation><xs:documentation>Relation with the giver on failing or abandoning it, e.g. -5.</xs:documentation></xs:annotation>
                   </xs:attribute>
                   <xs:attribute name="parties" type="ContractParties">
-                    <xs:annotation><xs:documentation>For beat_parties: how many parties spawn, "2", or a range "2-3". At most 6.</xs:documentation></xs:annotation>
+                    <xs:annotation><xs:documentation>For beat_parties: how many parties spawn, "2", or a range "2-3". For war: how many deeds it needs. At most 6, except a score contract, where it is the war score needed, up to 40.</xs:documentation></xs:annotation>
                   </xs:attribute>
                   <xs:attribute name="amount" type="xs:positiveInteger">
                     <xs:annotation><xs:documentation>For deliver: how many of the item to bring, 1 to 10000.</xs:documentation></xs:annotation>
@@ -153,6 +186,9 @@
                     <xs:annotation><xs:documentation>C11: the reward table (Rewards.xsd) the player picks one of three rewards from on success, on top of the gold and Prestige. Leave it out for no pick.</xs:documentation></xs:annotation>
                   </xs:attribute>
                 </xs:complexType>
+              </xs:element>
+              <xs:element name="OnAccept" type="EffectList" minOccurs="0">
+                <xs:annotation><xs:documentation>Effects run once after a contract is accepted. Events it schedules belong to the contract.</xs:documentation></xs:annotation>
               </xs:element>
               <xs:element name="OnSuccess" type="EffectList" minOccurs="0">
                 <xs:annotation><xs:documentation>Effects when the player succeeds, e.g. change_settlement, change_power, spawn_patrol.</xs:documentation></xs:annotation>
@@ -172,6 +208,9 @@
             </xs:attribute>
             <xs:attribute name="givers" type="ContractGivers" />
             <xs:attribute name="target" type="ContractTarget" />
+            <xs:attribute name="goal" type="WarGoal">
+              <xs:annotation><xs:documentation>For war, and needed there: what counts as a deed.</xs:documentation></xs:annotation>
+            </xs:attribute>
             <xs:attribute name="outcome" type="xs:string">
               <xs:annotation><xs:documentation>What doing it does for the town, shown in the offer's tooltip, with a text id. Write it to match the effects.</xs:documentation></xs:annotation>
             </xs:attribute>
@@ -200,6 +239,9 @@
             </xs:attribute>
             <xs:attribute name="purposes" type="xs:string">
               <xs:annotation><xs:documentation>Company purposes that see it three times as often, space separated, e.g. "loa:mercenary loa:freebooter".</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="longRoutes" type="xs:boolean">
+              <xs:annotation><xs:documentation>Allow longer land routes to towns across peaceful borders, for escort, transport and escort_person.</xs:documentation></xs:annotation>
             </xs:attribute>
             <xs:attribute name="reportDays">
               <xs:annotation><xs:documentation>Scouts report in the quest log where the first party (or a missive's lord) was last seen: at the start and every this many days, 1 to 30. Default 0, no reports.</xs:documentation></xs:annotation>

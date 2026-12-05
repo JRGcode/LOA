@@ -2,8 +2,10 @@
 <!--
   C22: calling in a favour in Bannerlord's own conversation. When a lord or notable owes you one (from a quest done
   for them, or a secret held over them), "About that favour you owe me..." shows among your lines. Each favour
-  option always succeeds, shows as "[Favour]", and spends a weak favour or rests leverage for 84 days. What a favour
-  buys is the game's own levers: your crime rating, gold, relation and, for notables, their standing in town.
+  option always succeeds, shows as "[Favour]", and spends a minor favour or rests a major one for 84 days. What a
+  favour buys is the game's own levers: your crime rating, gold, relation, renown and Prestige. Batch 2 note 4: a
+  major favour (from a secret held over them) also opens its own line, "You owe me more than a small kindness...",
+  with bigger asks.
   Every node has a way out that costs nothing.
 -->
 <Dialogues>
@@ -74,6 +76,69 @@
               text="{=loa_dlg_favour_notable_later}Nothing yet. I will keep it for when I need it."
               tooltip="{=loa_dlg_favour_later_tip}Keeps the favour."
               resultText="{=loa_dlg_favour_notable_later_ok}Then I will be here when you do." />
+    </Node>
+  </Dialogue>
+
+  <!-- Batch 2 note 4: the bigger asks a major favour opens, as their own line in the conversation. -->
+  <Dialogue id="loa:favour_lord_major" entry="lord" start="ask"
+            title="{=loa_dlg_favour_lord_major_title}A great debt"
+            entryText="{=loa_dlg_favour_lord_major_entry}You owe me more than a small kindness, and we both know it...">
+    <EntryIf><Condition type="has_favour" scope="target" strength="major" /></EntryIf>
+    <Node id="ask" text="{=loa_dlg_favour_lord_major_ask}Keep your voice down. What do you want for your silence this time?">
+      <Option id="war_chest" favour="target"
+              text="{=loa_dlg_favour_lord_war_chest}You owe me more than coin for the road. Open your war chest."
+              tooltip="{=loa_dlg_favour_lord_war_chest_tip}They pay you 6000 denars from their own purse."
+              resultText="{=loa_dlg_favour_lord_war_chest_ok}Their steward brings the chest himself, and does not meet your eye.">
+        <ValidIf><Condition type="gold_at_least" value="6000" scope="target" /></ValidIf>
+        <Effects>
+          <Effect type="add_gold" value="-6000" scope="target" />
+          <Effect type="add_gold" value="6000" />
+        </Effects>
+      </Option>
+      <Option id="praise_at_court" favour="target"
+              text="{=loa_dlg_favour_lord_praise}Speak my name at your liege's court, and speak it well."
+              tooltip="{=loa_dlg_favour_lord_praise_tip}You gain 30 renown and 50 Prestige as word of you spreads among the great houses."
+              resultText="{=loa_dlg_favour_lord_praise_ok}Before the season is out, half the lords of the realm will know of you.">
+        <Effects>
+          <Effect type="add_renown" value="30" />
+          <Effect type="add_prestige" value="50" />
+        </Effects>
+      </Option>
+      <Option id="later"
+              text="{=loa_dlg_favour_lord_later}Nothing yet. I will keep it for when I need it."
+              tooltip="{=loa_dlg_favour_later_tip}Keeps the favour."
+              resultText="{=loa_dlg_favour_lord_major_later_ok}Then we understand each other. For now." />
+    </Node>
+  </Dialogue>
+
+  <Dialogue id="loa:favour_notable_major" entry="notable" start="ask"
+            title="{=loa_dlg_favour_notable_major_title}A great debt"
+            entryText="{=loa_dlg_favour_notable_major_entry}You owe me more than a small kindness, and we both know it...">
+    <EntryIf><Condition type="has_favour" scope="target" strength="major" /></EntryIf>
+    <Node id="ask" text="{=loa_dlg_favour_notable_major_ask}Not so loud. Tell me what it will cost me.">
+      <Option id="purse_major" favour="target"
+              text="{=loa_dlg_favour_notable_purse_major}All of it. Three thousand denars, and you will still be in my debt."
+              tooltip="{=loa_dlg_favour_notable_purse_major_tip}They pay you 3000 denars from their own purse."
+              resultText="{=loa_dlg_favour_notable_purse_major_ok}They empty the strongbox onto the table without a word.">
+        <ValidIf><Condition type="gold_at_least" value="3000" scope="target" /></ValidIf>
+        <Effects>
+          <Effect type="add_gold" value="-3000" scope="target" />
+          <Effect type="add_gold" value="3000" />
+        </Effects>
+      </Option>
+      <Option id="town_behind_me" favour="target"
+              text="{=loa_dlg_favour_notable_town}Put your whole household behind me. Let the town see whose side you are on."
+              tooltip="{=loa_dlg_favour_notable_town_tip}Your relation with them rises by 40 and you gain 20 Prestige."
+              resultText="{=loa_dlg_favour_notable_town_ok}By nightfall the taverns are full of your name.">
+        <Effects>
+          <Effect type="change_relation" value="40" scope="target" />
+          <Effect type="add_prestige" value="20" />
+        </Effects>
+      </Option>
+      <Option id="later"
+              text="{=loa_dlg_favour_notable_later}Nothing yet. I will keep it for when I need it."
+              tooltip="{=loa_dlg_favour_later_tip}Keeps the favour."
+              resultText="{=loa_dlg_favour_notable_major_later_ok}Then I will wait, and hope you forget." />
     </Node>
   </Dialogue>
 </Dialogues>
