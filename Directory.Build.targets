@@ -26,4 +26,84 @@
   -->
   <Target Name="PostBuildCheckForVariables" />
 
+  <!--
+    BuildResources' inline ReplaceFileText task (it fills SubModule.xml on deploy) declares
+    `catch (IOException ex)` without using ex, so compiling it warns CS0168 on every deploy.
+    This is the same task from Bannerlord.BuildResources 1.1.0.129 (MIT) with that one change.
+    Override="true" makes MSBuild use it in place of the package's. Recheck it when the
+    BuildResources version changes.
+  -->
+  <UsingTask
+          TaskName="ReplaceFileText"
+          TaskFactory="RoslynCodeTaskFactory"
+          AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll"
+          Override="true">
+    <ParameterGroup>
+      <File ParameterType="System.String" Required="true" />
+      <Regex ParameterType="System.String" Required="true" />
+      <ReplacementText ParameterType="System.String" Required="true" />
+      <RetryCount ParameterType="System.Int32" Required="false" />
+      <RetryDelayMs ParameterType="System.Int32" Required="false" />
+    </ParameterGroup>
+    <Task>
+      <Code Type="Fragment" Language="cs">
+        <![CDATA[
+        int retryCount = RetryCount > 0 ? RetryCount : 3;
+        int retryDelayMs = RetryDelayMs > 0 ? RetryDelayMs : 1000;
+        bool success = false;
+
+        for (int i = 0; i < retryCount; i++)
+        {
+            try
+            {
+                string content;
+                using (var fileStream = new System.IO.FileStream(File, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.ReadWrite))
+                using (var reader = new System.IO.StreamReader(fileStream))
+                {
+                    content = reader.ReadToEnd();
+                }
+
+                if (!string.IsNullOrEmpty(ReplacementText))
+                {
+                    content = System.Text.RegularExpressions.Regex.Replace(content, Regex, ReplacementText);
+                }
+                else
+                {
+                    var regex = new System.Text.RegularExpressions.Regex(Regex);
+                    if (regex.IsMatch(content))
+                    {
+                        throw new System.InvalidOperationException($"Replacement text is empty for regex '{Regex}' in file '{File}'. Build failed because a match was found.");
+                    }
+                }
+
+                using (var fileStream = new System.IO.FileStream(File, System.IO.FileMode.Create, System.IO.FileAccess.Write, System.IO.FileShare.Read))
+                using (var writer = new System.IO.StreamWriter(fileStream))
+                {
+                    writer.Write(content);
+                }
+
+                success = true;
+                break;
+            }
+            catch (System.IO.IOException)
+            {
+                if (i == retryCount - 1)
+                    throw;
+                System.Threading.Thread.Sleep(retryDelayMs);
+            }
+            catch (System.InvalidOperationException ex)
+            {
+                Log.LogError(ex.Message);
+                success = false;
+                break;
+            }
+        }
+
+        if (!success)
+            throw new System.IO.IOException($"Failed to process file '{File}' after {retryCount} retries.");
+      ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+
 </Project>
