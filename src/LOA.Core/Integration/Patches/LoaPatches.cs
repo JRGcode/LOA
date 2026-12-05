@@ -38,6 +38,7 @@ namespace LOA.Integration.Patches
             ApplyOne("SpawnedPartyNameplatePatch", () => SpawnedPartyNameplatePatch.Apply(harmony));
             ApplyOne("NpcSettlementRecruitmentPatch", () => NpcSettlementRecruitmentPatch.Apply(harmony));
             ApplyOne("PartyHeroSkillPatch", () => PartyHeroSkillPatch.Apply(harmony));
+            ApplyOne("IncidentTroopEffectsPatch", () => IncidentTroopEffectsPatch.Apply(harmony));
         }
 
         // Runs while the game loads, so one failing patch is logged and skipped, never thrown.

@@ -85,8 +85,9 @@ namespace LOA.UI.Events
                     var secret = LoaServices.Content?.Secrets.Find(id);
                     return secret?.Name == null ? id : new TextObject(secret.Name).ToString();
                 case "artifact":
+                    // A tiered template such as loa:charm_masterwork has no name of its own: "a masterwork charm".
                     var artifact = LoaServices.Content?.Artifacts.Find(id);
-                    return artifact?.Name == null ? id : new TextObject(artifact.Name).ToString();
+                    return artifact == null ? id : LOA.Systems.Artifacts.ArtifactTexts.TemplateName(artifact);
                 case "culture":
                     return CampaignRestoration.Adjective(id);
                 case "band":

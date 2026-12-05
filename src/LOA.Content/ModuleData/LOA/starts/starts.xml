@@ -63,7 +63,9 @@
          name="{=loa_start_varek_name}Varek the Exile"
          text="{=loa_start_varek_text}His clan held Tyal for three generations, until debts and false friends cost them the town. Now Varek has an axe, a few loyal warriors, Ingrith, the huntress who followed him into exile, and a claim the north has forgotten. Time to call in old favours."
          culture="sturgia" suggestedTown="town:town_S5">
-    <Hero name="{=loa_start_varek_hero}Varek" female="false" age="34" equipment="sturgian_veteran_warrior" focusPoints="1">
+    <!-- A featured start skips vanilla's five background menus (+1 attribute and about 2 focus each) and its age menu
+         (age 30: 4 focus, 2 attributes). His placed focus stands for 7 of that; the rest is left for the player to spend. -->
+    <Hero name="{=loa_start_varek_hero}Varek" female="false" age="34" equipment="sturgian_veteran_warrior" focusPoints="7" attributePoints="7">
       <Skill id="TwoHanded" value="120" focus="3" />
       <Skill id="Leadership" value="80" focus="2" />
       <Skill id="Athletics" value="60" focus="1" />

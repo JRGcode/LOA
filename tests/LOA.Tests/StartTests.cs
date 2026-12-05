@@ -91,6 +91,8 @@ namespace LOA.Tests
             Assert.False(choice.Female);
             Assert.Equal("sturgian_veteran_warrior", choice.Equipment);
             Assert.Contains(choice.Skills, s => s.Id == "TwoHanded" && s.Value == 120 && s.Focus == 3);
+            Assert.Equal(7, choice.FocusPoints);
+            Assert.Equal(7, choice.AttributePoints);
             Assert.Contains(choice.Traits, t => t.Id == "valor" && t.Value == 2);
             Assert.Contains(choice.Traits, t => t.Id == "honor" && t.Value == -1);
             Assert.Equal(new[] { "loa:sturgian_veteran_warrior", "loa:sturgian_spearman" }, choice.Bands.Select(b => b.TemplateId).ToArray());
@@ -205,7 +207,7 @@ namespace LOA.Tests
             Assert.Equal(3, world.Focus["TwoHanded"]);
             Assert.Equal(2, world.Traits["valor"]);
             Assert.Equal(-1, world.Traits["honor"]);
-            Assert.Equal((1, 0), world.Unspent);
+            Assert.Equal((7, 7), world.Unspent);
             Assert.Equal("loa:legitimist", actions.Purpose);
             Assert.Equal(new[] { "loa:sturgian_veteran_warrior", "loa:sturgian_spearman" }, actions.Bands.ToArray());
             Assert.Equal(new[] { "loa:varek_axe" }, actions.Artifacts.ToArray());
