@@ -55,4 +55,4 @@ The build has 0 warnings, all 712 unit tests pass, and the XML check finds 0 err
 - the daily Prestige sum;
 - the new Prestige binding in the camp screen prefab.
 
-The in-game check is in [testing-fixes-in-game-check.md](testing-fixes-in-game-check.md).
+Its in-game check doc was removed at the 1.0.0 release.

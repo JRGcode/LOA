@@ -102,4 +102,4 @@ The shipped values (`traits/traits.xml`). Each level that helps in one way costs
   - the loader warning.
 - **`ShippedContentTests.LoaShipsABonusForEveryTraitLevel`:** all four levels of every trait, every event keeps an option open to everyone, and at least eight events have a trait option.
 
-The in-game check is [C23-in-game-check.md](C23-in-game-check.md).
+Its in-game check doc was removed at the 1.0.0 release.

@@ -21,7 +21,7 @@ Intact prices span 250–1,000, 10,000–25,000, 35,000–65,000 and 75,000–15
 
 `longRoutes="true"` opts shipped caravan escort, transport, person escort, and their criminal variants into safe land routes. When there are more than four possible destinations, the selection can look beyond the nearest four. The longer search is limited to the next twelve towns by route distance. Transport and person escort still prefer their own faction for short jobs when possible. The accepted deadline and caravan lifetime both use the same extra travel time, up to 14 days. Existing active contracts keep their saved targets and deadlines.
 
-Pinned Bannerlord 1.5.7 sources checked include `CampaignEvents.cs`, `ConversationManager.cs`, `LocationComplex.cs`, `CompanionsCampaignBehavior.cs`, `LeaveSettlementAction.cs`, `EnterSettlementAction.cs`, `TroopRoster.cs`, `MapDistanceModel.cs`, `DefaultMapDistanceModel.cs` and `MobileParty.cs` for the engagement order. [In-game checklist](commissions-contract-travel-and-artifact-sales-in-game-check.md)
+Pinned Bannerlord 1.5.7 sources checked include `CampaignEvents.cs`, `ConversationManager.cs`, `LocationComplex.cs`, `CompanionsCampaignBehavior.cs`, `LeaveSettlementAction.cs`, `EnterSettlementAction.cs`, `TroopRoster.cs`, `MapDistanceModel.cs`, `DefaultMapDistanceModel.cs` and `MobileParty.cs` for the engagement order.
 
 ## Verification
 

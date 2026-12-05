@@ -37,4 +37,4 @@ None. The companion is an ordinary hero, and chain scopes were already saved.
 
 ## In-game check
 
-See [varek-companion-showcase-in-game-check.md](varek-companion-showcase-in-game-check.md).
+Its in-game check doc was removed at the 1.0.0 release.

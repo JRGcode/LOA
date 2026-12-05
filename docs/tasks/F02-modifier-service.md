@@ -42,6 +42,5 @@ Decisions made for this task (comment left on the design doc for the first one):
 Saving, XML stat definitions, any stat other than `party_speed`, MCM switches, NPC owners, and the `add_modifier` effect (that comes with the effects library).
 
 ## In-game check
-See `docs/tasks/F02-in-game-check.md`.
-
+Its in-game check doc was removed at the 1.0.0 release.
 Status: done. The human tester ran all 12 steps on 2026-11-23 and all passed.

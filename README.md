@@ -1,94 +1,155 @@
-# Life of Adventure (LOA)
+# Life of Adventure
 
-A Mount & Blade II: Bannerlord mod that turns your landless clan into a CK3-style adventurer. You progress through decisions, contracts and the rewards they pay out, not by grinding villages for recruits.
+![Varek's company at the gates of Tyal](src/LOA.Core/_Module/LoaArt/event/varek_tyal_gates.png)
 
-Single-player campaign only. Targets Bannerlord 1.5.7.
+**Life of Adventure (LOA)** is a Mount & Blade II: Bannerlord mod for single-player campaigns. You don't build a kingdom from the start. You lead a landless company of adventurers: you take contracts, make hard choices, win artifacts and build a name. Then, if you choose, you found a realm of your own.
 
-## The design
+Your company grows through decisions and rewards, not by grinding villages for recruits. Every soldier, artifact and camp upgrade is something you chose or earned.
 
-- **Every gain is a choice.** Units, artifacts, perks and camp upgrades come from decisions and reward picks, never from passive accumulation.
-- **Scarce, valuable soldiers.** Vanilla recruitment is switched off. Troops are bought in small bands or won as rewards, so each loss matters.
-- **One visible bonus stack.** Every bonus (camp, officers, artifacts, perks, traits, temporary effects) feeds one modifier system and shows by name in the game's tooltips.
-- **Stories, not checklists.** Contracts, intrigue and events branch through choices with skill checks, risks and consequences.
-- **Open and compatible.** All content is XML in content packs, so other modders can add events, contracts and story chains, and LOA runs alongside overhauls.
+**Version 1.0.0** · Bannerlord 1.5.7 · Single player
 
-When it's finished, the main systems will be:
+---
 
-| System | What it adds |
+## Highlights
+
+- **Your own company.** A mobile camp with buildings, officers and a purpose. It travels with you and grows with you.
+- **Soldiers who matter.** Vanilla recruitment is off. Troops come in small bands of your own culture, recruited from the camp or won through events, so every loss hurts.
+- **Contracts to take.** Town notables, lords and gang leaders post work on contract boards: escorts, bounties, hideouts, missives, war and transport jobs. Each one spawns its own parties on the map.
+- **Choices with consequences.** Pop-up dilemmas, camp decisions and multi-step story chains, with skill checks, trait-based options and risks.
+- **Artifacts with a history.** Helms, blades, charms, standards and more, each with a rarity and its own story of where it was found. They wear down, can be repaired and improved, and can be commissioned from a smith.
+- **One visible bonus stack.** Every bonus, from the camp, officers, artifacts, traits or a passing effect, shows by name in the game's own tooltips.
+- **Rivals on the road.** NPC adventurer companies roam Calradia. You can meet them and hire them.
+- **From the road to a throne, and back.** Found a realm from a fief you hold, or give it all up and take to the road again.
+- **Built to be modded.** All content is XML in content packs, so other modders can add events, contracts, bands, artifacts and story chains without writing code.
+
+---
+
+## Starting out
+
+LOA adds a **Life of Adventure** button to the main menu.
+
+<img src="src/LOA.Core/_Module/LoaArt/start/varek.png" alt="Varek the Exile" width="190" align="right" />
+
+- **Make your own.** Create your adventurer on a single screen, spend your points, then pick the town where your story begins.
+- **Varek the Exile.** A narrative start. Varek is a Sturgian exile who rides with his sworn huntress Ingrith. He is out to reclaim Tyal through a 14-stage story with a side chain, six of his own events, a band of his own, a rival company, a decision and an audience with a lord.
+
+<br clear="right" />
+
+---
+
+## The camp
+
+Press **X** on the map, or use the **Camp** button on the map bar, to open the camp screen. It is laid out like a grand-strategy holding screen and has eight tabs:
+
+| Tab | What you do there |
 | --- | --- |
-| Camp | A mobile home with buildings, a purpose (mercenary, explorer, freebooter...), officers, follower mood and provisions |
-| Bands and camp recruitment | Small troop bands of your own culture, recruited and refilled from the camp, in place of vanilla recruitment. Other bands are won through events |
-| Contracts | A contract board with jobs that spawn their own parties and pay gold, Prestige, the giver's favour and a reward pick |
-| Rewards | Artifacts with slots and rarity, and spendable Prestige. Paths with perk trees were built in C13 and then removed after testing; they can be restored from commit ec3918b |
-| Decisions, events and chains | A decisions panel, pop-up events, and multi-step story chains |
-| Intrigue | Secrets and favours: leverage over lords and notables, called in through Bannerlord's own conversations for crime cleared, gold, relation or a notable's backing |
-| Start screen | A Life of Adventure button on the main menu: make your own adventurer on a one-screen character creator, or play a narrative campaign, starting at a town you pick |
-| Adventurer menu | A new map-bar button that opens the camp and everything else the adventurer does |
-| Landing | Found a realm from a fief you hold, or give it up, or lose your last fief, and take to the road again |
-| NPC adventurers | Rival companies that take contracts, roam the map and can be hired |
+| **Camp** | Raise buildings on the camp scene: the command tent, quartermaster's wagons, barracks, surgeon's tent, scouts' lodge and war chest. Each is built up level by level, with more than 30 attachments between them that give bonuses to troop classes |
+| **Bands** | Recruit, grow, shrink and refill your bands, with every bonus that applies listed by its source |
+| **Purpose** | Choose what your company is: mercenary, explorer, freebooter, scholar, legitimist or brigand. Each has its own bonuses, favoured contracts and company name |
+| **Officers** | Appoint companions to 17 posts by aptitude, from camp roles to combat officers who raise hero skills, troop health, weapon damage and horse speed in battle |
+| **Artifacts** | Equip, store, repair, improve and sell artifacts, in five carried slots and four camp slots |
+| **Decisions** | Actions the company can take, each with a cost, requirements and cooldown, including hidden one-time Legacy decisions |
+| **Stories** | The journal of running story chains, with objectives, days left and where to find the people you need |
+| **Intrigue** | The secrets you know and the favours owed to you |
 
-## Status
+**Provisions** replace food and troop wages for an adventurer company, so keeping the company fed and paid is one clear resource.
 
-The **Foundation** phase is built and passed its in-game checks:
+---
 
-- adventurer state and saving
-- the recruitment lockdown
-- the modifier service
-- conditions and effects
-- the content-pack loader
+## Contracts
 
-The **core loop**, **Contracts**, **Decisions, events and chains**, **Start screen** and **Intrigue** phases are built. Each task has its notes and an in-game check script in [docs/tasks](docs/tasks). To add your own artifacts, dilemmas, camp buildings or story chains, see the [modding guide](docs/modding-guide.md).
+Contracts are posted on town boards and shown as icons over towns on the campaign map. Each icon has a badge for the kind of work and a star for each tier. Hovering over an icon shows the offer.
 
-| Task | What it adds | State |
-| --- | --- | --- |
-| C01 | Bands: small troop units of your own culture | Passed its in-game check |
-| C02, C03 | Recruiting bands from the camp, in place of the town mercenary market | Built, in-game check open |
-| C04 | Provisions, which replace food and troop wages for adventurers | Built, in-game check open |
-| C05 | Camp upgrades and the company purpose | Passed its in-game check |
-| C06 | The PartySpawner, which puts quest parties on the map and cleans them up | Passed its in-game check |
-| C07 | The contract board: town notables and lords post jobs that pay gold, Prestige and relation | Built, in-game check open |
-| C08, C09 | Rarer, need-driven contracts with world effects, and contract icons above towns on the map | Built, in-game check open |
-| C10, C11 | Escort, bounty and missive contracts, and reward picks on success | Built, in-game check open |
-| U01 | The camp screen | Built, in-game check under way |
-| C12, C13, C14 | Artifacts, the six paths with their perk trees, and the Artifacts and Paths tabs on the camp screen | Built and checked. Paths removed after testing |
-| Testing fixes | Smaller bands, artifact fame only while equipped, contracts near the player, Paths removed, artifact art by rarity, Prestige on the camp screen, themed company names | Built, in-game check open |
-| C15 | Events, in a window after Crusader Kings 3's with the characters as 3D figures, and the camp art loaded with the save | Built, in-game check open |
-| C16, C17, C18 | Decisions and chains on the camp screen's Decisions and Stories tabs, 23 events, four decisions and the chain "The Oathbreaker's Debt" | Built, in-game check open |
-| C19, C20 | The start screen on the main menu (a featured, a random and a custom start, and a choice of town), and Varek the Exile with his intro and chain | Built, in-game check open |
-| C21, C22 | Intrigue: secrets the spymaster turns up, favours earned from vanilla quests or held over a secret, called in through Bannerlord's own conversations, and the camp screen's Intrigue tab | Built, in-game check open |
-| C23 | Trait bonuses: each level of Valor, Mercy, Honor, Generosity and Calculating gives modifiers under the game's name for it, and eight events gain a gold option open only to a character with a trait | Built, in-game check open |
-| C24 | Landing: found a realm from a fief you hold, abandon it to take to the road again, a vassal granted land is landed, and losing the last fief offers the road. A landed clan recruits from towns and villages again | Built, in-game check open |
-| C25 | NPC adventurers: rival companies spawn across the map, ride for the same contract boards, take offers the player saw (with a message and an event), buy bands with their pay, and can be met and hired to ride with the player until their next contract ends. After testing they no longer take contracts | Built, in-game check open |
-| Notes after C25 | 25 fixes from testing. Contract work: a contract board window after Crusader Kings 3's contract window (exceptional success pays half again), work posted when you return to a town and by lords, hideout, war, transport and personal escort contracts. Camp work: a culture camp name, the command tent at level 1 of 4 with buildings to level 5, icons for Prestige and gold, cleaner band cards, 25% dearer bands and selling artifacts. Adventurers no longer take contracts and are in the encyclopedia. Character Creator gets dice for the name, clan name and banner | Built, in-game check open |
-| UI pass | Tighter event and start windows with icons and colours, Make Your Own first and a Narrative section, no Random Adventurer, Begin without the starting options, no troop XP bonuses, and Character Creator: a one-screen creator where the 10 points are spent | Built, in-game check open |
-| Testing notes batch 2 | 13 notes from testing. The banner die and the building panel fixed. Six or more attachments per building with troop-class bonuses. Minor and major favours. Culture decisions and hidden one-time Legacy decisions. Calendar dates in item stories. The Stories tab shows only while a story runs. Contracts pay only what the board shows, and the map icon counts offers. Prestige improves artifacts and buys harder contracts, and a clan leader at war may write to offer a score contract. NPC adventurer clans stay out of kingdoms | Built, in-game check open |
-| Testing notes batch 3 | Contract titles name the nearest place; favours name who owes them; a Prestige icon; shorter texts. Combat stats (troop damage dealt and taken) replace troop XP. The barracks add 1 band unit per level. Dilemmas turn the page with a slide and sound, and show posed 3D characters. Gang leaders and notables of bad character offer criminal contracts. A favour's portrait opens the encyclopedia. Calling on your name costs 3 times as much, once every 15 days. Spawned parties stay out of the sea | Built, in-game check open |
-| Testing notes batch 4 | Lords no longer offer an adventurer mercenary service, and a lord warns before the vassal oath that it ends the adventurer playstyle. A landed player can give up their holdings from the camp key and ride as an adventurer again. Mercenary offers wait for 50 finished contracts or 10,000 Prestige. The Stories tab says once a day where a person you must talk to is. Artifact stories record only when they were found, plus a written story. An easy artifact file format, and a [modding guide](docs/modding-guide.md) | Built, in-game check open |
-| Pose actions | A dilemma's `<Pose>` can play any game action from the warrior action set (`action="act_cheer_1"`), checked against the person's action set in game, with the reaction as a fallback. Three events use it | Built, in-game check open |
-| Testing notes batch 5 | Seven combat officer posts (hero skill and health, troop health, weapon damage, horse speed), some only for some purposes, under a folding "Unavailable posts" divider. A Camp button second from the end of the map bar, with a red "!" while commission requests wait. Contract map icons leave with the pop-up played backwards. A clan leader's score contract is posted on their town's board instead of a letter pop-up | Built, in-game check open |
-| Testing notes batch 6 | Name an heir, family or a sworn companion, who joins the company before the game's heir choice and inherits the camp as it stands. Twelve culture restoration decisions to take up a wiped-out realm's cause and crown a native clan. A stale party size limit after loading is refreshed, so troops no longer desert from a party that fits. Events can show the player's character in front of their art: 27 older events now do, with poses for each answer, and seven new events are about the character | Built, in-game check open |
-| Varek's showcase | A start can give up to four companions, who join the clan and party. Varek the Exile starts with Ingrith, and his story is now a 14-stage chain with a side chain, six new events, a band, an NPC adventurer company, a decision and a lord's dialogue, using nearly every chain feature as a worked example for modders. The editor shows and checks start companions | Built, in-game check open |
+- **Kinds of work:** escort a caravan or a person, hunt a bounty, clear a hideout, deliver a missive, run supplies, defend villages, fight in a lord's war, and criminal jobs from gang leaders and notables of bad character.
+- **Pay:** gold, Prestige, the giver's favour and a reward pick, all shown up front. An exceptional success pays half again.
+- **Scale:** spend Prestige to take on harder contracts. A clan leader at war may post a score contract on their town's board.
+- **Mercenary offers:** after 50 finished contracts or 10,000 Prestige, the realms start to take notice.
 
-**The camp screen (U01)** is a full window opened with X on the map, laid out after Crusader Kings 3's holding screen. It has eight tabs:
+---
 
-- **Camp:** the camp's buildings on a scene. Clicking a building shows one level at a time, its attachments, and a picker that slides out to build new ones.
-- **Bands:** grow, shrink and refill bands. Every bonus that applies is listed with its source.
-- **Purpose:** choose the company's purpose. Each purpose shows its bonuses and the contracts it favours.
-- **Officers:** appoint companions to camp posts by aptitude.
-- **Artifacts:** equip, store, repair and sell the artifacts you own, in five carried slots and four camp slots. Selling needs a town.
-- **Decisions:** actions the company can take, with their cost, requirements and cooldown.
-- **Stories:** the journal of running chains, with each stage's objectives and the days left.
-- **Intrigue:** the secrets you know, each with Expose and Hold it over them, and the favours lords and notables owe you. Favours are called in by talking to whoever owes them.
+## Events, decisions and stories
 
-**The contract map icons** now use LOA's own art: a badge with a symbol for each kind of work and one star per tier. Hovering over an icon shows the offer, and clicking it moves the camera to the town.
+More than 80 events, almost 50 decisions and four story chains ship with LOA.
 
-**Character Creator** is a separate module in `src/CharacterCreator`, with no LOA code in it, so it can ship as its own mod (the name is a placeholder). It replaces vanilla's character creation with one screen: the hero's choices and LOA's points on the left, the hero in the centre and read-only stats on the right. LOA lists it as an optional dependency. Without it, LOA uses vanilla's creation and then asks for the points in popups. Its [README](src/CharacterCreator/README.md) covers the API for other mods.
+- **Dilemmas** open in a window with art, the characters as posed 3D figures, and your own character in front of the scene. Every option shows its effects in a tooltip before you choose.
+- **Traits matter.** Valor, Mercy, Honor, Generosity and Calculating each give bonuses at every level, and some options are only open to a character with the right trait.
+- **Road encounters, camp life, the sea, skills and culture** each have their own dilemmas.
+- **Story chains** run over weeks of play: *The Oathbreaker's Debt*, *A Captain's Perfume*, and Varek's two chains.
+- **Culture restoration.** Twelve decisions let you take up a wiped-out realm's cause and crown a native clan.
+- **Succession.** Name an heir, a family member or a sworn companion. They join the company and inherit the camp as it stands.
 
-The art is LOA's own PNG files under `LoaArt/`. [docs/art-needed.md](docs/art-needed.md) lists which pieces are finished and which are still placeholders. Balancing comes later. Each later phase is in the design's roadmap.
+---
 
-## Building
+## Intrigue
 
-Needs the .NET SDK. The build doesn't need the game installed.
+Your spymaster turns up **secrets** about lords and notables. You can expose a secret, or hold it over them.
+
+You earn **favours**, minor or major, by finishing vanilla quests or by holding a secret over someone. You call them in through Bannerlord's own conversations, for crimes cleared, gold, relation or a notable's backing.
+
+---
+
+## Artifacts
+
+There are nine artifact types: helm, armour, blade, circlet, charm, standard, war table, reliquary and trophy rack. Each comes in common, masterwork and famed rarities, and each type has its own art for every rarity.
+
+- Artifacts give bonuses only while equipped, and earn you fame (daily Prestige) while they are.
+- They wear with use and in battle, break at zero, and can be repaired.
+- Spend Prestige to improve them. Sell them in towns.
+- Each artifact records when and where it was found, and can carry a written story.
+- **Commission** new pieces from a smith, or forge them through the camp's decisions.
+
+---
+
+## NPC adventurers
+
+Rival adventurer companies spawn across the map. They roam with nicknames and goals of their own, buy bands with their pay, and appear in the encyclopedia. You can meet them on the road and hire one to ride with you for a while.
+
+---
+
+## Landing and the road
+
+- **Found a realm** from a fief you hold. A landed clan recruits from towns and villages again.
+- **Give it all up** from the camp and ride as an adventurer once more.
+- **Lose your last fief**, and the road is waiting.
+
+A lord will warn you before you swear the vassal oath, because it ends the adventurer's life.
+
+---
+
+## Character Creator
+
+LOA ships with **Character Creator**, a separate module with no LOA code in it, so it can also be used on its own. It replaces vanilla's creation menus with one screen. Your choices and points are on the left, your hero is in the middle, and the stats are on the right. There are dice for the name, the clan name and the banner.
+
+LOA works without it: it falls back to vanilla's creation and then asks for its points in pop-ups. Other mods can add their own picks through its [API](src/CharacterCreator/README.md).
+
+---
+
+## Installing
+
+Needs Bannerlord **1.5.7** and these mods:
+
+- Harmony
+- ButterLib
+- UIExtenderEx
+- Mod Configuration Menu (MCM)
+
+Put the `LOA` and `CharacterCreator` folders in `Modules`, then tick both in the launcher. Load them after the mods above.
+
+Every system can be switched on or off in **Mod Options**. Switching a system off leaves the game playable.
+
+---
+
+## Modding
+
+Everything LOA adds is XML content: events, decisions, chains, contracts, bands, artifacts, starts, secrets, companions and NPC adventurers. A content pack uses the same format as LOA's own content, checked against the schemas in [`schemas/`](schemas).
+
+Start with the [modding guide](docs/modding-guide.md). It covers the content files, the conditions and effects they can use, and worked examples. Varek's story was written as a showcase for modders, using nearly every chain feature.
+
+---
+
+## Building from source
+
+Needs the .NET SDK. The game doesn't need to be installed to build.
 
 ```powershell
 dotnet build -c Release
@@ -104,6 +165,6 @@ To deploy to the game, copy `Directory.Build.user.props.example` to `Directory.B
 dotnet build -c Release -p:DeployToGame=true
 ```
 
-This writes two modules, `Modules/LOA` and `Modules/CharacterCreator`. Tick both in the launcher.
+This writes the `LOA` and `CharacterCreator` modules into the game's `Modules` folder.
 
 Contributors and coding agents: see [AGENTS.md](AGENTS.md) for the rules, repo layout and workflow.

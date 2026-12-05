@@ -41,4 +41,4 @@ Decisions made with the user:
 Provisions and paying in provisions (C04), the Camp system's buildings and purposes, and the Gauntlet camp screen.
 
 ## In-game check
-docs/tasks/C03-in-game-check.md.
+Its in-game check doc was removed at the 1.0.0 release.

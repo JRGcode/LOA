@@ -41,6 +41,5 @@ Decisions made here:
 The conditions and effects libraries, the content-pack loader, MCM switches for other systems, and saving anything other than modifiers.
 
 ## In-game check
-See `docs/tasks/F04-in-game-check.md`.
-
+Its in-game check doc was removed at the 1.0.0 release.
 Status: done. The human tester ran all 11 steps on 2026-11-23 and all passed.

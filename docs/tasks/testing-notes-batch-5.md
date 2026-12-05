@@ -1,6 +1,6 @@
 # Testing notes, batch 5
 
-Four requests from the human tester after batch 4, and what was built for each, plus a fix to the Mod Options page. The build, the 1250 unit tests and the XML check pass. It is deployed to the game, and no human has played any of it yet. The check is in [testing-notes-batch-5-in-game-check.md](testing-notes-batch-5-in-game-check.md).
+Four requests from the human tester after batch 4, and what was built for each, plus a fix to the Mod Options page. The build, the 1250 unit tests and the XML check pass. It is deployed to the game, and no human has played any of it yet. Its in-game check doc was removed at the 1.0.0 release.
 
 ## Combat officers
 

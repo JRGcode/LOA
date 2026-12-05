@@ -2,7 +2,7 @@
 
 Roadmap phase 10. Design: [Quests and story → NPC adventurers](https://claude.ai/artifact/3ovgWHk3h7XPifHwYzPm6k). Done when a rival company takes a contract the player saw, and the player can later hire it.
 
-The in-game check is in [C25-in-game-check.md](C25-in-game-check.md).
+Its in-game check doc was removed at the 1.0.0 release.
 
 ## Game code checked (refs/1.5.7)
 

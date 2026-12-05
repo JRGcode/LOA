@@ -42,4 +42,4 @@ Decisions made here:
 Events, decisions, chains or any other registry; compat profiles (`compat.xml`); `setting="calradia"` filtering; the example pack tutorial.
 
 ## In-game check
-See `docs/tasks/F06-in-game-check.md`.
+Its in-game check doc was removed at the 1.0.0 release.

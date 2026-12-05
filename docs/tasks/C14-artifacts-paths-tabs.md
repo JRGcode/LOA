@@ -39,4 +39,4 @@ The U01 camp screen gets two new side tabs, **Artifacts** and **Paths**. The pla
 
 ## In-game check
 
-Combined with C12 and C13: `docs/tasks/C12-C14-in-game-check.md`.
+Its in-game check doc was removed at the 1.0.0 release.

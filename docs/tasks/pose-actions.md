@@ -32,4 +32,4 @@ No new save ids, settings, strings or bonuses.
 
 ## Not checked
 
-The agent can't run the game. Whether each action looks right in the window's frame (facing, cropping, the kneel holding) is for the in-game check. See [pose-actions-in-game-check.md](pose-actions-in-game-check.md).
+The agent can't run the game. Whether each action looks right in the window's frame (facing, cropping, the kneel holding) is for the in-game check. Its in-game check doc was removed at the 1.0.0 release.

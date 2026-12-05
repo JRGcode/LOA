@@ -56,4 +56,4 @@ A finished contract no longer pays only its base gold and Prestige. The player c
 
 ## In-game check
 
-Combined with C10: `docs/tasks/C10-C11-in-game-check.md`.
+Its in-game check doc was removed at the 1.0.0 release.

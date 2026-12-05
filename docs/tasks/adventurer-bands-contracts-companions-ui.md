@@ -45,6 +45,6 @@ Checked Bannerlord 1.5.7's `RecruitmentCampaignBehavior.cs`, `PartyUpgraderCampa
 
 ## Verification
 
-The Release solution build reported zero warnings. All 1,215 unit tests and all 31 content XML files passed. The deployment copied the LOA DLL, prefab and content into the Bannerlord install. SHA-256 checks matched the tested files to the installed files. The module packaging target emitted its existing generated-code CS0168 warning. The in-game checks are pending. [Human test checklist](adventurer-bands-contracts-companions-ui-in-game-check.md)
+The Release solution build reported zero warnings. All 1,215 unit tests and all 31 content XML files passed. The deployment copied the LOA DLL, prefab and content into the Bannerlord install. SHA-256 checks matched the tested files to the installed files. The module packaging target emitted its existing generated-code CS0168 warning. The in-game checks are pending.
 
 The sidebar and exit animation follow-up passed a clean Release build, 1,216 unit tests and validation of all 31 content XML files. The deployed DLL and both UI prefabs match the workspace files.

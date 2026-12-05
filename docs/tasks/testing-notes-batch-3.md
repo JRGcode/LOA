@@ -1,6 +1,6 @@
 # Testing notes, batch 3
 
-Notes from the human tester while testing the batch 2 build, and what was built for each. Every note is built and deployed: the build, the 1117 unit tests and the XML check pass. No human has played any of it yet; the check is in [testing-notes-batch-3-in-game-check.md](testing-notes-batch-3-in-game-check.md).
+Notes from the human tester while testing the batch 2 build, and what was built for each. Every note is built and deployed: the build, the 1117 unit tests and the XML check pass. No human has played any of it yet; the in-game check doc was removed at the 1.0.0 release.
 
 ## Contracts and the board
 

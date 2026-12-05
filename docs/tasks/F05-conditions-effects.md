@@ -42,4 +42,4 @@ Decisions made here:
 The content-pack loader and registries (F06), events or any content that uses conditions, tooltips for effects, saved scopes.
 
 ## In-game check
-See `docs/tasks/F05-in-game-check.md`.
+Its in-game check doc was removed at the 1.0.0 release.

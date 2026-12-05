@@ -78,7 +78,7 @@ There are no new save fields. `ActiveContract` already holds all this needs:
 - None of the three sets `<Post>`, so each uses the default 2% daily chance.
 - Tests: `tests/LOA.Tests/ContractTypeTests.cs` (new), plus updates in `ContractTests.cs` and `SpawnTests.cs`. 464 tests pass.
 - The design doc comment is posted on "Deliver a missive" (Quests and story tab).
-- The in-game check is combined with C11 in `docs/tasks/C10-C11-in-game-check.md`.
+- Its in-game check doc was removed at the 1.0.0 release.
 
 ## Save ids
 

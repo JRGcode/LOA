@@ -37,7 +37,7 @@ These change the design, so each needs a design-doc comment when built.
 
 ## Status
 
-All 13 notes are built and deployed. Nothing has been run in game yet: the steps are in [testing-notes-batch-2-in-game-check.md](testing-notes-batch-2-in-game-check.md).
+All 13 notes are built and deployed. Its in-game check doc was removed at the 1.0.0 release.
 
 | # | What was done |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Testing notes, batch 6
 
-Four requests from the human tester after batch 5, and what was built for each. The build has no warnings, and the 1310 unit tests and the XML check (33 files) pass. It is deployed to the game, and no human has played any of it yet. The check is in [testing-notes-batch-6-in-game-check.md](testing-notes-batch-6-in-game-check.md).
+Four requests from the human tester after batch 5, and what was built for each. The build has no warnings, and the 1310 unit tests and the XML check (33 files) pass. It is deployed to the game, and no human has played any of it yet. Its in-game check doc was removed at the 1.0.0 release.
 
 ## Desertion with a party that fits
 

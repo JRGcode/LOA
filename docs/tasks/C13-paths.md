@@ -74,4 +74,4 @@ A comment covering these points is posted on Paths in the Troops and rewards tab
 
 ## In-game check
 
-Combined with C12 and C14: `docs/tasks/C12-C14-in-game-check.md`.
+Its in-game check doc was removed at the 1.0.0 release.

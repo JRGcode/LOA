@@ -42,7 +42,7 @@ Every four qualifying completions award 30 XP and reset that trait's milestone c
 - Decisions accept `major="true"`. Existing succession, culture restorations and legacy decision IDs are retained and labeled major. `ShowIf` controls visibility. `ValidIf` and cooldowns control eligibility. Cost is derived from negative gold, Prestige and provision effects.
 - `LoaServices` exposes the same data to scripts, the camp screen and the modifier service. The new `loa_leveled_traits` key stores XP and milestone counts by hero ID. Existing saves start with empty tracks. Heirs keep their own progress and the camp's decisions and permanent rewards. The Trait bonuses switch pauses XP, rank gates and leveled modifiers.
 - Bannerlord 1.5.7 references checked in `CampaignEvents.cs`, `ChangePlayerCharacterAction.cs` and `RichTextWidget.cs`, plus the existing `CampaignWorld` adapter and combat, contract and movement modifier consumers. Succession refresh runs after the main hero changes. No Harmony patch or new saveable type was required.
-- [Human test checklist](decisions-and-leveled-traits-in-game-check.md) and [dilemma authoring examples](../modding-guide.md#43-leveled-traits-in-dilemmas).
+- [Dilemma authoring examples](../modding-guide.md#43-leveled-traits-in-dilemmas).
 
 ## Camp sidebar artwork
 

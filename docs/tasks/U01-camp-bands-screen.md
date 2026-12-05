@@ -219,7 +219,7 @@ Added before that, after the fourth test: `CampStateTests.TheDetailPanelShowsThe
   - no widget binds both IsHidden and IsVisible (they are one property, so one binding would be lost);
   - every text has a `{=loa_` id.
 
-The build has 0 warnings and the XML check finds 0 errors. The screen itself can only be checked in game: see `U01-in-game-check.md`.
+The build has 0 warnings and the XML check finds 0 errors. The screen itself can only be checked in game. Its in-game check doc was removed at the 1.0.0 release.
 
 ## Differences and follow-ups
 

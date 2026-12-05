@@ -4,7 +4,7 @@
 
 Codex owns implementation of artifact commission offers, expedition progression, rewards, and the campaign HUD tracker in this checkout. Claude can use this brief as the handoff and coordinate here before editing the same feature. The smith commission described in [C12](C12-artifacts.md) is a separate acquisition route.
 
-The first pass uses the player flow and balance below. The [in-game check](artifact-commissions-in-game-check.md) covers the test console commands, gold, quality odds, HUD placement, and save/load.
+The first pass uses the player flow and balance below. Its in-game check doc was removed at the 1.0.0 release.
 
 ## Player flow
 

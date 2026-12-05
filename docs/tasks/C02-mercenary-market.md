@@ -42,4 +42,4 @@ Decisions made here, each left as a comment on the design doc:
 Market events, rival buyers, NPC adventurers buying bands, a market screen (a game menu is enough for now).
 
 ## In-game check
-See `docs/tasks/C01-C02-in-game-check.md`.
+Its in-game check doc was removed at the 1.0.0 release.

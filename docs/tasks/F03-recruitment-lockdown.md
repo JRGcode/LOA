@@ -46,6 +46,5 @@ Decisions made here:
 Tavern mercenaries (these get replaced by the LOA mercenary market later), bandits and minor factions joining through dialogue, vanilla quest troop rewards, party size, troop upgrades, NPC adventurer clans, and the content-pack loader.
 
 ## In-game check
-See `docs/tasks/F03-in-game-check.md`.
-
+Its in-game check doc was removed at the 1.0.0 release.
 Status: done. The human tester ran all 14 steps on 2026-11-23 and all passed.
