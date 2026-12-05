@@ -7,3 +7,9 @@ Directory.Build.user.props
 # Build output
 bin/
 obj/
+
+# Local editor preview config for the browser pane
+.claude/launch.json
+
+# Art pass zips waiting to be extracted
+.loa-art-transfer-staging/
