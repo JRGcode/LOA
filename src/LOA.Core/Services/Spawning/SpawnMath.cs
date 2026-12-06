@@ -16,9 +16,15 @@ namespace LOA.Services.Spawning
         /// Design: "strength scales with the player's party strength x contract tier, between a min and a max".
         /// LOA counts men for now, not the game's strength rating.
         /// </summary>
-        public static int Size(float strength, int min, int max, int playerPartySize, int tier)
+        public static int Size(float strength, int min, int max, int playerPartySize, int tier, bool contractOpponent = false)
         {
-            var scale = 1f + (TierStep * (Math.Max(1, tier) - 1));
+            var extraTiers = Math.Max(0, tier - 1);
+            var scale = 1f + TierStep * extraTiers;
+            if (contractOpponent)
+            {
+                min = Math.Min(max, min + 3 * extraTiers);
+            }
+
             var raw = Math.Max(0, playerPartySize) * strength * scale;
             var size = (int)Math.Round(raw, MidpointRounding.AwayFromZero);
             return Math.Max(min, Math.Min(max, size));

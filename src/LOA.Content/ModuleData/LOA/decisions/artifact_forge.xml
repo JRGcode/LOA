@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Decisions>
-  <Decision id="loa:commission_artifact" category="{=loa_decision_cat_company}Company" major="true"
+  <Decision id="loa:commission_artifact" cooldownDays="1" category="{=loa_decision_cat_company}Company" major="true"
             art="LOA/LoaArt/decision/commission_artifact" icon="LOA/LoaArt/decision/legacy_war_hall"
             title="{=loa_decision_commission_artifact_title}Commission an Artifact"
             text="{=loa_decision_commission_artifact_text}Visit the town smith to see three artifacts you can buy for your collection.">
@@ -13,7 +13,7 @@
     <Effects><Effect type="offer_smith_artifacts" event="loa:smith_artifact_offers" famedChance="0.10" masterworkChance="0.02" /></Effects>
   </Decision>
 
-  <Decision id="loa:commission_artifact_forge" category="{=loa_decision_cat_company}Company" major="true"
+  <Decision id="loa:commission_artifact_forge" cooldownDays="1" category="{=loa_decision_cat_company}Company" major="true"
             art="LOA/LoaArt/decision/commission_artifact_forge" icon="LOA/LoaArt/decision/legacy_war_hall"
             title="{=loa_forge_order_title}Commission a smith"
             text="{=loa_forge_order_text}Take a weapon, helm or suit of armour to a town smith as a pattern. The smith will quote a price and lead time for wearable equipment of comparable quality. You keep the original. Each artifact can serve as a pattern once.">

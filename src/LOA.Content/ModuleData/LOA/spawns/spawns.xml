@@ -67,7 +67,7 @@
          name="{=loa_spawn_escort_caravan_name}Caravan" />
 
   <Spawn id="loa:caravan_raiders" behaviour="hunt" clan="clan:forest_bandits" template="party_template:forest_bandits_template"
-         strength="0.6" min="8" max="45" distance="5" lifetime="3" tracked="true" setting="calradia"
+         strength="0.6" min="8" max="65" distance="5" lifetime="3" tracked="true" setting="calradia"
          name="{=loa_spawn_caravan_raiders_name}Caravan raiders" />
 
   <Spawn id="loa:outlaw_band" behaviour="patrol" clan="clan:mountain_bandits" template="party_template:mountain_bandits_template"

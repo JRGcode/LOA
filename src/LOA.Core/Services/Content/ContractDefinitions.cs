@@ -96,7 +96,7 @@ namespace LOA.Services.Content
 
         private const string TypeNames = "beat_parties, deliver, escort, missive, clear_hideout, war, transport, escort_person or task";
 
-        /// <summary>The target a type always has, or null if content picks it (village or town).</summary>
+        /// <summary>The target a type always has, or null if content can choose it.</summary>
         public static ContractTarget? ImpliedTarget(ContractType type)
         {
             switch (type)
@@ -105,7 +105,6 @@ namespace LOA.Services.Content
                 case ContractType.Missive: return ContractTarget.Lord;
                 case ContractType.Hideout: return ContractTarget.Hideout;
                 case ContractType.War: return ContractTarget.Faction;
-                case ContractType.Task: return ContractTarget.Town;
                 case ContractType.Transport:
                 case ContractType.Vip:
                     return ContractTarget.FactionTown;
@@ -270,7 +269,7 @@ namespace LOA.Services.Content
                 givers = ContractGivers.Notable;
             }
 
-            var target = ContractTarget.Village;
+            var target = type == ContractType.Task ? ContractTarget.Town : ContractTarget.Village;
             var targetText = Attr(element, "target");
             var implied = ImpliedTarget(type);
             if (implied != null)
@@ -286,9 +285,17 @@ namespace LOA.Services.Content
             {
                 target = ContractTarget.Town;
             }
-            else if (targetText != null && targetText != "village")
+            else if (targetText == "village")
             {
-                issues.Add(new ContentIssue(file, line, $"{where}: target=\"{targetText}\" must be village or town"));
+                target = ContractTarget.Village;
+            }
+            else if (targetText == "castle" && type == ContractType.Task)
+            {
+                target = ContractTarget.Castle;
+            }
+            else if (targetText != null)
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: target=\"{targetText}\" must be village or town (or castle for tasks)"));
             }
 
             var goal = WarGoal.WinBattles;

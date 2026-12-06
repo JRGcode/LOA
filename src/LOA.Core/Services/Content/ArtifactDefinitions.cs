@@ -39,6 +39,7 @@ namespace LOA.Services.Content
 
         /// <summary>Most rolls a type can have, and most fixed bonuses an artifact can have.</summary>
         public const int MaxRolls = 12;
+        public const int MaxPoolRolls = 24;
 
         private static readonly HashSet<string> KnownStats = new HashSet<string>(StatCatalog.Defaults.Select(s => s.Key), StringComparer.Ordinal);
 
@@ -235,9 +236,9 @@ namespace LOA.Services.Content
                 }
             }
 
-            if (rolls.Count > MaxRolls)
+            if (rolls.Count > MaxPoolRolls)
             {
-                issues.Add(new ContentIssue(file, line, $"{where} has {rolls.Count} rolls; the most is {MaxRolls}"));
+                issues.Add(new ContentIssue(file, line, $"{where} has {rolls.Count} rolls; the most is {MaxPoolRolls}"));
                 return null;
             }
 

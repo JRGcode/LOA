@@ -61,6 +61,16 @@ namespace LOA.Integration.Models
                     }
                     else if (hero.HeroObject == Hero.MainHero)
                     {
+                        // The missile record carries arrows and bolts, even after the archer switches weapons.
+                        var skill = collisionData.IsMissile && weaponClass == WeaponClass.Arrow ? "Bow"
+                            : collisionData.IsMissile && weaponClass == WeaponClass.Bolt ? "Crossbow"
+                            : attackInformation.AttackerWeapon.CurrentUsageItem?.RelevantSkill?.StringId;
+                        var artifactDamage = StatKeys.WeaponDamageOf(skill);
+                        if (artifactDamage != null)
+                        {
+                            damage = LoaServices.Modifiers.Calculate(artifactDamage).ApplyTo(damage);
+                        }
+
                         if (!collisionData.IsMissile && weaponClass is WeaponClass.OneHandedSword or WeaponClass.TwoHandedSword)
                         {
                             damage = LoaServices.Modifiers.Calculate(StatKeys.SwordDamage).ApplyTo(damage);

@@ -58,6 +58,17 @@ namespace LOA.Adapters
                     .ToList();
         }
 
+        // Settlement.All, IsCastle, IsUnderSiege and MapFaction checked against refs/1.5.7 Settlement.cs.
+        public IReadOnlyList<string> TownCastles(string townId)
+        {
+            var town = FindSettlement(townId);
+            return town == null
+                ? Array.Empty<string>()
+                : Settlement.All.Where(s => s.IsCastle && s.MapFaction == town.MapFaction && !s.IsUnderSiege
+                    && !HostileToPlayer(s.StringId))
+                    .Select(s => s.StringId).ToList();
+        }
+
         public bool HeroAlive(string heroId) => FindHero(heroId)?.IsAlive == true;
 
         public int RelationWithPlayer(string heroId)

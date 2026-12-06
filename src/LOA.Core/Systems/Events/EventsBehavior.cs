@@ -262,7 +262,7 @@ namespace LOA.Systems.Events
                     next.KeepQueuedUntilResolved = task;
                     next.StillAvailable = () => ContractsBehavior.Running
                         && LoaServices.ContractState.Find(contractId) != null
-                        && (!task || (LoaServices.Settings.EventsEnabled && CurrentSettlementId() == contract!.TownId
+                        && (!task || (LoaServices.Settings.EventsEnabled && CurrentSettlementId() == contract!.TargetId
                             && LoaServices.Clock.Now < contract.DueDay));
                 }
             }

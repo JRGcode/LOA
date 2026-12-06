@@ -24,7 +24,7 @@ namespace LOA.Systems.Contracts
     public sealed class ContractQuote
     {
         public ContractQuote(ContractTemplate template, ContractTier tier, int gold, int prestige, int enemyMen, int playerMen, ContractDanger danger,
-            float payFactor = 1f, bool lordGiver = false, int have = 0, bool addsCrime = false)
+            float payFactor = 1f, bool lordGiver = false, int have = 0, bool addsCrime = false, float? days = null)
         {
             PayFactor = payFactor;
             LordGiver = lordGiver;
@@ -36,7 +36,8 @@ namespace LOA.Systems.Contracts
             EnemyMen = enemyMen;
             PlayerMen = playerMen;
             Danger = danger;
-            AddsCrime = addsCrime;
+            Crime = addsCrime ? ContractService.CrimeForTier(tier.Level) : 0;
+            Days = days ?? template.Days;
         }
 
         public ContractTemplate Template { get; }
@@ -64,7 +65,9 @@ namespace LOA.Systems.Contracts
 
         /// <summary>For a delivery, how many of the item the player carries now.</summary>
         public int Have { get; }
-        public bool AddsCrime { get; }
+        public int Crime { get; }
+        public bool AddsCrime => Crime > 0;
+        public float Days { get; }
 
         /// <summary>True if the player's renown has not yet opened this tier: a board's rare preview of harder work.</summary>
         public bool AboveRenown { get; set; }
@@ -140,6 +143,8 @@ namespace LOA.Systems.Contracts
     public sealed class ContractService
     {
         public const int CriminalAcceptanceCrime = 5;
+
+        internal static int CrimeForTier(int level) => CriminalAcceptanceCrime * level;
         public const string SystemName = "Contracts";
 
         /// <summary>The spawner owner id of a contract's parties is this plus the contract id.</summary>
@@ -297,7 +302,7 @@ namespace LOA.Systems.Contracts
         }
 
         /// <summary>The chance a daily posting shows a tier the player's renown has not opened (a preview).</summary>
-        public const float PreviewChance = 0.05f;
+        public const float PreviewChance = 0.02f;
 
         /// <summary>The lowest tier a preview shows: 3 stars and up.</summary>
         public const int PreviewMinLevel = 3;
@@ -744,23 +749,25 @@ namespace LOA.Systems.Contracts
             var player = _world.PlayerPartySize;
             var prestige = RaisedPrestige(tier.Prestige, template.Type, criminal);
             var gold = RaisedGold(tier.Gold * factor, template.Type, criminal);
+            var distance = template.LongRoutes && TryRoute(offer.TownId, offer.TargetId, out var route) ? route : 0f;
+            var days = DeadlineDays(template, tier.Level, distance);
             if (template.Type == ContractType.Deliver)
             {
                 return new ContractQuote(template, tier, gold, prestige, 0, player, ContractDanger.Low,
-                    factor, _world.IsLord(offer.GiverId), _world.PlayerItemCount(template.ItemId!), addsCrime: criminal);
+                    factor, _world.IsLord(offer.GiverId), _world.PlayerItemCount(template.ItemId!), addsCrime: criminal, days: days);
             }
 
             // A task is a skill check in town, not a fight.
             if (template.Type == ContractType.Task)
             {
-                return new ContractQuote(template, tier, gold, prestige, 0, player, ContractDanger.Low, factor, _world.IsLord(offer.GiverId), addsCrime: criminal);
+                return new ContractQuote(template, tier, gold, prestige, 0, player, ContractDanger.Low, factor, _world.IsLord(offer.GiverId), addsCrime: criminal, days: days);
             }
 
             // A war or a hideout has no party to size up beforehand: a hideout is a fair fight, a war a hard one.
             if (template.Type == ContractType.War || template.Type == ContractType.Hideout)
             {
                 return new ContractQuote(template, tier, gold, prestige, 0, player,
-                    template.Type == ContractType.War ? ContractDanger.High : ContractDanger.Moderate, factor, _world.IsLord(offer.GiverId), addsCrime: criminal);
+                    template.Type == ContractType.War ? ContractDanger.High : ContractDanger.Moderate, factor, _world.IsLord(offer.GiverId), addsCrime: criminal, days: days);
             }
 
             // An escort's caravan and a missive's letter are the player's charge, so their danger is the ambushers.
@@ -768,7 +775,7 @@ namespace LOA.Systems.Contracts
                 ? (_spawner.PreviewSize(template.SpawnId, tier.Level) ?? 0) * offer.Parties
                 : template.AmbushSpawnId == null ? 0 : _spawner.PreviewSize(template.AmbushSpawnId, tier.Level) ?? 0;
             return new ContractQuote(template, tier, gold, prestige, enemy, player, DangerOf(enemy, player),
-                factor, _world.IsLord(offer.GiverId), addsCrime: criminal);
+                factor, _world.IsLord(offer.GiverId), addsCrime: criminal, days: days);
         }
 
         private bool IsCriminalWork(ContractTemplate template, string giverId) => template.Givers == ContractGivers.Criminal
@@ -868,10 +875,11 @@ namespace LOA.Systems.Contracts
                 return AcceptResult.Fail($"{townId} has no one who can give {templateId} ({template.Givers})");
             }
 
-            var target = PickTarget(template, townId);
+            var target = PickTarget(template, townId, tier.Level);
             if (target == null)
             {
                 return AcceptResult.Fail(template.LongRoutes ? $"{townId} has no safe land route to another town"
+                    : template.Target == ContractTarget.Castle ? $"{townId} has no friendly castle to visit"
                     : template.Target == ContractTarget.Village ? $"{townId} has no village that isn't raided"
                     : template.Target == ContractTarget.OtherTown ? $"{townId} has no nearby town that isn't hostile, or is hostile itself"
                     : template.Target == ContractTarget.Hideout ? $"there is no hideout with bandits within {HideoutRange} of {townId}"
@@ -1257,7 +1265,7 @@ namespace LOA.Systems.Contracts
 
             if (template.Type == ContractType.Task && (!TaskEventsEnabled(template) || NeedReason(template, townId) != null))
             {
-                return AcceptResult.Fail("the town dilemma is unavailable");
+                return AcceptResult.Fail("the settlement dilemma is unavailable");
             }
 
             if (!_world.HeroAlive(giverId))
@@ -1315,17 +1323,13 @@ namespace LOA.Systems.Contracts
 
             var now = _clock.Now;
             var id = ContractIdPrefix + _state.TakeId();
-            var deadlineDays = template.Days;
-            if (template.LongRoutes)
+            var distance = 0f;
+            if (template.LongRoutes && !TryRoute(townId, targetId, out distance))
             {
-                if (!TryRoute(townId, targetId, out var distance))
-                {
-                    return AcceptResult.Fail("the destination can no longer be reached by a safe land route");
-                }
-
-                deadlineDays += (float)Math.Min(14d, Math.Ceiling(distance / 20d));
+                return AcceptResult.Fail("the destination can no longer be reached by a safe land route");
             }
 
+            var deadlineDays = DeadlineDays(template, tier.Level, distance);
             var criminal = IsCriminalWork(template, giverId);
             var contract = new ActiveContract(id, template.Id, tier.Level, giverId, townId, targetId, parties, now, now + deadlineDays,
                 RaisedGold(tier.Gold * PayFactor(giverId), template.Type, criminal), RaisedPrestige(tier.Prestige, template.Type, criminal),
@@ -1405,11 +1409,15 @@ namespace LOA.Systems.Contracts
             return AcceptResult.Success(contract, warnings);
         }
 
+        private static float DeadlineDays(ContractTemplate template, int tier, float distance) =>
+            template.Days + (tier - 1) * 2f + (float)Math.Min(14d, Math.Ceiling(distance / 20d));
+
         private void ChargeCrime(ActiveContract contract)
         {
-            if (_world.AddCrimeAtTown(contract.TownId, CriminalAcceptanceCrime))
+            var crime = CrimeForTier(contract.Tier);
+            if (_world.AddCrimeAtTown(contract.TownId, crime))
             {
-                LoaLog.Info(SystemName, $"{contract.Id}: applied {CriminalAcceptanceCrime} base crime for work posted in {contract.TownId}");
+                LoaLog.Info(SystemName, $"{contract.Id}: applied {crime} crime for work posted in {contract.TownId}");
             }
             else
             {
@@ -1471,7 +1479,8 @@ namespace LOA.Systems.Contracts
                 return;
             }
 
-            if (_random.NextFloat() >= template.AmbushChance)
+            var chance = Math.Min(1f, template.AmbushChance * (1f + 0.25f * (contract.Tier - 1)));
+            if (_random.NextFloat() >= chance)
             {
                 return;
             }
@@ -1725,6 +1734,8 @@ namespace LOA.Systems.Contracts
                 case ContractTarget.OtherTown:
                     return offer.TargetId != offer.TownId && _world.IsTown(offer.TargetId)
                         && !_world.HostileToPlayer(offer.TownId) && !_world.HostileToPlayer(offer.TargetId);
+                case ContractTarget.Castle:
+                    return _world.TownCastles(offer.TownId).Contains(offer.TargetId);
                 case ContractTarget.Lord:
                     return _world.HeroAlive(offer.TargetId) && _world.IsLord(offer.TargetId);
                 case ContractTarget.Hideout:
@@ -1736,7 +1747,8 @@ namespace LOA.Systems.Contracts
                     return offer.TargetId != offer.TownId && _world.IsTown(offer.TargetId)
                         && !_world.HostileToPlayer(offer.TownId) && !_world.HostileToPlayer(offer.TargetId);
                 default:
-                    return _world.TownVillages(offer.TownId).Contains(offer.TargetId);
+                    return _world.TownVillages(offer.TownId).Contains(offer.TargetId)
+                        && (template.Type != ContractType.Task || !_world.HostileToPlayer(offer.TargetId));
             }
         }
 
@@ -1775,8 +1787,13 @@ namespace LOA.Systems.Contracts
 
                 var givers = Givers(template, townId);
                 var tier = exactLevel > 0 ? template.Tiers.FirstOrDefault(t => t.Level == exactLevel) : PickTier(template, minTier);
-                var target = PickTarget(template, townId);
-                if (givers.Count == 0 || tier == null || target == null)
+                if (givers.Count == 0 || tier == null)
+                {
+                    continue;
+                }
+
+                var target = PickTarget(template, townId, tier.Level);
+                if (target == null)
                 {
                     continue;
                 }
@@ -1840,11 +1857,11 @@ namespace LOA.Systems.Contracts
             return givers.Where(ContractState.IsSaveableId).ToList();
         }
 
-        private string? PickTarget(ContractTemplate template, string townId)
+        private string? PickTarget(ContractTemplate template, string townId, int tier = 1)
         {
             if (template.LongRoutes)
             {
-                return PickLandRoute(template.Target, townId);
+                return PickLandRoute(template.Target, townId, tier);
             }
 
             if (template.Target == ContractTarget.Town)
@@ -1855,12 +1872,12 @@ namespace LOA.Systems.Contracts
             if (template.Target == ContractTarget.OtherTown || template.Target == ContractTarget.Lord)
             {
                 var near = template.Target == ContractTarget.OtherTown ? NearbyTowns(townId) : NearbyLords(townId);
-                return near.Count == 0 ? null : near[_random.Next(near.Count)];
+                return PickByDistance(near, tier);
             }
 
             if (template.Target == ContractTarget.Hideout)
             {
-                return NearestHideout(townId);
+                return PickHideout(townId, tier);
             }
 
             if (template.Target == ContractTarget.Faction || template.Target == ContractTarget.FactionTown)
@@ -1876,11 +1893,18 @@ namespace LOA.Systems.Contracts
                 return options.Count == 0 ? null : options[_random.Next(options.Count)];
             }
 
-            var villages = _world.TownVillages(townId);
-            return villages.Count == 0 ? null : villages[_random.Next(villages.Count)];
+            var destinations = template.Target == ContractTarget.Castle ? _world.TownCastles(townId) : _world.TownVillages(townId);
+            var origin = _world.SettlementPosition(townId);
+            var nearby = destinations.Where(ContractState.IsSaveableId)
+                .Where(id => template.Type != ContractType.Task || !_world.HostileToPlayer(id))
+                .Select(id => (Id: id, Position: _world.SettlementPosition(id)))
+                .Where(s => s.Position != null)
+                .OrderBy(s => origin == null ? 0f : s.Position!.Value.DistanceTo(origin.Value))
+                .Select(s => s.Id).Take(NearbyTownCount).ToList();
+            return nearby.Count == 0 ? null : tier == 1 ? nearby[_random.Next(nearby.Count)] : PickByDistance(nearby, tier);
         }
 
-        private string? PickLandRoute(ContractTarget target, string townId)
+        private string? PickLandRoute(ContractTarget target, string townId, int tier)
         {
             var routes = new List<(string Town, float Distance)>();
             foreach (var destination in _world.AllTowns())
@@ -1892,28 +1916,39 @@ namespace LOA.Systems.Contracts
             }
 
             var ordered = routes.OrderBy(r => r.Distance).ThenBy(r => r.Town, StringComparer.Ordinal).ToList();
-            if (ordered.Count == 0)
+            if (tier == 1 && target == ContractTarget.FactionTown)
             {
-                return null;
+                var sameFaction = new HashSet<string>(_world.FactionTowns(townId), StringComparer.Ordinal);
+                var local = ordered.Take(NearbyTownCount).Where(r => sameFaction.Contains(r.Town)).Select(r => r.Town).ToList();
+                if (local.Count > 0)
+                {
+                    return PickByDistance(local, tier);
+                }
             }
 
-            if (ordered.Count > NearbyTownCount && _random.Next(2) == 0)
+            if (tier == 1 && ordered.Count > NearbyTownCount && _random.Next(8) == 0)
             {
                 var distant = ordered.Skip(NearbyTownCount).Take(12).ToList();
                 return distant[_random.Next(distant.Count)].Town;
             }
 
-            if (target == ContractTarget.FactionTown)
+            var routesByDistance = ordered.Take(NearbyTownCount * ContractTemplate.MaxTierLevel).Select(r => r.Town).ToList();
+            return tier == 1 && routesByDistance.Count > 0
+                ? routesByDistance[_random.Next(Math.Min(NearbyTownCount, routesByDistance.Count))]
+                : PickByDistance(routesByDistance, tier);
+        }
+
+        // Higher tiers draw from farther destinations, falling back to the last reachable choices when the pool is small.
+        private string? PickByDistance(IReadOnlyList<string> ordered, int tier)
+        {
+            if (ordered.Count == 0)
             {
-                var sameFaction = new HashSet<string>(_world.FactionTowns(townId), StringComparer.Ordinal);
-                var local = ordered.Where(r => sameFaction.Contains(r.Town)).Take(NearbyTownCount).ToList();
-                if (local.Count > 0)
-                {
-                    return local[_random.Next(local.Count)].Town;
-                }
+                return null;
             }
 
-            return ordered[_random.Next(Math.Min(NearbyTownCount, ordered.Count))].Town;
+            var step = Math.Max(1, Math.Min(NearbyTownCount, ordered.Count / 3));
+            var first = Math.Min((tier - 1) * step, ordered.Count - 1);
+            return ordered[first + _random.Next(Math.Min(step, ordered.Count - first))];
         }
 
         private bool TryRoute(string fromTown, string destination, out float distance)
@@ -1949,8 +1984,8 @@ namespace LOA.Systems.Contracts
                 .ToList();
         }
 
-        /// <summary>The nearest hideout with bandits within HideoutRange of the town, or null.</summary>
-        private string? NearestHideout(string townId)
+        /// <summary>A nearby infested hideout, farther out for harder jobs when available.</summary>
+        private string? PickHideout(string townId, int tier)
         {
             var here = _world.SettlementPosition(townId);
             if (here == null)
@@ -1958,13 +1993,14 @@ namespace LOA.Systems.Contracts
                 return null;
             }
 
-            return _world.InfestedHideouts()
+            var hideouts = _world.InfestedHideouts()
                 .Where(ContractState.IsSaveableId)
                 .Select(h => (Id: h, Position: _world.SettlementPosition(h)))
                 .Where(h => h.Position != null && h.Position.Value.DistanceTo(here.Value) <= HideoutRange)
                 .OrderBy(h => h.Position!.Value.DistanceTo(here.Value))
                 .Select(h => h.Id)
-                .FirstOrDefault();
+                .ToList();
+            return hideouts.Count == 0 ? null : hideouts[Math.Min(tier - 1, hideouts.Count - 1)];
         }
 
         /// <summary>The lords nearest the town who can take a missive, not the town's own lord, who may be the giver.</summary>
@@ -2062,7 +2098,7 @@ namespace LOA.Systems.Contracts
             var locked = template.Tiers.Where(t => t.Renown > renown && t.Level >= Math.Max(PreviewMinLevel, minTier)).ToList();
             if (locked.Count > 0 && _random.NextFloat() < PreviewChance)
             {
-                return locked[_random.Next(locked.Count)];
+                return PickWeighted(locked, t => 1 << (ContractTemplate.MaxTierLevel - t.Level));
             }
 
             var open = template.Tiers.Where(t => t.Renown <= renown && t.Level >= minTier).ToList();

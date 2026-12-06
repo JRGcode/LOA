@@ -19,6 +19,10 @@
     <Roll stat="map_sight" min="0.04" max="0.08" />
     <Roll stat="party_healing" min="0.05" max="0.1" />
     <Roll stat="hero_hit_points" min="3" max="6" kind="flat" />
+    <Roll stat="personal_bow_accuracy" min="0.04" max="0.08" />
+    <Roll stat="personal_crossbow_accuracy" min="0.04" max="0.08" />
+    <Roll stat="personal_throwing_accuracy" min="0.04" max="0.08" />
+    <Roll stat="personal_knockback_resistance" min="0.04" max="0.08" />
   </ArtifactType>
   <ArtifactType id="loa:armour" forgeItems="imperial_mail_vest empire_horseman_armor imperial_scale_armor imperial_lamellar" value="1.5" slot="armour" art="LOA/LoaArt/artifact/armour" name="{=loa_artifact_type_armour}Armour" noun="{=loa_artifact_noun_armour}Mail"
                 illustriousDescription="{=loa_artifact_illustrious_armour}{ARTIFACT} is worked so finely that the rings at the shoulder lie flat as scales. A later smith repaired a tear across the ribs with copper rivets, leaving the old wound visible in the weave.">
@@ -27,6 +31,11 @@
     <Roll stat="party_morale" min="1" max="3" kind="flat" />
     <Roll stat="provisions_use" min="-0.03" max="-0.06" />
     <Roll stat="hero_hit_points" min="5" max="10" kind="flat" />
+    <Roll stat="personal_foot_speed" min="0.04" max="0.08" />
+    <Roll stat="personal_mount_speed" min="0.04" max="0.08" />
+    <Roll stat="personal_mount_maneuver" min="0.04" max="0.08" />
+    <Roll stat="personal_knockdown_resistance" min="0.04" max="0.08" />
+    <Roll stat="personal_dismount_resistance" min="0.04" max="0.08" />
   </ArtifactType>
   <ArtifactType id="loa:blade" forgeItems="empire_sword_1_t2 empire_sword_4_t4 empire_sword_5_t4 empire_sword_6_t5" value="1.25" slot="weapon" art="LOA/LoaArt/artifact/blade" name="{=loa_artifact_type_blade}Blade" noun="{=loa_artifact_noun_blade}Blade"
                 illustriousDescription="{=loa_artifact_illustrious_blade}{ARTIFACT} has outlasted two hilts and at least three scabbards. Someone inlaid a slender silver line down the fuller, stopping just short of an old nick that every smith since has left untouched.">
@@ -35,6 +44,22 @@
     <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
     <Roll stat="party_morale" min="2" max="4" kind="flat" />
     <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+    <Roll stat="personal_one_handed_damage" min="0.04" max="0.08" />
+    <Roll stat="personal_one_handed_speed" min="0.04" max="0.08" />
+    <Roll stat="personal_two_handed_damage" min="0.04" max="0.08" />
+    <Roll stat="personal_two_handed_speed" min="0.04" max="0.08" />
+    <Roll stat="personal_polearm_damage" min="0.04" max="0.08" />
+    <Roll stat="personal_polearm_speed" min="0.04" max="0.08" />
+    <Roll stat="personal_bow_damage" min="0.04" max="0.08" />
+    <Roll stat="personal_bow_speed" min="0.04" max="0.08" />
+    <Roll stat="personal_crossbow_damage" min="0.04" max="0.08" />
+    <Roll stat="personal_crossbow_speed" min="0.04" max="0.08" />
+    <Roll stat="personal_throwing_damage" min="0.04" max="0.08" />
+    <Roll stat="personal_throwing_speed" min="0.04" max="0.08" />
+    <Roll stat="personal_bow_accuracy" min="0.04" max="0.08" />
+    <Roll stat="personal_crossbow_accuracy" min="0.04" max="0.08" />
+    <Roll stat="personal_throwing_accuracy" min="0.04" max="0.08" />
+    <Roll stat="personal_sneak_damage" min="0.04" max="0.08" />
     <IllustriousLore adjective="loa_artifact_adjective_empire" word="loa_artifact_word_any_dawn"
                      text="{=loa_artifact_lore_imperial_dawn_blade}A pale gold sunburst opens along the fuller, its rays nearly worn away where generations of hands have drawn the sword. Under the guard, an inscription names the first legionary over the walls at dawn. The city's name was filed off long ago." />
   </ArtifactType>

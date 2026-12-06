@@ -148,9 +148,9 @@ namespace LOA.Systems.Contracts
                     .SetTextVariable("LORD", HeroName(contract.TargetId))
                     .SetTextVariable("GIVER", HeroName(contract.GiverId))
             : template?.Type == ContractType.Task
-                ? new TextObject("{=loa_contract_quest_task_task}Settle {GIVER}'s matter in {TOWN}. It comes to a head while you are in the town.")
+                ? new TextObject("{=loa_contract_quest_task_task}Visit {TARGET} and settle the matter for {GIVER}.")
                     .SetTextVariable("GIVER", HeroName(contract.GiverId))
-                    .SetTextVariable("TOWN", SettlementName(contract.TownId))
+                    .SetTextVariable("TARGET", SettlementName(contract.TargetId))
             : template?.Type == ContractType.Deliver
                 ? new TextObject("{=loa_contract_quest_task_deliver}Bring {AMOUNT} {ITEM} to {GIVER} in {TOWN}, and hand them over from the town menu.")
                     .SetTextVariable("AMOUNT", contract.Parties)
@@ -221,7 +221,7 @@ namespace LOA.Systems.Contracts
             text.Append('\n').Append(new TextObject("{=loa_contract_offer_fail}Failing or abandoning it: {RELATION} relation.")
                 .SetTextVariable("RELATION", quote.Tier.FailRelation.ToString(CultureInfo.InvariantCulture)));
             text.Append('\n').Append(new TextObject("{=loa_contract_offer_days}Time: {DAYS} days.")
-                .SetTextVariable("DAYS", quote.Template.Days.ToString("0.#", CultureInfo.InvariantCulture)));
+                .SetTextVariable("DAYS", quote.Days.ToString("0.#", CultureInfo.InvariantCulture)));
             text.Append('\n').Append(DangerLine(offer, quote));
             if (quote.AboveRenown)
             {
@@ -251,7 +251,7 @@ namespace LOA.Systems.Contracts
                 case ContractType.War: return new TextObject("{=loa_contract_type_war}Mercenary work: {GOAL}").SetTextVariable("GOAL", WarGoalName(template.Goal));
                 case ContractType.Transport: return new TextObject("{=loa_contract_type_transport}Transport");
                 case ContractType.Vip: return new TextObject("{=loa_contract_type_vip}Personal escort");
-                case ContractType.Task: return new TextObject("{=loa_contract_type_task}Town dilemma");
+                case ContractType.Task: return new TextObject("{=loa_contract_type_task}Settlement dilemma");
                 default: return new TextObject("{=loa_contract_type_beat}Hunt");
             }
         }
@@ -263,7 +263,7 @@ namespace LOA.Systems.Contracts
                 : new TextObject("{=loa_contract_board_type_line}{TYPE}  ·  Danger: {DANGER}  ·  {DAYS} days")
                     .SetTextVariable("DANGER", Danger(quote.Danger)))
                 .SetTextVariable("TYPE", TypeName(quote.Template))
-                .SetTextVariable("DAYS", quote.Template.Days.ToString("0.#", CultureInfo.InvariantCulture))
+                .SetTextVariable("DAYS", quote.Days.ToString("0.#", CultureInfo.InvariantCulture))
                 .ToString();
 
         /// <summary>The giver's line under their name: "Posted in Tyal".</summary>
@@ -284,9 +284,9 @@ namespace LOA.Systems.Contracts
             if (quote.AddsCrime)
             {
                 text.Append("\n\n").Append(new TextObject(template.Type == ContractType.Task
-                    ? "{=loa_contract_board_criminal_attempt}Attempting this job raises your crime rating with the faction that governs {TOWN}."
-                    : "{=loa_contract_board_criminal_acceptance}Accepting this work raises your crime rating with the faction that governs {TOWN}.")
-                    .SetTextVariable("TOWN", SettlementName(offer.TownId)));
+                    ? "{=loa_contract_board_criminal_attempt}Attempting this job adds {CRIME} crime rating with the faction that governs {TOWN}."
+                    : "{=loa_contract_board_criminal_acceptance}Accepting this work adds {CRIME} crime rating with the faction that governs {TOWN}.")
+                    .SetTextVariable("CRIME", quote.Crime).SetTextVariable("TOWN", SettlementName(offer.TownId)));
             }
 
             return text.ToString();
@@ -295,13 +295,13 @@ namespace LOA.Systems.Contracts
         /// <summary>When a success is exceptional: "Finish within 6 days".</summary>
         public static string BoardExceptionalWhen(ContractQuote quote) =>
             new TextObject("{=loa_contract_board_exceptional_when}Finish within {DAYS} days")
-                .SetTextVariable("DAYS", (quote.Template.Days * ContractService.ExceptionalShare).ToString("0.#", CultureInfo.InvariantCulture))
+                .SetTextVariable("DAYS", (quote.Days * ContractService.ExceptionalShare).ToString("0.#", CultureInfo.InvariantCulture))
                 .ToString();
 
         /// <summary>When a success is plain: "Finish within 12 days".</summary>
         public static string BoardSuccessWhen(ContractQuote quote) =>
             new TextObject("{=loa_contract_board_success_when}Finish within {DAYS} days")
-                .SetTextVariable("DAYS", quote.Template.Days.ToString("0.#", CultureInfo.InvariantCulture))
+                .SetTextVariable("DAYS", quote.Days.ToString("0.#", CultureInfo.InvariantCulture))
                 .ToString();
 
         /// <summary>A success's gold. Exceptional pays half again.</summary>
@@ -344,7 +344,7 @@ namespace LOA.Systems.Contracts
         /// <summary>When the contract fails: if it goes wrong, is abandoned or runs out of time.</summary>
         public static string BoardFailureWhen(ContractQuote quote) =>
             new TextObject("{=loa_contract_board_failure_when}Abandoned, or not done in {DAYS} days")
-                .SetTextVariable("DAYS", quote.Template.Days.ToString("0.#", CultureInfo.InvariantCulture))
+                .SetTextVariable("DAYS", quote.Days.ToString("0.#", CultureInfo.InvariantCulture))
                 .ToString();
 
         /// <summary>What failing costs, and what makes this kind of contract fail.</summary>

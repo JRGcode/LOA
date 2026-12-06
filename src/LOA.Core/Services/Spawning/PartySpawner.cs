@@ -246,7 +246,7 @@ namespace LOA.Services.Spawning
             }
             else
             {
-                var size = SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, request.Tier);
+                var size = SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, request.Tier, request.ContractOpponent);
                 troops = request.ContractOpponent && request.Tier > 1
                     ? RollContractTroops(pool, size, request.Tier, factionTown)
                     : SpawnMath.RollTroops(pool, size, _random);
@@ -341,12 +341,12 @@ namespace LOA.Services.Spawning
         /// How many men the template would spawn at this tier against the player's party now, or null if there is
         /// no such template. The troop roll doesn't change the count, so this is exact for an owner's quote.
         /// </summary>
-        public int? PreviewSize(string templateId, int tier)
+        public int? PreviewSize(string templateId, int tier, bool contractOpponent = true)
         {
             var template = _templates?.Find(templateId);
             return template == null
                 ? (int?)null
-                : SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, tier);
+                : SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, tier, contractOpponent);
         }
 
         /// <summary>

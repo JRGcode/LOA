@@ -57,7 +57,7 @@
         <xs:annotation><xs:documentation>A townsperson joins the player's party as a companion who can't be hurt or killed, to be brought to another town of the town's faction. Succeeds on entering that town with them; fails if they are taken prisoner or leave the party. They leave the game when it ends. Takes no spawn, item, target, parties or amount; use Ambush for parties that try to stop the player.</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="task">
-        <xs:annotation><xs:documentation>A job in the giver's town settled by a skill check, not a fight. Its OnAccept queues the dilemma with start_event (give the event waitForSettlement="town"), and the event's end_contract effect wins or loses it. Fails if time runs out first. Takes no spawn, item, target, parties or amount.</xs:documentation></xs:annotation>
+        <xs:annotation><xs:documentation>A job settled by a dilemma. Defaults to town and can target a village or castle. Its OnAccept queues the dilemma with start_event (give the event waitForSettlement="target"), and end_contract resolves it. Takes no spawn, item, parties or amount.</xs:documentation></xs:annotation>
       </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>
@@ -86,6 +86,9 @@
       </xs:enumeration>
       <xs:enumeration value="town">
         <xs:annotation><xs:documentation>The town itself.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="castle">
+        <xs:annotation><xs:documentation>A friendly castle, for task contracts.</xs:documentation></xs:annotation>
       </xs:enumeration>
     </xs:restriction>
   </xs:simpleType>

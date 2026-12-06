@@ -17,6 +17,7 @@ namespace LOA.Systems.Contracts
 
         /// <summary>The villages bound to the town that aren't raided or looted now.</summary>
         IReadOnlyList<string> TownVillages(string townId);
+        IReadOnlyList<string> TownCastles(string townId);
 
         bool HeroAlive(string heroId);
 

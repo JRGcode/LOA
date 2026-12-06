@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event id="loa:local_task_town_counterfeit_weights" trigger="followup" waitForSettlement="target" figures="player"
+         art="LOA/LoaArt/event/local_task_town_counterfeit_weights" fallbackArt="LOA/LoaArt/event/mystery_wares"
+         title="{=loa_contract_town_counterfeit_weights_title}The Counterfeit Dies"
+         text="{=loa_contract_town_counterfeit_weights_text}A sack of rejected seals sits beside a fresh set of guild receipts. The guild wants an answer before the next wagon is unloaded.">
+    <Option id="check" text="{=loa_contract_town_counterfeit_weights_check}Compare the seal marks against past shipments and follow the altered invoices."
+            resultText="{=loa_contract_town_counterfeit_weights_success}The invoices lead you to a broker whose deliveries all carry the suspect seal."
+            failText="{=loa_contract_town_counterfeit_weights_failure}You accuse a broker who received the seals in good faith.">
+      <Check skill="Trade" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Trade" value="450" />
+        <Effect type="add_trait_xp" trait="calculating" value="10" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="fund" text="{=loa_contract_town_counterfeit_weights_fund}Pay an engraver to examine the dies and write a sworn report."
+            resultText="{=loa_contract_town_counterfeit_weights_fund_result}The engraver identifies the workshop and puts the finding in writing.">
+      <ValidIf><Condition type="gold_at_least" value="180" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-180" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:local_task_town_disputed_charter" trigger="followup" waitForSettlement="target" figures="player"
+         art="LOA/LoaArt/event/local_task_town_disputed_charter" fallbackArt="LOA/LoaArt/event/town_task_winter_ledger"
+         title="{=loa_contract_town_disputed_charter_title}The Disputed Charter"
+         text="{=loa_contract_town_disputed_charter_text}Two charter copies differ on who pays the market watch. Neither guild will submit to the other's reading.">
+    <Option id="check" text="{=loa_contract_town_disputed_charter_check}Bring both guilds to the table and negotiate a single levy."
+            resultText="{=loa_contract_town_disputed_charter_success}Both guilds sign a levy they can afford."
+            failText="{=loa_contract_town_disputed_charter_failure}One guild walks out and doubles down on its claim.">
+      <Check skill="Charm" difficulty="105" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Charm" value="700" />
+        <Effect type="add_trait_xp" trait="honor" value="15" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="fund" text="{=loa_contract_town_disputed_charter_fund}Hire an outside jurist to review the charters."
+            resultText="{=loa_contract_town_disputed_charter_fund_result}The jurist finds a superseding order both guilds agree to honor.">
+      <ValidIf><Condition type="gold_at_least" value="370" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-370" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:local_task_town_missing_masons" trigger="followup" waitForSettlement="target" figures="player"
+         art="LOA/LoaArt/event/local_task_town_missing_masons" fallbackArt="LOA/LoaArt/event/town_task_cracked_sluice"
+         title="{=loa_contract_town_missing_masons_title}The Missing Masons"
+         text="{=loa_contract_town_missing_masons_text}The masons have walked off a retaining wall after three weeks without pay. The merchants on the street are gathering in the square.">
+    <Option id="check" text="{=loa_contract_town_missing_masons_check}Negotiate a written payment schedule and organize a crew for the worst stretch."
+            resultText="{=loa_contract_town_missing_masons_success}The crew returns and props the wall before the next rain."
+            failText="{=loa_contract_town_missing_masons_failure}The masons reject the schedule without a surety.">
+      <Check skill="Leadership" difficulty="75" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Leadership" value="450" />
+        <Effect type="add_trait_xp" trait="mercy" value="10" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="fund" text="{=loa_contract_town_missing_masons_fund}Advance enough wages for the crew to return today."
+            resultText="{=loa_contract_town_missing_masons_fund_result}The masons accept the wages and get the braces into place.">
+      <ValidIf><Condition type="gold_at_least" value="220" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-220" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:local_task_castle_gate_counterweight" trigger="followup" waitForSettlement="target" figures="player"
+         art="LOA/LoaArt/event/local_task_castle_gate_counterweight" fallbackArt="LOA/LoaArt/event/old_fort_rest"
+         title="{=loa_contract_castle_gate_counterweight_title}The Gate Counterweight"
+         text="{=loa_contract_castle_gate_counterweight_text}The watch leaves the damaged gate shut. The spare weights are sound, but the beam holding them sags when the crew tries to lift it.">
+    <Option id="check" text="{=loa_contract_castle_gate_counterweight_check}Survey the beam and rig a temporary support before replacing the weight."
+            resultText="{=loa_contract_castle_gate_counterweight_success}The crew raises the gate twice without shifting the support."
+            failText="{=loa_contract_castle_gate_counterweight_failure}The beam twists during the test and the watch shuts the gate again.">
+      <Check skill="Engineering" difficulty="75" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Engineering" value="450" />
+        <Effect type="add_trait_xp" trait="calculating" value="10" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="fund" text="{=loa_contract_castle_gate_counterweight_fund}Pay a local carpenter for a new beam and oversee delivery."
+            resultText="{=loa_contract_castle_gate_counterweight_fund_result}The carpenter fits the beam and the watch tests the gate.">
+      <ValidIf><Condition type="gold_at_least" value="250" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-250" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:local_task_castle_garrison_arrears" trigger="followup" waitForSettlement="target" figures="player"
+         art="LOA/LoaArt/event/local_task_castle_garrison_arrears" fallbackArt="LOA/LoaArt/event/imperial_watch"
+         title="{=loa_contract_castle_garrison_arrears_title}The Garrison's Arrears"
+         text="{=loa_contract_castle_garrison_arrears_text}The garrison has stopped running patrols. Its captain insists the payroll names men who left at the end of summer.">
+    <Option id="check" text="{=loa_contract_castle_garrison_arrears_check}Audit the rolls with the captain and publish the corrected payroll."
+            resultText="{=loa_contract_castle_garrison_arrears_success}The correction covers the arrears, and the watch resumes its patrols."
+            failText="{=loa_contract_castle_garrison_arrears_failure}The audit misses an entire watch and the men refuse the result.">
+      <Check skill="Steward" difficulty="100" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Steward" value="700" />
+        <Effect type="add_trait_xp" trait="honor" value="15" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="fund" text="{=loa_contract_castle_garrison_arrears_fund}Advance the patrol wages while the castle's clerk settles the accounts."
+            resultText="{=loa_contract_castle_garrison_arrears_fund_result}The advance puts the patrols back on the road.">
+      <ValidIf><Condition type="gold_at_least" value="420" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-420" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:local_task_castle_night_manifest" trigger="followup" waitForSettlement="target" figures="player"
+         art="LOA/LoaArt/event/local_task_castle_night_manifest" fallbackArt="LOA/LoaArt/event/contract_road_watchers"
+         title="{=loa_contract_castle_night_manifest_title}The Night Manifest"
+         text="{=loa_contract_castle_night_manifest_text}A carter says the disputed manifest is being held until the steward returns. Tomorrow a clerk will carry the papers to the town court.">
+    <Option id="check" text="{=loa_contract_castle_night_manifest_check}Persuade the carter and a clerk to exchange the manifest for a copy."
+            resultText="{=loa_contract_castle_night_manifest_success}The carter slips the original into a bundle of old toll receipts for you."
+            failText="{=loa_contract_castle_night_manifest_failure}The clerk spots the copy and alerts the steward.">
+      <Check skill="Roguery" difficulty="105" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Roguery" value="700" />
+        <Effect type="add_trait_xp" trait="calculating" value="15" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="fund" text="{=loa_contract_castle_night_manifest_fund}Buy the carter's duplicate and pay for a sworn account of the discrepancies."
+            resultText="{=loa_contract_castle_night_manifest_fund_result}The carter gives you enough evidence to settle the dispute.">
+      <ValidIf><Condition type="gold_at_least" value="440" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-440" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:local_task_village_spoiled_seed" trigger="followup" waitForSettlement="target" figures="player"
+         art="LOA/LoaArt/event/local_task_village_spoiled_seed" fallbackArt="LOA/LoaArt/event/spoiled_stores"
+         title="{=loa_contract_village_spoiled_seed_title}The Spoiled Seed"
+         text="{=loa_contract_village_spoiled_seed_text}The headman shows you two sacks from the same wagon. One is dry. The other smells sweet and has already begun to germinate.">
+    <Option id="check" text="{=loa_contract_village_spoiled_seed_check}Trace where the sacks were unloaded and identify which stores stayed dry."
+            resultText="{=loa_contract_village_spoiled_seed_success}You identify sound seed for the next sowing and quarantine the wet stock."
+            failText="{=loa_contract_village_spoiled_seed_failure}The sacks were mixed again after unloading and your advice wastes good seed.">
+      <Check skill="Scouting" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Scouting" value="450" />
+        <Effect type="add_trait_xp" trait="calculating" value="10" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="fund" text="{=loa_contract_village_spoiled_seed_fund}Pay for fresh seed and see it stored above the damp floor."
+            resultText="{=loa_contract_village_spoiled_seed_fund_result}The replacement seed arrives dry and the headman marks each sack.">
+      <ValidIf><Condition type="gold_at_least" value="190" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-190" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:local_task_village_midwife_round" trigger="followup" waitForSettlement="target" figures="player"
+         art="LOA/LoaArt/event/local_task_village_midwife_round" fallbackArt="LOA/LoaArt/event/camp_fever"
+         title="{=loa_contract_village_midwife_round_title}The Midwife's Round"
+         text="{=loa_contract_village_midwife_round_text}The midwife has patients on both sides of the stream and can only reach one side before sundown.">
+    <Option id="check" text="{=loa_contract_village_midwife_round_check}Triage the patients and teach two households to tend those who can wait."
+            resultText="{=loa_contract_village_midwife_round_success}The midwife reaches the urgent cases before nightfall."
+            failText="{=loa_contract_village_midwife_round_failure}One household deteriorates while waiting for the midwife.">
+      <Check skill="Medicine" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Medicine" value="450" />
+        <Effect type="add_trait_xp" trait="mercy" value="10" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="fund" text="{=loa_contract_village_midwife_round_fund}Pay a traveling healer to take the far bank for the evening."
+            resultText="{=loa_contract_village_midwife_round_fund_result}Both banks receive a visit before nightfall.">
+      <ValidIf><Condition type="gold_at_least" value="220" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-220" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:local_task_village_boundary_oath" trigger="followup" waitForSettlement="target" figures="player"
+         art="LOA/LoaArt/event/local_task_village_boundary_oath" fallbackArt="LOA/LoaArt/event/washed_out_ford"
+         title="{=loa_contract_village_boundary_oath_title}The Boundary Oath"
+         text="{=loa_contract_village_boundary_oath_text}Two herding families stand on opposite sides of a damaged fence. Each wants the other barred from the common grazing.">
+    <Option id="check" text="{=loa_contract_village_boundary_oath_check}Negotiate a shared grazing schedule in front of both households."
+            resultText="{=loa_contract_village_boundary_oath_success}The households agree to a schedule and mark the new boundary together."
+            failText="{=loa_contract_village_boundary_oath_failure}Both families reject the proposed crossing and lead their herds home.">
+      <Check skill="Charm" difficulty="100" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Charm" value="700" />
+        <Effect type="add_trait_xp" trait="mercy" value="15" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="fund" text="{=loa_contract_village_boundary_oath_fund}Pay for fence repairs and compensate both families for the missed grazing."
+            resultText="{=loa_contract_village_boundary_oath_fund_result}The repair gives both families enough time to agree on a crossing.">
+      <ValidIf><Condition type="gold_at_least" value="350" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-350" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+</Events>

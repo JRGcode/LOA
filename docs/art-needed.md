@@ -508,6 +508,22 @@ These events have dedicated backgrounds. The game uses the listed fallbacks if t
 
 The paintings use the subjects above in a full-bleed medieval oil illustration style, with muted earth tones, natural light and quiet lower corners for the in-game figures. The icon uses an isolated antique brass balance with a quill and red wax town seal on transparent alpha.
 
+## Town, castle and village contract dilemmas
+
+Nine full-bleed paintings at 760 × 760. The left third is kept clear for the player figure. These contracts use the existing task map symbol.
+
+| # | Piece | File | Size | Fallback | Subject |
+| --- | --- | --- | --- | --- | --- |
+| 222 | ~~The Counterfeit Dies (`loa:local_task_town_counterfeit_weights`)~~ | `LoaArt/event/local_task_town_counterfeit_weights.png` | 760 × 760 | `mystery_wares` | Rejected wax impressions and a counterfeit die on a guild receiving counter. |
+| 223 | ~~The Disputed Charter (`loa:local_task_town_disputed_charter`)~~ | `LoaArt/event/local_task_town_disputed_charter.png` | 760 × 760 | `town_task_winter_ledger` | Two sealed charter copies on a council table with guild delegates beyond. |
+| 224 | ~~The Missing Masons (`loa:local_task_town_missing_masons`)~~ | `LoaArt/event/local_task_town_missing_masons.png` | 760 × 760 | `town_task_cracked_sluice` | An empty worksite and a braced retaining wall in a market street. |
+| 225 | ~~The Gate Counterweight (`loa:local_task_castle_gate_counterweight`)~~ | `LoaArt/event/local_task_castle_gate_counterweight.png` | 760 × 760 | `old_fort_rest` | A cracked stone counterweight and strained beam inside a working gatehouse. |
+| 226 | ~~The Garrison’s Arrears (`loa:local_task_castle_garrison_arrears`)~~ | `LoaArt/event/local_task_castle_garrison_arrears.png` | 760 × 760 | `imperial_watch` | A payroll ledger and an empty wage pouch in the guardroom. |
+| 227 | ~~The Night Manifest (`loa:local_task_castle_night_manifest`)~~ | `LoaArt/event/local_task_castle_night_manifest.png` | 760 × 760 | `contract_road_watchers` | A lantern-lit manifest tucked among old freight receipts on a wagon. |
+| 228 | ~~The Spoiled Seed (`loa:local_task_village_spoiled_seed`)~~ | `LoaArt/event/local_task_village_spoiled_seed.png` | 760 × 760 | `spoiled_stores` | Two sacks of seed grain, one dry and one sprouting, on a raised pallet. |
+| 229 | ~~The Midwife’s Round (`loa:local_task_village_midwife_round`)~~ | `LoaArt/event/local_task_village_midwife_round.png` | 760 × 760 | `camp_fever` | A midwife crosses a village footbridge toward the cottages beyond. |
+| 230 | ~~The Boundary Oath (`loa:local_task_village_boundary_oath`)~~ | `LoaArt/event/local_task_village_boundary_oath.png` | 760 × 760 | `washed_out_ford` | A broken fence divides two groups of herders on common grazing land. |
+
 ## Elsewhere
 
 Beyond the lists above, LOA has no other placeholder art. Events can also name a small `icon=` (96 x 96, top left of the window), but none does yet. The menus, tooltips and quest log use text and vanilla's own widgets. Possible later pieces:

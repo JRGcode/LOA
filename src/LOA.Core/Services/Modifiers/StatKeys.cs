@@ -106,6 +106,30 @@ namespace LOA.Services.Modifiers
         public const string CriminalContractPrestige = "criminal_contract_prestige";
         public const string LawfulContractPrestige = "lawful_contract_prestige";
         public const string RogueryCheck = "roguery_check";
+        // Personal artifact modifiers use the main hero's weapon class and mission stats.
+        public const string OneHandedDamage = "personal_one_handed_damage";
+        public const string OneHandedSpeed = "personal_one_handed_speed";
+        public const string TwoHandedDamage = "personal_two_handed_damage";
+        public const string TwoHandedSpeed = "personal_two_handed_speed";
+        public const string PolearmDamage = "personal_polearm_damage";
+        public const string PolearmSpeed = "personal_polearm_speed";
+        public const string BowDamage = "personal_bow_damage";
+        public const string BowSpeed = "personal_bow_speed";
+        public const string CrossbowDamage = "personal_crossbow_damage";
+        public const string CrossbowSpeed = "personal_crossbow_speed";
+        public const string ThrowingDamage = "personal_throwing_damage";
+        public const string ThrowingSpeed = "personal_throwing_speed";
+        public const string BowAccuracy = "personal_bow_accuracy";
+        public const string CrossbowAccuracy = "personal_crossbow_accuracy";
+        public const string ThrowingAccuracy = "personal_throwing_accuracy";
+        public const string PersonalFootSpeed = "personal_foot_speed";
+        public const string PersonalMountSpeed = "personal_mount_speed";
+        public const string PersonalMountManeuver = "personal_mount_maneuver";
+        public const string PersonalKnockBackResistance = "personal_knockback_resistance";
+        public const string PersonalKnockDownResistance = "personal_knockdown_resistance";
+        public const string PersonalDismountResistance = "personal_dismount_resistance";
+        public const string PersonalSneakDamage = "personal_sneak_damage";
+
         public const string SwordDamage = "sword_damage";
         public const string PersonalRangedDamage = "personal_ranged_damage";
         public const string PoetryCheck = "poetry_check";
@@ -242,6 +266,36 @@ namespace LOA.Services.Modifiers
         };
 
         /// <summary>The melee damage stat for a weapon's skill id and strike, or null when none applies.</summary>
+        internal static string? WeaponDamageOf(string? skillId) => skillId switch
+        {
+            "OneHanded" => OneHandedDamage,
+            "TwoHanded" => TwoHandedDamage,
+            "Polearm" => PolearmDamage,
+            "Bow" => BowDamage,
+            "Crossbow" => CrossbowDamage,
+            "Throwing" => ThrowingDamage,
+            _ => null,
+        };
+
+        internal static string? WeaponSpeedOf(string? skillId) => skillId switch
+        {
+            "OneHanded" => OneHandedSpeed,
+            "TwoHanded" => TwoHandedSpeed,
+            "Polearm" => PolearmSpeed,
+            "Bow" => BowSpeed,
+            "Crossbow" => CrossbowSpeed,
+            "Throwing" => ThrowingSpeed,
+            _ => null,
+        };
+
+        internal static string? WeaponAccuracyOf(string? skillId) => skillId switch
+        {
+            "Bow" => BowAccuracy,
+            "Crossbow" => CrossbowAccuracy,
+            "Throwing" => ThrowingAccuracy,
+            _ => null,
+        };
+
         public static string? MeleeDamageOf(string skillId, bool swing) => (skillId, swing) switch
         {
             ("OneHanded", true) => SwingDamageOneHanded,
@@ -383,6 +437,28 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.CriminalContractPrestige, null),
             new StatDefinition(StatKeys.LawfulContractPrestige, null),
             new StatDefinition(StatKeys.RogueryCheck, null),
+            new StatDefinition(StatKeys.OneHandedDamage, 0.50f),
+            new StatDefinition(StatKeys.OneHandedSpeed, 0.30f),
+            new StatDefinition(StatKeys.TwoHandedDamage, 0.50f),
+            new StatDefinition(StatKeys.TwoHandedSpeed, 0.30f),
+            new StatDefinition(StatKeys.PolearmDamage, 0.50f),
+            new StatDefinition(StatKeys.PolearmSpeed, 0.30f),
+            new StatDefinition(StatKeys.BowDamage, 0.50f),
+            new StatDefinition(StatKeys.BowSpeed, 0.30f),
+            new StatDefinition(StatKeys.CrossbowDamage, 0.50f),
+            new StatDefinition(StatKeys.CrossbowSpeed, 0.30f),
+            new StatDefinition(StatKeys.ThrowingDamage, 0.50f),
+            new StatDefinition(StatKeys.ThrowingSpeed, 0.30f),
+            new StatDefinition(StatKeys.BowAccuracy, 0.30f),
+            new StatDefinition(StatKeys.CrossbowAccuracy, 0.30f),
+            new StatDefinition(StatKeys.ThrowingAccuracy, 0.30f),
+            new StatDefinition(StatKeys.PersonalFootSpeed, 0.25f),
+            new StatDefinition(StatKeys.PersonalMountSpeed, 0.25f),
+            new StatDefinition(StatKeys.PersonalMountManeuver, 0.30f),
+            new StatDefinition(StatKeys.PersonalKnockBackResistance, 0.50f),
+            new StatDefinition(StatKeys.PersonalKnockDownResistance, 0.50f),
+            new StatDefinition(StatKeys.PersonalDismountResistance, 0.50f),
+            new StatDefinition(StatKeys.PersonalSneakDamage, 0.50f),
             new StatDefinition(StatKeys.SwordDamage, null),
             new StatDefinition(StatKeys.PersonalRangedDamage, null),
             new StatDefinition(StatKeys.PoetryCheck, null),

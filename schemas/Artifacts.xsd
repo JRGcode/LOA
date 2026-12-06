@@ -83,7 +83,7 @@
           <xs:annotation><xs:documentation>A kind of artifact: its slot, the word that ends a generated name, and what it can roll.</xs:documentation></xs:annotation>
           <xs:complexType>
             <xs:sequence>
-              <xs:element name="Roll" minOccurs="0" maxOccurs="16">
+              <xs:element name="Roll" minOccurs="0" maxOccurs="24">
                 <xs:annotation><xs:documentation>A bonus a generated artifact of this type can roll, between min and max, scaled by rarity.</xs:documentation></xs:annotation>
                 <xs:complexType>
                   <xs:attribute name="stat" type="ArtifactStatKey" use="required" />

@@ -664,7 +664,11 @@
                                   <!-- The troop tier icon at the top left -->
                                   <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="22" SuggestedHeight="26" MarginLeft="6" MarginTop="5" Sprite="@TierIcon" IsVisible="@HasTierIcon" DoNotAcceptEvents="true" />
                                   <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="60" SuggestedHeight="24" HorizontalAlignment="Right" MarginRight="7" MarginTop="5" Brush="Loa.Camp.Thumb.Text" Text="@LevelText" />
-                                  <HintWidget DataSource="{LevelHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                  <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.Click="ExecuteOpenTroopTree" IsEnabled="@HasImage">
+                                    <Children>
+                                      <HintWidget DataSource="{TroopTreeHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                    </Children>
+                                  </ButtonWidget>
                                 </Children>
                               </Widget>
                               <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="250" SuggestedHeight="30" MarginLeft="174" MarginTop="18" Brush="Popup.Tuple.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" Text="@NameText" />

@@ -1827,11 +1827,13 @@ namespace LOA.UI.Camp
     public sealed class CampBandVM : LoaViewModel
     {
         private readonly CampScreenVM _screen;
+        private readonly string _troopId;
 
         public CampBandVM(CampScreenVM screen, Band band, int gold, bool provisions, string? blocked)
         {
             _screen = screen;
             Number = band.Number;
+            _troopId = band.TroopId;
             var code = CampaignTroops.CodeOf(band.TroopId);
             Image = code == null ? null : new CharacterImageIdentifierVM(code);
             NameText = BandTexts.NameOf(band);
@@ -1864,7 +1866,8 @@ namespace LOA.UI.Camp
             var maxSize = service.MaxSizeOf(band);
             var unitCap = service.UnitCap;
             LevelText = new TextObject("{=loa_camp_screen_band_level}{LEVEL}/{CAP}").SetTextVariable("LEVEL", band.SizeLevel).SetTextVariable("CAP", unitCap).ToString();
-            LevelHint = Hint(BandTexts.SizeLine(band, maxSize, unitCap).ToString());
+            TroopTreeHint = Hint(new TextObject("{=loa_camp_band_troop_tree}Open the troop tree").ToString()
+                + "\n" + BandTexts.SizeLine(band, maxSize, unitCap));
             var canGrowInSize = service.CanGrowInSize(band);
             var growQuote = canGrowInSize ? service.QuoteGrow(band) : null;
             CanGrow = blocked == null && growQuote != null && gold >= growQuote.Total;
@@ -1913,7 +1916,7 @@ namespace LOA.UI.Camp
 
         /// <summary>The size level against the unit cap, "1/2", on the portrait.</summary>
         [DataSourceProperty] public string LevelText { get; }
-        [DataSourceProperty] public HintViewModel LevelHint { get; }
+        [DataSourceProperty] public HintViewModel TroopTreeHint { get; }
         [DataSourceProperty] public bool CanGrow { get; }
         [DataSourceProperty] public HintViewModel GrowHint { get; }
         [DataSourceProperty] public bool CanShrink { get; }
@@ -1924,6 +1927,8 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public bool CanDisband { get; }
         [DataSourceProperty] public string DisbandText { get; }
         [DataSourceProperty] public HintViewModel DisbandHint { get; }
+
+        public void ExecuteOpenTroopTree() => CampMenu.Guard(() => CampaignTroops.OpenTroopTree(_troopId));
 
         public void ExecuteRefillGold() => _screen.Act(() => CampMenu.RefillBand(Number, RefillPayment.Gold));
 
@@ -2018,9 +2023,13 @@ namespace LOA.UI.Camp
             BonusText = purpose.Upcoming
                 ? new TextObject("{=loa_camp_purpose_upcoming}No bonus yet.").ToString()
                 : string.Join("\n", purpose.Modifiers.Select(m => CampTexts.Effects(new[] { m })));
-            FavoursHeaderText = new TextObject("{=loa_camp_screen_purpose_favours}Favours").ToString();
-            FavoursText = purpose.Contracts == null ? string.Empty : new TextObject(purpose.Contracts).ToString();
-            HasFavours = purpose.Contracts != null;
+            FavoursHeaderText = new TextObject("{=loa_camp_screen_purpose_contract_likelihood}Contract likelihood").ToString();
+            FavoursText = purpose.Contracts == null
+                ? new TextObject("{=loa_camp_purpose_no_preferred_contracts}No contract preferences.").ToString()
+                : new TextObject("{=loa_camp_purpose_contract_likelihood_detail}More likely: {JOBS}. These jobs get up to {WEIGHT}× the daily posting chance and {WEIGHT}× the selection weight. Other eligible contracts can still appear.")
+                    .SetTextVariable("JOBS", new TextObject(purpose.Contracts))
+                    .SetTextVariable("WEIGHT", LOA.Systems.Contracts.ContractService.PurposeWeightFactor).ToString();
+            HasFavours = true;
             CanChoose = blocked == null && camp.WhyNotPurpose(purpose.Id) == CampFailure.None;
             CurrentText = new TextObject("{=loa_camp_screen_purpose_current}Chosen").ToString();
             ChooseText = IsCurrent

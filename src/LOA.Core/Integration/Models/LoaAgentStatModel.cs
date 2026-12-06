@@ -56,24 +56,78 @@ namespace LOA.Integration.Models
         {
             SyncAiLevel();
             BaseModel.UpdateAgentStats(agent, agentDrivenProperties);
-            if (!LoaServices.IsReady || agent.IsHuman)
+            if (!LoaServices.IsReady)
             {
                 return;
             }
 
             try
             {
+                if (agent.IsHuman)
+                {
+                    if (IsMainHero(agent))
+                    {
+                        ApplyPersonalStats(agent, agentDrivenProperties);
+                    }
+                    return;
+                }
+
                 var player = PartyBase.MainParty;
                 if (player != null && agent.RiderAgent?.Origin?.BattleCombatant == player)
                 {
                     agentDrivenProperties.MountSpeed *= PartyCombat.MountSpeedFactor(LoaServices.Modifiers);
                 }
+                if (IsMainHero(agent.RiderAgent))
+                {
+                    agentDrivenProperties.MountSpeed = PersonalStat(StatKeys.PersonalMountSpeed, agentDrivenProperties.MountSpeed);
+                    agentDrivenProperties.MountManeuver = PersonalStat(StatKeys.PersonalMountManeuver, agentDrivenProperties.MountManeuver);
+                }
             }
             catch (Exception ex)
             {
-                LogOnce("Failed to add LOA's horse speed", ex);
+                LogOnce("Failed to apply LOA combat stats", ex);
             }
         }
+
+        // SandboxAgentStatCalculateModel.UpdateHumanStats and SetWeaponSkillEffectsOnAgent (refs/1.5.7):
+        // use the primary weapon's current usage and adjust the respective driven properties after the base updates them.
+        private static void ApplyPersonalStats(Agent agent, AgentDrivenProperties properties)
+        {
+            if (!agent.HasMount)
+            {
+                properties.MaxSpeedMultiplier = PersonalStat(StatKeys.PersonalFootSpeed, properties.MaxSpeedMultiplier);
+                properties.CombatMaxSpeedMultiplier = PersonalStat(StatKeys.PersonalFootSpeed, properties.CombatMaxSpeedMultiplier);
+            }
+
+            var index = agent.GetPrimaryWieldedItemIndex();
+            var skill = index == EquipmentIndex.None ? null : agent.Equipment[index].CurrentUsageItem?.RelevantSkill?.StringId;
+            var speed = StatKeys.WeaponSpeedOf(skill);
+            if (speed == null)
+            {
+                return;
+            }
+
+            var factor = PersonalStat(speed, 1f);
+            if (skill == "Crossbow")
+            {
+                properties.ReloadSpeed *= factor;
+                return;
+            }
+
+            properties.ThrustOrRangedReadySpeedMultiplier *= factor;
+            if (skill is "OneHanded" or "TwoHanded" or "Polearm")
+            {
+                properties.SwingSpeedMultiplier *= factor;
+            }
+        }
+
+        private static bool IsMainHero(Agent? agent) =>
+            agent?.Character is CharacterObject { IsHero: true } character && character.HeroObject == Hero.MainHero;
+
+        private static float PersonalStat(string key, float value) => LoaServices.Modifiers.Calculate(key).ApplyTo(value);
+
+        private static float HeroStat(Agent agent, string key, float value) =>
+            LoaServices.IsReady && IsMainHero(agent) ? PersonalStat(key, value) : value;
 
         // A tournament sets the AI level on this model, the outermost one; the model doing the work must have it too.
         private void SyncAiLevel()
@@ -112,7 +166,14 @@ namespace LOA.Integration.Models
 
         public override float GetEnvironmentSpeedFactor(Agent agent) => BaseModel.GetEnvironmentSpeedFactor(agent);
 
-        public override float GetWeaponInaccuracy(Agent agent, WeaponComponentData weapon, int weaponSkill) => BaseModel.GetWeaponInaccuracy(agent, weapon, weaponSkill);
+        public override float GetWeaponInaccuracy(Agent agent, WeaponComponentData weapon, int weaponSkill)
+        {
+            var inaccuracy = BaseModel.GetWeaponInaccuracy(agent, weapon, weaponSkill);
+            var stat = StatKeys.WeaponAccuracyOf(weapon?.RelevantSkill?.StringId);
+            return stat != null && LoaServices.IsReady && IsMainHero(agent)
+                ? inaccuracy * (2f - PersonalStat(stat, 1f))
+                : inaccuracy;
+        }
 
         public override float GetDetachmentCostMultiplierOfAgent(Agent agent, IDetachment detachment) => BaseModel.GetDetachmentCostMultiplierOfAgent(agent, detachment);
 
@@ -128,13 +189,13 @@ namespace LOA.Integration.Models
 
         public override float GetEquipmentStealthBonus(Agent agent) => BaseModel.GetEquipmentStealthBonus(agent);
 
-        public override float GetSneakAttackMultiplier(Agent agent, WeaponComponentData weapon) => BaseModel.GetSneakAttackMultiplier(agent, weapon);
+        public override float GetSneakAttackMultiplier(Agent agent, WeaponComponentData weapon) => HeroStat(agent, StatKeys.PersonalSneakDamage, BaseModel.GetSneakAttackMultiplier(agent, weapon));
 
-        public override float GetKnockBackResistance(Agent agent) => BaseModel.GetKnockBackResistance(agent);
+        public override float GetKnockBackResistance(Agent agent) => HeroStat(agent, StatKeys.PersonalKnockBackResistance, BaseModel.GetKnockBackResistance(agent));
 
-        public override float GetKnockDownResistance(Agent agent, StrikeType strikeType = StrikeType.Invalid) => BaseModel.GetKnockDownResistance(agent, strikeType);
+        public override float GetKnockDownResistance(Agent agent, StrikeType strikeType = StrikeType.Invalid) => HeroStat(agent, StatKeys.PersonalKnockDownResistance, BaseModel.GetKnockDownResistance(agent, strikeType));
 
-        public override float GetDismountResistance(Agent agent) => BaseModel.GetDismountResistance(agent);
+        public override float GetDismountResistance(Agent agent) => HeroStat(agent, StatKeys.PersonalDismountResistance, BaseModel.GetDismountResistance(agent));
 
         public override float GetBreatheHoldMaxDuration(Agent agent, float baseBreatheHoldMaxDuration) => BaseModel.GetBreatheHoldMaxDuration(agent, baseBreatheHoldMaxDuration);
 

@@ -41,7 +41,7 @@ namespace LOA.Services.Content
         Vip,
 
         /// <summary>
-        /// A job done in the giver's town, settled by a skill check rather than a fight. Its OnAccept queues the dilemma
+        /// A job done at a settlement and resolved by a dilemma. Its OnAccept queues the dilemma
         /// event, and the event's end_contract effect wins or loses it. Content writes task.
         /// </summary>
         Task,
@@ -108,6 +108,9 @@ namespace LOA.Services.Content
 
         /// <summary>Another town of the town's faction, anywhere in its lands. Implied by transport and escort_person.</summary>
         FactionTown,
+
+        /// <summary>A nearby friendly castle that can be visited.</summary>
+        Castle,
     }
 
     /// <summary>One tier of a contract: who can take it, how hard it is and what it pays.</summary>

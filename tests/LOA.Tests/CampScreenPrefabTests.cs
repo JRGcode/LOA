@@ -53,7 +53,7 @@ namespace LOA.Tests
             ["DisbandHint"] = "HintViewModel",
             ["GrowHint"] = "HintViewModel",
             ["ShrinkHint"] = "HintViewModel",
-            ["LevelHint"] = "HintViewModel",
+            ["TroopTreeHint"] = "HintViewModel",
             ["BandsHint"] = "HintViewModel",
             ["ProvisionsHint"] = "HintViewModel",
             ["RenameHint"] = "HintViewModel",

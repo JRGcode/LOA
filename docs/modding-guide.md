@@ -314,7 +314,7 @@ Put a follow-up event in an `<OnAccept>` block after the contract's tiers and be
 
 In the event, use `trigger="followup"`, a `<Check>` for the relevant skill, and a choice that carries on with the contract. Use an existing event category or define your own. The seven shipped examples are in [contract-challenges.xml](../src/LOA.Content/ModuleData/LOA/events/contract-challenges.xml). The road dilemmas that travelling contracts queue are in [contract-road.xml](../src/LOA.Content/ModuleData/LOA/events/contract-road.xml).
 
-**Task contracts.** A contract with `type="task"` is a job in the giver's own town that a skill check settles. It takes no `spawn`, `item`, `target` or `parties`. Its `<OnAccept>` queues the dilemma, and the dilemma wins or loses the contract with `end_contract`. Give the event `waitForSettlement="town"` so it opens only while the player is in that town. If time runs out first, the contract fails. Use `outcome="cancel"` to let the player walk away with no penalty.
+**Task contracts.** A contract with `type="task"` starts a dilemma. It defaults to the giver's town and can target a village or castle with `target="village"` or `target="castle"`. It takes no `spawn`, `item`, `parties` or `amount`. Queue the dilemma with `start_event` in `<OnAccept>` and give the event `waitForSettlement="target"`. The dilemma can offer skill checks, payments or other effects. Resolve the contract with `end_contract` and `outcome="success|failure|cancel"`. Cancelling from the dilemma applies no penalty. Missing the deadline fails the contract.
 
 ```xml
 <Contract id="mypack:audit" type="task" givers="notable" days="4" weight="8" title="{=mypack_audit_title}..." description="{=mypack_audit_text}...">
@@ -344,7 +344,7 @@ Put a `spawn_party` effect in an option's `<OnFailure>` and set `matchPlayer="tr
 
 Add `attack="true"` to make the spawned party start the battle at once, so the player can't dodge it on the map. If the player can't be attacked right then (in a settlement or already in an encounter), the attack waits up to two days for open ground. After that the party just hunts the player.
 
-Set `longRoutes="true"` on an `escort`, `transport` or `escort_person` contract to allow farther towns over safe land routes, including across peaceful borders. The trip's deadline lengthens with the route.
+Set `longRoutes="true"` on an `escort`, `transport` or `escort_person` contract to allow farther towns over safe land routes, including across peaceful borders. Higher tiers draw from farther destinations and roll for ambushes more frequently. The deadline also scales with the route and tier.
 
 An `escort` with a faction spawn and no explicit troop pool uses its origin town's land caravan troops. Its `<Ambush>` spawns near that caravan and pursues it. Other contract types keep their ambush behaviour.
 
@@ -805,6 +805,7 @@ Bonuses in artifacts, buildings, attachments and `add_modifier` effects use thes
 | Prestige | `prestige_gain`, `prestige_daily` |
 | The adventurer | `hero_hit_points`, `hero_skill_xp` |
 | Party heroes in battle | `party_hero_hit_points` (flat, you and the heroes riding with you), and percentages of a skill with `party_hero_skill_one_handed`, `_two_handed`, `_polearm`, `_bow`, `_crossbow`, `_throwing`, `_riding` or `_athletics` |
+| Personal combat | `personal_<weapon>_damage` and `personal_<weapon>_speed` with `one_handed`, `two_handed`, `polearm`, `bow`, `crossbow` or `throwing`. `personal_<weapon>_accuracy` is available for bows, crossbows and throwing. Crossbow speed affects reload time. Other percentage stats are `personal_foot_speed`, `personal_mount_speed`, `personal_mount_maneuver`, `personal_knockback_resistance`, `personal_knockdown_resistance`, `personal_dismount_resistance` and `personal_sneak_damage`. |
 | Troops and weapons in battle | `troop_hit_points` (flat), also per kind like the troop damage stats (for example `troop_hit_points_infantry`). Percentages: `swing_damage_one_handed`, `swing_damage_two_handed`, `swing_damage_polearm`, `thrust_damage_polearm` and `cavalry_mount_speed` |
 | Companions | `companion_limit` and `companion_hit_points` use flat values. Use percentages for `companion_skill_xp` and `companion_damage`. |
 | Artifacts | `artifact_wear`, `artifact_repair_cost` |

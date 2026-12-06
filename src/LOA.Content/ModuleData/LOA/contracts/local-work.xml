@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Contracts>
+  <Contract id="loa:town_counterfeit_weights" type="task" givers="notable criminal" purposes="loa:freebooter loa:scholar" days="4" weight="8"
+            title="{=loa_contract_town_counterfeit_weights_title}The Counterfeit Dies"
+            description="{=loa_contract_town_counterfeit_weights_description}{GIVER} wants you to find out who is striking false guild seals in {TOWN}."
+            outcome="{=loa_contract_town_counterfeit_weights_outcome}Recovering the dies stops false seals from circulating at the market.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:local_task_town_counterfeit_weights" /></Post>
+    <Tier level="1" renown="0" gold="480" prestige="15" relation="2" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:local_task_town_counterfeit_weights" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:town_disputed_charter" type="task" givers="lord notable" purposes="loa:scholar loa:legitimist" days="4" weight="8"
+            title="{=loa_contract_town_disputed_charter_title}The Disputed Charter"
+            description="{=loa_contract_town_disputed_charter_description}{GIVER} needs someone to settle conflicting claims to a market charter in {TOWN}."
+            outcome="{=loa_contract_town_disputed_charter_outcome}A settlement restores the market watch levy.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:local_task_town_disputed_charter" /></Post>
+    <Tier level="2" renown="150" gold="880" prestige="28" relation="4" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:local_task_town_disputed_charter" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:town_missing_masons" type="task" givers="notable lord" purposes="loa:mercenary loa:freebooter" days="4" weight="8"
+            title="{=loa_contract_town_missing_masons_title}The Missing Masons"
+            description="{=loa_contract_town_missing_masons_description}{GIVER} wants the masons back at work before a street in {TOWN} becomes impassable."
+            outcome="{=loa_contract_town_missing_masons_outcome}A repaired retaining wall keeps the street open.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:local_task_town_missing_masons" /></Post>
+    <Tier level="1" renown="0" gold="510" prestige="15" relation="2" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:local_task_town_missing_masons" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:castle_gate_counterweight" type="task" target="castle" givers="lord" purposes="loa:mercenary loa:scholar" days="7" weight="8"
+            title="{=loa_contract_castle_gate_counterweight_title}The Gate Counterweight"
+            description="{=loa_contract_castle_gate_counterweight_description}Visit {TARGET} and inspect a gate whose counterweight cracked during a drill."
+            outcome="{=loa_contract_castle_gate_counterweight_outcome}A sound gate lets the garrison resume its normal watch.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:local_task_castle_gate_counterweight" /></Post>
+    <Tier level="1" renown="0" gold="565" prestige="15" relation="2" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:local_task_castle_gate_counterweight" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:castle_garrison_arrears" type="task" target="castle" givers="lord" purposes="loa:mercenary loa:legitimist" days="7" weight="8"
+            title="{=loa_contract_castle_garrison_arrears_title}The Garrison's Arrears"
+            description="{=loa_contract_castle_garrison_arrears_description}Visit {TARGET} and settle a dispute over wages before the garrison disperses."
+            outcome="{=loa_contract_castle_garrison_arrears_outcome}Resolving the arrears sends the garrison patrols back out.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:local_task_castle_garrison_arrears" /></Post>
+    <Tier level="2" renown="150" gold="960" prestige="28" relation="4" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:local_task_castle_garrison_arrears" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:castle_night_manifest" type="task" target="castle" givers="criminal" purposes="loa:freebooter loa:brigand" days="7" weight="8"
+            title="{=loa_contract_castle_night_manifest_title}The Night Manifest"
+            description="{=loa_contract_castle_night_manifest_description}Visit {TARGET} and recover a locked wagon manifest for {GIVER}."
+            outcome="{=loa_contract_castle_night_manifest_outcome}Recovering the paperwork gives the client leverage in the dispute.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:local_task_castle_night_manifest" /></Post>
+    <Tier level="2" renown="150" gold="990" prestige="28" relation="4" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:local_task_castle_night_manifest" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:village_spoiled_seed" type="task" target="village" givers="notable" purposes="loa:scholar loa:explorer" days="7" weight="8"
+            title="{=loa_contract_village_spoiled_seed_title}The Spoiled Seed"
+            description="{=loa_contract_village_spoiled_seed_description}Visit {TARGET} and find out why a shipment of seed grain failed."
+            outcome="{=loa_contract_village_spoiled_seed_outcome}Finding good seed helps the village sow on time.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:local_task_village_spoiled_seed" /></Post>
+    <Tier level="1" renown="0" gold="460" prestige="15" relation="2" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:local_task_village_spoiled_seed" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:village_midwife_round" type="task" target="village" givers="notable" purposes="loa:scholar loa:legitimist" days="7" weight="8"
+            title="{=loa_contract_village_midwife_round_title}The Midwife's Round"
+            description="{=loa_contract_village_midwife_round_description}Visit {TARGET} and help its midwife care for isolated households."
+            outcome="{=loa_contract_village_midwife_round_outcome}Getting care to both banks relieves pressure on the midwife.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:local_task_village_midwife_round" /></Post>
+    <Tier level="1" renown="0" gold="510" prestige="15" relation="2" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:local_task_village_midwife_round" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:village_boundary_oath" type="task" target="village" givers="notable lord" purposes="loa:legitimist loa:explorer" days="7" weight="8"
+            title="{=loa_contract_village_boundary_oath_title}The Boundary Oath"
+            description="{=loa_contract_village_boundary_oath_description}Visit {TARGET} and mediate a dispute over grazing and a broken boundary fence."
+            outcome="{=loa_contract_village_boundary_oath_outcome}A settlement reopens the common grazing to both families.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:local_task_village_boundary_oath" /></Post>
+    <Tier level="2" renown="150" gold="835" prestige="28" relation="4" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:local_task_village_boundary_oath" /></OnAccept>
+  </Contract>
+</Contracts>

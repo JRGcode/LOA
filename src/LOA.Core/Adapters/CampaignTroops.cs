@@ -21,6 +21,17 @@ namespace LOA.Adapters
     /// </summary>
     internal sealed class CampaignTroops : ITroopWorld
     {
+        // CharacterObject.EncyclopediaLink opens EncyclopediaUnitPageVM, which builds the troop tree.
+        // EncyclopediaManager.GoToLink(string), refs/1.5.7.
+        internal static void OpenTroopTree(string troopId)
+        {
+            var troop = Find(troopId);
+            if (troop != null)
+            {
+                Campaign.Current?.EncyclopediaManager?.GoToLink(troop.EncyclopediaLink);
+            }
+        }
+
         public bool TroopExists(string troopId) => Find(troopId) != null;
 
         public TroopInfo? GetTroop(string troopId)

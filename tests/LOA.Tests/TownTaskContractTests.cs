@@ -151,6 +151,54 @@ namespace LOA.Tests
             Assert.Contains($"close:{contractId}:Cancelled", _journal.Calls);
         }
 
+        [Theory]
+        [InlineData("loa:castle_gate_counterweight", "castle_a", ContractTarget.Castle, 250)]
+        [InlineData("loa:village_spoiled_seed", "village_1", ContractTarget.Village, 190)]
+        public void FieldDilemmaWaitsForItsDestinationAndCanBeFunded(string templateId, string target, ContractTarget kind, int cost)
+        {
+            _world.Lords["town_a"] = "lord_a";
+            _world.Villages["town_a"].Remove("village_2");
+            _world.Castles["town_a"] = new System.Collections.Generic.List<string> { "castle_a" };
+            _world.Positions["castle_a"] = new MapPoint(10, 10);
+            var opened = _service.StartDirect(templateId, 1, "town_a");
+            Assert.True(opened.Ok, opened.Error);
+            Assert.Equal(target, opened.Contract!.TargetId);
+            Assert.Equal(kind, Shipped.Value.Contracts.Find(templateId)!.Target);
+            Assert.Null(_events.NextDue("town_a"));
+            Assert.Null(_events.NextDue(null));
+
+            var pending = Assert.IsType<PendingEvent>(_events.NextDue(target));
+            pending.KeepQueuedUntilResolved = true;
+            Assert.True(_events.BeginDisplay(pending, target));
+            _kit.World.Gold["main_hero"] = cost;
+            Assert.NotNull(_events.Resolve(pending, "fund"));
+            Assert.Equal(0, _kit.World.GetGold("main_hero"));
+            Assert.Equal(opened.Contract.Gold, _world.Gold);
+            Assert.Empty(_contracts.Active);
+            Assert.Empty(_queue.Queue);
+        }
+
+        [Fact]
+        public void HighStarSmugglingTakesALongerRouteAndAddsMoreCrime()
+        {
+            for (var i = 1; i <= 12; i++)
+            {
+                _world.Notables["route_" + i] = new System.Collections.Generic.List<string>();
+                _world.Positions["route_" + i] = new MapPoint(i * 10, 0);
+            }
+
+            _world.Kin["town_a"] = new System.Collections.Generic.List<string> { "route_1" };
+            var low = _service.StartDirect("loa:smuggle_goods", 1, "town_a");
+            var high = _service.StartDirect("loa:smuggle_goods", 3, "town_a");
+            Assert.True(low.Ok, low.Error);
+            Assert.True(high.Ok, high.Error);
+            var lowDistance = _world.LandRouteDistance("town_a", low.Contract!.TargetId);
+            var highDistance = _world.LandRouteDistance("town_a", high.Contract!.TargetId);
+            Assert.True(highDistance > lowDistance);
+            Assert.True(high.Contract.DueDay > low.Contract.DueDay);
+            Assert.Equal(new[] { ("town_a", 5f), ("town_a", 15f) }, _world.CrimeChanges);
+        }
+
         [Fact]
         public void DisablingDilemmasClosesAnOpenTaskAndPreventsAcceptance()
         {

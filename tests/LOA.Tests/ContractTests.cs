@@ -81,6 +81,9 @@ namespace LOA.Tests
 
         public IReadOnlyList<string> TownNotables(string townId) => Notables.TryGetValue(townId, out var n) ? n : new List<string>();
 
+        public Dictionary<string, List<string>> Castles { get; } = new Dictionary<string, List<string>>();
+        public IReadOnlyList<string> TownCastles(string townId) => Castles.TryGetValue(townId, out var c) ? c : Array.Empty<string>();
+
         public IReadOnlyList<string> TownVillages(string townId) => Villages.TryGetValue(townId, out var v) ? v : new List<string>();
 
         public bool HeroAlive(string heroId) =>
@@ -1054,9 +1057,8 @@ namespace LOA.Tests
 
         [Theory]
         [InlineData(" spawn=\"a:raiders\"")]
-        [InlineData(" target=\"town\"")]
         [InlineData(" item=\"item:grain\"")]
-        public void ATaskContractTakesNoSpawnTargetOrItem(string extra)
+        public void ATaskContractTakesNoSpawnOrItem(string extra)
         {
             _set = _pack.Load(TaskContract.Replace(" days=\"4\"", " days=\"4\"" + extra), events: Dilemma);
             Assert.True(_set.ErrorCount > 0);
@@ -1234,7 +1236,7 @@ namespace LOA.Tests
 
             var previews = offers.Where(o => o.Tier >= 3).ToList();
             Assert.DoesNotContain(offers, o => o.Tier == 2); // a preview is 3 stars or more, never the next tier up
-            Assert.InRange(previews.Count / (double)offers.Count, 0.01, 0.12);
+            Assert.InRange(previews.Count / (double)offers.Count, 0.001, 0.04);
             Assert.Contains(previews, o => o.Tier == 3);
             Assert.Contains(previews, o => o.Tier == 4);
             Assert.True(Service().Quote(previews[0])!.AboveRenown);
