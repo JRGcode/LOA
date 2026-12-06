@@ -122,7 +122,7 @@
   <Decision id="loa:found_realm" major="true" art="LOA/LoaArt/decision/found_realm" cooldownDays="30"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_found_realm_title}Found a realm"
-            text="{=loa_found_realm_text}You hold walls of your own now, and men who would follow your banner anywhere. Raise it over your lands, call yourself a ruler, and let the kingdoms of Calradia decide what to make of you. A landed lord recruits from towns and villages again, but the free company's ways are over.">
+            text="{=loa_found_realm_text}You hold walls of your own now, and men who would follow your banner anywhere. Raise it over your lands, call yourself a ruler, and let the kingdoms around you decide what to make of you. A landed lord recruits from towns and villages again, but the free company's ways are over.">
     <ShowIf>
       <Condition type="landing_enabled" />
       <Condition type="is_adventurer" />

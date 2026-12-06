@@ -55,7 +55,7 @@ namespace LOA.Services.Content
     /// the player's party and the owner's tier, between a minimum and a maximum.
     /// Design: "Quests and story", Spawnable quest parties.
     /// </summary>
-    public sealed class SpawnTemplate
+    public sealed class SpawnTemplate : ISettingTagged
     {
         public const string DefaultClan = "looters";
         public const int MinSizeLimit = 1;

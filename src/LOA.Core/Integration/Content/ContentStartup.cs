@@ -31,7 +31,8 @@ namespace LOA.Integration.Content
 
             var includeOthers = LoaServices.Settings.LoadContentPacks;
             var sources = PackSource.Select(GameModules.PackSources(), includeOthers);
-            var set = new ContentLoader(LoaServices.ScriptTypes, checkTroops ? new CampaignTroops() : null).Load(sources);
+            var disabled = LoaServices.Settings.CalradiaContent ? new string[0] : new[] { SettingFilter.Calradia };
+            var set = new ContentLoader(LoaServices.ScriptTypes, checkTroops ? new CampaignTroops() : null).Load(sources, disabled);
             LoaServices.UseContent(set);
             Log(set, includeOthers);
             return set;
@@ -77,6 +78,15 @@ namespace LOA.Integration.Content
             foreach (var pack in set.Packs)
             {
                 LoaLog.Info(SystemName, $"Pack {pack.Id} (module {pack.Source.ModuleId}, API {pack.ApiVersion}): {pack.FileCount} file(s), {pack.DefinitionCount} definition(s)");
+            }
+
+            if (set.DisabledSettings.Count > 0)
+            {
+                var by = set.Packs.Where(p => p.DisabledSettings.Count > 0).Select(p => $"{p.Id} ({string.Join(", ", p.DisabledSettings)})").ToList();
+                LoaLog.Info(SystemName, $"Settings switched off: {string.Join(", ", set.DisabledSettings)}"
+                    + (by.Count > 0 ? $", by pack {string.Join("; ", by)}" : string.Empty)
+                    + (LoaServices.Settings.CalradiaContent ? string.Empty : ", and Calradia content is off in the settings")
+                    + $". Dropped {set.SettingDrops.Count} definition(s) written for them or needing them: {string.Join(", ", set.SettingDrops)}");
             }
 
             foreach (var line in set.Overrides)

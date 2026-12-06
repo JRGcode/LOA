@@ -44,7 +44,7 @@ namespace LOA.Services.Content
     /// A camp upgrade a pack defines, built tier by tier with gold and days.
     /// Design: "Bands, camp and purpose", The camp.
     /// </summary>
-    public sealed class CampUpgradeTemplate
+    public sealed class CampUpgradeTemplate : ISettingTagged
     {
         public const int MaxTiers = 5;
 
@@ -111,7 +111,7 @@ namespace LOA.Services.Content
     /// {second}", such as "The Grey Wolves". Given once, when the company has no name yet, and replaced by a purpose's
     /// themed name later unless the player names the company themselves.
     /// </summary>
-    public sealed class CampCultureNamesTemplate
+    public sealed class CampCultureNamesTemplate : ISettingTagged
     {
         public CampCultureNamesTemplate(string id, string culture, IReadOnlyList<string> firstWords, IReadOnlyList<string> secondWords,
             string? setting, string file, int line)
@@ -146,7 +146,7 @@ namespace LOA.Services.Content
     /// later system (contracts) is marked upcoming and grants nothing yet.
     /// Design: "Bands, camp and purpose", Company purpose.
     /// </summary>
-    public sealed class CampPurposeTemplate
+    public sealed class CampPurposeTemplate : ISettingTagged
     {
         public CampPurposeTemplate(string id, string? name, string? description, string? contracts, bool upcoming, int order,
             IReadOnlyList<CampModifier> modifiers, string? setting, string file, int line, string? art = null,
@@ -307,7 +307,7 @@ namespace LOA.Services.Content
     /// (officer="..."), by a building reaching a tier, or is always open when nothing opens it.
     /// Design: "Troops and rewards", Camp officers.
     /// </summary>
-    public sealed class CampOfficerTemplate
+    public sealed class CampOfficerTemplate : ISettingTagged
     {
         public CampOfficerTemplate(string id, string? name, string? description, string skill, string? secondSkill, IReadOnlyList<CampOfficerTrait> traits,
             string? upgradeId, int tier, int order, IReadOnlyList<CampOfficerModifier> modifiers, string? art, string? setting, string file, int line, bool sendsMessages = false,

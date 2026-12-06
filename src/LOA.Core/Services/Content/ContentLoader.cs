@@ -26,7 +26,11 @@ namespace LOA.Services.Content
             _troops = troops;
         }
 
-        public ContentSet Load(IEnumerable<PackSource> sources)
+        /// <param name="sources">The packs, in load order.</param>
+        /// <param name="disabledSettings">
+        /// Settings to switch off on top of those the packs' manifests name, e.g. "calradia" from the MCM switch.
+        /// </param>
+        public ContentSet Load(IEnumerable<PackSource> sources, IEnumerable<string>? disabledSettings = null)
         {
             var set = new ContentSet();
             var parser = new ScriptParser(_types);
@@ -43,6 +47,7 @@ namespace LOA.Services.Content
                 }
             }
 
+            DropDisabledSettings(set, disabledSettings);
             CheckReferences(set);
             ArtifactDefinitions.DropBrokenArtifacts(set);
             ArtifactCommissionDefinitions.ValidateReferences(set);
@@ -105,7 +110,7 @@ namespace LOA.Services.Content
                 return;
             }
 
-            var pack = new LoadedPack(manifest.Id, manifest.ApiVersion, source);
+            var pack = new LoadedPack(manifest.Id, manifest.ApiVersion, source, manifest.DisabledSettings);
             set.AddPack(pack);
             foreach (var file in files)
             {
@@ -245,6 +250,26 @@ namespace LOA.Services.Content
 
             set.AddIssues(added);
             return added;
+        }
+
+        /// <summary>
+        /// Drops content tagged with a setting that is switched off, by a pack's manifest or by the caller, and
+        /// whatever depends on it. Runs before the reference checks, so nothing dropped here is reported as missing.
+        /// </summary>
+        private static void DropDisabledSettings(ContentSet set, IEnumerable<string>? extra)
+        {
+            var disabled = new List<string>();
+            foreach (var setting in set.Packs.SelectMany(p => p.DisabledSettings).Concat(extra ?? Enumerable.Empty<string>()))
+            {
+                var name = setting.Trim().ToLowerInvariant();
+                if (name.Length > 0 && !disabled.Contains(name))
+                {
+                    disabled.Add(name);
+                }
+            }
+
+            set.DisabledSettings = disabled;
+            set.SettingDrops = SettingFilter.Apply(set, disabled);
         }
 
         /// <summary>Checks every scripted reference now that all packs have loaded, and reports loops.</summary>

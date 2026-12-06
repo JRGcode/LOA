@@ -24,7 +24,7 @@ namespace LOA.Services.Content
     /// A &lt;Secret&gt; (C21): something a hero hides, seeded by weight and their traits. Once known it can be exposed
     /// (its OnExpose effects, with the hero in scope "target") or held over them as a favour of its strength.
     /// </summary>
-    public sealed class SecretTemplate
+    public sealed class SecretTemplate : ISettingTagged
     {
         public SecretTemplate(string id, string name, string text, int weight, bool strongFavour, IReadOnlyList<SecretTraitWeight> traits,
             string? setting, ICondition? validIf, IReadOnlyList<IEffect> onExpose, IReadOnlyList<ScriptReference> references)

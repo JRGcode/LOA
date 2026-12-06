@@ -1,7 +1,7 @@
 namespace LOA.Services.Content
 {
     /// <summary>A localized company nickname. A missing culture supplies a fallback for any culture.</summary>
-    public sealed class AdventurerNickname
+    public sealed class AdventurerNickname : ISettingTagged
     {
         public AdventurerNickname(string name, string? culture, string? setting)
         {

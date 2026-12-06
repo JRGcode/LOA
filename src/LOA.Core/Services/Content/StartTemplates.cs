@@ -190,7 +190,7 @@ namespace LOA.Services.Content
 
         public string? Equipment { get; }
 
-        public IReadOnlyList<string> Bands { get; }
+        public IReadOnlyList<string> Bands { get; internal set; }
     }
 
     /// <summary>
@@ -330,7 +330,7 @@ namespace LOA.Services.Content
     /// A &lt;Start&gt; (Phase 6): one of the choices on LOA's start screen. A featured start describes a whole
     /// character; a random one describes what can be rolled; a custom one, what the points can buy.
     /// </summary>
-    public sealed class StartTemplate
+    public sealed class StartTemplate : ISettingTagged
     {
         public StartTemplate(
             string id,
@@ -445,7 +445,7 @@ namespace LOA.Services.Content
         /// <summary>Chains the start begins, on top of chains whose &lt;Entry type="start"&gt; names it.</summary>
         public IReadOnlyList<string> Chains { get; }
 
-        public IReadOnlyList<StartCultureOption> Cultures { get; }
+        public IReadOnlyList<StartCultureOption> Cultures { get; internal set; }
 
         public StartRoll? Roll { get; }
 
@@ -461,7 +461,7 @@ namespace LOA.Services.Content
         /// <summary>What the hero's stats cost in a custom start's points.</summary>
         public StartStatRates StatRates { get; }
 
-        public IReadOnlyList<StartOffer> Offers { get; }
+        public IReadOnlyList<StartOffer> Offers { get; internal set; }
 
         public IReadOnlyList<LOA.Services.Scripting.ScriptReference> References { get; }
 

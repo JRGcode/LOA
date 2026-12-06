@@ -111,7 +111,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:roadside_ambush" art="LOA/LoaArt/event/roadside_ambush" trigger="daily" category="loa:travel" weight="6" cooldownDays="45"
+  <Event id="loa:roadside_ambush" setting="calradia" art="LOA/LoaArt/event/roadside_ambush" trigger="daily" category="loa:travel" weight="6" cooldownDays="45"
          title="{=loa_roadside_ambush_title}Too Quiet a Road"
          text="{=loa_roadside_ambush_text}The birds have stopped singing. Your outriders spot fresh hoofprints leading off the road into the trees, and a glint of steel where no steel should be." figures="player">
     <ShowIf>

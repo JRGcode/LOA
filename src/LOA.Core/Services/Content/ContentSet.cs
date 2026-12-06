@@ -22,6 +22,12 @@ namespace LOA.Services.Content
         /// <summary>One line per replace, merge or remove of an earlier definition, naming the winning pack.</summary>
         public IReadOnlyList<string> Overrides => _overrides;
 
+        /// <summary>Settings switched off for this load, e.g. "calradia" for a total conversion. Lower case.</summary>
+        public IReadOnlyList<string> DisabledSettings { get; internal set; } = new string[0];
+
+        /// <summary>What the switched-off settings dropped, as "type id" lines: tagged content, then what needed it.</summary>
+        public IReadOnlyList<string> SettingDrops { get; internal set; } = new string[0];
+
         public int ErrorCount => _issues.Count(i => !i.IsWarning);
 
         public int WarningCount => _issues.Count(i => i.IsWarning);

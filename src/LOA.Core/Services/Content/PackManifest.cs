@@ -11,7 +11,8 @@ namespace LOA.Services.Content
 {
     /// <summary>
     /// A pack's ModuleData/LOA/pack.xml: &lt;LoaPack id="mypack" apiVersion="1"/&gt;. The id is the namespace
-    /// of every id the pack adds. An apiVersion above what this LOA supports loads with a warning.
+    /// of every id the pack adds. An apiVersion above what this LOA supports loads with a warning. A total
+    /// conversion adds disableSettings="calradia" to switch off every pack's content tagged with that setting.
     /// </summary>
     public sealed class PackManifest
     {
@@ -23,15 +24,19 @@ namespace LOA.Services.Content
 
         private static readonly Regex IdPattern = new Regex("^[a-z][a-z0-9_]*$", RegexOptions.CultureInvariant);
 
-        private PackManifest(string id, int apiVersion)
+        private PackManifest(string id, int apiVersion, IReadOnlyList<string> disabledSettings)
         {
             Id = id;
             ApiVersion = apiVersion;
+            DisabledSettings = disabledSettings;
         }
 
         public string Id { get; }
 
         public int ApiVersion { get; }
+
+        /// <summary>Settings this pack switches off for every pack, from disableSettings="...". Lower case.</summary>
+        public IReadOnlyList<string> DisabledSettings { get; }
 
         /// <summary>True for a valid pack id: lower case letters, digits and underscores, starting with a letter.</summary>
         public static bool IsValidId(string id) => IdPattern.IsMatch(id);
@@ -88,13 +93,26 @@ namespace LOA.Services.Content
             foreach (var attribute in root.Attributes())
             {
                 var name = attribute.Name.LocalName;
-                if (!attribute.IsNamespaceDeclaration && name != "id" && name != "apiVersion")
+                if (!attribute.IsNamespaceDeclaration && name != "id" && name != "apiVersion" && name != "disableSettings")
                 {
                     issues.Add(new ContentIssue(path, line, $"unknown manifest attribute {name}", isWarning: true));
                 }
             }
 
-            return new PackManifest(id, apiVersion);
+            var disabled = new List<string>();
+            foreach (var setting in SettingFilter.Parse((string?)root.Attribute("disableSettings")))
+            {
+                if (!IsValidId(setting))
+                {
+                    issues.Add(new ContentIssue(path, line, $"disableSettings: \"{setting}\" is not a setting name (lower case letters, digits and underscores), so it was ignored", isWarning: true));
+                }
+                else if (!disabled.Contains(setting))
+                {
+                    disabled.Add(setting);
+                }
+            }
+
+            return new PackManifest(id, apiVersion, disabled);
         }
     }
 }

@@ -162,7 +162,7 @@ namespace LOA.Services.Content
     /// A contract the town board can offer: its type, its texts, how often it comes up and its tiers.
     /// Design: "Quests and story", Contracts.
     /// </summary>
-    public sealed class ContractTemplate
+    public sealed class ContractTemplate : ISettingTagged
     {
         public const int MaxTierLevel = 5;
         public const int MaxParties = 6;

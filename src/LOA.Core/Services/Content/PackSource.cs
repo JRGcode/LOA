@@ -33,11 +33,12 @@ namespace LOA.Services.Content
     /// <summary>A pack that loaded, in load order.</summary>
     public sealed class LoadedPack
     {
-        public LoadedPack(string id, int apiVersion, PackSource source)
+        public LoadedPack(string id, int apiVersion, PackSource source, IReadOnlyList<string>? disabledSettings = null)
         {
             Id = id;
             ApiVersion = apiVersion;
             Source = source;
+            DisabledSettings = disabledSettings ?? Array.Empty<string>();
         }
 
         /// <summary>The pack id from its manifest, which is also the namespace of the ids it adds.</summary>
@@ -46,6 +47,9 @@ namespace LOA.Services.Content
         public int ApiVersion { get; }
 
         public PackSource Source { get; }
+
+        /// <summary>Settings the pack's manifest switches off, from disableSettings="...".</summary>
+        public IReadOnlyList<string> DisabledSettings { get; }
 
         /// <summary>Content files read from the pack, not counting the manifest.</summary>
         public int FileCount { get; internal set; }

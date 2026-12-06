@@ -15,6 +15,9 @@ namespace LOA.Services
         /// <summary>Load LOA content packs from other modules. Off loads only LOA's own content.</summary>
         bool LoadContentPacks { get; }
 
+        /// <summary>Content tagged setting="calradia". Off drops it, for a total conversion with its own world.</summary>
+        bool CalradiaContent { get; }
+
         /// <summary>Bands and camp recruitment. Off closes the camp, hides LOA's band bookkeeping and reopens tavern mercenaries.</summary>
         bool BandsEnabled { get; }
 
@@ -103,6 +106,8 @@ namespace LOA.Services
         public bool LockdownIncludesPrisoners { get; set; } = true;
 
         public bool LoadContentPacks { get; set; } = true;
+
+        public bool CalradiaContent { get; set; } = true;
 
         public bool BandsEnabled { get; set; } = true;
 

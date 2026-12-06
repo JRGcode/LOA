@@ -10,7 +10,7 @@ namespace LOA.Services.Content
     /// A &lt;Decision&gt; (C16): a deliberate action from the camp screen's Decisions tab, as in CK3. It shows its
     /// requirements, cost and effects before the player commits.
     /// </summary>
-    public sealed class DecisionTemplate
+    public sealed class DecisionTemplate : ISettingTagged
     {
         public DecisionTemplate(
             string id,

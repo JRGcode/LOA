@@ -8,7 +8,7 @@ namespace LOA.Services.Content
     /// A kind of band a pack defines: one troop type and the band's full size. Bands in the party are made
     /// from these (Systems/Bands). Design: "Troops and rewards", Unit acquisition.
     /// </summary>
-    public sealed class BandTemplate
+    public sealed class BandTemplate : ISettingTagged
     {
         /// <summary>The value of cultures="any": heroes of every culture can recruit the band.</summary>
         public const string AnyCulture = "any";

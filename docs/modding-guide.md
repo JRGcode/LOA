@@ -10,8 +10,9 @@ Contents:
 4. [Dilemmas (events)](#4-dilemmas-events)
 5. [Camp buildings](#5-camp-buildings)
 6. [Narrative chains: Varek the Exile, step by step](#6-narrative-chains-varek-the-exile-step-by-step)
-7. [Testing your content](#7-testing-your-content)
-8. [Reference: stats, conditions and effects](#8-reference-stats-conditions-and-effects)
+7. [Using LOA in a total conversion](#7-using-loa-in-a-total-conversion)
+8. [Testing your content](#8-testing-your-content)
+9. [Reference: stats, conditions and effects](#9-reference-stats-conditions-and-effects)
 
 ## 1. Make a content pack
 
@@ -68,7 +69,7 @@ Folders and file names inside `ModuleData/LOA` are up to you. LOA reads every `.
 - **Ids.** Every id is `namespace:name` in lower case with underscores: `mypack:silver_horn`. Your pack can only add ids in its own namespace. Once your pack is released, never change an id: saves store them.
 - **Text.** Player-facing text has a text id so it can be translated: `title="{=mypack_horn_title}The Silver Horn"`. The part between `{=` and `}` must be unique across all mods. Start it with your pack id. The easy artifact format adds text ids for you.
 - **Game references.** Refer to game objects by their string id: `town:town_S5` (Tyal), `culture:sturgia`, `clan:mountain_bandits`, a skill such as `Charm`. Never by display name.
-- **Setting.** Content that depends on Calradia's map, towns or cultures carries `setting="calradia"`, so total conversions with their own map can switch it off.
+- **Setting.** Content that depends on Calradia's map, towns, cultures or troops carries `setting="calradia"`, so total conversions with their own world can switch it off (see [section 7](#7-using-loa-in-a-total-conversion)).
 - **Troops from a DLC or another mod.** A `<Band>` whose troop is missing from the game is skipped with an error in LOA's log. Add `optional="true"` when the troop only exists with a DLC or another mod, and the band is skipped quietly in a game without it. LOA's own Nord bands (`bands/nord.xml`) and the other War Sails troops' bands (`bands/war_sails.xml`) do this, because those troops come with the War Sails DLC.
 - **Every game troop has a band.** Besides each culture's recruitable bands, LOA ships a locked band (`recruitable="false"`) for every other soldier in the game: recruits, noble lines, militia, caravan crews, mercenaries (`bands/mercenaries.xml`), bandits (`bands/bandits.xml`), minor factions (`bands/minor_factions.xml`) and War Sails troops. They're ids you can unlock with `unlock_band` or give as rewards, so your pack doesn't need to define them again.
 - **Replacing someone else's content.** Give the same id in a pack that loads later. Most types are replaced whole. Add `mode="remove"` and only the id to take something out. Reward tables and artifact name lists also take `mode="merge"`, which adds entries instead.
@@ -646,7 +647,91 @@ Put nicknames inside `<Adventurers>`. Include `culture` to use the name for that
           name="{=mypack_company_grey_lances}The Grey Lances" />
 ```
 
-## 7. Testing your content
+## 7. Using LOA in a total conversion
+
+An overhaul with its own world, such as a Middle-earth conversion, can keep LOA's systems and switch off everything written for Calradia. The systems are bands, the camp, contracts, events, decisions, artifacts, starts and NPC adventurers.
+
+### 7.1 Switch Calradia off
+
+Add `disableSettings` to your pack's manifest:
+
+```xml
+<LoaPack id="lotr" apiVersion="1" disableSettings="calradia" />
+```
+
+Players can do the same without a pack: **Mod Options → Life of Adventure → Content packs → Calradia content**.
+
+Once every pack has loaded:
+
+- Every definition tagged `setting="calradia"` is dropped, whichever pack it came from.
+- Anything that needs a dropped definition is dropped too. Examples: an event whose option starts a dropped chain, a chain that a dropped decision opens, a contract whose party was dropped, a scripted effect that fires a dropped event.
+- A list of choices loses only the dropped choices: a start's band and artifact offers, a random start's culture bands, and reward table entries.
+- Content with no setting stays.
+- LOA's log has one line that names the settings switched off, who switched them off, and every id dropped. Nothing dropped this way is logged as an error.
+
+The filter looks at the version of each id that won. If your pack replaces a tagged id with your own untagged version, or one tagged with your own setting, your version stays.
+
+### 7.2 What LOA drops, and what stays
+
+| Dropped with Calradia off | Why |
+| --- | --- |
+| Every band, recruitable and locked | They are Calradian troops |
+| The `<CultureNames>` lists and NPC company nicknames | Calradian cultures |
+| 16 spawns: bandits, raiders, Varek's foes | Calradian bandit clans and troops |
+| 11 culture-themed artifacts, such as `loa:oak_standard` and `loa:senate_seal` | Calradian lore |
+| 65 events: culture town events, Varek's story, the oathbreaker chain, the roadside ambush | Calradian places and peoples |
+| 25 decisions: culture drills, culture restorations, the Sword Sisters | Calradian cultures and lore |
+| 3 chains and the Varek start | Varek's story is set in Sturgia |
+| 11 of the 18 contracts | Their parties are Calradian bandits (see 7.3) |
+
+What stays:
+
+- The custom start, with its purposes and common artifacts.
+- Camp buildings, purposes and officers.
+- 7 contracts: supply run, clear hideout, the four war contracts, and smuggling.
+- The setting-free events and decisions, including founding a realm.
+- Traits, secrets, dialogues and every condition and effect.
+
+### 7.3 Put your own world back
+
+- **Bands.** Add `<Band>`s for your troops, with `cultures=` naming your culture ids. Nothing recruits in the camp until you do.
+- **Contracts.** Each contract below keeps working if your pack replaces its spawn with your own version. Use the same id, and your troops and bandit clan:
+
+  | Contract | Spawn ids to replace |
+  | --- | --- |
+  | `loa:clear_the_road` | `loa:road_raiders` |
+  | `loa:restore_order`, `loa:gang_war` | `loa:town_thugs` |
+  | `loa:defend_villages` | `loa:village_raiders` |
+  | `loa:hunt_bandits` | `loa:bandit_gang` |
+  | `loa:escort_caravan`, `loa:transport_goods` | `loa:caravan_raiders` |
+  | `loa:bounty_hunt` | `loa:outlaw_band` |
+  | `loa:deliver_missive`, `loa:escort_person` | `loa:missive_interceptors` |
+  | `loa:spirit_away` | `loa:bounty_riders` |
+
+  ```xml
+  <Spawns>
+    <Spawn id="loa:road_raiders" behaviour="patrol" clan="clan:lotr_orc_raiders" strength="0.5" min="8" max="60"
+           radius="4" lifetime="14" tracked="true" setting="middle_earth"
+           name="{=lotr_spawn_road_raiders}Orc raiders">
+      <Troop id="troop:lotr_orc_warrior" />
+    </Spawn>
+  </Spawns>
+  ```
+
+- **Rewards.** Contract reward tables lose their Calradian bands and artifacts. Add yours with `mode="merge"` on `loa:contract_small`, `loa:contract_medium` and `loa:contract_large`.
+- **The custom start.** It keeps its purposes and artifacts but loses its band offers. Replace `loa:custom_adventurer` with a copy that offers your bands.
+- **Names.** Add `<CultureNames>` and `<Nickname>`s for your cultures, so companies get names from your world.
+- **Tag your own content.** Give your world-specific content a setting of its own, such as `setting="middle_earth"`. Then a pack combining yours with another overhaul can switch it off the same way.
+
+### 7.4 Calradian defaults in the code
+
+The code holds a few Calradian names. Each one does nothing harmful in another world:
+
+- A `<Spawn>` with no `clan` uses `clan:looters`. If your world has no looters clan, that spawn fails with a message in the log, so set `clan=` on your spawns.
+- The start screen names Calradia's cultures in text. Other cultures show their id, tidied up.
+- `loa.restoration` with no culture lists only the Calradian cultures your world has. Name your own culture to see it.
+
+## 8. Testing your content
 
 1. **Check the XML** before you start the game. From a clone of the LOA repo:
 
@@ -673,7 +758,7 @@ Put nicknames inside `<Adventurers>`. Include `culture` to use the name for that
 | `loa.chains` | Lists running chains and their stages |
 | `loa.bonuses` | Lists every active bonus and its source |
 
-## 8. Reference: stats, conditions and effects
+## 9. Reference: stats, conditions and effects
 
 ### Stats
 

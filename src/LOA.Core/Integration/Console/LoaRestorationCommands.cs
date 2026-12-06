@@ -28,7 +28,15 @@ namespace LOA.Integration.Console
                 return "Restorations are not set up. Load a campaign first.";
             }
 
-            var cultures = args != null && args.Count > 0 ? new[] { RestorationService.Normalize(args[0]) } : MainCultures;
+            // With no culture named, list Calradia's that this world has: an overhaul with its own cultures has none of them.
+            var cultures = args != null && args.Count > 0
+                ? new[] { RestorationService.Normalize(args[0]) }
+                : MainCultures.Where(restoration.World.CultureExists).ToArray();
+            if (cultures.Length == 0)
+            {
+                return "None of Calradia's cultures are in this world. Name one: loa.restoration <culture>.";
+            }
+
             var text = new StringBuilder($"Culture restorations {(restoration.Enabled ? "on" : "off")}.");
             foreach (var culture in cultures)
             {

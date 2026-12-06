@@ -112,7 +112,7 @@ namespace LOA.Services.Content
     }
 
     /// <summary>An &lt;Adventurer&gt;: a named NPC adventurer from a content pack.</summary>
-    public sealed class NamedAdventurerTemplate
+    public sealed class NamedAdventurerTemplate : ISettingTagged
     {
         public NamedAdventurerTemplate(string id, string name, string? companyName, string? culture, string goal, string? spawnNear, bool unique,
             int gold, string? setting, IReadOnlyList<AdventurerBandTemplate> bands, int line, string file)

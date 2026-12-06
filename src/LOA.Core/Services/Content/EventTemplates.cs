@@ -244,7 +244,7 @@ namespace LOA.Services.Content
     }
 
     /// <summary>An &lt;Event&gt;: a CK3-style pop-up with a story and 1 to 4 options (C15).</summary>
-    public sealed class EventTemplate
+    public sealed class EventTemplate : ISettingTagged
     {
         public EventTemplate(
             string id,

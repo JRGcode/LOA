@@ -78,7 +78,7 @@ namespace LOA.Services.Content
     /// A weighted reward table that contracts (and later events and decisions) name. A pick draws three
     /// different entries from it. Higher contract tiers name better tables.
     /// </summary>
-    public sealed class RewardTable
+    public sealed class RewardTable : ISettingTagged
     {
         public RewardTable(string id, IReadOnlyList<RewardEntry> entries, string? setting, string file, int line)
         {
@@ -91,7 +91,8 @@ namespace LOA.Services.Content
 
         public string Id { get; }
 
-        public IReadOnlyList<RewardEntry> Entries { get; }
+        /// <summary>The entries. A switched-off setting removes those naming a band or artifact it dropped.</summary>
+        public IReadOnlyList<RewardEntry> Entries { get; internal set; }
 
         public string? Setting { get; }
 

@@ -70,7 +70,7 @@ namespace LOA.Services.Content
     /// <summary>
     /// A &lt;Dialogue&gt; (C22): a tree of nodes that plays live in a conversation or as pages of the event window.
     /// </summary>
-    public sealed class DialogueTemplate
+    public sealed class DialogueTemplate : ISettingTagged
     {
         public DialogueTemplate(string id, string title, string? art, string? icon, string speaker, string start, string entry, string? entryText,
             string? setting, ICondition? entryIf, IReadOnlyDictionary<string, DialogueNodeTemplate> nodes, IReadOnlyList<ScriptReference> references)

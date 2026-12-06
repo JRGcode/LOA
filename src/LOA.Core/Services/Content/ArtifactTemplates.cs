@@ -158,7 +158,7 @@ namespace LOA.Services.Content
     /// A kind of artifact, such as a helm or a war banner: the slot it fills, the noun its generated names end
     /// with, and the bonuses it can roll.
     /// </summary>
-    public sealed class ArtifactTypeTemplate
+    public sealed class ArtifactTypeTemplate : ISettingTagged
     {
         public ArtifactTypeTemplate(string id, string slot, string? name, string? noun, string? art, IReadOnlyList<ArtifactRoll> rolls, string? setting, string file, int line,
             float value = 1f, string? illustriousDescription = null, IReadOnlyList<ArtifactLore>? illustriousLore = null)
@@ -249,7 +249,7 @@ namespace LOA.Services.Content
     /// its own bonuses if it lists any. Without one, each grant makes a new artifact with a generated name and
     /// rolled bonuses.
     /// </summary>
-    public sealed class ArtifactTemplate
+    public sealed class ArtifactTemplate : ISettingTagged
     {
         public ArtifactTemplate(string id, string typeId, ArtifactRarity rarity, string? culture, string? name, string? description, string? item, string? art,
             IReadOnlyList<CampModifier> bonuses, string? setting, string file, int line, string? story = null)

@@ -18,6 +18,8 @@ namespace LOA.Integration.Settings
 
         public bool LoadContentPacks => Current.LoadContentPacks;
 
+        public bool CalradiaContent => Current.CalradiaContent;
+
         public bool BandsEnabled => Current.BandsEnabled;
 
         public bool CampScreenEnabled => Current.CampScreenEnabled;

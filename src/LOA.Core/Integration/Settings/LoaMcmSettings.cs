@@ -39,6 +39,11 @@ namespace LOA.Integration.Settings
         [SettingPropertyGroup("{=loa_settings_group_content}Content packs", GroupOrder = 1)]
         public bool LoadContentPacks { get; set; } = true;
 
+        [SettingPropertyBool("{=loa_settings_calradia_content}Calradia content", Order = 1, RequireRestart = false,
+            HintText = "{=loa_settings_calradia_content_hint}Events, bands, starts and other content written for Calradia's towns, cultures and troops. Switch it off for a total conversion with its own world; LOA's systems and its setting-free content stay. An overhaul's content pack can also switch it off. Takes effect at the next campaign start or loa.reload.")]
+        [SettingPropertyGroup("{=loa_settings_group_content}Content packs", GroupOrder = 1)]
+        public bool CalradiaContent { get; set; } = true;
+
         [SettingPropertyBool("{=loa_settings_bands_camp}Bands and camp recruitment", Order = 0, RequireRestart = false,
             HintText = "{=loa_settings_bands_camp_hint}Troops come in bands, recruited and refilled from your camp (press X on the map), in place of tavern mercenaries for adventurers. Off closes the camp and brings tavern mercenaries back; troops already in the party stay.")]
         [SettingPropertyGroup("{=loa_settings_group_bands}Bands", GroupOrder = 2)]

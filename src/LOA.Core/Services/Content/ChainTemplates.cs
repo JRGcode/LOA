@@ -225,7 +225,7 @@ namespace LOA.Services.Content
     }
 
     /// <summary>A &lt;Chain&gt; (C17): an authored, multi-stage story that ends in a written outcome.</summary>
-    public sealed class ChainTemplate
+    public sealed class ChainTemplate : ISettingTagged
     {
         public ChainTemplate(
             string id,
