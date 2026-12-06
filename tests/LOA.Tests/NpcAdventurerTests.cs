@@ -159,6 +159,10 @@ namespace LOA.Tests
 
         public void SetProfile(string heroId, NpcProfile profile) => Profiles[heroId] = profile;
 
+        public List<string> WarRefreshed { get; } = new List<string>();
+
+        public void RefreshWarWithPlayer(string clanId) => WarRefreshed.Add(clanId);
+
         public void Remove(string heroId, string clanId, string partyId)
         {
             Removed.Add(heroId);
@@ -817,6 +821,51 @@ namespace LOA.Tests
             Assert.Equal(_state.NextId, loaded.NextId);
         }
 
+        [Fact]
+        public void HostilitySavesAndLoadsAndOldSavesLoadAtPeace()
+        {
+            var service = Service();
+            var hostile = SpawnHunter(service);
+            var friendly = SpawnHunter(service);
+            Assert.True(service.SetHostileToPlayer(hostile, true, out var reason), reason);
+            var lines = _state.Save();
+            Assert.Contains("H|" + hostile.Id, lines);
+
+            var loaded = new NpcAdventurerState();
+            loaded.Load(lines);
+            Assert.True(loaded.Find(hostile.Id)!.HostileToPlayer);
+            Assert.False(loaded.Find(friendly.Id)!.HostileToPlayer);
+
+            var old = new NpcAdventurerState();
+            old.Load(lines.Where(l => !l.StartsWith("H|", StringComparison.Ordinal)));
+            Assert.False(old.Find(hostile.Id)!.HostileToPlayer);
+        }
+
+        [Fact]
+        public void AHostileCompanyIsAtWarCantBeHiredAndPeaceComesWithTheSwitchOff()
+        {
+            var service = Service();
+            var company = SpawnHunter(service, men: 20);
+            Assert.True(service.Hire(company, free: true, out _));
+            Assert.False(service.IsHostileToPlayer(company.ClanId));
+
+            Assert.True(service.SetHostileToPlayer(company, true, out var reason), reason);
+            Assert.True(service.IsHostileToPlayer(company.ClanId));
+            Assert.Null(service.Hired);
+            Assert.False(_world.Parties[company.PartyId].Following);
+            Assert.Equal(new[] { company.ClanId }, _world.WarRefreshed);
+            Assert.False(service.CanHire(company, out reason));
+            Assert.Contains("war", reason);
+            Assert.False(service.SetHostileToPlayer(company, true, out _));
+
+            Assert.False(Service(enabled: false).IsHostileToPlayer(company.ClanId));
+
+            Assert.True(service.SetHostileToPlayer(company, false, out reason), reason);
+            Assert.False(service.IsHostileToPlayer(company.ClanId));
+            Assert.Equal(2, _world.WarRefreshed.Count);
+            Assert.True(service.CanHire(company, out reason), reason);
+        }
+
         // ----- Conditions and effects -----
 
         private ScriptContext ScriptContextFor(ScriptTestKit kit, NpcAdventurerService service)
@@ -833,6 +882,33 @@ namespace LOA.Tests
             Assert.True(kit.Check("<Condition type=\"npc_adventurers_enabled\"/>", ScriptContextFor(kit, Service())).Passed);
             Assert.False(kit.Check("<Condition type=\"npc_adventurers_enabled\"/>", ScriptContextFor(kit, Service(enabled: false))).Passed);
             Assert.False(kit.Check("<Condition type=\"npc_adventurers_enabled\"/>", kit.Context()).Passed);
+        }
+
+        [Fact]
+        public void ANamedAdventurersCompanyCanBeGivenATown()
+        {
+            var set = Load("<Adventurer id=\"a:aldric\" name=\"{=t_a}Aldric\" company=\"{=t_ac}Aldric's Lances\" culture=\"vlandia\" goal=\"a:hunter\">"
+                + "<Band template=\"a:vlandian_footman\"/></Adventurer>");
+            var service = Service(set);
+            var kit = new ScriptTestKit();
+            var settlements = new FakeSettlementWorld();
+            var context = ScriptContextFor(kit, service);
+            context.Settlements = settlements;
+            context.SetSettlementScope("town", "town_a");
+            const string Give = "<Effect type=\"change_settlement_owner\" adventurer=\"a:aldric\"/>";
+            const string Held = "<Condition type=\"settlement_owner_is\" adventurer=\"a:aldric\"/>";
+
+            Assert.Contains("leads no company now", kit.Effect(Give)!.Apply(context).Message);
+            Assert.False(kit.Check(Held, context).Passed);
+
+            var aldric = service.Spawn("a:aldric").Company!;
+            settlements.HeroClan = h => h == aldric.HeroId ? aldric.ClanId : null;
+            Assert.Same(aldric, service.FindNamed("a:aldric"));
+            Assert.Equal("{=t_ac}Aldric's Lances", service.NamedCompanyName("a:aldric"));
+
+            Assert.True(kit.Effect(Give)!.Apply(context).Applied);
+            Assert.Equal(aldric.ClanId, settlements.Owners["town_a"]);
+            Assert.True(kit.Check(Held, context).Passed);
         }
 
         [Fact]
@@ -903,6 +979,59 @@ namespace LOA.Tests
             var kit = new ScriptTestKit();
             kit.Effect("<Effect type=\"hire_npc_adventurer\" free=\"maybe\"/>");
             Assert.Contains(kit.Issues, i => i.Message.Contains("free"));
+        }
+
+        [Fact]
+        public void HostileEffectPutsANamedCompanyAtWarAndCanEndIt()
+        {
+            var set = Load("<Adventurer id=\"a:aldric\" name=\"{=t_a}Aldric\" company=\"{=t_ac}Aldric's Lances\" goal=\"a:hunter\"/>");
+            var service = Service(set);
+            var kit = new ScriptTestKit();
+            var context = ScriptContextFor(kit, service);
+            var war = kit.Effect("<Effect type=\"set_npc_adventurer_hostile\" adventurer=\"a:aldric\"/>")!;
+            var peace = kit.Effect("<Effect type=\"set_npc_adventurer_hostile\" adventurer=\"a:aldric\" hostile=\"false\"/>")!;
+            Assert.Empty(kit.Issues);
+
+            Assert.Contains("leads no company now", war.Apply(context).Message);
+            var aldric = service.Spawn("a:aldric").Company!;
+            Assert.True(war.Apply(context).Applied);
+            Assert.True(aldric.HostileToPlayer);
+            Assert.False(war.Apply(context).Applied);
+            Assert.True(peace.Apply(context).Applied);
+            Assert.False(aldric.HostileToPlayer);
+
+            var line = ((IDescribedScript)war).Describe(context)!;
+            Assert.False(line.IsGood);
+            Assert.Equal("@company:a:aldric", line.Variables["COMPANY"]);
+            Assert.True(((IDescribedScript)peace).Describe(context)!.IsGood);
+            Assert.False(war.Apply(kit.Context()).Applied);
+        }
+
+        [Fact]
+        public void HostileEffectFindsTheCompanyOfTheHeroInTheScope()
+        {
+            var kit = new ScriptTestKit();
+            var service = Service();
+            var company = SpawnHunter(service);
+            kit.World.Heroes.Add(company.HeroId);
+            var context = ScriptContextFor(kit, service);
+            context.SetScope("rival", company.HeroId);
+            var effect = kit.Effect("<Effect type=\"set_npc_adventurer_hostile\" scope=\"rival\"/>")!;
+            Assert.True(effect.Apply(context).Applied);
+            Assert.True(company.HostileToPlayer);
+            Assert.Equal("@scope:rival", ((IDescribedScript)effect).Describe(context)!.Variables["HERO"]);
+            Assert.False(kit.Effect("<Effect type=\"set_npc_adventurer_hostile\" scope=\"root\"/>")!.Apply(context).Applied);
+        }
+
+        [Theory]
+        [InlineData("<Effect type=\"set_npc_adventurer_hostile\"/>", "adventurer or scope")]
+        [InlineData("<Effect type=\"set_npc_adventurer_hostile\" adventurer=\"a:x\" scope=\"rival\"/>", "adventurer or scope")]
+        [InlineData("<Effect type=\"set_npc_adventurer_hostile\" adventurer=\"a:x\" hostile=\"maybe\"/>", "hostile")]
+        public void HostileEffectReportsBadArguments(string xml, string expected)
+        {
+            var kit = new ScriptTestKit();
+            kit.Effect(xml);
+            Assert.Contains(kit.Issues, i => i.Message.Contains(expected));
         }
 
         [Fact]

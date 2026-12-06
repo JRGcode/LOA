@@ -17,7 +17,8 @@ namespace LOA.Adapters
     /// way vanilla incidents give trait XP), ChangeRelationAction.ApplyPlayerRelation, Settlement.cs (Find, Notables,
     /// OwnerClan) and Clan.Companions.
     /// </summary>
-    internal sealed partial class CampaignHeroes : IHeroWorld, IEncounterHeroWorld, LOA.Systems.Decisions.ICompanionSearchWorld
+    internal sealed partial class CampaignHeroes : IHeroWorld, IHeroFamilyWorld, IHeroAgeWorld, IHeroTraitWorld,
+        IEncounterHeroWorld, LOA.Systems.Decisions.ICompanionSearchWorld
     {
         public int GetTraitLevel(string heroId, string trait)
         {
@@ -33,6 +34,27 @@ namespace LOA.Adapters
             {
                 TraitLevelingHelper.OnIncidentResolved(traitObject, xp);
             }
+        }
+
+        public bool ShiftPlayerTraitLevel(string trait, int direction)
+        {
+            var traitObject = Trait(trait);
+            var campaign = Campaign.Current;
+            if (traitObject == null || campaign == null || Hero.MainHero == null)
+            {
+                return false;
+            }
+
+            var level = Hero.MainHero.GetTraitLevel(traitObject);
+            var target = Math.Max(traitObject.MinValue, Math.Min(traitObject.MaxValue, level + direction));
+            if (level == target)
+            {
+                return false;
+            }
+
+            var targetXp = campaign.Models.CharacterDevelopmentModel.GetTraitXpRequiredForTraitLevel(traitObject, target);
+            TraitLevelingHelper.OnIncidentResolved(traitObject, targetXp - campaign.PlayerTraitDeveloper.GetPropertyValue(traitObject));
+            return Hero.MainHero.GetTraitLevel(traitObject) != level;
         }
 
         public int GetRelationWithPlayer(string heroId)
@@ -87,7 +109,12 @@ namespace LOA.Adapters
                     heroes = (Hero.AllAliveHeroes ?? Enumerable.Empty<Hero>()).Where(h => h.IsNotable);
                     break;
                 default:
-                    return Array.Empty<string>();
+                    // Letters can reach relatives outside the party, including children who are not active heroes yet.
+                    return FamilyCandidates(Hero.MainHero, pick)
+                        .Where(h => h != Hero.MainHero && h.IsAlive && !h.IsPrisoner)
+                        .Distinct()
+                        .Select(h => h.StringId)
+                        .ToList();
             }
 
             return heroes
@@ -95,6 +122,46 @@ namespace LOA.Adapters
                 .Select(h => h.StringId)
                 .ToList();
         }
+
+        public bool IsFamilyOfPlayer(string heroId)
+        {
+            var player = Hero.MainHero;
+            var hero = CampaignContracts.FindHero(heroId);
+            if (player == null || hero == null || hero == player)
+            {
+                return false;
+            }
+
+            var playerParents = Parents(player).ToArray();
+            var heroParents = Parents(hero).ToArray();
+            return player.Spouse == hero || playerParents.Contains(hero) || heroParents.Contains(player)
+                || playerParents.Intersect(heroParents).Any()
+                || playerParents.SelectMany(Parents).Contains(hero) || heroParents.SelectMany(Parents).Contains(player);
+        }
+
+        private static IEnumerable<Hero> FamilyCandidates(Hero player, string pick)
+        {
+            switch (pick)
+            {
+                case HeroPicks.Mother: return new[] { player.Mother }.OfType<Hero>();
+                case HeroPicks.Father: return new[] { player.Father }.OfType<Hero>();
+                case HeroPicks.Sister:
+                case HeroPicks.Brother:
+                    return Parents(player).SelectMany(h => h.Children).Where(h => h.IsFemale == (pick == HeroPicks.Sister));
+                case HeroPicks.Daughter:
+                case HeroPicks.Son:
+                    return player.Children.Where(h => h.IsFemale == (pick == HeroPicks.Daughter));
+                case HeroPicks.Granddaughter:
+                case HeroPicks.Grandson:
+                    return player.Children.SelectMany(h => h.Children).Where(h => h.IsFemale == (pick == HeroPicks.Granddaughter));
+                default: return Enumerable.Empty<Hero>();
+            }
+        }
+
+        private static IEnumerable<Hero> Parents(Hero hero) => new[] { hero.Mother, hero.Father }.OfType<Hero>();
+
+        public int? AgeInYears(string heroId) => CampaignContracts.FindHero(heroId) is Hero hero
+            ? (int)Math.Floor(hero.Age) : (int?)null;
 
         public int? WandererHirePrice(string heroId) => RecruitableWanderer(heroId) is Hero hero
             ? Campaign.Current.Models.CompanionHiringPriceCalculationModel.GetCompanionHiringPrice(hero) : null;

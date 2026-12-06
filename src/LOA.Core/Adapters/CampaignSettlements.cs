@@ -1,7 +1,10 @@
 using System;
 using System.Linq;
+using LOA.Services;
 using LOA.Services.Scripting;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Encounters;
+using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 
@@ -12,11 +15,31 @@ namespace LOA.Adapters
     /// Militia, BoundVillages, IsRaided, IsUnderRaid, MapFaction, GatePosition), Town.cs (Security and Loyalty, kept
     /// 0 to 100 by their setters; Prosperity, kept at 0 or more; FoodStocksUpperLimit), Fief.cs (FoodStocks),
     /// Village.cs (Hearth), MobileParty.AllBanditParties and Position, IFaction.IsAtWarWith, Kingdom.All, and
-    /// Hero.cs (IsNotable, Power, AddPower, which doesn't stop at 0).
+    /// Hero.cs (IsNotable, Power, AddPower, which doesn't stop at 0). Owners: Settlement.IsFortification, OwnerClan and
+    /// SiegeEvent, Clan.FindFirst, Leader and IsEliminated, Hero.Clan and IsAlive, and
+    /// ChangeOwnerOfSettlementAction.ApplyByGift, which moves the town's villages with it, gives it a garrison if it has
+    /// none, removes its governor and fires OnSettlementOwnerChanged (as CampaignRestoration hands out fiefs).
     /// </summary>
     internal sealed class CampaignSettlements : ISettlementWorld
     {
         public bool SettlementExists(string settlementId) => CampaignContracts.FindSettlement(settlementId) != null;
+
+        public string? TownCultureId(string settlementId)
+        {
+            var settlement = CampaignContracts.FindSettlement(settlementId);
+            return settlement?.IsTown == true ? settlement.Culture?.StringId : null;
+        }
+
+        // PlayerTownVisitCampaignBehavior.cs uses the same wait menu for towns and castles in 1.5.7.
+        internal static string? WaitingTownId()
+        {
+            var settlement = MobileParty.MainParty?.CurrentSettlement;
+            return settlement?.IsTown == true && !settlement.IsUnderSiege
+                && PlayerEncounter.Current?.IsPlayerWaiting == true
+                && Campaign.Current?.CurrentMenuContext?.GameMenu?.StringId == "town_wait_menus"
+                ? settlement.StringId
+                : null;
+        }
 
         public bool TryGetStat(string settlementId, SettlementStat stat, out float value)
         {
@@ -135,5 +158,70 @@ namespace LOA.Adapters
             hero.AddPower(Math.Max(-hero.Power, amount));
             return true;
         }
+
+        public string? OwnerClanId(string settlementId)
+        {
+            var settlement = CampaignContracts.FindSettlement(settlementId);
+            return settlement != null && settlement.IsFortification ? settlement.OwnerClan?.StringId : null;
+        }
+
+        public string? ClanLeaderId(string clanId)
+        {
+            var clan = FindClan(clanId);
+            return clan == null || clan.IsEliminated || clan.Leader == null || !clan.Leader.IsAlive ? null : clan.Leader.StringId;
+        }
+
+        public bool ChangeOwner(string settlementId, string heroId, out string reason)
+        {
+            try
+            {
+                var settlement = CampaignContracts.FindSettlement(settlementId);
+                if (settlement == null || !settlement.IsFortification)
+                {
+                    reason = $"{settlementId} is not a town or castle";
+                    return false;
+                }
+
+                var hero = CampaignContracts.FindHero(heroId);
+                if (hero == null || !hero.IsAlive)
+                {
+                    reason = $"{heroId} is not a living hero";
+                    return false;
+                }
+
+                if (hero.Clan == null || hero.Clan.IsEliminated)
+                {
+                    reason = $"{heroId} has no clan to hold {settlementId}";
+                    return false;
+                }
+
+                if (settlement.OwnerClan == hero.Clan)
+                {
+                    reason = $"{hero.Clan.StringId} already holds {settlementId}";
+                    return false;
+                }
+
+                if (settlement.SiegeEvent != null)
+                {
+                    reason = $"{settlementId} is under siege";
+                    return false;
+                }
+
+                var before = settlement.OwnerClan?.StringId ?? "nobody";
+                ChangeOwnerOfSettlementAction.ApplyByGift(settlement, hero);
+                LoaLog.Info("Scripts", $"{settlementId} passed from {before} to {hero.Clan.StringId} ({heroId})");
+                reason = string.Empty;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error("Scripts", $"Could not give {settlementId} to {heroId}", ex);
+                reason = ex.Message;
+                return false;
+            }
+        }
+
+        private static Clan? FindClan(string clanId) =>
+            Campaign.Current == null || string.IsNullOrEmpty(clanId) ? null : Clan.FindFirst(c => c.StringId == clanId);
     }
 }

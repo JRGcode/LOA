@@ -29,6 +29,10 @@ namespace LOA.Tests
             ["Options"] = "CreatorOptionVM",
             ["CultureLines"] = "CreatorLineVM",
             ["Lines"] = "CreatorLineVM",
+            ["SummaryLines"] = "CreatorLineVM",
+            ["TraitOptions"] = "CreatorOptionVM",
+            ["PickedTraits"] = "CreatorOptionVM",
+            ["AddTraitHint"] = "HintViewModel",
             ["Attributes"] = "CreatorAttributeVM",
             ["Skills"] = "CreatorSkillVM",
             ["Towns"] = "CreatorTownVM",
@@ -107,8 +111,10 @@ namespace LOA.Tests
         public void TheStatButtonsAreTheClearGoldOnesAndPassTheirStateOn()
         {
             var steps = Prefab().Descendants("ButtonWidget").Where(e => (string?)e.Attribute("Brush") == "CC.Step").ToList();
-            // Six stat buttons and three dice (name, clan name, banner).
-            Assert.Equal(9, steps.Count);
+            // Six stat buttons, three dice (name, clan name, banner) and the trait blade's "+" and close.
+            Assert.Equal(11, steps.Count);
+            Assert.Equal(new[] { "ExecuteToggleTraitBlade", "ExecuteCloseTraitBlade" },
+                steps.Select(b => (string?)b.Attribute("Command.Click")).Where(c => c != null && c.Contains("TraitBlade")));
             Assert.Equal(new[] { "ExecuteRandomName", "ExecuteRandomClanName", "ExecuteRandomBanner" },
                 steps.Select(b => (string?)b.Attribute("Command.Click")).Where(c => c != null && c.StartsWith("ExecuteRandom", StringComparison.Ordinal)));
             Assert.All(steps, b => Assert.Equal("true", (string?)b.Attribute("UpdateChildrenStates")));

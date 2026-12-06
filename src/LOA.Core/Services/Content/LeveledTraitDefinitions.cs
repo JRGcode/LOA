@@ -21,7 +21,10 @@ namespace LOA.Services.Content
     public sealed class LeveledTraitTemplate
     {
         public LeveledTraitTemplate(string id, string name, string text, string? art, string? fallbackArt,
-            IReadOnlyCollection<ContractType> contractTypes, int contractsPerAward, int contractXp, IReadOnlyList<LeveledTraitLevel> levels)
+            IReadOnlyCollection<ContractType> contractTypes, int contractsPerAward, int contractXp, IReadOnlyList<LeveledTraitLevel> levels,
+            bool criminalContracts = false, bool mystery = false, bool commander = false,
+            IReadOnlyDictionary<string, int>? proofs = null, string? blockedBy = null, string? masteryDeed = null, int masteryCount = 0,
+            string? masteryHint = null)
         {
             Id = id;
             Name = name;
@@ -32,6 +35,14 @@ namespace LOA.Services.Content
             ContractsPerAward = contractsPerAward;
             ContractXp = contractXp;
             Levels = levels;
+            CriminalContracts = criminalContracts;
+            Mystery = mystery;
+            Commander = commander;
+            Proofs = proofs ?? new Dictionary<string, int>();
+            BlockedBy = blockedBy;
+            MasteryDeed = masteryDeed;
+            MasteryCount = masteryCount;
+            MasteryHint = masteryHint;
         }
 
         public string Id { get; }
@@ -43,6 +54,14 @@ namespace LOA.Services.Content
         public int ContractsPerAward { get; }
         public int ContractXp { get; }
         public IReadOnlyList<LeveledTraitLevel> Levels { get; }
+        public bool CriminalContracts { get; }
+        public bool Mystery { get; }
+        public bool Commander { get; }
+        public IReadOnlyDictionary<string, int> Proofs { get; }
+        public string? BlockedBy { get; }
+        public string? MasteryDeed { get; }
+        public int MasteryCount { get; }
+        public string? MasteryHint { get; }
     }
 
     internal static class LeveledTraitDefinitions
@@ -52,6 +71,7 @@ namespace LOA.Services.Content
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
             "id", "mode", "name", "text", "art", "fallbackArt", "contractTypes", "contractsPerAward", "contractXp",
+            "criminalContracts", "mystery", "commander", "proofs", "blockedBy", "masteryDeed", "masteryCount", "masteryHint",
         };
 
         public static void Load(XElement element, string file, LoadedPack pack, ContentSet set)
@@ -100,6 +120,36 @@ namespace LOA.Services.Content
 
             var perAward = EventDefinitions.Int(element, "contractsPerAward", 4, 1, 1000, where, file, line, issues);
             var contractXp = EventDefinitions.Int(element, "contractXp", 30, 1, 100000, where, file, line, issues);
+            var criminal = ReadBool(element, "criminalContracts", where, file, line, issues);
+            var mystery = ReadBool(element, "mystery", where, file, line, issues);
+            var commander = ReadBool(element, "commander", where, file, line, issues);
+            var blockedBy = EventDefinitions.Attr(element, "blockedBy");
+            if (blockedBy != null && (!ContentIds.IsValid(blockedBy) || blockedBy == id))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: blockedBy must name a different trait id"));
+            }
+            var proofs = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var token in (EventDefinitions.Attr(element, "proofs") ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
+            {
+                var parts = token.Split(':');
+                if (parts.Length != 2 || !ScopeNames.IsValid(parts[0]) || !int.TryParse(parts[1], out var count)
+                    || count < 0 || count > 20 || proofs.ContainsKey(parts[0]))
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where}: invalid or repeated proof \"{token}\". Use name:count (0–20)"));
+                    continue;
+                }
+
+                proofs.Add(parts[0], count);
+            }
+
+            var masteryDeed = EventDefinitions.Attr(element, "masteryDeed");
+            var masteryCount = EventDefinitions.Int(element, "masteryCount", 0, 0, 20, where, file, line, issues);
+            var masteryHint = EventDefinitions.Attr(element, "masteryHint");
+            if ((masteryDeed != null && (!proofs.ContainsKey(masteryDeed) || masteryCount < 1))
+                || (masteryDeed == null && masteryCount != 0))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: mastery requires a deed from proofs and a positive masteryCount"));
+            }
             var levels = new List<LeveledTraitLevel>();
             foreach (var child in element.Elements())
             {
@@ -126,7 +176,28 @@ namespace LOA.Services.Content
             }
 
             return new LeveledTraitTemplate(id, name, text, EventDefinitions.Attr(element, "art"), EventDefinitions.Attr(element, "fallbackArt"),
-                types, perAward, contractXp, levels);
+                types, perAward, contractXp, levels, criminal, mystery, commander, proofs, blockedBy, masteryDeed, masteryCount, masteryHint);
+        }
+
+        private static bool ReadBool(XElement element, string attribute, string where, string file, int line, List<ContentIssue> issues)
+        {
+            var value = EventDefinitions.Attr(element, attribute);
+            if (value == null || value == "0")
+            {
+                return false;
+            }
+
+            if (value == "1" || value == "true")
+            {
+                return true;
+            }
+
+            if (value != "false")
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: {attribute} must be a boolean"));
+            }
+
+            return false;
         }
     }
 }

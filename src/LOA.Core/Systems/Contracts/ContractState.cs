@@ -105,6 +105,10 @@ namespace LOA.Systems.Contracts
 
         public int FailRelation { get; }
 
+        /// <summary>The classification when accepted. Missing for contracts saved before criminal work was recorded.</summary>
+        public bool? CriminalWork { get; internal set; }
+        public int StartingStrength { get; internal set; }
+
         /// <summary>The spawned parties still on the map.</summary>
         public List<string> PartyIds { get; } = new List<string>();
 
@@ -283,6 +287,7 @@ namespace LOA.Systems.Contracts
         /// S|offer for an offer the player has seen (C25).
         /// V|town|day for the day the player last entered a town.
         /// E|contract|value for an active contract's Extra; it comes after the A lines.
+        /// K|contract|criminal bit|starting strength for an active contract's acceptance snapshot.
         /// L|day for the day a clan leader last wrote with a score contract (batch 2 note 12).
         /// H|day for the day the player last called on their name for harder work (batch 3 note 11).
         /// D|count for how many contracts the player has finished with a success (batch 4 note 5).
@@ -295,6 +300,8 @@ namespace LOA.Systems.Contracts
             lines.AddRange(_active.Select(c => Join("A", c.Id, c.TemplateId, I(c.Tier), c.GiverId, c.TownId, c.TargetId, I(c.Parties), I(c.Defeated),
                 D(c.StartDay), D(c.DueDay), I(c.Gold), I(c.Prestige), I(c.Relation), I(c.FailRelation), string.Join(ListSeparator.ToString(), c.PartyIds))));
             lines.AddRange(_active.Where(c => IsSaveableId(c.Extra)).Select(c => Join("E", c.Id, c.Extra!)));
+            lines.AddRange(_active.Where(c => c.CriminalWork.HasValue)
+                .Select(c => Join("K", c.Id, c.CriminalWork == true ? "1" : "0", I(c.StartingStrength))));
             lines.AddRange(_seen.Where(id => _offers.Any(o => o.Id == id)).OrderBy(id => id, StringComparer.Ordinal).Select(id => Join("S", id)));
             lines.AddRange(_visits.OrderBy(v => v.Key, StringComparer.Ordinal).Select(v => Join("V", v.Key, D(v.Value))));
             if (LastPatronDay is double patron)
@@ -373,6 +380,12 @@ namespace LOA.Systems.Contracts
                 // Active lines come before extra lines, so an E line for a contract that isn't there is dropped as damaged.
                 case "E" when p.Length == 3 && p[2].Length > 0 && _active.FirstOrDefault(c => c.Id == p[1]) is ActiveContract owner:
                     owner.Extra = p[2];
+                    return true;
+
+                case "K" when p.Length == 4 && (p[2] == "0" || p[2] == "1") && TryI(p[3], out var startingStrength)
+                    && startingStrength >= 0 && Find(p[1]) is ActiveContract classified:
+                    classified.CriminalWork = p[2] == "1";
+                    classified.StartingStrength = startingStrength;
                     return true;
 
                 // Offer lines come before seen lines, so an S line for an offer that isn't there is dropped as damaged.

@@ -1,0 +1,655 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Category id="loa:town_life" name="{=loa_event_cat_town_life}Town life" cooldownDays="4" />
+
+  <!-- Aserai -->
+  <Event id="loa:town_aserai_broken_water_seal" art="LOA/LoaArt/event/town_aserai" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_aserai_broken_water_seal_title}The Broken Water Seal"
+         text="{=loa_town_aserai_broken_water_seal_text}A caravan at the gate has a cracked clay seal on its water jar. The keeper asks your opinion before he makes the drovers surrender it. A sealed jar is worth little if the men carrying it cannot drink.">
+    <ShowIf><Condition type="town_culture_is" value="culture:aserai" /></ShowIf>
+    <Option id="try" text="{=loa_town_aserai_broken_water_seal_try}Compare the tally with the keeper's copy."
+            resultText="{=loa_town_aserai_broken_water_seal_try_result}The two tallies agree. The keeper seals a fresh jar and lets the drovers through."
+            failText="{=loa_town_aserai_broken_water_seal_try_fail}The old tally has been scraped clean. The drovers head to the back of the queue.">
+      <Check skill="Steward" difficulty="55" />
+      <Effects><Effect type="add_skill_xp" skill="Steward" value="450" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_aserai_broken_water_seal_help}Ask why the town seals water jars."
+            resultText="{=loa_town_aserai_broken_water_seal_help_result}The keeper shows you the dry-year marks on his wall. A seal lets a drover claim the same share as a merchant." />
+    <Option id="leave" text="{=loa_town_aserai_broken_water_seal_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_aserai_date_baskets" art="LOA/LoaArt/event/town_aserai" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_aserai_date_baskets_title}The Date Seller's Short Weight"
+         text="{=loa_town_aserai_date_baskets_text}A date seller at the gate needs to fill an innkeeper's order. The orchard baskets and the town weights never quite agree, and both parties are threatening to take their custom elsewhere.">
+    <ShowIf><Condition type="town_culture_is" value="culture:aserai" /></ShowIf>
+    <Option id="try" text="{=loa_town_aserai_date_baskets_try}Price the dates by weight and grade."
+            resultText="{=loa_town_aserai_date_baskets_try_result}The innkeeper buys the sound fruit and takes the bruised dates for syrup. Both pay you for settling the price."
+            failText="{=loa_town_aserai_date_baskets_try_fail}The innkeeper finds a third set of weights. The seller keeps her fruit and you get no commission.">
+      <Check skill="Trade" difficulty="65" />
+      <Effects><Effect type="add_gold" value="680" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_aserai_date_baskets_help}Help sort the bruised fruit for a porter's fee."
+            resultText="{=loa_town_aserai_date_baskets_help_result}The seller pays you out of the syrup maker's advance.">
+      <Effects><Effect type="add_gold" value="210" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_aserai_date_baskets_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_aserai_empty_jug" art="LOA/LoaArt/event/town_aserai" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_aserai_empty_jug_title}The Guest's Empty Jug"
+         text="{=loa_town_aserai_empty_jug_text}An Aserai potter sets an empty jug outside the city gate. A wealthy traveler offers to buy it. She waves him away, then pushes the jug within reach of a barefoot stranger.">
+    <ShowIf><Condition type="town_culture_is" value="culture:aserai" /></ShowIf>
+    <Option id="ask" text="{=loa_town_aserai_empty_jug_ask}Ask whom the jug belongs to."
+            resultText="{=loa_town_aserai_empty_jug_ask_result}The potter says it is for anyone who arrives with neither purse nor host. Leaving it empty is the town's way of asking its own people to fill it." />
+    <Option id="stay" text="{=loa_town_aserai_empty_jug_stay}Find the public cistern and fill it."
+            resultText="{=loa_town_aserai_empty_jug_stay_result}By the time you carry it back, the stranger is gone. A woman in the gate queue lifts it to her child's mouth." />
+    <Option id="leave" text="{=loa_town_aserai_empty_jug_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_aserai_awning_rope" art="LOA/LoaArt/event/town_aserai" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_aserai_awning_rope_title}The Awning over the Cistern"
+         text="{=loa_town_aserai_awning_rope_text}The cistern courtyard fills at noon. Its woven awning keeps the queue out of the sun, but a corner post has worked loose. The water keeper wants a repair that will leave the drawing rope clear.">
+    <ShowIf><Condition type="town_culture_is" value="culture:aserai" /></ShowIf>
+    <Option id="try" text="{=loa_town_aserai_awning_rope_try}Brace the post against the courtyard wall."
+            resultText="{=loa_town_aserai_awning_rope_try_result}The brace clears the pulley. At noon the whole queue fits in the shade again."
+            failText="{=loa_town_aserai_awning_rope_try_fail}The wall crumbles under the brace. The keeper rolls up the awning until a mason can come.">
+      <Check skill="Engineering" difficulty="65" />
+      <Effects><Effect type="add_skill_xp" skill="Engineering" value="500" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_aserai_awning_rope_help}Help move the benches into the arcade."
+            resultText="{=loa_town_aserai_awning_rope_help_result}There is room enough for the oldest water carriers. The keeper sets out another bench for the drovers." />
+    <Option id="leave" text="{=loa_town_aserai_awning_rope_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_aserai_indigo_stains" art="LOA/LoaArt/event/town_aserai" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_aserai_indigo_stains_title}Indigo by Lamplight"
+         text="{=loa_town_aserai_indigo_stains_text}An Aserai dyer has two offers for her cloth. The better buyer wants a guarantee that the indigo will hold through a long caravan journey. She will share the sale with someone who can make the case.">
+    <ShowIf><Condition type="town_culture_is" value="culture:aserai" /></ShowIf>
+    <Option id="try" text="{=loa_town_aserai_indigo_stains_try}Demonstrate the dye on two wetted offcuts."
+            resultText="{=loa_town_aserai_indigo_stains_try_result}The darker cloth runs, and the light one holds. The merchant takes the reliable bolt at your price."
+            failText="{=loa_town_aserai_indigo_stains_try_fail}The merchant says a good rag proves nothing about a whole bolt. The deal falls through.">
+      <Check skill="Trade" difficulty="72" />
+      <Effects><Effect type="add_gold" value="750" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_aserai_indigo_stains_help}Help wrap the cheaper bolt for the local tailor."
+            resultText="{=loa_town_aserai_indigo_stains_help_result}The dyer pays for your help and puts the finest cloth back on the rack.">
+      <Effects><Effect type="add_gold" value="250" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_aserai_indigo_stains_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_aserai_road_names" art="LOA/LoaArt/event/town_aserai" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_aserai_road_names_title}The Houses That Became Roads"
+         text="{=loa_town_aserai_road_names_text}In the guesthouse a mapmaker reads old caravan directions to her grandson. The road follows a string of household names. You recognize three of them from signs in the bazaar.">
+    <ShowIf><Condition type="town_culture_is" value="culture:aserai" /></ShowIf>
+    <Option id="ask" text="{=loa_town_aserai_road_names_ask}Ask how the houses became landmarks."
+            resultText="{=loa_town_aserai_road_names_ask_result}A family name meant a well, a roof, and someone answerable if a guest vanished. The road outlasted several families that kept it." />
+    <Option id="stay" text="{=loa_town_aserai_road_names_stay}Ask which name travelers use for this town."
+            resultText="{=loa_town_aserai_road_names_stay_result}Before answering, the boy points to the mapmaker. He has been adding her name to the margin of every copy." />
+    <Option id="leave" text="{=loa_town_aserai_road_names_leave}Leave them to it." />
+  </Event>
+
+  <!-- Battania -->
+  <Event id="loa:town_battania_hazel_gate" art="LOA/LoaArt/event/town_battania" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_battania_hazel_gate_title}Hazel at the Gate"
+         text="{=loa_town_battania_hazel_gate_text}A Battanian forester has laid green hazel across the gate road. The cart behind you holds cut wood, and the forester wants a witness who can tell stormfall from a poacher's axe.">
+    <ShowIf><Condition type="town_culture_is" value="culture:battania" /></ShowIf>
+    <Option id="try" text="{=loa_town_battania_hazel_gate_try}Read the split ends and the moss on the bark."
+            resultText="{=loa_town_battania_hazel_gate_try_result}The roots show which limbs came down in the storm. The forester lets the carter through with the fallen wood."
+            failText="{=loa_town_battania_hazel_gate_try_fail}You pick out an axe cut on a limb the carter trimmed after the storm. The elders call for someone who knows the stand.">
+      <Check skill="Scouting" difficulty="58" />
+      <Effects><Effect type="add_skill_xp" skill="Scouting" value="450" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_battania_hazel_gate_help}Ask what happens to properly fallen wood."
+            resultText="{=loa_town_battania_hazel_gate_help_result}It goes first to those whose hearths have gone cold. The carter points you to the lane where the bundles are dropped." />
+    <Option id="leave" text="{=loa_town_battania_hazel_gate_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_battania_fletcher_tallies" art="LOA/LoaArt/event/town_battania" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_battania_fletcher_tallies_title}Three Bundles of Goose Feathers"
+         text="{=loa_town_battania_fletcher_tallies_text}A fletcher buys feathers at the Battanian town gate. Today a goose keeper, two hunters, and a dealer are claiming the best bundle. The fletcher will pay for an impartial sorting.">
+    <ShowIf><Condition type="town_culture_is" value="culture:battania" /></ShowIf>
+    <Option id="try" text="{=loa_town_battania_fletcher_tallies_try}Sort pairs by the wing they came from."
+            resultText="{=loa_town_battania_fletcher_tallies_try_result}You lay out enough matched sets for a week of work. The fletcher buys by the set and pays your fee."
+            failText="{=loa_town_battania_fletcher_tallies_try_fail}You mix two kinds of quill. The fletcher spots the twist in a trial arrow and sets your work aside.">
+      <Check skill="Bow" difficulty="65" />
+      <Effects><Effect type="add_gold" value="630" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_battania_fletcher_tallies_help}Make clean bundles of the feathers used for stuffing."
+            resultText="{=loa_town_battania_fletcher_tallies_help_result}The goose keeper takes the bundles to an upholsterer and pays you for the sorting.">
+      <Effects><Effect type="add_gold" value="190" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_battania_fletcher_tallies_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_battania_gate_oak" art="LOA/LoaArt/event/town_battania" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_battania_gate_oak_title}The Oak Inside the Wall"
+         text="{=loa_town_battania_gate_oak_text}The gate road bends around a single oak even though the bend makes every wagon back up. Two children scramble to rescue an acorn from under a wheel.">
+    <ShowIf><Condition type="town_culture_is" value="culture:battania" /></ShowIf>
+    <Option id="ask" text="{=loa_town_battania_gate_oak_ask}Ask why the gate road bends."
+            resultText="{=loa_town_battania_gate_oak_ask_result}People used to bargain under the oak before there was a town wall. The wall went up around it so a bargain could still be witnessed in the same place." />
+    <Option id="stay" text="{=loa_town_battania_gate_oak_stay}Help the children gather acorns."
+            resultText="{=loa_town_battania_gate_oak_stay_result}They put the acorns in their pockets. Each child already has a roadside ditch picked out for the planting." />
+    <Option id="leave" text="{=loa_town_battania_gate_oak_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_battania_long_mark" art="LOA/LoaArt/event/town_battania" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_battania_long_mark_title}The Short Mark"
+         text="{=loa_town_battania_long_mark_text}In the Battanian butts, apprentices keep losing arrows beyond a long straw target. An old archer has moved the mark nearer and needs someone to convince their parents that today's lesson still counts.">
+    <ShowIf><Condition type="town_culture_is" value="culture:battania" /></ShowIf>
+    <Option id="try" text="{=loa_town_battania_long_mark_try}Show the apprentices how to put three arrows together."
+            resultText="{=loa_town_battania_long_mark_try_result}By closing time two children can cover the three holes with one hand. Their parents mark the new distance on a stake."
+            failText="{=loa_town_battania_long_mark_try_fail}You pull the last shot wide. The old archer has you help look for it in the bracken.">
+      <Check skill="Bow" difficulty="68" />
+      <Effects><Effect type="add_skill_xp" skill="Bow" value="520" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_battania_long_mark_help}Collect the lost arrows with the apprentices."
+            resultText="{=loa_town_battania_long_mark_help_result}They take turns calling out the colors of the fletching. One has been saving every bent head to trade for a knife." />
+    <Option id="leave" text="{=loa_town_battania_long_mark_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_battania_blue_wool" art="LOA/LoaArt/event/town_battania" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_battania_blue_wool_title}The Last Blue Bath"
+         text="{=loa_town_battania_blue_wool_text}A Battanian weaver has two skeins left in the dye bath. A stranger offers a premium for both, though the weaver promised the next blue wool to the families of two apprentice archers.">
+    <ShowIf><Condition type="town_culture_is" value="culture:battania" /></ShowIf>
+    <Option id="try" text="{=loa_town_battania_blue_wool_try}Broker a sale of the second dye bath in advance."
+            resultText="{=loa_town_battania_blue_wool_try_result}The families get their promised wool. The buyer puts down a deposit for the next run and the weaver pays you a fee."
+            failText="{=loa_town_battania_blue_wool_try_fail}The buyer wants blue today and takes his purse elsewhere.">
+      <Check skill="Charm" difficulty="68" />
+      <Effects><Effect type="add_gold" value="710" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_battania_blue_wool_help}Help wind the promised skeins for the weaver."
+            resultText="{=loa_town_battania_blue_wool_help_result}She pays you for the work. The archers collect enough blue to mend both sets of sleeves.">
+      <Effects><Effect type="add_gold" value="230" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_battania_blue_wool_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_battania_missing_verse" art="LOA/LoaArt/event/town_battania" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_battania_missing_verse_title}The Verse Left Out"
+         text="{=loa_town_battania_missing_verse_text}A Battanian singer stops halfway through a hall song. The listeners go on tapping their cups in perfect time through the silence, then sing the next verse together.">
+    <ShowIf><Condition type="town_culture_is" value="culture:battania" /></ShowIf>
+    <Option id="ask" text="{=loa_town_battania_missing_verse_ask}Ask the singer about the silence."
+            resultText="{=loa_town_battania_missing_verse_ask_result}Two clans claimed the deed in the missing verse. Their grandchildren kept the song and agreed to leave the hero's chair empty." />
+    <Option id="stay" text="{=loa_town_battania_missing_verse_stay}Keep the beat with the others."
+            resultText="{=loa_town_battania_missing_verse_stay_result}When the next verse comes, the woman beside you begins a fraction early. She is smiling at someone across the hall." />
+    <Option id="leave" text="{=loa_town_battania_missing_verse_leave}Leave them to it." />
+  </Event>
+
+  <!-- Empire -->
+  <Event id="loa:town_empire_broken_stamp" art="LOA/LoaArt/event/town_empire" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_empire_broken_stamp_title}A Stamp in Two Pieces"
+         text="{=loa_town_empire_broken_stamp_text}An Imperial gate clerk has a cargo seal broken clean through the eagle. The carter has waited a day already. A second clerk offers a fresh declaration, but it would name the carter as the importer.">
+    <ShowIf><Condition type="town_culture_is" value="culture:empire" /></ShowIf>
+    <Option id="try" text="{=loa_town_empire_broken_stamp_try}Match the broken halves against the ledger impression."
+            resultText="{=loa_town_empire_broken_stamp_try_result}The split crosses a nick in the die. The old entry stands, and the clerk releases the cart under its proper owner's name."
+            failText="{=loa_town_empire_broken_stamp_try_fail}The ledger impression is too shallow to prove it. The carter has to wait for the owner's clerk.">
+      <Check skill="Steward" difficulty="60" />
+      <Effects><Effect type="add_skill_xp" skill="Steward" value="470" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_empire_broken_stamp_help}Ask who pays when an importer gets named."
+            resultText="{=loa_town_empire_broken_stamp_help_result}The carter counts the sacks with you. If the owner walks away, he says, that little line makes the whole debt his." />
+    <Option id="leave" text="{=loa_town_empire_broken_stamp_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_empire_twice_counted" art="LOA/LoaArt/event/town_empire" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_empire_twice_counted_title}The Freight Counted Twice"
+         text="{=loa_town_empire_twice_counted_text}Two Imperial porters want to be paid for the same crossing. The merchant has one labor tally and will pay you to determine what the entry actually covers.">
+    <ShowIf><Condition type="town_culture_is" value="culture:empire" /></ShowIf>
+    <Option id="try" text="{=loa_town_empire_twice_counted_try}Reconcile the tally with the wagon's axle marks."
+            resultText="{=loa_town_empire_twice_counted_try_result}One cart made two trips. The merchant pays both porters and gives you a fee for clearing the discrepancy."
+            failText="{=loa_town_empire_twice_counted_try_fail}The axle marks are from another wagon. The merchant closes his purse until the clerk returns.">
+      <Check skill="Trade" difficulty="68" />
+      <Effects><Effect type="add_gold" value="675" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_empire_twice_counted_help}Help the porters unload today's freight."
+            resultText="{=loa_town_empire_twice_counted_help_result}The merchant accepts the extra hands at the ordinary unloading rate.">
+      <Effects><Effect type="add_gold" value="220" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_empire_twice_counted_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_empire_scraped_off" art="LOA/LoaArt/event/town_empire" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_empire_scraped_off_title}The Scraped Inscription"
+         text="{=loa_town_empire_scraped_off_text}Over the Imperial gate a stone mason is cutting a date below a line of older letters. The emperor's name has been scraped away so often that the middle of the stone is hollow.">
+    <ShowIf><Condition type="town_culture_is" value="culture:empire" /></ShowIf>
+    <Option id="ask" text="{=loa_town_empire_scraped_off_ask}Ask why the date survives."
+            resultText="{=loa_town_empire_scraped_off_ask_result}The mason taps the date with his chisel. It was the year the aqueduct came through. Every faction in town still drinks from it." />
+    <Option id="stay" text="{=loa_town_empire_scraped_off_stay}Look for the mason's own mark."
+            resultText="{=loa_town_empire_scraped_off_stay_result}He shows you a tiny notch under the ledge where rain cannot reach. His mother's mark is on the block beside it." />
+    <Option id="leave" text="{=loa_town_empire_scraped_off_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_empire_bath_house" art="LOA/LoaArt/event/town_empire" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_empire_bath_house_title}A Bathhouse with No Steam"
+         text="{=loa_town_empire_bath_house_text}The Imperial public baths have gone cold. The attendant suspects a blocked flue, while the stoker blames a cracked pipe. A queue of regulars is waiting to learn whether the baths will open.">
+    <ShowIf><Condition type="town_culture_is" value="culture:empire" /></ShowIf>
+    <Option id="try" text="{=loa_town_empire_bath_house_try}Trace the warm draft along the service passage."
+            resultText="{=loa_town_empire_bath_house_try_result}A loose tile has opened a short path to the chimney. Once the stoker seats it, heat reaches the far room."
+            failText="{=loa_town_empire_bath_house_try_fail}The draft disappears into an old wall. The attendant closes the baths and sends for the builder.">
+      <Check skill="Engineering" difficulty="72" />
+      <Effects><Effect type="add_skill_xp" skill="Engineering" value="520" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_empire_bath_house_help}Help the attendant announce the closure."
+            resultText="{=loa_town_empire_bath_house_help_result}One regular asks you to leave a message for his brother. They have met on this bench every week for years." />
+    <Option id="leave" text="{=loa_town_empire_bath_house_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_empire_scribes_fee" art="LOA/LoaArt/event/town_empire" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_empire_scribes_fee_title}The Copyist's Fee"
+         text="{=loa_town_empire_scribes_fee_text}An Imperial copyist has a shelf of guardianship claims ready for the archive. One family can afford to pay for speedy service. The copyist offers you something from the fee if you find room for both claims in today's docket.">
+    <ShowIf><Condition type="town_culture_is" value="culture:empire" /></ShowIf>
+    <Option id="try" text="{=loa_town_empire_scribes_fee_try}Reorder the docket by witness availability."
+            resultText="{=loa_town_empire_scribes_fee_try_result}Both sets of witnesses can be heard before dusk. The copyist divides the fee with you."
+            failText="{=loa_town_empire_scribes_fee_try_fail}Two witnesses are the same man under different family names. He is already gone, and the claims roll to tomorrow.">
+      <Check skill="Steward" difficulty="70" />
+      <Effects><Effect type="add_gold" value="650" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_empire_scribes_fee_help}Copy the witness list at the ordinary rate."
+            resultText="{=loa_town_empire_scribes_fee_help_result}The copyist pays you for a clean page and promises it will go in the public docket.">
+      <Effects><Effect type="add_gold" value="210" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_empire_scribes_fee_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_empire_three_eagles" art="LOA/LoaArt/event/town_empire" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_empire_three_eagles_title}Three Eagles in the Tilework"
+         text="{=loa_town_empire_three_eagles_text}A tiled floor in an Imperial wine shop shows three eagles, each repaired with a different shade of gold. The proprietor seats customers wherever there is space. The regulars have rules of their own.">
+    <ShowIf><Condition type="town_culture_is" value="culture:empire" /></ShowIf>
+    <Option id="ask" text="{=loa_town_empire_three_eagles_ask}Ask about the repairs."
+            resultText="{=loa_town_empire_three_eagles_ask_result}Three sets of soldiers insisted their own eagle had been damaged on purpose. Three times the proprietor offered a tile and asked them to fix it themselves." />
+    <Option id="stay" text="{=loa_town_empire_three_eagles_stay}Offer your empty bench to the next arrival."
+            resultText="{=loa_town_empire_three_eagles_stay_result}The newcomer sees which eagle is underfoot and hesitates. The proprietor brings two cups and pours from the same jug." />
+    <Option id="leave" text="{=loa_town_empire_three_eagles_leave}Leave them to it." />
+  </Event>
+
+  <!-- Khuzait -->
+  <Event id="loa:town_khuzait_mare_bell" art="LOA/LoaArt/event/town_khuzait" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_khuzait_mare_bell_title}A Bell for the Grey Mare"
+         text="{=loa_town_khuzait_mare_bell_text}A Khuzait drover brings a young grey mare to the crowded town gate. Each time the lead horse's bell goes quiet, she wheels across the lane. There are carts coming the other way.">
+    <ShowIf><Condition type="town_culture_is" value="culture:khuzait" /></ShowIf>
+    <Option id="try" text="{=loa_town_khuzait_mare_bell_try}Walk the lead horse ahead of her through the carts."
+            resultText="{=loa_town_khuzait_mare_bell_try_result}The grey follows the bell without looking at the wheels. The drover gets the rest of the string through behind her."
+            failText="{=loa_town_khuzait_mare_bell_try_fail}The lead horse lays its ears flat. The drover backs both animals out to try again when the lane clears.">
+      <Check skill="Riding" difficulty="60" />
+      <Effects><Effect type="add_skill_xp" skill="Riding" value="480" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_khuzait_mare_bell_help}Ask why a lead horse wears a bell."
+            resultText="{=loa_town_khuzait_mare_bell_help_result}A drover can count the lead's stride in dust that hides the whole herd. Every drover knows the sound of their own bell." />
+    <Option id="leave" text="{=loa_town_khuzait_mare_bell_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_khuzait_felt_market" art="LOA/LoaArt/event/town_khuzait" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_khuzait_felt_market_title}Felt by the Pace"
+         text="{=loa_town_khuzait_felt_market_text}Two Khuzait buyers want enough heavy felt to line their winter tents. The seller priced it by the roll. When you reach the gate, the two buyers are pacing out different lengths.">
+    <ShowIf><Condition type="town_culture_is" value="culture:khuzait" /></ShowIf>
+    <Option id="try" text="{=loa_town_khuzait_felt_market_try}Agree on a single measuring line and price the offcuts."
+            resultText="{=loa_town_khuzait_felt_market_try_result}The seller finds buyers for the offcuts too. She gives you a share of the sale."
+            failText="{=loa_town_khuzait_felt_market_try_fail}One buyer has already cut a roll. The two sides agree to take the felt away and think on it.">
+      <Check skill="Trade" difficulty="67" />
+      <Effects><Effect type="add_gold" value="665" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_khuzait_felt_market_help}Help carry the rolls to the felter's stall."
+            resultText="{=loa_town_khuzait_felt_market_help_result}The seller pays you as soon as the rolls are under cover.">
+      <Effects><Effect type="add_gold" value="215" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_khuzait_felt_market_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_khuzait_gate_tether" art="LOA/LoaArt/event/town_khuzait" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_khuzait_gate_tether_title}The Rope with No Knot"
+         text="{=loa_town_khuzait_gate_tether_text}A Khuzait family tethers its horses just outside the gate. The oldest woman ties a knot for every horse except one. She lays that rope on the beam with its end loose.">
+    <ShowIf><Condition type="town_culture_is" value="culture:khuzait" /></ShowIf>
+    <Option id="ask" text="{=loa_town_khuzait_gate_tether_ask}Ask whose horse is missing."
+            resultText="{=loa_town_khuzait_gate_tether_ask_result}The loose end belongs to a son riding a season with another camp. Anyone who comes from there knows to bring the family word." />
+    <Option id="stay" text="{=loa_town_khuzait_gate_tether_stay}Wait with the family until the herd is led in."
+            resultText="{=loa_town_khuzait_gate_tether_stay_result}A rider with news stops to brush the dust from her coat. The old woman draws her a place beside the loose rope." />
+    <Option id="leave" text="{=loa_town_khuzait_gate_tether_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_khuzait_quiet_butts" art="LOA/LoaArt/event/town_khuzait" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_khuzait_quiet_butts_title}The Shot from the Low Side"
+         text="{=loa_town_khuzait_quiet_butts_text}In the Khuzait practice yard a bowyer has raised a target so riders can see it over the fence. An apprentice is pulling every shot high. The bowyer lends you his spare bow to show her what is happening.">
+    <ShowIf><Condition type="town_culture_is" value="culture:khuzait" /></ShowIf>
+    <Option id="try" text="{=loa_town_khuzait_quiet_butts_try}Set the mark at saddle height and show her where to look."
+            resultText="{=loa_town_khuzait_quiet_butts_try_result}The next shafts land in a row at shoulder height. The apprentice asks to try again from a moving horse tomorrow."
+            failText="{=loa_town_khuzait_quiet_butts_try_fail}You lift your elbow to clear the fence and make the same mistake. The bowyer moves the stand himself.">
+      <Check skill="Bow" difficulty="72" />
+      <Effects><Effect type="add_skill_xp" skill="Bow" value="540" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_khuzait_quiet_butts_help}Ask how she practices when the yard is full."
+            resultText="{=loa_town_khuzait_quiet_butts_help_result}She rides past a hanging scrap of cloth without drawing. Her father used to time her against the sound of the hoofbeats." />
+    <Option id="leave" text="{=loa_town_khuzait_quiet_butts_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_khuzait_saddle_margin" art="LOA/LoaArt/event/town_khuzait" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_khuzait_saddle_margin_title}The Saddle on Commission"
+         text="{=loa_town_khuzait_saddle_margin_text}A Khuzait saddler has a costly saddle left by a customer who moved camp. A visiting courier needs a saddle today and doubts it will fit his narrow horse. The saddler offers a commission for a sale.">
+    <ShowIf><Condition type="town_culture_is" value="culture:khuzait" /></ShowIf>
+    <Option id="try" text="{=loa_town_khuzait_saddle_margin_try}Fit the saddle with the courier watching the horse's shoulders."
+            resultText="{=loa_town_khuzait_saddle_margin_try_result}The courier sees the sweat line come out even on both sides. He buys it and the saddler pays your share."
+            failText="{=loa_town_khuzait_saddle_margin_try_fail}The saddle shifts at a walk. The courier takes his horse and leaves the saddle behind.">
+      <Check skill="Riding" difficulty="70" />
+      <Effects><Effect type="add_gold" value="730" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_khuzait_saddle_margin_help}Stitch a new keeper onto the saddler's worn sample strap."
+            resultText="{=loa_town_khuzait_saddle_margin_help_result}He needs the strap for tomorrow's market and pays you for the work.">
+      <Effects><Effect type="add_gold" value="230" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_khuzait_saddle_margin_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_khuzait_migration_peg" art="LOA/LoaArt/event/town_khuzait" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_khuzait_migration_peg_title}The Tent Peg above the Door"
+         text="{=loa_town_khuzait_migration_peg_text}In a Khuzait lodging house, a wooden tent peg hangs above a stone doorway. The carving on the peg is older than the house. The host touches it each time a guest goes out.">
+    <ShowIf><Condition type="town_culture_is" value="culture:khuzait" /></ShowIf>
+    <Option id="ask" text="{=loa_town_khuzait_migration_peg_ask}Ask which camp it came from."
+            resultText="{=loa_town_khuzait_migration_peg_ask_result}Her grandmother drove it at every overnight stop. When the family built here they hung the peg at the same height as her hand." />
+    <Option id="stay" text="{=loa_town_khuzait_migration_peg_stay}Ask what happens when the household travels again."
+            resultText="{=loa_town_khuzait_migration_peg_stay_result}The host shows you a new peg by the door. She plans to take that one out to the summer pasture and leave the old one to welcome the children home." />
+    <Option id="leave" text="{=loa_town_khuzait_migration_peg_leave}Leave them to it." />
+  </Event>
+
+  <!-- Nord -->
+  <Event id="loa:town_nord_quay_roller" art="LOA/LoaArt/event/town_nord" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_nord_quay_roller_title}The Roller at the Quay"
+         text="{=loa_town_nord_quay_roller_text}At the Nord quay a loaded handcart has shed a wheel at the head of the slipway. A cooper offers a stack of barrel staves, and the wharf hands ask how you would move the cart before the tide covers the ramp.">
+    <ShowIf><Condition type="town_culture_is" value="culture:nord" /></ShowIf>
+    <Option id="try" text="{=loa_town_nord_quay_roller_try}Lay a sound beam across the ramp and lever the axle onto it."
+            resultText="{=loa_town_nord_quay_roller_try_result}The cart comes free with the barrels still lashed. The next keel can take the slip."
+            failText="{=loa_town_nord_quay_roller_try_fail}The lever buries itself in the mud. The wharf hands cut the lashings and carry each barrel uphill.">
+      <Check skill="Engineering" difficulty="60" />
+      <Effects><Effect type="add_skill_xp" skill="Engineering" value="470" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_nord_quay_roller_help}Keep the landing clear for the barrel carriers."
+            resultText="{=loa_town_nord_quay_roller_help_result}They pass the barrels from hand to hand. The cooper presses a dry rag into your hands when the last one passes." />
+    <Option id="leave" text="{=loa_town_nord_quay_roller_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_nord_storm_share" art="LOA/LoaArt/event/town_nord" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_nord_storm_share_title}The Salvager's Half"
+         text="{=loa_town_nord_storm_share_text}A Nord boat crew has brought in a trader's crate after a squall. The crew wants salvage pay, the trader wants it opened, and the wharf reeve wants both sides to agree before anyone touches the lid.">
+    <ShowIf><Condition type="town_culture_is" value="culture:nord" /></ShowIf>
+    <Option id="try" text="{=loa_town_nord_storm_share_try}Set a salvage price with both sides watching the opening."
+            resultText="{=loa_town_nord_storm_share_try_result}The goods are wet but worth saving. The trader pays the crew and gives you a fee for a clean settlement."
+            failText="{=loa_town_nord_storm_share_try_fail}The lid sticks and a quarrel breaks out over who should pry it loose. The reeve sends both parties away to cool off.">
+      <Check skill="Charm" difficulty="70" />
+      <Effects><Effect type="add_gold" value="720" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_nord_storm_share_help}Help the reeve move the crate into dry storage."
+            resultText="{=loa_town_nord_storm_share_help_result}He pays you out of the harbor's handling fee and puts both seals on the storehouse.">
+      <Effects><Effect type="add_gold" value="240" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_nord_storm_share_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_nord_keel_names" art="LOA/LoaArt/event/town_nord" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_nord_keel_names_title}Names under the Keel"
+         text="{=loa_town_nord_keel_names_text}At the Nord town gate an old boat keel is propped between two posts. Its underside is cut with names that are rubbed smooth at one end. Every dockhand touches that end on the way in.">
+    <ShowIf><Condition type="town_culture_is" value="culture:nord" /></ShowIf>
+    <Option id="ask" text="{=loa_town_nord_keel_names_ask}Ask why the names face the ground."
+            resultText="{=loa_town_nord_keel_names_ask_result}The names were cut where the crew would see them while hauling the boat ashore. The town raised the keel when the last of those hands died." />
+    <Option id="stay" text="{=loa_town_nord_keel_names_stay}Move aside and watch who touches it."
+            resultText="{=loa_town_nord_keel_names_stay_result}An apprentice reaches for a name too high for her. The man behind her lifts her up and waits until she finds the cut she wants." />
+    <Option id="leave" text="{=loa_town_nord_keel_names_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_nord_rivet_ring" art="LOA/LoaArt/event/town_nord" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_nord_rivet_ring_title}The Ring of a Good Rivet"
+         text="{=loa_town_nord_rivet_ring_text}In a Nord boat shed the riveter tests old iron against a stone. He has enough new iron for one more plank and asks which row should get it before the hull goes back down to the water.">
+    <ShowIf><Condition type="town_culture_is" value="culture:nord" /></ShowIf>
+    <Option id="try" text="{=loa_town_nord_rivet_ring_try}Test the loosened seam before choosing the row."
+            resultText="{=loa_town_nord_rivet_ring_try_result}Three rivets give a dull sound. Your repairs bring the plank back flush with its neighbor."
+            failText="{=loa_town_nord_rivet_ring_try_fail}A head breaks away under the hammer. The riveter saves the new stock and orders the boat kept ashore.">
+      <Check skill="Crafting" difficulty="66" />
+      <Effects><Effect type="add_skill_xp" skill="Crafting" value="510" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_nord_rivet_ring_help}Ask how the riveter learned the sound."
+            resultText="{=loa_town_nord_rivet_ring_help_result}His teacher used to shut the shed door so apprentices could hear the difference without seeing the rivet." />
+    <Option id="leave" text="{=loa_town_nord_rivet_ring_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_nord_widows_barrels" art="LOA/LoaArt/event/town_nord" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_nord_widows_barrels_title}The Empty Herring Barrels"
+         text="{=loa_town_nord_widows_barrels_text}A Nord fish curer has buyers waiting, but the cooper delivered fewer sound barrels than promised. She will pay a fair share if someone sorts the orders before the catch warms.">
+    <ShowIf><Condition type="town_culture_is" value="culture:nord" /></ShowIf>
+    <Option id="try" text="{=loa_town_nord_widows_barrels_try}Fill the sound barrels first and sell the rest fresh on the quay."
+            resultText="{=loa_town_nord_widows_barrels_try_result}The export barrels go out sealed and the local cooks buy the rest. The curer puts your share aside."
+            failText="{=loa_town_nord_widows_barrels_try_fail}The quay price falls as another boat comes in. The curer sends what she can to her own smokehouse.">
+      <Check skill="Steward" difficulty="70" />
+      <Effects><Effect type="add_gold" value="700" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_nord_widows_barrels_help}Help scrub the spare brining tubs."
+            resultText="{=loa_town_nord_widows_barrels_help_result}With two more clean tubs the curer can hold the remaining fish till morning. She pays you by the tub.">
+      <Effects><Effect type="add_gold" value="245" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_nord_widows_barrels_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_nord_winter_light" art="LOA/LoaArt/event/town_nord" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_nord_winter_light_title}The Lamp at the Winter Berth"
+         text="{=loa_town_nord_winter_light_text}In a Nord hall they light a lamp above an empty bench. Its oil is measured with a spoon, and the youngest person at the table has been trusted with the measure.">
+    <ShowIf><Condition type="town_culture_is" value="culture:nord" /></ShowIf>
+    <Option id="ask" text="{=loa_town_nord_winter_light_ask}Ask who should sit there."
+            resultText="{=loa_town_nord_winter_light_ask_result}The lamp is set for boats overdue in winter. Each household brings a little oil so no one family has to watch the light go out." />
+    <Option id="stay" text="{=loa_town_nord_winter_light_stay}Take a seat where you can see the harbor."
+            resultText="{=loa_town_nord_winter_light_stay_result}Hours later, a small light moves along the mole. The child checks the bench before going out to look." />
+    <Option id="leave" text="{=loa_town_nord_winter_light_leave}Leave them to it." />
+  </Event>
+
+  <!-- Sturgia -->
+  <Event id="loa:town_sturgia_fur_ropes" art="LOA/LoaArt/event/town_sturgia" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_sturgia_fur_ropes_title}The Frozen Fur Ropes"
+         text="{=loa_town_sturgia_fur_ropes_text}A Sturgian trader's ropes have iced over at the gate. The toll keeper needs to count the furs, but pulling the lashings free would tear the finest pelts. The line behind the sled is getting longer.">
+    <ShowIf><Condition type="town_culture_is" value="culture:sturgia" /></ShowIf>
+    <Option id="try" text="{=loa_town_sturgia_fur_ropes_try}Lift the bound stack onto the weighing plank as it is."
+            resultText="{=loa_town_sturgia_fur_ropes_try_result}The plank holds and the bundles slide back onto the sled. The toll keeper closes his tally without handling a single pelt."
+            failText="{=loa_town_sturgia_fur_ropes_try_fail}The top bundle slides off onto clean snow. The trader asks for a warming shed before trying again.">
+      <Check skill="Athletics" difficulty="55" />
+      <Effects><Effect type="add_skill_xp" skill="Athletics" value="440" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_sturgia_fur_ropes_help}Ask why the sled is late."
+            resultText="{=loa_town_sturgia_fur_ropes_help_result}The trader points at a patch in its runners. His neighbors broke up a bench to make the repair on the river." />
+    <Option id="leave" text="{=loa_town_sturgia_fur_ropes_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_sturgia_pitch_stamp" art="LOA/LoaArt/event/town_sturgia" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_sturgia_pitch_stamp_title}A Seal of Pine Pitch"
+         text="{=loa_town_sturgia_pitch_stamp_text}A Sturgian pitch seller's flask bears the same seal as a poorer batch already sold in town. A buyer at the gate offers a fee to anyone who can tell the difference before he buys.">
+    <ShowIf><Condition type="town_culture_is" value="culture:sturgia" /></ShowIf>
+    <Option id="try" text="{=loa_town_sturgia_pitch_stamp_try}Warm a dab from each flask on the seller's iron."
+            resultText="{=loa_town_sturgia_pitch_stamp_try_result}The new pitch sets clean instead of crumbling. The buyer takes the new batch and pays you for the comparison."
+            failText="{=loa_town_sturgia_pitch_stamp_try_fail}Both samples turn brittle on the cold iron. The buyer gives the sale a day to cool down.">
+      <Check skill="Trade" difficulty="65" />
+      <Effects><Effect type="add_gold" value="665" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_sturgia_pitch_stamp_help}Help transfer the flasks to a warm storehouse."
+            resultText="{=loa_town_sturgia_pitch_stamp_help_result}The seller pays you and brings the buyer in to try another sample tomorrow.">
+      <Effects><Effect type="add_gold" value="205" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_sturgia_pitch_stamp_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_sturgia_threshold_chips" art="LOA/LoaArt/event/town_sturgia" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_sturgia_threshold_chips_title}Shavings at the Threshold"
+         text="{=loa_town_sturgia_threshold_chips_text}Each new arrival steps over a pile of fresh wood shavings inside the Sturgian gate. A watchman keeps sweeping them back onto the threshold whenever a cart scatters them.">
+    <ShowIf><Condition type="town_culture_is" value="culture:sturgia" /></ShowIf>
+    <Option id="ask" text="{=loa_town_sturgia_threshold_chips_ask}Ask why he keeps the shavings."
+            resultText="{=loa_town_sturgia_threshold_chips_ask_result}Every house that finished a roof beam this year sent a handful. When spring repairs begin, the watch will count which houses have a carpenter to spare." />
+    <Option id="stay" text="{=loa_town_sturgia_threshold_chips_stay}Brush the shavings back into a pile."
+            resultText="{=loa_town_sturgia_threshold_chips_stay_result}The watchman adds a dark curl of rowan. His daughter cut it for their first house this morning." />
+    <Option id="leave" text="{=loa_town_sturgia_threshold_chips_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_sturgia_steam_bucket" art="LOA/LoaArt/event/town_sturgia" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_sturgia_steam_bucket_title}The Second Bucket"
+         text="{=loa_town_sturgia_steam_bucket_text}A Sturgian bathkeeper is heating stones for a midwinter steam bath. A worker burned his forearm on the stove and has been told to hold it over the steam. The keeper asks what you make of the advice.">
+    <ShowIf><Condition type="town_culture_is" value="culture:sturgia" /></ShowIf>
+    <Option id="try" text="{=loa_town_sturgia_steam_bucket_try}Bring cool clean water from the kitchen."
+            resultText="{=loa_town_sturgia_steam_bucket_try_result}The worker can uncurl his fingers by the time the stove settles. The keeper keeps a separate bucket by the door."
+            failText="{=loa_town_sturgia_steam_bucket_try_fail}The first bucket is full of ash and has to be replaced. The worker goes home with his arm wrapped in clean cloth.">
+      <Check skill="Medicine" difficulty="62" />
+      <Effects><Effect type="add_skill_xp" skill="Medicine" value="510" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_sturgia_steam_bucket_help}Fetch clean cloth and find the town healer."
+            resultText="{=loa_town_sturgia_steam_bucket_help_result}The keeper stops admitting guests until the healer has seen the man." />
+    <Option id="leave" text="{=loa_town_sturgia_steam_bucket_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_sturgia_thaw_storehouse" art="LOA/LoaArt/event/town_sturgia" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_sturgia_thaw_storehouse_title}The Thaw under the Storehouse"
+         text="{=loa_town_sturgia_thaw_storehouse_text}A Sturgian wool factor hears water running under her warehouse floor. She needs a dry place for the higher-priced bundles before the thaw reaches them. A neighbor offers a loft at a bitter price.">
+    <ShowIf><Condition type="town_culture_is" value="culture:sturgia" /></ShowIf>
+    <Option id="try" text="{=loa_town_sturgia_thaw_storehouse_try}Price a short lease and move only the bundles at risk."
+            resultText="{=loa_town_sturgia_thaw_storehouse_try_result}The loft stays dry and the lease leaves enough for your share. The sound stock goes back on sale the next day."
+            failText="{=loa_town_sturgia_thaw_storehouse_try_fail}The floor floods while you argue the terms. The factor writes off the bottom row.">
+      <Check skill="Steward" difficulty="70" />
+      <Effects><Effect type="add_gold" value="720" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_sturgia_thaw_storehouse_help}Stack the smallest bundles on the empty drying racks."
+            resultText="{=loa_town_sturgia_thaw_storehouse_help_result}The factor can pay you for the salvage even with the warehouse closed.">
+      <Effects><Effect type="add_gold" value="230" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_sturgia_thaw_storehouse_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_sturgia_last_log" art="LOA/LoaArt/event/town_sturgia" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_sturgia_last_log_title}The Last Log in the Hearth"
+         text="{=loa_town_sturgia_last_log_text}In a Sturgian guesthouse a boy sets aside the longest log. A traveler complains that the room is cold. The hostess sends the boy to the door to see who is still on the road.">
+    <ShowIf><Condition type="town_culture_is" value="culture:sturgia" /></ShowIf>
+    <Option id="ask" text="{=loa_town_sturgia_last_log_ask}Ask about the long log."
+            resultText="{=loa_town_sturgia_last_log_ask_result}The last log is for the last guest. Her family started saving one the winter the river froze while her grandfather was out on it." />
+    <Option id="stay" text="{=loa_town_sturgia_last_log_stay}Bring another log in from the stack."
+            resultText="{=loa_town_sturgia_last_log_stay_result}By dusk the saved log is burning. The late guests put their mittens on the hearth and ask who thought to keep such a fine fire." />
+    <Option id="leave" text="{=loa_town_sturgia_last_log_leave}Leave them to it." />
+  </Event>
+
+  <!-- Vlandia -->
+  <Event id="loa:town_vlandia_white_pavise" art="LOA/LoaArt/event/town_vlandia" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_vlandia_white_pavise_title}The White Pavise"
+         text="{=loa_town_vlandia_white_pavise_text}A Vlandian gate guard has mistaken a crossbow company's plain white pavise for a tournament entrant's shield. The carters cannot unload until someone says which oath, if any, the shield represents.">
+    <ShowIf><Condition type="town_culture_is" value="culture:vlandia" /></ShowIf>
+    <Option id="try" text="{=loa_town_vlandia_white_pavise_try}Show how the pavise stands behind a spanning crossbow."
+            resultText="{=loa_town_vlandia_white_pavise_try_result}The guard sees the earth spike and lets the company's kit through under the proper warrant."
+            failText="{=loa_town_vlandia_white_pavise_try_fail}The spike has been filed off for the journey. The guard keeps the shield until the company's sergeant turns up.">
+      <Check skill="Crossbow" difficulty="57" />
+      <Effects><Effect type="add_skill_xp" skill="Crossbow" value="460" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_vlandia_white_pavise_help}Ask what a white shield means at the lists."
+            resultText="{=loa_town_vlandia_white_pavise_help_result}An entrant without painted arms can set one out and have a witness speak for them. The guard gives you the name of the clerk who keeps the book." />
+    <Option id="leave" text="{=loa_town_vlandia_white_pavise_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_vlandia_wool_toll" art="LOA/LoaArt/event/town_vlandia" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_vlandia_wool_toll_title}A Toll on the Greasy Fleece"
+         text="{=loa_town_vlandia_wool_toll_text}A Vlandian fuller claims the gate toll should be assessed after the fleece is washed. The toll farmer calls that a loss of revenue. Both want the cart out of the lane and offer an arbiter a fee.">
+    <ShowIf><Condition type="town_culture_is" value="culture:vlandia" /></ShowIf>
+    <Option id="try" text="{=loa_town_vlandia_wool_toll_try}Set a waste allowance against an open sample bale."
+            resultText="{=loa_town_vlandia_wool_toll_try_result}The clean yield agrees with your estimate. The fuller signs the tally and the toll farmer pays you."
+            failText="{=loa_town_vlandia_wool_toll_try_fail}The sample hides a wet core. The two agree to let the guild weigh it under cover tomorrow.">
+      <Check skill="Trade" difficulty="68" />
+      <Effects><Effect type="add_gold" value="690" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_vlandia_wool_toll_help}Carry the sample bales to the guild scales."
+            resultText="{=loa_town_vlandia_wool_toll_help_result}The fuller pays the porter's rate and puts you first at the gate when the cart can move.">
+      <Effects><Effect type="add_gold" value="225" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_vlandia_wool_toll_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_vlandia_borrowed_arms" art="LOA/LoaArt/event/town_vlandia" figures="player" setting="calradia"
+         trigger="settlement_entered" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_vlandia_borrowed_arms_title}The Borrowed Arms"
+         text="{=loa_town_vlandia_borrowed_arms_text}At a Vlandian town gate a rider has painted a bar across their own coat of arms. The guard knows the rider's family and still asks them to name the household they serve today.">
+    <ShowIf><Condition type="town_culture_is" value="culture:vlandia" /></ShowIf>
+    <Option id="ask" text="{=loa_town_vlandia_borrowed_arms_ask}Ask the guard why he asks every time."
+            resultText="{=loa_town_vlandia_borrowed_arms_ask_result}Residents need to know who will pay for broken doors or an unpaid feed bill. The bar is a servant's way of telling the town which purse to knock on." />
+    <Option id="stay" text="{=loa_town_vlandia_borrowed_arms_stay}Ask the rider whose colors they used before."
+            resultText="{=loa_town_vlandia_borrowed_arms_stay_result}They tip the painted board into the light. The old color still shows. The rider says their sister wears it at the lists now." />
+    <Option id="leave" text="{=loa_town_vlandia_borrowed_arms_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_vlandia_guild_spring" art="LOA/LoaArt/event/town_vlandia" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="10" cooldownDays="60"
+         title="{=loa_town_vlandia_guild_spring_title}The Guild's Last Spring"
+         text="{=loa_town_vlandia_guild_spring_text}A Vlandian crossbow maker keeps one spare spring in his stall. An apprentice has finished a demonstration lock that will not hold under strain. The master offers you a turn on the bench before he takes the lock apart.">
+    <ShowIf><Condition type="town_culture_is" value="culture:vlandia" /></ShowIf>
+    <Option id="try" text="{=loa_town_vlandia_guild_spring_try}Fit and test the spring before the guild witnesses."
+            resultText="{=loa_town_vlandia_guild_spring_try_result}The catch holds on three pulls. The master leaves the apprentice's stamp on the work."
+            failText="{=loa_town_vlandia_guild_spring_try_fail}The spring jumps loose and mars the finished plate. The apprentice takes the lock apart to show the master where it failed.">
+      <Check skill="Crafting" difficulty="70" />
+      <Effects><Effect type="add_skill_xp" skill="Crafting" value="520" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_vlandia_guild_spring_help}Ask the apprentice to show you the unfinished pieces."
+            resultText="{=loa_town_vlandia_guild_spring_help_result}She lays out the parts in the order she made them. The master realizes which step she tried to finish with a borrowed tool." />
+    <Option id="leave" text="{=loa_town_vlandia_guild_spring_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_vlandia_list_cords" art="LOA/LoaArt/event/town_vlandia" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="9" cooldownDays="72"
+         title="{=loa_town_vlandia_list_cords_title}The Empty Rail at the Lists"
+         text="{=loa_town_vlandia_list_cords_text}A Vlandian tournament steward has one rail of good seats and two groups claiming it. A cloth merchant paid a deposit. The families of entrants say they were promised the rail when the lists were built.">
+    <ShowIf><Condition type="town_culture_is" value="culture:vlandia" /></ShowIf>
+    <Option id="try" text="{=loa_town_vlandia_list_cords_try}Trade the merchant better sightlines for fewer seats."
+            resultText="{=loa_town_vlandia_list_cords_try_result}The families get their rail and the merchant can see both ends of the run. The steward pays you from the retained deposit."
+            failText="{=loa_town_vlandia_list_cords_try_fail}The merchant wants the whole rail or the deposit back. The steward calls for the guildmaster and ends the negotiation.">
+      <Check skill="Charm" difficulty="72" />
+      <Effects><Effect type="add_gold" value="740" /></Effects>
+    </Option>
+    <Option id="help" text="{=loa_town_vlandia_list_cords_help}Help the steward rig the standing enclosure."
+            resultText="{=loa_town_vlandia_list_cords_help_result}He pays you to set the ropes. The families leave a gap so the shorter children can see.">
+      <Effects><Effect type="add_gold" value="240" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_town_vlandia_list_cords_leave}Leave them to it." />
+  </Event>
+
+  <Event id="loa:town_vlandia_blank_roll" art="LOA/LoaArt/event/town_vlandia" figures="player" setting="calradia"
+         trigger="town_wait" category="loa:town_life" weight="7" cooldownDays="100"
+         title="{=loa_town_vlandia_blank_roll_title}The Name in the Empty Space"
+         text="{=loa_town_vlandia_blank_roll_text}In a Vlandian guildhall, a clerk reads out the roll of people who paid for the town wall. After a prominent family's name he pauses at an empty space long enough for an answer.">
+    <ShowIf><Condition type="town_culture_is" value="culture:vlandia" /></ShowIf>
+    <Option id="ask" text="{=loa_town_vlandia_blank_roll_ask}Ask whose name was left blank."
+            resultText="{=loa_town_vlandia_blank_roll_ask_result}The ledger names the household that paid, and the pause is for the woman who cut the stone. The workmen knew her name. The clerk's grandfather never wrote it down." />
+    <Option id="stay" text="{=loa_town_vlandia_blank_roll_stay}Ask what the guild can still learn about her."
+            resultText="{=loa_town_vlandia_blank_roll_stay_result}The clerk lifts a loose page from under the roll. Apprentices have been copying quarry marks from the wall, looking for hers." />
+    <Option id="leave" text="{=loa_town_vlandia_blank_roll_leave}Leave them to it." />
+  </Event>
+</Events>

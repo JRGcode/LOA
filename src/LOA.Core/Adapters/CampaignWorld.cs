@@ -4,6 +4,7 @@ using LOA.Services.Scripting;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Extensions;
+using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Core;
 
 namespace LOA.Adapters

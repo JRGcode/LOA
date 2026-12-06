@@ -203,6 +203,7 @@ namespace LOA.UI.Contracts
             TitleText = ContractTexts.Title(entry.Quote.Template, entry.Offer).ToString();
             GiverNameText = ContractTexts.HeroName(entry.Offer.GiverId).ToString();
             TypeText = ContractTexts.TypeName(entry.Quote.Template).ToString();
+            IsCriminal = entry.Quote.AddsCrime;
             var template = entry.Quote.Template;
             ContractIconArt = LoaArtCache.Exists(template.MapArt) ? template.MapArt : string.Empty;
             ContractIconSprite = template.MapIcon;
@@ -216,6 +217,8 @@ namespace LOA.UI.Contracts
         [DataSourceProperty] public string TitleText { get; }
         [DataSourceProperty] public string GiverNameText { get; }
         [DataSourceProperty] public string TypeText { get; }
+        [DataSourceProperty] public bool IsCriminal { get; }
+        [DataSourceProperty] public string CriminalText => ContractTexts.CriminalLabel.ToString();
         [DataSourceProperty] public string ContractIconArt { get; }
         [DataSourceProperty] public string ContractIconSprite { get; }
         [DataSourceProperty] public bool HasContractIconArt => ContractIconArt.Length > 0;

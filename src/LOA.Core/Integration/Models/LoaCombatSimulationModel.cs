@@ -1,4 +1,5 @@
 using System;
+using LOA.Adapters;
 using LOA.Services;
 using LOA.Services.Modifiers;
 using TaleWorlds.CampaignSystem;
@@ -42,6 +43,7 @@ namespace LOA.Integration.Models
                 if (strikerParty == player && strikerTroop != null && !strikerTroop.IsHero)
                 {
                     var factor = TroopCombat.DealtFactor(LoaServices.Modifiers, strikerTroop.IsMounted, strikerTroop.IsRanged, strikerTroop.Tier);
+                    factor *= CampaignTraitCombat.RegularDamageFactor(strikerTroop, battle);
                     if (factor != 1f)
                     {
                         result.AddFactor(factor - 1f, new TextObject("{=loa_stat_troop_damage}Troop damage"));
@@ -54,6 +56,11 @@ namespace LOA.Integration.Models
                     if (factor != 1f)
                     {
                         result.AddFactor(factor - 1f, new TextObject("{=loa_stat_troop_damage_taken}Damage troops take"));
+                    }
+
+                    if (struckTroop.Tier <= 2)
+                    {
+                        LoaExplained.AddTo(ref result, LoaServices.Modifiers.Calculate(StatKeys.RecruitDamageTaken));
                     }
                 }
             }

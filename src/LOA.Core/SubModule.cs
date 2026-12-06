@@ -31,6 +31,15 @@ namespace LOA
     /// </summary>
     public sealed class SubModule : MBSubModuleBase
     {
+        public override void OnMissionBehaviorInitialize(Mission mission)
+        {
+            base.OnMissionBehaviorInitialize(mission);
+            if (Campaign.Current != null && LoaServices.IsReady)
+            {
+                mission.AddMissionBehavior(new LOA.Systems.Traits.TraitMissionBehavior());
+            }
+        }
+
         protected override void OnSubModuleLoad()
         {
             base.OnSubModuleLoad();
@@ -149,6 +158,9 @@ namespace LOA
             starter.AddModel<SettlementAccessModel>(new LoaSettlementAccessModel());
             starter.AddModel<MobilePartyFoodConsumptionModel>(new LoaFoodConsumptionModel());
             starter.AddModel<PartyWageModel>(new LoaPartyWageModel());
+            starter.AddModel<RaidModel>(new LoaRaidModel());
+            starter.AddModel<SiegeEventModel>(new LoaSiegeEventModel());
+            starter.AddModel<TroopSacrificeModel>(new LoaTroopSacrificeModel());
             starter.AddModel<PartyMoraleModel>(new LoaPartyMoraleModel());
             starter.AddModel<PartyHealingModel>(new LoaPartyHealingModel());
             starter.AddModel<MapVisibilityModel>(new LoaMapVisibilityModel());

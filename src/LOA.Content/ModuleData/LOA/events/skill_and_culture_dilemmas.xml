@@ -72,7 +72,7 @@
       <Effects>
         <Effect type="add_gold" value="300" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_battanian_ash_branch_mood}Trouble on the road" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_battanian_ash_branch_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="pass" text="{=loa_battanian_ash_branch_pass}Leave it to the people already there." />
   </Event>
@@ -134,7 +134,7 @@
         <Effect type="add_modifier" stat="party_speed" value="3%" days="5" source="{=loa_khuzait_remount_line_pace}Better pace on the road" />
         <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="6" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_khuzait_remount_line_mood}Trouble on the road" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_khuzait_remount_line_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="bow" text="{=loa_khuzait_remount_line_bow}Demonstrate the drill from a calm horse before switching mounts."
             resultText="{=loa_khuzait_remount_line_bow_success}The younger horses stop shying at the sound of the string."
@@ -143,7 +143,7 @@
       <Effects>
         <Effect type="add_skill_xp" skill="Bow" value="700" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_khuzait_remount_line_mood}Trouble on the road" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_khuzait_remount_line_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="tactics" text="{=loa_khuzait_remount_line_tactics}Split the outriders into pairs and stagger their practice."
             resultText="{=loa_khuzait_remount_line_tactics_success}The timid horses follow the experienced ones. Every pair finishes the course."
@@ -213,7 +213,7 @@
       <Effects>
         <Effect type="add_skill_xp" skill="OneHanded" value="700" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_imperial_watch_mood}Trouble on the road" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_imperial_watch_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="polearm" text="{=loa_imperial_watch_polearm}Set a spear across the approach and show the second rank where to stand."
             resultText="{=loa_imperial_watch_polearm_success}The men learn to close the gate without crossing shafts."
@@ -233,7 +233,7 @@
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_imperial_watch_morale}A sound example" />
         <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_imperial_watch_mood}Trouble on the road" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_imperial_watch_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="pass" text="{=loa_imperial_watch_pass}Leave it to the people already there." />
   </Event>
@@ -254,7 +254,7 @@
         <Effect type="add_skill_xp" skill="TwoHanded" value="700" />
         <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_nord_shield_wall_mood}Laughed at by a skald" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_nord_shield_wall_mood}Laughed at by a skald" /></OnFailure>
     </Option>
     <Option id="leadership" text="{=loa_nord_shield_wall_leadership}Lock the men's shields yourself and call the steps."
             resultText="{=loa_nord_shield_wall_leadership_success}The wall leans in on your count and does not give an inch. The skald makes up a verse about it."
@@ -302,7 +302,7 @@
       <Effects>
         <Effect type="add_skill_xp" skill="OneHanded" value="700" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_bent_tang_mood}Trouble on the road" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_bent_tang_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="twohanded" text="{=loa_bent_tang_twohanded}Fit a practice haft and test the blade at full reach."
             resultText="{=loa_bent_tang_twohanded_success}A narrow flex shows exactly where the tang needs to be trimmed."
@@ -333,7 +333,7 @@
       <Effects>
         <Effect type="add_skill_xp" skill="Bow" value="700" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_reeds_targets_mood}Trouble on the road" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_reeds_targets_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="crossbow" text="{=loa_reeds_targets_crossbow}Have the crossbows wait for a gap in the reeds."
             resultText="{=loa_reeds_targets_crossbow_success}The marks show between gusts. Each shot lands while the wind is quiet."
@@ -351,7 +351,7 @@
       <Effects>
         <Effect type="add_skill_xp" skill="Throwing" value="700" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_reeds_targets_mood}Trouble on the road" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_reeds_targets_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="pass" text="{=loa_reeds_targets_pass}Leave it to the people already there." />
   </Event>
@@ -389,7 +389,7 @@
         <Effect type="add_prestige" value="10" />
         <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="6" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_quarantine_house_mood}Trouble on the road" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_quarantine_house_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="pass" text="{=loa_quarantine_house_pass}Leave it to the people already there." />
   </Event>
@@ -418,7 +418,7 @@
       <Effects>
         <Effect type="add_modifier" stat="party_healing" value="10%" days="5" source="{=loa_wounded_team_heal}Well tended on the road" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_wounded_team_mood}Trouble on the road" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_wounded_team_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="polearm" text="{=loa_wounded_team_polearm}Use long shafts to lift the cart rail and slide a litter underneath."
             resultText="{=loa_wounded_team_polearm_success}The rail rises clear. You carry the teamster without jolting the damaged leg."
@@ -448,7 +448,7 @@
         <Effect type="add_skill_xp" skill="Polearm" value="700" />
         <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_shield_files_mood}Trouble on the road" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_shield_files_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="tactics" text="{=loa_shield_files_tactics}Give the rear file its own turn and leave room for a reserve."
             resultText="{=loa_shield_files_tactics_success}The shield line turns and the reserve is already moving to cover it."
@@ -458,7 +458,7 @@
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_shield_files_morale}A sound example" />
         <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_shield_files_mood}Trouble on the road" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_shield_files_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="crossbow" text="{=loa_shield_files_crossbow}Hold the rear file's shots until a shield is lifted on signal."
             resultText="{=loa_shield_files_crossbow_success}The final volley hits only the forward targets. The drill can finally run at speed."

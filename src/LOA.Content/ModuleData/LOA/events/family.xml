@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Category id="loa:family" name="{=loa_event_cat_family}Family" cooldownDays="12" />
+
+  <Event id="loa:family_hearth_ledger" art="LOA/LoaArt/event/family_hearth_ledger" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_hearth_ledger_title}The Hearth Ledger"
+         text="{=loa_family_hearth_ledger_text}{KIN} has sent a household account with one line circled. The neighbours who kept the hearth going through the last hard winter are short of grain themselves." figures="player">
+    <Scope name="kin" pick="mother" />
+    <Option id="first" text="{=loa_family_hearth_ledger_first}Send 350 denars for their winter stores."
+            resultText="{=loa_family_hearth_ledger_first_result}Your mother crosses out the debt and writes the family's thanks in the margin.">
+      <ValidIf><Condition type="gold_at_least" value="350" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-350" />
+        <Effect type="change_relation" value="5" scope="kin" />
+        <Effect type="add_trait_xp" trait="generosity" value="30" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_hearth_ledger_second}Set aside a share of the company's provisions."
+            resultText="{=loa_family_hearth_ledger_second_result}The next cart takes a sack from your own stores. Your mother sends word that it was enough to see them through.">
+      <Effects>
+        <Effect type="add_provisions" value="-3" />
+        <Effect type="change_relation" value="3" scope="kin" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_the_old_recipe" art="LOA/LoaArt/event/family_the_old_recipe" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_the_old_recipe_title}The Old Recipe"
+         text="{=loa_family_the_old_recipe_text}A recipe from {KIN} reaches your cook. The measurements are all in handfuls. The last line names a spice nobody in the baggage train can agree how to pronounce." figures="player">
+    <Scope name="kin" pick="mother" />
+    <Option id="first" text="{=loa_family_the_old_recipe_first}Cook a pot together and send back the measurements."
+            resultText="{=loa_family_the_old_recipe_first_result}After two tries the cook gets it right. Even the night watch gets a bowl.">
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="3" days="3" source="{=loa_family_the_old_recipe_first_effect_source}Company reflection" />
+        <Effect type="change_relation" value="2" scope="kin" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_the_old_recipe_second}Trade a copy to a cook who collects recipes."
+            resultText="{=loa_family_the_old_recipe_second_result}The cook pays for the recipe and sends a jar of the missing spice back with the courier.">
+      <Effects>
+        <Effect type="add_gold" value="180" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_an_unpaid_promise" art="LOA/LoaArt/event/family_an_unpaid_promise" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_an_unpaid_promise_title}An Unpaid Promise"
+         text="{=loa_family_an_unpaid_promise_text}{KIN} writes about an old deal. A drover once delivered a load in good faith and was never paid after a clerk lost the receipt. The drover still has the tally stick." figures="player">
+    <Scope name="kin" pick="father" />
+    <Option id="first" text="{=loa_family_an_unpaid_promise_first}Pay the drover the 400 denars recorded on the tally."
+            resultText="{=loa_family_an_unpaid_promise_first_result}Your father sends back the tally, marked paid so nobody can collect twice.">
+      <ValidIf><Condition type="gold_at_least" value="400" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-400" />
+        <Effect type="change_relation" value="4" scope="kin" />
+        <Effect type="add_trait_xp" trait="honor" value="40" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_an_unpaid_promise_second}Write to the clerk and insist on a public accounting."
+            resultText="{=loa_family_an_unpaid_promise_second_result}You put the dispute on the record. Your father had hoped the matter would be settled quietly.">
+      <Effects>
+        <Effect type="change_relation" value="-2" scope="kin" />
+        <Effect type="add_trait_xp" trait="honor" value="20" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_a_sound_horse" art="LOA/LoaArt/event/family_a_sound_horse" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_a_sound_horse_title}A Sound Horse"
+         text="{=loa_family_a_sound_horse_text}{KIN} has enclosed the marks to look for on a good riding horse. A trader is offering a fine-looking gelding with one foot planted exactly as the letter warns against." figures="player">
+    <Scope name="kin" pick="father" />
+    <Option id="first" text="{=loa_family_a_sound_horse_first}Inspect the horse and bargain with the trader."
+            resultText="{=loa_family_a_sound_horse_first_result}The trader admits the horse is only fit for light work and pays you to help assess the rest of the string."
+            failText="{=loa_family_a_sound_horse_first_fail}You mistake a temporary limp for a lasting fault. The trader turns down the bargain.">
+      <Check skill="Riding" difficulty="85" />
+      <Effects>
+        <Effect type="add_gold" value="550" />
+        <Effect type="change_relation" value="2" scope="kin" />
+      </Effects>
+      <OnFailure>
+        <Effect type="change_relation" value="-2" scope="kin" />
+      </OnFailure>
+    </Option>
+    <Option id="second" text="{=loa_family_a_sound_horse_second}Send your father a sketch of the marks you found."
+            resultText="{=loa_family_a_sound_horse_second_result}You learn why he checks the hooves before he looks at the teeth.">
+      <Effects>
+        <Effect type="change_relation" value="3" scope="kin" />
+        <Effect type="add_trait_xp" trait="calculating" value="20" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_the_second_share" art="LOA/LoaArt/event/family_the_second_share" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_the_second_share_title}The Second Share"
+         text="{=loa_family_the_second_share_text}News from your brother {KIN} comes with a scrap of map. Two drovers have been arguing over a shortcut. One will pay for an estimate of whether laden carts can use it." figures="player">
+    <Scope name="kin" pick="brother" />
+    <Option id="first" text="{=loa_family_the_second_share_first}Survey the crossing for the drovers."
+            resultText="{=loa_family_the_second_share_first_result}You find a firm approach above the bend and collect the survey fee."
+            failText="{=loa_family_the_second_share_first_fail}The bank gives under an empty cart. You return with wet boots and no fee.">
+      <Check skill="Scouting" difficulty="90" />
+      <Effects>
+        <Effect type="add_gold" value="650" />
+        <Effect type="change_relation" value="4" scope="kin" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_modifier" stat="party_morale" value="-3" days="2" source="{=loa_family_the_second_share_first_failure_source}A difficult lesson" />
+      </OnFailure>
+    </Option>
+    <Option id="second" text="{=loa_family_the_second_share_second}Tell the drovers to take the long road."
+            resultText="{=loa_family_the_second_share_second_result}Your brother backs the call. Nobody loses a wagon to prove a point.">
+      <Effects>
+        <Effect type="change_relation" value="2" scope="kin" />
+        <Effect type="add_trait_xp" trait="calculating" value="30" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_the_second_place" art="LOA/LoaArt/event/family_the_second_place" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_the_second_place_title}The Second Place"
+         text="{=loa_family_the_second_place_text}Your brother {KIN} is named in a travelling storyteller's tale about your family. The teller has handed you every good line, including an act of kindness your brother deserves credit for." figures="player">
+    <Scope name="kin" pick="brother" />
+    <Option id="first" text="{=loa_family_the_second_place_first}Interrupt and give your brother his due."
+            resultText="{=loa_family_the_second_place_first_result}The teller starts the passage again, this time with the right name.">
+      <Effects>
+        <Effect type="change_relation" value="5" scope="kin" />
+        <Effect type="add_trait_xp" trait="honor" value="35" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_the_second_place_second}Let the teller finish the version the crowd paid to hear."
+            resultText="{=loa_family_the_second_place_second_result}The crowd remembers your name. News of the telling reaches your brother too.">
+      <Effects>
+        <Effect type="add_renown" value="3" />
+        <Effect type="change_relation" value="-3" scope="kin" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_a_place_at_the_table" art="LOA/LoaArt/event/family_a_place_at_the_table" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_a_place_at_the_table_title}A Place at the Table"
+         text="{=loa_family_a_place_at_the_table_text}Your sister {KIN} has been left out of the toast at a family gathering. Her household writes that what stung was hearing everyone praise the reunion without once saying her name." figures="player">
+    <Scope name="kin" pick="sister" />
+    <Option id="first" text="{=loa_family_a_place_at_the_table_first}Send a proper letter to be read aloud at the next gathering."
+            resultText="{=loa_family_a_place_at_the_table_first_result}The letter gets passed from hand to hand. Your sister sends it back with a pressed leaf tucked inside.">
+      <Effects>
+        <Effect type="change_relation" value="5" scope="kin" />
+        <Effect type="add_trait_xp" trait="generosity" value="30" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_a_place_at_the_table_second}Send a gift to the household that hosted the meal."
+            resultText="{=loa_family_a_place_at_the_table_second_result}There is enough to make room for more guests at the next gathering. Your sister takes the gesture as an awkward apology.">
+      <ValidIf><Condition type="gold_at_least" value="300" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-300" />
+        <Effect type="change_relation" value="2" scope="kin" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_the_spare_seal" art="LOA/LoaArt/event/family_the_spare_seal" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_the_spare_seal_title}The Spare Seal"
+         text="{=loa_family_the_spare_seal_text}A broker claims your sister {KIN} vouched for a shipment. The wax bears a family mark, but one branch of the mark points the wrong way." figures="player">
+    <Scope name="kin" pick="sister" />
+    <Option id="first" text="{=loa_family_the_spare_seal_first}Ask the broker to repeat the terms in front of witnesses."
+            resultText="{=loa_family_the_spare_seal_first_result}The broker withdraws the claim and pays a fee to settle the dispute."
+            failText="{=loa_family_the_spare_seal_first_fail}The witnesses can only confirm what was said today. You pay the messenger and send a warning home.">
+      <ValidIf><Condition type="gold_at_least" value="50" /></ValidIf>
+      <Check skill="Charm" difficulty="90" />
+      <Effects>
+        <Effect type="add_gold" value="500" />
+        <Effect type="change_relation" value="4" scope="kin" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_gold" value="-50" />
+      </OnFailure>
+    </Option>
+    <Option id="second" text="{=loa_family_the_spare_seal_second}Send your sister the seal and let her household answer."
+            resultText="{=loa_family_the_spare_seal_second_result}Word goes out that any future guarantees must be confirmed at the source.">
+      <Effects>
+        <Effect type="change_relation" value="3" scope="kin" />
+        <Effect type="add_trait_xp" trait="calculating" value="25" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_a_map_in_the_margin" art="LOA/LoaArt/event/family_a_map_in_the_margin" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_a_map_in_the_margin_title}A Map in the Margin"
+         text="{=loa_family_a_map_in_the_margin_text}The household of your daughter {KIN} asks for a map of the country your company has crossed. The only copy you can spare is full of notes about bad roads and good wells." figures="player">
+    <Scope name="kin" pick="daughter" />
+    <Option id="first" text="{=loa_family_a_map_in_the_margin_first}Pay a copyist to make a proper map for her."
+            resultText="{=loa_family_a_map_in_the_margin_first_result}The copyist draws every well, even the one the surveyor left off his own charts.">
+      <ValidIf><Condition type="gold_at_least" value="260" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-260" />
+        <Effect type="change_relation" value="5" scope="kin" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_a_map_in_the_margin_second}Send a short account of a road worth remembering."
+            resultText="{=loa_family_a_map_in_the_margin_second_result}You write about the longest road you know without once mentioning a battle.">
+      <Effects>
+        <Effect type="change_relation" value="3" scope="kin" />
+        <Effect type="add_trait_xp" trait="honor" value="20" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_a_door_left_open" art="LOA/LoaArt/event/family_a_door_left_open" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_a_door_left_open_title}A Door Left Open"
+         text="{=loa_family_a_door_left_open_text}A letter about your daughter {KIN} reaches you with a question. Should the household tell her the family has already chosen the trade that will bear its name for another generation?" figures="player">
+    <Scope name="kin" pick="daughter" />
+    <Option id="first" text="{=loa_family_a_door_left_open_first}Set aside money for the trade she chooses."
+            resultText="{=loa_family_a_door_left_open_first_result}The money is given into safekeeping until she knows what she wants to learn.">
+      <ValidIf><Condition type="gold_at_least" value="400" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-400" />
+        <Effect type="change_relation" value="5" scope="kin" />
+        <Effect type="add_trait_xp" trait="generosity" value="35" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_a_door_left_open_second}Write that she owes the family only an honest answer."
+            resultText="{=loa_family_a_door_left_open_second_result}Your answer is read aloud. The household agrees the choice should be hers.">
+      <Effects>
+        <Effect type="change_relation" value="3" scope="kin" />
+        <Effect type="add_trait_xp" trait="honor" value="25" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_the_first_knife" art="LOA/LoaArt/event/family_the_first_knife" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_the_first_knife_title}The First Knife"
+         text="{=loa_family_the_first_knife_text}A parcel meant for your son {KIN} contains a handsome knife with a poorly fitted handle. The maker has offered to engrave it for free." figures="player">
+    <Scope name="kin" pick="son" />
+    <Option id="first" text="{=loa_family_the_first_knife_first}Pay for a sound handle before it goes home."
+            resultText="{=loa_family_the_first_knife_first_result}The new handle leaves little room for engraving. It sits well in the hand.">
+      <ValidIf><Condition type="gold_at_least" value="220" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-220" />
+        <Effect type="change_relation" value="4" scope="kin" />
+        <Effect type="add_trait_xp" trait="calculating" value="20" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_the_first_knife_second}Send a whetstone and explain why you returned the knife."
+            resultText="{=loa_family_the_first_knife_second_result}The parcel is smaller than expected. Your letter describes how to tell sound work from show.">
+      <Effects>
+        <Effect type="change_relation" value="3" scope="kin" />
+        <Effect type="add_trait_xp" trait="honor" value="25" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_a_name_in_the_ledger" art="LOA/LoaArt/event/family_a_name_in_the_ledger" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_a_name_in_the_ledger_title}A Name in the Ledger"
+         text="{=loa_family_a_name_in_the_ledger_text}A recruiting man has been promising wages in the name of your son {KIN}. Your family knows nothing about it. One prospective recruit has already sold the tools of his trade." figures="player">
+    <Scope name="kin" pick="son" />
+    <Option id="first" text="{=loa_family_a_name_in_the_ledger_first}Make the recruit whole and disown the promise publicly."
+            resultText="{=loa_family_a_name_in_the_ledger_first_result}The recruit buys back his tools and helps you put up the notices.">
+      <ValidIf><Condition type="gold_at_least" value="450" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-450" />
+        <Effect type="change_relation" value="4" scope="kin" />
+        <Effect type="add_trait_xp" trait="honor" value="45" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_a_name_in_the_ledger_second}Have the promises struck from the hiring board."
+            resultText="{=loa_family_a_name_in_the_ledger_second_result}The recruiter loses his audience. The man who sold his tools still has to find work.">
+      <Effects>
+        <Effect type="change_relation" value="-2" scope="kin" />
+        <Effect type="add_trait_xp" trait="calculating" value="30" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_boots_by_the_door" art="LOA/LoaArt/event/family_boots_by_the_door" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_boots_by_the_door_title}Boots by the Door"
+         text="{=loa_family_boots_by_the_door_text}Word from your grandson {KIN}'s household comes with a tracing of two small boot soles. The old pair has been cut at the toes to make it last a little longer." figures="player">
+    <Scope name="kin" pick="grandson" />
+    <Option id="first" text="{=loa_family_boots_by_the_door_first}Pay the cobbler for new boots and a spare pair."
+            resultText="{=loa_family_boots_by_the_door_first_result}The cobbler tells the household to bring the spare pair back for fitting when it is needed.">
+      <ValidIf><Condition type="gold_at_least" value="210" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-210" />
+        <Effect type="change_relation" value="5" scope="kin" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_boots_by_the_door_second}Ask your saddler to send leather and a note on fitting it."
+            resultText="{=loa_family_boots_by_the_door_second_result}Your saddler sends the household enough good leather for a winter's repairs.">
+      <Effects>
+        <Effect type="change_relation" value="3" scope="kin" />
+        <Effect type="add_trait_xp" trait="generosity" value="35" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_the_missing_verse" art="LOA/LoaArt/event/family_the_missing_verse" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_the_missing_verse_title}The Missing Verse"
+         text="{=loa_family_the_missing_verse_text}A song sung at the hearth of your grandson {KIN} has lost its last verse. Two company veterans know different endings and each insists their version is older." figures="player">
+    <Scope name="kin" pick="grandson" />
+    <Option id="first" text="{=loa_family_the_missing_verse_first}Copy down both endings with the names of the singers."
+            resultText="{=loa_family_the_missing_verse_first_result}Both veterans are satisfied as soon as they see who gets credit.">
+      <Effects>
+        <Effect type="change_relation" value="3" scope="kin" />
+        <Effect type="add_modifier" stat="party_morale" value="3" days="3" source="{=loa_family_the_missing_verse_first_effect_source}Company reflection" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_the_missing_verse_second}Pay a travelling singer to find the oldest version."
+            resultText="{=loa_family_the_missing_verse_second_result}The singer comes back with an ending neither veteran has heard. Home gets all three.">
+      <ValidIf><Condition type="gold_at_least" value="180" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-180" />
+        <Effect type="change_relation" value="4" scope="kin" />
+        <Effect type="add_trait_xp" trait="calculating" value="25" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_a_box_of_seeds" art="LOA/LoaArt/event/family_a_box_of_seeds" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_a_box_of_seeds_title}A Box of Seeds"
+         text="{=loa_family_a_box_of_seeds_text}A letter from your granddaughter {KIN}'s household asks what grows along the old roads. The company cook offers a handful of seeds saved from the best meal of the season." figures="player">
+    <Scope name="kin" pick="granddaughter" />
+    <Option id="first" text="{=loa_family_a_box_of_seeds_first}Send a seed box and pay for a patch of ground."
+            resultText="{=loa_family_a_box_of_seeds_first_result}The box goes by wagon with instructions for keeping the seed dry and a place to try it in spring.">
+      <ValidIf><Condition type="gold_at_least" value="280" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-280" />
+        <Effect type="change_relation" value="5" scope="kin" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_a_box_of_seeds_second}Send what the cook saved with notes on where it grew."
+            resultText="{=loa_family_a_box_of_seeds_second_result}The cook writes the instructions. You add which road the plants came from.">
+      <Effects>
+        <Effect type="change_relation" value="3" scope="kin" />
+        <Effect type="add_trait_xp" trait="generosity" value="25" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:family_the_blank_page" art="LOA/LoaArt/event/family_the_blank_page" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+         title="{=loa_family_the_blank_page_title}The Blank Page"
+         text="{=loa_family_the_blank_page_text}A book intended for your granddaughter {KIN} comes back from the binder. He left the first page blank so the family could decide how the book should begin." figures="player">
+    <Scope name="kin" pick="granddaughter" />
+    <Option id="first" text="{=loa_family_the_blank_page_first}Leave the first page for her to fill."
+            resultText="{=loa_family_the_blank_page_first_result}You mark the inside cover with her name and leave the rest of the page clear.">
+      <Effects>
+        <Effect type="change_relation" value="3" scope="kin" />
+        <Effect type="add_trait_xp" trait="honor" value="25" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_family_the_blank_page_second}Commission a drawing of the place the family calls home."
+            resultText="{=loa_family_the_blank_page_second_result}The binder adds a fold-out map. There is still room to draw another home beside it.">
+      <ValidIf><Condition type="gold_at_least" value="320" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-320" />
+        <Effect type="change_relation" value="5" scope="kin" />
+      </Effects>
+    </Option>
+  </Event>
+</Events>

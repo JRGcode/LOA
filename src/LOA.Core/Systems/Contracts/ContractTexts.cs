@@ -11,6 +11,8 @@ namespace LOA.Systems.Contracts
     /// <summary>Player-facing contract text. Every string has a loa_ id; content texts come from the contract's XML.</summary>
     internal static class ContractTexts
     {
+        public static TextObject CriminalLabel => new TextObject("{=loa_contract_board_criminal}Criminal");
+
         public static TextObject HeroName(string heroId) =>
             CampaignContracts.FindHero(heroId)?.Name ?? new TextObject("{=loa_contract_someone}someone");
 

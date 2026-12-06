@@ -199,7 +199,14 @@ namespace LOA.Systems.Contracts
                 if (quote != null)
                 {
                     entries.Add(new ContractBoardEntry(offer, quote));
-                    elements.Add(new InquiryElement(offer.Id, ContractTexts.OfferLine(offer, quote), null, true, ContractTexts.OfferHint(offer, quote)));
+                    var label = ContractTexts.OfferLine(offer, quote);
+                    if (quote.AddsCrime)
+                    {
+                        label = new TextObject("{=loa_contract_board_criminal_row}[{CRIMINAL}] {OFFER}")
+                            .SetTextVariable("CRIMINAL", ContractTexts.CriminalLabel).SetTextVariable("OFFER", label).ToString();
+                    }
+
+                    elements.Add(new InquiryElement(offer.Id, label, null, true, ContractTexts.OfferHint(offer, quote)));
                 }
             }
 

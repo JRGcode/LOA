@@ -114,7 +114,7 @@
          text="{=loa_varek_choice_text}The Grey Wolves are scattered, and among their captain's things you find a letter. A merchant house in Varcheg has offered to buy the claim on Tyal, from whoever holds it, for more gold than your father ever saw. Your men watch you read it. Some of them have families. Some of them have only you." figures="player">
     <Pose who="player" pose="closed" face="convo_pondering" />
     <Option id="retake" text="{=loa_varek_choice_retake}Burn the letter. Tyal is not for sale. March on it." trait="valor" traitXp="50"
-            tooltip="{=loa_varek_choice_retake_tip}Travel to Tyal and make your claim at its gates. Great renown if you get there."
+            tooltip="{=loa_varek_choice_retake_tip}Travel to Tyal and make your claim at its gates. The town, and great renown, if you get there."
             resultText="{=loa_varek_choice_retake_ok}The letter curls in the fire. Nobody says a word, but nobody leaves, either.">
       <Pose who="player" pose="warrior" face="convo_very_stern" reaction="positive" action="act_cheer_2" />
     </Option>
@@ -237,7 +237,7 @@
         <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="8" />
         <Effect type="set_flag" flag="loa:varek_jarl_backs" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="5" source="{=loa_varek_jarl_audience_duel_src}Lost the bout" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-8" days="5" source="{=loa_varek_jarl_audience_duel_src}Lost the bout" /></OnFailure>
     </Option>
     <Option id="spy" text="{=loa_varek_jarl_audience_spy}Say little. Have {SWORN} find out what {JARL} would rather the king didn't hear." trait="-honor" traitXp="20"
             tooltip="{=loa_varek_jarl_audience_spy_tip}Needs {SWORN} to have 20 Roguery, and a check on it. If it works you learn {JARL}'s secret and hold it over them: they owe you, and like you less. If not, {SWORN} is caught and you are a criminal in {JARL}'s realm."

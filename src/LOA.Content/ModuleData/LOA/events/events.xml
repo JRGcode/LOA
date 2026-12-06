@@ -150,9 +150,12 @@
          text="{=loa_spoiled_stores_text}The quartermaster opens the last barrels and steps back from the smell. Weevils in the flour, maggots in the salt pork. What is left will not last long." figures="player">
     <Pose who="player" pose="closed" face="convo_annoyed" />
     <Option id="ration" text="{=loa_spoiled_stores_ration}Cut the rations and press on." trait="-generosity"
-            resultText="{=loa_spoiled_stores_ration_ok}The men grumble, but they eat less.">
+            resultText="{=loa_spoiled_stores_ration_ok}The sound grain goes further on smaller portions. The men can hear the ladle scrape the bottom of the pot.">
       <Pose who="player" pose="weary" face="convo_grave" />
-      <Effects><Effect type="add_modifier" stat="party_morale" value="-8" days="5" source="{=loa_spoiled_stores_src}Short rations" /></Effects>
+      <Effects>
+        <Effect type="add_modifier" stat="provisions_use" value="-15%" days="3" source="{=loa_spoiled_stores_ration_src}Grain rationed" />
+        <Effect type="add_modifier" stat="party_morale" value="-8" days="3" source="{=loa_spoiled_stores_src}Short rations" />
+      </Effects>
     </Option>
     <Option id="forage" text="{=loa_spoiled_stores_forage}Send foragers out into the countryside." trait="calculating"
             resultText="{=loa_spoiled_stores_forage_ok}They come back with game, roots and a stolen goose."
@@ -161,6 +164,7 @@
       <Pose who="player" pose="closed" face="convo_irritable" reaction="negative" when="failure" />
       <Check skill="Scouting" difficulty="45" />
       <Effects><Effect type="add_provisions" value="5" /></Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="2" source="{=loa_spoiled_stores_forage_src}Foragers came back empty" /></OnFailure>
     </Option>
   </Event>
 
@@ -223,7 +227,7 @@
       <Pose who="actor" pose="normal" face="convo_relaxed_happy" reaction="positive" when="success" />
       <Pose who="actor" face="convo_annoyed" when="failure" />
       <Effects><Effect type="change_relation" value="3" scope="rival" /></Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="5" source="{=loa_officers_quarrel_src}A quarrel in camp" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-8" days="5" source="{=loa_officers_quarrel_src}A quarrel in camp" /></OnFailure>
     </Option>
     <Option id="punish" text="{=loa_officers_quarrel_punish}Have them both flogged. Discipline first." trait="-mercy"
             resultText="{=loa_officers_quarrel_punish_ok}No one draws a knife in your camp again, though they look at you differently.">
@@ -231,7 +235,7 @@
       <Pose who="actor" pose="weary" face="convo_insulted" reaction="negative" />
       <Effects>
         <Effect type="change_relation" value="-5" scope="rival" />
-        <Effect type="add_modifier" stat="party_morale" value="-3" days="5" source="{=loa_officers_quarrel_punish_src}A flogging in camp" />
+        <Effect type="add_modifier" stat="party_morale" value="-5" days="5" source="{=loa_officers_quarrel_punish_src}A flogging in camp" />
       </Effects>
     </Option>
     <!-- C23: a trait option, open only to an honourable captain. -->
@@ -255,7 +259,7 @@
     <Option id="hang" text="{=loa_deserters_caught_hang}Hang them where the company can see." trait="-mercy" traitXp="20"
             resultText="{=loa_deserters_caught_hang_ok}No one else will try it soon.">
       <Pose who="player" pose="aggressive" face="convo_contemptuous" reaction="negative" />
-      <Effects><Effect type="add_modifier" stat="party_morale" value="-5" days="7" source="{=loa_deserters_caught_hang_src}A hanging in camp" /></Effects>
+      <Effects><Effect type="add_modifier" stat="party_morale" value="-8" days="7" source="{=loa_deserters_caught_hang_src}A hanging in camp" /></Effects>
     </Option>
     <Option id="spare" text="{=loa_deserters_caught_spare}Take back the silver and give them another chance." trait="mercy" traitXp="20"
             resultText="{=loa_deserters_caught_spare_ok}They swear they will not run again, and the company sees a captain who forgives.">
@@ -298,7 +302,7 @@
       <Pose who="player" pose="closed" face="convo_grave" />
       <Effects>
         <Effect type="add_provisions" value="-2" />
-        <Effect type="add_modifier" stat="party_morale" value="-10" days="10" source="{=loa_camp_fever_src}Left the sick behind" />
+        <Effect type="add_modifier" stat="party_morale" value="-15" days="10" source="{=loa_camp_fever_src}Left the sick behind" />
       </Effects>
     </Option>
     <!-- C23: a trait option, open only to a calculating captain. -->

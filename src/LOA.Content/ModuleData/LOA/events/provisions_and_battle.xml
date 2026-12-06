@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+
+  <Event id="loa:last_ladle" art="LOA/LoaArt/event/last_ladle" fallbackArt="LOA/LoaArt/event/spoiled_stores" figures="player"
+         trigger="provisions_low" category="loa:travel" weight="10" cooldownDays="28"
+         title="{=loa_last_ladle_title}The Last Ladle"
+         text="{=loa_last_ladle_text}Your cook has set out two rows of bowls. There is enough thick broth for the injured and the watch, or enough thin broth for everyone. The men can see exactly which row their bowl is in.">
+    <Option id="rest" text="{=loa_last_ladle_rest}Serve the injured and the watch first."
+            resultText="{=loa_last_ladle_rest_result}The night watch goes on with warm bellies. The rest eat thin broth and talk about who got the good bowls.">
+      <Effects>
+        <Effect type="add_modifier" stat="party_healing" value="12%" days="3" source="{=loa_last_ladle_rest_result_source_1}First bowls for the injured" />
+        <Effect type="add_modifier" stat="party_morale" value="-6" days="3" source="{=loa_last_ladle_rest_result_source_2}Unequal rations" />
+      </Effects>
+    </Option>
+    <Option id="share" text="{=loa_last_ladle_share}Water the broth and give everyone the same portion."
+            resultText="{=loa_last_ladle_share_result}The line goes quiet when every bowl comes out the same. The wounded will make a slower recovery on a meal like this.">
+      <Effects>
+        <Effect type="add_modifier" stat="provisions_use" value="-18%" days="3" source="{=loa_last_ladle_share_result_source_1}Thinned broth" />
+        <Effect type="add_modifier" stat="party_healing" value="-12%" days="3" source="{=loa_last_ladle_share_result_source_2}Thin meals in recovery" />
+      </Effects>
+    </Option>
+    <Option id="ration" text="{=loa_last_ladle_ration}Set aside the watch's share. The rest can split what is left."
+            resultText="{=loa_last_ladle_ration_result}The sentries take the hot meal without looking up. The others save a little grain for tomorrow and go to bed hungry.">
+      <Effects>
+        <Effect type="add_modifier" stat="provisions_use" value="-25%" days="2" source="{=loa_last_ladle_ration_result_source_1}Rations set aside" />
+        <Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_last_ladle_ration_result_source_2}Hungry off watch" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:miller_terms" art="LOA/LoaArt/event/miller_terms" fallbackArt="LOA/LoaArt/event/merchant_in_need" figures="player"
+         trigger="provisions_low" category="loa:opportunity" weight="8" cooldownDays="35"
+         title="{=loa_miller_terms_title}A Miller's Terms"
+         text="{=loa_miller_terms_text}A flour factor has learned how little is left in your stores. He offers sound meal at an ugly price. His handlers are short of help and he will take labor in place of coin.">
+    <Option id="buy" text="{=loa_miller_terms_buy}Pay for the good meal."
+            resultText="{=loa_miller_terms_buy_result}The meal is dry and clean. The factor folds his price into a little pouch and lets you take the larger lot.">
+      <ValidIf><Condition type="gold_at_least" value="180" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-180" />
+        <Effect type="add_provisions" value="10" />
+      </Effects>
+    </Option>
+    <Option id="labor" text="{=loa_miller_terms_labor}Work the sacks through his stock before taking a share."
+            resultText="{=loa_miller_terms_labor_result}You leave with fewer sacks and with the heaviest loads badly distributed. Until the stores settle, the column will have to ease its pace.">
+      <Effects>
+        <Effect type="add_provisions" value="6" />
+        <Effect type="add_modifier" stat="party_speed" value="-5%" days="2" source="{=loa_miller_terms_labor_result_source_2}Poorly packed flour sacks" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:mixed_cloth_sacks" art="LOA/LoaArt/event/mixed_cloth_sacks" fallbackArt="LOA/LoaArt/event/spoiled_stores" figures="player"
+         trigger="provisions_low" category="loa:travel" weight="9" cooldownDays="36"
+         title="{=loa_mixed_cloth_sacks_title}A Sack of Sweepings"
+         text="{=loa_mixed_cloth_sacks_text}A seller has sacks of oats mixed with grit. He needs the grit cleared before he can reuse the sacks and offers you the sound grain if you can sift it out.">
+    <Option id="sift" text="{=loa_mixed_cloth_sacks_sift}Sort the sacks and keep only the clean grain."
+            resultText="{=loa_mixed_cloth_sacks_sift_result}A coarse sieve catches the oats without catching the grit. The seller takes back the empty sacks and leaves you the grain."
+            failText="{=loa_mixed_cloth_sacks_sift_fail}The grit runs through your sieve with the oats. You save almost nothing, and the watch has to go out on half a bowl.">
+      <Check skill="Steward" difficulty="61" />
+      <Effects>
+        <Effect type="add_provisions" value="8" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_modifier" stat="party_morale" value="-5" days="2" source="{=loa_mixed_cloth_sacks_sift_fail_source_1}An empty supper" />
+      </OnFailure>
+    </Option>
+    <Option id="teach" text="{=loa_mixed_cloth_sacks_teach}Have the cook show everyone how to recognize a short measure."
+            resultText="{=loa_mixed_cloth_sacks_teach_result}She rubs a handful on a dark cloth to show just how much grit is in it. The younger hands start measuring out tomorrow's rations with her.">
+      <Effects>
+        <Effect type="add_skill_xp" skill="Steward" value="420" />
+        <Effect type="add_modifier" stat="provisions_use" value="-12%" days="2" source="{=loa_mixed_cloth_sacks_teach_result_source_2}Careful kitchen measures" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:hidden_seam" art="LOA/LoaArt/event/hidden_seam" fallbackArt="LOA/LoaArt/event/officers_quarrel" figures="player"
+         trigger="provisions_low" category="loa:camp" weight="8" cooldownDays="42"
+         title="{=loa_hidden_seam_title}The Bread in the Lining"
+         text="{=loa_hidden_seam_text}Someone has sewn flatbread into the lining of a bedroll. The owner says he saved it for a sick friend. The ration queue has turned around to watch what you do.">
+    <Option id="seize" text="{=loa_hidden_seam_seize}Take it into the common stores and announce how it will be shared."
+            resultText="{=loa_hidden_seam_seize_result}The cook cuts the bread up into the common pot. Packs are shut a little faster when you walk the line that evening.">
+      <Effects>
+        <Effect type="add_provisions" value="4" />
+        <Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_hidden_seam_seize_result_source_2}Bedroll searched" />
+      </Effects>
+    </Option>
+    <Option id="spare" text="{=loa_hidden_seam_spare}Let him keep it and explain why to the queue."
+            resultText="{=loa_hidden_seam_spare_result}He brings his friend a piece after dark. You spend the evening listening to people who can name someone hungry of their own.">
+      <Effects>
+        <Effect type="add_skill_xp" skill="Leadership" value="350" />
+        <Effect type="add_modifier" stat="party_morale" value="-3" days="2" source="{=loa_hidden_seam_spare_result_source_2}Hard to explain an exception" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:broken_pay_tally" art="LOA/LoaArt/event/broken_pay_tally" fallbackArt="LOA/LoaArt/event/hard_lesson" figures="player"
+         trigger="battle_lost" category="loa:camp" weight="10" cooldownDays="30"
+         title="{=loa_broken_pay_tally_title}The Broken Pay Tally"
+         text="{=loa_broken_pay_tally_text}The pay clerk has two halves of a tally stick, both claiming the same advance. The soldiers are sure losses have left enough names off the roll already. They ask you to settle it before the next march.">
+    <Option id="pay" text="{=loa_broken_pay_tally_pay}Honor both marks out of your own purse."
+            resultText="{=loa_broken_pay_tally_pay_result}The clerk pays both claimants and records your advance where everyone can see it. There will be one less argument at the next muster.">
+      <ValidIf><Condition type="gold_at_least" value="220" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-220" />
+        <Effect type="add_modifier" stat="party_morale" value="3" days="4" source="{=loa_broken_pay_tally_pay_result_source_2}The pay honored" />
+      </Effects>
+    </Option>
+    <Option id="defer" text="{=loa_broken_pay_tally_defer}Keep both claims open until the missing witness is found."
+            resultText="{=loa_broken_pay_tally_defer_result}You save the money for now. At muster the claimants stand together and make sure you see them waiting for it.">
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="-8" days="3" source="{=loa_broken_pay_tally_defer_result_source_1}Pay still in dispute" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:one_sound_cart" art="LOA/LoaArt/event/one_sound_cart" fallbackArt="LOA/LoaArt/event/wounded_team" figures="player"
+         trigger="battle_lost" category="loa:camp" weight="9" cooldownDays="35"
+         title="{=loa_one_sound_cart_title}One Sound Cart"
+         text="{=loa_one_sound_cart_text}There is one sound cart left to the company after the defeat. The infirmary wants it for bandages and bedding. The quartermaster wants it for the loads that men otherwise have to carry.">
+    <Option id="infirmary" text="{=loa_one_sound_cart_infirmary}Give the cart to the infirmary."
+            resultText="{=loa_one_sound_cart_infirmary_result}The medical chests and bedding travel dry. The supply loads go on shoulders and everything moves a little slower.">
+      <Effects>
+        <Effect type="add_modifier" stat="party_healing" value="15%" days="4" source="{=loa_one_sound_cart_infirmary_result_source_1}Infirmary cart" />
+        <Effect type="add_modifier" stat="party_speed" value="-5%" days="3" source="{=loa_one_sound_cart_infirmary_result_source_2}Supplies carried by hand" />
+      </Effects>
+    </Option>
+    <Option id="stores" text="{=loa_one_sound_cart_stores}Give the cart to the quartermaster."
+            resultText="{=loa_one_sound_cart_stores_result}The column can keep up, though the surgeon is still unrolling bandages from packs that spent the night in the wet.">
+      <Effects>
+        <Effect type="add_modifier" stat="party_speed" value="4%" days="3" source="{=loa_one_sound_cart_stores_result_source_1}Loads back on wheels" />
+        <Effect type="add_modifier" stat="party_healing" value="-12%" days="4" source="{=loa_one_sound_cart_stores_result_source_2}Infirmary kit in packs" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:missing_signal" art="LOA/LoaArt/event/missing_signal" fallbackArt="LOA/LoaArt/event/hard_lesson" figures="player"
+         trigger="battle_lost" category="loa:camp" weight="8" cooldownDays="38"
+         title="{=loa_missing_signal_title}Who Heard the Signal?"
+         text="{=loa_missing_signal_text}Three survivors give three accounts of the signal that preceded the defeat. Each heard a different order. The officers want you to settle which mistake to drill out before the next fight.">
+    <Option id="compare" text="{=loa_missing_signal_compare}Lay out the ground and compare every account."
+            resultText="{=loa_missing_signal_compare_result}One account was from the far side of the rise. The same sound meant different things at opposite ends of the line. You change the order of the calls."
+            failText="{=loa_missing_signal_compare_fail}The stories never line up. By choosing one over the others, you leave two sections convinced you came to blame them.">
+      <Check skill="Tactics" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Tactics" value="620" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_modifier" stat="party_morale" value="-6" days="3" source="{=loa_missing_signal_compare_fail_source_1}Conflicting accounts" />
+      </OnFailure>
+    </Option>
+    <Option id="drill" text="{=loa_missing_signal_drill}Start over with a call everyone can repeat."
+            resultText="{=loa_missing_signal_drill_result}There is nothing clever in the new call. When the last file repeats it back correctly, the officers ask to try it again at a distance.">
+      <Effects>
+        <Effect type="add_skill_xp" skill="Leadership" value="360" />
+        <Effect type="add_modifier" stat="party_morale" value="2" days="3" source="{=loa_missing_signal_drill_result_source_2}A signal everyone knows" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:bootmakers_reckoning" art="LOA/LoaArt/event/bootmakers_reckoning" fallbackArt="LOA/LoaArt/event/lame_horses" figures="player"
+         trigger="battle_lost" category="loa:opportunity" weight="8" cooldownDays="34"
+         title="{=loa_bootmakers_reckoning_title}The Bootmaker's Reckoning"
+         text="{=loa_bootmakers_reckoning_text}Men who came back from the defeat have been wrapping their split soles in cloth. A traveling cobbler offers enough leather for the worst pairs if you pay for the offcuts or help stitch them in place.">
+    <Option id="commission" text="{=loa_bootmakers_reckoning_commission}Hire the cobbler to make a proper repair."
+            resultText="{=loa_bootmakers_reckoning_commission_result}He finishes the last sole by lamplight. In the morning the company finds a marching pace it has not managed since the defeat.">
+      <ValidIf><Condition type="gold_at_least" value="140" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-140" />
+        <Effect type="add_modifier" stat="party_speed" value="6%" days="4" source="{=loa_bootmakers_reckoning_commission_result_source_2}Repaired boots" />
+      </Effects>
+    </Option>
+    <Option id="stitch" text="{=loa_bootmakers_reckoning_stitch}Cut patches and do the stitching under his eye."
+            resultText="{=loa_bootmakers_reckoning_stitch_result}The patches hold for a few days. After the last pair he lets you practice on a scrap of good leather."
+            failText="{=loa_bootmakers_reckoning_stitch_fail}The first patches pull the leather out of shape. The cobbler explains your mistake, then the worst pairs have to go back to cloth wrappings.">
+      <Check skill="Crafting" difficulty="56" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Crafting" value="380" />
+        <Effect type="add_modifier" stat="party_speed" value="3%" days="3" source="{=loa_bootmakers_reckoning_stitch_result_source_2}Patched boots" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_skill_xp" skill="Crafting" value="160" />
+        <Effect type="add_modifier" stat="party_speed" value="-4%" days="2" source="{=loa_bootmakers_reckoning_stitch_fail_source_2}Boots still in wraps" />
+      </OnFailure>
+    </Option>
+    <Option id="slow" text="{=loa_bootmakers_reckoning_slow}Set a shorter pace while the men repair their own boots."
+            resultText="{=loa_bootmakers_reckoning_slow_result}The halt keeps the worst injuries from opening again. For a little while the company marches by the slowest boots in the line.">
+      <Effects>
+        <Effect type="add_modifier" stat="party_speed" value="-3%" days="3" source="{=loa_bootmakers_reckoning_slow_result_source_1}Marching for the sore-footed" />
+        <Effect type="add_modifier" stat="party_healing" value="8%" days="3" source="{=loa_bootmakers_reckoning_slow_result_source_2}Time to rest sore feet" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:contested_share" art="LOA/LoaArt/event/contested_share" fallbackArt="LOA/LoaArt/event/battlefield_spoils" figures="player"
+         trigger="battle_won" category="loa:opportunity" weight="8" cooldownDays="32"
+         title="{=loa_contested_share_title}A Claim on the Booty"
+         text="{=loa_contested_share_text}Two parties of your own soldiers each claim that a captured purse was promised to them. Both have witnesses. The money has already been counted into the company chest and neither group will accept being passed over.">
+    <Option id="settle" text="{=loa_contested_share_settle}Pay the second share yourself and settle it in front of both groups."
+            resultText="{=loa_contested_share_settle_result}Both groups take home what they were promised. Your quartermaster records where the second share came from.">
+      <ValidIf><Condition type="gold_at_least" value="180" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-180" />
+        <Effect type="add_modifier" stat="party_morale" value="4" days="4" source="{=loa_contested_share_settle_result_source_2}Both shares paid" />
+      </Effects>
+    </Option>
+    <Option id="rule" text="{=loa_contested_share_rule}Award it by the company's usual rule."
+            resultText="{=loa_contested_share_rule_result}You give one group the purse and tell the other where its claim fell short. They accept the ruling without raising a cheer.">
+      <Effects>
+        <Effect type="add_prestige" value="6" />
+        <Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_contested_share_rule_result_source_2}A share denied" />
+      </Effects>
+    </Option>
+    <Option id="split" text="{=loa_contested_share_split}Overrule both promises and divide the purse in half."
+            resultText="{=loa_contested_share_split_result}Nobody goes away empty. They both go away telling the story of what a captain's promise was worth today.">
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_contested_share_split_result_source_1}Shares cut in half" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:sketch_of_the_field" art="LOA/LoaArt/event/sketch_of_the_field" fallbackArt="LOA/LoaArt/event/victory_speech" figures="player"
+         trigger="battle_won" category="loa:camp" weight="8" cooldownDays="35"
+         title="{=loa_sketch_of_the_field_title}A Sketch of the Field"
+         text="{=loa_sketch_of_the_field_text}One of your people has scratched a sketch of the battle on the inside of a broken shield. The drawings are rough, but they mark details nobody could see from where you stood. You have time to follow one set of marks.">
+    <Option id="angles" text="{=loa_sketch_of_the_field_angles}Walk through the sketch and test where the lines could see each other."
+            resultText="{=loa_sketch_of_the_field_angles_result}Two lines cross where you thought there had been open ground. The sketch is worth keeping, and you use it to teach the next watch."
+            failText="{=loa_sketch_of_the_field_angles_fail}When you try to line up the sketch with the reports, a whole flank is missing. Finding out why is still a lesson.">
+      <Check skill="Tactics" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Tactics" value="650" />
+        <Effect type="add_prestige" value="5" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_skill_xp" skill="Tactics" value="250" />
+      </OnFailure>
+    </Option>
+    <Option id="lanes" text="{=loa_sketch_of_the_field_lanes}Mark the paths the baggage and rear guard managed to use."
+            resultText="{=loa_sketch_of_the_field_lanes_result}The sketch becomes a guide to making room for the slowest loads. The company practices the new order on its next marches.">
+      <Effects>
+        <Effect type="add_skill_xp" skill="Scouting" value="360" />
+        <Effect type="add_modifier" stat="party_speed" value="4%" days="4" source="{=loa_sketch_of_the_field_lanes_result_source_2}Better order on the march" />
+      </Effects>
+    </Option>
+  </Event>
+</Events>

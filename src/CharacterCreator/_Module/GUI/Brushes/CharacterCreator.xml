@@ -165,7 +165,7 @@
   <!-- A grid tile: a band, an artifact, or the "+" that opens the list to add from -->
   <Brush Name="CC.Tile">
     <Layers>
-      <BrushLayer Name="Default" Sprite="StdAssets\Popup	uple_portrait_slot" />
+      <BrushLayer Name="Default" Sprite="StdAssets\Popup\tuple_portrait_slot" />
     </Layers>
     <Styles>
       <Style Name="Default">

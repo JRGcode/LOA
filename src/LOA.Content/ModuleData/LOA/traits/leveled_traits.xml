@@ -18,4 +18,27 @@
     <Level xp="90"><Modifier stat="contract_gold" value="0.06" kind="percent" /></Level>
     <Level xp="180"><Modifier stat="contract_gold" value="0.09" kind="percent" /></Level>
   </LeveledTrait>
+  <LeveledTrait id="loa:gallowsbait" art="LOA/LoaArt/trait/gallowsbait" fallbackArt="LOA/LoaArt/ui/tab_intrigue"
+                mystery="true" criminalContracts="true" contractsPerAward="8" contractXp="30"
+                name="{=loa_leveled_gallowsbait_name}Gallowsbait"
+                text="{=loa_leveled_gallowsbait_text}A reputation earned through eight successful criminal contracts per rank. Underworld patrons pay more and word of your work spreads, but respectable patrons give you less credit.">
+    <Level xp="30">
+      <Modifier stat="criminal_contract_gold" value="0.08" kind="percent" />
+      <Modifier stat="criminal_contract_prestige" value="0.05" kind="percent" />
+      <Modifier stat="lawful_contract_prestige" value="-0.05" kind="percent" />
+      <Modifier stat="roguery_check" value="5" kind="flat" />
+    </Level>
+    <Level xp="60">
+      <Modifier stat="criminal_contract_gold" value="0.16" kind="percent" />
+      <Modifier stat="criminal_contract_prestige" value="0.10" kind="percent" />
+      <Modifier stat="lawful_contract_prestige" value="-0.10" kind="percent" />
+      <Modifier stat="roguery_check" value="10" kind="flat" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="criminal_contract_gold" value="0.24" kind="percent" />
+      <Modifier stat="criminal_contract_prestige" value="0.15" kind="percent" />
+      <Modifier stat="lawful_contract_prestige" value="-0.15" kind="percent" />
+      <Modifier stat="roguery_check" value="15" kind="flat" />
+    </Level>
+  </LeveledTrait>
 </Traits>

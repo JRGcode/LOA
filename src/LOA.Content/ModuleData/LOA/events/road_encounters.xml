@@ -19,7 +19,16 @@
         <Effect type="add_prestige" value="6" />
         <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="8" />
       </Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="4" source="{=loa_wanderer_duel_loss_source}Lost the tavern contest" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="4" source="{=loa_wanderer_duel_loss_source}Lost the tavern contest" /></OnFailure>
+    </Option>
+    <Option id="master_sword" text="{=loa_wanderer_duel_master_sword}Offer a bout with practice swords."
+            resultText="{=loa_wanderer_duel_master_sword_ok}{CHALLENGER} lowers their sword and accepts a place in your company.">
+      <ShowIf><Condition type="leveled_trait_at_least" trait="loa:blademaster" value="3" /></ShowIf>
+      <ValidIf><Condition type="can_recruit_wanderer" scope="challenger" /></ValidIf>
+      <Effects>
+        <Effect type="recruit_wanderer" scope="challenger" value="free" />
+        <Effect type="add_prestige" value="8" />
+      </Effects>
     </Option>
     <Option id="pay" text="{=loa_wanderer_duel_pay}Pay the usual hiring fee."
             resultText="{=loa_wanderer_duel_pay_result}{CHALLENGER} counts the denars into a purse and brings their kit to your company.">
@@ -30,7 +39,7 @@
             resultText="{=loa_wanderer_duel_refuse_result}Someone at the back asks what a captain is afraid to lose. By supper your company has heard about it.">
       <Effects>
         <Effect type="add_prestige" value="-6" />
-        <Effect type="add_modifier" stat="party_morale" value="-3" days="4" source="{=loa_wanderer_duel_refuse_source}Passed on the challenge" />
+        <Effect type="add_modifier" stat="party_morale" value="-5" days="4" source="{=loa_wanderer_duel_refuse_source}Passed on the challenge" />
       </Effects>
     </Option>
   </Event>

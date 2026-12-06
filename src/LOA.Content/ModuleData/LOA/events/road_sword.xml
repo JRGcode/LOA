@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event id="loa:road_sword_offer" art="LOA/LoaArt/event/road_sword_offer" fallbackArt="LOA/LoaArt/event/merchant_in_need" figures="player"
+         trigger="town_wait" category="loa:opportunity" weight="8" cooldownDays="90"
+         title="{=loa_road_sword_offer_title}A Sword for the Road"
+         text="{=loa_road_sword_offer_text}A rich merchant waits for you at the inn. He has heard what you can do at a forge. His son is setting out with a company of his own, and the merchant wants to send him off with a sword worth handing down. He will judge the work before he puts any money on the table.">
+    <ShowIf>
+      <Condition type="in_settlement" kind="town" />
+      <Condition type="skill_at_least" skill="Crafting" value="150" />
+      <Condition type="artifacts_available" /><Condition type="npc_adventurers_enabled" />
+      <Condition type="chain_available" chain="loa:road_sword" /><Not><Condition type="chain_ended" chain="loa:road_sword" /></Not><Not><Condition type="has_flag" flag="loa:road_sword_declined" /></Not>
+    </ShowIf>
+    <Option id="accept" text="{=loa_road_sword_accept}Agree to forge the sword."
+            tooltip="{=loa_road_sword_accept_hint}Starts four Smithing checks. The 10,000-denar deposit covers the basic parts. Upgrades can bring the total to 40,000 denars. The merchant will decide what to pay after seeing the sword."
+            resultText="{=loa_road_sword_accept_result}You pay for the basic stock and reserve the forge. The merchant asks his son to come by for the fitting.">
+      <ValidIf>
+        <Condition type="gold_at_least" value="10000" />
+        <Condition type="in_settlement" kind="town" />
+        <Condition type="skill_at_least" skill="Crafting" value="150" />
+        <Condition type="artifacts_available" /><Condition type="npc_adventurers_enabled" />
+        <Condition type="chain_available" chain="loa:road_sword" /><Not><Condition type="chain_ended" chain="loa:road_sword" /></Not><Not><Condition type="has_flag" flag="loa:road_sword_declined" /></Not>
+      </ValidIf>
+      <Effects><Effect type="add_gold" value="-10000" /></Effects>
+    </Option>
+    <Option id="decline" text="{=loa_road_sword_decline}Decline the commission."
+            resultText="{=loa_road_sword_decline_result}The merchant takes back his drawings. His son will have to set out with a sword from the market.">
+      <Effects><Effect type="set_flag" flag="loa:road_sword_declined" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:road_sword_blade" art="LOA/LoaArt/event/road_sword_blade" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+         trigger="followup" category="loa:story" waitForSettlement="town"
+         title="{=loa_road_sword_blade_title}The Blade"
+         text="{=loa_road_sword_blade_text}On the bench are three steel billets and three chalk outlines. The merchant's son has drawn the longest blade all the way to the edge of the board. You need to leave room for a tang.">
+    <ShowIf><Condition type="artifacts_available" /><Condition type="chain_active" chain="loa:road_sword" /></ShowIf>
+    <Option id="arming" text="{=loa_road_sword_blade_arming}Choose the straight arming blade."
+            tooltip="{=loa_road_sword_blade_arming_hint}2,500 denars, prepaid. Basic stock. You use the materials even if the check fails."
+            resultText="{=loa_road_sword_blade_arming_pass}The blade tracks straight off the anvil. The edge cools without a ripple."
+            failText="{=loa_road_sword_blade_arming_fail}The tip pulls to one side in the quench. You grind it back to sound steel and lose some of the length.">
+      <Check skill="Crafting" difficulty="115" />
+      <Effects><Effect type="set_flag" flag="loa:road_sword_blade_passed" /></Effects>
+    </Option>
+    <Option id="fullered" text="{=loa_road_sword_blade_fullered}Choose the narrow fullered blade."
+            tooltip="{=loa_road_sword_blade_fullered_hint}6,250 denars total, including the prepaid share. Better stock raises the sword's potential quality. You use the materials even if the check fails."
+            resultText="{=loa_road_sword_blade_fullered_pass}The fuller meets the point cleanly. The weight sits close enough to the hand to carry all day."
+            failText="{=loa_road_sword_blade_fullered_fail}The fuller wanders toward an edge. You shorten it and dress away the worst of the mark.">
+      <ValidIf><Condition type="gold_at_least" value="3750" /></ValidIf>
+      <Check skill="Crafting" difficulty="155" />
+      <Effects><Effect type="scripted" id="loa:road_sword_blade_fullered_buy" /><Effect type="set_flag" flag="loa:road_sword_blade_passed" /></Effects>
+      <OnFailure><Effect type="scripted" id="loa:road_sword_blade_fullered_buy" /></OnFailure>
+    </Option>
+    <Option id="tapered" text="{=loa_road_sword_blade_tapered}Choose the long tapered blade."
+            tooltip="{=loa_road_sword_blade_tapered_hint}10,000 denars total, including the prepaid share. The finest stock raises the sword's potential quality the most. You use the materials even if the check fails."
+            resultText="{=loa_road_sword_blade_tapered_pass}The taper holds from shoulder to point. Light runs down the polished steel without a break."
+            failText="{=loa_road_sword_blade_tapered_fail}The finest billet takes a slight twist. You keep the sound steel and regrind the point, but the original balance is gone.">
+      <ValidIf><Condition type="gold_at_least" value="7500" /></ValidIf>
+      <Check skill="Crafting" difficulty="195" />
+      <Effects><Effect type="scripted" id="loa:road_sword_blade_tapered_buy" /><Effect type="set_flag" flag="loa:road_sword_blade_passed" /></Effects>
+      <OnFailure><Effect type="scripted" id="loa:road_sword_blade_tapered_buy" /></OnFailure>
+    </Option>
+  </Event>
+
+  <Event id="loa:road_sword_guard" art="LOA/LoaArt/event/road_sword_guard" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+         trigger="followup" category="loa:story" waitForSettlement="town"
+         title="{=loa_road_sword_guard_title}The Guard"
+         text="{=loa_road_sword_guard_text}The blade is ready for its guard. A simple cross would keep the hand clear of the edge. The merchant's pattern book shows two more demanding shapes.">
+    <ShowIf><Condition type="artifacts_available" /><Condition type="chain_active" chain="loa:road_sword" /></ShowIf>
+    <Option id="cross" text="{=loa_road_sword_guard_cross}Choose the plain iron crossguard."
+            tooltip="{=loa_road_sword_guard_cross_hint}2,500 denars, prepaid. Basic stock. You use the materials even if the check fails."
+            resultText="{=loa_road_sword_guard_cross_pass}The shoulders meet without daylight, and the cross sits square."
+            failText="{=loa_road_sword_guard_cross_fail}The slot winds up wide on one side. A shim makes the guard secure, though the seam shows.">
+      <Check skill="Crafting" difficulty="120" />
+      <Effects><Effect type="set_flag" flag="loa:road_sword_guard_passed" /></Effects>
+    </Option>
+    <Option id="downturned" text="{=loa_road_sword_guard_downturned}Choose the downturned steel quillons."
+            tooltip="{=loa_road_sword_guard_downturned_hint}6,250 denars total, including the prepaid share. Better stock raises the sword's potential quality. You use the materials even if the check fails."
+            resultText="{=loa_road_sword_guard_downturned_pass}Both quillons bend to the same line and the guard seats on the first fitting."
+            failText="{=loa_road_sword_guard_downturned_fail}One arm lies a little low. You can make the fit safe, but the two ends no longer match.">
+      <ValidIf><Condition type="gold_at_least" value="3750" /></ValidIf>
+      <Check skill="Crafting" difficulty="160" />
+      <Effects><Effect type="scripted" id="loa:road_sword_guard_downturned_buy" /><Effect type="set_flag" flag="loa:road_sword_guard_passed" /></Effects>
+      <OnFailure><Effect type="scripted" id="loa:road_sword_guard_downturned_buy" /></OnFailure>
+    </Option>
+    <Option id="swept" text="{=loa_road_sword_guard_swept}Choose the swept, inlaid quillons."
+            tooltip="{=loa_road_sword_guard_swept_hint}10,000 denars total, including the prepaid share. The finest stock raises the sword's potential quality the most. You use the materials even if the check fails."
+            resultText="{=loa_road_sword_guard_swept_pass}The sweep clears the knuckles on both sides. The fine inlay stays unbroken after the last pass of the file."
+            failText="{=loa_road_sword_guard_swept_fail}The inlay lifts as you adjust the fit. You remove the loose work and seat the guard plain.">
+      <ValidIf><Condition type="gold_at_least" value="7500" /></ValidIf>
+      <Check skill="Crafting" difficulty="200" />
+      <Effects><Effect type="scripted" id="loa:road_sword_guard_swept_buy" /><Effect type="set_flag" flag="loa:road_sword_guard_passed" /></Effects>
+      <OnFailure><Effect type="scripted" id="loa:road_sword_guard_swept_buy" /></OnFailure>
+    </Option>
+  </Event>
+
+  <Event id="loa:road_sword_grip" art="LOA/LoaArt/event/road_sword_grip" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+         trigger="followup" category="loa:story" waitForSettlement="town"
+         title="{=loa_road_sword_grip_title}The Grip"
+         text="{=loa_road_sword_grip_text}The son stops by to place his hand around the bare tang. He asks for a grip he can hold with wet gloves. You lay the three materials out for him to feel.">
+    <ShowIf><Condition type="artifacts_available" /><Condition type="chain_active" chain="loa:road_sword" /></ShowIf>
+    <Option id="leather" text="{=loa_road_sword_grip_leather}Choose the leather-wrapped hardwood grip."
+            tooltip="{=loa_road_sword_grip_leather_hint}2,500 denars, prepaid. Basic stock. You use the materials even if the check fails."
+            resultText="{=loa_road_sword_grip_leather_pass}The leather draws down tight and the seam lies under the fingers."
+            failText="{=loa_road_sword_grip_leather_fail}The wrap bunches near the guard. You cut back the fold and seal a visible overlap.">
+      <Check skill="Crafting" difficulty="125" />
+      <Effects><Effect type="set_flag" flag="loa:road_sword_grip_passed" /></Effects>
+    </Option>
+    <Option id="woven" text="{=loa_road_sword_grip_woven}Choose the woven leather grip."
+            tooltip="{=loa_road_sword_grip_woven_hint}6,250 denars total, including the prepaid share. Better stock raises the sword's potential quality. You use the materials even if the check fails."
+            resultText="{=loa_road_sword_grip_woven_pass}The weave lies level all the way round. The boy tests it with a wet glove and asks to hold it again."
+            failText="{=loa_road_sword_grip_woven_fail}The weave is slack along the back. You pull it tight with a binding that leaves a ridge.">
+      <ValidIf><Condition type="gold_at_least" value="3750" /></ValidIf>
+      <Check skill="Crafting" difficulty="165" />
+      <Effects><Effect type="scripted" id="loa:road_sword_grip_woven_buy" /><Effect type="set_flag" flag="loa:road_sword_grip_passed" /></Effects>
+      <OnFailure><Effect type="scripted" id="loa:road_sword_grip_woven_buy" /></OnFailure>
+    </Option>
+    <Option id="wire" text="{=loa_road_sword_grip_wire}Choose the wire-wrapped one-handed grip."
+            tooltip="{=loa_road_sword_grip_wire_hint}10,000 denars total, including the prepaid share. The finest stock raises the sword's potential quality the most. You use the materials even if the check fails."
+            resultText="{=loa_road_sword_grip_wire_pass}The wire sinks evenly into its backing. You cannot feel where the turns begin or end."
+            failText="{=loa_road_sword_grip_wire_fail}A turn breaks when you draw the wire tight. You save the grip by covering the broken run with a band of leather.">
+      <ValidIf><Condition type="gold_at_least" value="7500" /></ValidIf>
+      <Check skill="Crafting" difficulty="205" />
+      <Effects><Effect type="scripted" id="loa:road_sword_grip_wire_buy" /><Effect type="set_flag" flag="loa:road_sword_grip_passed" /></Effects>
+      <OnFailure><Effect type="scripted" id="loa:road_sword_grip_wire_buy" /></OnFailure>
+    </Option>
+  </Event>
+
+  <Event id="loa:road_sword_pommel" art="LOA/LoaArt/event/road_sword_pommel" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+         trigger="followup" category="loa:story" waitForSettlement="town"
+         title="{=loa_road_sword_pommel_title}The Pommel"
+         text="{=loa_road_sword_pommel_text}You have left the end of the tang bare for the pommel. Small changes of weight matter here. A plain shape is easy to adjust, while a fine finish gives you very little room to correct a mistake.">
+    <ShowIf><Condition type="artifacts_available" /><Condition type="chain_active" chain="loa:road_sword" /></ShowIf>
+    <Option id="disc" text="{=loa_road_sword_pommel_disc}Choose the plain disc pommel."
+            tooltip="{=loa_road_sword_pommel_disc_hint}2,500 denars, prepaid. Basic stock. You use the materials even if the check fails."
+            resultText="{=loa_road_sword_pommel_disc_pass}The disc seats flat. A last touch to its rim brings the point back toward the hand."
+            failText="{=loa_road_sword_pommel_disc_fail}The disc takes more filing than you planned. The rivet holds, but the sword is a little point-heavy.">
+      <Check skill="Crafting" difficulty="130" />
+      <Effects><Effect type="set_flag" flag="loa:road_sword_pommel_passed" /></Effects>
+    </Option>
+    <Option id="chalice" text="{=loa_road_sword_pommel_chalice}Choose the chalice pommel."
+            tooltip="{=loa_road_sword_pommel_chalice_hint}6,250 denars total, including the prepaid share. Better stock raises the sword's potential quality. You use the materials even if the check fails."
+            resultText="{=loa_road_sword_pommel_chalice_pass}You take the final weight from the underside. The sword settles level across your fingers."
+            failText="{=loa_road_sword_pommel_chalice_fail}The rivet draws the pommel off center. You true it as best you can, leaving one face visibly thinner.">
+      <ValidIf><Condition type="gold_at_least" value="3750" /></ValidIf>
+      <Check skill="Crafting" difficulty="170" />
+      <Effects><Effect type="scripted" id="loa:road_sword_pommel_chalice_buy" /><Effect type="set_flag" flag="loa:road_sword_pommel_passed" /></Effects>
+      <OnFailure><Effect type="scripted" id="loa:road_sword_pommel_chalice_buy" /></OnFailure>
+    </Option>
+    <Option id="faceted" text="{=loa_road_sword_pommel_faceted}Choose the faceted silver-inlaid pommel."
+            tooltip="{=loa_road_sword_pommel_faceted_hint}10,000 denars total, including the prepaid share. The finest stock raises the sword's potential quality the most. You use the materials even if the check fails."
+            resultText="{=loa_road_sword_pommel_faceted_pass}The last blow leaves the inlay unmarked. When you raise the finished sword, the point follows your wrist."
+            failText="{=loa_road_sword_pommel_faceted_fail}A fine facet chips while you peen the tang. You polish the break out, but lose the weight you meant to keep.">
+      <ValidIf><Condition type="gold_at_least" value="7500" /></ValidIf>
+      <Check skill="Crafting" difficulty="210" />
+      <Effects><Effect type="scripted" id="loa:road_sword_pommel_faceted_buy" /><Effect type="set_flag" flag="loa:road_sword_pommel_passed" /></Effects>
+      <OnFailure><Effect type="scripted" id="loa:road_sword_pommel_faceted_buy" /></OnFailure>
+    </Option>
+  </Event>
+
+  <Event id="loa:road_sword_appraisal" art="LOA/LoaArt/event/road_sword_appraisal" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+         trigger="followup" category="loa:story" waitForSettlement="town"
+         title="{=loa_road_sword_appraisal_title}What the Sword Is Worth"
+         text="{=loa_road_sword_appraisal_text}The merchant turns the finished sword over in his hands. His son holds the scabbard and waits for him to speak. The merchant looks at the line of the blade, tests the fit of each part, and decides whether he will put his money down.">
+    <ShowIf><Condition type="artifacts_available" /><Condition type="chain_active" chain="loa:road_sword" /></ShowIf>
+    <Option id="sell_high" text="{=loa_road_sword_sell_high}Take his offer to repay the materials plus 3,750 denars."
+            tooltip="{=loa_road_sword_sell_high_hint}The merchant reimburses everything you spent on the sword and pays another 3,750 denars when his son's company takes to the road."
+            resultText="{=loa_road_sword_sell_high_result}He checks the sword once more and offers to make good the whole bill, with a fee beyond it. His son asks his companions to meet at the gate.">
+      <ShowIf><Condition type="scripted" id="loa:road_sword_excellent" /></ShowIf>
+      <ValidIf><Condition type="npc_adventurers_enabled" /></ValidIf>
+      <Effects><Effect type="set_flag" flag="loa:road_sword_bonus" /></Effects>
+    </Option>
+    <Option id="sell_fair" text="{=loa_road_sword_sell_fair}Accept reimbursement for the materials."
+            tooltip="{=loa_road_sword_sell_fair_hint}The merchant repays what you spent on materials when his son's company takes to the road."
+            resultText="{=loa_road_sword_sell_fair_result}The merchant offers the cost of the materials. His son takes it for a sound sword and goes to call his companions together.">
+      <ShowIf>
+        <Condition type="scripted" id="loa:road_sword_acceptable" />
+        <Not><Condition type="scripted" id="loa:road_sword_excellent" /></Not>
+      </ShowIf>
+      <ValidIf><Condition type="npc_adventurers_enabled" /></ValidIf>
+    </Option>
+    <Option id="rejected" text="{=loa_road_sword_rejected}Take back the sword he refuses to buy."
+            resultText="{=loa_road_sword_rejected_result}He lays the sword on the counter and closes his purse. His son still looks at the blade as you take it away.">
+      <ShowIf><Not><Condition type="scripted" id="loa:road_sword_acceptable" /></Not></ShowIf>
+      <Effects><Effect type="scripted" id="loa:road_sword_grant" /></Effects>
+    </Option>
+    <Option id="keep" text="{=loa_road_sword_keep}Tell him the sword is yours and keep it."
+            resultText="{=loa_road_sword_keep_result}You slide the blade into its scabbard. The merchant says he will remember what your word was worth, and he makes sure the people in the shop hear it.">
+      <Effects>
+        <Effect type="scripted" id="loa:road_sword_grant" />
+        <Effect type="add_prestige" value="-15" />
+        <Effect type="add_modifier" stat="party_morale" value="-6" days="5" source="{=loa_road_sword_keep_source}An angry patron" />
+      </Effects>
+    </Option>
+  </Event>
+</Events>

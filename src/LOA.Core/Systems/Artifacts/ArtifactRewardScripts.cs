@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using LOA.Services.Content;
 using LOA.Services.Scripting;
-using LOA.State;
+using LOA.Services.Scripting.Builtins;
 
 namespace LOA.Systems.Artifacts
 {
@@ -21,18 +21,30 @@ namespace LOA.Systems.Artifacts
     {
         private readonly string[] _flags;
         private readonly string[] _artifacts;
+        private readonly string[] _upgradeFlags;
+        private readonly string[] _upgradeArtifacts;
+        private readonly int? _upgradeAtLeast;
 
         public GiveArtifactByFlagsEffect(ScriptArgs args)
         {
-            _flags = args.Require("flags").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            _artifacts = args.Require("artifacts").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            if (_flags.Length == 0 || _flags.Any(flag => !FlagStore.IsValidName(flag)) || _flags.Distinct().Count() != _flags.Length
-                || _artifacts.Length != _flags.Length + 1 || _artifacts.Any(artifact => !ContentIds.IsValid(artifact)))
+            _flags = FlagTally.Read(args, "flags");
+            _artifacts = ReadArtifacts(args.Require("artifacts"));
+            _upgradeFlags = FlagTally.Read(args, "upgradeFlags", required: false);
+            _upgradeArtifacts = ReadArtifacts(args.Optional("upgradeArtifacts"));
+            _upgradeAtLeast = args.OptionalInt("upgradeAtLeast");
+            if (_artifacts.Length != _flags.Length + 1 || _artifacts.Any(artifact => !ContentIds.IsValid(artifact)))
             {
-                args.Error("needs distinct flags and one more artifact id than flags, in ascending reward order");
+                args.Error("needs one more artifact id than flags, in ascending reward order");
             }
 
-            foreach (var artifact in _artifacts)
+            if ((_upgradeAtLeast.HasValue || _upgradeFlags.Length > 0 || _upgradeArtifacts.Length > 0) &&
+                (_upgradeAtLeast == null || _upgradeAtLeast < 1 || _upgradeAtLeast > _upgradeFlags.Length ||
+                    _upgradeArtifacts.Length != _artifacts.Length || _upgradeArtifacts.Any(artifact => !ContentIds.IsValid(artifact))))
+            {
+                args.Error("upgraded rewards need upgradeFlags, upgradeAtLeast and a matching upgradeArtifacts list");
+            }
+
+            foreach (var artifact in _artifacts.Concat(_upgradeArtifacts).Distinct())
             {
                 args.Reference(ScriptReferenceKind.Artifact, artifact);
             }
@@ -48,7 +60,14 @@ namespace LOA.Systems.Artifacts
         public ScriptLine Describe(ScriptContext context) =>
             new ScriptLine("{=loa_fx_artifact}Gain {ARTIFACT}", true, ("ARTIFACT", "@artifact:" + SelectedArtifact(context)));
 
-        private string SelectedArtifact(ScriptContext context) =>
-            _artifacts[_flags.Count(flag => context.Flags?.Has(flag, context.Clock.Now) == true)];
+        private static string[] ReadArtifacts(string? value) =>
+            value?.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? Array.Empty<string>();
+
+        private string SelectedArtifact(ScriptContext context)
+        {
+            var count = FlagTally.Count(context, _flags);
+            return _upgradeAtLeast is int minimum && FlagTally.Count(context, _upgradeFlags) >= minimum
+                ? _upgradeArtifacts[count] : _artifacts[count];
+        }
     }
 }

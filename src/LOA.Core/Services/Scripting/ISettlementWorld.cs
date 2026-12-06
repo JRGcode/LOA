@@ -33,6 +33,9 @@ namespace LOA.Services.Scripting
     {
         bool SettlementExists(string settlementId);
 
+        /// <summary>The native culture ID of a town, or null for castles, villages and missing settlements.</summary>
+        string? TownCultureId(string settlementId);
+
         /// <summary>The stat's value. False when the settlement doesn't have that stat, e.g. hearths in a town.</summary>
         bool TryGetStat(string settlementId, SettlementStat stat, out float value);
 
@@ -53,6 +56,18 @@ namespace LOA.Services.Scripting
 
         /// <summary>Adds to a notable's power. False if the hero isn't a notable.</summary>
         bool ChangeHeroPower(string heroId, float amount);
+
+        /// <summary>The clan that holds a town or castle, or null for a village, a hideout or no such settlement.</summary>
+        string? OwnerClanId(string settlementId);
+
+        /// <summary>A clan's leader, or null when there is no such clan, it is gone or it has no leader.</summary>
+        string? ClanLeaderId(string clanId);
+
+        /// <summary>
+        /// Hands a town or castle, with its villages, to the hero's clan. False, with a reason, when it can't: not a town
+        /// or castle, a hero with no clan, the clan already holds it, or a siege is on.
+        /// </summary>
+        bool ChangeOwner(string settlementId, string heroId, out string reason);
     }
 
     public static class SettlementStats

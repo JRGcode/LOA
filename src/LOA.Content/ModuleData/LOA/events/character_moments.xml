@@ -176,7 +176,7 @@
             resultText="{=loa_hard_lesson_rage_ok}They take it in silence. Fear is a kind of discipline, for a while.">
       <Pose who="player" pose="aggressive" face="convo_furious" action="act_conversation_threat_point" reaction="negative" />
       <Effects>
-        <Effect type="add_modifier" stat="party_morale" value="-4" days="7" source="{=loa_hard_lesson_rage_src}The captain's temper" />
+        <Effect type="add_modifier" stat="party_morale" value="-6" days="7" source="{=loa_hard_lesson_rage_src}The captain's temper" />
         <Effect type="add_skill_xp" skill="Leadership" value="200" />
       </Effects>
     </Option>

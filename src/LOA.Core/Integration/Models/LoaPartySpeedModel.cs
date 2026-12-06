@@ -1,4 +1,5 @@
 using System;
+using LOA.Adapters;
 using LOA.Services;
 using LOA.Services.Modifiers;
 using TaleWorlds.CampaignSystem;
@@ -41,9 +42,14 @@ namespace LOA.Integration.Models
             try
             {
                 var breakdown = LoaServices.Modifiers.Calculate(StatKeys.PartySpeed);
-                if (breakdown.IsEmpty)
+                if (CampaignTraitCombat.Terrain == "fording")
                 {
-                    return result;
+                    LoaExplained.AddTo(ref result, LoaServices.Modifiers.Calculate(StatKeys.FordSpeed));
+                }
+
+                if (mobileParty.MemberRoster.TotalManCount >= 20)
+                {
+                    LoaExplained.AddTo(ref result, LoaServices.Modifiers.Calculate(StatKeys.OrganizedMarchSpeed));
                 }
 
                 foreach (var modifier in breakdown.Modifiers)

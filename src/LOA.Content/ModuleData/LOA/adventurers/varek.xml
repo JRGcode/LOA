@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Varek's chain: what is left of the Grey Wolves after he beats them. Their captain's sister takes them on as an
-  honest company, spawned at Varcheg by the chain's spawn_npc_adventurer effect. Unique: once beaten, gone for good.
+  honest company, spawned at Varcheg by the chain's spawn_npc_adventurer effect. If they beat him to Tyal instead, the
+  chain's rival_claims ending spawns the company at Tyal, hands it the town and puts it at war with the player.
+  Unique: once beaten, gone for good.
 -->
 <Adventurers>
   <Adventurer id="loa:ragna_grey_pelt" name="{=loa_npc_ragna_name}Ragna Grey-Pelt" company="{=loa_npc_ragna_company}The Grey Wolves"

@@ -36,21 +36,29 @@ namespace LOA.UI.Camp
             var rows = new MBBindingList<CampTraitVM>();
             if (service != null)
             {
-                foreach (var progress in service.Progress)
+                // The traits the hero owns come first, then a '?' row for each one not yet found.
+                foreach (var progress in service.Owned)
                 {
-                    rows.Add(new CampTraitVM(this, progress, service.Enabled));
+                    var deed = progress.Template.MasteryDeed;
+                    var mastery = deed == null ? 0 : service.DeedCount(progress.Template.Id, deed);
+                    rows.Add(new CampTraitVM(this, progress, service.BonusesApply(progress.Template), mastery));
+                }
+
+                foreach (var template in service.Templates.Where(t => !service.Owns(t.Id)))
+                {
+                    rows.Add(new CampTraitVM(this, template.Id));
                 }
             }
 
             TraitProgressionOn = service?.Enabled == true;
             LeveledTraits = rows;
-            SelectTrait(rows.FirstOrDefault(row => row.Id == TraitDetail?.Id));
+            SelectTrait(rows.FirstOrDefault(row => row.Id == TraitDetail?.Id && !row.IsUndiscovered));
             OnPropertyChanged(nameof(HasLeveledTraits));
         }
 
         internal void SelectTrait(CampTraitVM? row)
         {
-            if (ReferenceEquals(TraitDetail, row))
+            if (ReferenceEquals(TraitDetail, row) || row?.IsUndiscovered == true)
             {
                 return;
             }
@@ -75,7 +83,7 @@ namespace LOA.UI.Camp
         private readonly CampScreenVM _screen;
         private bool _isSelected;
 
-        internal CampTraitVM(CampScreenVM screen, LeveledTraitProgress progress, bool active)
+        internal CampTraitVM(CampScreenVM screen, LeveledTraitProgress progress, bool active, int mastery)
         {
             _screen = screen;
             var template = progress.Template;
@@ -107,13 +115,34 @@ namespace LOA.UI.Camp
             HasNextRank = next != null;
             NextText = next == null ? string.Empty : new TextObject("{=loa_camp_trait_next}Next rank: {BONUSES}")
                 .SetTextVariable("BONUSES", CampTexts.Effects(next.Modifiers)).ToString();
-            HasContractProgress = next != null && template.ContractTypes.Count > 0;
+            if (next != null && template.MasteryHint != null && mastery < template.MasteryCount)
+            {
+                var requirement = new TextObject("{=loa_camp_trait_mastery}Mastery ({DONE}/{NEEDED}): {DEED}")
+                    .SetTextVariable("DONE", mastery)
+                    .SetTextVariable("NEEDED", template.MasteryCount)
+                    .SetTextVariable("DEED", new TextObject(template.MasteryHint));
+                NextText += "\n" + requirement.ToString();
+            }
+            HasContractProgress = next != null && (template.CriminalContracts || template.ContractTypes.Count > 0);
             ContractText = new TextObject("{=loa_camp_trait_contract_progress}{COUNT} / {TOTAL} qualifying contracts for +{XP} XP")
                 .SetTextVariable("COUNT", progress.Contracts).SetTextVariable("TOTAL", template.ContractsPerAward)
                 .SetTextVariable("XP", template.ContractXp).ToString();
         }
 
+        /// <summary>A trait the hero hasn't found: a '?' row with no detail, so mysteries stay secret.</summary>
+        internal CampTraitVM(CampScreenVM screen, string id)
+        {
+            _screen = screen;
+            Id = id;
+            IsUndiscovered = true;
+            NameText = new TextObject("{=loa_camp_trait_undiscovered}Undiscovered").ToString();
+            DescriptionText = Art = RankText = ProgressText = CurrentText = NextText = ContractText = string.Empty;
+            RankHint = Hint(new TextObject("{=loa_camp_trait_undiscovered_hint}A trait you haven't found yet. Choices in dilemmas and decisions, deeds on campaign, or a pick in the LOA Character Creator can reveal it.").ToString());
+            Stars = new MBBindingList<CampTraitStarVM>();
+        }
+
         internal string Id { get; }
+        [DataSourceProperty] public bool IsUndiscovered { get; }
         [DataSourceProperty] public string NameText { get; }
         [DataSourceProperty] public bool IsSelected { get => _isSelected; set => Set(ref _isSelected, value, nameof(IsSelected)); }
         [DataSourceProperty] public MBBindingList<CampTraitStarVM> Stars { get; }

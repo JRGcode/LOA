@@ -1,7 +1,39 @@
+using System;
 using System.Globalization;
 
 namespace LOA.Services.Scripting.Builtins
 {
+    /// <summary>The scoped settlement is a town of this culture. Takes "vlandia" or "culture:vlandia".</summary>
+    [LoaCondition("town_culture_is")]
+    public sealed class TownCultureIsCondition : ICondition
+    {
+        private readonly string _settlement;
+        private readonly string _culture;
+
+        public TownCultureIsCondition(ScriptArgs args)
+        {
+            const string prefix = "culture:";
+            var value = args.Require("value");
+            _culture = value.StartsWith(prefix, StringComparison.Ordinal) ? value.Substring(prefix.Length) : value;
+            _settlement = args.SettlementScope();
+            if (_culture.Length == 0 && !args.HasErrors)
+            {
+                args.Error("value needs a culture ID");
+            }
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (!context.TryGetSettlement(_settlement, out var id, out var reason))
+            {
+                return ConditionResult.Fail(reason);
+            }
+
+            var culture = context.Settlements!.TownCultureId(id);
+            return ConditionResult.Of(string.Equals(culture, _culture, StringComparison.Ordinal), $"{id} is not a town of culture {_culture}");
+        }
+    }
+
     internal static class SettlementArgs
     {
         public static SettlementStat Stat(ScriptArgs args)

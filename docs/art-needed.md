@@ -196,6 +196,8 @@ The picture on the right of the start screen (`LoaStartScreen.xml`). Falls back 
 
 The big picture in the event window (`LoaEventScreen.xml`), in the style of CK3's event art. Falls back to `event/default` when the named file is absent.
 
+The seven shared [culture town paintings](tasks/culture-town-dilemmas.md#art) are 760 × 760 PNGs. Each culture's arrival and waiting dilemmas use the same painting.
+
 Batch 3: an event with an actor shows the player and the actor as 3D figures in front of its art, as CK3 does: each stands in a 380 x 700 strip along the bottom-left and bottom-right of the picture. Art for those events works best as a scene with no one in the foreground and quiet lower corners. Words Around the Fire (73), A Favour Asked (77) and A Claim on Your Gear (79) now have actors, and their current paintings put people where the figures stand, so they may want repainting as backgrounds. The figures need no art.
 
 Batch 6: events can now say `figures="player"`, which stands the 3D player in the bottom-left 380 x 700 strip even with no actor. All LOA events in `events.xml`, `landing.xml`, `npc_adventurers.xml` and `varek.xml` (rows 66 to 72, 74 to 76, 78, 80 to 93, 114 and 115) now use it, so the left third of their finished art is partly covered. If anything important sits there, it may want repainting or flipping. The new rows 188 to 194 are drawn for it.

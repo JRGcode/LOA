@@ -6,7 +6,9 @@
      Middle: the hero as a 3D character. The tableau's camera is fixed, so the tableau is drawn larger than its window
      and clipped, which brings the hero closer.
      Right: what they start with: the culture's bonuses, then attributes and skills on a grid with plus and minus
-     buttons for focus and skill levels, the points, traits, then any mod's summary.
+     buttons for focus and skill levels, the points, traits, then any mod's summary. When a mod offers traits, a "+"
+     by the Traits heading slides out a blade from under the right column with every trait to take, as CK3's designer
+     does; the traits taken show as icons under the heading (CreatorSlideWidget and CreatorArtWidget, UI/CreatorArt.cs).
      Bottom: Back (to the main menu) and Begin, with the reason Begin is held.
      Windows are vanilla's Frame1Brush; text, row and tile brushes are in GUI/Brushes/CharacterCreator.xml. The arrow
      brushes are vanilla's Main.xml ones: ButtonLeftArrowBrush1 is drawn flipped, so it points right and is the "next"
@@ -210,6 +212,7 @@
                                                           </Children>
                                                         </Widget>
                                                         <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="56" SuggestedHeight="56" HorizontalAlignment="Center" MarginTop="10" Sprite="@Sprite" IsVisible="@HasSprite" />
+                                                        <CreatorArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="56" SuggestedHeight="56" HorizontalAlignment="Center" MarginTop="10" ImagePath="@ImagePath" IsVisible="@HasImage" />
                                                         <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="44" SuggestedHeight="44" HorizontalAlignment="Center" MarginTop="16" Sprite="StdAssets\plus_button_default" IsVisible="@IsAddTile" />
                                                         <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="90" SuggestedHeight="40" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="4" Brush="CC.TileText" Text="@LabelText" />
                                                         <HintWidget DataSource="{Hint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
@@ -404,8 +407,55 @@
                               </ItemTemplate>
                             </ListPanel>
 
-                            <!-- The points, traits and any mod's summary -->
+                            <!-- The points -->
                             <ListPanel DataSource="{Lines}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="510" MarginTop="6" StackLayout.LayoutMethod="VerticalTopToBottom">
+                              <ItemTemplate>
+                                <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="510" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <Children>
+                                    <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="510" SuggestedHeight="38" MarginTop="10" Brush="CC.Header" Text="@Text" IsVisible="@IsHeader" />
+                                    <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="510" MarginTop="3" MarginBottom="3" Brush="CC.Text" Brush.FontSize="18" Brush.TextVerticalAlignment="Top" Text="@Text" IsVisible="@IsBody" />
+                                  </Children>
+                                </ListPanel>
+                              </ItemTemplate>
+                            </ListPanel>
+
+                            <!-- Traits: the heading with a "+" that slides out the trait blade (when a mod offers traits), the
+                                 personality traits as text, then the traits taken from the blade as icons; click one to give it back -->
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="510" SuggestedHeight="38" MarginTop="10">
+                              <Children>
+                                <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="400" Brush="CC.Header" Text="@TraitsText" />
+                                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="30" SuggestedHeight="30" HorizontalAlignment="Right" VerticalAlignment="Center" MarginRight="6" Brush="CC.Step" UpdateChildrenStates="true" IsVisible="@HasTraitPicker" IsSelected="@IsTraitBladeOpen" Command.Click="ExecuteToggleTraitBlade">
+                                  <Children>
+                                    <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="2" MarginRight="2" MarginTop="2" MarginBottom="2" Brush="CC.Step.Fill" DoNotAcceptEvents="true" />
+                                    <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="14" SuggestedHeight="3" HorizontalAlignment="Center" VerticalAlignment="Center" Brush="CC.Step.Glyph" DoNotAcceptEvents="true" />
+                                    <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="3" SuggestedHeight="14" HorizontalAlignment="Center" VerticalAlignment="Center" Brush="CC.Step.Glyph" DoNotAcceptEvents="true" />
+                                    <HintWidget DataSource="{AddTraitHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                  </Children>
+                                </ButtonWidget>
+                              </Children>
+                            </Widget>
+                            <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="510" MarginTop="3" MarginBottom="3" Brush="CC.Text" Brush.FontSize="18" Brush.TextVerticalAlignment="Top" Text="@PersonalityText" IsVisible="@HasPersonalityText" />
+                            <!-- The visibility sits on a wrapper: on the grid it would bind to PickedTraits' items. -->
+                            <Widget WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" MarginTop="4" IsVisible="@HasPickedTraits">
+                              <Children>
+                                <GridWidget DataSource="{PickedTraits}" WidthSizePolicy="CoverChildren" HeightSizePolicy="CoverChildren" HorizontalAlignment="Left" DefaultCellWidth="84" DefaultCellHeight="96" ColumnCount="6">
+                                  <ItemTemplate>
+                                    <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="78" SuggestedHeight="90" Brush="CC.Row" Command.Click="ExecuteToggle">
+                                      <Children>
+                                        <CreatorArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="56" SuggestedHeight="56" HorizontalAlignment="Center" MarginTop="4" ImagePath="@ImagePath" IsVisible="@HasImage" />
+                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="56" SuggestedHeight="56" HorizontalAlignment="Center" MarginTop="4" Sprite="@Sprite" IsVisible="@HasSprite" />
+                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="40" SuggestedHeight="40" HorizontalAlignment="Center" MarginTop="12" Sprite="BlankWhiteSquare_9" Color="#C9A45CFF" AlphaFactor="0.6" IsVisible="@HasNoArt" />
+                                        <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="76" SuggestedHeight="26" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="2" Brush="CC.TileText" Brush.FontSize="13" Text="@LabelText" />
+                                        <HintWidget DataSource="{Hint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                      </Children>
+                                    </ButtonWidget>
+                                  </ItemTemplate>
+                                </GridWidget>
+                              </Children>
+                            </Widget>
+
+                            <!-- Any mod's summary -->
+                            <ListPanel DataSource="{SummaryLines}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="510" MarginTop="6" StackLayout.LayoutMethod="VerticalTopToBottom">
                               <ItemTemplate>
                                 <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="510" StackLayout.LayoutMethod="VerticalTopToBottom">
                                   <Children>
@@ -430,6 +480,69 @@
                 </ScrollbarWidget>
               </Children>
             </Widget>
+          </Children>
+        </Widget>
+
+        <!-- ==================== The trait blade: slides out leftward from under the right column ====================
+             The clip ends at the right column's left edge, so the shut blade hides under it. The clip takes no clicks,
+             so the hero behind it can still be turned while the blade is shut. -->
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="820" HorizontalAlignment="Right" MarginRight="616" MarginTop="106" ClipContents="true" DoNotAcceptEvents="true">
+          <Children>
+            <CreatorSlideWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" IsOpen="@IsTraitBladeOpen" ClosedOffset="460" PositionXOffset="460" IsVisible="false">
+              <Children>
+                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1A1410F5" />
+                <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1Brush" />
+                <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="340" SuggestedHeight="44" MarginLeft="28" MarginTop="22" Brush="CC.Header" Text="@TraitBladeTitleText" />
+                <!-- Close: an x drawn from two bars would need rotation, so it is the step button with a minus -->
+                <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="30" SuggestedHeight="30" HorizontalAlignment="Right" MarginRight="26" MarginTop="29" Brush="CC.Step" UpdateChildrenStates="true" Command.Click="ExecuteCloseTraitBlade">
+                  <Children>
+                    <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="2" MarginRight="2" MarginTop="2" MarginBottom="2" Brush="CC.Step.Fill" DoNotAcceptEvents="true" />
+                    <BrushWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="14" SuggestedHeight="3" HorizontalAlignment="Center" VerticalAlignment="Center" Brush="CC.Step.Glyph" DoNotAcceptEvents="true" />
+                  </Children>
+                </ButtonWidget>
+                <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="404" SuggestedHeight="44" MarginLeft="28" MarginTop="66" Brush="CC.Label" Brush.FontSize="16" Brush.TextVerticalAlignment="Top" Text="@TraitBladeHintText" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="404" SuggestedHeight="2" MarginLeft="28" MarginTop="112" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.4" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="404" SuggestedHeight="672" MarginLeft="28" MarginTop="124">
+                  <Children>
+                    <ScrollablePanel Id="TraitScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" InnerPanel="TraitClip\TraitInner" ClipRect="TraitClip" AutoHideScrollBars="true" VerticalScrollbar="..\TraitScrollbar">
+                      <Children>
+                        <Widget Id="TraitClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                          <Children>
+                            <ListPanel Id="TraitInner" DataSource="{TraitOptions}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                              <ItemTemplate>
+                                <!-- A compact row: icon, name and cost. The description is in the tooltip. -->
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="392" SuggestedHeight="42" MarginBottom="4">
+                                  <Children>
+                                    <ButtonWidget DoNotPassEventsToChildren="true" UpdateChildrenStates="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="CC.Row" IsEnabled="@IsEnabled" IsSelected="@IsSelected" Command.Click="ExecuteToggle">
+                                      <Children>
+                                        <CreatorArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="32" SuggestedHeight="32" MarginLeft="12" VerticalAlignment="Center" ImagePath="@ImagePath" IsVisible="@HasImage" />
+                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="32" SuggestedHeight="32" MarginLeft="12" VerticalAlignment="Center" Sprite="@Sprite" IsVisible="@HasSprite" />
+                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="22" SuggestedHeight="22" MarginLeft="17" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#C9A45CFF" AlphaFactor="0.6" IsVisible="@HasNoArt" />
+                                        <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="270" MarginLeft="56" Brush="CC.Option" Brush.FontSize="18" Text="@LabelText" />
+                                        <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="56" HorizontalAlignment="Right" MarginRight="12" Brush="CC.Cost" Text="@CostText" />
+                                        <HintWidget DataSource="{Hint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                      </Children>
+                                    </ButtonWidget>
+                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" MarginLeft="4" MarginTop="6" MarginBottom="6" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" IsVisible="@IsSelected" />
+                                  </Children>
+                                </Widget>
+                              </ItemTemplate>
+                            </ListPanel>
+                          </Children>
+                        </Widget>
+                      </Children>
+                    </ScrollablePanel>
+                    <ScrollbarWidget Id="TraitScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" MarginRight="-12" AlignmentAxis="Vertical" Handle="TraitScrollbarHandle" MaxValue="100" MinValue="0">
+                      <Children>
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" AlphaFactor="0.6" />
+                        <ImageWidget Id="TraitScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="40" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                      </Children>
+                    </ScrollbarWidget>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="40" MarginTop="20" Brush="CC.Label" Brush.TextHorizontalAlignment="Center" Text="@NoTraitOptionsText" IsVisible="@HasNoTraitOptions" />
+                  </Children>
+                </Widget>
+              </Children>
+            </CreatorSlideWidget>
           </Children>
         </Widget>
 

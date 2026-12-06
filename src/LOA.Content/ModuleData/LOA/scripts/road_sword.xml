@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Scripts>
+  <ScriptedCondition id="loa:road_sword_acceptable">
+    <Condition type="flag_count_at_least" flags="loa:road_sword_blade_passed loa:road_sword_guard_passed loa:road_sword_grip_passed loa:road_sword_pommel_passed" value="2" />
+  </ScriptedCondition>
+  <ScriptedCondition id="loa:road_sword_excellent">
+    <Any>
+      <Condition type="flag_count_at_least" flags="loa:road_sword_blade_passed loa:road_sword_guard_passed loa:road_sword_grip_passed loa:road_sword_pommel_passed" value="3" />
+      <All>
+        <Condition type="scripted" id="loa:road_sword_acceptable" />
+        <Condition type="flag_count_at_least" flags="loa:road_sword_blade_worked_stock loa:road_sword_blade_finest_stock loa:road_sword_guard_worked_stock loa:road_sword_guard_finest_stock loa:road_sword_grip_worked_stock loa:road_sword_grip_finest_stock loa:road_sword_pommel_worked_stock loa:road_sword_pommel_finest_stock" value="6" />
+      </All>
+    </Any>
+  </ScriptedCondition>
+  <ScriptedEffect id="loa:road_sword_grant">
+    <Effect type="give_artifact_by_flags" flags="loa:road_sword_blade_passed loa:road_sword_guard_passed loa:road_sword_grip_passed loa:road_sword_pommel_passed"
+            artifacts="loa:road_sword_common loa:road_sword_common loa:road_sword_masterwork loa:road_sword_famed loa:road_sword_illustrious"
+            upgradeFlags="loa:road_sword_blade_worked_stock loa:road_sword_blade_finest_stock loa:road_sword_guard_worked_stock loa:road_sword_guard_finest_stock loa:road_sword_grip_worked_stock loa:road_sword_grip_finest_stock loa:road_sword_pommel_worked_stock loa:road_sword_pommel_finest_stock" upgradeAtLeast="6"
+            upgradeArtifacts="loa:road_sword_common loa:road_sword_masterwork loa:road_sword_famed loa:road_sword_famed loa:road_sword_illustrious" />
+  </ScriptedEffect>
+  <ScriptedEffect id="loa:road_sword_clear">
+    <Effect type="clear_flag" flag="loa:road_sword_blade_passed" />
+    <Effect type="clear_flag" flag="loa:road_sword_guard_passed" />
+    <Effect type="clear_flag" flag="loa:road_sword_grip_passed" />
+    <Effect type="clear_flag" flag="loa:road_sword_pommel_passed" />
+    <Effect type="clear_flag" flag="loa:road_sword_blade_worked_stock" />
+    <Effect type="clear_flag" flag="loa:road_sword_blade_finest_stock" />
+    <Effect type="clear_flag" flag="loa:road_sword_guard_worked_stock" />
+    <Effect type="clear_flag" flag="loa:road_sword_guard_finest_stock" />
+    <Effect type="clear_flag" flag="loa:road_sword_grip_worked_stock" />
+    <Effect type="clear_flag" flag="loa:road_sword_grip_finest_stock" />
+    <Effect type="clear_flag" flag="loa:road_sword_pommel_worked_stock" />
+    <Effect type="clear_flag" flag="loa:road_sword_pommel_finest_stock" />
+    <Effect type="clear_flag" flag="loa:road_sword_bonus" />
+    <Effect type="clear_flag" flag="loa:road_sword_company_formed" />
+  </ScriptedEffect>
+  <ScriptedEffect id="loa:road_sword_blade_fullered_buy">
+    <Effect type="add_gold" value="-3750" />
+    <Effect type="set_flag" flag="loa:road_sword_blade_worked_stock" />
+  </ScriptedEffect>
+  <ScriptedEffect id="loa:road_sword_blade_tapered_buy">
+    <Effect type="add_gold" value="-7500" />
+    <Effect type="set_flag" flag="loa:road_sword_blade_worked_stock" />
+    <Effect type="set_flag" flag="loa:road_sword_blade_finest_stock" />
+  </ScriptedEffect>
+  <ScriptedEffect id="loa:road_sword_guard_downturned_buy">
+    <Effect type="add_gold" value="-3750" />
+    <Effect type="set_flag" flag="loa:road_sword_guard_worked_stock" />
+  </ScriptedEffect>
+  <ScriptedEffect id="loa:road_sword_guard_swept_buy">
+    <Effect type="add_gold" value="-7500" />
+    <Effect type="set_flag" flag="loa:road_sword_guard_worked_stock" />
+    <Effect type="set_flag" flag="loa:road_sword_guard_finest_stock" />
+  </ScriptedEffect>
+  <ScriptedEffect id="loa:road_sword_grip_woven_buy">
+    <Effect type="add_gold" value="-3750" />
+    <Effect type="set_flag" flag="loa:road_sword_grip_worked_stock" />
+  </ScriptedEffect>
+  <ScriptedEffect id="loa:road_sword_grip_wire_buy">
+    <Effect type="add_gold" value="-7500" />
+    <Effect type="set_flag" flag="loa:road_sword_grip_worked_stock" />
+    <Effect type="set_flag" flag="loa:road_sword_grip_finest_stock" />
+  </ScriptedEffect>
+  <ScriptedEffect id="loa:road_sword_pommel_chalice_buy">
+    <Effect type="add_gold" value="-3750" />
+    <Effect type="set_flag" flag="loa:road_sword_pommel_worked_stock" />
+  </ScriptedEffect>
+  <ScriptedEffect id="loa:road_sword_pommel_faceted_buy">
+    <Effect type="add_gold" value="-7500" />
+    <Effect type="set_flag" flag="loa:road_sword_pommel_worked_stock" />
+    <Effect type="set_flag" flag="loa:road_sword_pommel_finest_stock" />
+  </ScriptedEffect>
+</Scripts>

@@ -107,6 +107,73 @@ namespace LOA.Systems.NpcAdventurers
             return _state.Find(idOrNumber) ?? _state.Find("loa_npc_" + idOrNumber) ?? _state.FindByHero(idOrNumber) ?? _state.FindByParty(idOrNumber);
         }
 
+        /// <summary>The company a named adventurer (e.g. loa:ragna_grey_pelt) leads now, or null when they aren't out.</summary>
+        public NpcCompany? FindNamed(string definitionId) =>
+            string.IsNullOrEmpty(definitionId) ? null : _state.Companies.FirstOrDefault(c => c.DefinitionId == definitionId);
+
+        /// <summary>
+        /// True when the clan is a company at war with the player (<see cref="NpcCompany.HostileToPlayer"/>). False for
+        /// every clan while NPC adventurers are switched off, so the switch also ends those wars. LoaDiplomacyModel asks
+        /// this whenever the game checks a war with the player's faction, so it stays cheap.
+        /// </summary>
+        public bool IsHostileToPlayer(string clanId)
+        {
+            if (!_enabled)
+            {
+                return false;
+            }
+
+            foreach (var company in _state.Companies)
+            {
+                if (company.HostileToPlayer && company.ClanId == clanId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Puts the company at war with the player's faction, or ends that war. A hired company that turns hostile is let
+        /// go first. False, with a reason, when NPC adventurers are off or it already stands that way.
+        /// </summary>
+        public bool SetHostileToPlayer(NpcCompany company, bool hostile, out string reason)
+        {
+            if (!_enabled)
+            {
+                reason = "NPC adventurers are switched off";
+                return false;
+            }
+
+            if (company.HostileToPlayer == hostile)
+            {
+                reason = $"{company.Id} is already {(hostile ? "at war with" : "at peace with")} the player";
+                return false;
+            }
+
+            if (hostile)
+            {
+                Dismiss(company, notify: false);
+            }
+
+            company.HostileToPlayer = hostile;
+            _world.RefreshWarWithPlayer(company.ClanId);
+            LoaLog.Info(SystemName, $"{company.Id} is now {(hostile ? "at war with" : "at peace with")} the player");
+            Notify(hostile
+                ? new ScriptLine("{=loa_npc_hostile}{COMPANY} is now your enemy.", false, ("COMPANY", _world.CompanyName(company.ClanId)))
+                : new ScriptLine("{=loa_npc_hostile_ended}{COMPANY} is no longer your enemy.", true, ("COMPANY", _world.CompanyName(company.ClanId))));
+            reason = string.Empty;
+            return true;
+        }
+
+        /// <summary>A named adventurer's company name (or their own name when it has none) as a localization string, or null.</summary>
+        public string? NamedCompanyName(string definitionId)
+        {
+            var named = string.IsNullOrEmpty(definitionId) ? null : _content?.NamedAdventurers.Find(definitionId);
+            return named == null ? null : named.CompanyName ?? named.Name;
+        }
+
         public AdventurerGoalTemplate? Goal(NpcCompany company) => _content?.AdventurerGoals.Find(company.GoalId);
 
         public void MaintainPopulation()
@@ -216,6 +283,11 @@ namespace LOA.Systems.NpcAdventurers
             foreach (var company in _state.Companies)
             {
                 _world.Relock(company.PartyId);
+                if (company.HostileToPlayer)
+                {
+                    _world.RefreshWarWithPlayer(company.ClanId);
+                }
+
                 if (company.Plan == NpcPlan.Following)
                 {
                     _world.FollowPlayer(company.PartyId);
@@ -232,7 +304,8 @@ namespace LOA.Systems.NpcAdventurers
         /// retired), else a generated one. cultureId and nearSettlementId override the defaults. With no settlement, it appears
         /// near the player, or at a random town of its culture when anyTown is true (the daily spawn).
         /// </summary>
-        public NpcSpawnResult Spawn(string? definitionId, string? cultureId = null, string? nearSettlementId = null, bool anyTown = false)
+        public NpcSpawnResult Spawn(string? definitionId, string? cultureId = null, string? nearSettlementId = null,
+            bool anyTown = false, bool generatedOnly = false, bool maleLeader = false)
         {
             var goals = _content?.AdventurerGoals.Entries.Select(e => e.Value).ToList() ?? new List<AdventurerGoalTemplate>();
             NamedAdventurerTemplate? named = null;
@@ -249,7 +322,7 @@ namespace LOA.Systems.NpcAdventurers
                     return NpcSpawnResult.Fail($"{named.Id} is unique and already out");
                 }
             }
-            else
+            else if (!generatedOnly)
             {
                 named = _content?.NamedAdventurers.Entries.Select(e => e.Value)
                     .FirstOrDefault(n => !_state.IsRetired(n.Id) && !_state.Companies.Any(c => c.DefinitionId == n.Id));
@@ -263,6 +336,11 @@ namespace LOA.Systems.NpcAdventurers
 
             var cultures = _world.Cultures();
             var culture = cultureId ?? named?.Culture;
+            if (generatedOnly && (culture == null || !cultures.Contains(culture)))
+            {
+                return NpcSpawnResult.Fail("the town's culture cannot start an adventurer company");
+            }
+
             if (cultures.Count > 0 && (culture == null || !cultures.Contains(culture)))
             {
                 culture = cultures[_random.Next(cultures.Count)];
@@ -275,6 +353,7 @@ namespace LOA.Systems.NpcAdventurers
                 CompanyName = named?.CompanyName,
                 NearSettlementId = nearSettlementId ?? named?.SpawnNear,
                 AnyTown = anyTown,
+                MaleLeader = maleLeader,
                 Gold = named?.Gold ?? 800 + _random.Next(1501),
                 DefaultMen = goal.Behaviour == AdventurerBehaviour.Contracts ? 12 + _random.Next(11) : 6 + _random.Next(7),
             };
@@ -621,6 +700,12 @@ namespace LOA.Systems.NpcAdventurers
             if (company.Plan == NpcPlan.Following)
             {
                 reason = "already hired";
+                return false;
+            }
+
+            if (company.HostileToPlayer)
+            {
+                reason = "it is at war with you";
                 return false;
             }
 

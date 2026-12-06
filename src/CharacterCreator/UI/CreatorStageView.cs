@@ -208,8 +208,8 @@ namespace CharacterCreator.UI
                         {
                             _dataSource?.Tick();
 
-                            // Escape closes the town picker before it opens the escape menu.
-                            if (_dataSource != null && _dataSource.IsTownPickerOpen && _layer.Input.IsHotKeyReleased("ToggleEscapeMenu"))
+                            // Escape closes the town picker or the trait blade before it opens the escape menu.
+                            if (_dataSource != null && _dataSource.HasOverlay && _layer.Input.IsHotKeyReleased("ToggleEscapeMenu"))
                             {
                                 _dataSource.CloseOverlay();
                             }

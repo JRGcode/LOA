@@ -1,5 +1,7 @@
 using System;
+using System.Linq;
 using LOA.Services;
+using LOA.Services.Modifiers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.Party;
@@ -35,6 +37,20 @@ namespace LOA.Integration.Models
                 if (Upkeep.WagesOff(mobileParty) && result.ResultNumber > 0f)
                 {
                     result.Add(-result.ResultNumber, new TextObject(NoWagesText));
+                }
+                else if (mobileParty?.IsMainParty == true && LoaServices.IsReady && result.ResultNumber > 0f)
+                {
+                    var discount = LoaServices.Modifiers.Calculate(StatKeys.RecruitWages);
+                    if (!discount.IsEmpty)
+                    {
+                        var wages = troopRoster.GetTroopRoster()
+                            .Where(t => !t.Character.IsHero && t.Character.Tier <= 2)
+                            .Sum(t => t.Number * BaseModel.GetCharacterWage(t.Character));
+                        foreach (var modifier in discount.Modifiers)
+                        {
+                            result.Add(Math.Max(-result.ResultNumber, wages * modifier.Value), new TextObject(modifier.SourceName));
+                        }
+                    }
                 }
             }
             catch (Exception ex)

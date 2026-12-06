@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using LOA.Adapters;
 using LOA.Services;
 using LOA.Services.Content;
 using LOA.State;
@@ -26,7 +27,7 @@ namespace LOA.Integration.Console
             var service = LoaServices.Events;
             if (args == null || args.Count < 1)
             {
-                return "Usage: loa.fire_event <event id>. Events: " + string.Join(", ", service.All.Select(e => e.Id));
+                return "Usage: loa.fire_event <event id> [scope=hero_id ...]. Events: " + string.Join(", ", service.All.Select(e => e.Id));
             }
 
             var behavior = EventsBehavior.Current;
@@ -36,7 +37,25 @@ namespace LOA.Integration.Console
             }
 
             var settlement = MobileParty.MainParty?.CurrentSettlement?.StringId;
-            var pending = service.PrepareById(args[0], settlement, owner: null, heroes: null, settlements: null, force: true, out var reason);
+            var heroes = new Dictionary<string, string>();
+            foreach (var argument in args.Skip(1))
+            {
+                var pair = argument.Split(new[] { '=' }, 2);
+                if (pair.Length != 2 || !ScopeNames.IsValid(pair[0]) || heroes.ContainsKey(pair[0])
+                    || CampaignContracts.FindHero(pair[1]) == null)
+                {
+                    return $"Invalid hero scope override: {argument}. Use scope=hero_id.";
+                }
+
+                heroes.Add(pair[0], pair[1]);
+            }
+
+            if (EventTriggers.IsDeathMemory(service.Find(args[0])?.Trigger) && !heroes.ContainsKey(EventService.DeceasedScope))
+            {
+                return "Supply deceased=hero_id to preview a death memory.";
+            }
+
+            var pending = service.PrepareById(args[0], settlement, owner: null, heroes, settlements: null, force: true, out var reason);
             if (pending == null)
             {
                 return $"Not fired: {reason}.";
@@ -65,7 +84,7 @@ namespace LOA.Integration.Console
             var behavior = EventsBehavior.Current;
             text.Append($"\nWaiting: {behavior?.Pending?.Template.Id ?? "-"}{(behavior?.IsShowing == true ? " (a window is open)" : string.Empty)}. ");
             text.Append(EventsBehavior.CanShow(out var why) ? "The map is free." : $"Can't show now: {why}.");
-            text.Append("\nTrigger chances: ").Append(string.Join(", ", EventTriggers.All.Where(t => t != EventTriggers.Followup)
+            text.Append("\nTrigger chances: ").Append(string.Join(", ", EventTriggers.All.Where(t => t != EventTriggers.Followup && !EventTriggers.IsDeathMemory(t))
                 .Select(t => $"{t} {service.TriggerChance(t) * 100f:0}%")));
 
             var events = service.All.OrderBy(e => e.Trigger).ThenBy(e => e.Id).ToList();

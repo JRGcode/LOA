@@ -7,6 +7,7 @@ using LOA.Systems.Bands;
 using LOA.Systems.NpcAdventurers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
+using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
@@ -26,6 +27,9 @@ namespace LOA.Adapters
     /// ShouldJoinPlayerBattles, CurrentSettlement, Position), CampaignVec2.Distance, GiveGoldAction.ApplyBetweenCharacters,
     /// Hero.ChangeHeroGold, PartyWageModel.GetTroopRecruitmentCost, DestroyPartyAction.Apply and DestroyClanAction.Apply
     /// (which removes the clan's living heroes too), MBObjectManager.GetObjectTypeList&lt;CultureObject&gt;, Banner.CreateOneColoredBannerWithOneIcon.
+    /// For a company at war with the player: FactionManager.IsAtWarAgainstFaction (which asks the diplomacy model's
+    /// GetShallowDiplomaticStance first), IFaction.UpdateFactionsAtWarWith, FactionsAtWarWith and WarPartyComponents,
+    /// Clan.Settlements, PartyBase.SetVisualAsDirty (as MakePeaceAction redraws the other side), Settlement.MapFaction.
     /// </summary>
     public sealed class CampaignNpcAdventurers : INpcWorld
     {
@@ -65,13 +69,19 @@ namespace LOA.Adapters
             var templates = culture.RebelliousHeroTemplates != null && culture.RebelliousHeroTemplates.Count > 0
                 ? culture.RebelliousHeroTemplates
                 : culture.LordTemplates;
-            if (templates == null || templates.Count == 0)
+            var eligible = templates?.Where(template => !spec.MaleLeader || !template.IsFemale).ToArray();
+            if (spec.MaleLeader && (eligible == null || eligible.Length == 0) && templates != culture.LordTemplates)
+            {
+                eligible = culture.LordTemplates?.Where(template => !template.IsFemale).ToArray();
+            }
+
+            if (eligible == null || eligible.Length == 0)
             {
                 reason = "culture " + culture.StringId + " has no hero templates";
                 return null;
             }
 
-            var template = templates[_random.Next(templates.Count)];
+            var template = eligible[_random.Next(eligible.Length)];
             var hero = HeroCreator.CreateSpecialHero(template, settlement, null, null, _random.Next(24, 41));
             if (!string.IsNullOrEmpty(spec.HeroName))
             {
@@ -188,9 +198,11 @@ namespace LOA.Adapters
                 return Array.Empty<string>();
             }
 
+            var faction = party.MapFaction;
             return Town.AllTowns
                 .Where(t => t?.Settlement != null && t.Settlement.IsActive)
                 .Select(t => t.Settlement)
+                .Where(s => faction == null || s.MapFaction == null || !FactionManager.IsAtWarAgainstFaction(faction, s.MapFaction))
                 .OrderBy(s => party.Position.Distance(s.GatePosition))
                 .Take(count)
                 .Select(s => s.StringId)
@@ -216,6 +228,45 @@ namespace LOA.Adapters
             {
                 party.ShouldJoinPlayerBattles = true;
                 party.SetMoveEscortParty(main, Land, false);
+            }
+        }
+
+        public void RefreshWarWithPlayer(string clanId)
+        {
+            var clan = FindClan(clanId);
+            var player = Campaign.Current == null ? null : Clan.PlayerClan;
+            if (clan == null || player == null)
+            {
+                return;
+            }
+
+            try
+            {
+                RefreshWar(clan, player);
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error("NpcAdventurers", $"Failed to refresh {clanId}'s war with the player", ex);
+            }
+        }
+
+        private static void RefreshWar(Clan clan, Clan player)
+        {
+            clan.UpdateFactionsAtWarWith();
+            player.UpdateFactionsAtWarWith();
+            if (player.MapFaction != null && player.MapFaction != player)
+            {
+                player.MapFaction.UpdateFactionsAtWarWith();
+            }
+
+            foreach (var settlement in clan.Settlements.ToList())
+            {
+                settlement?.Party?.SetVisualAsDirty();
+            }
+
+            foreach (var component in clan.WarPartyComponents.ToList())
+            {
+                component?.MobileParty?.Party?.SetVisualAsDirty();
             }
         }
 
@@ -537,7 +588,9 @@ namespace LOA.Adapters
         /// <summary>
         /// Puts back any company that vanilla diplomacy pulled into kingdom politics before LoaDiplomacyModel stopped it
         /// (older saves): a company in a kingdom leaves it, and a company at war with a kingdom or clan makes peace.
-        /// Bandits stay enemies. Checked against refs/1.5.7: ChangeKingdomAction.ApplyByLeaveKingdom and
+        /// Bandits stay enemies, as does the player's faction for a company content made hostile: both are wars the
+        /// diplomacy model fixes (GetShallowDiplomaticStance), which MakePeaceAction can't end. A hostile company whose
+        /// war lists are out of date (the player changed kingdom, or the game loaded them first) gets them rebuilt. Checked against refs/1.5.7: ChangeKingdomAction.ApplyByLeaveKingdom and
         /// ApplyByLeaveKingdomAsMercenary, Clan.IsUnderMercenaryService and FactionsAtWarWith, MakePeaceAction.Apply.
         /// </summary>
         public static void KeepCompaniesIndependent()
@@ -566,10 +619,21 @@ namespace LOA.Adapters
                         LoaLog.Info("NpcAdventurers", $"{clan.StringId} left {kingdom}: adventurer companies stay out of kingdoms");
                     }
 
-                    foreach (var enemy in clan.FactionsAtWarWith.Where(f => f != null && !f.IsBanditFaction && f != clan).ToList())
+                    var diplomacy = Campaign.Current.Models.DiplomacyModel;
+                    foreach (var enemy in clan.FactionsAtWarWith.Where(f => f != null && !f.IsBanditFaction && f != clan
+                                 && !diplomacy.GetShallowDiplomaticStance(clan, f).HasValue).ToList())
                     {
                         MakePeaceAction.Apply(clan, enemy);
                         LoaLog.Info("NpcAdventurers", $"{clan.StringId} made peace with {enemy.StringId}");
+                    }
+
+                    var player = Clan.PlayerClan;
+                    var playerSide = player?.MapFaction;
+                    if (player != null && playerSide != null && diplomacy.GetShallowDiplomaticStance(clan, playerSide) == DiplomacyModel.DiplomacyStance.War
+                        && !clan.FactionsAtWarWith.Contains(playerSide))
+                    {
+                        RefreshWar(clan, player);
+                        LoaLog.Info("NpcAdventurers", $"{clan.StringId} is at war with {playerSide.StringId}: rebuilt the war lists");
                     }
                 }
                 catch (Exception ex)

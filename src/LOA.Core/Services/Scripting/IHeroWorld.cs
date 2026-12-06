@@ -35,6 +35,21 @@ namespace LOA.Services.Scripting
         bool WoundPartyCompanion(string heroId);
     }
 
+    public interface IHeroFamilyWorld
+    {
+        bool IsFamilyOfPlayer(string heroId);
+    }
+
+    public interface IHeroAgeWorld
+    {
+        int? AgeInYears(string heroId);
+    }
+
+    public interface IHeroTraitWorld
+    {
+        bool ShiftPlayerTraitLevel(string trait, int direction);
+    }
+
     /// <summary>The names content uses for the heroes a scope can be picked from.</summary>
     public static class HeroPicks
     {
@@ -55,7 +70,20 @@ namespace LOA.Services.Scripting
         /// <summary>Any living notable.</summary>
         public const string RandomNotable = "random_notable";
 
-        public static readonly IReadOnlyList<string> All = new[] { NotableHere, LordHere, Companion, PartyCompanion, WandererHere, RandomLord, RandomNotable };
+        public const string Mother = "mother";
+        public const string Father = "father";
+        public const string Brother = "brother";
+        public const string Sister = "sister";
+        public const string Daughter = "daughter";
+        public const string Son = "son";
+        public const string Grandson = "grandson";
+        public const string Granddaughter = "granddaughter";
+
+        public static readonly IReadOnlyList<string> All = new[]
+        {
+            NotableHere, LordHere, Companion, PartyCompanion, WandererHere, RandomLord, RandomNotable,
+            Mother, Father, Brother, Sister, Daughter, Son, Grandson, Granddaughter,
+        };
     }
 
     /// <summary>The trait names content uses, matching vanilla's personality traits (refs/1.5.7 DefaultTraits).</summary>

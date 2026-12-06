@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Artifacts>
+  <Artifact id="loa:road_sword_common" type="loa:blade" rarity="common"
+            art="LOA/LoaArt/artifact/unique/road_sword_common" fallbackArt="LOA/LoaArt/artifact/blade_common"
+            name="{=loa_road_sword_common_name}The Roadsmith's Sword"
+            description="{=loa_road_sword_common_desc}The fittings show where the original plan had to change. The sword is still sound, and its scabbard has yet to see a mile of road.">
+    <Modifier stat="party_morale" value="1" kind="flat" />
+    <Modifier stat="battle_gold" value="0.02" kind="percent" />
+  </Artifact>
+  <Artifact id="loa:road_sword_masterwork" type="loa:blade" rarity="masterwork"
+            art="LOA/LoaArt/artifact/unique/road_sword_masterwork" fallbackArt="LOA/LoaArt/artifact/blade_masterwork"
+            name="{=loa_road_sword_masterwork_name}The Roadsmith's Edge"
+            description="{=loa_road_sword_masterwork_desc}The guard seats neatly and the weight lies well in the hand. A long march would do little worse to it than polish the grip.">
+    <Modifier stat="party_morale" value="2" kind="flat" />
+    <Modifier stat="battle_gold" value="0.04" kind="percent" />
+    <Modifier stat="battle_loot" value="0.03" kind="percent" />
+  </Artifact>
+  <Artifact id="loa:road_sword_famed" type="loa:blade" rarity="famed"
+            art="LOA/LoaArt/artifact/unique/road_sword_famed" fallbackArt="LOA/LoaArt/artifact/blade_famed"
+            name="{=loa_road_sword_famed_name}The Roadsmith's Oath"
+            description="{=loa_road_sword_famed_desc}Light runs evenly along the blade. The sword answers a small movement of the wrist as readily as it takes a heavy cut.">
+    <Modifier stat="party_morale" value="3" kind="flat" />
+    <Modifier stat="battle_gold" value="0.07" kind="percent" />
+    <Modifier stat="battle_loot" value="0.06" kind="percent" />
+    <Modifier stat="battle_deaths" value="-0.04" kind="percent" />
+  </Artifact>
+  <Artifact id="loa:road_sword_illustrious" type="loa:blade" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/road_sword_illustrious" fallbackArt="LOA/LoaArt/artifact/blade_illustrious"
+            name="{=loa_road_sword_illustrious_name}The Roadsmith's Promise"
+            description="{=loa_road_sword_illustrious_desc}The sword comes alive in the smallest movement of the hand. Its first scabbard was made for a merchant's son, but the blade looks ready to outlast the journeys of several owners.">
+    <Modifier stat="party_morale" value="5" kind="flat" />
+    <Modifier stat="battle_gold" value="0.12" kind="percent" />
+    <Modifier stat="battle_loot" value="0.1" kind="percent" />
+    <Modifier stat="battle_deaths" value="-0.07" kind="percent" />
+  </Artifact>
+</Artifacts>

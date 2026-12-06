@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Category id="loa:memories" name="{=loa_event_cat_memories}Remembrance" />
+
+  <Event id="loa:death_an_empty_place" art="LOA/LoaArt/event/death_an_empty_place" fallbackArt="LOA/LoaArt/event/minstrels_verse" trigger="hero_death" category="loa:memories" weight="10" cooldownDays="0"
+         title="{=loa_death_an_empty_place_title}An Empty Place at the Table"
+         text="{=loa_death_an_empty_place_text}Since {DECEASED} died, you keep counting one extra place when the company makes camp. Tonight the cook sets that place without being asked." figures="player">
+    <ShowIf>
+      <Condition type="player_family" scope="deceased" />
+      <Condition type="relation_at_least" scope="deceased" value="100" />
+    </ShowIf>
+    <Option id="first" text="{=loa_death_an_empty_place_first}Set a meal aside and share it with someone far from home."
+            resultText="{=loa_death_an_empty_place_first_result}Someone at the fire tells you a story about {DECEASED} you had never heard.">
+      <Effects>
+        <Effect type="add_provisions" value="-2" />
+        <Effect type="add_modifier" stat="party_morale" value="4" days="4" source="{=loa_death_an_empty_place_first_effect_source}Company reflection" />
+        <Effect type="add_trait_xp" trait="generosity" value="45" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_death_an_empty_place_second}Write down what you remember about the last ordinary day together."
+            resultText="{=loa_death_an_empty_place_second_result}By the time you finish the letter, you have a story worth sending home.">
+      <Effects>
+        <Effect type="add_trait_xp" trait="honor" value="45" />
+        <Effect type="add_modifier" stat="party_morale" value="-3" days="2" source="{=loa_death_an_empty_place_second_effect_source}Company reflection" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:death_the_empty_road" art="LOA/LoaArt/event/death_the_empty_road" fallbackArt="LOA/LoaArt/event/minstrels_verse" trigger="hero_death" category="loa:memories" weight="10" cooldownDays="0"
+         title="{=loa_death_the_empty_road_title}A Road You Knew Together"
+         text="{=loa_death_the_empty_road_text}Word of {DECEASED}'s death follows you down a road you once travelled together. At a fork you still expect to hear the argument about which way is quicker." figures="player">
+    <ShowIf>
+      <Not><Condition type="player_family" scope="deceased" /></Not>
+      <Condition type="relation_at_least" scope="deceased" value="100" />
+    </ShowIf>
+    <Option id="first" text="{=loa_death_the_empty_road_first}Stop at the fork and tell the company the story."
+            resultText="{=loa_death_the_empty_road_first_result}Someone takes the longer path next morning to see what the argument was about.">
+      <Effects>
+        <Effect type="add_modifier" stat="party_morale" value="4" days="4" source="{=loa_death_the_empty_road_first_effect_source}Company reflection" />
+        <Effect type="add_trait_xp" trait="generosity" value="35" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_death_the_empty_road_second}Carry on and send a remembrance to the people who were closest."
+            resultText="{=loa_death_the_empty_road_second_result}You write about the company you were glad to have on the road and put the letter on the next cart.">
+      <Effects>
+        <Effect type="add_trait_xp" trait="mercy" value="45" />
+        <Effect type="add_modifier" stat="party_morale" value="-3" days="2" source="{=loa_death_the_empty_road_second_effect_source}Company reflection" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:execution_what_we_owe_the_living" art="LOA/LoaArt/event/execution_what_we_owe_the_living" fallbackArt="LOA/LoaArt/event/still_water" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
+         title="{=loa_execution_what_we_owe_the_living_title}What We Owe the Living"
+         text="{=loa_execution_what_we_owe_the_living_text}Since {DECEASED} was executed, people close to your family have begun speaking of debts that can only be paid in blood. One asks whether the youngest should be taught the names involved." figures="player">
+    <ShowIf>
+      <Condition type="player_family" scope="deceased" />
+    </ShowIf>
+    <Option id="first" text="{=loa_execution_what_we_owe_the_living_first}Tell them the family owes its care to the living."
+            resultText="{=loa_execution_what_we_owe_the_living_first_result}That evening the names spoken at the hearth are those of people who still need help.">
+      <Effects>
+        <Effect type="shift_trait_level" trait="mercy" value="1" />
+        <Effect type="add_prestige" value="-3" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_execution_what_we_owe_the_living_second}Tell them to remember who gave the order."
+            resultText="{=loa_execution_what_we_owe_the_living_second_result}The names are entered in the family book, where anyone who asks can find them.">
+      <Effects>
+        <Effect type="shift_trait_level" trait="mercy" value="-1" />
+        <Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_execution_what_we_owe_the_living_second_effect_source}Company reflection" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:execution_the_witnesses_account" art="LOA/LoaArt/event/execution_the_witnesses_account" fallbackArt="LOA/LoaArt/event/still_water" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
+         title="{=loa_execution_the_witnesses_account_title}The Witness's Account"
+         text="{=loa_execution_the_witnesses_account_text}A witness to {DECEASED}'s execution offers to record what happened. Others in your family would rather preserve the account they have already been telling." figures="player">
+    <ShowIf>
+      <Condition type="player_family" scope="deceased" />
+    </ShowIf>
+    <Option id="first" text="{=loa_execution_the_witnesses_account_first}Keep the signed account, even where it hurts."
+            resultText="{=loa_execution_the_witnesses_account_first_result}The testimony goes into the family papers under the witness's own name.">
+      <Effects>
+        <Effect type="shift_trait_level" trait="honor" value="1" />
+        <Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_execution_the_witnesses_account_first_effect_source}Company reflection" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_execution_the_witnesses_account_second}Keep the account private until it can protect someone."
+            resultText="{=loa_execution_the_witnesses_account_second_result}You take custody of the papers and tell the witness to speak freely when they are safe.">
+      <Effects>
+        <Effect type="shift_trait_level" trait="calculating" value="1" />
+        <Effect type="add_prestige" value="-2" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:execution_the_last_petition" art="LOA/LoaArt/event/execution_the_last_petition" fallbackArt="LOA/LoaArt/event/still_water" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
+         title="{=loa_execution_the_last_petition_title}The Last Petition"
+         text="{=loa_execution_the_last_petition_text}A copy of the petition for {DECEASED}'s release reaches you after the execution. Names have been scratched out, and there is a blank space where another seal could have gone." figures="player">
+    <ShowIf>
+      <Not><Condition type="player_family" scope="deceased" /></Not>
+      <Condition type="relation_at_least" scope="deceased" value="75" />
+    </ShowIf>
+    <Option id="first" text="{=loa_execution_the_last_petition_first}Put your seal on a public copy of the petition."
+            resultText="{=loa_execution_the_last_petition_first_result}The signatories who remained see that someone is still willing to stand beside them.">
+      <Effects>
+        <Effect type="shift_trait_level" trait="valor" value="1" />
+        <Effect type="add_prestige" value="4" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_execution_the_last_petition_second}Keep the petition and protect the names that are still legible."
+            resultText="{=loa_execution_the_last_petition_second_result}You arrange for the surviving signatories to hear from you in private.">
+      <Effects>
+        <Effect type="shift_trait_level" trait="calculating" value="1" />
+        <Effect type="add_modifier" stat="party_morale" value="-3" days="2" source="{=loa_execution_the_last_petition_second_effect_source}Company reflection" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:execution_the_word_for_it" art="LOA/LoaArt/event/execution_the_word_for_it" fallbackArt="LOA/LoaArt/event/still_water" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
+         title="{=loa_execution_the_word_for_it_title}The Word for It"
+         text="{=loa_execution_the_word_for_it_text}A clerk speaks of {DECEASED}'s execution as a matter concluded. You keep thinking about how quickly a familiar name can turn into a line someone wants to finish writing." figures="player">
+    <ShowIf>
+      <Not><Condition type="player_family" scope="deceased" /></Not>
+      <Condition type="relation_at_least" scope="deceased" value="75" />
+    </ShowIf>
+    <Option id="first" text="{=loa_execution_the_word_for_it_first}Promise that a prisoner in your charge will be heard."
+            resultText="{=loa_execution_the_word_for_it_first_result}The company hears the promise at muster and knows it applies even to people who have wronged you.">
+      <Effects>
+        <Effect type="shift_trait_level" trait="mercy" value="1" />
+        <Effect type="add_modifier" stat="party_morale" value="3" days="3" source="{=loa_execution_the_word_for_it_first_effect_source}Company reflection" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_execution_the_word_for_it_second}Tell the company what it cost when no one spoke up."
+            resultText="{=loa_execution_the_word_for_it_second_result}Your officers know they are expected to raise objections before an order is carried out.">
+      <Effects>
+        <Effect type="shift_trait_level" trait="honor" value="1" />
+        <Effect type="add_prestige" value="3" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:execution_the_toast_that_waited" art="LOA/LoaArt/event/execution_the_toast_that_waited" fallbackArt="LOA/LoaArt/event/still_water" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
+         title="{=loa_execution_the_toast_that_waited_title}The Toast That Waited"
+         text="{=loa_execution_the_toast_that_waited_text}Word of {DECEASED}'s execution brings a bottle out of the baggage. Someone has saved it for this news and waits to see whether you will drink." figures="player">
+    <ShowIf>
+      <Not><Condition type="player_family" scope="deceased" /></Not>
+      <Not><Condition type="relation_at_least" scope="deceased" value="-99" /></Not>
+    </ShowIf>
+    <Option id="first" text="{=loa_execution_the_toast_that_waited_first}Pour the first cup and admit you are glad."
+            resultText="{=loa_execution_the_toast_that_waited_first_result}The bottle goes round. The people who never knew your quarrel walk away quieter than they arrived.">
+      <Effects>
+        <Effect type="shift_trait_level" trait="mercy" value="-1" />
+        <Effect type="add_modifier" stat="party_morale" value="-3" days="3" source="{=loa_execution_the_toast_that_waited_first_effect_source}Company reflection" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_execution_the_toast_that_waited_second}Put the bottle away and let the news stand on its own."
+            resultText="{=loa_execution_the_toast_that_waited_second_result}By the next watch nobody is waiting for permission to celebrate.">
+      <Effects>
+        <Effect type="shift_trait_level" trait="mercy" value="1" />
+        <Effect type="add_modifier" stat="party_morale" value="2" days="3" source="{=loa_execution_the_toast_that_waited_second_effect_source}Company reflection" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:execution_the_invoice_you_kept" art="LOA/LoaArt/event/execution_the_invoice_you_kept" fallbackArt="LOA/LoaArt/event/still_water" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
+         title="{=loa_execution_the_invoice_you_kept_title}The Invoice You Kept"
+         text="{=loa_execution_the_invoice_you_kept_text}You saved an old account of what {DECEASED} cost you. Now that your rival has been executed, there is nothing to stop you from making the numbers sound worse." figures="player">
+    <ShowIf>
+      <Not><Condition type="player_family" scope="deceased" /></Not>
+      <Not><Condition type="relation_at_least" scope="deceased" value="-99" /></Not>
+    </ShowIf>
+    <Option id="first" text="{=loa_execution_the_invoice_you_kept_first}Keep the true account, with your own part in it."
+            resultText="{=loa_execution_the_invoice_you_kept_first_result}The clerk copies the figures as written and leaves in the line you wanted most to omit.">
+      <Effects>
+        <Effect type="shift_trait_level" trait="honor" value="1" />
+        <Effect type="add_prestige" value="3" />
+      </Effects>
+    </Option>
+    <Option id="second" text="{=loa_execution_the_invoice_you_kept_second}Put it away and turn your attention to the people who benefited."
+            resultText="{=loa_execution_the_invoice_you_kept_second_result}The account returns to the box. You start a fresh page for debts that can still be collected.">
+      <Effects>
+        <Effect type="shift_trait_level" trait="calculating" value="1" />
+        <Effect type="add_modifier" stat="party_morale" value="-3" days="2" source="{=loa_execution_the_invoice_you_kept_second_effect_source}Company reflection" />
+      </Effects>
+    </Option>
+  </Event>
+</Events>

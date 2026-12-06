@@ -201,6 +201,9 @@ namespace LOA.Systems.Camp
 
         private int Gold => _world.MainHeroId == null ? 0 : _world.GetGold(_world.MainHeroId);
 
+        private int ConstructionDays(int days) => days <= 0 ? 0
+            : Math.Max(1, (int)Math.Round(_modifiers.Calculate(StatKeys.CampBuildTime).ApplyTo(days), MidpointRounding.AwayFromZero));
+
         // ---- Slots (U01) ----
 
         /// <summary>The camp's central building: the first loaded upgrade marked central, or null if no content has one.</summary>
@@ -330,7 +333,7 @@ namespace LOA.Systems.Camp
                 _world.ChangeGold(_world.MainHeroId!, -next.Gold);
             }
 
-            _state.Build = new CampBuild(upgradeId, tier, next.Days, next.Gold);
+            _state.Build = new CampBuild(upgradeId, tier, ConstructionDays(next.Days), next.Gold);
             if (next.Days <= 0)
             {
                 Complete();
@@ -525,7 +528,7 @@ namespace LOA.Systems.Camp
                 _world.ChangeGold(_world.MainHeroId!, -attachment.Gold);
             }
 
-            _state.Build = new CampBuild(attachment.UpgradeId, 0, attachment.Days, attachment.Gold, attachment.Id);
+            _state.Build = new CampBuild(attachment.UpgradeId, 0, ConstructionDays(attachment.Days), attachment.Gold, attachment.Id);
             if (attachment.Days <= 0)
             {
                 Complete();

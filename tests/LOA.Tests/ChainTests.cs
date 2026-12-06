@@ -9,6 +9,7 @@ using LOA.State;
 using LOA.Systems.Chains;
 using LOA.Systems.Decisions;
 using LOA.Systems.Events;
+using LOA.Systems.NpcAdventurers;
 using Xunit;
 
 namespace LOA.Tests
@@ -220,6 +221,11 @@ namespace LOA.Tests
         private DecisionService _decisions = null!;
         private readonly SpawnRegistry _spawnRegistry = new SpawnRegistry();
         private PartySpawner? _spawner;
+        private ContentSet? _shipped;
+
+        // Off unless a test sets them, so the chains run as they did before towns could change hands.
+        private FakeSettlementWorld? _settlements;
+        private NpcAdventurerService? _npcs;
 
         public void Dispose() => _pack.Dispose();
 
@@ -262,6 +268,8 @@ namespace LOA.Tests
             context.Events = _events;
             context.Chains = _chains;
             context.Spawner = _spawner;
+            context.Settlements = _settlements;
+            context.NpcAdventurers = _npcs;
             return context;
         }
 
@@ -302,6 +310,7 @@ namespace LOA.Tests
         {
             var set = new ContentLoader(ScriptTypeRegistry.CreateDefault(), null).Load(new[] { new PackSource("LOA", ShippedContent.LoaPack) });
             Assert.True(set.ErrorCount == 0, string.Join(Environment.NewLine, set.Issues));
+            _shipped = set;
             _events = new EventService(set.Events, set.EventCategories, _eventState, _random, _kit.Clock, NewContext, 1f);
             _chains = new ChainService(set.Chains, _state, _random, _kit.Clock, NewContext, _events, enabled: true);
             _decisions = new DecisionService(set.Decisions, _decisionState, _kit.Clock, NewContext, enabled: true);
@@ -477,8 +486,18 @@ namespace LOA.Tests
 
             // Staying at Ingrith's side needs her to like you: 5 relation, as the road's "talk" option gives.
             _heroes.Relations["hero_ingrith"] = 5;
+
+            // The ending hands Tyal (town_S5) to the player's clan.
+            _kit.World.Clans["main_hero"] = "player_clan";
+            _settlements = new FakeSettlementWorld();
+            _settlements.Stats["town_S5"] = new Dictionary<SettlementStat, float>();
+            _settlements.Owners["town_S5"] = "clan_s_tyal";
+            _settlements.HeroClan = h => _kit.World.GetClanId(h);
+
             _kit.Clock.Now += 1;
             Answer("loa:varek_sworn_oath", "stay");
+            Assert.Equal("player_clan", _settlements.Owners["town_S5"]);
+            _settlements = null;
             Assert.Equal(15, _heroes.GetRelationWithPlayer("hero_ingrith"));
             Assert.Equal("tyal_retaken", _chains.EndedWith("loa:varek_reclaims_tyal"));
             Assert.True(_flags.Has("loa:varek_tyal_retaken", _kit.Clock.Now));
@@ -564,11 +583,30 @@ namespace LOA.Tests
             var run = VarekToTheRival();
             _kit.Clock.Now += 1;
             Answer("loa:varek_rival_word", "turn");
+
+            // The losing ending hands Tyal (town_S5) to the Grey Wolves, spawned there as Ragna Grey-Pelt's company.
+            var npcWorld = new FakeNpcWorld();
+            npcWorld.Towns["town_S5"] = 0;
+            _npcs = new NpcAdventurerService(new NpcAdventurerState(), _shipped, npcWorld, null, new SeededRandom(1), _kit.Clock, enabled: true, cap: 15);
+            _settlements = new FakeSettlementWorld();
+            _settlements.Stats["town_S5"] = new Dictionary<SettlementStat, float>();
+            _settlements.Owners["town_S5"] = "clan_s_tyal";
+            _settlements.HeroClan = h => _npcs.FindNamed("loa:ragna_grey_pelt")?.HeroId == h ? _npcs.FindNamed("loa:ragna_grey_pelt")!.ClanId : null;
+
             _kit.Clock.Now += 31;
             _chains.Tick();
             Assert.Equal("rival_claims", _chains.EndedWith("loa:varek_reclaims_tyal"));
             Assert.True(_flags.Has("loa:varek_claim_lost", _kit.Clock.Now));
             Assert.Empty(_spawnRegistry.Records);
+            var wolves = _npcs.FindNamed("loa:ragna_grey_pelt");
+            Assert.NotNull(wolves);
+            Assert.Equal("town_S5", npcWorld.LastSpec!.NearSettlementId);
+            Assert.Equal(wolves!.ClanId, _settlements.Owners["town_S5"]);
+            Assert.True(wolves.HostileToPlayer);
+            Assert.True(_npcs.IsHostileToPlayer(wolves.ClanId));
+            Assert.Equal(new[] { wolves.ClanId }, npcWorld.WarRefreshed);
+            _npcs = null;
+            _settlements = null;
 
             Assert.True(_chains.Start("loa:varek_reclaims_tyal", null, null, force: true, out var reason), reason);
             _kit.Clock.Now += 11;

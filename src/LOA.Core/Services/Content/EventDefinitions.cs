@@ -51,6 +51,7 @@ namespace LOA.Services.Content
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
             "id", "mode", "category", "trigger", "weight", "cooldownDays", "title", "text", "art", "fallbackArt", "icon", "actor", "setting", "figures",
+            "waitForSettlement",
         };
 
         private static readonly HashSet<string> KnownOptionAttributes = new HashSet<string>(StringComparer.Ordinal)
@@ -325,6 +326,12 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{where}: figures=\"{figuresText}\" must be one of {string.Join(", ", EventFigureRule.Names)}"));
             }
 
+            var waitForSettlement = Attr(element, "waitForSettlement");
+            if (waitForSettlement != null && (trigger != EventTriggers.Followup || !ScopeNames.IsValid(waitForSettlement)))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: waitForSettlement needs a settlement scope name on a followup event"));
+            }
+
             var references = parser.References.Skip(firstReference).ToList();
             return new EventTemplate(id, category, trigger, weight, cooldown, title, text, Attr(element, "art"), Attr(element, "icon"),
                 actor, Attr(element, "setting"), showIf, scopes, options, references)
@@ -332,6 +339,7 @@ namespace LOA.Services.Content
                 Poses = poses,
                 Figures = figures,
                 FallbackArt = Attr(element, "fallbackArt"),
+                WaitForSettlement = waitForSettlement,
             };
         }
 
@@ -475,7 +483,8 @@ namespace LOA.Services.Content
             foreach (var attribute in element.Attributes().Where(a => !a.IsNamespaceDeclaration))
             {
                 var attributeName = attribute.Name.LocalName;
-                if (attributeName != "skill" && attributeName != "difficulty" && attributeName != "target" && attributeName != "traitStep" && attributeName != "subject" && attributeName != "opponent")
+                if (attributeName != "skill" && attributeName != "difficulty" && attributeName != "target" && attributeName != "traitStep"
+                    && attributeName != "subject" && attributeName != "opponent" && attributeName != "bonusStat")
                 {
                     issues.Add(new ContentIssue(file, line, $"{where} <{CheckElement}>: unknown attribute {attributeName}"));
                 }
@@ -519,7 +528,13 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{where} <{CheckElement}>: opponent=\"{opponent}\" must be a scope name"));
             }
 
-            return new EventCheckTemplate(skills[0], difficulty, target, step, subject) { Skills = skills, Opponent = opponent };
+            var bonusStat = Attr(element, "bonusStat");
+            if (bonusStat != null && !LOA.Services.Modifiers.StatCatalog.Defaults.Any(stat => stat.Key == bonusStat))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where} <{CheckElement}>: unknown bonusStat \"{bonusStat}\""));
+            }
+
+            return new EventCheckTemplate(skills[0], difficulty, target, step, subject) { Skills = skills, Opponent = opponent, BonusStat = bonusStat };
         }
 
         private static T? Once<T>(T? existing, string name, string where, string file, int line, List<ContentIssue> issues)

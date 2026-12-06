@@ -48,8 +48,10 @@
                             <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="426" SuggestedHeight="104" MarginBottom="8" Command.Click="ExecuteSelect">
                               <Children>
                                 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1A120CFF" AlphaFactor="0.75" />
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#812929FF" AlphaFactor="0.38" IsVisible="@IsCriminal" />
                                 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.18" IsVisible="@IsSelected" />
                                 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#E8C56FFF" IsVisible="@IsSelected" />
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" Sprite="BlankWhiteSquare_9" Color="#EF7575FF" IsVisible="@IsCriminal" />
 
                                 <!-- The giver -->
                                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="72" SuggestedHeight="92" MarginLeft="8" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.5">
@@ -77,6 +79,7 @@
                                         <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="20" SuggestedHeight="20" MarginRight="3" ImagePath="@Art" DoNotAcceptEvents="true" />
                                       </ItemTemplate>
                                     </ListPanel>
+                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="155" HorizontalAlignment="Right" Brush="Loa.Camp.Plate.SubText" Brush.FontSize="16" Brush.FontColor="#FF9292FF" Brush.TextHorizontalAlignment="Right" IsVisible="@IsCriminal" Text="@CriminalText" />
                                   </Children>
                                 </Widget>
                               </Children>

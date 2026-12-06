@@ -10,16 +10,23 @@ namespace LOA.Systems.Starts
     /// and artifacts within the points. Points the picks leave can buy the hero's stats in the creator, which reports
     /// what they cost through <see cref="SetStatSpend"/>. Plain C# so tests can reach it; the creator's LOA panel draws
     /// it. Changing culture re-offers the picks (bands follow the culture) and drops the ones no longer on offer.
+    /// Leveled traits can be picked too, at <see cref="TraitCost"/> points each; the hero then owns them at 0 XP.
     /// Finishing goes through <see cref="StartService.TryCustom"/>, the same check the popups use.
     /// </summary>
     public sealed class CustomStartPicks
     {
         private readonly StartService _service;
         private readonly List<StartOffer> _picks = new List<StartOffer>();
+        private readonly List<string> _traits = new List<string>();
         private IReadOnlyList<StartOffer> _offers;
 
-        public CustomStartPicks(StartService service, StartTemplate template, string? cultureId)
+        /// <summary>What one leveled trait costs.</summary>
+        public const int TraitCost = 1;
+
+        /// <param name="traits">The leveled traits the hero may pick, or null for none (traits off).</param>
+        public CustomStartPicks(StartService service, StartTemplate template, string? cultureId, IReadOnlyList<LeveledTraitTemplate>? traits = null)
         {
+            TraitOffers = traits ?? Array.Empty<LeveledTraitTemplate>();
             _service = service ?? throw new ArgumentNullException(nameof(service));
             Template = template ?? throw new ArgumentNullException(nameof(template));
             CultureId = cultureId;
@@ -48,8 +55,17 @@ namespace LOA.Systems.Starts
 
         public StartOffer? Purpose => _picks.FirstOrDefault(p => p.Kind == StartOfferKind.Purpose);
 
-        /// <summary>What the picks cost, not counting stats.</summary>
-        public int Spent => StartService.Cost(_picks);
+        /// <summary>The leveled traits on offer, in content order.</summary>
+        public IReadOnlyList<LeveledTraitTemplate> TraitOffers { get; }
+
+        /// <summary>The leveled trait ids picked, in the order they were picked.</summary>
+        public IReadOnlyList<string> Traits => _traits;
+
+        /// <summary>What the trait picks cost.</summary>
+        public int TraitSpend => _traits.Count * TraitCost;
+
+        /// <summary>What the picks and traits cost, not counting stats.</summary>
+        public int Spent => StartService.Cost(_picks) + TraitSpend;
 
         /// <summary>The points the stats may use: what the picks leave.</summary>
         public int StatBudget => Points - Spent;
@@ -131,6 +147,42 @@ namespace LOA.Systems.Starts
             return true;
         }
 
+        public bool IsTraitPicked(string traitId) => _traits.Contains(traitId);
+
+        /// <summary>
+        /// True when the trait is on offer and is picked, or fits in the points left and no picked trait blocks it
+        /// (a trait's <c>blockedBy</c> works both ways here, since the blocked one would earn nothing).
+        /// </summary>
+        public bool CanPickTrait(string traitId) =>
+            TraitOffers.Any(t => t.Id == traitId)
+            && (IsTraitPicked(traitId) || (TraitCost <= Remaining && BlockingPick(traitId) == null));
+
+        /// <summary>The picked trait that rules this one out, or null.</summary>
+        public LeveledTraitTemplate? BlockingPick(string traitId)
+        {
+            var template = TraitOffers.FirstOrDefault(t => t.Id == traitId);
+            return template == null ? null : TraitOffers.FirstOrDefault(t =>
+                t.Id != traitId && IsTraitPicked(t.Id) && (t.Id == template.BlockedBy || t.BlockedBy == traitId));
+        }
+
+        /// <summary>Picks or unpicks a leveled trait. Returns false when nothing changed.</summary>
+        public bool ToggleTrait(string traitId)
+        {
+            if (IsTraitPicked(traitId))
+            {
+                _traits.Remove(traitId);
+                return true;
+            }
+
+            if (!CanPickTrait(traitId))
+            {
+                return false;
+            }
+
+            _traits.Add(traitId);
+            return true;
+        }
+
         /// <summary>The hero's culture changed: re-offer, and drop the picks this culture can't have.</summary>
         public void SetCulture(string? cultureId)
         {
@@ -149,14 +201,23 @@ namespace LOA.Systems.Starts
         public void Clear()
         {
             _picks.Clear();
+            _traits.Clear();
             StatSpend = 0;
             PowerLevel = Template.PowerLevels.Count > 0 ? Template.PowerLevels[0] : null;
         }
 
         /// <summary>The start these picks make, or false with the reason they can't be taken yet.</summary>
-        public bool TryFinish(out StartChoice? choice, out string reason) =>
-            // The points the stats use are gone, so the picks get what is left.
-            _service.TryCustom(Template, CultureId, _picks, Points - StatSpend, out choice, out reason);
+        public bool TryFinish(out StartChoice? choice, out string reason)
+        {
+            // The points the stats and traits use are gone, so the picks get what is left.
+            if (!_service.TryCustom(Template, CultureId, _picks, Points - StatSpend - TraitSpend, out choice, out reason) || choice == null)
+            {
+                return false;
+            }
+
+            choice.LeveledTraits = _traits.ToList();
+            return true;
+        }
 
         private static bool Same(StartOffer a, StartOffer b) => a.Kind == b.Kind && a.Id == b.Id && a.Count == b.Count;
     }

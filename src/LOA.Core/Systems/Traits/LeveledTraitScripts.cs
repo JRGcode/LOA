@@ -52,7 +52,8 @@ namespace LOA.Systems.Traits
         public ConditionResult Evaluate(ScriptContext context)
         {
             var service = context.LeveledTraits;
-            return ConditionResult.Of(service?.Enabled == true && service.Find(Trait) != null && service.LevelOf(Trait) >= Level,
+            // Rank 0 asks only that the hero has the trait; a higher rank implies it.
+            return ConditionResult.Of(service?.Enabled == true && service.Owns(Trait) && service.LevelOf(Trait) >= Level,
                 $"{Trait} rank {Level} is required");
         }
 
@@ -64,7 +65,7 @@ namespace LOA.Systems.Traits
             }
 
             var name = context.LeveledTraits.Find(Trait)?.Name ?? Trait;
-            return Level == 0 ? new ScriptLine("{=loa_cond_leveled_trait_enabled}Requires the {TRAIT} trait track", false, ("TRAIT", name))
+            return Level == 0 ? new ScriptLine("{=loa_cond_leveled_trait_owned}Requires the {TRAIT} trait", false, ("TRAIT", name))
                 : new ScriptLine("{=loa_cond_leveled_trait_rank}Requires {TRAIT} rank {RANK}", false,
                     ("TRAIT", name), ("RANK", Level.ToString(CultureInfo.InvariantCulture)));
         }

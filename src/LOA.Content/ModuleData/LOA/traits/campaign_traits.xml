@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Traits>
+  <LeveledTrait id="loa:blademaster" mystery="true" proofs="tournament_victory:2 sword_hero:1"
+                masteryDeed="sword_hero" masteryCount="4"
+                masteryHint="{=loa_blademaster_mastery}Defeat different enemy heroes with a sword in field battles."
+                art="LOA/LoaArt/trait/blademaster" fallbackArt="LOA/LoaArt/ui/tab_purpose"
+                name="{=loa_leveled_blademaster_name}Blademaster" text="{=loa_leveled_blademaster_text}Win tournaments in different towns and personally take down an enemy hero with a sword in a field battle.">
+    <Level xp="30">
+      <Modifier stat="sword_damage" value="0.03" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="sword_damage" value="0.05" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="sword_damage" value="0.07" kind="percent" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:poet" mystery="true" proofs="commissioned_verse:1 public_recitation:1"
+                masteryDeed="public_recitation" masteryCount="4"
+                masteryHint="{=loa_poet_mastery}Give successful recitations in different towns."
+                art="LOA/LoaArt/trait/poet" fallbackArt="LOA/LoaArt/ui/tab_purpose"
+                name="{=loa_leveled_poet_name}Poet" text="{=loa_leveled_poet_text}Accept a commission for a verse and earn an audience with a successful public recitation.">
+    <Level xp="30">
+      <Modifier stat="poetry_check" value="4" kind="flat" />
+      <Modifier stat="poetry_relation" value="1" kind="flat" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="poetry_check" value="7" kind="flat" />
+      <Modifier stat="poetry_relation" value="2" kind="flat" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="poetry_check" value="10" kind="flat" />
+      <Modifier stat="poetry_relation" value="3" kind="flat" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:engineer" mystery="true" proofs="camp_construction:1 civil_repair:1"
+                masteryDeed="civil_repair" masteryCount="4"
+                masteryHint="{=loa_engineer_mastery}Repair civilian works on commissions in different towns."
+                art="LOA/LoaArt/trait/engineer" fallbackArt="LOA/LoaArt/ui/tab_purpose"
+                name="{=loa_leveled_engineer_name}Engineer" text="{=loa_leveled_engineer_text}Finish a substantial camp upgrade and repair civilian works for a town.">
+    <Level xp="30">
+      <Modifier stat="camp_build_time" value="-0.05" kind="percent" />
+      <Modifier stat="civil_engineering_check" value="3" kind="flat" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="camp_build_time" value="-0.1" kind="percent" />
+      <Modifier stat="civil_engineering_check" value="6" kind="flat" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="camp_build_time" value="-0.15" kind="percent" />
+      <Modifier stat="civil_engineering_check" value="9" kind="flat" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:knight_errant" mystery="true" proofs="protect_patron:3 keep_the_oath:1" blockedBy="loa:gallowsbait"
+                masteryDeed="keep_the_oath" masteryCount="3"
+                masteryHint="{=loa_knight_errant_mastery}Keep the promise before the purse in different towns."
+                art="LOA/LoaArt/trait/knight_errant" fallbackArt="LOA/LoaArt/ui/tab_purpose"
+                name="{=loa_leveled_knight_errant_name}Knight-Errant" text="{=loa_leveled_knight_errant_text}Complete protection contracts for different patrons and put a sworn obligation before a purse. Gallowsbait reputation suspends the oath's bonuses.">
+    <Level xp="30">
+      <Modifier stat="party_morale" value="1" kind="flat" />
+      <Modifier stat="protection_companion_damage" value="0.03" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="party_morale" value="2" kind="flat" />
+      <Modifier stat="protection_companion_damage" value="0.05" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="party_morale" value="3" kind="flat" />
+      <Modifier stat="protection_companion_damage" value="0.07" kind="percent" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:hunter" mystery="true" proofs="hunt_woodland:1 hunt_open:1 ranged_hero:1"
+                masteryDeed="ranged_hero" masteryCount="4"
+                masteryHint="{=loa_hunter_mastery}Defeat different enemy heroes with a ranged weapon in field battles."
+                art="LOA/LoaArt/trait/hunter" fallbackArt="LOA/LoaArt/ui/tab_purpose"
+                name="{=loa_leveled_hunter_name}Hunter" text="{=loa_leveled_hunter_text}Bring back game from woods and open ground, then personally take down an enemy hero with a ranged weapon.">
+    <Level xp="30">
+      <Modifier stat="personal_ranged_damage" value="0.02" kind="percent" />
+      <Modifier stat="hunting_check" value="4" kind="flat" />
+      <Modifier stat="hunting_provisions" value="1" kind="flat" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="personal_ranged_damage" value="0.04" kind="percent" />
+      <Modifier stat="hunting_check" value="7" kind="flat" />
+      <Modifier stat="hunting_provisions" value="2" kind="flat" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="personal_ranged_damage" value="0.06" kind="percent" />
+      <Modifier stat="hunting_check" value="10" kind="flat" />
+      <Modifier stat="hunting_provisions" value="3" kind="flat" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:peasant_leader" mystery="true" proofs="levy_defence:2"
+                masteryDeed="levy_defence" masteryCount="5"
+                masteryHint="{=loa_peasant_leader_mastery}Defend different villages with a company made mostly of recruits."
+                art="LOA/LoaArt/trait/peasant_leader" fallbackArt="LOA/LoaArt/ui/tab_purpose"
+                name="{=loa_leveled_peasant_leader_name}Peasant Leader" text="{=loa_leveled_peasant_leader_text}Protect two villages in credible battles with at least twenty tier-one or tier-two soldiers making up most of your company.">
+    <Level xp="30">
+      <Modifier stat="recruit_wages" value="-0.05" kind="percent" />
+      <Modifier stat="recruit_damage_taken" value="-0.03" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="recruit_wages" value="-0.1" kind="percent" />
+      <Modifier stat="recruit_damage_taken" value="-0.06" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="recruit_wages" value="-0.15" kind="percent" />
+      <Modifier stat="recruit_damage_taken" value="-0.09" kind="percent" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:aggressive_attacker" mystery="true" commander="true" proofs="attack_victory:3"
+                masteryDeed="attack_victory" masteryCount="8"
+                masteryHint="{=loa_aggressive_attacker_mastery}Win offensive field battles against different credible opponents."
+                art="LOA/LoaArt/trait/aggressive_attacker" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_aggressive_attacker_name}Aggressive Attacker" text="{=loa_leveled_aggressive_attacker_text}Win offensive field battles against three different opponents of comparable strength.">
+    <Level xp="30">
+      <Modifier stat="attack_fatalities" value="0.04" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="attack_fatalities" value="0.08" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="attack_fatalities" value="0.12" kind="percent" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:defender" mystery="true" commander="true" proofs="defend_victory:2 settlement_defence:1 outnumbered_defence:1"
+                masteryDeed="outnumbered_defence" masteryCount="3"
+                masteryHint="{=loa_defender_mastery}Win outnumbered defensive battles against different foes."
+                art="LOA/LoaArt/trait/defender" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_defender_name}Defender" text="{=loa_leveled_defender_text}Win defensive battles against two opponents, protect a settlement, and win at least one fight while outnumbered.">
+    <Level xp="30">
+      <Modifier stat="defence_fatalities" value="-0.04" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="defence_fatalities" value="-0.08" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="defence_fatalities" value="-0.12" kind="percent" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:faithful_blade" mystery="true" commander="true" proofs="cultural_defence:2 cultural_oath:1"
+                masteryDeed="cultural_defence" masteryCount="5"
+                masteryHint="{=loa_faithful_blade_mastery}Defend different settlements of your culture."
+                art="LOA/LoaArt/trait/faithful_blade" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_faithful_blade_name}Faithful Blade" text="{=loa_leveled_faithful_blade_text}Defend two communities of your character's culture and make a public oath to protect them.">
+    <Level xp="30">
+      <Modifier stat="cultural_defence_damage" value="0.02" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="cultural_defence_damage" value="0.04" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="cultural_defence_damage" value="0.06" kind="percent" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:flexible_leader" mystery="true" commander="true" proofs="mixed_army_victory:2 mixed_army_opponent:0"
+                masteryDeed="mixed_army_victory" masteryCount="3"
+                masteryHint="{=loa_flexible_leader_mastery}Win credible battles with a mixed army in different terrains."
+                art="LOA/LoaArt/trait/flexible_leader" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_flexible_leader_name}Flexible Leader" text="{=loa_leveled_flexible_leader_text}Win with a mixed army in two terrain types, against opponents that can contend with your force.">
+    <Level xp="30">
+      <Modifier stat="rough_mixed_damage" value="0.02" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="rough_mixed_damage" value="0.04" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="rough_mixed_damage" value="0.06" kind="percent" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:forder" mystery="true" commander="true" proofs="ford_crossing:2 contested_ford:0 escorted_ford:0 crossing_demonstration:1"
+                masteryDeed="crossing_demonstration" masteryCount="4"
+                masteryHint="{=loa_forder_mastery}Demonstrate passage at different fords or in contested crossings."
+                art="LOA/LoaArt/trait/forder" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_forder_name}Forder" text="{=loa_leveled_forder_text}Find two different fords and demonstrate safe passage in a ford dilemma.">
+    <Level xp="30">
+      <Modifier stat="ford_speed" value="0.045" kind="percent" />
+      <Modifier stat="ford_damage" value="0.02" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="ford_speed" value="0.09" kind="percent" />
+      <Modifier stat="ford_damage" value="0.04" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="ford_speed" value="0.135" kind="percent" />
+      <Modifier stat="ford_damage" value="0.06" kind="percent" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:logistician" mystery="true" commander="true" proofs="supply_run:2 provision_expedition:1"
+                masteryDeed="provision_expedition" masteryCount="4"
+                masteryHint="{=loa_logistician_mastery}Complete supplied expeditions from different starting areas."
+                art="LOA/LoaArt/trait/logistician" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_logistician_name}Logistician" text="{=loa_leveled_logistician_text}Complete long supply deliveries along two routes and keep a company fed on an expedition.">
+    <Level xp="30">
+      <Modifier stat="provisions_use" value="-0.04" kind="percent" />
+      <Modifier stat="provisions_capacity" value="0.05" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="provisions_use" value="-0.08" kind="percent" />
+      <Modifier stat="provisions_capacity" value="0.1" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="provisions_use" value="-0.12" kind="percent" />
+      <Modifier stat="provisions_capacity" value="0.15" kind="percent" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:military_engineer" mystery="true" commander="true" proofs="engineer_siege:2 siege_engine:1"
+                masteryDeed="engineer_siege" masteryCount="4"
+                masteryHint="{=loa_military_engineer_mastery}Serve as engineer in successful assaults on different fortifications."
+                art="LOA/LoaArt/trait/military_engineer" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_military_engineer_name}Military Engineer" text="{=loa_leveled_military_engineer_text}Serve as engineer in successful assaults on two fortifications and oversee a siege engine's construction.">
+    <Level xp="30">
+      <Modifier stat="siege_progress" value="0.05" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="siege_progress" value="0.1" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="siege_progress" value="0.15" kind="percent" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:organizer" mystery="true" commander="true" proofs="timed_march:2"
+                masteryDeed="timed_march" masteryCount="6"
+                masteryHint="{=loa_organizer_mastery}Finish long escorts early on different routes with your company intact."
+                art="LOA/LoaArt/trait/organizer" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_organizer_name}Organizer" text="{=loa_leveled_organizer_text}Complete long escorts early on two routes, preserving the strength of the marching company.">
+    <Level xp="30">
+      <Modifier stat="organized_march_speed" value="0.02" kind="percent" />
+      <Modifier stat="retreat_losses" value="-0.04" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="organized_march_speed" value="0.04" kind="percent" />
+      <Modifier stat="retreat_losses" value="-0.08" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="organized_march_speed" value="0.06" kind="percent" />
+      <Modifier stat="retreat_losses" value="-0.12" kind="percent" />
+    </Level>
+  </LeveledTrait>
+
+  <LeveledTrait id="loa:pillager" mystery="true" commander="true" proofs="wartime_raid:2 wartime_field_victory:1"
+                masteryDeed="wartime_raid" masteryCount="6"
+                masteryHint="{=loa_pillager_mastery}Finish wartime raids on different villages."
+                art="LOA/LoaArt/trait/pillager" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_pillager_name}Pillager" text="{=loa_leveled_pillager_text}Lead two successful wartime village raids and prove you can defeat a credible wartime army in the field.">
+    <Level xp="30">
+      <Modifier stat="raid_progress" value="0.06" kind="percent" />
+      <Modifier stat="raid_loot" value="0.03" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="raid_progress" value="0.12" kind="percent" />
+      <Modifier stat="raid_loot" value="0.06" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="raid_progress" value="0.18" kind="percent" />
+      <Modifier stat="raid_loot" value="0.09" kind="percent" />
+    </Level>
+  </LeveledTrait>
+
+</Traits>

@@ -822,8 +822,8 @@ namespace LOA.Tests
 
             Assert.Equal(9, set.ArtifactTypes.Entries.Count());
             Assert.Equal(ArtifactSlots.All.OrderBy(s => s), set.ArtifactTypes.Entries.Select(e => e.Value.Slot).Distinct().OrderBy(s => s));
-            Assert.Equal(43, set.Artifacts.Entries.Count());
-            Assert.Equal(16, set.Artifacts.Entries.Count(e => e.Value.IsUnique));
+            Assert.Equal(47, set.Artifacts.Entries.Count());
+            Assert.Equal(20, set.Artifacts.Entries.Count(e => e.Value.IsUnique));
 
             var state = new ArtifactState();
             var service = new ArtifactService(state, set.ArtifactTypes, set.Artifacts, set.ArtifactNames, _world, _artifactWorld, _modifiers, _prestige,

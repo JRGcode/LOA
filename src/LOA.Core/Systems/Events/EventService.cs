@@ -4,7 +4,9 @@ using System.Globalization;
 using System.Linq;
 using LOA.Services;
 using LOA.Services.Content;
+using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
+using LOA.Systems.Chains;
 using LOA.Systems.Traits;
 
 namespace LOA.Systems.Events
@@ -31,6 +33,7 @@ namespace LOA.Systems.Events
         public bool Random { get; }
 
         internal Func<bool>? StillAvailable { get; set; }
+        internal QueuedEvent? DeferredEntry { get; set; }
         internal Action<EventOutcome>? AfterResolve { get; set; }
         internal IReadOnlyDictionary<string, string>? TextVariables { get; set; }
         internal IReadOnlyList<string>? PreviewArt { get; set; }
@@ -262,6 +265,8 @@ namespace LOA.Systems.Events
         public const int MinChance = 5;
         public const int MaxChance = 95;
         public const int TraitCap = 25;
+        public const string DeceasedScope = "deceased";
+        private const string MemoryOwnerPrefix = "death_memory:";
 
         /// <summary>Fewest days between two random events, whatever triggers them.</summary>
         public const double MinDaysBetweenRandom = 2;
@@ -270,6 +275,7 @@ namespace LOA.Systems.Events
         {
             [EventTriggers.Daily] = 0.12f,
             [EventTriggers.SettlementEntered] = 0.25f,
+            [EventTriggers.TownWait] = 0.25f,
             [EventTriggers.BattleWon] = 0.35f,
             [EventTriggers.BattleLost] = 0.35f,
             [EventTriggers.ContractFinished] = 0.5f,
@@ -316,7 +322,7 @@ namespace LOA.Systems.Events
         /// </summary>
         public PendingEvent? TryTrigger(string trigger, string? settlementId, bool skipRoll = false)
         {
-            if (trigger == EventTriggers.Followup || _events == null)
+            if (trigger == EventTriggers.Followup || EventTriggers.IsDeathMemory(trigger) || _events == null)
             {
                 return null;
             }
@@ -345,6 +351,42 @@ namespace LOA.Systems.Events
                 }
             }
 
+            return PickWeighted(candidates);
+        }
+
+        /// <summary>Capture one eligible memory while the victim's relationship and family links are intact.</summary>
+        public bool QueueDeathMemory(string playerId, string victimId, bool execution)
+        {
+            if (playerId == victimId || !EventState.IsSaveable(victimId))
+            {
+                return false;
+            }
+
+            var owner = MemoryOwnerPrefix + playerId;
+            if (_state.Queue.Any(q => q.Owner == owner &&
+                q.Heroes.TryGetValue(DeceasedScope, out var deceased) && deceased == victimId))
+            {
+                return false;
+            }
+
+            var trigger = execution ? EventTriggers.HeroExecution : EventTriggers.HeroDeath;
+            var heroes = new Dictionary<string, string> { [DeceasedScope] = victimId };
+            var candidates = new List<PendingEvent>();
+            foreach (var template in All.Where(t => t.Trigger == trigger && t.Weight > 0))
+            {
+                var pending = Prepare(template, null, owner, heroes, null, random: false, out _);
+                if (pending != null)
+                {
+                    candidates.Add(pending);
+                }
+            }
+
+            var chosen = PickWeighted(candidates);
+            return chosen != null && Schedule(chosen.Template.Id, 1, owner, chosen.Context.HeroScopes, null, out _);
+        }
+
+        private PendingEvent? PickWeighted(List<PendingEvent> candidates)
+        {
             if (candidates.Count == 0)
             {
                 return null;
@@ -458,6 +500,21 @@ namespace LOA.Systems.Events
             };
 
             var final = ShiftByTraits(chance, traits, check.Target, check.TraitStep, context, breakdown);
+            var bonusStat = check.BonusStat ?? (skillId.Equals("Roguery", StringComparison.OrdinalIgnoreCase) ? StatKeys.RogueryCheck : null);
+            if (subject == context.World.MainHeroId && bonusStat != null)
+            {
+                var bonus = context.Modifiers.Calculate(bonusStat);
+                foreach (var line in bonus.Modifiers.Where(m => m.Kind == ModifierKind.Flat))
+                {
+                    var shift = (int)Math.Round(line.Value);
+                    final += shift;
+                    breakdown.Add(new ScriptLine("{=loa_odds_source}{SOURCE} {VALUE}%", shift >= 0,
+                        ("SOURCE", line.SourceName), ("VALUE", ScriptLine.Signed(shift))));
+                }
+
+                final = Clamp(final, MinChance, MaxChance);
+            }
+
             return new EventOdds(skillId, skill, difficulty, final, breakdown);
         }
 
@@ -583,14 +640,65 @@ namespace LOA.Systems.Events
 
         /// <summary>
         /// The next queued event that is due and can be prepared. Queued events whose event is gone are dropped.
-        /// A queued event whose conditions fail is dropped too, unless a chain owns it: chains always get theirs.
+        /// A queued event with waitForSettlement stays in the queue until it can open in its scoped settlement.
         /// </summary>
         public PendingEvent? NextDue(string? settlementId)
         {
             foreach (var queued in _state.Due(_clock.Now))
             {
-                var pending = PrepareById(queued.EventId, settlementId, queued.Owner, queued.Heroes, queued.Settlements, force: queued.Owner != null, out var reason);
+                if (queued.Owner?.StartsWith(MemoryOwnerPrefix, StringComparison.Ordinal) == true)
+                {
+                    var context = _newContext("event:" + queued.EventId);
+                    if (queued.Owner != MemoryOwnerPrefix + context.World.MainHeroId ||
+                        !queued.Heroes.TryGetValue(DeceasedScope, out var victim) || !context.World.HeroExists(victim))
+                    {
+                        _state.Remove(queued);
+                        continue;
+                    }
+
+                    if (!context.EventsEnabled)
+                    {
+                        continue;
+                    }
+
+                    var memory = PrepareById(queued.EventId, settlementId, queued.Owner, queued.Heroes, queued.Settlements, force: true, out _);
+                    if (memory != null)
+                    {
+                        memory.DeferredEntry = queued;
+                        return memory;
+                    }
+
+                    _state.Remove(queued);
+                    continue;
+                }
+
+                var locationScope = Find(queued.EventId)?.WaitForSettlement;
+                if (locationScope != null && queued.Settlements.TryGetValue(locationScope, out var target))
+                {
+                    if (target != settlementId)
+                    {
+                        continue;
+                    }
+
+                    var deferred = PrepareById(queued.EventId, settlementId, queued.Owner, queued.Heroes, queued.Settlements, force: false, out _);
+                    if (deferred != null && (deferred.Context.ChainsEnabled ||
+                        queued.Owner?.StartsWith(ChainService.OwnerPrefix, StringComparison.Ordinal) != true))
+                    {
+                        deferred.DeferredEntry = queued;
+                        return deferred;
+                    }
+
+                    continue;
+                }
+
                 _state.Remove(queued);
+                if (locationScope != null)
+                {
+                    LoaLog.Warn(SystemName, $"Dropped queued event {queued.EventId}: missing settlement scope {locationScope}");
+                    continue;
+                }
+
+                var pending = PrepareById(queued.EventId, settlementId, queued.Owner, queued.Heroes, queued.Settlements, force: queued.Owner != null, out var reason);
                 if (pending != null)
                 {
                     return pending;
@@ -600,6 +708,18 @@ namespace LOA.Systems.Events
             }
 
             return null;
+        }
+
+        internal bool BeginDisplay(PendingEvent pending, string? settlementId)
+        {
+            var entry = pending.DeferredEntry;
+            if (entry?.Owner?.StartsWith(MemoryOwnerPrefix, StringComparison.Ordinal) == true)
+            {
+                return entry.Owner == MemoryOwnerPrefix + pending.Context.World.MainHeroId && _state.Remove(entry);
+            }
+
+            return entry == null ||
+                (entry.Settlements[pending.Template.WaitForSettlement!] == settlementId && _state.Remove(entry));
         }
 
         private PendingEvent? Prepare(EventTemplate template, string? settlementId, string? owner, IReadOnlyDictionary<string, string>? heroes,

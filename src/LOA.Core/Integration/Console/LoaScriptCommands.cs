@@ -66,7 +66,17 @@ namespace LOA.Integration.Console
 
         private static ScriptParser NewParser() => new ScriptParser(LoaServices.ScriptTypes) { AllowPlainText = true };
 
-        private static ScriptContext NewContext() => LoaServices.NewScriptContext(ScriptCommand.ConsoleSourceId);
+        /// <summary>A console context. In a settlement, the "town" scope is that settlement, as for an event fired there.</summary>
+        private static ScriptContext NewContext()
+        {
+            var context = LoaServices.NewScriptContext(ScriptCommand.ConsoleSourceId);
+            if (context.PlayerParty?.SettlementId is string settlementId)
+            {
+                context.SetSettlementScope(ScriptContext.DefaultSettlementScope, settlementId);
+            }
+
+            return context;
+        }
 
         private static string Describe(List<ContentIssue> issues) =>
             "Could not read it:\n" + string.Join("\n", issues.Select(i => "  " + i.Message));

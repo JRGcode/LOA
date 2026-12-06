@@ -36,6 +36,24 @@ namespace LOA.Systems.Starts
             return null;
         }
 
+        public string? GrantLeveledTrait(string traitId)
+        {
+            var traits = LoaServices.LeveledTraitsOrNull;
+            if (traits == null)
+            {
+                return "leveled traits are not loaded";
+            }
+
+            if (traits.Find(traitId) == null)
+            {
+                return "no such leveled trait";
+            }
+
+            // Grant is false when the hero already owns it, which is no failure.
+            traits.Grant(traitId);
+            return traits.Owns(traitId) ? null : "the trait could not be granted";
+        }
+
         public string? ChoosePurpose(string purposeId)
         {
             var result = LoaServices.Camp.ChoosePurpose(purposeId);

@@ -335,10 +335,16 @@ namespace LOA.Systems.Events
     {
         private readonly int _value;
         private readonly string _scope;
+        private readonly string? _bonusStat;
 
         public ChangeRelationEffect(ScriptArgs args)
         {
             _value = args.RequireInt("value");
+            _bonusStat = args.Optional("bonusStat");
+            if (_bonusStat != null && !LOA.Services.Modifiers.StatCatalog.Defaults.Any(stat => stat.Key == _bonusStat))
+            {
+                args.Error($"unknown bonusStat \"{_bonusStat}\"");
+            }
             if ((_value == 0 || Math.Abs(_value) > 100) && !args.HasErrors)
             {
                 args.Error("value must be from -100 to 100 and not 0");
@@ -363,12 +369,17 @@ namespace LOA.Systems.Events
                 return EffectResult.Skipped(reason);
             }
 
-            context.Heroes.ChangeRelationWithPlayer(hero, _value);
-            return EffectResult.Done($"relation with {hero} {ScriptLine.Signed(_value)}");
+            var change = Value(context);
+            context.Heroes.ChangeRelationWithPlayer(hero, change);
+            return EffectResult.Done($"relation with {hero} {ScriptLine.Signed(change)}");
         }
 
         public ScriptLine? Describe(ScriptContext context) =>
-            new ScriptLine("{=loa_fx_relation}{VALUE} relation with {HERO}", _value > 0, ("VALUE", ScriptLine.Signed(_value)), ("HERO", "@scope:" + ScriptContext.NormalizeScopeName(_scope)));
+            new ScriptLine("{=loa_fx_relation}{VALUE} relation with {HERO}", Value(context) > 0, ("VALUE", ScriptLine.Signed(Value(context))),
+                ("HERO", "@scope:" + ScriptContext.NormalizeScopeName(_scope)));
+
+        private int Value(ScriptContext context) => _bonusStat == null ? _value
+            : Math.Max(-100, Math.Min(100, (int)Math.Round(context.Modifiers.Calculate(_bonusStat).ApplyTo(_value))));
     }
 
     /// <summary>The player's relation with the scoped hero is at least this. &lt;Condition type="relation_at_least" value="10" scope="target"/&gt;</summary>
@@ -418,10 +429,16 @@ namespace LOA.Systems.Events
     public sealed class AddProvisionsEffect : IEffect, IDescribedScript
     {
         private readonly int _value;
+        private readonly string? _bonusStat;
 
         public AddProvisionsEffect(ScriptArgs args)
         {
             _value = args.RequireInt("value");
+            _bonusStat = args.Optional("bonusStat");
+            if (_bonusStat != null && !LOA.Services.Modifiers.StatCatalog.Defaults.Any(stat => stat.Key == _bonusStat))
+            {
+                args.Error($"unknown bonusStat \"{_bonusStat}\"");
+            }
             if (_value == 0 && !args.HasErrors)
             {
                 args.Error("value=\"0\" does nothing");
@@ -437,24 +454,31 @@ namespace LOA.Systems.Events
 
             var store = context.Provisions.Store;
             var before = store.Whole;
-            if (_value > 0)
+            var change = Value(context);
+            if (change > 0)
             {
-                context.Provisions.Add(_value);
+                context.Provisions.Add(change);
             }
             else
             {
-                store.Amount = Math.Max(0f, store.Amount + _value);
+                store.Amount = Math.Max(0f, store.Amount + change);
             }
 
             return EffectResult.Done($"provisions {before} -> {store.Whole}");
         }
 
-        public ScriptLine? Describe(ScriptContext context) =>
-            new ScriptLine("{=loa_fx_provisions}{VALUE} provisions", _value > 0, ("VALUE", ScriptLine.Signed(_value)))
+        public ScriptLine? Describe(ScriptContext context)
+        {
+            var change = Value(context);
+            return new ScriptLine("{=loa_fx_provisions}{VALUE} provisions", change > 0, ("VALUE", ScriptLine.Signed(change)))
             {
                 Resource = ScriptResource.Provisions,
-                ResourceDelta = _value,
+                ResourceDelta = change,
             };
+        }
+
+        private int Value(ScriptContext context) => _bonusStat == null ? _value
+            : (int)Math.Round(context.Modifiers.Calculate(_bonusStat).ApplyTo(_value));
     }
 
     /// <summary>The player has at least this many provisions. &lt;Condition type="provisions_at_least" value="20"/&gt;</summary>

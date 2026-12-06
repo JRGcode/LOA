@@ -7,26 +7,113 @@ using LOA.Services.Modifiers;
 
 namespace LOA.Systems.Traits
 {
+    /// <summary>
+    /// Leveled trait progress by hero. A hero owns a trait once it has a line here, even at 0 XP: picked in Character
+    /// Creator, given by an XP reward, or every track for a hero from a save made before ownership.
+    /// </summary>
     public sealed class LeveledTraitState
     {
         private readonly Dictionary<(string Hero, string Trait), (int Xp, int Contracts)> _progress =
             new Dictionary<(string, string), (int, int)>();
+        private readonly HashSet<(string Hero, string Trait, string Deed, string Target)> _proofs =
+            new HashSet<(string, string, string, string)>();
+        private readonly Dictionary<string, (int Days, float X, float Y)> _expeditions =
+            new Dictionary<string, (int, float, float)>(StringComparer.Ordinal);
 
         public (int Xp, int Contracts) Get(string hero, string trait) =>
             _progress.TryGetValue((hero, trait), out var progress) ? progress : default;
 
+        public bool Has(string hero, string trait) => _progress.ContainsKey((hero, trait));
+
         internal void Set(string hero, string trait, int xp, int contracts) => _progress[(hero, trait)] = (xp, contracts);
 
-        public List<string> Save() => _progress.OrderBy(p => p.Key.Hero, StringComparer.Ordinal).ThenBy(p => p.Key.Trait, StringComparer.Ordinal)
-            .Select(p => FormattableString.Invariant($"{p.Key.Hero}|{p.Key.Trait}|{p.Value.Xp}|{p.Value.Contracts}")).ToList();
+        /// <summary>Gives a hero a trait at 0 XP. Returns false when the hero already has it.</summary>
+        internal bool Grant(string hero, string trait)
+        {
+            if (Has(hero, trait))
+            {
+                return false;
+            }
+
+            Set(hero, trait, 0, 0);
+            return true;
+        }
+
+        internal bool Forget(string hero, string trait)
+        {
+            if (!_progress.Remove((hero, trait)))
+            {
+                return false;
+            }
+
+            _proofs.RemoveWhere(proof => proof.Hero == hero && proof.Trait == trait);
+            return true;
+        }
+
+        internal bool RecordProof(string hero, string trait, string deed, string target) =>
+            _proofs.Add((hero, trait, deed, target));
+
+        internal bool HasProof(string hero, string trait, string deed, string target) =>
+            _proofs.Contains((hero, trait, deed, target));
+
+        internal int ProofCount(string hero, string trait, string deed) =>
+            _proofs.Count(p => p.Hero == hero && p.Trait == trait && p.Deed == deed);
+
+        internal (int Days, float X, float Y) Expedition(string hero) =>
+            _expeditions.TryGetValue(hero, out var expedition) ? expedition : default;
+
+        internal void SetExpedition(string hero, int days, float x, float y)
+        {
+            if (days == 0)
+            {
+                _expeditions.Remove(hero);
+            }
+            else
+            {
+                _expeditions[hero] = (days, x, y);
+            }
+        }
+
+        public List<string> Save()
+        {
+            var lines = _progress.Select(p => FormattableString.Invariant($"{p.Key.Hero}|{p.Key.Trait}|{p.Value.Xp}|{p.Value.Contracts}"));
+            var proofs = _proofs.Select(p => $"P|{p.Hero}|{p.Trait}|{p.Deed}|{p.Target}");
+            var expeditions = _expeditions.Select(p => FormattableString.Invariant($"J|{p.Key}|{p.Value.Days}|{p.Value.X:R}|{p.Value.Y:R}"));
+            return lines.Concat(proofs).Concat(expeditions).OrderBy(line => line, StringComparer.Ordinal).ToList();
+        }
 
         public int Load(IEnumerable<string>? lines)
         {
             _progress.Clear();
+            _proofs.Clear();
+            _expeditions.Clear();
             var skipped = 0;
             foreach (var line in lines ?? Enumerable.Empty<string>())
             {
                 var parts = (line ?? string.Empty).Split('|');
+                if (parts.Length == 5 && parts[0] == "P" && parts.All(p => p.Length > 0))
+                {
+                    RecordProof(parts[1], parts[2], parts[3], parts[4]);
+                    continue;
+                }
+
+                // An active commander trait, from a save made while only one could be active. Every commander trait
+                // is active now, so the line is read and dropped.
+                if (parts.Length == 4 && parts[0] == "C")
+                {
+                    continue;
+                }
+
+                if (parts.Length == 5 && parts[0] == "J" && parts[1].Length > 0
+                    && int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var days) && days > 0 && days <= 6
+                    && float.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out var x)
+                    && float.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out var y)
+                    && !float.IsNaN(x) && !float.IsInfinity(x) && !float.IsNaN(y) && !float.IsInfinity(y))
+                {
+                    SetExpedition(parts[1], days, x, y);
+                    continue;
+                }
+
                 if (parts.Length != 4 || parts[0].Length == 0 || parts[1].Length == 0
                     || !int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out var xp)
                     || !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var contracts))
@@ -80,9 +167,88 @@ namespace LOA.Systems.Traits
 
         public bool Enabled { get; }
         public LeveledTraitTemplate? Find(string id) => _templates.Find(id);
-        public IEnumerable<LeveledTraitProgress> Progress => _templates.Entries.Select(e => ProgressOf(e.Value));
+
+        /// <summary>Every loaded track, owned or not, in load order.</summary>
+        public IEnumerable<LeveledTraitTemplate> Templates => _templates.Entries.Select(e => e.Value);
+
+        /// <summary>The current hero's progress on every loaded track, owned or not.</summary>
+        public IEnumerable<LeveledTraitProgress> Progress => Templates.Select(ProgressOf);
+
+        /// <summary>The current hero's progress on the tracks they own. Only these earn contract XP.</summary>
+        public IEnumerable<LeveledTraitProgress> Owned => Templates.Where(t => Owns(t.Id)).Select(ProgressOf);
+
+        public bool Owns(string id) => _hero != null && Find(id) != null && _state.Has(_hero, id);
+
+        public int DeedCount(string id, string deed) => _hero == null ? 0 : _state.ProofCount(_hero, id, deed);
+
+        /// <summary>Every owned trait's bonuses apply, commander traits included, unless a trait that blocks it has a rank.</summary>
+        public bool BonusesApply(LeveledTraitTemplate template) => Enabled
+            && (template.BlockedBy == null || LevelOf(template.BlockedBy) == 0);
+
+        public bool RecordDeed(string deed, string target, double now, string? distinctFrom = null, ISet<bool>? awardedGroups = null)
+        {
+            if (!Enabled || _hero == null || string.IsNullOrEmpty(target) || target.IndexOfAny(new[] { '|', '\r', '\n' }) >= 0)
+            {
+                return false;
+            }
+
+            var recorded = false;
+            foreach (var progress in Progress.Where(p => p.Next != null && p.Template.Proofs.ContainsKey(deed)).ToList())
+            {
+                var template = progress.Template;
+                if ((distinctFrom != null && _state.HasProof(_hero, template.Id, distinctFrom, target))
+                    || !_state.RecordProof(_hero, template.Id, deed, target))
+                {
+                    continue;
+                }
+
+                recorded = true;
+                if (progress.Level > 0)
+                {
+                    var xp = 15;
+                    if (template.MasteryDeed != null && DeedCount(template.Id, template.MasteryDeed) < template.MasteryCount)
+                    {
+                        xp = Math.Min(xp, template.Levels[template.Levels.Count - 1].Xp - 1 - progress.Xp);
+                    }
+
+                    // One battle advances one ordinary trait, but every commander trait it proves.
+                    if (xp > 0 && (awardedGroups == null || template.Commander || awardedGroups.Add(false)))
+                    {
+                        AwardXp(template.Id, xp);
+                    }
+                }
+                else if (template.Proofs.All(proof => _state.ProofCount(_hero, template.Id, proof.Key) >= proof.Value))
+                {
+                    AwardXp(template.Id, template.Levels[0].Xp);
+                }
+            }
+
+            return recorded;
+        }
+
         public int LevelOf(string id) => Enabled && Find(id) is LeveledTraitTemplate template ? ProgressOf(template).Level : 0;
 
+        /// <summary>
+        /// Gives the current hero a trait at 0 XP, such as one picked in Character Creator. Works with trait bonuses
+        /// off too, so the pick is kept. Returns false for an unknown trait or one the hero already has.
+        /// </summary>
+        public bool Grant(string id) => _hero != null && Find(id) != null && _state.Grant(_hero, id);
+
+        public bool Renounce(string id)
+        {
+            if (!Enabled || _hero == null || !_state.Forget(_hero, id))
+            {
+                return false;
+            }
+
+            Apply();
+            return true;
+        }
+
+        /// <summary>Gives the current hero every loaded track. Used once for a save made before ownership.</summary>
+        public int GrantAll() => Templates.Count(t => !t.Mystery && Grant(t.Id));
+
+        /// <summary>Adds XP to a trait, giving it to the hero first if they lack it. Returns the XP added.</summary>
         public int AwardXp(string id, int amount)
         {
             var template = Find(id);
@@ -102,14 +268,16 @@ namespace LOA.Systems.Traits
             return xp - before.Xp;
         }
 
-        public void RecordContract(ContractType type)
+        public void RecordContract(ContractType type, bool criminal = false)
         {
             if (!Enabled || _hero == null)
             {
                 return;
             }
 
-            foreach (var progress in Progress.Where(p => p.Next != null && p.Template.ContractTypes.Contains(type)))
+            foreach (var progress in Progress.Where(p => p.Next != null &&
+                ((p.Template.CriminalContracts && criminal && (p.Template.ContractTypes.Count == 0 || p.Template.ContractTypes.Contains(type)))
+                || (!p.Template.CriminalContracts && Owns(p.Template.Id) && p.Template.ContractTypes.Contains(type)))).ToList())
             {
                 var template = progress.Template;
                 var count = Math.Min(progress.Contracts, template.ContractsPerAward - 1) + 1;
@@ -131,8 +299,13 @@ namespace LOA.Systems.Traits
             }
 
             var count = 0;
-            foreach (var progress in Progress)
+            foreach (var progress in Owned)
             {
+                if (!BonusesApply(progress.Template))
+                {
+                    continue;
+                }
+
                 foreach (var modifier in progress.Current?.Modifiers ?? Array.Empty<CampModifier>())
                 {
                     _modifiers.Add(new Modifier(modifier.Stat, modifier.Value, modifier.Kind, SourcePrefix + progress.Template.Id, progress.Template.Name));

@@ -18,15 +18,15 @@ namespace LOA.Integration.Creator
             try
             {
                 RegisterCore();
-                LoaLog.Info(StartService.SystemName, "Character Creator found; custom starts spend their points on its screen");
+                LoaLog.Info(StartService.SystemName, "LOA Character Creator found; custom starts spend their points on its screen");
             }
             catch (Exception ex) when (IsMissing(ex))
             {
-                LoaLog.Info(StartService.SystemName, "Character Creator is not loaded; custom starts spend their points after creation");
+                LoaLog.Info(StartService.SystemName, "LOA Character Creator is not loaded; custom starts spend their points after creation");
             }
             catch (Exception ex)
             {
-                LoaLog.Error(StartService.SystemName, "Could not register with Character Creator", ex);
+                LoaLog.Error(StartService.SystemName, "Could not register with LOA Character Creator", ex);
             }
         }
 

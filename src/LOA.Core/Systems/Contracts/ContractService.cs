@@ -726,17 +726,18 @@ namespace LOA.Systems.Contracts
             var factor = PayFactor(offer.GiverId);
             var criminal = IsCriminalWork(template, offer.GiverId);
             var player = _world.PlayerPartySize;
-            var prestige = RaisedPrestige(tier.Prestige, template.Type);
+            var prestige = RaisedPrestige(tier.Prestige, template.Type, criminal);
+            var gold = RaisedGold(tier.Gold * factor, template.Type, criminal);
             if (template.Type == ContractType.Deliver)
             {
-                return new ContractQuote(template, tier, RaisedGold(tier.Gold * factor, template.Type), prestige, 0, player, ContractDanger.Low,
+                return new ContractQuote(template, tier, gold, prestige, 0, player, ContractDanger.Low,
                     factor, _world.IsLord(offer.GiverId), _world.PlayerItemCount(template.ItemId!), addsCrime: criminal);
             }
 
             // A war or a hideout has no party to size up beforehand: a hideout is a fair fight, a war a hard one.
             if (template.Type == ContractType.War || template.Type == ContractType.Hideout)
             {
-                return new ContractQuote(template, tier, RaisedGold(tier.Gold * factor, template.Type), prestige, 0, player,
+                return new ContractQuote(template, tier, gold, prestige, 0, player,
                     template.Type == ContractType.War ? ContractDanger.High : ContractDanger.Moderate, factor, _world.IsLord(offer.GiverId), addsCrime: criminal);
             }
 
@@ -744,12 +745,15 @@ namespace LOA.Systems.Contracts
             var enemy = template.BeatsParties
                 ? (_spawner.PreviewSize(template.SpawnId, tier.Level) ?? 0) * offer.Parties
                 : template.AmbushSpawnId == null ? 0 : _spawner.PreviewSize(template.AmbushSpawnId, tier.Level) ?? 0;
-            return new ContractQuote(template, tier, RaisedGold(tier.Gold * factor, template.Type), prestige, enemy, player, DangerOf(enemy, player),
+            return new ContractQuote(template, tier, gold, prestige, enemy, player, DangerOf(enemy, player),
                 factor, _world.IsLord(offer.GiverId), addsCrime: criminal);
         }
 
         private bool IsCriminalWork(ContractTemplate template, string giverId) => template.Givers == ContractGivers.Criminal
             || ((template.Givers & ContractGivers.Criminal) != 0 && _world.IsCriminal(giverId));
+
+        public bool IsCriminalWork(ActiveContract contract) => contract.CriminalWork ??
+            (Template(contract.TemplateId) is ContractTemplate template && IsCriminalWork(template, contract.GiverId));
 
         /// <summary>
         /// C25: an offer's pay, Prestige and enemy men for an NPC company, without the player's own bonuses. Null if its
@@ -1271,8 +1275,10 @@ namespace LOA.Systems.Contracts
                 deadlineDays += (float)Math.Min(14d, Math.Ceiling(distance / 20d));
             }
 
+            var criminal = IsCriminalWork(template, giverId);
             var contract = new ActiveContract(id, template.Id, tier.Level, giverId, townId, targetId, parties, now, now + deadlineDays,
-                RaisedGold(tier.Gold * PayFactor(giverId), template.Type), RaisedPrestige(tier.Prestige, template.Type), tier.Relation, tier.FailRelation);
+                RaisedGold(tier.Gold * PayFactor(giverId), template.Type, criminal), RaisedPrestige(tier.Prestige, template.Type, criminal),
+                tier.Relation, tier.FailRelation) { CriminalWork = criminal, StartingStrength = _world.PlayerPartySize };
 
             var warnings = new List<string>();
             var escort = template.Type == ContractType.Escort;
@@ -1333,7 +1339,7 @@ namespace LOA.Systems.Contracts
             }
 
             _journal.Open(contract, template);
-            if (IsCriminalWork(template, giverId))
+            if (criminal)
             {
                 if (_world.AddCrimeAtTown(townId, CriminalAcceptanceCrime))
                 {
@@ -1970,19 +1976,27 @@ namespace LOA.Systems.Contracts
         /// A contract's Prestige: contract_prestige and the one for its kind (U01: Letters of claim, the Chronicler,
         /// a purpose), added together, then the general prestige_gain modifiers.
         /// </summary>
-        private int RaisedPrestige(float prestige, ContractType type) =>
-            (int)PrestigeStore.Raised(Raised(prestige, StatKeys.ContractPrestige, StatKeys.ContractPrestigeOf(type)), _modifiers);
+        private int RaisedPrestige(float prestige, ContractType type, bool criminal) =>
+            (int)PrestigeStore.Raised(Raised(prestige, StatKeys.ContractPrestige, StatKeys.ContractPrestigeOf(type),
+                criminal ? StatKeys.CriminalContractPrestige : StatKeys.LawfulContractPrestige), _modifiers);
 
         /// <summary>A contract's pay: contract_gold and the one for its kind, added together.</summary>
-        private int RaisedGold(float gold, ContractType type) =>
-            (int)Math.Max(0, Math.Round(Raised(gold, StatKeys.ContractGold, StatKeys.ContractGoldOf(type))));
+        private int RaisedGold(float gold, ContractType type, bool criminal) =>
+            (int)Math.Max(0, Math.Round(Raised(gold, StatKeys.ContractGold, StatKeys.ContractGoldOf(type),
+                criminal ? StatKeys.CriminalContractGold : null)));
 
         /// <summary>A value raised by two stats whose bonuses add, as one stack: (base + flats) x (1 + percents).</summary>
-        private float Raised(float value, string general, string kind)
+        private float Raised(float value, string general, string kind, string? work)
         {
             var a = _modifiers.Calculate(general);
             var b = _modifiers.Calculate(kind);
-            return (value + a.FlatTotal + b.FlatTotal) * (1f + a.PercentTotal + b.PercentTotal);
+            if (work == null)
+            {
+                return (value + a.FlatTotal + b.FlatTotal) * (1f + a.PercentTotal + b.PercentTotal);
+            }
+
+            var c = _modifiers.Calculate(work);
+            return (value + a.FlatTotal + b.FlatTotal + c.FlatTotal) * (1f + a.PercentTotal + b.PercentTotal + c.PercentTotal);
         }
 
         private T PickWeighted<T>(IReadOnlyList<T> items, Func<T, int> weight)

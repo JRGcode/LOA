@@ -18,6 +18,10 @@ The [modding guide](modding-guide.md#4-dilemmas-events) explains the XML format 
 - [Road encounters and perfume](#road-encounters-and-perfume)
 - [Land skill and culture dilemmas](#land-skill-and-culture-dilemmas)
 - [Naval dilemmas](#naval-dilemmas)
+- [Culture town dilemmas](#culture-town-dilemmas)
+- [Provisions and battle aftermath](#provisions-and-battle-aftermath)
+- [Family, remembrance, and age](#family-remembrance-and-age)
+- [A Sword for the Road](#a-sword-for-the-road)
 - [New dilemma drafts](#new-dilemma-drafts)
 
 ## Travel
@@ -89,11 +93,12 @@ The birds have stopped singing. Your outriders spot fresh hoofprints leading off
 The quartermaster opens the last barrels and steps back from the smell. Weevils in the flour, maggots in the salt pork. What is left will not last long.
 
 - **Cut the rations and press on.**
-  - Outcome · The men grumble, but they eat less.
+  - Outcome · The sound grain goes further on smaller portions. The men can hear the ladle scrape the bottom of the pot.
+  - Effects · 15% lower provisions use and −5 party morale for three days.
 - **Send foragers out into the countryside.**
   - Check · Scouting · Difficulty 45
-  - Success · They come back with game, roots and a stolen goose.
-  - Failure · They come back empty-handed and footsore.
+  - Success · They come back with game, roots and a stolen goose. Gain 5 provisions.
+  - Failure · They come back empty-handed and footsore. Lose 3 party morale for two days.
 
 ### Lame Horses
 
@@ -1120,6 +1125,22 @@ A bell sounds to leeward, then again much closer. You have no sight of its boat 
   - Outcome · The depth changes just where your chart says it should. You know which side the other boat is on.
   - Failure · The course takes longer than expected, and you open the reserve sacks.
 - **Leave the matter to the watch.**
+
+## Culture town dilemmas
+
+Every town culture has three arrival dilemmas and three waiting dilemmas. See the [catalogue](tasks/culture-town-dilemmas.md#catalogue) for titles by culture and the [game XML](../src/LOA.Content/ModuleData/LOA/events/culture_towns.xml) for dialogue, options and outcomes.
+
+## Provisions and battle aftermath
+
+Low provisions, defeat and victory each have five possible dilemmas. The [dilemma pools](tasks/provisions-and-battle-dilemmas.md#pools) describe what each choice can cost or earn, and the [game XML](../src/LOA.Content/ModuleData/LOA/events/provisions_and_battle.xml) has the full dialogue and effects for the new options.
+
+## Family, remembrance, and age
+
+Two dilemmas for each of eight living relatives and each decade from the teens through the eighties. The remembrance pool includes two ordinary death scenes and six execution memories with choices that move personality traits. [Dilemma list and triggers](tasks/family-and-life-dilemmas.md)
+
+## A Sword for the Road
+
+A merchant seeks a sword for his son from a smith with skill 150 or higher. Choose four parts, then hear his appraisal and decide whether to sell or keep the work. The [story brief](tasks/road-sword.md) lists the part prices, checks, grades and sale outcomes.
 
 ## New dilemma drafts
 

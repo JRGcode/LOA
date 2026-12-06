@@ -40,7 +40,7 @@ namespace CharacterCreator.Api
     public sealed class CreatorOption
     {
         public CreatorOption(string id, string text, string costText = "", string hint = "", bool isSelected = false, bool isEnabled = true,
-            string label = "", string sprite = "", string characterId = "")
+            string label = "", string sprite = "", string characterId = "", string imagePath = "")
         {
             Id = id ?? throw new ArgumentNullException(nameof(id));
             Text = text ?? string.Empty;
@@ -51,6 +51,7 @@ namespace CharacterCreator.Api
             Label = string.IsNullOrEmpty(label) ? Text : label;
             Sprite = sprite ?? string.Empty;
             CharacterId = characterId ?? string.Empty;
+            ImagePath = imagePath ?? string.Empty;
         }
 
         public string Id { get; }
@@ -77,5 +78,12 @@ namespace CharacterCreator.Api
 
         /// <summary>A character's string id; its portrait fills the grid tile in place of the sprite. Empty for none.</summary>
         public string CharacterId { get; }
+
+        /// <summary>
+        /// A 32-bit RGBA PNG in a loaded module for the option's icon, drawn in place of the sprite: the module id,
+        /// then the path inside its folder without ".png", such as "MyMod/Art/traits/brave". Used by trait options.
+        /// Empty for none.
+        /// </summary>
+        public string ImagePath { get; }
     }
 }

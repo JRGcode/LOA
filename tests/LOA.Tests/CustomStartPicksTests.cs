@@ -95,6 +95,80 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void LeveledTraitsCostAPointEachAndGoWithTheStart()
+        {
+            // The creator offers every leveled trait, the mystery ones too.
+            var traits = Shipped.Value.LeveledTraits.Entries.Select(e => e.Value).ToList();
+            var service = new StartService(Shipped.Value);
+            var picks = new CustomStartPicks(service, service.Find("loa:custom_adventurer")!, "sturgia", traits);
+            Assert.Contains(picks.TraitOffers, t => t.Id == "loa:roadwise");
+            Assert.Contains(picks.TraitOffers, t => t.Id == "loa:gallowsbait" && t.Mystery);
+            picks.Toggle(Key(picks, "loa:mercenary"));
+            var before = picks.Remaining;
+
+            Assert.True(picks.ToggleTrait("loa:roadwise"));
+            Assert.True(picks.ToggleTrait("loa:arms_veteran"));
+            Assert.False(picks.ToggleTrait("loa:no_such_trait"));
+            Assert.Equal(2 * CustomStartPicks.TraitCost, picks.TraitSpend);
+            Assert.Equal(before - 2, picks.Remaining);
+            Assert.Equal(picks.Points - picks.Spent, picks.StatBudget);
+            Assert.True(picks.TryFinish(out var choice, out var reason), reason);
+            Assert.Equal(new[] { "loa:roadwise", "loa:arms_veteran" }, choice!.LeveledTraits.ToArray());
+
+            // Taking one off frees its point.
+            Assert.True(picks.ToggleTrait("loa:roadwise"));
+            Assert.Equal(before - 1, picks.Remaining);
+
+            // With every point on stats, no new trait fits, but a picked one can still come off.
+            picks.SetStatSpend(picks.StatBudget);
+            Assert.Equal(0, picks.Remaining);
+            Assert.False(picks.CanPickTrait("loa:silver_tongue"));
+            Assert.False(picks.ToggleTrait("loa:silver_tongue"));
+            Assert.True(picks.CanPickTrait("loa:arms_veteran"));
+            Assert.True(picks.TryFinish(out choice, out reason), reason);
+            Assert.Equal(new[] { "loa:arms_veteran" }, choice!.LeveledTraits.ToArray());
+
+            picks.Clear();
+            Assert.Empty(picks.Traits);
+        }
+
+        [Fact]
+        public void ATraitCantBePickedWithTheTraitThatBlocksIt()
+        {
+            LeveledTraitTemplate Trait(string id, string? blockedBy = null) => new LeveledTraitTemplate(id, id, id, null, null,
+                Array.Empty<ContractType>(), 1, 0, new[] { new LeveledTraitLevel(30, Array.Empty<CampModifier>()) }, blockedBy: blockedBy);
+            var service = new StartService(Shipped.Value);
+            var traits = new[] { Trait("x:outlaw"), Trait("x:knight", blockedBy: "x:outlaw"), Trait("x:scout") };
+            var picks = new CustomStartPicks(service, service.Find("loa:custom_adventurer")!, "sturgia", traits);
+            picks.Toggle(Key(picks, "loa:mercenary"));
+
+            // Either way round: the blocker picked first rules out the blocked trait, and the other way too.
+            Assert.True(picks.ToggleTrait("x:outlaw"));
+            Assert.Equal("x:outlaw", picks.BlockingPick("x:knight")?.Id);
+            Assert.False(picks.CanPickTrait("x:knight"));
+            Assert.False(picks.ToggleTrait("x:knight"));
+            Assert.True(picks.ToggleTrait("x:scout"));
+
+            Assert.True(picks.ToggleTrait("x:outlaw"));
+            Assert.True(picks.ToggleTrait("x:knight"));
+            Assert.Equal("x:knight", picks.BlockingPick("x:outlaw")?.Id);
+            Assert.False(picks.ToggleTrait("x:outlaw"));
+            Assert.Null(picks.BlockingPick("x:scout"));
+        }
+
+        [Fact]
+        public void WithTraitsOffNoneAreOfferedOrPicked()
+        {
+            var picks = Picks();
+            picks.Toggle(Key(picks, "loa:mercenary"));
+
+            Assert.Empty(picks.TraitOffers);
+            Assert.False(picks.ToggleTrait("loa:roadwise"));
+            Assert.True(picks.TryFinish(out var choice, out var reason), reason);
+            Assert.Empty(choice!.LeveledTraits);
+        }
+
+        [Fact]
         public void ClearingForgetsThePicksTheStatsAndThePowerLevel()
         {
             var picks = Picks();

@@ -116,9 +116,9 @@ A lord will warn you before you swear the vassal oath, because it ends the adven
 
 ---
 
-## Character Creator
+## LOA Character Creator
 
-LOA ships with **Character Creator**, a separate module with no LOA code in it, so it can also be used on its own. It replaces vanilla's creation menus with one screen. Your choices and points are on the left, your hero is in the middle, and the stats are on the right. There are dice for the name, the clan name and the banner.
+LOA ships with **LOA Character Creator**, a separate module with no LOA code in it, so it can also be used on its own. It replaces vanilla's creation menus with one screen. Your choices and points are on the left, your hero is in the middle, and the stats are on the right. There are dice for the name, the clan name and the banner. In a custom start, the "+" by Traits opens a list of LOA's leveled traits, at 1 point each.
 
 LOA works without it: it falls back to vanilla's creation and then asks for its points in pop-ups. Other mods can add their own picks through its [API](src/CharacterCreator/README.md).
 
@@ -133,7 +133,7 @@ Needs Bannerlord **1.5.7** and these mods:
 - UIExtenderEx
 - Mod Configuration Menu (MCM)
 
-Put the `LOA` and `CharacterCreator` folders in `Modules`, then tick both in the launcher. Load them after the mods above.
+Put the `LOA` and `LOA_CharacterCreator` folders in `Modules`, then tick both in the launcher. Load them after the mods above. The creator's folder was called `CharacterCreator` before; delete that old folder if you have it.
 
 Every system can be switched on or off in **Mod Options**. Switching a system off leaves the game playable.
 
@@ -165,6 +165,6 @@ To deploy to the game, copy `Directory.Build.user.props.example` to `Directory.B
 dotnet build -c Release -p:DeployToGame=true
 ```
 
-This writes the `LOA` and `CharacterCreator` modules into the game's `Modules` folder.
+This writes the `LOA` and `LOA_CharacterCreator` modules into the game's `Modules` folder.
 
 Contributors and coding agents: see [AGENTS.md](AGENTS.md) for the rules, repo layout and workflow.

@@ -1,4 +1,5 @@
 using System;
+using LOA.Adapters;
 using LOA.Services;
 using LOA.Services.Modifiers;
 using TaleWorlds.CampaignSystem;
@@ -43,12 +44,34 @@ namespace LOA.Integration.Models
                     && PlayerTroop(attackInformation.AttackerAgentCharacter, attackInformation.AttackerAgentOrigin, player) is { } attacker)
                 {
                     damage *= TroopCombat.DealtFactor(LoaServices.Modifiers, attacker.IsMounted, attacker.IsRanged, attacker.Tier);
+                    damage *= CampaignTraitCombat.RegularDamageFactor(attacker, MobileParty.MainParty?.MapEvent);
                 }
                 else if (!attackInformation.IsAttackerAgentMount
-                    && attackInformation.AttackerAgentCharacter is CharacterObject { IsHero: true } hero
-                    && hero.HeroObject?.IsPlayerCompanion == true)
+                    && attackInformation.AttackerAgentCharacter is CharacterObject { IsHero: true } hero)
                 {
-                    damage = Math.Max(0f, LoaServices.Modifiers.Calculate(StatKeys.CompanionDamage).ApplyTo(damage));
+                    var weaponClass = attackInformation.AttackerWeapon.CurrentUsageItem?.WeaponClass;
+                    if (hero.HeroObject?.IsPlayerCompanion == true)
+                    {
+                        damage = LoaServices.Modifiers.Calculate(StatKeys.CompanionDamage).ApplyTo(damage);
+                        var protection = LoaServices.Modifiers.Calculate(StatKeys.ProtectionCompanionDamage);
+                        if (!protection.IsEmpty && CampaignTraitCombat.IsProtectionBattle(MobileParty.MainParty?.MapEvent))
+                        {
+                            damage = protection.ApplyTo(damage);
+                        }
+                    }
+                    else if (hero.HeroObject == Hero.MainHero)
+                    {
+                        if (!collisionData.IsMissile && weaponClass is WeaponClass.OneHandedSword or WeaponClass.TwoHandedSword)
+                        {
+                            damage = LoaServices.Modifiers.Calculate(StatKeys.SwordDamage).ApplyTo(damage);
+                        }
+                        else if (collisionData.IsMissile && weaponClass is WeaponClass.Arrow or WeaponClass.Bolt
+                            or WeaponClass.ThrowingAxe or WeaponClass.ThrowingKnife or WeaponClass.Javelin
+                            or WeaponClass.Bow or WeaponClass.Crossbow)
+                        {
+                            damage = LoaServices.Modifiers.Calculate(StatKeys.PersonalRangedDamage).ApplyTo(damage);
+                        }
+                    }
                 }
 
                 // Combat officers: melee damage by the weapon's skill, for everyone in the player's party.
@@ -64,6 +87,10 @@ namespace LOA.Integration.Models
                     && PlayerTroop(attackInformation.VictimAgentCharacter, attackInformation.VictimAgentOrigin, player) is { } victim)
                 {
                     damage *= TroopCombat.TakenFactor(LoaServices.Modifiers, victim.IsMounted, victim.IsRanged, victim.Tier);
+                    if (victim.Tier <= 2)
+                    {
+                        damage = LoaServices.Modifiers.Calculate(StatKeys.RecruitDamageTaken).ApplyTo(damage);
+                    }
                 }
             }
             catch (Exception ex)
@@ -75,7 +102,7 @@ namespace LOA.Integration.Models
                 }
             }
 
-            return damage;
+            return Math.Max(0f, damage);
         }
 
         // A troop, not a hero, fighting for the player's own party.

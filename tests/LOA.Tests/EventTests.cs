@@ -11,7 +11,7 @@ using Xunit;
 namespace LOA.Tests
 {
     /// <summary>Heroes, traits and relations in memory, for events and chains (C15).</summary>
-    internal sealed class FakeHeroWorld : IHeroWorld
+    internal sealed class FakeHeroWorld : IHeroWorld, IHeroFamilyWorld, IHeroAgeWorld, IHeroTraitWorld
     {
         public Dictionary<string, Dictionary<string, int>> Traits { get; } = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
 
@@ -20,6 +20,19 @@ namespace LOA.Tests
         public Dictionary<string, int> Relations { get; } = new Dictionary<string, int>(StringComparer.Ordinal);
 
         public Dictionary<string, List<string>> Picks { get; } = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+        public HashSet<string> Family { get; } = new HashSet<string>(StringComparer.Ordinal);
+        public Dictionary<string, int> Ages { get; } = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        public bool IsFamilyOfPlayer(string heroId) => Family.Contains(heroId);
+        public int? AgeInYears(string heroId) => Ages.TryGetValue(heroId, out var age) ? age : (int?)null;
+
+        public bool ShiftPlayerTraitLevel(string trait, int direction)
+        {
+            var before = GetTraitLevel("main_hero", trait);
+            var after = Math.Max(-2, Math.Min(2, before + direction));
+            SetTrait("main_hero", trait, after);
+            return before != after;
+        }
 
         public void SetTrait(string heroId, string trait, int level)
         {

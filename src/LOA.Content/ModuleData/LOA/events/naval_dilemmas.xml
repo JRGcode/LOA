@@ -63,7 +63,7 @@
             failText="{=loa_shifting_cargo_shipmaster_failure}You run across the swell for too long and give the crew a hard watch.">
       <Check skill="Shipmaster" difficulty="85" />
       <Effects><Effect type="add_skill_xp" skill="Shipmaster" value="850" /></Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-4" days="4" source="{=loa_shifting_cargo_low}A hard watch" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-6" days="4" source="{=loa_shifting_cargo_low}A hard watch" /></OnFailure>
     </Option>
     <Option id="pass" text="{=loa_shifting_cargo_pass}Leave the matter to the watch." />
   </Event>
@@ -90,7 +90,7 @@
             failText="{=loa_watch_in_fog_boatswain_failure}Each station hears a different echo and the crew spends the watch arguing.">
       <Check skill="Boatswain" difficulty="75" />
       <Effects><Effect type="add_modifier" stat="party_morale" value="6" days="5" source="{=loa_watch_in_fog_morale}A steady watch" /></Effects>
-      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-4" days="4" source="{=loa_watch_in_fog_low}A hard watch" /></OnFailure>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-6" days="4" source="{=loa_watch_in_fog_low}A hard watch" /></OnFailure>
     </Option>
     <Option id="shipmaster" text="{=loa_watch_in_fog_shipmaster}Hold the fleet to a short course using the lead line."
             resultText="{=loa_watch_in_fog_shipmaster_success}The depth changes just where your chart says it should. You know which side the other boat is on."

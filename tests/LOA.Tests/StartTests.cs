@@ -63,12 +63,13 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void EveryShippedStartEventDecisionAndUniqueArtifactNamesItsOwnArt()
+        public void ShippedContentWithDedicatedArtUsesItsOwnAssetPath()
         {
             static string Short(string id) => id.Substring(id.IndexOf(':') + 1);
             var content = Shipped.Value;
 
-            Assert.All(content.Events.Entries, e => Assert.Equal("LOA/LoaArt/event/" + Short(e.Id), e.Value.Art));
+            Assert.All(content.Events.Entries.Where(e => e.Value.Category != "loa:town_life"),
+                e => Assert.Equal("LOA/LoaArt/event/" + Short(e.Id), e.Value.Art));
             Assert.All(content.Decisions.Entries, d => Assert.Equal("LOA/LoaArt/decision/" + Short(d.Id), d.Value.Art));
             Assert.All(content.Artifacts.Entries.Where(a => a.Value.IsUnique),
                 a => Assert.Equal("LOA/LoaArt/artifact/unique/" + Short(a.Id), a.Value.Art));
@@ -187,6 +188,18 @@ namespace LOA.Tests
             Assert.False(service.TryCustom(template, "sturgia",
                 new[] { Offer("loa:mercenary"), new StartOffer(StartOfferKind.Artifact, "loa:varek_axe", 0, 1, 0) }, out _, out reason));
             Assert.Contains("not on offer", reason);
+        }
+
+        [Fact]
+        public void ApplyingAStartGivesTheLeveledTraitsPickedInTheCreator()
+        {
+            var choice = Service().Featured(Start("loa:varek"));
+            Assert.Empty(choice.LeveledTraits);
+            choice.LeveledTraits = new[] { "loa:roadwise", "loa:silver_tongue" };
+            var actions = new FakeStartActions();
+
+            Assert.Empty(StartService.Apply(choice, new FakeStartWorld(), actions));
+            Assert.Equal(new[] { "loa:roadwise", "loa:silver_tongue" }, actions.LeveledTraits.ToArray());
         }
 
         [Fact]
@@ -423,6 +436,14 @@ namespace LOA.Tests
             public string? GrantArtifact(string templateId, string source)
             {
                 Artifacts.Add(templateId);
+                return null;
+            }
+
+            public List<string> LeveledTraits { get; } = new List<string>();
+
+            public string? GrantLeveledTrait(string traitId)
+            {
+                LeveledTraits.Add(traitId);
                 return null;
             }
 

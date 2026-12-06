@@ -195,6 +195,11 @@ namespace LOA.Systems.Camp
                     var what = build.AttachmentId ?? $"{build.UpgradeId} tier {build.Tier}";
                     if (result.Finished)
                     {
+                        if (build.Tier >= 2 && build.AttachmentId == null)
+                        {
+                            LOA.Systems.Traits.TraitsBehavior.Record("camp_construction", what);
+                        }
+
                         LoaLog.Info(SystemName, $"Finished building {what}");
                         CampMenu.Message(CampUpgradeMenu.Finished(camp, build));
                     }

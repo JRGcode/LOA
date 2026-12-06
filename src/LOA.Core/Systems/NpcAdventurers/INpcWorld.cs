@@ -63,6 +63,9 @@ namespace LOA.Systems.NpcAdventurers
         /// </summary>
         public bool AnyTown { get; set; }
 
+        /// <summary>Use a male hero template for the company leader.</summary>
+        public bool MaleLeader { get; set; }
+
         public int Gold { get; set; }
 
         /// <summary>The men it starts with, as (troop id, count). Empty for the adapter's default: the culture's basic troops.</summary>
@@ -127,7 +130,7 @@ namespace LOA.Systems.NpcAdventurers
         /// <summary>Map distance from the party to the player's party, or a large number.</summary>
         float DistanceToPlayer(string partyId);
 
-        /// <summary>The towns nearest the party, nearest first.</summary>
+        /// <summary>The towns nearest the party that it may enter (not held by a faction at war with it), nearest first.</summary>
         IReadOnlyList<string> TownsNear(string partyId, int count);
 
         /// <summary>Orders the party to ride to the settlement and enter it.</summary>
@@ -135,6 +138,12 @@ namespace LOA.Systems.NpcAdventurers
 
         /// <summary>Orders the party to follow the player and join their battles.</summary>
         void FollowPlayer(string partyId);
+
+        /// <summary>
+        /// The company's war with the player started or ended: has the game rebuild its lists of who is at war with whom,
+        /// and redraw the company's party and fiefs.
+        /// </summary>
+        void RefreshWarWithPlayer(string clanId);
 
         /// <summary>Stops following the player and holds where it is (or patrols its town).</summary>
         void Release(string partyId, string? nearTownId);

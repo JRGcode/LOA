@@ -1218,7 +1218,12 @@ namespace LOA.Tests
             Assert.Empty(_world.CrimeChanges);
 
             _parties.CreateFailure = null;
-            Assert.True(Service().Accept(offer.Id).Ok);
+            var accepted = Assert.IsType<ActiveContract>(Service().Accept(offer.Id).Contract);
+            Assert.Equal(addsCrime, accepted.CriminalWork);
+            var restored = new ContractState();
+            Assert.Equal(0, restored.Load(_state.Save()));
+            _world.Criminals.Clear();
+            Assert.Equal(addsCrime, Service().IsCriminalWork(Assert.Single(restored.Active)));
             Assert.False(Service().Accept(offer.Id).Ok);
             if (addsCrime)
             {

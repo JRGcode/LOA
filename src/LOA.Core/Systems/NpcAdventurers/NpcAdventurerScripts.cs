@@ -1,4 +1,5 @@
 using LOA.Services.Scripting;
+using LOA.State;
 
 namespace LOA.Systems.NpcAdventurers
 {
@@ -83,12 +84,27 @@ namespace LOA.Systems.NpcAdventurers
         private readonly string? _adventurer;
         private readonly string? _culture;
         private readonly string _settlement;
+        private readonly bool _townCulture;
+        private readonly bool _maleLeader;
+        private readonly string? _successFlag;
 
         public SpawnNpcAdventurerEffect(ScriptArgs args)
         {
             _adventurer = args.Optional("adventurer");
             _culture = args.Optional("culture");
             _settlement = args.SettlementScope();
+            _townCulture = args.Optional("townCulture") == "true";
+            _maleLeader = args.Optional("maleLeader") == "true";
+            _successFlag = args.Optional("flag");
+            if (_townCulture && (_adventurer != null || _culture != null))
+            {
+                args.Error("townCulture generates a new company using the town's culture; omit adventurer and culture");
+            }
+
+            if (_successFlag != null && !FlagStore.IsValidName(_successFlag))
+            {
+                args.Error("flag must be a valid story flag");
+            }
         }
 
         public string? Adventurer => _adventurer;
@@ -107,8 +123,29 @@ namespace LOA.Systems.NpcAdventurers
             }
 
             context.SettlementScopes.TryGetValue(_settlement, out var near);
-            var result = service.Spawn(_adventurer, _culture, near);
-            return result.Ok ? EffectResult.Done($"spawned {result.Company!.Id}") : EffectResult.Skipped(result.Reason);
+            if (_successFlag != null && context.Flags == null)
+            {
+                return EffectResult.Skipped("flags are not set up in this context");
+            }
+
+            var culture = _townCulture && near != null ? context.Settlements?.TownCultureId(near) : _culture;
+            if (_townCulture && culture == null)
+            {
+                return EffectResult.Skipped("the settlement scope does not name a town with a culture");
+            }
+
+            var result = service.Spawn(_adventurer, culture, near, generatedOnly: _townCulture, maleLeader: _maleLeader);
+            if (!result.Ok)
+            {
+                return EffectResult.Skipped(result.Reason);
+            }
+
+            if (_successFlag != null)
+            {
+                context.Flags!.Set(_successFlag, context.Clock.Now);
+            }
+
+            return EffectResult.Done($"spawned {result.Company!.Id}");
         }
 
         public ScriptLine? Describe(ScriptContext context) =>
@@ -165,5 +202,90 @@ namespace LOA.Systems.NpcAdventurers
         public ScriptLine? Describe(ScriptContext context) => _free
             ? new ScriptLine("{=loa_fx_hire_npc_free}Their company rides with you until your next contract is done", true)
             : new ScriptLine("{=loa_fx_hire_npc}Hire their company to ride with you until your next contract is done", true);
+    }
+
+    /// <summary>
+    /// Puts an NPC adventurer company at war with the player's faction (C25), or with hostile="false" ends that war: the
+    /// company a named adventurer leads, or the one led by the hero in the scope. Give one of adventurer and scope. A
+    /// hostile company can't be hired, and a hired one is let go. Skipped when NPC adventurers are off, the company isn't
+    /// out, or it already stands that way.
+    /// &lt;Effect type="set_npc_adventurer_hostile" adventurer="loa:ragna_grey_pelt"/&gt;
+    /// </summary>
+    [LoaEffect("set_npc_adventurer_hostile")]
+    public sealed class SetNpcAdventurerHostileEffect : IEffect, IDescribedScript
+    {
+        private readonly string? _adventurer;
+        private readonly string? _scope;
+        private readonly bool _hostile;
+
+        public SetNpcAdventurerHostileEffect(ScriptArgs args)
+        {
+            _adventurer = args.Optional("adventurer");
+            var scope = args.Optional("scope");
+            if ((_adventurer == null) == (scope == null))
+            {
+                args.Error("give one of adventurer or scope");
+            }
+
+            _scope = scope == null ? null : ScriptContext.NormalizeScopeName(scope);
+            var hostile = args.Optional("hostile");
+            _hostile = hostile != "false";
+            if (hostile != null && hostile != "true" && hostile != "false")
+            {
+                args.Error($"hostile=\"{hostile}\" must be true or false");
+            }
+        }
+
+        public bool Hostile => _hostile;
+
+        public EffectResult Apply(ScriptContext context)
+        {
+            var service = context.NpcAdventurers;
+            if (service == null)
+            {
+                return EffectResult.Skipped("NPC adventurers are not set up in this context");
+            }
+
+            NpcCompany? company;
+            if (_adventurer != null)
+            {
+                company = service.FindNamed(_adventurer);
+                if (company == null)
+                {
+                    return EffectResult.Skipped($"{_adventurer} leads no company now");
+                }
+            }
+            else
+            {
+                if (!context.TryGetHero(_scope, out var heroId, out var missing))
+                {
+                    return EffectResult.Skipped(missing);
+                }
+
+                company = service.State.FindByHero(heroId);
+                if (company == null)
+                {
+                    return EffectResult.Skipped($"{heroId} leads no NPC adventurer company");
+                }
+            }
+
+            return service.SetHostileToPlayer(company, _hostile, out var reason)
+                ? EffectResult.Done($"{company.Id} is now {(_hostile ? "at war with" : "at peace with")} the player")
+                : EffectResult.Skipped(reason);
+        }
+
+        public ScriptLine? Describe(ScriptContext context)
+        {
+            if (_adventurer != null)
+            {
+                return _hostile
+                    ? new ScriptLine("{=loa_fx_npc_hostile}{COMPANY} becomes your enemy", false, ("COMPANY", "@company:" + _adventurer))
+                    : new ScriptLine("{=loa_fx_npc_hostile_ended}{COMPANY} makes peace with you", true, ("COMPANY", "@company:" + _adventurer));
+            }
+
+            return _hostile
+                ? new ScriptLine("{=loa_fx_npc_hostile_scope}{HERO}'s company becomes your enemy", false, ("HERO", "@scope:" + _scope))
+                : new ScriptLine("{=loa_fx_npc_hostile_scope_ended}{HERO}'s company makes peace with you", true, ("HERO", "@scope:" + _scope));
+        }
     }
 }

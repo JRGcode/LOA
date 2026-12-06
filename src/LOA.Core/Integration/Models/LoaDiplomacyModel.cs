@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LOA.Services;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.BarterSystem;
@@ -22,12 +23,50 @@ namespace LOA.Integration.Models
     /// whichever model was registered before LOA. Checked against refs/1.5.7: ComponentInterfaces/DiplomacyModel.cs,
     /// CampaignBehaviors.BarterBehaviors/DiplomaticBartersBehavior.cs and
     /// BarterSystem.Barterables/DeclareWarBarterable.cs, JoinKingdomAsClanBarterable.cs, MercenaryJoinKingdomBarterable.cs.
+    /// <para>
+    /// The one war a company can have is with the player, when content makes it hostile (NpcCompany.HostileToPlayer).
+    /// GetShallowDiplomaticStance reports it as War between the company and the player's clan or faction, as vanilla
+    /// does for bandits: FactionManager.IsAtWarAgainstFaction asks it before any stance, and DeclareWar, SetNeutral and
+    /// MakePeaceAction leave such a pair alone, so neither side can make peace while it lasts. The player's faction is
+    /// their kingdom if they have one, so the whole kingdom is at war with the company. Peace is never suitable or
+    /// scored for that pair either, so no kingdom decision proposes it. Checked against refs/1.5.7: FactionManager.cs,
+    /// DefaultDiplomacyModel.GetShallowDiplomaticStance and IsAtConstantWar, KingdomDecisionProposalBehavior.ConsiderPeace,
+    /// MakePeaceKingdomDecision.
+    /// </para>
     /// </summary>
     internal sealed class LoaDiplomacyModel : DiplomacyModel
     {
         private const float Never = -1000000f;
 
         private static bool IsCompany(Clan? clan) => GameClans.IsNpcCompany(clan);
+
+        /// <summary>True when one side is the player's clan or faction and the other a company at war with the player.</summary>
+        private static bool AtWarWithPlayer(IFaction? faction1, IFaction? faction2)
+        {
+            try
+            {
+                if (faction1 == null || faction2 == null || Campaign.Current == null)
+                {
+                    return false;
+                }
+
+                var player = Clan.PlayerClan;
+                if (player == null)
+                {
+                    return false;
+                }
+
+                var company = IsPlayerSide(faction1, player) ? faction2 as Clan : IsPlayerSide(faction2, player) ? faction1 as Clan : null;
+                return company != null && IsCompany(company) && (LoaServices.NpcAdventurersOrNull?.IsHostileToPlayer(company.StringId) ?? false);
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error("NpcAdventurers", "Failed to check a company's war with the player", ex);
+                return false;
+            }
+        }
+
+        private static bool IsPlayerSide(IFaction faction, Clan player) => faction == player || faction == player.MapFaction;
 
         public override int MaxRelationLimit => BaseModel.MaxRelationLimit;
         public override int MinRelationLimit => BaseModel.MinRelationLimit;
@@ -51,9 +90,15 @@ namespace LOA.Integration.Models
         public override float GetScoreOfMercenaryToLeaveKingdom(Clan clan, Kingdom kingdom) => BaseModel.GetScoreOfMercenaryToLeaveKingdom(clan, kingdom);
         public override float GetScoreOfKingdomToHireMercenary(Kingdom kingdom, Clan mercenaryClan) => IsCompany(mercenaryClan) ? Never : BaseModel.GetScoreOfKingdomToHireMercenary(kingdom, mercenaryClan);
         public override float GetScoreOfKingdomToSackMercenary(Kingdom kingdom, Clan mercenaryClan) => BaseModel.GetScoreOfKingdomToSackMercenary(kingdom, mercenaryClan);
-        public override float GetScoreOfDeclaringPeaceForClan(IFaction factionDeclaresPeace, IFaction factionDeclaredPeace, Clan evaluatingClan, out TextObject reason, bool includeReason = false) => BaseModel.GetScoreOfDeclaringPeaceForClan(factionDeclaresPeace, factionDeclaredPeace, evaluatingClan, out reason, includeReason);
-        public override float GetScoreOfDeclaringPeace(IFaction factionDeclaresPeace, IFaction factionDeclaredPeace) => BaseModel.GetScoreOfDeclaringPeace(factionDeclaresPeace, factionDeclaredPeace);
-        public override bool IsPeaceSuitable(IFaction factionDeclaresPeace, IFaction factionDeclaredPeace) => BaseModel.IsPeaceSuitable(factionDeclaresPeace, factionDeclaredPeace);
+        public override float GetScoreOfDeclaringPeaceForClan(IFaction factionDeclaresPeace, IFaction factionDeclaredPeace, Clan evaluatingClan, out TextObject reason, bool includeReason = false)
+        {
+            var score = BaseModel.GetScoreOfDeclaringPeaceForClan(factionDeclaresPeace, factionDeclaredPeace, evaluatingClan, out reason, includeReason);
+            return AtWarWithPlayer(factionDeclaresPeace, factionDeclaredPeace) ? Never : score;
+        }
+        public override float GetScoreOfDeclaringPeace(IFaction factionDeclaresPeace, IFaction factionDeclaredPeace) =>
+            AtWarWithPlayer(factionDeclaresPeace, factionDeclaredPeace) ? Never : BaseModel.GetScoreOfDeclaringPeace(factionDeclaresPeace, factionDeclaredPeace);
+        public override bool IsPeaceSuitable(IFaction factionDeclaresPeace, IFaction factionDeclaredPeace) =>
+            !AtWarWithPlayer(factionDeclaresPeace, factionDeclaredPeace) && BaseModel.IsPeaceSuitable(factionDeclaresPeace, factionDeclaredPeace);
         public override float GetScoreOfDeclaringWar(IFaction factionDeclaresWar, IFaction factionDeclaredWar, Clan evaluatingClan, out TextObject reason, bool includeReason = false)
         {
             var score = BaseModel.GetScoreOfDeclaringWar(factionDeclaresWar, factionDeclaredWar, evaluatingClan, out reason, includeReason);
@@ -92,7 +137,8 @@ namespace LOA.Integration.Models
         public override IEnumerable<BarterGroup> GetBarterGroups() => BaseModel.GetBarterGroups();
         public override int GetCharmExperienceFromRelationGain(Hero hero, float relationChange, ChangeRelationAction.ChangeRelationDetail detail) => BaseModel.GetCharmExperienceFromRelationGain(hero, relationChange, detail);
         public override float DenarsToInfluence() => BaseModel.DenarsToInfluence();
-        public override DiplomacyStance? GetShallowDiplomaticStance(IFaction faction1, IFaction faction2) => BaseModel.GetShallowDiplomaticStance(faction1, faction2);
+        public override DiplomacyStance? GetShallowDiplomaticStance(IFaction faction1, IFaction faction2) =>
+            AtWarWithPlayer(faction1, faction2) ? DiplomacyStance.War : BaseModel.GetShallowDiplomaticStance(faction1, faction2);
         public override DiplomacyStance GetDefaultDiplomaticStance(IFaction faction1, IFaction faction2) => BaseModel.GetDefaultDiplomaticStance(faction1, faction2);
         public override bool IsAtConstantWar(IFaction faction1, IFaction faction2) => BaseModel.IsAtConstantWar(faction1, faction2);
     }

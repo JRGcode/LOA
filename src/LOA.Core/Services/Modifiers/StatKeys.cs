@@ -102,6 +102,32 @@ namespace LOA.Services.Modifiers
 
         /// <summary>The Prestige a finished contract gives. Percent; read by ContractService (U01).</summary>
         public const string ContractPrestige = "contract_prestige";
+        public const string CriminalContractGold = "criminal_contract_gold";
+        public const string CriminalContractPrestige = "criminal_contract_prestige";
+        public const string LawfulContractPrestige = "lawful_contract_prestige";
+        public const string RogueryCheck = "roguery_check";
+        public const string SwordDamage = "sword_damage";
+        public const string PersonalRangedDamage = "personal_ranged_damage";
+        public const string PoetryCheck = "poetry_check";
+        public const string PoetryRelation = "poetry_relation";
+        public const string ProtectionCompanionDamage = "protection_companion_damage";
+        public const string CivilEngineeringCheck = "civil_engineering_check";
+        public const string HuntingCheck = "hunting_check";
+        public const string CampBuildTime = "camp_build_time";
+        public const string RecruitDamageTaken = "recruit_damage_taken";
+        public const string RecruitWages = "recruit_wages";
+        public const string AttackFatalities = "attack_fatalities";
+        public const string DefenceFatalities = "defence_fatalities";
+        public const string CulturalDefenceDamage = "cultural_defence_damage";
+        public const string RoughMixedDamage = "rough_mixed_damage";
+        public const string FordSpeed = "ford_speed";
+        public const string FordDamage = "ford_damage";
+        public const string SiegeProgress = "siege_progress";
+        public const string RaidProgress = "raid_progress";
+        public const string RaidLoot = "raid_loot";
+        public const string OrganizedMarchSpeed = "organized_march_speed";
+        public const string RetreatLosses = "retreat_losses";
+        public const string HuntingProvisions = "hunting_provisions";
 
         // U01: pay and Prestige from one kind of contract, on top of contract_gold and contract_prestige. Percent;
         // read by ContractService through ContractGoldOf and ContractPrestigeOf.
@@ -353,6 +379,32 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.TroopDamageTakenHorseArchers, null),
             new StatDefinition(StatKeys.TroopDamageTakenVeterans, null),
             new StatDefinition(StatKeys.ContractPrestige, null),
+            new StatDefinition(StatKeys.CriminalContractGold, null),
+            new StatDefinition(StatKeys.CriminalContractPrestige, null),
+            new StatDefinition(StatKeys.LawfulContractPrestige, null),
+            new StatDefinition(StatKeys.RogueryCheck, null),
+            new StatDefinition(StatKeys.SwordDamage, null),
+            new StatDefinition(StatKeys.PersonalRangedDamage, null),
+            new StatDefinition(StatKeys.PoetryCheck, null),
+            new StatDefinition(StatKeys.PoetryRelation, null),
+            new StatDefinition(StatKeys.ProtectionCompanionDamage, null),
+            new StatDefinition(StatKeys.CivilEngineeringCheck, null),
+            new StatDefinition(StatKeys.HuntingCheck, null),
+            new StatDefinition(StatKeys.CampBuildTime, null),
+            new StatDefinition(StatKeys.RecruitDamageTaken, null),
+            new StatDefinition(StatKeys.RecruitWages, null),
+            new StatDefinition(StatKeys.AttackFatalities, null),
+            new StatDefinition(StatKeys.DefenceFatalities, null),
+            new StatDefinition(StatKeys.CulturalDefenceDamage, null),
+            new StatDefinition(StatKeys.RoughMixedDamage, null),
+            new StatDefinition(StatKeys.FordSpeed, null),
+            new StatDefinition(StatKeys.FordDamage, null),
+            new StatDefinition(StatKeys.SiegeProgress, null),
+            new StatDefinition(StatKeys.RaidProgress, null),
+            new StatDefinition(StatKeys.RaidLoot, null),
+            new StatDefinition(StatKeys.OrganizedMarchSpeed, null),
+            new StatDefinition(StatKeys.RetreatLosses, null),
+            new StatDefinition(StatKeys.HuntingProvisions, null),
             new StatDefinition(StatKeys.ContractGoldBeatParties, null),
             new StatDefinition(StatKeys.ContractGoldDeliver, null),
             new StatDefinition(StatKeys.ContractGoldEscort, null),

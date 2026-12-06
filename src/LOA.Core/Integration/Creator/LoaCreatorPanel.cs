@@ -4,7 +4,9 @@ using System.Linq;
 using CharacterCreator.Api;
 using LOA.Services;
 using LOA.Services.Content;
+using LOA.Systems.Camp;
 using LOA.Systems.Starts;
+using LOA.UI.Camp;
 using LOA.UI.Starts;
 using TaleWorlds.Localization;
 
@@ -16,9 +18,10 @@ namespace LOA.Integration.Creator
     /// the hero's stats in the creator's right column, at the start's &lt;StatRates&gt;. The picks themselves are
     /// <see cref="CustomStartPicks"/>; this only turns them into the creator's sections and lines. When the hero is
     /// finished the start goes to <see cref="StartsBehavior"/>, which applies it once creation is over instead of
-    /// asking its popups. The creator also picks the start town, so LOA asks no town either.
+    /// asking its popups. The creator also picks the start town, so LOA asks no town either. Leveled traits go in the
+    /// creator's Traits blade (<see cref="ICreatorTraits"/>), at <see cref="CustomStartPicks.TraitCost"/> points each.
     /// </summary>
-    internal sealed class LoaCreatorPanel : ICreatorPanel, ICreatorStatPoints
+    internal sealed class LoaCreatorPanel : ICreatorPanel, ICreatorStatPoints, ICreatorTraits
     {
         private const string PowerSection = "power";
         private const string PurposeSection = "purpose";
@@ -107,6 +110,10 @@ namespace LOA.Integration.Creator
 
             return lines;
         }
+
+        public IReadOnlyList<CreatorOption> GetTraitOptions() => _picks.TraitOffers.Select(TraitOption).ToList();
+
+        public void ToggleTrait(string optionId) => _picks.ToggleTrait(optionId);
 
         public void OnHeroChanged(CreatorHero hero) => _picks.SetCulture(hero.CultureId);
 
@@ -218,6 +225,45 @@ namespace LOA.Integration.Creator
                 sprite: Sprite(offer),
                 characterId: offer.Kind == StartOfferKind.Band ? TroopId(offer.Id) : string.Empty);
         }
+
+        private CreatorOption TraitOption(LeveledTraitTemplate template)
+        {
+            var name = new TextObject(template.Name).ToString();
+            var text = new TextObject(template.Text).ToString();
+            var cost = Number(CustomStartPicks.TraitCost);
+            var hint = text;
+            if (template.Levels.Count > 0 && template.Levels[0].Modifiers.Count > 0)
+            {
+                hint += "\n" + new TextObject("{=loa_creator_trait_first_rank}Rank 1 at {XP} XP: {BONUSES}")
+                    .SetTextVariable("XP", template.Levels[0].Xp)
+                    .SetTextVariable("BONUSES", CampTexts.Effects(template.Levels[0].Modifiers))
+                    .ToString();
+            }
+
+            hint += "\n" + new TextObject("{=loa_creator_trait_cost}Costs {COST} point. You start with it at 0 XP.")
+                .SetTextVariable("COST", cost).ToString();
+            if (!_picks.IsTraitPicked(template.Id) && _picks.BlockingPick(template.Id) is LeveledTraitTemplate blocker)
+            {
+                hint += "\n" + new TextObject("{=loa_creator_trait_blocked}Can't be taken with {TRAIT}.")
+                    .SetTextVariable("TRAIT", new TextObject(blocker.Name)).ToString();
+            }
+
+            return new CreatorOption(
+                template.Id,
+                text,
+                cost,
+                hint,
+                _picks.IsTraitPicked(template.Id),
+                _picks.CanPickTrait(template.Id),
+                label: name,
+                imagePath: TraitArt(template));
+        }
+
+        /// <summary>The trait's art, or its fallback, or the camp's default, as the camp's Traits tab picks it.</summary>
+        private static string TraitArt(LeveledTraitTemplate template) =>
+            template.Art != null && LoaArtCache.Exists(template.Art) ? template.Art
+            : template.FallbackArt != null && LoaArtCache.Exists(template.FallbackArt) ? template.FallbackArt
+            : CampArt.DefaultDecision;
 
         /// <summary>The game's character id for a band's troop, for its portrait.</summary>
         private static string TroopId(string bandId)

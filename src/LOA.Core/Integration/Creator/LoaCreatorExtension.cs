@@ -1,3 +1,4 @@
+using System.Linq;
 using CharacterCreator.Api;
 using LOA.Services;
 using LOA.Systems.Starts;
@@ -31,7 +32,11 @@ namespace LOA.Integration.Creator
                 return null;
             }
 
-            return new LoaCreatorPanel(new CustomStartPicks(new StartService(content, LoaServices.TroopCulture), pending.Template, hero.CultureId));
+            // Every leveled trait is offered while trait bonuses are on, the mystery ones too: picking one skips finding it.
+            var traits = LoaServices.Settings.TraitBonusesEnabled
+                ? content.LeveledTraits.Entries.Select(e => e.Value).ToList()
+                : null;
+            return new LoaCreatorPanel(new CustomStartPicks(new StartService(content, LoaServices.TroopCulture), pending.Template, hero.CultureId, traits));
         }
     }
 }

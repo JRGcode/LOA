@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LOA.Adapters;
 using LOA.Services;
 using LOA.Services.Content;
 using LOA.Systems.Contracts;
@@ -8,6 +9,7 @@ using LOA.UI.Camp;
 using LOA.UI.Events;
 using SandBox.View.Map;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.MapEvents;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
@@ -75,6 +77,7 @@ namespace LOA.Systems.Events
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
             CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
+            CampaignEvents.BeforeHeroKilledEvent.AddNonSerializedListener(this, OnBeforeHeroKilled);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -244,6 +247,11 @@ namespace LOA.Systems.Events
 
                 _pending = next;
                 var owner = next.Owner;
+                if (EventTriggers.IsDeathMemory(next.Template.Trigger))
+                {
+                    next.StillAvailable = () => RandomOn;
+                }
+
                 const string contractPrefix = LOA.Systems.Contracts.ContractService.SpawnOwnerPrefix;
                 if (owner?.StartsWith(contractPrefix, StringComparison.Ordinal) == true)
                 {
@@ -259,7 +267,7 @@ namespace LOA.Systems.Events
                 return;
             }
 
-            if (_pending.StillAvailable?.Invoke() == false)
+            if (_pending.StillAvailable?.Invoke() == false || !LoaServices.Events.BeginDisplay(_pending, CurrentSettlementId()))
             {
                 DropPending();
                 return;
@@ -403,7 +411,16 @@ namespace LOA.Systems.Events
                     return;
                 }
 
-                Roll(EventTriggers.Daily, CurrentSettlementId());
+                if (Roll(EventTriggers.Daily, CurrentSettlementId()))
+                {
+                    return;
+                }
+
+                var townId = CampaignSettlements.WaitingTownId();
+                if (townId != null)
+                {
+                    Roll(EventTriggers.TownWait, townId, () => RandomOn && CampaignSettlements.WaitingTownId() == townId);
+                }
             }
             catch (Exception ex)
             {
@@ -415,9 +432,10 @@ namespace LOA.Systems.Events
         {
             try
             {
-                if (party != null && party == MobileParty.MainParty && settlement != null)
+                if (party != null && party == MobileParty.MainParty && settlement != null && !settlement.IsUnderSiege)
                 {
-                    Roll(EventTriggers.SettlementEntered, settlement.StringId);
+                    Roll(EventTriggers.SettlementEntered, settlement.StringId,
+                        () => RandomOn && party.CurrentSettlement == settlement && !settlement.IsUnderSiege);
                 }
             }
             catch (Exception ex)
@@ -456,8 +474,28 @@ namespace LOA.Systems.Events
             }
         }
 
+        private void OnBeforeHeroKilled(Hero victim, Hero killer, KillCharacterAction.KillCharacterActionDetail detail, bool showNotification)
+        {
+            try
+            {
+                if (!_sessionLaunched || !RandomOn || Hero.MainHero is not Hero player || victim == player
+                    || detail == KillCharacterAction.KillCharacterActionDetail.Lost)
+                {
+                    return;
+                }
+
+                var execution = detail == KillCharacterAction.KillCharacterActionDetail.Executed
+                    || detail == KillCharacterAction.KillCharacterActionDetail.ExecutionAfterMapEvent;
+                LoaServices.Events.QueueDeathMemory(player.StringId, victim.StringId, execution);
+            }
+            catch (Exception ex)
+            {
+                LogTickFailure(ex);
+            }
+        }
+
         /// <summary>Rolls a random event for a trigger. True if one is now waiting to show.</summary>
-        private bool Roll(string trigger, string? settlementId)
+        private bool Roll(string trigger, string? settlementId, Func<bool>? stillAvailable = null)
         {
             if (!RandomOn || _pending != null || _showing)
             {
@@ -465,7 +503,13 @@ namespace LOA.Systems.Events
             }
 
             var pending = LoaServices.Events.TryTrigger(trigger, settlementId);
-            return pending != null && Offer(pending, out _);
+            if (pending == null)
+            {
+                return false;
+            }
+
+            pending.StillAvailable = stillAvailable;
+            return Offer(pending, out _);
         }
 
         private static bool ProvisionsLow()

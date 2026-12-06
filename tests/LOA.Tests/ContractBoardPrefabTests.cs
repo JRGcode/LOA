@@ -61,6 +61,15 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void CriminalOfferRowsHaveBothAHighlightAndATextLabel()
+        {
+            var markers = Prefab().Descendants().Where(e => (string?)e.Attribute("IsVisible") == "@IsCriminal").ToArray();
+            Assert.Contains(markers, e => (string?)e.Attribute("Color") == "#EF7575FF");
+            Assert.Contains(markers, e => (string?)e.Attribute("Text") == "@CriminalText");
+            Assert.Contains("IsCriminal = entry.Quote.AddsCrime", ReadViewModelSource());
+        }
+
+        [Fact]
         public void EveryLoaBrushThePrefabUsesIsDefined()
         {
             var root = RepoRoot();

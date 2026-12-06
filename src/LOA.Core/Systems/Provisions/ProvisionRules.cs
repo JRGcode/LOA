@@ -79,8 +79,15 @@ namespace LOA.Systems.Provisions
             return foodVariety == 2 ? 1f : SuppliedMorale;
         }
 
-        /// <summary>The morale line at zero, as vanilla's starvation penalty.</summary>
-        public const float StarvingMorale = -30f;
+        public const float StarvingMorale = -40f;
+
+        /// <summary>The current stockpile in full days of marching. Negative means the company uses no provisions.</summary>
+        public static float ShortageMoraleFor(int daysLeft) => daysLeft switch
+        {
+            0 => -10f,
+            1 or 2 => -5f,
+            _ => 0f,
+        };
 
         /// <summary>How much more (or less) a map unit costs on each ground. Open ground is 1.</summary>
         public static float GroundCost(Ground ground)

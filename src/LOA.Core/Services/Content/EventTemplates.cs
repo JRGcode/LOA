@@ -9,15 +9,23 @@ namespace LOA.Services.Content
     {
         public const string Daily = "daily";
         public const string SettlementEntered = "settlement_entered";
+        public const string TownWait = "town_wait";
         public const string BattleWon = "battle_won";
         public const string BattleLost = "battle_lost";
         public const string ContractFinished = "contract_finished";
         public const string ProvisionsLow = "provisions_low";
+        public const string HeroDeath = "hero_death";
+        public const string HeroExecution = "hero_execution";
         public const string Followup = "followup";
 
-        public static readonly IReadOnlyList<string> All = new[] { Daily, SettlementEntered, BattleWon, BattleLost, ContractFinished, ProvisionsLow, Followup };
+        public static readonly IReadOnlyList<string> All = new[]
+        {
+            Daily, SettlementEntered, TownWait, BattleWon, BattleLost, ContractFinished, ProvisionsLow, HeroDeath, HeroExecution, Followup,
+        };
 
         public static bool IsKnown(string? trigger) => trigger != null && System.Array.IndexOf((string[])All, trigger) >= 0;
+
+        public static bool IsDeathMemory(string? trigger) => trigger == HeroDeath || trigger == HeroExecution;
     }
 
     /// <summary>An &lt;EventCategory&gt;: a group of events that share a cooldown, e.g. travel danger or camp life.</summary>
@@ -97,6 +105,7 @@ namespace LOA.Services.Content
         public string Skill { get; }
         public IReadOnlyList<string> Skills { get; internal init; }
         public string? Opponent { get; internal init; }
+        public string? BonusStat { get; internal init; }
 
         public int Difficulty { get; }
 
@@ -290,6 +299,7 @@ namespace LOA.Services.Content
         /// <summary>A background picture, "Module/path" without .png, as camp art. Null for the default.</summary>
         public string? Art { get; }
         public string? FallbackArt { get; internal set; }
+        public string? WaitForSettlement { get; internal set; }
 
         /// <summary>The round icon by the title, same form as <see cref="Art"/>.</summary>
         public string? Icon { get; }

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Chains>
+  <Chain id="loa:road_sword" journalTitle="{=loa_road_sword_journal_title}A Sword for the Road"
+         journalText="{=loa_road_sword_journal_text}A merchant has asked you to forge a sword for his son. The work continues at the forge in the town where you accepted the commission."
+         repeatable="true">
+    <Entry type="event_option" event="loa:road_sword_offer" option="accept" />
+
+    <Stage id="blade" days="12" text="{=loa_road_sword_blade_stage}Choose and fit the blade. Return to the original town if you leave the forge.">
+      <OnStart><Effect type="scripted" id="loa:road_sword_clear" /></OnStart>
+      <Objective type="event" event="loa:road_sword_blade" days="0" text="{=loa_road_sword_blade_objective}Fit the Blade." />
+      <OnSuccess next="guard" />
+      <OnExpire next="abandoned" />
+    </Stage>
+
+    <Stage id="guard" days="12" text="{=loa_road_sword_guard_stage}Choose and fit the guard. Return to the original town if you leave the forge.">
+      <Objective type="event" event="loa:road_sword_guard" days="0" text="{=loa_road_sword_guard_objective}Fit the Guard." />
+      <OnSuccess next="grip" />
+      <OnExpire next="abandoned" />
+    </Stage>
+
+    <Stage id="grip" days="12" text="{=loa_road_sword_grip_stage}Choose and fit the grip. Return to the original town if you leave the forge.">
+      <Objective type="event" event="loa:road_sword_grip" days="0" text="{=loa_road_sword_grip_objective}Fit the Grip." />
+      <OnSuccess next="pommel" />
+      <OnExpire next="abandoned" />
+    </Stage>
+
+    <Stage id="pommel" days="12" text="{=loa_road_sword_pommel_stage}Choose and fit the pommel. Return to the original town if you leave the forge.">
+      <Objective type="event" event="loa:road_sword_pommel" days="0" text="{=loa_road_sword_pommel_objective}Fit the Pommel." />
+      <OnSuccess next="appraisal" />
+      <OnExpire next="abandoned" />
+    </Stage>
+
+    <Stage id="appraisal" days="12" text="{=loa_road_sword_appraisal_stage}Show the completed sword to the merchant in the original town.">
+      <Objective type="event" event="loa:road_sword_appraisal" days="0" text="{=loa_road_sword_appraisal_objective}Present the finished sword to the merchant." />
+      <Branch option="sell_high" next="arrange_sale" />
+      <Branch option="sell_fair" next="arrange_sale" />
+      <Branch option="rejected" next="rejected" />
+      <Branch option="keep" next="kept" />
+      <OnExpire next="abandoned" />
+    </Stage>
+
+    <Stage id="arrange_sale" days="1" text="{=loa_road_sword_sale_stage}Give the merchant a day to assemble his son's company.">
+      <OnStart><Effect type="spawn_npc_adventurer" townCulture="true" maleLeader="true" flag="loa:road_sword_company_formed" /></OnStart>
+      <Objective type="condition" text="{=loa_road_sword_sale_objective}The merchant's son takes to the road.">
+        <Condition type="has_flag" flag="loa:road_sword_company_formed" />
+      </Objective>
+      <OnSuccess next="sold" />
+      <OnExpire next="sale_failed" />
+    </Stage>
+
+    <Stage id="sold" text="{=loa_road_sword_sold}The merchant paid the agreed price. His son took the sword and set out with a new adventurer company.">
+      <OnStart>
+        <Effect type="add_gold_by_flags" value="10000" perFlag="10000" flags="loa:road_sword_blade_worked_stock loa:road_sword_blade_finest_stock loa:road_sword_guard_worked_stock loa:road_sword_guard_finest_stock loa:road_sword_grip_worked_stock loa:road_sword_grip_finest_stock loa:road_sword_pommel_worked_stock loa:road_sword_pommel_finest_stock loa:road_sword_bonus" />
+        <Effect type="scripted" id="loa:road_sword_clear" />
+      </OnStart>
+    </Stage>
+
+    <Stage id="sale_failed" text="{=loa_road_sword_sale_failed}The merchant could not send his son's company out. The sale fell through and the blade came back to you.">
+      <OnStart>
+        <Effect type="scripted" id="loa:road_sword_grant" />
+        <Effect type="scripted" id="loa:road_sword_clear" />
+      </OnStart>
+    </Stage>
+    <Stage id="kept" text="{=loa_road_sword_kept_ending}You kept the sword. The merchant left the forge angry.">
+      <OnStart><Effect type="scripted" id="loa:road_sword_clear" /></OnStart>
+    </Stage>
+    <Stage id="rejected" text="{=loa_road_sword_rejected_ending}The merchant refused to pay for the sword. You kept the work.">
+      <OnStart><Effect type="scripted" id="loa:road_sword_clear" /></OnStart>
+    </Stage>
+    <Stage id="abandoned" text="{=loa_road_sword_abandoned_ending}The appointment at the forge lapsed before the commission was settled. Materials already bought were not refunded.">
+      <OnStart><Effect type="scripted" id="loa:road_sword_clear" /></OnStart>
+    </Stage>
+  </Chain>
+</Chains>

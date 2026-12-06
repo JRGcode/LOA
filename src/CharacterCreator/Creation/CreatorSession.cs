@@ -297,6 +297,50 @@ namespace CharacterCreator.Creation
             PushStatSpend();
         }
 
+        /// <summary>The panels that offer traits, in panel order.</summary>
+        public IEnumerable<ICreatorTraits> TraitPanels => _panels.OfType<ICreatorTraits>();
+
+        public bool HasTraits => TraitPanels.Any();
+
+        /// <summary>Every panel's trait options with the panel that gave each. A failing panel offers none.</summary>
+        public List<(ICreatorTraits Panel, CreatorOption Option)> TraitOptions()
+        {
+            var options = new List<(ICreatorTraits, CreatorOption)>();
+            foreach (var panel in TraitPanels)
+            {
+                try
+                {
+                    foreach (var option in panel.GetTraitOptions() ?? (IReadOnlyList<CreatorOption>)Array.Empty<CreatorOption>())
+                    {
+                        if (option != null)
+                        {
+                            options.Add((panel, option));
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    CreatorLog.Error($"Panel '{SafeTitle(panel as ICreatorPanel)}' failed to list its traits", ex);
+                }
+            }
+
+            return options;
+        }
+
+        public void ToggleTrait(ICreatorTraits panel, string optionId)
+        {
+            try
+            {
+                panel.ToggleTrait(optionId);
+            }
+            catch (Exception ex)
+            {
+                CreatorLog.Error($"Panel '{SafeTitle(panel as ICreatorPanel)}' failed to pick trait {optionId}", ex);
+            }
+
+            PushStatSpend();
+        }
+
         /// <summary>Null when every panel can finish, else the first reason one can't.</summary>
         public string? BlockReason()
         {
@@ -617,8 +661,13 @@ namespace CharacterCreator.Creation
             }
         }
 
-        private static string SafeTitle(ICreatorPanel panel)
+        private static string SafeTitle(ICreatorPanel? panel)
         {
+            if (panel == null)
+            {
+                return "?";
+            }
+
             try
             {
                 return panel.Title;

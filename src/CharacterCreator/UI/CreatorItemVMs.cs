@@ -66,6 +66,7 @@ namespace CharacterCreator.UI
         private string _labelText;
         private string _costText;
         private string _sprite;
+        private string _imagePath;
         private bool _isSelected;
         private bool _isEnabled;
         private HintViewModel _hint;
@@ -79,6 +80,7 @@ namespace CharacterCreator.UI
             _labelText = option.Label;
             _costText = option.CostText;
             _sprite = option.Sprite;
+            _imagePath = option.ImagePath;
             _isSelected = option.IsSelected;
             _isEnabled = option.IsEnabled || option.IsSelected;
             _hint = MakeHint(option.Hint);
@@ -101,7 +103,22 @@ namespace CharacterCreator.UI
         public string Sprite { get => _sprite; set => Set(ref _sprite, value, nameof(Sprite)); }
 
         [DataSourceProperty]
-        public bool HasSprite => _portrait == null && !IsAddTile && !string.IsNullOrEmpty(_sprite);
+        public bool HasSprite => _portrait == null && !IsAddTile && !HasImage && !string.IsNullOrEmpty(_sprite);
+
+        /// <summary>A PNG from a mod's folder (<see cref="CreatorOption.ImagePath"/>), drawn by CreatorArtWidget.</summary>
+        [DataSourceProperty]
+        public string ImagePath { get => _imagePath; set => Set(ref _imagePath, value, nameof(ImagePath)); }
+
+        [DataSourceProperty]
+        public bool HasImage => _portrait == null && !IsAddTile && !string.IsNullOrEmpty(_imagePath);
+
+        /// <summary>Neither art nor sprite: the trait blade draws a plain marker instead.</summary>
+        [DataSourceProperty]
+        public bool HasNoArt => !HasImage && !HasSprite && _portrait == null && !IsAddTile;
+
+        /// <summary>The option's words; a trait row shows them under its name.</summary>
+        [DataSourceProperty]
+        public bool HasText => !string.IsNullOrEmpty(_text) && _text != _labelText;
 
         /// <summary>The grid's last tile, a "+" that opens the options to add.</summary>
         [DataSourceProperty]

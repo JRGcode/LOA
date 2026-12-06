@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Character Creator. Bannerlord.BuildResources replaces the $placeholders$ when it copies the module into the game.
+  LOA Character Creator (module id LOA_CharacterCreator). Bannerlord.BuildResources replaces the $placeholders$ when it copies the module into the game.
   It needs only the game's own modules. Mods that add picks to it load after it.
 -->
 <Module xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

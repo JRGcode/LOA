@@ -10,6 +10,15 @@ namespace LOA.Tests
     public class ProvisionRulesTests
     {
         [Theory]
+        [InlineData(-1, 0f)]
+        [InlineData(0, -10f)]
+        [InlineData(1, -5f)]
+        [InlineData(2, -5f)]
+        [InlineData(3, 0f)]
+        public void ShortageMoraleUsesFullMarchingDays(int days, float morale) =>
+            Assert.Equal(morale, ProvisionRules.ShortageMoraleFor(days));
+
+        [Theory]
         [InlineData(0, false, 2f)]
         [InlineData(1, false, 2f)]
         [InlineData(2, false, 1f)]

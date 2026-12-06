@@ -100,6 +100,12 @@ namespace LOA.Systems.NpcAdventurers
         /// <summary>True once the player has spoken to its leader.</summary>
         public bool Met { get; set; }
 
+        /// <summary>
+        /// At war with the player's faction, which no companies are otherwise: set by content, such as the Grey Wolves
+        /// taking Tyal (set_npc_adventurer_hostile). LoaDiplomacyModel makes the war; it can't be hired while it lasts.
+        /// </summary>
+        public bool HostileToPlayer { get; set; }
+
         /// <summary>Drops whatever job it had and waits for its next planning day.</summary>
         internal void ClearJob()
         {
@@ -183,8 +189,8 @@ namespace LOA.Systems.NpcAdventurers
 
         /// <summary>
         /// One line per entry: N|next id; C|id|definition|hero|clan|party|goal|culture|created|prestige|plan|town|offer|template|due|gold|
-        /// workPrestige|enemy|seen|nextPlan|hiredUntil|rivalry|done|failed|met; R|definition for a retired unique adventurer.
-        /// Game and content ids don't hold '|'.
+        /// workPrestige|enemy|seen|nextPlan|hiredUntil|rivalry|done|failed|met; H|id for a company at war with the player;
+        /// R|definition for a retired unique adventurer. Game and content ids don't hold '|'.
         /// </summary>
         public List<string> Save()
         {
@@ -193,6 +199,7 @@ namespace LOA.Systems.NpcAdventurers
                 I(c.Prestige), c.Plan.ToString(), c.TargetTownId, c.OfferId, c.WorkTemplateId, D(c.WorkDueDay), I(c.WorkGold), I(c.WorkPrestige),
                 I(c.WorkEnemyMen), B(c.WorkWasSeen), D(c.NextPlanDay), D(c.HiredUntilDay), I(c.Rivalry), I(c.ContractsDone), I(c.ContractsFailed), B(c.Met))));
             lines.AddRange(_companies.SelectMany(c => c.Bands.Select(b => Join("B", c.Id, b))));
+            lines.AddRange(_companies.Where(c => c.HostileToPlayer).Select(c => Join("H", c.Id)));
             lines.AddRange(_retired.OrderBy(r => r, StringComparer.Ordinal).Select(r => Join("R", r)));
             return lines;
         }
@@ -235,6 +242,12 @@ namespace LOA.Systems.NpcAdventurers
             if (p[0] == "R" && p.Length == 2 && p[1].Length > 0)
             {
                 return _retired.Add(p[1]);
+            }
+
+            if (p[0] == "H" && p.Length == 2 && Find(p[1]) is NpcCompany hostile)
+            {
+                hostile.HostileToPlayer = true;
+                return true;
             }
 
             if (p[0] == "B" && p.Length == 3 && IsSaveableId(p[2]) && Find(p[1]) is NpcCompany company)

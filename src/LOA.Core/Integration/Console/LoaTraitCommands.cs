@@ -54,6 +54,12 @@ namespace LOA.Integration.Console
             {
                 foreach (var progress in leveled.Progress)
                 {
+                    if (!leveled.Owns(progress.Template.Id))
+                    {
+                        text.Append($"\n  {progress.Template.Id}: not owned (loa.trait_xp gives it).");
+                        continue;
+                    }
+
                     var target = progress.Next == null ? "maximum rank" : $"{progress.Xp}/{progress.Next.Xp} XP";
                     text.Append($"\n  {progress.Template.Id}: rank {progress.Level}, {target}, {progress.Contracts}/{progress.Template.ContractsPerAward} qualifying contracts.");
                 }

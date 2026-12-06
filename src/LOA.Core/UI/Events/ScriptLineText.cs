@@ -6,6 +6,7 @@ using LOA.Services;
 using LOA.Services.Scripting;
 using LOA.Systems.Bands;
 using LOA.Systems.Camp;
+using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.CampaignSystem.Extensions;
 using TaleWorlds.Localization;
@@ -15,7 +16,8 @@ namespace LOA.UI.Events
     /// <summary>
     /// Turns a <see cref="ScriptLine"/> into the player's language (C15): the template is a localization string, and
     /// each "@kind:id" value is looked up in the game. Checked against refs/1.5.7: TextObject.SetTextVariable,
-    /// Skills.All (TaleWorlds.CampaignSystem.Extensions), PropertyObject.Name, DefaultTraits and Hero.Name.
+    /// Skills.All (TaleWorlds.CampaignSystem.Extensions), PropertyObject.Name, DefaultTraits, Hero.Name, Settlement.Name,
+    /// Clan.FindFirst and Clan.Name.
     /// </summary>
     internal static class ScriptLineText
     {
@@ -92,6 +94,12 @@ namespace LOA.UI.Events
                     return CampaignRestoration.Adjective(id);
                 case "band":
                     return BandName(id) ?? id;
+                case "town":
+                    return TownName(id, context);
+                case "clan":
+                    return ClanName(id) ?? new TextObject("{=loa_event_someone}someone").ToString();
+                case "company":
+                    return CompanyName(id);
                 default:
                     return id;
             }
@@ -101,6 +109,32 @@ namespace LOA.UI.Events
         {
             var band = LoaServices.Content?.Bands.Find(id);
             return band == null ? null : BandTexts.NameOf(band.Id, band.TroopId);
+        }
+
+        /// <summary>The settlement a settlement scope points at, or "a town" when it isn't set.</summary>
+        private static string TownName(string scope, ScriptContext? context)
+        {
+            string? id = null;
+            context?.SettlementScopes.TryGetValue(scope, out id);
+            var name = id == null ? null : CampaignContracts.FindSettlement(id)?.Name?.ToString();
+            return name ?? new TextObject("{=loa_fx_owner_some_town}a town").ToString();
+        }
+
+        private static string? ClanName(string clanId) =>
+            Campaign.Current == null ? null : Clan.FindFirst(c => c.StringId == clanId)?.Name?.ToString();
+
+        /// <summary>A named NPC adventurer's company: its name in the content, else its clan's name, else "an adventurer company".</summary>
+        private static string CompanyName(string definitionId)
+        {
+            var service = LoaServices.NpcAdventurersOrNull;
+            var named = service?.NamedCompanyName(definitionId);
+            if (named != null)
+            {
+                return new TextObject(named).ToString();
+            }
+
+            var company = service?.FindNamed(definitionId);
+            return (company == null ? null : ClanName(company.ClanId)) ?? new TextObject("{=loa_fx_owner_a_company}an adventurer company").ToString();
         }
 
         private static string HeroName(string scope, ScriptContext? context)

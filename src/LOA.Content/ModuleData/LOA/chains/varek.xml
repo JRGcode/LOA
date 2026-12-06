@@ -15,13 +15,15 @@
                  with effects; every stage can time out; four endings, each with effects
     effects:     gold, modifiers, prestige, renown, trait XP, leveled trait XP, skill XP for the companion, a wounded
                  companion, relation, a favour, a revealed secret, crime, provisions, wounded troops, a settlement's
-                 stats, a notable's power, a spawned party, a named NPC adventurer company, an unlocked band, an
-                 artifact, flags, a queued event, a started chain
+                 stats, a settlement's owner, a notable's power, a spawned party, a named NPC adventurer company, an
+                 unlocked band, an artifact, flags, a queued event, a started chain
     conditions:  flags, traits, leveled traits, skills (the companion's too), gold, men, provisions, relation,
                  artifacts (equipped), favours, secrets, culture, chain_active, chain_ended (with a result)
   Its decision (decisions/varek.xml), dialogue (dialogues/varek.xml) and events (events/varek.xml) cover the rest.
-  Differences from the design: retaking Tyal is a march to its gates and a scene there, not a conquest of the town,
-  as LOA has no way yet to hand a town to the player.
+  Differences from the design: retaking Tyal is a march to its gates and a scene there, not a siege. Its lord then
+  hands the town to the player's clan. Losing the race to the Grey Wolves hands Tyal to their company instead, which
+  then goes to war with the player's faction (set_npc_adventurer_hostile), though NPC adventurer companies are
+  otherwise kept at peace.
 -->
 <Chains>
   <Chain id="loa:varek_reclaims_tyal" setting="calradia"
@@ -162,9 +164,11 @@
 
     <!-- Endings -->
 
+    <!-- The winning ending hands Tyal to the player's clan. Under siege, or already the player's, it keeps its owner. -->
     <Stage id="tyal_retaken"
-           text="{=loa_varek_tyal_retaken_text}Tyal has a lord, and will keep him, but its people know whose town it was. They tell the story of the exile who came home with his grandfather's axe, and every hall in the north has heard Varek's name.">
+           text="{=loa_varek_tyal_retaken_text}Tyal's lord gave up the town rather than hold it against its own people. Its keys are yours. They tell the story of the exile who came home with his grandfather's axe, and every hall in the north has heard Varek's name.">
       <OnStart>
+        <Effect type="change_settlement_owner" settlement="tyal" />
         <Effect type="add_prestige" value="60" />
         <Effect type="add_trait_xp" trait="valor" value="100" />
         <Effect type="add_modifier" stat="prestige_daily" value="1" days="30" source="{=loa_varek_tyal_retaken_src}The exile come home" />
@@ -183,9 +187,15 @@
       </OnStart>
     </Stage>
 
+    <!-- The losing ending: the Grey Wolves' company takes to the roads at Tyal, is handed the town and goes to war
+         with the player's faction. With NPC adventurers switched off, all three effects are skipped and Tyal keeps
+         its owner. With Tyal under siege, only the hand-over is skipped. -->
     <Stage id="rival_claims"
-           text="{=loa_varek_rival_claims_text}The Grey Wolves reached Tyal first and sold the claim for silver. Varek's name is a joke in the taverns of the north, for now.">
+           text="{=loa_varek_rival_claims_text}The Grey Wolves reached Tyal first, and its lord sold it to them for silver. Ragna Grey-Pelt's company holds Tyal now and counts you its enemy, and Varek's name is a joke in the taverns of the north, for now.">
       <OnStart>
+        <Effect type="spawn_npc_adventurer" adventurer="loa:ragna_grey_pelt" settlement="tyal" />
+        <Effect type="change_settlement_owner" settlement="tyal" adventurer="loa:ragna_grey_pelt" />
+        <Effect type="set_npc_adventurer_hostile" adventurer="loa:ragna_grey_pelt" />
         <Effect type="add_prestige" value="-15" />
         <Effect type="set_flag" flag="loa:varek_claim_lost" />
         <Effect type="clear_flag" flag="loa:varek_has_allies" />

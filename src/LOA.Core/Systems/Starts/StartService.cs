@@ -82,6 +82,9 @@ namespace LOA.Systems.Starts
 
         public string? Purpose { get; }
 
+        /// <summary>The leveled traits the hero starts owning, at 0 XP. Only a custom start picked in the creator has any.</summary>
+        public IReadOnlyList<string> LeveledTraits { get; internal set; } = Array.Empty<string>();
+
         /// <summary>True when LOA skips the game's culture, face and background stages.</summary>
         public bool SkipsCreation => CultureId != null;
     }
@@ -125,6 +128,9 @@ namespace LOA.Systems.Starts
 
         /// <summary>Grants an artifact and equips it if its slot is free. Returns why it failed, or null.</summary>
         string? GrantArtifact(string templateId, string source);
+
+        /// <summary>Makes the player own a leveled trait at 0 XP. Returns why it failed, or null.</summary>
+        string? GrantLeveledTrait(string traitId);
 
         /// <summary>Sets the camp purpose. Returns why it failed, or null.</summary>
         string? ChoosePurpose(string purposeId);
@@ -439,6 +445,11 @@ namespace LOA.Systems.Starts
             foreach (var artifact in choice.Artifacts)
             {
                 Report(problems, "artifact " + artifact, () => actions.GrantArtifact(artifact, source));
+            }
+
+            foreach (var trait in choice.LeveledTraits)
+            {
+                Report(problems, "leveled trait " + trait, () => actions.GrantLeveledTrait(trait));
             }
 
             var template = choice.Template;

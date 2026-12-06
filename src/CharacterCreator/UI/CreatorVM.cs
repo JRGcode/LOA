@@ -20,7 +20,8 @@ namespace CharacterCreator.UI
     /// The creator's one screen, laid out after CK3's character designer: who the hero is on the left (name, clan and
     /// banner, culture, sex, age, outfit, start town, the appearance and banner editors, then any mod's panels), the
     /// hero in the middle, and what they start with on the right (culture, attributes and skills with plus and minus
-    /// buttons, traits). Bound by GUI/Prefabs/CharacterCreatorScreen.xml. Checked against refs/1.5.7:
+    /// buttons, traits, with a "+" that slides out a blade of traits to take when a mod offers them, as CK3's designer
+    /// does). Bound by GUI/Prefabs/CharacterCreatorScreen.xml. Checked against refs/1.5.7:
     /// HeroViewModel.FillFrom, BannerImageIdentifierVM, CharacterCreationCultureVM (the culture's name, description and
     /// feats), CampaignUIHelper.IsStringApplicableForHeroName and the skill icon path, Skills.All, Attributes.All,
     /// SkillObject.Attributes, HeroDeveloper.GetFocus, DefaultTraits.Personality, SelectorVM, Settlement.All,
@@ -51,6 +52,15 @@ namespace CharacterCreator.UI
         private MBBindingList<CreatorPanelVM> _panels = new MBBindingList<CreatorPanelVM>();
         private MBBindingList<CreatorLineVM> _cultureLines = new MBBindingList<CreatorLineVM>();
         private MBBindingList<CreatorLineVM> _lines = new MBBindingList<CreatorLineVM>();
+        private MBBindingList<CreatorLineVM> _summaryLines = new MBBindingList<CreatorLineVM>();
+        private MBBindingList<CreatorOptionVM> _traitOptions = new MBBindingList<CreatorOptionVM>();
+        private MBBindingList<CreatorOptionVM> _pickedTraits = new MBBindingList<CreatorOptionVM>();
+        private string _personalityText = string.Empty;
+        private bool _hasPersonalityText;
+        private bool _hasPickedTraits;
+        private bool _hasTraitPicker;
+        private bool _hasNoTraitOptions;
+        private bool _isTraitBladeOpen;
         private MBBindingList<CreatorTownVM> _towns = new MBBindingList<CreatorTownVM>();
         private bool _canBegin = true;
         private string _blockText = string.Empty;
@@ -91,6 +101,11 @@ namespace CharacterCreator.UI
         [DataSourceProperty] public string TownSearchLabel => CreatorTexts.TownSearch;
         [DataSourceProperty] public string NoTownsText => CreatorTexts.NoTowns;
         [DataSourceProperty] public string CloseText => CreatorTexts.Close;
+        [DataSourceProperty] public string TraitsText => CreatorTexts.Traits;
+        [DataSourceProperty] public string TraitBladeTitleText => CreatorTexts.TraitBladeTitle;
+        [DataSourceProperty] public string TraitBladeHintText => CreatorTexts.TraitBladeHint;
+        [DataSourceProperty] public string NoTraitOptionsText => CreatorTexts.NoTraitOptions;
+        [DataSourceProperty] public HintViewModel AddTraitHint { get; } = MakeHint(CreatorTexts.AddTraitHint);
         [DataSourceProperty] public HintViewModel NameHint { get; } = MakeHint(CreatorTexts.NameHint);
         [DataSourceProperty] public HintViewModel ClanHint { get; } = MakeHint(CreatorTexts.ClanHint);
         [DataSourceProperty] public HintViewModel CultureHint { get; } = MakeHint(CreatorTexts.CultureHint);
@@ -147,6 +162,28 @@ namespace CharacterCreator.UI
         [DataSourceProperty] public MBBindingList<CreatorLineVM> CultureLines { get => _cultureLines; set => Set(ref _cultureLines, value, nameof(CultureLines)); }
         [DataSourceProperty] public MBBindingList<CreatorAttributeVM> Attributes { get; } = new MBBindingList<CreatorAttributeVM>();
         [DataSourceProperty] public MBBindingList<CreatorLineVM> Lines { get => _lines; set => Set(ref _lines, value, nameof(Lines)); }
+
+        /// <summary>Each mod's summary, drawn under the traits.</summary>
+        [DataSourceProperty] public MBBindingList<CreatorLineVM> SummaryLines { get => _summaryLines; set => Set(ref _summaryLines, value, nameof(SummaryLines)); }
+
+        /// <summary>The hero's personality traits (Mercy, Valor...), or "None yet" when there are none and no trait is picked.</summary>
+        [DataSourceProperty] public string PersonalityText { get => _personalityText; set => Set(ref _personalityText, value, nameof(PersonalityText)); }
+        [DataSourceProperty] public bool HasPersonalityText { get => _hasPersonalityText; set => Set(ref _hasPersonalityText, value, nameof(HasPersonalityText)); }
+
+        /// <summary>The traits taken from the blade, as icons under the Traits heading. Clicking one gives it back.</summary>
+        [DataSourceProperty] public MBBindingList<CreatorOptionVM> PickedTraits { get => _pickedTraits; set => Set(ref _pickedTraits, value, nameof(PickedTraits)); }
+        [DataSourceProperty] public bool HasPickedTraits { get => _hasPickedTraits; set => Set(ref _hasPickedTraits, value, nameof(HasPickedTraits)); }
+
+        /// <summary>Every trait on offer, in the blade.</summary>
+        [DataSourceProperty] public MBBindingList<CreatorOptionVM> TraitOptions { get => _traitOptions; set => Set(ref _traitOptions, value, nameof(TraitOptions)); }
+        [DataSourceProperty] public bool HasNoTraitOptions { get => _hasNoTraitOptions; set => Set(ref _hasNoTraitOptions, value, nameof(HasNoTraitOptions)); }
+
+        /// <summary>True when a mod offers traits: the "+" by the Traits heading shows.</summary>
+        [DataSourceProperty] public bool HasTraitPicker { get => _hasTraitPicker; set => Set(ref _hasTraitPicker, value, nameof(HasTraitPicker)); }
+        [DataSourceProperty] public bool IsTraitBladeOpen { get => _isTraitBladeOpen; set => Set(ref _isTraitBladeOpen, value, nameof(IsTraitBladeOpen)); }
+
+        /// <summary>The town picker or the trait blade is open, so Escape closes it first.</summary>
+        public bool HasOverlay => IsTownPickerOpen || IsTraitBladeOpen;
         [DataSourceProperty] public MBBindingList<CreatorTownVM> Towns { get => _towns; set => Set(ref _towns, value, nameof(Towns)); }
         [DataSourceProperty] public bool CanBegin { get => _canBegin; set => Set(ref _canBegin, value, nameof(CanBegin)); }
         [DataSourceProperty] public string BlockText { get => _blockText; set => Set(ref _blockText, value, nameof(BlockText)); }
@@ -208,6 +245,8 @@ namespace CharacterCreator.UI
                 RefreshCultureLines();
                 RefreshStats();
                 RefreshLines();
+                RefreshTraits();
+                RefreshSummary();
                 RefreshBlock();
             });
         }
@@ -223,16 +262,22 @@ namespace CharacterCreator.UI
             }
         }
 
-        /// <summary>Escape closes the town picker first. True when it did.</summary>
+        /// <summary>Escape closes the town picker, else the trait blade. True when it closed one.</summary>
         public bool CloseOverlay()
         {
-            if (!IsTownPickerOpen)
+            if (IsTownPickerOpen)
             {
-                return false;
+                IsTownPickerOpen = false;
+                return true;
             }
 
-            IsTownPickerOpen = false;
-            return true;
+            if (IsTraitBladeOpen)
+            {
+                IsTraitBladeOpen = false;
+                return true;
+            }
+
+            return false;
         }
 
         public void ExecutePreviousCulture() => Change(() => _session.CycleCulture(-1));
@@ -273,6 +318,11 @@ namespace CharacterCreator.UI
         }
 
         public void ExecuteCloseTownPicker() => IsTownPickerOpen = false;
+
+        /// <summary>The "+" by the Traits heading: opens the blade, or shuts it if open.</summary>
+        public void ExecuteToggleTraitBlade() => IsTraitBladeOpen = HasTraitPicker && !IsTraitBladeOpen;
+
+        public void ExecuteCloseTraitBlade() => IsTraitBladeOpen = false;
 
         private void Change(Action action)
         {
@@ -479,7 +529,6 @@ namespace CharacterCreator.UI
         {
             var lines = new MBBindingList<CreatorLineVM>();
             var stats = _session.Stats;
-            var hero = TaleWorlds.CampaignSystem.Hero.MainHero;
 
             lines.Add(new CreatorLineVM(CreatorTexts.FreePoints(stats.FreeFocus, stats.FreeAttributes, stats.FreeSteps * stats.Rates.SkillStep), isHeader: false));
             if (_session.StatPanel != null)
@@ -499,20 +548,60 @@ namespace CharacterCreator.UI
                 lines.Add(new CreatorLineVM(CreatorText.Bad(CreatorTexts.UnusedLevels(stats.UnusedSkillLevels)), isHeader: false));
             }
 
-            lines.Add(new CreatorLineVM(CreatorTexts.Traits, isHeader: true));
-            var traits = new List<string>();
+            Lines = lines;
+        }
+
+        /// <summary>The Traits block: personality traits as text, then the picked traits as icons, and the blade's list.</summary>
+        private void RefreshTraits()
+        {
+            var hero = TaleWorlds.CampaignSystem.Hero.MainHero;
+            var personality = new List<string>();
             foreach (var trait in DefaultTraits.Personality)
             {
-                var level = hero.GetTraitLevel(trait);
+                var level = hero?.GetTraitLevel(trait) ?? 0;
                 if (level != 0)
                 {
                     var text = trait.Name + " " + (level > 0 ? "+" : string.Empty) + Number(level);
-                    traits.Add(level > 0 ? CreatorText.Good(text) : CreatorText.Bad(text));
+                    personality.Add(level > 0 ? CreatorText.Good(text) : CreatorText.Bad(text));
                 }
             }
 
-            lines.Add(new CreatorLineVM(traits.Count == 0 ? CreatorTexts.NoTraits : string.Join("   ", traits), isHeader: false));
+            var options = new MBBindingList<CreatorOptionVM>();
+            var picked = new MBBindingList<CreatorOptionVM>();
+            if (_session.HasTraits)
+            {
+                foreach (var (panel, option) in _session.TraitOptions())
+                {
+                    var optionId = option.Id;
+                    void Toggle() => Change(() => _session.ToggleTrait(panel, optionId));
+                    options.Add(new CreatorOptionVM(option, Toggle));
+                    if (option.IsSelected)
+                    {
+                        var hint = string.IsNullOrEmpty(option.Hint) ? CreatorTexts.RemoveTraitHint : option.Hint + "\n\n" + CreatorTexts.RemoveTraitHint;
+                        picked.Add(new CreatorOptionVM(new CreatorOption(option.Id, option.Text, option.CostText, hint, true, true,
+                            option.Label, option.Sprite, option.CharacterId, option.ImagePath), Toggle));
+                    }
+                }
+            }
 
+            // The "+" shows only when some panel offers a trait now (LOA offers none with its trait bonuses off).
+            HasTraitPicker = options.Count > 0;
+            if (!HasTraitPicker)
+            {
+                IsTraitBladeOpen = false;
+            }
+
+            TraitOptions = options;
+            PickedTraits = picked;
+            HasNoTraitOptions = options.Count == 0;
+            HasPickedTraits = picked.Count > 0;
+            PersonalityText = personality.Count > 0 ? string.Join("   ", personality) : picked.Count == 0 ? CreatorTexts.NoTraits : string.Empty;
+            HasPersonalityText = PersonalityText.Length > 0;
+        }
+
+        private void RefreshSummary()
+        {
+            var lines = new MBBindingList<CreatorLineVM>();
             foreach (var panel in _session.Panels)
             {
                 try
@@ -533,7 +622,7 @@ namespace CharacterCreator.UI
                 }
             }
 
-            Lines = lines;
+            SummaryLines = lines;
         }
 
         private void RefreshBlock()

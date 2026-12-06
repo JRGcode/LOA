@@ -22,6 +22,11 @@ namespace CharacterCreator.UI
         public static string Attributes => T("{=cc_attributes}Attributes and skills");
         public static string Traits => T("{=cc_traits}Traits");
         public static string NoTraits => T("{=cc_no_traits}None yet");
+        public static string AddTraitHint => T("{=cc_add_trait_hint}Add a trait");
+        public static string TraitBladeTitle => T("{=cc_trait_blade_title}Add a trait");
+        public static string TraitBladeHint => T("{=cc_trait_blade_hint}Click a trait to take it, and again to give it back.");
+        public static string NoTraitOptions => T("{=cc_no_trait_options}No traits to choose from.");
+        public static string RemoveTraitHint => T("{=cc_remove_trait_hint}Click to give this trait back");
         public static string AppearanceHint => T("{=cc_appearance_hint}Open the face and body editor");
         public static string BannerHint => T("{=cc_banner_hint}Open the banner editor");
         public static string CultureHint => T("{=cc_culture_hint}Your people: your face, your clan's name, where you start and the culture's bonuses");

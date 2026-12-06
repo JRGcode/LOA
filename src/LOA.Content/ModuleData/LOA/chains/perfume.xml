@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Chains>
   <Chain id="loa:captains_perfume" journalTitle="{=loa_perfume_journal_title}A Captain's Perfume"
-         journalText="{=loa_perfume_journal_text}You have put a perfumer to work on a blend for the road.">
+         journalText="{=loa_perfume_journal_text}You have put a perfumer to work on a blend for the road."
+         repeatable="true">
     <Entry type="event_option" event="loa:scent_of_the_road" option="premium" />
     <Entry type="event_option" event="loa:scent_of_the_road" option="ordinary" />
 

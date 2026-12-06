@@ -39,6 +39,11 @@ namespace LOA.Tests
 
         public bool SettlementExists(string settlementId) => Stats.ContainsKey(settlementId);
 
+        /// <summary>Each town's culture, for TownCultureId.</summary>
+        public Dictionary<string, string> TownCultures { get; } = new Dictionary<string, string>();
+
+        public string? TownCultureId(string settlementId) => TownCultures.TryGetValue(settlementId, out var culture) ? culture : null;
+
         public bool TryGetStat(string settlementId, SettlementStat stat, out float value)
         {
             value = 0;
@@ -85,6 +90,37 @@ namespace LOA.Tests
             Power[heroId] = Math.Max(0, Power[heroId] + amount);
             return true;
         }
+
+        /// <summary>Which clan holds each town or castle. Villages aren't here: they have no owner of their own.</summary>
+        public Dictionary<string, string> Owners { get; } = new Dictionary<string, string> { ["town_a"] = "clan_town" };
+
+        public Dictionary<string, string> ClanLeaders { get; } = new Dictionary<string, string>();
+
+        public HashSet<string> Besieged { get; } = new HashSet<string>();
+
+        /// <summary>A hero's clan, for ChangeOwner; tests point it at the FakeWorld.</summary>
+        public Func<string, string?> HeroClan { get; set; } = _ => null;
+
+        public string? OwnerClanId(string settlementId) => Owners.TryGetValue(settlementId, out var clan) ? clan : null;
+
+        public string? ClanLeaderId(string clanId) => ClanLeaders.TryGetValue(clanId, out var hero) ? hero : null;
+
+        public bool ChangeOwner(string settlementId, string heroId, out string reason)
+        {
+            var clan = HeroClan(heroId);
+            reason = !Owners.ContainsKey(settlementId) ? "not a town or castle"
+                : clan == null ? "no clan"
+                : Owners[settlementId] == clan ? "already holds it"
+                : Besieged.Contains(settlementId) ? "under siege"
+                : string.Empty;
+            if (reason.Length > 0)
+            {
+                return false;
+            }
+
+            Owners[settlementId] = clan!;
+            return true;
+        }
     }
 
     public class SettlementScriptTests
@@ -104,6 +140,18 @@ namespace LOA.Tests
         private bool Passes(string xml) => _kit.Check(xml, Context()).Passed;
 
         [Fact]
+        public void TownCultureUsesTheSettlementScopeAndRequiresATown()
+        {
+            _settlements.TownCultures["town_a"] = "aserai";
+            _kit.World.Cultures["main_hero"] = "vlandia";
+            Assert.True(Passes("<Condition type=\"town_culture_is\" value=\"culture:aserai\"/>"));
+            Assert.True(Passes("<Condition type=\"town_culture_is\" value=\"aserai\"/>"));
+            Assert.False(Passes("<Condition type=\"town_culture_is\" value=\"vlandia\"/>"));
+            Assert.False(Passes("<Condition type=\"town_culture_is\" value=\"aserai\" settlement=\"scope:target\"/>"));
+            Assert.False(_kit.Check("<Condition type=\"town_culture_is\" value=\"aserai\"/>", Context("missing")).Passed);
+        }
+
+        [Fact]
         public void SettlementStatComparesBelowOrAtLeast()
         {
             Assert.True(Passes("<Condition type=\"settlement_stat\" stat=\"security\" below=\"40\"/>"));
@@ -115,6 +163,7 @@ namespace LOA.Tests
 
         [Theory]
         [InlineData("<Condition type=\"settlement_stat\" stat=\"security\"/>", "one of below or at_least")]
+        [InlineData("<Condition type=\"town_culture_is\" value=\"culture:\"/>", "needs a culture ID")]
         [InlineData("<Condition type=\"settlement_stat\" stat=\"security\" below=\"1\" at_least=\"2\"/>", "one of below or at_least")]
         [InlineData("<Condition type=\"settlement_stat\" stat=\"wealth\" below=\"1\"/>", "must be security")]
         [InlineData("<Condition type=\"bandits_near\" at_least=\"0\"/>", "at_least must be 1")]
@@ -185,6 +234,118 @@ namespace LOA.Tests
 
             context.SetScope("giver", "lord_1");
             Assert.False(_kit.Effect("<Effect type=\"change_power\" value=\"20\" scope=\"giver\"/>")!.Apply(context).Applied);
+        }
+    }
+
+    public class SettlementOwnerScriptTests
+    {
+        private readonly ScriptTestKit _kit = new ScriptTestKit();
+        private readonly FakeSettlementWorld _settlements = new FakeSettlementWorld();
+
+        public SettlementOwnerScriptTests()
+        {
+            _settlements.HeroClan = _kit.World.GetClanId;
+            _kit.World.Clans["main_hero"] = "player_clan";
+            _kit.World.Heroes.Add("jarl");
+            _kit.World.Clans["jarl"] = "clan_jarl";
+            _kit.World.Heroes.Add("notable");
+            _kit.World.Heroes.Add("lord_b");
+            _kit.World.Clans["lord_b"] = "clan_b";
+            _settlements.ClanLeaders["clan_b"] = "lord_b";
+            _settlements.Stats["castle_x"] = new Dictionary<SettlementStat, float>();
+            _settlements.Owners["castle_x"] = "clan_b";
+        }
+
+        private ScriptContext Context()
+        {
+            var context = _kit.Context();
+            context.Settlements = _settlements;
+            context.SetSettlementScope("town", "town_a");
+            context.SetSettlementScope("castle", "castle_x");
+            context.SetSettlementScope("target", "village_1");
+            context.SetScope("jarl", "jarl");
+            context.SetScope("notable", "notable");
+            return context;
+        }
+
+        private EffectResult Apply(string xml) =>
+            (_kit.Effect(xml) ?? throw new InvalidOperationException(string.Join("; ", _kit.Issues))).Apply(Context());
+
+        [Fact]
+        public void WithNoOwnerNamedTheSettlementGoesToThePlayer()
+        {
+            var result = Apply("<Effect type=\"change_settlement_owner\"/>");
+
+            Assert.True(result.Applied, result.Message);
+            Assert.Equal("player_clan", _settlements.Owners["town_a"]);
+        }
+
+        [Fact]
+        public void ItGoesToTheScopedHerosClanOrAClansLeader()
+        {
+            Assert.True(Apply("<Effect type=\"change_settlement_owner\" scope=\"jarl\"/>").Applied);
+            Assert.Equal("clan_jarl", _settlements.Owners["town_a"]);
+
+            Assert.True(Apply("<Effect type=\"change_settlement_owner\" clan=\"clan:clan_b\"/>").Applied);
+            Assert.Equal("clan_b", _settlements.Owners["town_a"]);
+        }
+
+        [Fact]
+        public void ItIsSkippedWhenNoOneCanTakeIt()
+        {
+            Assert.Contains("no clan", Apply("<Effect type=\"change_settlement_owner\" scope=\"notable\"/>").Message);
+            Assert.Contains("has no leader", Apply("<Effect type=\"change_settlement_owner\" clan=\"clan_gone\"/>").Message);
+            Assert.Contains("already holds", Apply("<Effect type=\"change_settlement_owner\" settlement=\"castle\" clan=\"clan_b\"/>").Message);
+            Assert.Contains("not a town or castle", Apply("<Effect type=\"change_settlement_owner\" settlement=\"target\"/>").Message);
+            Assert.Contains("is not set here", Apply("<Effect type=\"change_settlement_owner\" settlement=\"elsewhere\"/>").Message);
+            Assert.Contains("NPC adventurers are not set up", Apply("<Effect type=\"change_settlement_owner\" adventurer=\"a:aldric\"/>").Message);
+            _settlements.Besieged.Add("town_a");
+            Assert.False(Apply("<Effect type=\"change_settlement_owner\"/>").Applied);
+            Assert.Equal("clan_town", _settlements.Owners["town_a"]);
+        }
+
+        [Fact]
+        public void SettlementOwnerIsComparesTheOwnersClan()
+        {
+            var context = Context();
+            Assert.True(_kit.Check("<Condition type=\"settlement_owner_is\" settlement=\"castle\" clan=\"clan_b\"/>", context).Passed);
+            Assert.True(_kit.Check("<Condition type=\"settlement_owner_is\" settlement=\"castle\" clan=\"clan:clan_b\"/>", context).Passed);
+            Assert.False(_kit.Check("<Condition type=\"settlement_owner_is\" settlement=\"castle\"/>", context).Passed);
+            Assert.False(_kit.Check("<Condition type=\"settlement_owner_is\" settlement=\"target\"/>", context).Passed);
+
+            _kit.Effect("<Effect type=\"change_settlement_owner\" settlement=\"castle\"/>")!.Apply(context);
+            Assert.True(_kit.Check("<Condition type=\"settlement_owner_is\" settlement=\"castle\"/>", context).Passed);
+            Assert.True(_kit.Check("<Not><Condition type=\"settlement_owner_is\" settlement=\"castle\" scope=\"jarl\"/></Not>", context).Passed);
+        }
+
+        [Theory]
+        [InlineData("<Effect type=\"change_settlement_owner\" scope=\"jarl\" clan=\"clan_b\"/>", "only one of scope, clan or adventurer")]
+        [InlineData("<Condition type=\"settlement_owner_is\" clan=\"clan_b\" adventurer=\"a:x\"/>", "only one of scope, clan or adventurer")]
+        [InlineData("<Effect type=\"change_settlement_owner\" clan=\"clan:\"/>", "clan is empty")]
+        public void BadOwnerScriptsAreRejected(string xml, string message)
+        {
+            var parsed = xml.StartsWith("<Condition", StringComparison.Ordinal) ? (object?)_kit.Condition(xml) : _kit.Effect(xml);
+
+            Assert.Null(parsed);
+            Assert.Contains(_kit.Issues, i => i.Message.Contains(message));
+        }
+
+        [Fact]
+        public void TooltipsNameTheTownAndTheNewOwner()
+        {
+            var context = Context();
+            var mine = ((IDescribedScript)_kit.Effect("<Effect type=\"change_settlement_owner\" settlement=\"castle\"/>")!).Describe(context)!;
+            Assert.True(mine.IsGood);
+            Assert.Equal("@town:castle", mine.Variables["TOWN"]);
+            Assert.Equal("castle becomes yours", mine.Plain());
+
+            var theirs = ((IDescribedScript)_kit.Effect("<Effect type=\"change_settlement_owner\" adventurer=\"a:wolves\"/>")!).Describe(context)!;
+            Assert.False(theirs.IsGood);
+            Assert.Equal("@company:a:wolves", theirs.Variables["OWNER"]);
+
+            var condition = _kit.Condition("<Condition type=\"settlement_owner_is\" clan=\"clan_b\"/>")!;
+            Assert.Equal("Needs town held by clan_b", ((IDescribedScript)condition).Describe(context)!.Plain());
+            Assert.Equal("Needs town not held by clan_b", ((IDescribedNegation)condition).DescribeNegation().Plain());
         }
     }
 
