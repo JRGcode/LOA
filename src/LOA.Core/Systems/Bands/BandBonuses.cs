@@ -1,71 +1,69 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using LOA.Services.Modifiers;
 
 namespace LOA.Systems.Bands
 {
-    /// <summary>One bonus that bears on a band: a modifier on a band stat, with the icon the camp screen shows for it.</summary>
     public sealed class BandBonus
     {
-        public BandBonus(Modifier modifier, string icon, bool isGood)
+        public BandBonus(string stat, string icon, ModifierKind kind, float value, bool higherIsBetter, IReadOnlyList<Modifier> sources)
         {
-            Modifier = modifier;
+            Stat = stat;
             Icon = icon;
-            IsGood = isGood;
+            Kind = kind;
+            Value = value;
+            IsGood = (value > 0f) == higherIsBetter;
+            Sources = sources;
         }
 
-        public Modifier Modifier { get; }
-
-        /// <summary>A vanilla sprite name, e.g. "General\\Icons\\Party@2x".</summary>
+        public string Stat { get; }
         public string Icon { get; }
-
-        /// <summary>True if the bonus helps the player (a lower price, a higher cap).</summary>
+        public ModifierKind Kind { get; }
+        public float Value { get; }
         public bool IsGood { get; }
+        public IReadOnlyList<Modifier> Sources { get; }
 
-        /// <summary>The value as the screen shows it: "+1" or "-10%".</summary>
-        public string ValueText => Modifier.Kind == ModifierKind.Percent
-            ? (Modifier.Value * 100f).ToString("+0;-0;0") + "%"
-            : Modifier.Value.ToString("+0.##;-0.##;0");
+        public string ValueText => Format(Kind, Value);
+
+        internal static string Format(ModifierKind kind, float value) => kind == ModifierKind.Percent
+            ? (value * 100f).ToString("+0.##;-0.##;0") + "%"
+            : value.ToString("+0.##;-0.##;0");
     }
 
-    /// <summary>
-    /// U01: the bonuses the camp screen lists under each band. Every modifier on a stat that bears on bands, from
-    /// the modifier service, so the list and the tooltips always agree. There are no per-troop-type stats yet, so
-    /// each band shows the same company-wide list (design doc comment, U01).
-    /// </summary>
+    /// <summary>The troop-class bonuses that apply to this band's troop, with the modifier stack's totals and sources.</summary>
     public static class BandBonuses
     {
-        /// <summary>The stats, in the order shown, their icons, and whether a higher value helps.</summary>
-        public static readonly IReadOnlyList<(string Stat, string Icon, bool HigherIsBetter)> Stats = new[]
+        private static readonly (TroopStat Family, string Icon, bool HigherIsBetter)[] Families =
         {
-            (StatKeys.BandUnitCap, "General\\Icons\\Party@2x", true),
-            (StatKeys.BandRefillCost, "General\\Icons\\TroopCost@2x", false),
-            (StatKeys.BandGrowCost, "General\\Icons\\PartyCost@2x", false),
-            (StatKeys.PartyHealing, "General\\Icons\\Health@2x", true),
-            (StatKeys.BattleDeaths, "General\\Icons\\Health_Sick@2x", false),
-            // Batch 3: the combat stats that replace troop experience, every kind listed so each bonus has a tooltip.
-            (StatKeys.TroopDamage, "General\\Icons\\Party@2x", true),
-            (StatKeys.TroopDamageInfantry, "General\\Icons\\Party@2x", true),
-            (StatKeys.TroopDamageArchers, "General\\Icons\\Party@2x", true),
-            (StatKeys.TroopDamageCavalry, "General\\Icons\\Party@2x", true),
-            (StatKeys.TroopDamageHorseArchers, "General\\Icons\\Party@2x", true),
-            (StatKeys.TroopDamageVeterans, "General\\Icons\\Party@2x", true),
-            (StatKeys.TroopDamageTaken, "General\\Icons\\Health@2x", false),
-            (StatKeys.TroopDamageTakenInfantry, "General\\Icons\\Health@2x", false),
-            (StatKeys.TroopDamageTakenArchers, "General\\Icons\\Health@2x", false),
-            (StatKeys.TroopDamageTakenCavalry, "General\\Icons\\Health@2x", false),
-            (StatKeys.TroopDamageTakenHorseArchers, "General\\Icons\\Health@2x", false),
-            (StatKeys.TroopDamageTakenVeterans, "General\\Icons\\Health@2x", false),
+            (TroopStat.Damage, @"General\Icons\Party@2x", true),
+            (TroopStat.DamageTaken, @"General\Icons\Health@2x", false),
+            (TroopStat.HitPoints, @"General\Icons\Health@2x", true),
+            (TroopStat.BattleDeaths, @"General\Icons\Health_Sick@2x", false),
+            (TroopStat.BattleXp, @"General\Icons\Party@2x", true),
         };
 
-        public static IReadOnlyList<BandBonus> For(ModifierService modifiers)
+        public static IReadOnlyList<BandBonus> For(ModifierService modifiers, TroopInfo? troop)
         {
-            var list = new List<BandBonus>();
-            foreach (var (stat, icon, higherIsBetter) in Stats)
+            if (troop == null)
             {
-                foreach (var modifier in modifiers.Calculate(stat).Modifiers.Where(m => m.Value != 0f))
+                return Array.Empty<BandBonus>();
+            }
+
+            var list = new List<BandBonus>();
+            foreach (var (family, icon, higherIsBetter) in Families)
+            {
+                foreach (var stat in StatKeys.TroopClassKeys(family, troop.IsMounted, troop.IsRanged, troop.Tier))
                 {
-                    list.Add(new BandBonus(modifier, icon, modifier.Value > 0f == higherIsBetter));
+                    var breakdown = modifiers.Calculate(stat);
+                    foreach (var group in breakdown.Modifiers.Where(m => m.Value != 0f).GroupBy(m => m.Kind))
+                    {
+                        var value = group.Key == ModifierKind.Percent ? breakdown.PercentTotal : breakdown.FlatTotal;
+                        if (Math.Abs(value) > 0.00001f)
+                        {
+                            list.Add(new BandBonus(stat, icon, group.Key, value, higherIsBetter, group.ToList()));
+                        }
+                    }
                 }
             }
 

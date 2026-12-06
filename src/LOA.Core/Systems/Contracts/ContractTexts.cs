@@ -109,6 +109,7 @@ namespace LOA.Systems.Contracts
                 case ContractType.War: return WarGoalName(template!.Goal);
                 case ContractType.Transport: return new TextObject("{=loa_contract_quest_task_name_transport}Goods delivered");
                 case ContractType.Vip: return new TextObject("{=loa_contract_quest_task_name_vip}Arrived safely");
+                case ContractType.Task: return new TextObject("{=loa_contract_quest_task_name_task}Matter settled");
                 default: return new TextObject("{=loa_contract_quest_task}Parties beaten");
             }
         }
@@ -146,6 +147,10 @@ namespace LOA.Systems.Contracts
                 ? new TextObject("{=loa_contract_quest_task_missive}Find {LORD} and hand over {GIVER}'s missive in person.")
                     .SetTextVariable("LORD", HeroName(contract.TargetId))
                     .SetTextVariable("GIVER", HeroName(contract.GiverId))
+            : template?.Type == ContractType.Task
+                ? new TextObject("{=loa_contract_quest_task_task}Settle {GIVER}'s matter in {TOWN}. It comes to a head while you are in the town.")
+                    .SetTextVariable("GIVER", HeroName(contract.GiverId))
+                    .SetTextVariable("TOWN", SettlementName(contract.TownId))
             : template?.Type == ContractType.Deliver
                 ? new TextObject("{=loa_contract_quest_task_deliver}Bring {AMOUNT} {ITEM} to {GIVER} in {TOWN}, and hand them over from the town menu.")
                     .SetTextVariable("AMOUNT", contract.Parties)
@@ -178,6 +183,8 @@ namespace LOA.Systems.Contracts
                 ? new TextObject("{=loa_contract_offer_line_war}{GIVER}: {TITLE} (tier {TIER}, against {TARGET}, {DANGER})")
                     .SetTextVariable("TARGET", TargetName(quote.Template, offer.TargetId))
                     .SetTextVariable("DANGER", Danger(quote.Danger))
+            : quote.Template.Type == ContractType.Task
+                ? new TextObject("{=loa_contract_offer_line_task}{GIVER}: {TITLE} (tier {TIER}, town dilemma)")
             : quote.Template.Type == ContractType.Deliver
                 ? new TextObject("{=loa_contract_offer_line_deliver}{GIVER}: {TITLE} (tier {TIER}, {HAVE} of {AMOUNT} carried)")
                     .SetTextVariable("HAVE", quote.Have)
@@ -216,6 +223,11 @@ namespace LOA.Systems.Contracts
             text.Append('\n').Append(new TextObject("{=loa_contract_offer_days}Time: {DAYS} days.")
                 .SetTextVariable("DAYS", quote.Template.Days.ToString("0.#", CultureInfo.InvariantCulture)));
             text.Append('\n').Append(DangerLine(offer, quote));
+            if (quote.AboveRenown)
+            {
+                text.Append('\n').Append(new TextObject("{=loa_contract_offer_beyond_renown}Beyond your renown: word of your name brought this work early. It pays well, and it is far more dangerous than you are used to.").ToString());
+            }
+
             var rule = RuleLine(offer, quote);
             if (rule != null)
             {
@@ -239,15 +251,18 @@ namespace LOA.Systems.Contracts
                 case ContractType.War: return new TextObject("{=loa_contract_type_war}Mercenary work: {GOAL}").SetTextVariable("GOAL", WarGoalName(template.Goal));
                 case ContractType.Transport: return new TextObject("{=loa_contract_type_transport}Transport");
                 case ContractType.Vip: return new TextObject("{=loa_contract_type_vip}Personal escort");
+                case ContractType.Task: return new TextObject("{=loa_contract_type_task}Town dilemma");
                 default: return new TextObject("{=loa_contract_type_beat}Hunt");
             }
         }
 
         /// <summary>"Caravan escort · Danger: Moderate · 12 days".</summary>
         public static string BoardTypeLine(ContractQuote quote) =>
-            new TextObject("{=loa_contract_board_type_line}{TYPE}  ·  Danger: {DANGER}  ·  {DAYS} days")
+            (quote.Template.Type == ContractType.Task
+                ? new TextObject("{=loa_contract_board_task_line}{TYPE}  ·  {DAYS} days")
+                : new TextObject("{=loa_contract_board_type_line}{TYPE}  ·  Danger: {DANGER}  ·  {DAYS} days")
+                    .SetTextVariable("DANGER", Danger(quote.Danger)))
                 .SetTextVariable("TYPE", TypeName(quote.Template))
-                .SetTextVariable("DANGER", Danger(quote.Danger))
                 .SetTextVariable("DAYS", quote.Template.Days.ToString("0.#", CultureInfo.InvariantCulture))
                 .ToString();
 
@@ -268,7 +283,9 @@ namespace LOA.Systems.Contracts
 
             if (quote.AddsCrime)
             {
-                text.Append("\n\n").Append(new TextObject("{=loa_contract_board_criminal_acceptance}Accepting this work raises your crime rating with the faction that governs {TOWN}.")
+                text.Append("\n\n").Append(new TextObject(template.Type == ContractType.Task
+                    ? "{=loa_contract_board_criminal_attempt}Attempting this job raises your crime rating with the faction that governs {TOWN}."
+                    : "{=loa_contract_board_criminal_acceptance}Accepting this work raises your crime rating with the faction that governs {TOWN}.")
                     .SetTextVariable("TOWN", SettlementName(offer.TownId)));
             }
 
@@ -364,6 +381,8 @@ namespace LOA.Systems.Contracts
                     return new TextObject("{=loa_contract_offer_escort_rule}Fails if the caravan is lost or arrives without you.");
                 case ContractType.Vip:
                     return new TextObject("{=loa_contract_offer_vip_rule}Fails if your charge is captured or leaves your party.");
+                case ContractType.Task:
+                    return new TextObject("{=loa_contract_offer_task_rule}An unsuccessful check fails the job. Declining at the meeting ends it without penalty.");
                 default:
                     return null;
             }
@@ -390,6 +409,11 @@ namespace LOA.Systems.Contracts
             {
                 return new TextObject("{=loa_contract_offer_danger_war}{TARGET}'s lords ride with armies.")
                     .SetTextVariable("TARGET", TargetName(template, offer.TargetId));
+            }
+
+            if (template.Type == ContractType.Task)
+            {
+                return new TextObject("{=loa_contract_offer_danger_task}A test of skill, not of arms. If the check goes against you, the contract fails.");
             }
 
             if (!template.BeatsParties)
@@ -453,7 +477,7 @@ namespace LOA.Systems.Contracts
 
         public static TextObject ContractLine(ActiveContract contract, ContractTemplate? template, double now) =>
             (template?.Type == ContractType.Escort || template?.Type == ContractType.Missive || template?.Type == ContractType.Hideout
-                || template?.Type == ContractType.Transport || template?.Type == ContractType.Vip
+                || template?.Type == ContractType.Transport || template?.Type == ContractType.Vip || template?.Type == ContractType.Task
                 ? new TextObject("{=loa_contract_camp_entry_travel}{TITLE}: to {TARGET}, {DAYS} day(s) left.")
                     .SetTextVariable("TARGET", TargetName(template, contract.TargetId))
             : template?.Type == ContractType.Deliver

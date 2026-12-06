@@ -1,0 +1,376 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event id="loa:town_task_where_the_river_went" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
+         art="LOA/LoaArt/event/town_task_where_the_river_went" fallbackArt="LOA/LoaArt/event/washed_out_ford"
+         title="{=loa_contract_town_where_the_river_went_title}Where the River Went"
+         text="{=loa_contract_town_where_the_river_went_text}Floodwater cut a new channel last spring. Both villages swear the old intake belonged to them. {GIVER} has brought a survey stake dug up from the silt and wants you to say what it proves.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="banks" text="{=loa_contract_town_where_the_river_went_banks}Compare the old flood marks and survey stakes."
+            resultText="{=loa_contract_town_where_the_river_went_banks_success}The old waterline runs straight through the stakes. Both delegations recognize the original course and agree to reopen it."
+            failText="{=loa_contract_town_where_the_river_went_banks_failure}The marks you cite came from the last flood. One delegation walks out, leaving the channel blocked.">
+      <Check skill="Scouting" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Scouting" value="450" />
+        <Effect type="add_trait_xp" trait="calculating" value="15" />
+        <Effect type="change_settlement" stat="food" value="5" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="change_settlement" stat="food" value="-3" settlement="town" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="turns" text="{=loa_contract_town_where_the_river_went_turns}Trace both outflows and propose turns at the headgate."
+            resultText="{=loa_contract_town_where_the_river_went_turns_success}You find where each village drew water. The delegates agree to take turns at the gate and reopen the channel together."
+            failText="{=loa_contract_town_where_the_river_went_turns_failure}You missed an overflow ditch. The downstream farmers reject your timetable when they see how little water would reach them.">
+      <Check skill="Scouting" difficulty="75" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Scouting" value="450" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="8" />
+        <Effect type="change_settlement" stat="loyalty" value="1" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:town_task_fire_bell" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
+         art="LOA/LoaArt/event/town_task_fire_bell" fallbackArt="LOA/LoaArt/event/contract_challenge_battle"
+         title="{=loa_contract_town_fire_bell_title}The Fire Bell"
+         text="{=loa_contract_town_fire_bell_text}After a brazier fire trapped a row of traders behind a closed gate, {GIVER} has ordered a drill. On the table is a map of the lanes, wells, and gatehouses.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="lanes" text="{=loa_contract_town_fire_bell_lanes}Assign water crews and keep the narrow lanes clear for evacuation."
+            resultText="{=loa_contract_town_fire_bell_lanes_success}The bucket lines stay out of the crowd. The last stallholder reaches the square while the watch is still ahead of the practice fire."
+            failText="{=loa_contract_town_fire_bell_lanes_failure}Your second bucket line cuts across the escape route. The watch orders the market closed until it can run the drill again.">
+      <Check skill="Tactics" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Tactics" value="450" />
+        <Effect type="add_trait_xp" trait="calculating" value="15" />
+        <Effect type="change_settlement" stat="security" value="3" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="change_settlement" stat="prosperity" value="-4" settlement="town" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="runners" text="{=loa_contract_town_fire_bell_runners}Use bell signals and runners to redirect people as lanes fill."
+            resultText="{=loa_contract_town_fire_bell_runners_success}Every crew hears the signal and responds before the market lanes clog. The watch adopts your signals for the whole ward."
+            failText="{=loa_contract_town_fire_bell_runners_failure}A runner is sent to the wrong gate. The crowd backs up and the captain calls off the drill.">
+      <Check skill="Tactics" difficulty="80" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Tactics" value="450" />
+        <Effect type="add_trait_xp" trait="valor" value="15" />
+        <Effect type="change_settlement" stat="security" value="4" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="change_settlement" stat="prosperity" value="-4" settlement="town" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:town_task_missing_cut" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
+         art="LOA/LoaArt/event/town_task_missing_cut" fallbackArt="LOA/LoaArt/event/contract_challenge_criminal"
+         title="{=loa_contract_town_missing_cut_title}The Missing Cut"
+         text="{=loa_contract_town_missing_cut_text}A fence pushes a wax tablet across the table. The chalk totals are right, but every third entry carries the same nick. {GIVER} wants a name before the next payment comes due.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="expose" text="{=loa_contract_town_missing_cut_expose}Decode the tally and tell the fence who skimmed the share."
+            resultText="{=loa_contract_town_missing_cut_expose_success}The nick marks payments routed through the same broker. The fence gets the missing share back and passes your name to other clients."
+            failText="{=loa_contract_town_missing_cut_expose_failure}You follow the wrong broker. The real skimmer takes the tablet while you make your accusation.">
+      <Check skill="Roguery" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Roguery" value="450" />
+        <Effect type="add_trait_xp" trait="calculating" value="15" />
+        <Effect type="change_relation" scope="giver" value="1" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="change_relation" scope="giver" value="-1" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="silence" text="{=loa_contract_town_missing_cut_silence}Find the skimmer and offer to keep the name to yourself for a cut."
+            resultText="{=loa_contract_town_missing_cut_silence_success}The skimmer pays when you show them the marks you copied. You return with the missing share and keep the name, and a little silver, for yourself."
+            failText="{=loa_contract_town_missing_cut_silence_failure}The skimmer denies everything and tells the fence you were trying to sell a name you could not prove.">
+      <Check skill="Roguery" difficulty="80" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Roguery" value="450" />
+        <Effect type="add_leveled_trait_xp" trait="loa:gallowsbait" value="8" />
+        <Effect type="add_gold" value="120" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="change_relation" scope="giver" value="-2" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:town_task_locked_granary" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
+         art="LOA/LoaArt/event/town_task_locked_granary" fallbackArt="LOA/LoaArt/event/contract_challenge_trade"
+         title="{=loa_contract_town_locked_granary_title}The Locked Granary"
+         text="{=loa_contract_town_locked_granary_text}The ward has two days of flour left. A grain merchant has enough to see it through, but the steward still owes her for the winter. {GIVER} brings her to the bargaining table.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="pledge" text="{=loa_contract_town_locked_granary_pledge}Ask her to release the grain against a public pledge of repayment."
+            resultText="{=loa_contract_town_locked_granary_pledge_success}The steward signs in front of the ward elders. The merchant opens her granary knowing the whole ward heard the promise."
+            failText="{=loa_contract_town_locked_granary_pledge_failure}The steward refuses to put his name to the pledge. The merchant takes back the key and asks everyone to leave.">
+      <Check skill="Charm" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Charm" value="450" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="8" />
+        <Effect type="add_trait_xp" trait="honor" value="12" />
+        <Effect type="change_settlement" stat="food" value="12" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="concession" text="{=loa_contract_town_locked_granary_concession}Offer her priority on the next market stall lease in a private deal."
+            resultText="{=loa_contract_town_locked_granary_concession_success}She agrees to unlock the granary in return for first choice of stalls at the spring market. The ward gets its flour that evening."
+            failText="{=loa_contract_town_locked_granary_concession_failure}She takes the private offer as proof that the town cannot pay. The gates stay shut and she refuses another meeting.">
+      <Check skill="Charm" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Charm" value="450" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="6" />
+        <Effect type="change_settlement" stat="food" value="9" settlement="town" />
+        <Effect type="change_settlement" stat="loyalty" value="-1" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="change_relation" scope="giver" value="-1" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:town_task_unpaid_watch" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
+         art="LOA/LoaArt/event/town_task_unpaid_watch" fallbackArt="LOA/LoaArt/event/contract_challenge_escort"
+         title="{=loa_contract_town_unpaid_watch_title}The Unpaid Watch"
+         text="{=loa_contract_town_unpaid_watch_text}The watch will stand down at sunset unless someone answers for six weeks of unpaid wages. {GIVER} has found just enough volunteers to cover the gates if talks fail.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="back" text="{=loa_contract_town_unpaid_watch_back}Back the crews in public and ask them to hold their posts until payday."
+            resultText="{=loa_contract_town_unpaid_watch_back_success}You get the steward to name a date in front of the whole watch. The crews agree to stay on duty until then."
+            failText="{=loa_contract_town_unpaid_watch_back_failure}The steward refuses to commit. The crews leave their posts at sunset and the ward patrols are cut.">
+      <Check skill="Leadership" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Leadership" value="450" />
+        <Effect type="add_trait_xp" trait="honor" value="15" />
+        <Effect type="change_settlement" stat="security" value="4" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="change_settlement" stat="security" value="-3" settlement="town" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="volunteers" text="{=loa_contract_town_unpaid_watch_volunteers}Rebuild the rota around volunteers and ask each crew to train a relief."
+            resultText="{=loa_contract_town_unpaid_watch_volunteers_success}The volunteers cover the open posts. The watch agrees to train the reliefs while the town sorts out the wages."
+            failText="{=loa_contract_town_unpaid_watch_volunteers_failure}You cannot get enough volunteers for the night rota. The old crews leave and the outer ward goes unpatrolled.">
+      <Check skill="Leadership" difficulty="75" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Leadership" value="450" />
+        <Effect type="add_trait_xp" trait="calculating" value="15" />
+        <Effect type="change_settlement" stat="security" value="2" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="change_settlement" stat="security" value="-3" settlement="town" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:town_task_fair_weight" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
+         art="LOA/LoaArt/event/town_task_fair_weight" fallbackArt="LOA/LoaArt/event/contract_challenge_trade"
+         title="{=loa_contract_town_fair_weight_title}A Fair Weight"
+         text="{=loa_contract_town_fair_weight_text}The watch has impounded a cartload of goods while two guilds argue over their scales. {GIVER} sets both sets of receipts in front of you. Each guild is certain it is owed restitution.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="audit" text="{=loa_contract_town_fair_weight_audit}Test both guilds against the town standard and calculate restitution."
+            resultText="{=loa_contract_town_fair_weight_audit_success}You find that two batches were weighed on the wrong scale. Both guilds accept the correction and the watch releases the goods."
+            failText="{=loa_contract_town_fair_weight_audit_failure}Your audit misses a second set of receipts. The goods stay impounded and the guilds pay only for your time.">
+      <Check skill="Trade" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Trade" value="450" />
+        <Effect type="add_trait_xp" trait="honor" value="15" />
+        <Effect type="change_settlement" stat="prosperity" value="6" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_gold" value="80" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="bond" text="{=loa_contract_town_fair_weight_bond}Broker a bond that lets the goods sell while both sets of books are checked."
+            resultText="{=loa_contract_town_fair_weight_bond_success}The guilds post bonds equal to the disputed value. The watch releases the goods and both sides agree to accept the final tally."
+            failText="{=loa_contract_town_fair_weight_bond_failure}Neither guild will cover the risk under your terms. The goods stay impounded and you receive a small fee for drawing up the bond.">
+      <Check skill="Trade" difficulty="75" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Trade" value="450" />
+        <Effect type="add_trait_xp" trait="calculating" value="15" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="6" />
+        <Effect type="change_settlement" stat="prosperity" value="3" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_gold" value="80" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:town_task_winter_ledger" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
+         art="LOA/LoaArt/event/town_task_winter_ledger" fallbackArt="LOA/LoaArt/event/contract_challenge_trade"
+         title="{=loa_contract_town_winter_ledger_title}The Winter Ledger"
+         text="{=loa_contract_town_winter_ledger_text}One storehouse has to feed three groups until the next grain delivery. {GIVER} shows you the tally and asks which allotments you can defend in front of the ward elders.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="protect" text="{=loa_contract_town_winter_ledger_protect}Protect the refugee allotment and reduce the bakers’ draw by stages."
+            resultText="{=loa_contract_town_winter_ledger_protect_success}The bakers can plan around the schedule and the refugee ward keeps its full share. The elders adopt your ledger."
+            failText="{=loa_contract_town_winter_ledger_protect_failure}The bakers run out ahead of your estimate. An emergency purchase comes out of your fee, although the town pays a little for your work.">
+      <Check skill="Steward" difficulty="75" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Steward" value="450" />
+        <Effect type="add_trait_xp" trait="generosity" value="20" />
+        <Effect type="change_settlement" stat="loyalty" value="2" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_gold" value="90" />
+        <Effect type="change_settlement" stat="food" value="-5" settlement="town" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="reserve" text="{=loa_contract_town_winter_ledger_reserve}Set a reserve for the watch and issue grain to each ward by headcount."
+            resultText="{=loa_contract_town_winter_ledger_reserve_success}The reserve holds and the ward rolls prevent double claims. All three groups make it to the next shipment."
+            failText="{=loa_contract_town_winter_ledger_reserve_failure}The rolls miss people sheltering outside their own wards. The hurried grain purchase leaves you with only a small fee.">
+      <Check skill="Steward" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Steward" value="450" />
+        <Effect type="add_trait_xp" trait="calculating" value="15" />
+        <Effect type="change_settlement" stat="loyalty" value="1" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_gold" value="90" />
+        <Effect type="change_settlement" stat="food" value="-5" settlement="town" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:town_task_fever_ward" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
+         art="LOA/LoaArt/event/town_task_fever_ward" fallbackArt="LOA/LoaArt/event/contract_challenge_hunt"
+         title="{=loa_contract_town_fever_ward_title}The Fever Ward"
+         text="{=loa_contract_town_fever_ward_text}Some of the fever patients share a well. Others fell sick only after sleeping in the ward. {GIVER} asks you to examine the admission notes before any more beds are filled.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="well" text="{=loa_contract_town_fever_ward_well}Trace each household’s water source and treat the poorest patients first."
+            resultText="{=loa_contract_town_fever_ward_well_success}You trace the early cases to one well and get it closed. The ward has room for patients who could otherwise never pay."
+            failText="{=loa_contract_town_fever_ward_well_failure}You close the wrong well. The healer spends a day reopening it and loses confidence in your advice.">
+      <Check skill="Medicine" difficulty="75" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Medicine" value="450" />
+        <Effect type="add_trait_xp" trait="mercy" value="20" />
+        <Effect type="change_settlement" stat="loyalty" value="2" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="admissions" text="{=loa_contract_town_fever_ward_admissions}Separate new admissions and trace who first fell sick in each room."
+            resultText="{=loa_contract_town_fever_ward_admissions_success}The admission times reveal how the illness spread. With new cases isolated, the ward can admit people safely again."
+            failText="{=loa_contract_town_fever_ward_admissions_failure}You separate the rooms too late. The healer has to close a ward until the remaining beds can be cleared.">
+      <Check skill="Medicine" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Medicine" value="450" />
+        <Effect type="add_trait_xp" trait="calculating" value="15" />
+        <Effect type="change_settlement" stat="loyalty" value="1" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="change_settlement" stat="loyalty" value="-1" settlement="town" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:town_task_cracked_sluice" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
+         art="LOA/LoaArt/event/town_task_cracked_sluice" fallbackArt="LOA/LoaArt/event/contract_challenge_escort"
+         title="{=loa_contract_town_cracked_sluice_title}The Cracked Sluice"
+         text="{=loa_contract_town_cracked_sluice_text}The millers show you a crack where the sluice gate rests against its stone seat. {GIVER} wants to know whether a brace will hold or they must divert the millstream.">
+    <Scope name="giver" pick="notable_here" optional="true" />
+    <Option id="brace" text="{=loa_contract_town_cracked_sluice_brace}Brace the damaged seat and lower the gate a little at a time."
+            resultText="{=loa_contract_town_cracked_sluice_brace_success}The timber takes the load, and the gate sits square as it closes. The mills keep turning while the masons work."
+            failText="{=loa_contract_town_cracked_sluice_brace_failure}The brace slips and the gate binds. The millers shut the channel and pay only for the inspection.">
+      <Check skill="Engineering" difficulty="80" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Engineering" value="450" />
+        <Effect type="add_trait_xp" trait="calculating" value="15" />
+        <Effect type="change_settlement" stat="prosperity" value="8" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_gold" value="100" />
+        <Effect type="change_settlement" stat="prosperity" value="-6" settlement="town" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="divert" text="{=loa_contract_town_cracked_sluice_divert}Divert the flow through the old bypass and reset the stone seat."
+            resultText="{=loa_contract_town_cracked_sluice_divert_success}The bypass carries enough water to keep a mill working until the repaired gate is opened. The millers agree to share the load."
+            failText="{=loa_contract_town_cracked_sluice_divert_failure}The bypass silts shut. The millers shut down the main channel and pay a smaller fee for the survey.">
+      <Check skill="Engineering" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Engineering" value="450" />
+        <Effect type="add_trait_xp" trait="calculating" value="10" />
+        <Effect type="change_settlement" stat="prosperity" value="5" settlement="town" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_gold" value="100" />
+        <Effect type="change_settlement" stat="prosperity" value="-4" settlement="town" />
+        <Effect type="end_contract" outcome="failure" />
+      </OnFailure>
+    </Option>
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
+            resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+
+</Events>

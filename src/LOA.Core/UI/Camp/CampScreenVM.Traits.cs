@@ -110,11 +110,11 @@ namespace LOA.UI.Camp
             HasProgress = ProgressWidth > 0;
             var current = progress.Current;
             CurrentText = current == null ? new TextObject("{=loa_camp_trait_no_bonus}No active bonuses").ToString()
-                : active ? CampTexts.Effects(current.Modifiers)
-                : new TextObject("{=loa_camp_trait_paused}Paused: {BONUSES}").SetTextVariable("BONUSES", CampTexts.Effects(current.Modifiers)).ToString();
+                : active ? CampTexts.BulletedEffects(current.Modifiers)
+                : new TextObject("{=loa_camp_trait_paused}Paused: {BONUSES}").SetTextVariable("BONUSES", "\n" + CampTexts.BulletedEffects(current.Modifiers)).ToString();
             HasNextRank = next != null;
             NextText = next == null ? string.Empty : new TextObject("{=loa_camp_trait_next}Next rank: {BONUSES}")
-                .SetTextVariable("BONUSES", CampTexts.Effects(next.Modifiers)).ToString();
+                .SetTextVariable("BONUSES", "\n" + CampTexts.BulletedEffects(next.Modifiers)).ToString();
             if (next != null && template.MasteryHint != null && mastery < template.MasteryCount)
             {
                 var requirement = new TextObject("{=loa_camp_trait_mastery}Mastery ({DONE}/{NEEDED}): {DEED}")

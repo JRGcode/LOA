@@ -54,18 +54,31 @@ namespace LOA.Systems.Events
     public sealed class StartEventEffect : IEffect, IDescribedScript
     {
         private readonly string _event;
+        private readonly string[] _events;
         private readonly float _days;
+        private readonly float _chance;
 
         public StartEventEffect(ScriptArgs args)
         {
-            _event = args.Require("event");
-            if (_event.Length > 0 && !ContentIds.IsValid(_event))
+            // One id, or several separated by spaces: one of them is picked at random each time.
+            _events = args.Require("event").Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            _event = _events.Length > 0 ? _events[0] : string.Empty;
+            foreach (var id in _events)
             {
-                args.Error($"event=\"{_event}\" must be an event id, e.g. \"loa:deserter_returns\"");
+                if (!ContentIds.IsValid(id))
+                {
+                    args.Error($"event=\"{id}\" must be an event id, e.g. \"loa:deserter_returns\"");
+                }
+                else
+                {
+                    args.Reference(ScriptReferenceKind.Event, id);
+                }
             }
-            else if (_event.Length > 0)
+
+            _chance = args.OptionalFloat("chance") ?? 1f;
+            if (_chance < 0f || _chance > 1f)
             {
-                args.Reference(ScriptReferenceKind.Event, _event);
+                args.Error("chance must be from 0 to 1");
             }
 
             _days = args.OptionalFloat("days") ?? 0f;
@@ -77,7 +90,10 @@ namespace LOA.Systems.Events
 
         public string EventId => _event;
 
-        public ScriptLine Describe(ScriptContext context) => new ScriptLine("{=loa_fx_open_dilemma}Starts a dilemma", true);
+        public ScriptLine Describe(ScriptContext context) => _chance >= 1f
+            ? new ScriptLine("{=loa_fx_open_dilemma}Starts a dilemma", true)
+            : new ScriptLine("{=loa_fx_open_dilemma_chance}{CHANCE} chance of a dilemma", true,
+                ("CHANCE", _chance.ToString("P0", CultureInfo.CurrentCulture)));
 
         public EffectResult Apply(ScriptContext context)
         {
@@ -86,9 +102,15 @@ namespace LOA.Systems.Events
                 return EffectResult.Skipped("events are not set up in this context");
             }
 
-            return context.Events.Schedule(_event, _days, context, out var reason)
-                ? EffectResult.Done($"queued {_event} in {_days.ToString("0.#", CultureInfo.InvariantCulture)} day(s)")
-                : EffectResult.Skipped($"could not queue {_event}: {reason}");
+            if (_chance < 1f && (context.Random == null || context.Random.NextFloat() >= _chance))
+            {
+                return EffectResult.Skipped($"chance to queue {_event} did not pass");
+            }
+
+            var picked = _events.Length > 1 && context.Random != null ? _events[context.Random.Next(_events.Length)] : _event;
+            return context.Events.Schedule(picked, _days, context, out var reason)
+                ? EffectResult.Done($"queued {picked} in {_days.ToString("0.#", CultureInfo.InvariantCulture)} day(s)")
+                : EffectResult.Skipped($"could not queue {picked}: {reason}");
         }
     }
 
@@ -657,6 +679,7 @@ namespace LOA.Systems.Events
         private readonly int _tier;
         private readonly float? _days;
         private readonly bool _matchPlayer;
+        private readonly bool _attack;
         private readonly string? _fallbackSpawn;
 
         public SpawnPartyEffect(ScriptArgs args)
@@ -669,6 +692,13 @@ namespace LOA.Systems.Events
             if (match != null && !bool.TryParse(match, out _matchPlayer))
             {
                 args.Error("matchPlayer must be true or false");
+            }
+
+            // attack="true": the party falls on the player at once, so it can't be outrun on the map.
+            var attack = args.Optional("attack");
+            if (attack != null && !bool.TryParse(attack, out _attack))
+            {
+                args.Error("attack must be true or false");
             }
             if ((_tier < 1 || _tier > 6 || _days is float d && d <= 0f) && !args.HasErrors)
             {
@@ -700,11 +730,17 @@ namespace LOA.Systems.Events
             {
                 result = Spawn(_fallbackSpawn);
             }
-            return result.Ok
-                ? EffectResult.Done($"spawned {_spawn} ({result.Size} men) for {owner}")
-                : EffectResult.Skipped($"couldn't spawn {_spawn}: {result.Error}");
+            if (!result.Ok)
+            {
+                return EffectResult.Skipped($"couldn't spawn {_spawn}: {result.Error}");
+            }
+
+            var attacks = _attack && result.Record != null && context.Spawner.AttackPlayerNow(result.Record.PartyId);
+            return EffectResult.Done($"spawned {_spawn} ({result.Size} men) for {owner}{(attacks ? ", attacking the player now" : string.Empty)}");
         }
 
-        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_fx_spawn}Enemies take the field near you", false);
+        public ScriptLine? Describe(ScriptContext context) => _attack
+            ? new ScriptLine("{=loa_fx_spawn_attack}Enemies fall on you at once", false)
+            : new ScriptLine("{=loa_fx_spawn}Enemies take the field near you", false);
     }
 }

@@ -223,6 +223,7 @@ namespace LOA.Systems.NpcAdventurers
             {
                 try
                 {
+                    TrimToBands(company);
                     Advance(company);
                     UpdateProfile(company);
                 }
@@ -354,8 +355,8 @@ namespace LOA.Systems.NpcAdventurers
                 NearSettlementId = nearSettlementId ?? named?.SpawnNear,
                 AnyTown = anyTown,
                 MaleLeader = maleLeader,
-                Gold = named?.Gold ?? 800 + _random.Next(1501),
-                DefaultMen = goal.Behaviour == AdventurerBehaviour.Contracts ? 12 + _random.Next(11) : 6 + _random.Next(7),
+                Gold = named?.Gold ?? 1500 + _random.Next(2501),
+                DefaultMen = goal.Behaviour == AdventurerBehaviour.Contracts ? 22 + _random.Next(15) : 14 + _random.Next(9),
             };
             var startingBands = new List<BandTemplate>();
             foreach (var band in named?.Bands ?? Array.Empty<AdventurerBandTemplate>())
@@ -367,15 +368,13 @@ namespace LOA.Systems.NpcAdventurers
                 }
             }
 
+            // A generated company starts with several bands of random tiers, so it can stand up to the bandits it meets.
             if (_bandsEnabled && startingBands.Count == 0)
             {
-                var available = RecruitableBands(culture).OrderBy(b => b.Troop.Tier).ToList();
-                if (available.Count > 0)
-                {
-                    var lowestTier = available[0].Troop.Tier;
-                    var starters = available.Where(b => b.Troop.Tier == lowestTier).ToList();
-                    startingBands.Add(starters[_random.Next(starters.Count)].Template);
-                }
+                var available = RecruitableBands(culture).ToList();
+                var picks = NpcAdventurerPlanner.ChooseStartingBands(
+                    available.Select(b => new NpcStarterBand(b.Template.Id, b.Troop.Tier, b.Template.Size)).ToList(), _random);
+                startingBands.AddRange(picks.Select(id => available.First(b => b.Template.Id == id).Template));
             }
 
             foreach (var band in startingBands.GroupBy(b => b.TroopId))
@@ -480,10 +479,7 @@ namespace LOA.Systems.NpcAdventurers
         {
             var now = _clock.Now;
             var behaviour = Goal(company)?.Behaviour ?? AdventurerBehaviour.Wander;
-            if (behaviour == AdventurerBehaviour.Contracts)
-            {
-                BuyBand(company);
-            }
+            BuyBand(company);
 
             var men = _world.Men(company.PartyId);
             var town = _world.TownOf(company.PartyId);
@@ -605,6 +601,35 @@ namespace LOA.Systems.NpcAdventurers
             return success;
         }
 
+        /// <summary>
+        /// A company grows only through its bands: once a day, any regular man its bands don't cover leaves (freed
+        /// prisoners, or anything else that slipped past the recruitment closures). Off when Bands is off or the company
+        /// holds no band, so older companies and band-less play keep their men. Returns how many left.
+        /// </summary>
+        public int TrimToBands(NpcCompany company)
+        {
+            if (!_bandsEnabled || _content == null || company.Bands.Count == 0)
+            {
+                return 0;
+            }
+
+            var allowed = company.Bands.Select(id => _content.Bands.Find(id)).OfType<BandTemplate>()
+                .GroupBy(b => b.TroopId, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.Sum(b => b.Size), StringComparer.Ordinal);
+            if (allowed.Count == 0)
+            {
+                return 0;
+            }
+
+            var removed = _world.TrimToBands(company.PartyId, allowed);
+            if (removed > 0)
+            {
+                LoaLog.Info(SystemName, $"{company.Id} turned away {removed} men its bands don't cover");
+            }
+
+            return removed;
+        }
+
         /// <summary>Buys a band with spare gold, if the company can afford one of its culture. Returns the band bought, or null.</summary>
         public string? BuyBand(NpcCompany company)
         {
@@ -636,7 +661,7 @@ namespace LOA.Systems.NpcAdventurers
                 }
             }
 
-            if (owned.Count >= BandService.BaseCapacity)
+            if (owned.Count >= NpcAdventurerPlanner.MaxBands)
             {
                 return null;
             }

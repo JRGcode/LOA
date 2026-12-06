@@ -40,6 +40,8 @@ namespace LOA.Services.Scripting
 
         public IGameClock Clock { get; }
 
+        public IRandom? Random { get; set; }
+
         /// <summary>Who is running the script, e.g. an event id. Effects use it as the default modifier source.</summary>
         public string SourceId { get; }
 
@@ -63,6 +65,7 @@ namespace LOA.Services.Scripting
         /// <summary>The player's artifacts (C12), for give_artifact and has_artifact. Null outside a campaign.</summary>
         public LOA.Systems.Artifacts.ArtifactService? Artifacts { get; set; }
         public LOA.Systems.Artifacts.ArtifactForgeService? Forge { get; set; }
+        internal LOA.Systems.Artifacts.SmithStock? SmithStock { get; set; }
         public LOA.Systems.Decisions.CompanionSearchService? CompanionSearch { get; set; }
 
         /// <summary>Hero traits, relations and scope candidates (C15), or null where they aren't set up.</summary>
@@ -97,6 +100,12 @@ namespace LOA.Services.Scripting
 
         /// <summary>Culture restorations (batch 6), or null outside a campaign.</summary>
         public LOA.Systems.Restoration.RestorationService? Restoration { get; set; }
+
+        /// <summary>
+        /// Ends a contract by id with the requested outcome. Returns false if it had
+        /// already ended. Null where contracts are off or not set up.
+        /// </summary>
+        public Func<string, LOA.Systems.Contracts.ContractOutcome, bool>? EndContract { get; set; }
 
         /// <summary>NPC adventurer companies (C25), or null where they aren't set up.</summary>
         public LOA.Systems.NpcAdventurers.NpcAdventurerService? NpcAdventurers { get; set; }

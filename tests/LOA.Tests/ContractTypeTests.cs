@@ -284,6 +284,30 @@ namespace LOA.Tests
         // Ambushes
 
         [Fact]
+        public void CaravanEscortUsesCaravanTroopsAndItsRaiderPursuesTheCaravanAfterLoad()
+        {
+            Use(Escort.Replace("<Tier", "<Ambush spawn=\"a:ambush\" chance=\"1\"/><Tier"));
+            _parties.CaravanTroops["town_a"] = new List<SpawnTroop> { new SpawnTroop("caravan_guard", 1) };
+            var contract = Start("a:escort");
+            var caravan = Assert.Single(contract.PartyIds);
+            var order = Assert.Single(_parties.FactionCreated).Value;
+            Assert.Equal("caravan_guard", Assert.Single(order.Troops).Key);
+            _parties.PlayerPosition = new MapPoint(200, 200);
+
+            Service().DailyTick();
+
+            var raider = contract.PartyIds.Single(id => id != caravan);
+            Assert.Contains($"engage:{raider}:{caravan}", _parties.Orders);
+            Assert.DoesNotContain($"engage:{raider}", _parties.Orders);
+            Assert.True(_parties.Parties[raider].DistanceTo(_parties.Parties[caravan]) < 30);
+
+            var saved = _registry.Save();
+            Assert.Equal(0, _registry.Load(saved));
+            Assert.Equal(caravan, _registry.Find(raider)!.TargetPartyId);
+        }
+
+
+        [Fact]
         public void AnAmbushSpawnsOnceAtATimeAndNeverCounts()
         {
             Use(Bounty);

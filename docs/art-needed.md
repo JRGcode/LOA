@@ -484,6 +484,30 @@ These five PNGs are in `LOA_Nord_Art.zip`. Extract it into `src/LOA.Core/_Module
 | 205 | ~~Call a Nord thing to choose a king~~ | `LoaArt/decision/restore_nord_realm.png` | 128 x 128 | Jarls gather in an open-air assembly to acclaim a king at the high seat. |
 | 206 | ~~The Skald's Wager~~ | `LoaArt/event/nord_shield_wall.png` | 760 x 760 | A Nord skald and her two shield-bearing nephews share a beach campfire. Quiet left third for the player figure. |
 
+## Contract road dilemmas, artifact finds and town tasks
+
+These events have dedicated backgrounds. The game uses the listed fallbacks if their PNGs are missing. The dilemma backgrounds are 760 × 760. Leave the left third quiet for the player figure, and put the key prop near the upper centre. The nine town tasks now have dedicated backgrounds and share the `contracts/task` map symbol.
+
+| # | Piece | File | Size | Fallback | Subject |
+| --- | --- | --- | --- | --- | --- |
+| 207 | ~~Riders on the Ridge (`loa:contract_road_watchers`)~~ | `LoaArt/event/contract_road_watchers.png` | 760 × 760 | `contract_challenge_raid` | A file of armed riders on a ridgeline at dawn, just out of bowshot, above a road that narrows into a defile. |
+| 208 | ~~Toll at the Ford (`loa:contract_road_toll`)~~ | `LoaArt/event/contract_road_toll.png` | 760 × 760 | `contract_challenge_missive` | A shallow river ford barred by a rope and a dozen armed men in mismatched kit, wearing no lord's colours. Wagons wait on the near bank. |
+| 209 | ~~Stuck in the Pass (`loa:contract_road_breakdown`)~~ | `LoaArt/event/contract_road_breakdown.png` | 760 × 760 | `contract_challenge_escort` | A wagon with a split wheel tilted on rocks in a narrow mountain pass, with a signal fire's smoke rising behind it. |
+| 210 | ~~The Old Fort (`loa:old_fort_rest`)~~ | `LoaArt/event/old_fort_rest.png` | 760 × 760 | `mystery_wares` | A ruined hill fort at dusk with tumbled walls and a roofed gate tower. Campfires are being lit, and a cellar door lies half buried in rubble. |
+| 211 | ~~The Merchant's Curio (`loa:merchant_curio`)~~ | `LoaArt/event/merchant_curio.png` | 760 × 760 | `merchant_in_need` | A market stall counter with a worn war-captain's piece, such as a gauntlet or a bound hilt, laid on cloth. Coin scales sit beside it. |
+| 212 | ~~Where the River Went (`loa:town_task_where_the_river_went`)~~ | `LoaArt/event/town_task_where_the_river_went.png` | 760 × 760 | `washed_out_ford` | A silted survey stake on a table, beside a sketch of an old and a new river channel. |
+| 213 | ~~The Fire Bell (`loa:town_task_fire_bell`)~~ | `LoaArt/event/town_task_fire_bell.png` | 760 × 760 | `contract_challenge_battle` | A bronze alarm bell above a map of lanes, wells and gatehouses, with scorch marks on a gate behind. |
+| 214 | ~~The Missing Cut (`loa:town_task_missing_cut`)~~ | `LoaArt/event/town_task_missing_cut.png` | 760 × 760 | `contract_challenge_criminal` | A wax tablet of chalk totals on a back-room table, with the same small nick on every third line. |
+| 215 | ~~The Locked Granary (`loa:town_task_locked_granary`)~~ | `LoaArt/event/town_task_locked_granary.png` | 760 × 760 | `contract_challenge_trade` | A barred granary door, with flour sacks and an unpaid steward's bill on a bargaining table. |
+| 216 | ~~The Unpaid Watch (`loa:town_task_unpaid_watch`)~~ | `LoaArt/event/town_task_unpaid_watch.png` | 760 × 760 | `contract_challenge_escort` | A town gate at sunset, with watch spears stacked against the wall and a wage ledger on a stool. |
+| 217 | ~~A Fair Weight (`loa:town_task_fair_weight`)~~ | `LoaArt/event/town_task_fair_weight.png` | 760 × 760 | `contract_challenge_trade` | An impounded cart beside two different sets of guild scales, with two bundles of receipts. |
+| 218 | ~~The Winter Ledger (`loa:town_task_winter_ledger`)~~ | `LoaArt/event/town_task_winter_ledger.png` | 760 × 760 | `contract_challenge_trade` | A storehouse in winter light, with a tally board and grain measures split into three piles. |
+| 219 | ~~The Fever Ward (`loa:town_task_fever_ward`)~~ | `LoaArt/event/town_task_fever_ward.png` | 760 × 760 | `contract_challenge_hunt` | Empty cots in a whitewashed ward, with admission notes and a well bucket by the door. |
+| 220 | ~~The Cracked Sluice (`loa:town_task_cracked_sluice`)~~ | `LoaArt/event/town_task_cracked_sluice.png` | 760 × 760 | `contract_challenge_escort` | A mill sluice gate with a crack along its stone seat, and timber braces stacked nearby. |
+| 221 | ~~Work symbol: town task (the default for `task`)~~ | `LoaArt/contracts/task.png` | 112 × 112 | `General\Icons\quest_target_icon` | A town seal over a quill and a set of scales: work settled by skill, not arms. Used by `ContractTemplate.DefaultArt` for `Task`. |
+
+The paintings use the subjects above in a full-bleed medieval oil illustration style, with muted earth tones, natural light and quiet lower corners for the in-game figures. The icon uses an isolated antique brass balance with a quill and red wax town seal on transparent alpha.
+
 ## Elsewhere
 
 Beyond the lists above, LOA has no other placeholder art. Events can also name a small `icon=` (96 x 96, top left of the window), but none does yet. The menus, tooltips and quest log use text and vanilla's own widgets. Possible later pieces:

@@ -39,6 +39,12 @@ namespace LOA.Services.Content
         /// heal after each battle. Content writes escort_person.
         /// </summary>
         Vip,
+
+        /// <summary>
+        /// A job done in the giver's town, settled by a skill check rather than a fight. Its OnAccept queues the dilemma
+        /// event, and the event's end_contract effect wins or loses it. Content writes task.
+        /// </summary>
+        Task,
     }
 
     /// <summary>What a war contract counts.</summary>
@@ -256,6 +262,7 @@ namespace LOA.Services.Content
                 case ContractType.Missive: return "LOA/LoaArt/contracts/missive";
                 case ContractType.Transport: return "LOA/LoaArt/contracts/delivery";
                 case ContractType.Vip: return "LOA/LoaArt/contracts/escort";
+                case ContractType.Task: return "LOA/LoaArt/contracts/task";
                 default: return "LOA/LoaArt/contracts/fight";
             }
         }
@@ -263,12 +270,12 @@ namespace LOA.Services.Content
         /// <summary>True for types whose tiers take neither parties nor an amount: the job is done once.</summary>
         public static bool IsSingleJob(ContractType type) =>
             type == ContractType.Escort || type == ContractType.Missive || type == ContractType.Hideout
-            || type == ContractType.Transport || type == ContractType.Vip;
+            || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task;
 
         /// <summary>True for types that take no spawn: their foes are the game's own, or there are none.</summary>
         public static bool TakesNoSpawn(ContractType type) =>
             type == ContractType.Deliver || type == ContractType.Missive || type == ContractType.Hideout
-            || type == ContractType.War || type == ContractType.Transport || type == ContractType.Vip;
+            || type == ContractType.War || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task;
 
         /// <summary>For a war contract, what it counts.</summary>
         public WarGoal Goal { get; internal set; }
@@ -288,6 +295,7 @@ namespace LOA.Services.Content
                 case ContractType.Escort: return "General\\TroopTypeIcons\\icon_troop_type_cavalry";
                 case ContractType.Transport:
                 case ContractType.Vip:
+                case ContractType.Task:
                 case ContractType.Missive: return "General\\Icons\\quest_target_icon";
                 default: return "General\\TroopTypeIcons\\icon_troop_type_infantry";
             }

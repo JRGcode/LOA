@@ -34,6 +34,10 @@ namespace LOA.Services.Spawning
         /// <summary>The settlement a travelling party heads for. Null for the town nearest where it spawns.</summary>
         public string? TargetSettlementId { get; set; }
 
+        public string? TargetPartyId { get; set; }
+
+        public bool UseCaravanTroops { get; set; }
+
         /// <summary>Overrides the template's behaviour, e.g. for testing from the console.</summary>
         public SpawnBehaviour? Behaviour { get; set; }
 
@@ -129,6 +133,12 @@ namespace LOA.Services.Spawning
         /// <summary>The settlement's gate, or null if there is no such settlement.</summary>
         public MapPoint? SettlementPosition(string settlementId) => _world.SettlementPosition(settlementId);
 
+        /// <summary>
+        /// Has a party LOA spawned fall on the player at once (a failed travel dilemma), so it can't be outrun.
+        /// False if LOA didn't spawn it or the game can't start the attack.
+        /// </summary>
+        public bool AttackPlayerNow(string partyId) => _registry.Find(partyId) != null && _world.AttackPlayerNow(partyId);
+
         public SpawnResult Spawn(SpawnRequest request)
         {
             if (request == null)
@@ -197,8 +207,8 @@ namespace LOA.Services.Spawning
 
             if (pool.Count == 0 && faction)
             {
-                // A faction party with no troops of its own takes the settlement culture's.
-                pool.AddRange(_world.SettlementCultureTroops(factionTown!) ?? Array.Empty<SpawnTroop>());
+                var cultureTroops = request.UseCaravanTroops ? _world.SettlementCaravanTroops(factionTown!) : null;
+                pool.AddRange(cultureTroops ?? _world.SettlementCultureTroops(factionTown!) ?? Array.Empty<SpawnTroop>());
             }
 
             if (pool.Count == 0)
@@ -206,7 +216,8 @@ namespace LOA.Services.Spawning
                 return SpawnResult.Fail($"{template.Id} has no troops this game has", warnings);
             }
 
-            var centre = request.Near ?? _world.PlayerPosition;
+            var centre = request.TargetPartyId is string targetParty
+                ? _world.PartyPosition(targetParty) : request.Near ?? _world.PlayerPosition;
             if (centre == null)
             {
                 return SpawnResult.Fail("there is no player party to spawn near", warnings);
@@ -257,7 +268,10 @@ namespace LOA.Services.Spawning
                 return SpawnResult.Fail($"{template.Id}: the game couldn't create the party: {error ?? "no reason given"}", warnings);
             }
 
-            var record = new SpawnRecord(partyId, template.Id, request.OwnerId, behaviour, now, expires, position, target, template.Radius);
+            var record = new SpawnRecord(partyId, template.Id, request.OwnerId, behaviour, now, expires, position, target, template.Radius)
+            {
+                TargetPartyId = request.TargetPartyId,
+            };
             _registry.Add(record);
             Drive(record);
             return SpawnResult.Success(record, troops.Sum(t => t.Value), warnings);
@@ -469,7 +483,22 @@ namespace LOA.Services.Spawning
 
                     break;
                 case SpawnBehaviour.Hunt:
-                    _world.EngagePlayer(record.PartyId);
+                    if (record.TargetPartyId is string targetParty)
+                    {
+                        if (_world.PartyExists(targetParty))
+                        {
+                            _world.EngageParty(record.PartyId, targetParty);
+                        }
+                        else
+                        {
+                            _world.Hold(record.PartyId);
+                        }
+                    }
+                    else
+                    {
+                        _world.EngagePlayer(record.PartyId);
+                    }
+
                     break;
                 case SpawnBehaviour.Ambush:
                     if (!record.Sprung && PlayerWithin(record))

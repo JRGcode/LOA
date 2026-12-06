@@ -6,6 +6,7 @@ using LOA.Systems.Artifacts;
 using LOA.Systems.Bands;
 using LOA.UI.Camp;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Core;
 using TaleWorlds.Core.ImageIdentifiers;
@@ -19,9 +20,26 @@ namespace LOA.Adapters
     /// ItemRoster), Settlement.cs (IsTown), Hero.cs (IsPrisoner), ItemRoster.cs (AddToCounts(ItemObject, int))
     /// and MBObjectManager.GetObject&lt;ItemObject&gt;, as CampaignContracts.FindItem uses it.
     /// </summary>
-    internal sealed class CampaignArtifacts : IArtifactWorld, IArtifactForgeWorld
+    internal sealed class CampaignArtifacts : IArtifactWorld, IArtifactForgeWorld, IArtifactSmithWorld
     {
         public string? ForgeTownId => InTown() ? MobileParty.MainParty.CurrentSettlement.StringId : null;
+
+        // PlayerTownVisitCampaignBehavior.game_menu_craft_item_on_condition uses the same settlement action.
+        public string? AvailableSmithTown
+        {
+            get
+            {
+                if (!InTown())
+                {
+                    return null;
+                }
+
+                var settlement = MobileParty.MainParty.CurrentSettlement;
+                return Campaign.Current.Models.SettlementAccessModel.CanMainHeroDoSettlementAction(
+                    settlement, SettlementAccessModel.SettlementAction.Craft, out var disabled, out _) && !disabled
+                    ? settlement.StringId : null;
+            }
+        }
 
         public bool InTown()
         {

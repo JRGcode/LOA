@@ -12,8 +12,8 @@
     <Level xp="90"><Modifier stat="party_speed" value="0.02" kind="percent" /></Level>
     <Level xp="180"><Modifier stat="party_speed" value="0.03" kind="percent" /></Level>
   </LeveledTrait>
-  <LeveledTrait id="loa:silver_tongue" art="LOA/LoaArt/trait/silver_tongue" fallbackArt="LOA/LoaArt/ui/tab_intrigue" contractTypes="Deliver Missive" contractsPerAward="4" contractXp="30"
-                name="{=loa_leveled_silver_tongue_name}Silver Tongue" text="{=loa_leveled_silver_tongue_text}Trade deliveries and missives teach you how to ask for a better bargain and get it.">
+  <LeveledTrait id="loa:silver_tongue" art="LOA/LoaArt/trait/silver_tongue" fallbackArt="LOA/LoaArt/ui/tab_intrigue" contractTypes="Deliver Missive Task" contractsPerAward="4" contractXp="30"
+                name="{=loa_leveled_silver_tongue_name}Silver Tongue" text="{=loa_leveled_silver_tongue_text}Trade deliveries, missives and town tasks teach you how to ask for a better bargain and get it.">
     <Level xp="30"><Modifier stat="contract_gold" value="0.03" kind="percent" /></Level>
     <Level xp="90"><Modifier stat="contract_gold" value="0.06" kind="percent" /></Level>
     <Level xp="180"><Modifier stat="contract_gold" value="0.09" kind="percent" /></Level>

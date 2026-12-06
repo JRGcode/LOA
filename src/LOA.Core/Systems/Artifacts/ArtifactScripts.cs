@@ -41,6 +41,46 @@ namespace LOA.Systems.Artifacts
     }
 
     /// <summary>
+    /// Gives the player a new artifact of a random type with rolled bonuses: common, or famed or masterwork by the
+    /// given chances. It goes to storage, not a slot.
+    /// &lt;Effect type="give_random_artifact" [famedChance="0.2"] [masterworkChance="0.05"]/&gt;
+    /// </summary>
+    [LoaEffect("give_random_artifact")]
+    public sealed class GiveRandomArtifactEffect : IEffect, IDescribedScript
+    {
+        private readonly float _famedChance;
+        private readonly float _masterworkChance;
+
+        public GiveRandomArtifactEffect(ScriptArgs args)
+        {
+            _famedChance = args.OptionalFloat("famedChance") ?? 0f;
+            _masterworkChance = args.OptionalFloat("masterworkChance") ?? 0f;
+            if (_famedChance < 0f || _masterworkChance < 0f || _famedChance + _masterworkChance > 1f)
+            {
+                args.Error("the rarity chances must be non-negative and sum to at most 1");
+            }
+        }
+
+        public EffectResult Apply(ScriptContext context)
+        {
+            if (context.Artifacts == null)
+            {
+                return EffectResult.Skipped("artifacts are not set up in this context");
+            }
+
+            var result = context.Artifacts.GrantRandom(_famedChance, _masterworkChance, context.SourceId);
+            return result.Ok
+                ? EffectResult.Done($"gave {result.Artifact!.Id} ({context.Artifacts.NameOf(result.Artifact)}), {result.Artifact.Rarity}")
+                : EffectResult.Skipped($"could not give a random artifact: {result.Failure}");
+        }
+
+        public ScriptLine? Describe(ScriptContext context) => _famedChance + _masterworkChance <= 0f
+            ? new ScriptLine("{=loa_fx_random_artifact}Gain a common artifact", true)
+            : new ScriptLine("{=loa_fx_random_artifact_chance}Gain an artifact ({CHANCE} chance it is famed or better)", true,
+                ("CHANCE", (_famedChance + _masterworkChance).ToString("P0", System.Globalization.CultureInfo.CurrentCulture)));
+    }
+
+    /// <summary>
     /// Holds when the player holds an artifact made from this content, or with equipped="true" has one in its slot.
     /// &lt;Condition type="has_artifact" artifact="loa:wolf_helm" [equipped="true"]/&gt;
     /// </summary>

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Road dilemmas for travelling contracts (escort, missive, transport, escort_person and the criminal runs). A contract
+     queues one of these on accept with a high chance. Each offers skill checks from one attribute group (Cunning, Social,
+     Intelligence) that pay skill and trait XP; a failed check lets the enemy catch the column, and they attack at once
+     (spawn_party attack="true"), so the fight cannot be dodged on the map. One option always leads straight to the fight. -->
+<Events>
+  <!-- Cunning: Scouting, Tactics, Roguery. -->
+  <Event id="loa:contract_road_watchers" trigger="followup" category="loa:story" setting="calradia" figures="player" art="LOA/LoaArt/event/contract_road_watchers" fallbackArt="LOA/LoaArt/event/contract_challenge_raid"
+         title="{=loa_road_watchers_title}Riders on the Ridge"
+         text="{=loa_road_watchers_text}Half a day out of {TOWN}, your outriders come back at a gallop. A band of armed riders has been keeping pace with you along the ridge since dawn, just out of bowshot. They are waiting for the road to narrow.">
+    <Option id="scout" text="{=loa_road_watchers_scout}Find a way off the road they won't be watching."
+            resultText="{=loa_road_watchers_scout_ok}A dry streambed takes you under the ridge and out of sight. By the time the riders work out where you went, you are a valley away."
+            failText="{=loa_road_watchers_scout_fail}The streambed ends in a rockfall. You are still turning the column around when the riders come down the slope.">
+      <Check skill="Scouting" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Scouting" value="800" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="8" />
+        <Effect type="add_trait_xp" trait="calculating" value="20" />
+      </Effects>
+      <OnFailure><Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" /></OnFailure>
+    </Option>
+    <Option id="tactics" text="{=loa_road_watchers_tactics}Close up the column and show them a hard target."
+            resultText="{=loa_road_watchers_tactics_ok}You put your best fighters where the riders can count them and keep the wagons tight. Around noon the riders give it up and turn north."
+            failText="{=loa_road_watchers_tactics_fail}Your line looks thinner than you meant it to. The riders see the gap and charge.">
+      <Check skill="Tactics" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Tactics" value="800" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="8" />
+        <Effect type="add_trait_xp" trait="valor" value="15" />
+      </Effects>
+      <OnFailure><Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" /></OnFailure>
+    </Option>
+    <Option id="roguery" text="{=loa_road_watchers_roguery}Send someone up to talk to them in their own cant."
+            resultText="{=loa_road_watchers_roguery_ok}Your envoy talks about mutual friends and better pickings further down the road. The riders leave to look for an easier mark."
+            failText="{=loa_road_watchers_roguery_fail}Your envoy names the wrong friend. He comes back at a run with the whole band behind him.">
+      <Check skill="Roguery" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Roguery" value="800" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="6" />
+        <Effect type="add_trait_xp" trait="calculating" value="15" />
+      </Effects>
+      <OnFailure><Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" /></OnFailure>
+    </Option>
+    <Option id="fight" text="{=loa_road_watchers_fight}Ride up the ridge and settle it now."
+            resultText="{=loa_road_watchers_fight_result}You choose the ground before they can. The riders turn to meet you.">
+      <Effects>
+        <Effect type="add_trait_xp" trait="valor" value="20" />
+        <Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <!-- Social: Charm, Leadership, Trade. -->
+  <Event id="loa:contract_road_toll" trigger="followup" category="loa:story" setting="calradia" figures="player" art="LOA/LoaArt/event/contract_road_toll" fallbackArt="LOA/LoaArt/event/contract_challenge_missive"
+         title="{=loa_road_toll_title}Toll at the Ford"
+         text="{=loa_road_toll_text}A dozen armed men hold the only ford for miles. They say they collect a toll for the local lord, but none of them wears his colours, and their price goes up every time one of them looks over your wagons.">
+    <Option id="charm" text="{=loa_road_toll_charm}Share a drink and find out who they really answer to."
+            resultText="{=loa_road_toll_charm_ok}By the second skin of wine their leader is complaining about his own captain. He waves you across for the price of the wine."
+            failText="{=loa_road_toll_charm_fail}Your joke about their lord lands badly. Swords come out before the wine is open.">
+      <Check skill="Charm" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Charm" value="800" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="8" />
+        <Effect type="add_trait_xp" trait="generosity" value="15" />
+      </Effects>
+      <OnFailure><Effect type="spawn_party" spawn="loa:dilemma_bandits" fallbackSpawn="loa:caravan_raiders" matchPlayer="true" days="3" attack="true" /></OnFailure>
+    </Option>
+    <Option id="leadership" text="{=loa_road_toll_leadership}Tell them, in front of their own men, that you are crossing."
+            resultText="{=loa_road_toll_leadership_ok}You say it once, loud enough for the back rank to hear. The men at the back step aside first, and the rest follow."
+            failText="{=loa_road_toll_leadership_fail}Their leader cannot back down in front of his men now. He gives the order to attack.">
+      <Check skill="Leadership" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Leadership" value="800" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="6" />
+        <Effect type="add_trait_xp" trait="valor" value="15" />
+      </Effects>
+      <OnFailure><Effect type="spawn_party" spawn="loa:dilemma_bandits" fallbackSpawn="loa:caravan_raiders" matchPlayer="true" days="3" attack="true" /></OnFailure>
+    </Option>
+    <Option id="trade" text="{=loa_road_toll_trade}Haggle them down to a price both sides can live with."
+            resultText="{=loa_road_toll_trade_ok}You talk them down to a few coppers a wagon and a sack of salt. They count the coins twice and let you go."
+            failText="{=loa_road_toll_trade_fail}You haggle too hard. Their leader decides it is cheaper to take the whole cargo.">
+      <ValidIf><Condition type="gold_at_least" value="50" /></ValidIf>
+      <Check skill="Trade" difficulty="65" />
+      <Effects>
+        <Effect type="add_gold" value="-50" />
+        <Effect type="add_skill_xp" skill="Trade" value="800" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="8" />
+        <Effect type="add_trait_xp" trait="calculating" value="15" />
+      </Effects>
+      <OnFailure><Effect type="spawn_party" spawn="loa:dilemma_bandits" fallbackSpawn="loa:caravan_raiders" matchPlayer="true" days="3" attack="true" /></OnFailure>
+    </Option>
+    <Option id="fight" text="{=loa_road_toll_fight}Refuse to pay and cross anyway."
+            resultText="{=loa_road_toll_fight_result}You put your horse into the water. The false tollmen reach for their weapons.">
+      <Effects>
+        <Effect type="add_trait_xp" trait="honor" value="15" />
+        <Effect type="spawn_party" spawn="loa:dilemma_bandits" fallbackSpawn="loa:caravan_raiders" matchPlayer="true" days="3" attack="true" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <!-- Intelligence: Steward, Medicine, Engineering. -->
+  <Event id="loa:contract_road_breakdown" trigger="followup" category="loa:story" setting="calradia" figures="player" art="LOA/LoaArt/event/contract_road_breakdown" fallbackArt="LOA/LoaArt/event/contract_challenge_escort"
+         title="{=loa_road_breakdown_title}Stuck in the Pass"
+         text="{=loa_road_breakdown_text}In the narrowest part of the pass, a wagon wheel splits on a rock, and half the drovers are sick from bad water at the last spring. Behind you, someone has lit a signal fire. You don't have long before whoever lit it arrives.">
+    <Option id="engineering" text="{=loa_road_breakdown_engineering}Rig a skid from the tailboard and drag the wagon clear."
+            resultText="{=loa_road_breakdown_engineering_ok}Two ropes, a lever and a lot of shouting get the wagon moving on its skid. You are over the crest before the signal fire burns down."
+            failText="{=loa_road_breakdown_engineering_fail}The skid snaps on the first pull. The column is still stuck when riders come up the pass.">
+      <Check skill="Engineering" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Engineering" value="800" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="8" />
+        <Effect type="add_trait_xp" trait="calculating" value="15" />
+      </Effects>
+      <OnFailure><Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" /></OnFailure>
+    </Option>
+    <Option id="steward" text="{=loa_road_breakdown_steward}Spread the load across the other wagons and leave the broken one."
+            resultText="{=loa_road_breakdown_steward_ok}Every sack has a place by the time the last strap is tied. You leave an empty wagon in the pass and lose nothing that matters."
+            failText="{=loa_road_breakdown_steward_fail}The loads won't balance and an axle groans on the next wagon. You are still repacking when the riders reach you.">
+      <Check skill="Steward" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Steward" value="800" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="8" />
+        <Effect type="add_trait_xp" trait="generosity" value="10" />
+      </Effects>
+      <OnFailure><Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" /></OnFailure>
+    </Option>
+    <Option id="medicine" text="{=loa_road_breakdown_medicine}Treat the sick drovers so there are hands to carry the load."
+            resultText="{=loa_road_breakdown_medicine_ok}Boiled water, salt and a bitter root from your kit put the drovers back on their feet. With every hand working, the load moves quickly."
+            failText="{=loa_road_breakdown_medicine_fail}Your remedy makes two of the drovers worse. You are still nursing them when the riders arrive.">
+      <Check skill="Medicine" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Medicine" value="800" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="6" />
+        <Effect type="add_trait_xp" trait="mercy" value="20" />
+      </Effects>
+      <OnFailure><Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" /></OnFailure>
+    </Option>
+    <Option id="fight" text="{=loa_road_breakdown_fight}Leave the wagon, form a line and wait for them."
+            resultText="{=loa_road_breakdown_fight_result}You put your fighters across the pass and wait. Soon you hear hooves on the rocks.">
+      <Effects>
+        <Effect type="add_trait_xp" trait="valor" value="15" />
+        <Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" />
+      </Effects>
+    </Option>
+  </Event>
+</Events>

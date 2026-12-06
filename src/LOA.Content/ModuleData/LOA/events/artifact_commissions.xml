@@ -56,4 +56,28 @@
     <Option id="sell" text="{=loa_commission_return_sell}Sell for {PRICE} gold"
             resultText="{=loa_commission_return_sold}The buyer takes {ARTIFACT} and pays you {PRICE} gold." />
   </Event>
+  <Event id="loa:smith_artifact_offers" trigger="followup" art="LOA/LoaArt/event/smith_artifact_offers"
+         fallbackArt="LOA/LoaArt/decision/commission_artifact_forge" figures="player"
+         title="{=loa_smith_offers_title}The Smith's Offer"
+         text="{=loa_smith_offers_text}The smith sets three pieces on the workbench, each wrapped in oiled cloth.">
+    <Option id="buy_1" text="{=loa_smith_option_1}{ARTIFACT_1} ({RARITY_1}) · {PRICE_1} denars"
+            tooltip="{=loa_smith_bonuses_1}{BONUSES_1}"
+            resultText="{=loa_smith_bought_1}You pay {PRICE_1} denars and add {ARTIFACT_1} to your collection.">
+      <ValidIf><Condition type="can_buy_smith_artifact" value="1" /></ValidIf>
+      <Effects><Effect type="buy_smith_artifact" value="1" /></Effects>
+    </Option>
+    <Option id="buy_2" text="{=loa_smith_option_2}{ARTIFACT_2} ({RARITY_2}) · {PRICE_2} denars"
+            tooltip="{=loa_smith_bonuses_2}{BONUSES_2}"
+            resultText="{=loa_smith_bought_2}You pay {PRICE_2} denars and add {ARTIFACT_2} to your collection.">
+      <ValidIf><Condition type="can_buy_smith_artifact" value="2" /></ValidIf>
+      <Effects><Effect type="buy_smith_artifact" value="2" /></Effects>
+    </Option>
+    <Option id="buy_3" text="{=loa_smith_option_3}{ARTIFACT_3} ({RARITY_3}) · {PRICE_3} denars"
+            tooltip="{=loa_smith_bonuses_3}{BONUSES_3}"
+            resultText="{=loa_smith_bought_3}You pay {PRICE_3} denars and add {ARTIFACT_3} to your collection.">
+      <ValidIf><Condition type="can_buy_smith_artifact" value="3" /></ValidIf>
+      <Effects><Effect type="buy_smith_artifact" value="3" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_smith_leave}Thank the smith and leave." />
+  </Event>
 </Events>

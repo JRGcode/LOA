@@ -114,6 +114,7 @@ namespace LOA.Services
             new ScriptContext(World, Modifiers, Adventurers, Clock, sourceId)
             {
                 Library = _content,
+                Random = _random,
                 BandUnlocks = _bandUnlocks,
                 BandsEnabled = _settings.BandsEnabled,
                 Prestige = _prestige,
@@ -136,7 +137,18 @@ namespace LOA.Services
                 Restoration = RestorationOrNull,
                 NpcAdventurers = NpcAdventurersOrNull,
                 LeveledTraits = LeveledTraitsOrNull,
+                EndContract = _settings.ContractsEnabled && _settings.SpawnerEnabled ? EndContractNow : (Func<string, ContractOutcome, bool>?)null,
             };
+
+        // A task contract's dilemma settles it. Built on use, since a contract service's own effects need a script context.
+        private static bool EndContractNow(string contractId, ContractOutcome outcome) =>
+            _contractState != null && _contractWorld != null && _contractJournal != null && _parties != null
+            && Contracts.End(contractId, outcome, outcome switch
+            {
+                ContractOutcome.Succeeded => "its task was done",
+                ContractOutcome.Cancelled => "its task was declined",
+                _ => "its task went wrong",
+            });
 
         /// <summary>The game's troops and the player's roster, as the band logic sees them.</summary>
         public static ITroopWorld Troops => _troops ?? throw new InvalidOperationException("LoaServices has no troop world.");

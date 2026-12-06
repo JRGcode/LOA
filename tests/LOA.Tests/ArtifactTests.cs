@@ -13,13 +13,15 @@ using Xunit;
 namespace LOA.Tests
 {
     /// <summary>The town and inventory calls in memory, so artifact rules run without the game.</summary>
-    internal sealed class FakeArtifactWorld : IArtifactWorld
+    internal sealed class FakeArtifactWorld : IArtifactWorld, IArtifactSmithWorld
     {
         public bool Town { get; set; } = true;
 
         public List<string> Items { get; } = new List<string>();
 
         public bool InTown() => Town;
+
+        public string? AvailableSmithTown { get; set; }
 
         public bool GiveItem(string itemId)
         {
@@ -82,6 +84,40 @@ namespace LOA.Tests
         private ArtifactService Service(int seed = 7, bool enabled = true, double daysInYear = LoaServices.DefaultDaysInYear) =>
             new ArtifactService(_state, _set.ArtifactTypes, _set.Artifacts, _set.ArtifactNames,
                 _world, _artifactWorld, _modifiers, _prestige, new SeededRandom(seed), _clock, null, enabled, daysInYear);
+
+        [Fact]
+        public void SmithOffersThreeArtifactsAndOnlyChargesForAnAvailablePurchase()
+        {
+            var service = Service();
+            Assert.Empty(service.RollSmithStock("smith", 0.10f, 0.02f));
+            _artifactWorld.AvailableSmithTown = "town_a";
+
+            var stock = service.RollSmithStock("smith", 0.10f, 0.02f);
+
+            Assert.Equal(3, stock.Count);
+            Assert.Equal(3, stock.Select(artifact => artifact.Id).Distinct().Count());
+            Assert.NotEqual(stock[0].TypeId, stock[1].TypeId);
+            Assert.Empty(service.Owned);
+            var price = service.SmithPrice(stock[0]);
+            _world.Gold["main_hero"] = price - 1;
+            Assert.False(service.BuyFromSmith(stock[0], price, "town_a"));
+            _world.Gold["main_hero"] = price;
+            Assert.False(service.BuyFromSmith(stock[0], price, "town_b"));
+            Assert.True(service.BuyFromSmith(stock[0], price, "town_a"));
+            Assert.Equal(0, _world.Gold["main_hero"]);
+            Assert.Same(stock[0], Assert.Single(service.Owned));
+            Assert.False(service.BuyFromSmith(stock[0], price, "town_a"));
+        }
+
+        [Fact]
+        public void SmithRarityUsesTheConfiguredChances()
+        {
+            var service = Service();
+            _artifactWorld.AvailableSmithTown = "town_a";
+            Assert.All(service.RollSmithStock("smith", 0f, 0f), a => Assert.Equal(ArtifactRarity.Common, a.Rarity));
+            Assert.All(service.RollSmithStock("smith", 1f, 0f), a => Assert.Equal(ArtifactRarity.Famed, a.Rarity));
+            Assert.All(service.RollSmithStock("smith", 0f, 1f), a => Assert.Equal(ArtifactRarity.Masterwork, a.Rarity));
+        }
 
         private ArtifactInstance Grant(ArtifactService service, string id)
         {
@@ -781,6 +817,47 @@ namespace LOA.Tests
             service.Equip(_state.Artifacts[0].Id);
             Assert.True(kit.Check("<Condition type=\"has_artifact\" artifact=\"a:wolf_helm\" equipped=\"true\"/>", context).Passed);
             Assert.False(effect.Apply(context).Applied);
+        }
+
+        [Theory]
+        [InlineData("", ArtifactRarity.Common)]
+        [InlineData(" famedChance=\"1\"", ArtifactRarity.Famed)]
+        [InlineData(" masterworkChance=\"1\"", ArtifactRarity.Masterwork)]
+        public void GiveRandomArtifactRollsANewArtifactOfTheChosenRarity(string chances, ArtifactRarity expected)
+        {
+            var kit = new ScriptTestKit();
+            var service = new ArtifactService(_state, _set.ArtifactTypes, _set.Artifacts, _set.ArtifactNames, kit.World, _artifactWorld, kit.Modifiers, _prestige,
+                new SeededRandom(3), kit.Clock);
+            var context = kit.Context();
+            context.Artifacts = service;
+
+            var effect = kit.Effect($"<Effect type=\"give_random_artifact\"{chances}/>")!;
+            Assert.True(effect.Apply(context).Applied);
+            Assert.True(effect.Apply(context).Applied);
+
+            Assert.Equal(2, _state.Artifacts.Count);
+            Assert.All(_state.Artifacts, artifact =>
+            {
+                Assert.Equal(expected, artifact.Rarity);
+                Assert.NotEmpty(artifact.Bonuses);
+                Assert.Null(artifact.FixedName);
+            });
+        }
+
+        [Fact]
+        public void GiveRandomArtifactMixesRaritiesByChanceAndChecksItsArguments()
+        {
+            var service = Service(seed: 11);
+            var rarities = Enumerable.Range(0, 400).Select(_ => service.GrantRandom(0.2f, 0.1f, "test").Artifact!.Rarity).ToList();
+
+            Assert.InRange(rarities.Count(r => r == ArtifactRarity.Masterwork), 20, 70);
+            Assert.InRange(rarities.Count(r => r == ArtifactRarity.Famed), 50, 120);
+            Assert.InRange(rarities.Count(r => r == ArtifactRarity.Common), 200, 320);
+            Assert.False(Service(enabled: false).GrantRandom(0f, 0f, "test").Ok);
+
+            var kit = new ScriptTestKit();
+            Assert.Null(kit.Effect("<Effect type=\"give_random_artifact\" famedChance=\"0.8\" masterworkChance=\"0.5\"/>"));
+            Assert.Null(kit.Effect("<Effect type=\"give_random_artifact\" famedChance=\"-0.1\"/>"));
         }
 
         [Fact]

@@ -899,10 +899,13 @@ namespace LOA.Tests
         private readonly FakeSettlementWorld _settlements = new FakeSettlementWorld();
         private readonly ScriptTestKit _kit = new ScriptTestKit();
 
-        [Fact]
-        public void AcceptanceQueuesOneChallengeWithTheContractScopes()
+        [Theory]
+        [InlineData("", 0.9f, true)]
+        [InlineData(" chance=\"0.25\"", 0.24f, true)]
+        [InlineData(" chance=\"0.25\"", 0.25f, false)]
+        public void AcceptanceQueuesOneChallengeWithTheContractScopesWhenItsChancePasses(string chance, float roll, bool queues)
         {
-            var contract = Clear.Replace("</Contract>", "<OnAccept><Effect type=\"start_event\" event=\"a:trial\"/></OnAccept></Contract>");
+            var contract = Clear.Replace("</Contract>", $"<OnAccept><Effect type=\"start_event\" event=\"a:trial\"{chance}/></OnAccept></Contract>");
             _set = _pack.Load(contract, events: "<Event id=\"a:trial\" title=\"{=a_title}Trial\" text=\"{=a_body}Trial\" trigger=\"followup\">"
                 + "<Option id=\"try\" text=\"{=a_option}Try\"><Check skill=\"Roguery\" difficulty=\"70\"/></Option></Event>");
             Assert.True(_set.ErrorCount == 0, string.Join(Environment.NewLine, _set.Issues));
@@ -913,6 +916,7 @@ namespace LOA.Tests
                 {
                     var context = _kit.Context(id);
                     context.Events = events;
+                    context.Random = new ScriptedRandom().Floats(roll);
                     return context;
                 });
             Assert.False(service.StartDirect("a:clear", 5, "town_a").Ok);
@@ -920,6 +924,11 @@ namespace LOA.Tests
             var result = service.StartDirect("a:clear", 1, "town_a");
             Assert.True(result.Ok, result.Error);
             var active = result.Contract!;
+            if (!queues)
+            {
+                Assert.Empty(queue.Queue);
+                return;
+            }
 
             var queued = Assert.Single(queue.Queue);
             Assert.Equal(active.SpawnOwner, queued.Owner);
@@ -927,6 +936,130 @@ namespace LOA.Tests
             Assert.Equal(active.TownId, queued.Settlements["town"]);
             Assert.Equal(active.TargetId, queued.Settlements["target"]);
             Assert.Equal("a:trial", queued.EventId);
+        }
+
+        [Theory]
+        [InlineData(0, "a:first")]
+        [InlineData(1, "a:second")]
+        [InlineData(2, "a:third")]
+        public void AcceptanceCanQueueOneChallengePickedFromAList(int pick, string expected)
+        {
+            const string Option = "<Option id=\"try\" text=\"{=a_option}Try\"><Check skill=\"Scouting\" difficulty=\"70\"/></Option>";
+            var contract = Clear.Replace("</Contract>",
+                "<OnAccept><Effect type=\"start_event\" event=\"a:first a:second  a:third\" days=\"1.5\" chance=\"0.75\"/></OnAccept></Contract>");
+            _set = _pack.Load(contract, events:
+                $"<Event id=\"a:first\" title=\"{{=a_t1}}One\" text=\"{{=a_b1}}One\" trigger=\"followup\">{Option}</Event>"
+                + $"<Event id=\"a:second\" title=\"{{=a_t2}}Two\" text=\"{{=a_b2}}Two\" trigger=\"followup\">{Option}</Event>"
+                + $"<Event id=\"a:third\" title=\"{{=a_t3}}Three\" text=\"{{=a_b3}}Three\" trigger=\"followup\">{Option}</Event>");
+            Assert.True(_set.ErrorCount == 0, string.Join(Environment.NewLine, _set.Issues));
+            var queue = new EventState();
+            var events = new EventService(_set.Events, _set.EventCategories, queue, new SeededRandom(13), _clock, id => _kit.Context(id));
+            var service = new ContractService(_state, _set.Contracts, _world, _journal, Spawner(), _prestige, _modifiers,
+                new SeededRandom(14), _clock, _purpose, id =>
+                {
+                    var context = _kit.Context(id);
+                    context.Events = events;
+                    context.Random = new ScriptedRandom().Floats(0.5f).Ints(pick);
+                    return context;
+                });
+
+            var result = service.StartDirect("a:clear", 1, "town_a");
+
+            Assert.True(result.Ok, result.Error);
+            Assert.Equal(expected, Assert.Single(queue.Queue).EventId);
+        }
+
+        [Fact]
+        public void AnEventListWithABadIdIsReported()
+        {
+            var contract = Clear.Replace("</Contract>", "<OnAccept><Effect type=\"start_event\" event=\"a:trial Not An Id\"/></OnAccept></Contract>");
+            _set = _pack.Load(contract, events: "<Event id=\"a:trial\" title=\"{=a_title}Trial\" text=\"{=a_body}Trial\" trigger=\"followup\">"
+                + "<Option id=\"try\" text=\"{=a_option}Try\"/></Event>");
+            Assert.True(_set.ErrorCount > 0);
+        }
+
+        private const string TaskContract = "<Contract id=\"a:task\" type=\"task\" days=\"4\" title=\"{=a_t}Task\" description=\"{=a_d}Do it\">"
+            + "<Tier level=\"1\" gold=\"400\" prestige=\"20\" relation=\"3\" failRelation=\"-2\"/>"
+            + "<OnAccept><Effect type=\"start_event\" event=\"a:dilemma\"/></OnAccept></Contract>";
+
+        private const string Dilemma = "<Event id=\"a:dilemma\" title=\"{=a_dt}Dilemma\" text=\"{=a_db}Dilemma\" trigger=\"followup\" waitForSettlement=\"town\">"
+            + "<Option id=\"try\" text=\"{=a_do}Try\"><Check skill=\"Charm\" difficulty=\"60\"/>"
+            + "<Effects><Effect type=\"end_contract\" outcome=\"success\"/></Effects>"
+            + "<OnFailure><Effect type=\"end_contract\" outcome=\"failure\"/></OnFailure></Option></Event>";
+
+        [Theory]
+        [InlineData("success", ContractOutcome.Succeeded)]
+        [InlineData("failure", ContractOutcome.Failed)]
+        [InlineData("cancel", ContractOutcome.Cancelled)]
+        public void ATaskContractWorksInItsOwnTownAndItsDilemmaSettlesIt(string outcome, ContractOutcome expected)
+        {
+            _set = _pack.Load(TaskContract, events: Dilemma);
+            Assert.True(_set.ErrorCount == 0, string.Join(Environment.NewLine, _set.Issues));
+            var template = _set.Contracts.Find("a:task")!;
+            Assert.Equal(ContractType.Task, template.Type);
+            Assert.Equal(ContractTarget.Town, template.Target);
+            Assert.True(ContractTemplate.TakesNoSpawn(template.Type));
+
+            var queue = new EventState();
+            var events = new EventService(_set.Events, _set.EventCategories, queue, new SeededRandom(13), _clock, id => _kit.Context(id));
+            ContractService? service = null;
+            service = new ContractService(_state, _set.Contracts, _world, _journal, Spawner(), _prestige, _modifiers,
+                new SeededRandom(14), _clock, _purpose, id =>
+                {
+                    var context = _kit.Context(id);
+                    context.Events = events;
+                    return context;
+                });
+            var accepted = service.StartDirect("a:task", 1, "town_a");
+            Assert.True(accepted.Ok, accepted.Error);
+            var contract = accepted.Contract!;
+            Assert.Equal("town_a", contract.TargetId);
+            Assert.Empty(contract.PartyIds);
+            var queued = Assert.Single(queue.Queue);
+            Assert.Equal("a:dilemma", queued.EventId);
+            Assert.Equal(contract.SpawnOwner, queued.Owner);
+
+            // The dilemma runs with the contract as its owner, as a queued follow-up does.
+            var dilemma = _kit.Context("event:a:dilemma");
+            dilemma.SpawnOwner = queued.Owner;
+            dilemma.EndContract = (id, end) => service.End(id, end, "test");
+            var effect = _kit.Effect($"<Effect type=\"end_contract\" outcome=\"{outcome}\"/>")!;
+            Assert.True(effect.Apply(dilemma).Applied);
+            Assert.Empty(_state.Active);
+            Assert.Equal(expected, Assert.Single(_ends).Outcome);
+            Assert.Equal(expected == ContractOutcome.Succeeded ? 400 : 0, _world.Gold);
+
+            // A second settle finds the contract gone.
+            Assert.False(effect.Apply(dilemma).Applied);
+        }
+
+        [Fact]
+        public void EndContractOutsideAContractsEventDoesNothingAndChecksItsOutcome()
+        {
+            var effect = _kit.Effect("<Effect type=\"end_contract\" outcome=\"success\"/>")!;
+            var called = false;
+            var context = _kit.Context("event:a:other");
+            context.EndContract = (id, end) => called = true;
+            Assert.False(effect.Apply(context).Applied);
+            context.SpawnOwner = "chain:a:story";
+            Assert.False(effect.Apply(context).Applied);
+            Assert.False(called);
+            context.SpawnOwner = "contract:c_1";
+            context.EndContract = null;
+            Assert.False(effect.Apply(context).Applied);
+
+            Assert.Null(_kit.Effect("<Effect type=\"end_contract\" outcome=\"won\"/>"));
+            Assert.Null(_kit.Effect("<Effect type=\"end_contract\"/>"));
+        }
+
+        [Theory]
+        [InlineData(" spawn=\"a:raiders\"")]
+        [InlineData(" target=\"town\"")]
+        [InlineData(" item=\"item:grain\"")]
+        public void ATaskContractTakesNoSpawnTargetOrItem(string extra)
+        {
+            _set = _pack.Load(TaskContract.Replace(" days=\"4\"", " days=\"4\"" + extra), events: Dilemma);
+            Assert.True(_set.ErrorCount > 0);
         }
 
         private ContractService Scripted() =>
@@ -1083,6 +1216,33 @@ namespace LOA.Tests
             Assert.InRange(twos / (double)tiers.Count, 0.55, 0.78); // weights 1 and 2: about two in three
             _world.Renown = 99;
             Assert.All(Service().Refresh("town_a"), o => Assert.Equal(1, o.Tier));
+        }
+
+        [Fact]
+        public void BoardsNowAndThenPreviewAHighTierBeyondRenown()
+        {
+            Use(Clear.Replace("</Contract>",
+                "  <Tier level=\"3\" renown=\"350\" gold=\"2000\" prestige=\"180\" relation=\"10\" failRelation=\"-10\" parties=\"3\"/>\n"
+                + "  <Tier level=\"4\" renown=\"700\" gold=\"3500\" prestige=\"300\" relation=\"12\" failRelation=\"-12\" parties=\"4\"/>\n"
+                + "</Contract>"));
+            _world.Renown = 0;
+            var offers = new List<ContractOffer>();
+            for (var i = 0; i < 400; i++)
+            {
+                offers.AddRange(Service().Refresh("town_a"));
+            }
+
+            var previews = offers.Where(o => o.Tier >= 3).ToList();
+            Assert.DoesNotContain(offers, o => o.Tier == 2); // a preview is 3 stars or more, never the next tier up
+            Assert.InRange(previews.Count / (double)offers.Count, 0.01, 0.12);
+            Assert.Contains(previews, o => o.Tier == 3);
+            Assert.Contains(previews, o => o.Tier == 4);
+            Assert.True(Service().Quote(previews[0])!.AboveRenown);
+            Assert.False(Service().Quote(offers.First(o => o.Tier == 1))!.AboveRenown);
+
+            // Once renown opens every tier there is nothing left to preview.
+            _world.Renown = 1000;
+            Assert.All(Enumerable.Range(0, 50).SelectMany(_ => Service().Refresh("town_a")), o => Assert.False(Service().Quote(o)!.AboveRenown));
         }
 
         [Fact]
@@ -1254,6 +1414,22 @@ namespace LOA.Tests
             // Weights 80 and 20 for the first pick; 30 and 10 for the purpose.
             Assert.InRange(firstGivers.Count(g => g == "friend") / 400.0, 0.72, 0.88);
             Assert.InRange(templates.Count(t => t == "a:clear") / (double)templates.Count, 0.67, 0.83);
+        }
+
+        [Fact]
+        public void CampPurposeBoostsTheDailyPostingRollBeforeAnyWeightedPick()
+        {
+            Use();
+            Towns(1);
+            _purpose = "loa:mercenary";
+            var posted = 0;
+            for (var index = 0; index < 2000; index++)
+            {
+                posted += Service().PostDaily();
+                _state.ClearOffers();
+            }
+
+            Assert.InRange(posted / 2000d, 0.043, 0.077);
         }
 
         [Fact]

@@ -67,6 +67,8 @@ namespace LOA.Services.Spawning
         /// <summary>True once an ambush has sprung, so it keeps after the player.</summary>
         public bool Sprung { get; internal set; }
 
+        public string? TargetPartyId { get; internal set; }
+
         /// <summary>True once its owner released it; it leaves as soon as it isn't in a battle.</summary>
         public bool Releasing { get; internal set; }
 
@@ -81,7 +83,8 @@ namespace LOA.Services.Spawning
     public sealed class SpawnRegistry
     {
         private const char Separator = '|';
-        private const int FieldCount = 12;
+        private const int OriginalFieldCount = 12;
+        private const int FieldCount = OriginalFieldCount + 1;
 
         private readonly Dictionary<string, SpawnRecord> _records = new Dictionary<string, SpawnRecord>(StringComparer.Ordinal);
 
@@ -136,7 +139,7 @@ namespace LOA.Services.Spawning
         public void Clear() => _records.Clear();
 
         /// <summary>
-        /// One line per party: party|template|owner|behaviour|spawned|expires|x|y|target|radius|sprung|releasing.
+        /// One line per party: party|template|owner|behaviour|spawned|expires|x|y|target|radius|sprung|releasing|targetParty.
         /// Ids can't hold '|' (content and owner ids are checked), so the split is safe.
         /// </summary>
         public List<string> Save() => Records.Select(r => string.Join(Separator.ToString(), new[]
@@ -153,6 +156,7 @@ namespace LOA.Services.Spawning
             r.Radius.ToString("R", CultureInfo.InvariantCulture),
             r.Sprung ? "1" : "0",
             r.Releasing ? "1" : "0",
+            r.TargetPartyId ?? string.Empty,
         })).ToList();
 
         /// <summary>Replaces the registry with saved lines. Returns how many damaged lines were skipped.</summary>
@@ -186,7 +190,7 @@ namespace LOA.Services.Spawning
             }
 
             var parts = line!.Split(Separator);
-            if (parts.Length != FieldCount || parts[0].Length == 0 || parts[1].Length == 0 || parts[2].Length == 0)
+            if ((parts.Length != FieldCount && parts.Length != OriginalFieldCount) || parts[0].Length == 0 || parts[1].Length == 0 || parts[2].Length == 0)
             {
                 return null;
             }
@@ -203,6 +207,7 @@ namespace LOA.Services.Spawning
             {
                 Sprung = parts[10] == "1",
                 Releasing = parts[11] == "1",
+                TargetPartyId = parts.Length == FieldCount && parts[12].Length > 0 ? parts[12] : null,
             };
         }
 

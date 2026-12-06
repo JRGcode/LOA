@@ -158,6 +158,12 @@ namespace LOA.Systems.NpcAdventurers
         /// <summary>Loses about this share of the party's regular men (a failed contract).</summary>
         void LoseMen(string partyId, float share);
 
+        /// <summary>
+        /// Removes regular men the company's bands don't cover: any troop not in <paramref name="allowed"/>, and any above
+        /// its count there. Catches men who joined some other way, such as freed prisoners. Returns how many left.
+        /// </summary>
+        int TrimToBands(string partyId, IReadOnlyDictionary<string, int> allowed);
+
         /// <summary>A troop's recruit price.</summary>
         int TroopCost(string heroId, string troopId);
 

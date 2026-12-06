@@ -11,7 +11,7 @@
 <Contracts>
   <!-- Always possible, rarely posted: no <Post>, so the default 2% a day. -->
   <Contract id="loa:clear_the_road" art="LOA/LoaArt/contracts/clear_the_road" type="beat_parties" spawn="loa:road_raiders" days="12" weight="10"
-            purposes="loa:mercenary loa:freebooter"
+            purposes="loa:mercenary"
             title="{=loa_contract_clear_the_road_title}Clear the road to {VILLAGE}"
             description="{=loa_contract_clear_the_road_text}Raiders rob everyone on the road to {VILLAGE}. Beat the {PARTIES} bands."
             outcome="{=loa_contract_clear_the_road_outcome}Success: {VILLAGE} grows and {GIVER} gains power. Failure: {VILLAGE} suffers.">
@@ -73,7 +73,7 @@
 
   <!-- Need: raided villages. Raiders threaten the villages still standing. -->
   <Contract id="loa:defend_villages" art="LOA/LoaArt/contracts/defend_villages" type="beat_parties" icon="General\Icons\Militia" spawn="loa:village_raiders" givers="lord" days="12" weight="12"
-            purposes="loa:mercenary loa:freebooter"
+            purposes="loa:mercenary"
             title="{=loa_contract_defend_villages_title}Defend {VILLAGE}"
             description="{=loa_contract_defend_villages_text}Raiders gather near {VILLAGE}. Beat the {PARTIES} bands before it burns."
             outcome="{=loa_contract_defend_villages_outcome}Success: {VILLAGE} grows, its militia strengthens and {TOWN} grows loyal. Failure: {VILLAGE} suffers.">
@@ -95,7 +95,7 @@
 
   <!-- Need: bandits near the town. Beating the worst of them lets the lord send out a patrol to keep the roads. -->
   <Contract id="loa:hunt_bandits" art="LOA/LoaArt/contracts/hunt_bandits" type="beat_parties" icon="General\Icons\quest_target_icon" spawn="loa:bandit_gang" target="town" givers="lord" days="12" weight="10"
-            purposes="loa:mercenary loa:freebooter"
+            purposes="loa:mercenary"
             title="{=loa_contract_hunt_bandits_title}Hunt the bandits around {TOWN}"
             description="{=loa_contract_hunt_bandits_text}Bandits swarm the roads around {TOWN}. Break the {PARTIES} worst gangs."
             outcome="{=loa_contract_hunt_bandits_outcome}Success: security in {TOWN} rises and a patrol guards the roads for ten days.">
@@ -113,7 +113,7 @@
 
   <!-- C10. Escort: a caravan leaves for a nearby town and the player rides with it. Raiders may strike. -->
   <Contract id="loa:escort_caravan" type="escort" spawn="loa:escort_caravan" givers="notable" longRoutes="true" days="8" weight="10"
-            purposes="loa:mercenary loa:explorer"
+            purposes="loa:explorer"
             title="{=loa_contract_escort_caravan_title}Escort a caravan to {TARGET}"
             description="{=loa_contract_escort_caravan_text}Ride with {GIVER}'s caravan to {TARGET} and see it inside the gates."
             outcome="{=loa_contract_escort_caravan_outcome}Success: {TOWN}'s trade prospers and {GIVER} gains power.">
@@ -121,7 +121,7 @@
     <Tier level="1" renown="0" gold="500" prestige="40" relation="5" failRelation="-5" />
     <Tier level="2" renown="150" gold="1100" prestige="90" relation="8" failRelation="-8" />
     <Tier level="3" renown="350" gold="2000" prestige="180" relation="10" failRelation="-10" />
-    <OnAccept><Effect type="start_event" event="loa:contract_challenge_escort" /></OnAccept>
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_escort" /><Effect type="start_event" event="loa:contract_road_watchers loa:contract_road_toll loa:contract_road_breakdown" days="1.5" chance="0.75" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="prosperity" value="30" />
       <Effect type="change_power" value="5" scope="giver" />
@@ -154,7 +154,7 @@
     <Ambush spawn="loa:missive_interceptors" chance="0.2" />
     <Tier level="1" renown="50" gold="400" prestige="60" relation="6" failRelation="-6" />
     <Tier level="2" renown="250" gold="900" prestige="130" relation="10" failRelation="-10" />
-    <OnAccept><Effect type="start_event" event="loa:contract_challenge_missive" /></OnAccept>
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_missive" /><Effect type="start_event" event="loa:contract_road_watchers loa:contract_road_toll loa:contract_road_breakdown" days="1.5" chance="0.75" /></OnAccept>
   </Contract>
 
   <!-- Clear a hideout: posted only while bandits hold a hideout near the town, which is shown on the map once taken. -->
@@ -228,7 +228,7 @@
 
   <!-- Transport: carry the giver's goods to another town of the faction, anywhere in its lands. -->
   <Contract id="loa:transport_goods" type="transport" givers="notable" longRoutes="true" days="20" weight="12"
-            purposes="loa:explorer loa:mercenary"
+            purposes="loa:explorer"
             title="{=loa_contract_transport_goods_title}Carry goods to {TARGET}"
             description="{=loa_contract_transport_goods_text}Carry {GIVER}'s sealed load from {TOWN} to {TARGET}."
             outcome="{=loa_contract_transport_goods_outcome}Success: {TOWN}'s trade prospers and {GIVER} thinks better of you.">
@@ -236,7 +236,7 @@
     <Tier level="1" renown="0" gold="500" prestige="30" relation="5" failRelation="-5" />
     <Tier level="2" renown="150" gold="1100" prestige="70" relation="8" failRelation="-8" />
     <Tier level="3" renown="350" gold="2000" prestige="140" relation="10" failRelation="-10" />
-    <OnAccept><Effect type="start_event" event="loa:contract_challenge_trade" /></OnAccept>
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_trade" /><Effect type="start_event" event="loa:contract_road_watchers loa:contract_road_toll loa:contract_road_breakdown" days="1.5" chance="0.75" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="prosperity" value="20" />
     </OnSuccess>
@@ -252,7 +252,7 @@
     <Tier level="1" renown="0" gold="600" prestige="50" relation="6" failRelation="-6" />
     <Tier level="2" renown="150" gold="1300" prestige="110" relation="9" failRelation="-9" />
     <Tier level="3" renown="350" gold="2400" prestige="200" relation="12" failRelation="-12" />
-    <OnAccept><Effect type="start_event" event="loa:contract_challenge_escort" /></OnAccept>
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_escort" /><Effect type="start_event" event="loa:contract_road_watchers loa:contract_road_toll loa:contract_road_breakdown" days="1.5" chance="0.75" /></OnAccept>
   </Contract>
 
   <!-- Batch 3: criminal work. Offered by gang leaders and by notables with Honor or Mercy below 0 (givers="criminal"). -->
@@ -265,7 +265,7 @@
     <Tier level="1" renown="0" gold="700" prestige="20" relation="6" failRelation="-6" />
     <Tier level="2" renown="150" gold="1500" prestige="50" relation="9" failRelation="-9" />
     <Tier level="3" renown="350" gold="2700" prestige="100" relation="12" failRelation="-12" />
-    <OnAccept><Effect type="start_event" event="loa:contract_challenge_criminal" /></OnAccept>
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_criminal" chance="0.25" /></OnAccept>
     <OnSuccess>
       <Effect type="change_power" value="5" scope="giver" />
       <Effect type="change_settlement" stat="security" value="-5" />
@@ -273,14 +273,14 @@
   </Contract>
 
   <Contract id="loa:gang_war" art="LOA/LoaArt/contracts/restore_order" type="beat_parties" icon="SPGeneral\MapOverlay\Settlement\icon_security" spawn="loa:town_thugs" target="town" givers="criminal" days="10" weight="10"
-            purposes="loa:brigand loa:freebooter loa:mercenary"
+            purposes="loa:brigand loa:freebooter"
             title="{=loa_contract_gang_war_title}Break a rival gang near {TOWN}"
             description="{=loa_contract_gang_war_text}A rival crew is cutting into {GIVER}'s business. Beat their thugs outside {TOWN}."
             outcome="{=loa_contract_gang_war_outcome}Success: {GIVER} rules {TOWN}'s back streets.">
     <Tier level="1" renown="0" gold="600" prestige="30" relation="6" failRelation="-6" parties="2" />
     <Tier level="2" renown="150" gold="1300" prestige="70" relation="9" failRelation="-9" parties="2-3" />
     <Tier level="3" renown="350" gold="2300" prestige="130" relation="12" failRelation="-12" parties="3" />
-    <OnAccept><Effect type="start_event" event="loa:contract_challenge_criminal" /></OnAccept>
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_criminal" chance="0.25" /></OnAccept>
     <OnSuccess>
       <Effect type="change_power" value="10" scope="giver" />
     </OnSuccess>
@@ -295,6 +295,6 @@
     <Tier level="1" renown="0" gold="700" prestige="40" relation="7" failRelation="-7" />
     <Tier level="2" renown="150" gold="1500" prestige="90" relation="10" failRelation="-10" />
     <Tier level="3" renown="350" gold="2700" prestige="170" relation="13" failRelation="-13" />
-    <OnAccept><Effect type="start_event" event="loa:contract_challenge_criminal" /></OnAccept>
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_criminal" chance="0.25" /><Effect type="start_event" event="loa:contract_road_watchers loa:contract_road_toll loa:contract_road_breakdown" days="1.5" chance="0.75" /></OnAccept>
   </Contract>
 </Contracts>

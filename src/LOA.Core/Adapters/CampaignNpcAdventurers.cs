@@ -344,6 +344,43 @@ namespace LOA.Adapters
             }
         }
 
+        // Same roster calls as LoseMen: TroopRoster.GetElementCopyAtIndex and AddToCounts (refs/1.5.7 TroopRoster.cs).
+        public int TrimToBands(string partyId, IReadOnlyDictionary<string, int> allowed)
+        {
+            var party = FindParty(partyId);
+            if (party == null || allowed == null)
+            {
+                return 0;
+            }
+
+            var roster = party.MemberRoster;
+            var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+            var removed = 0;
+            for (var i = roster.Count - 1; i >= 0; i--)
+            {
+                var element = roster.GetElementCopyAtIndex(i);
+                if (element.Character == null || element.Character.IsHero || element.Number <= 0)
+                {
+                    continue;
+                }
+
+                var id = element.Character.StringId;
+                var room = (allowed.TryGetValue(id, out var cap) ? cap : 0) - (seen.TryGetValue(id, out var had) ? had : 0);
+                var remove = Math.Max(0, element.Number - Math.Max(0, room));
+                seen[id] = had + element.Number - remove;
+                if (remove == 0)
+                {
+                    continue;
+                }
+
+                // Wounded men go first: the extras are most often freed prisoners, who join wounded.
+                roster.AddToCounts(element.Character, -remove, false, -Math.Min(remove, element.WoundedNumber));
+                removed += remove;
+            }
+
+            return removed;
+        }
+
         public int TroopCost(string heroId, string troopId)
         {
             var troop = FindTroop(troopId);

@@ -178,6 +178,7 @@ In the full format, values are fractions (`0.04` is 4%) unless `kind="flat"`.
 An artifact only reaches the player when something hands it out:
 
 - **An effect** in an event option, a decision or a chain stage: `<Effect type="give_artifact" artifact="mypack:silver_horn"/>`.
+- **A random new artifact**: `<Effect type="give_random_artifact" famedChance="0.1"/>` makes an artifact of a random type with rolled bonuses. It is common unless `famedChance` or `masterworkChance` hits.
 - **A reward table**, merged into one of LOA's: `<RewardTable id="loa:contract_large" mode="merge"><Reward kind="artifact" artifact="mypack:silver_horn" weight="1"/></RewardTable>` in a `<Rewards>` file.
 - **Spawned parties' loot**: `artifact="mypack:war_horn_masterwork" artifact_chance="0.25"` on a `<Spawn>`.
 - **A start**: `<Artifact id="mypack:silver_horn"/>` inside a `<Start>`.
@@ -303,7 +304,7 @@ Set `major="true"` for decisions that belong in the Major list. All other decisi
 
 ### 4.1 Skill challenges for contracts
 
-Put a follow-up event in an `<OnAccept>` block after the contract's tiers and before `<OnSuccess>`. It queues once when the player starts the contract. The event has access to the `giver` hero and `town` settlement. A missive adds its recipient as a hero named `target`. Other contracts with a settlement target supply a settlement named `target`. An unshown event is discarded when the contract ends.
+Put a follow-up event in an `<OnAccept>` block after the contract's tiers and before `<OnSuccess>`. It queues once when the player starts the contract. The event has access to the `giver` hero and `town` settlement. A missive adds its recipient as a hero named `target`. Other contracts with a settlement target supply a settlement named `target`. An unshown event is discarded when the contract ends. Set `chance` on `start_event` to a fraction from 0 to 1 to roll once on acceptance. Omitting it always attempts to queue the event. To pick one of several events at random, list their ids separated by spaces: `event="mypack:ford mypack:ridge mypack:toll"`. The chance is rolled first, then one event is picked.
 
 ```xml
 <OnAccept>
@@ -311,7 +312,25 @@ Put a follow-up event in an `<OnAccept>` block after the contract's tiers and be
 </OnAccept>
 ```
 
-In the event, use `trigger="followup"`, a `<Check>` for the relevant skill, and a choice that carries on with the contract. Use an existing event category or define your own. The seven shipped examples are in [contract-challenges.xml](../src/LOA.Content/ModuleData/LOA/events/contract-challenges.xml).
+In the event, use `trigger="followup"`, a `<Check>` for the relevant skill, and a choice that carries on with the contract. Use an existing event category or define your own. The seven shipped examples are in [contract-challenges.xml](../src/LOA.Content/ModuleData/LOA/events/contract-challenges.xml). The road dilemmas that travelling contracts queue are in [contract-road.xml](../src/LOA.Content/ModuleData/LOA/events/contract-road.xml).
+
+**Task contracts.** A contract with `type="task"` is a job in the giver's own town that a skill check settles. It takes no `spawn`, `item`, `target` or `parties`. Its `<OnAccept>` queues the dilemma, and the dilemma wins or loses the contract with `end_contract`. Give the event `waitForSettlement="town"` so it opens only while the player is in that town. If time runs out first, the contract fails. Use `outcome="cancel"` to let the player walk away with no penalty.
+
+```xml
+<Contract id="mypack:audit" type="task" givers="notable" days="4" weight="8" title="{=mypack_audit_title}..." description="{=mypack_audit_text}...">
+  <Tier level="1" gold="400" prestige="15" relation="3" failRelation="-2" />
+  <OnAccept><Effect type="start_event" event="mypack:audit_ledgers" /></OnAccept>
+</Contract>
+
+<!-- in the event's option -->
+<Check skill="Steward" difficulty="65" />
+<Effects><Effect type="end_contract" outcome="success" /></Effects>
+<OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+```
+
+`end_contract` only works in an event that a contract queued. Anywhere else it does nothing. Add a visible option with `outcome="cancel"` when the player can decline after hearing the terms. Add `event_available` under `<Post>` so the board can check that the dilemma is loaded. A displayed town task remains queued through saving and loading until resolved. Its normal success pays the quoted fee. Optional reduced failure fees can be written as `add_gold` effects in `<OnFailure>`.
+
+For complete examples, see the shipped [town offers](../src/LOA.Content/ModuleData/LOA/contracts/town-work.xml) and [town dilemmas](../src/LOA.Content/ModuleData/LOA/events/town-work.xml).
 
 ### 4.2 Ambushes and longer routes
 
@@ -323,7 +342,17 @@ Put a `spawn_party` effect in an option's `<OnFailure>` and set `matchPlayer="tr
 </OnFailure>
 ```
 
+Add `attack="true"` to make the spawned party start the battle at once, so the player can't dodge it on the map. If the player can't be attacked right then (in a settlement or already in an encounter), the attack waits up to two days for open ground. After that the party just hunts the player.
+
 Set `longRoutes="true"` on an `escort`, `transport` or `escort_person` contract to allow farther towns over safe land routes, including across peaceful borders. The trip's deadline lengthens with the route.
+
+An `escort` with a faction spawn and no explicit troop pool uses its origin town's land caravan troops. Its `<Ambush>` spawns near that caravan and pursues it. Other contract types keep their ambush behaviour.
+
+Set `purposes` to a space-separated list of camp purpose ids. A match triples the contract's daily posting chance up to 100% and triples its selection weight among eligible contracts. The town's needs and giver requirements still apply.
+
+### Smith commissions
+
+Use `at_artifact_smith` to check town smith access and `offer_smith_artifacts` to open a follow-up dilemma. The effect prepares three randomized artifacts, using `famedChance` and `masterworkChance` as fractions of all rolls. The remaining chance is common. An event option can use `can_buy_smith_artifact` and `buy_smith_artifact` with `value` from 1 to 3 to check and buy the corresponding offer. See [the shipped smith dilemma](../src/LOA.Content/ModuleData/LOA/events/artifact_commissions.xml).
 
 ### 4.3 Leveled traits in dilemmas
 
@@ -792,7 +821,7 @@ Use inside `<ShowIf>`, `<ValidIf>`, scopes and `condition` objectives, combined 
 
 Use inside `<Effects>`, `<OnFailure>`, `<OnStart>`, `<OnAccept>`, `<OnSuccess>`, `<OnExpire>`, `<OnFail>` and `<Branch>`:
 
-`abandon_realm`, `add_crime`, `add_favour`, `add_gold`, `add_modifier`, `add_prestige`, `add_provisions`, `add_renown`, `add_trait_xp`, `change_power`, `change_relation`, `change_settlement`, `change_settlement_owner`, `clear_flag`, `declare_war_on_culture_holders`, `expose_secret`, `found_realm`, `give_artifact`, `hire_npc_adventurer`, `name_heir`, `restore_kingdom`, `reveal_secret`, `scripted`, `secret_to_favour`, `set_flag`, `set_npc_adventurer_hostile`, `spawn_npc_adventurer`, `spawn_party`, `spawn_patrol`, `start_chain`, `start_event`, `unlock_band`, `use_favour`, `wound_troops`.
+`abandon_realm`, `add_crime`, `add_favour`, `add_gold`, `add_modifier`, `add_prestige`, `add_provisions`, `add_renown`, `add_trait_xp`, `change_power`, `change_relation`, `change_settlement`, `change_settlement_owner`, `clear_flag`, `declare_war_on_culture_holders`, `end_contract`, `expose_secret`, `found_realm`, `give_artifact`, `give_random_artifact`, `hire_npc_adventurer`, `name_heir`, `restore_kingdom`, `reveal_secret`, `scripted`, `secret_to_favour`, `set_flag`, `set_npc_adventurer_hostile`, `spawn_npc_adventurer`, `spawn_party`, `spawn_patrol`, `start_chain`, `start_event`, `unlock_band`, `use_favour`, `wound_troops`.
 
 The attributes each one takes are in `schemas/shared/Scripting.xsd`, and LOA's own content uses every one of them. Search `src/LOA.Content` for `type="add_modifier"` (or any other name) to see it in use.
 

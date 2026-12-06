@@ -141,6 +141,11 @@ namespace LOA.Tests
         public IReadOnlyList<SpawnTroop>? SettlementCultureTroops(string settlementId) =>
             CultureTroops.TryGetValue(settlementId, out var troops) ? troops : null;
 
+        public Dictionary<string, List<SpawnTroop>> CaravanTroops { get; } = new Dictionary<string, List<SpawnTroop>>();
+
+        public IReadOnlyList<SpawnTroop>? SettlementCaravanTroops(string settlementId) =>
+            CaravanTroops.TryGetValue(settlementId, out var troops) ? troops : null;
+
         public bool PartyExists(string partyId) => Parties.ContainsKey(partyId);
 
         public MapPoint? PartyPosition(string partyId) => Parties.TryGetValue(partyId, out var p) ? p : (MapPoint?)null;
@@ -152,6 +157,14 @@ namespace LOA.Tests
         public void Hold(string partyId) => Orders.Add("hold:" + partyId);
 
         public void EngagePlayer(string partyId) => Orders.Add("engage:" + partyId);
+
+        public bool AttackPlayerNow(string partyId)
+        {
+            Orders.Add("attack:" + partyId);
+            return true;
+        }
+
+        public void EngageParty(string partyId, string targetPartyId) => Orders.Add($"engage:{partyId}:{targetPartyId}");
 
         public void GoTo(string partyId, MapPoint point) => Orders.Add($"goto:{partyId}:{point.X:0.#}:{point.Y:0.#}");
 
@@ -455,6 +468,18 @@ namespace LOA.Tests
         }
 
         private const string Raiders = "<Spawn id=\"a:raiders\" behaviour=\"patrol\" template=\"looters_template\" min=\"5\" max=\"40\" lifetime=\"2\" tracked=\"true\" name=\"{=a_r}Raiders\"/>";
+
+        [Fact]
+        public void ASpawnedPartyCanFallOnThePlayerAtOnce()
+        {
+            Use(Raiders);
+            var record = SpawnOk("a:raiders");
+
+            Assert.True(_spawner.AttackPlayerNow(record.PartyId));
+            Assert.Contains("attack:" + record.PartyId, _world.Orders);
+            Assert.False(_spawner.AttackPlayerNow("not_ours"));
+            Assert.DoesNotContain("attack:not_ours", _world.Orders);
+        }
 
         [Theory]
         [InlineData(true)]

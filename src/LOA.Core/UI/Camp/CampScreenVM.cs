@@ -751,12 +751,10 @@ namespace LOA.UI.Camp
                     + new TextObject("{=loa_camp_screen_refill_all_hint}Bands are refilled in order while your gold lasts. Hover over a band's own refill button for its price.")
                 : new TextObject("{=loa_camp_refill_full}Every band is at full strength.").ToString()));
 
-            // There are no per-troop-type stats yet, so every band lists the same company-wide bonuses.
-            var bonuses = BandBonuses.For(LoaServices.Modifiers);
             var bands = new MBBindingList<CampBandVM>();
             foreach (var band in ledger.Bands)
             {
-                bands.Add(new CampBandVM(this, band, gold, provisions, blocked, bonuses));
+                bands.Add(new CampBandVM(this, band, gold, provisions, blocked));
             }
 
             Bands = bands;
@@ -1830,14 +1828,15 @@ namespace LOA.UI.Camp
     {
         private readonly CampScreenVM _screen;
 
-        public CampBandVM(CampScreenVM screen, Band band, int gold, bool provisions, string? blocked, IReadOnlyList<BandBonus> bonuses)
+        public CampBandVM(CampScreenVM screen, Band band, int gold, bool provisions, string? blocked)
         {
             _screen = screen;
             Number = band.Number;
             var code = CampaignTroops.CodeOf(band.TroopId);
             Image = code == null ? null : new CharacterImageIdentifierVM(code);
             NameText = BandTexts.NameOf(band);
-            TierIcon = TierIconOf(LoaServices.Troops.GetTroop(band.TroopId)?.Tier ?? 0);
+            var troop = LoaServices.Troops.GetTroop(band.TroopId);
+            TierIcon = TierIconOf(troop?.Tier ?? 0);
             StrengthText = new TextObject("{=loa_camp_screen_band_strength}{CURRENT} of {FULL} men").SetTextVariable("CURRENT", band.Current).SetTextVariable("FULL", band.FullSize).ToString();
 
             var service = LoaServices.Bands;
@@ -1878,7 +1877,7 @@ namespace LOA.UI.Camp
                 : BandTexts.Failure(BandFailure.AtBaseSize).ToString()));
 
             Bonuses = new MBBindingList<CampBonusVM>();
-            foreach (var bonus in bonuses)
+            foreach (var bonus in BandBonuses.For(LoaServices.Modifiers, troop))
             {
                 Bonuses.Add(new CampBonusVM(bonus));
             }
@@ -1948,14 +1947,15 @@ namespace LOA.UI.Camp
     {
         public CampBonusVM(BandBonus bonus)
         {
-            var modifier = bonus.Modifier;
             Text = new TextObject("{=loa_camp_screen_bonus}{ICON} {VALUE} {STAT}")
                 .SetTextVariable("ICON", "<img src=\"" + bonus.Icon + "\" extend=\"4\">")
                 .SetTextVariable("VALUE", bonus.ValueText)
-                .SetTextVariable("STAT", CampTexts.StatName(modifier.Stat)).ToString();
+                .SetTextVariable("STAT", CampTexts.StatName(bonus.Stat)).ToString();
             IsGood = bonus.IsGood;
-            var source = string.IsNullOrEmpty(modifier.SourceName) ? modifier.SourceId : new TextObject(modifier.SourceName).ToString();
-            ItemHint = Hint(new TextObject("{=loa_camp_screen_bonus_source}From {SOURCE}").SetTextVariable("SOURCE", source).ToString());
+            ItemHint = Hint(string.Join("\n", bonus.Sources.Select(modifier =>
+                new TextObject("{=loa_camp_screen_bonus_source_value}{SOURCE} {VALUE}")
+                    .SetTextVariable("SOURCE", string.IsNullOrEmpty(modifier.SourceName) ? modifier.SourceId : new TextObject(modifier.SourceName).ToString())
+                    .SetTextVariable("VALUE", BandBonus.Format(modifier.Kind, modifier.Value)).ToString())));
         }
 
         [DataSourceProperty] public string Text { get; }

@@ -256,8 +256,14 @@ namespace LOA.Systems.Events
                 if (owner?.StartsWith(contractPrefix, StringComparison.Ordinal) == true)
                 {
                     var contractId = owner.Substring(contractPrefix.Length);
-                    next.StillAvailable = () => LoaServices.Settings.ContractsEnabled
-                        && LoaServices.ContractState.Find(contractId) != null;
+                    var contract = LoaServices.ContractState.Find(contractId);
+                    var task = contract != null
+                        && LoaServices.Content?.Contracts.Find(contract.TemplateId)?.Type == Services.Content.ContractType.Task;
+                    next.KeepQueuedUntilResolved = task;
+                    next.StillAvailable = () => ContractsBehavior.Running
+                        && LoaServices.ContractState.Find(contractId) != null
+                        && (!task || (LoaServices.Settings.EventsEnabled && CurrentSettlementId() == contract!.TownId
+                            && LoaServices.Clock.Now < contract.DueDay));
                 }
             }
 

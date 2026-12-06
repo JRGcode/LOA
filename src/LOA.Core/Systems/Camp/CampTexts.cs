@@ -334,6 +334,13 @@ namespace LOA.Systems.Camp
             }));
         }
 
+        /// <summary>One bonus per line, each starting with a bullet: "• Provisions carried +25%\n• Party speed +2%".</summary>
+        public static string BulletedEffects(IEnumerable<CampModifier> modifiers)
+        {
+            var lines = Effects(modifiers, "\n• ");
+            return lines.Length == 0 ? lines : "• " + lines;
+        }
+
         // ---- The camp menu header ----
 
         public static string HeaderLines(CampService camp)

@@ -20,6 +20,8 @@ namespace LOA.Integration.Models
     internal sealed class LoaPartySpeedModel : PartySpeedModel
     {
         private const string CapText = "{=loa_modifier_cap}LOA bonus cap";
+        private static readonly Modifier PursuitSpeed = new Modifier(StatKeys.PartySpeed, 0.5f, ModifierKind.Percent,
+            "loa:pursuit", "{=loa_speed_pursuit}Pursuing a caravan");
         private bool _loggedFailure;
 
         public override float BaseSpeed => BaseModel.BaseSpeed;
@@ -34,13 +36,24 @@ namespace LOA.Integration.Models
         public override ExplainedNumber CalculateFinalSpeed(MobileParty mobileParty, ExplainedNumber finalSpeed)
         {
             var result = BaseModel.CalculateFinalSpeed(mobileParty, finalSpeed);
-            if (mobileParty == null || !mobileParty.IsMainParty || !LoaServices.IsReady)
+            if (mobileParty == null || !LoaServices.IsReady)
             {
                 return result;
             }
 
             try
             {
+                if (!mobileParty.IsMainParty)
+                {
+                    if (LoaServices.TryGetSpawnRegistry(out var registry)
+                        && registry.Find(mobileParty.StringId) is { TargetPartyId: not null, Releasing: false })
+                    {
+                        LoaExplained.AddTo(ref result, ModifierService.CalculateScoped(PursuitSpeed));
+                    }
+
+                    return result;
+                }
+
                 var breakdown = LoaServices.Modifiers.Calculate(StatKeys.PartySpeed);
                 if (CampaignTraitCombat.Terrain == "fording")
                 {

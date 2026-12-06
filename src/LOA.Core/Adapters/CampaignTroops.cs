@@ -26,7 +26,7 @@ namespace LOA.Adapters
         public TroopInfo? GetTroop(string troopId)
         {
             var troop = Find(troopId);
-            return troop == null ? null : new TroopInfo(troop.StringId, troop.Name?.ToString() ?? troop.StringId, troop.Tier, troop.Culture?.StringId, troop.IsMounted);
+            return troop == null ? null : new TroopInfo(troop.StringId, troop.Name?.ToString() ?? troop.StringId, troop.Tier, troop.Culture?.StringId, troop.IsMounted, troop.IsRanged);
         }
 
         public int GetPartyCount(string troopId)

@@ -34,6 +34,7 @@ namespace LOA.Systems.Events
 
         internal Func<bool>? StillAvailable { get; set; }
         internal QueuedEvent? DeferredEntry { get; set; }
+        internal bool KeepQueuedUntilResolved { get; set; }
         internal Action<EventOutcome>? AfterResolve { get; set; }
         internal IReadOnlyDictionary<string, string>? TextVariables { get; set; }
         internal IReadOnlyList<string>? PreviewArt { get; set; }
@@ -569,6 +570,11 @@ namespace LOA.Systems.Events
                 return null;
             }
 
+            if (pending.KeepQueuedUntilResolved && pending.DeferredEntry is QueuedEvent entry && !_state.Remove(entry))
+            {
+                return null;
+            }
+
             var option = view.Option;
             var context = pending.Context;
             var success = view.Odds == null || _random.Next(100) < view.Odds.Chance;
@@ -718,8 +724,8 @@ namespace LOA.Systems.Events
                 return entry.Owner == MemoryOwnerPrefix + pending.Context.World.MainHeroId && _state.Remove(entry);
             }
 
-            return entry == null ||
-                (entry.Settlements[pending.Template.WaitForSettlement!] == settlementId && _state.Remove(entry));
+            return entry == null || (entry.Settlements[pending.Template.WaitForSettlement!] == settlementId
+                && (pending.KeepQueuedUntilResolved ? _state.Queue.Contains(entry) : _state.Remove(entry)));
         }
 
         private PendingEvent? Prepare(EventTemplate template, string? settlementId, string? owner, IReadOnlyDictionary<string, string>? heroes,

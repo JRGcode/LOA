@@ -30,19 +30,19 @@ namespace LOA.Integration
         public static Clan? ClanOf(PartyBase? party) => party?.MobileParty?.ActualClan ?? party?.Owner?.Clan;
 
         public static bool ClosesVolunteers(Hero? buyer)
-            => Safe(() => RecruitmentLockdown.ClosesVolunteers(LoaServices.Settings, IsAdventurer(buyer?.Clan) || UsesNpcBands(buyer?.Clan)));
+            => Safe(() => UsesNpcBands(buyer?.Clan) || RecruitmentLockdown.ClosesVolunteers(LoaServices.Settings, IsAdventurer(buyer?.Clan)));
 
         public static bool ClosesPrisoners(PartyBase? party)
-            => Safe(() => RecruitmentLockdown.ClosesPrisoners(LoaServices.Settings, IsAdventurer(ClanOf(party)) || UsesNpcBands(ClanOf(party))));
+            => Safe(() => UsesNpcBands(ClanOf(party)) || RecruitmentLockdown.ClosesPrisoners(LoaServices.Settings, IsAdventurer(ClanOf(party))));
 
         public static bool ClosesTavernMercenaries(Hero? buyer)
             => Safe(() => RecruitmentLockdown.ClosesTavernMercenaries(LoaServices.Settings, IsAdventurer(buyer?.Clan)));
 
-        public static bool UsesNpcBands(Clan? clan) => LoaServices.IsReady && IsNpcCompany(clan)
-            && LoaServices.Settings.NpcAdventurersEnabled && LoaServices.Settings.BandsEnabled;
+        public static bool UsesNpcBands(Clan? clan) => LoaServices.IsReady
+            && RecruitmentLockdown.ClosesNpcCompany(LoaServices.Settings, IsNpcCompany(clan));
 
-        public static bool ClosesNpcSettlementRecruitment(PartyBase? party) =>
-            Safe(() => UsesNpcBands(ClanOf(party)) && LoaServices.Settings.RecruitmentLockdown);
+        // An NPC company never recruits in settlements while it uses bands, whatever the player's lockdown says.
+        public static bool ClosesNpcSettlementRecruitment(PartyBase? party) => Safe(() => UsesNpcBands(ClanOf(party)));
 
         private static bool Safe(Func<bool> check)
         {

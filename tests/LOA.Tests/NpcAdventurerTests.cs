@@ -141,6 +141,24 @@ namespace LOA.Tests
 
         public void LoseMen(string partyId, float share) => Parties[partyId].Men -= (int)Math.Round(Parties[partyId].Men * share);
 
+        public int TrimToBands(string partyId, IReadOnlyDictionary<string, int> allowed)
+        {
+            var party = Parties[partyId];
+            var removed = 0;
+            foreach (var troop in party.Troops.Keys.ToList())
+            {
+                var extra = party.Troops[troop] - (allowed.TryGetValue(troop, out var cap) ? cap : 0);
+                if (extra > 0)
+                {
+                    party.Troops[troop] -= extra;
+                    party.Men -= extra;
+                    removed += extra;
+                }
+            }
+
+            return removed;
+        }
+
         public int TroopCost(string heroId, string troopId) => 20;
 
         public TroopInfo Troop(string troopId) => new TroopInfo(troopId, troopId, 2, troopId.Contains("imperial") ? "empire" : "vlandia");
@@ -411,6 +429,83 @@ namespace LOA.Tests
             Assert.Null(NpcAdventurerPlanner.ChooseBand(NpcAdventurerPlanner.MaxMen, 99999, bands, new SeededRandom(1)));
         }
 
+        [Fact]
+        public void NewCompaniesStartWithSeveralBandsOfMixedTiers()
+        {
+            var bands = new[]
+            {
+                new NpcStarterBand("t1", 1, 13), new NpcStarterBand("t2", 2, 11), new NpcStarterBand("t3", 3, 9),
+                new NpcStarterBand("t4", 4, 8), new NpcStarterBand("t5", 5, 6),
+            };
+            var random = new SeededRandom(7);
+            var tiers = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (var i = 0; i < 500; i++)
+            {
+                var picks = NpcAdventurerPlanner.ChooseStartingBands(bands, random);
+                Assert.InRange(picks.Count, NpcAdventurerPlanner.MinStartBands, NpcAdventurerPlanner.MaxStartBands);
+                foreach (var pick in picks)
+                {
+                    tiers[pick] = (tiers.TryGetValue(pick, out var n) ? n : 0) + 1;
+                }
+            }
+
+            // Every tier comes up, and the middle tiers most.
+            Assert.Equal(5, tiers.Count);
+            Assert.True(tiers["t2"] > tiers["t1"] && tiers["t3"] > tiers["t5"], string.Join(", ", tiers));
+        }
+
+        [Fact]
+        public void StartingBandsUseTheNearestTierOnOfferAndRespectTheMenCap()
+        {
+            var onlyLow = new[] { new NpcStarterBand("low", 1, 10) };
+            Assert.All(NpcAdventurerPlanner.ChooseStartingBands(onlyLow, new SeededRandom(3)), id => Assert.Equal("low", id));
+
+            var huge = new[] { new NpcStarterBand("huge", 3, NpcAdventurerPlanner.MaxMen) };
+            Assert.Single(NpcAdventurerPlanner.ChooseStartingBands(huge, new SeededRandom(3)));
+            Assert.Empty(NpcAdventurerPlanner.ChooseStartingBands(Array.Empty<NpcStarterBand>(), new SeededRandom(3)));
+        }
+
+        [Fact]
+        public void AGeneratedCompanySpawnsWithSeveralBands()
+        {
+            var service = Service();
+            var company = SpawnHunter(service);
+            Assert.InRange(company.Bands.Count, NpcAdventurerPlanner.MinStartBands, NpcAdventurerPlanner.MaxStartBands);
+            var (_, men) = Assert.Single(_world.LastSpec!.Troops);
+            Assert.True(men >= NpcAdventurerPlanner.MinStartBands * 8, $"{men} men");
+        }
+
+        [Fact]
+        public void ACompanyTurnsAwayMenItsBandsDoNotCover()
+        {
+            var service = Service();
+            var company = SpawnHunter(service);
+            var (troop, size) = Assert.Single(_world.LastSpec!.Troops);
+            var party = _world.Parties[company.PartyId];
+            party.Troops[troop] += 3;
+            party.Troops["troop:looter"] = 5;
+
+            Assert.Equal(8, service.TrimToBands(company));
+            Assert.Equal(size, party.Troops[troop]);
+            Assert.Equal(0, party.Troops["troop:looter"]);
+            Assert.Equal(0, service.TrimToBands(company));
+        }
+
+        [Fact]
+        public void ACompanyWithNoBandsKeepsItsMen()
+        {
+            var service = Service();
+            var company = SpawnHunter(service);
+            company.Bands.Clear();
+            _world.Parties[company.PartyId].Troops["troop:looter"] = 5;
+            Assert.Equal(0, service.TrimToBands(company));
+            Assert.Equal(5, _world.Parties[company.PartyId].Troops["troop:looter"]);
+        }
+
+        [Fact]
+        public void CompaniesHoldMoreBandsThanThePlayerStarts() =>
+            Assert.True(NpcAdventurerPlanner.MaxBands > BandService.BaseCapacity);
+
         [Theory]
         [InlineData(0, 0, 200)]
         [InlineData(20, 0, 700)]
@@ -475,7 +570,10 @@ namespace LOA.Tests
             var service = Service();
             var company = SpawnHunter(service);
             var id = company.Id;
-            var startingBand = Assert.Single(company.Bands);
+            // The fixture offers one band per culture, so every starting band is the same one.
+            var startingBand = company.Bands[0];
+            var bandCount = company.Bands.Count;
+            Assert.All(company.Bands, b => Assert.Equal(startingBand, b));
             var (troop, size) = Assert.Single(_world.LastSpec!.Troops);
             var party = _world.Parties[company.PartyId];
             party.Troops[troop] -= 2;
@@ -485,10 +583,10 @@ namespace LOA.Tests
             company = service.Find(id)!;
 
             Assert.Equal(startingBand, service.BuyBand(company));
-            Assert.Equal(startingBand, Assert.Single(company.Bands));
+            Assert.Equal(bandCount, company.Bands.Count);
             Assert.Equal(size, party.Troops[troop]);
             Assert.Equal((troop, 2), Assert.Single(party.Added));
-            var price = PriceQuote.Create(20, 2, BandService.CompanyFactorFor(1, size),
+            var price = PriceQuote.Create(20, 2, BandService.CompanyFactorFor(bandCount, size),
                 new StatBreakdown(StatKeys.BandRefillCost, Array.Empty<Modifier>(), 0, 0, 0));
             Assert.Equal(5000 - price.Total, _world.Gold(company.HeroId));
         }

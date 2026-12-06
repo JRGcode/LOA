@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- More ways to come by a common artifact: a find on the road and a bargain in town. Both use give_random_artifact,
+     which rolls a new artifact of a random type. -->
+<Events>
+  <Event id="loa:old_fort_rest" trigger="daily" category="loa:artifact" weight="9" cooldownDays="45"
+         figures="player" art="LOA/LoaArt/event/old_fort_rest" fallbackArt="LOA/LoaArt/event/mystery_wares"
+         title="{=loa_old_fort_title}The Old Fort"
+         text="{=loa_old_fort_text}At dusk you come across a ruined fort above the road. Its walls are tumbled, but the gate tower still has a roof, and the company is glad of it. While the fires are being lit, someone notices a cellar door half buried in rubble.">
+    <ShowIf>
+      <Not><Condition type="in_settlement" /></Not>
+      <Condition type="terrain_is" value="plain forest ruralarea mountain steppe" />
+      <Condition type="artifacts_available" />
+    </ShowIf>
+    <Option id="search" text="{=loa_old_fort_search}Search the fort from the cellars up."
+            resultText="{=loa_old_fort_search_ok}Behind a false wall in the cellar you find a strongbox. Inside, wrapped in oiled cloth, is something its last owner meant to come back for."
+            failText="{=loa_old_fort_search_fail}You turn over every stone and find only a few old coins in a rotten purse.">
+      <Check skill="Scouting" difficulty="60" />
+      <Effects>
+        <Effect type="give_random_artifact" />
+        <Effect type="add_skill_xp" skill="Scouting" value="500" />
+      </Effects>
+      <OnFailure><Effect type="add_gold" value="150" /></OnFailure>
+    </Option>
+    <Option id="dig" text="{=loa_old_fort_dig}Shore up the collapsed floor of the keep and dig beneath it."
+            resultText="{=loa_old_fort_dig_ok}With a prop under the beams, two men can get under the floor. Their shovels hit a chest that the old garrison buried before the fort fell."
+            failText="{=loa_old_fort_dig_fail}The beam slips, and the floor settles where it was. You dig out a handful of coins before you give it up.">
+      <Check skill="Engineering" difficulty="60" />
+      <Effects>
+        <Effect type="give_random_artifact" />
+        <Effect type="add_skill_xp" skill="Engineering" value="500" />
+      </Effects>
+      <OnFailure><Effect type="add_gold" value="100" /></OnFailure>
+    </Option>
+    <Option id="rest" text="{=loa_old_fort_rest}Leave the cellar alone and let the company rest."
+            resultText="{=loa_old_fort_rest_result}The men sleep dry behind walls for once and wake in good spirits.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="3" source="{=loa_old_fort_rest_source}Rested at the old fort" /></Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:merchant_curio" trigger="settlement_entered" category="loa:artifact" weight="8" cooldownDays="40"
+         figures="player" art="LOA/LoaArt/event/merchant_curio" fallbackArt="LOA/LoaArt/event/merchant_in_need"
+         title="{=loa_merchant_curio_title}The Merchant's Curio"
+         text="{=loa_merchant_curio_text}A merchant in {TOWN}'s market sees your sword and calls you over. Under the counter he keeps a piece he says came from a dead captain's kit. He wants 1,200 denars for it, and he swears there is no other like it in the world. He says that about everything.">
+    <ShowIf>
+      <Condition type="in_settlement" kind="town" />
+      <Condition type="artifacts_available" />
+      <Condition type="gold_at_least" value="1200" />
+    </ShowIf>
+    <Option id="haggle" text="{=loa_merchant_curio_haggle}Haggle him down, and look over his better stock while you do."
+            resultText="{=loa_merchant_curio_haggle_ok}You talk him down to 700, and while he counts the coins he lets you pick from the pieces he keeps for serious buyers."
+            failText="{=loa_merchant_curio_haggle_fail}He doesn't move on his price. You pay the full 1,200 and take the curio he first showed you.">
+      <ValidIf><Condition type="gold_at_least" value="1200" /></ValidIf>
+      <Check skill="Trade" difficulty="70" />
+      <Effects>
+        <Effect type="add_gold" value="-700" />
+        <Effect type="give_random_artifact" famedChance="0.1" />
+        <Effect type="add_skill_xp" skill="Trade" value="600" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_gold" value="-1200" />
+        <Effect type="give_random_artifact" />
+      </OnFailure>
+    </Option>
+    <Option id="pay" text="{=loa_merchant_curio_pay}Pay what he asks."
+            resultText="{=loa_merchant_curio_pay_result}He wraps the piece in a cloth and tells you that you have a good eye.">
+      <ValidIf><Condition type="gold_at_least" value="1200" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-1200" />
+        <Effect type="give_random_artifact" famedChance="0.05" />
+      </Effects>
+    </Option>
+    <Option id="leave" text="{=loa_merchant_curio_leave}Thank him and walk on."
+            resultText="{=loa_merchant_curio_leave_result}He shouts a lower price after you. You keep walking." />
+  </Event>
+</Events>

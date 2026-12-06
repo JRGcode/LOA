@@ -19,6 +19,11 @@ namespace LOA.Systems.Artifacts
         bool GiveItem(string itemId);
     }
 
+    public interface IArtifactSmithWorld
+    {
+        string? AvailableSmithTown { get; }
+    }
+
     /// <summary>Turns an artifact's name parts into the name players see.</summary>
     public interface IArtifactNamer
     {
@@ -237,6 +242,93 @@ namespace LOA.Systems.Artifacts
             }
 
             return Grant(template, source);
+        }
+
+        /// <summary>
+        /// Makes a new artifact of a random type that rolls its bonuses and gives it to the player, stored: famed or
+        /// masterwork by the given chances, otherwise common. For finds and bargains in events.
+        /// </summary>
+        public ArtifactResult GrantRandom(float famedChance, float masterworkChance, string source)
+        {
+            if (!_enabled)
+            {
+                return ArtifactResult.Fail(ArtifactFailure.Disabled);
+            }
+
+            var types = _types?.Entries.Select(entry => entry.Value).Where(type => type.Rolls.Count > 0)
+                .OrderBy(type => type.Id, StringComparer.Ordinal).ToList();
+            if (types == null || types.Count == 0)
+            {
+                return ArtifactResult.Fail(ArtifactFailure.NotFound);
+            }
+
+            var picked = types[_random.Next(types.Count)];
+            var roll = _random.NextFloat();
+            var rarity = roll < masterworkChance ? ArtifactRarity.Masterwork
+                : roll < masterworkChance + famedChance ? ArtifactRarity.Famed : ArtifactRarity.Common;
+            var template = new ArtifactTemplate(picked.Id, picked.Id, rarity, null, null, null, null, null,
+                Array.Empty<CampModifier>(), null, string.Empty, 0);
+            return Grant(template, source);
+        }
+
+        internal string? SmithTown => _enabled && _artifactWorld is IArtifactSmithWorld smith ? smith.AvailableSmithTown : null;
+
+        internal bool HasSmithStock => _types?.Entries.Any(entry => entry.Value.Rolls.Count > 0) == true;
+
+        internal IReadOnlyList<ArtifactInstance> RollSmithStock(string source, float famedChance, float masterworkChance)
+        {
+            if (SmithTown == null || !HasSmithStock)
+            {
+                return Array.Empty<ArtifactInstance>();
+            }
+
+            var types = _types!.Entries.Select(entry => entry.Value).Where(type => type.Rolls.Count > 0).ToList();
+            var available = new List<ArtifactTypeTemplate>(types);
+            var offers = new List<ArtifactInstance>(3);
+            for (var index = 0; index < 3; index++)
+            {
+                if (available.Count == 0)
+                {
+                    available.AddRange(types);
+                }
+
+                var pick = _random.Next(available.Count);
+                var type = available[pick];
+                available.RemoveAt(pick);
+                var roll = _random.NextFloat();
+                var rarity = roll < masterworkChance ? ArtifactRarity.Masterwork
+                    : roll < masterworkChance + famedChance ? ArtifactRarity.Famed : ArtifactRarity.Common;
+                var artifact = RollCommission(type.Id, rarity, source).Artifact;
+                if (artifact != null)
+                {
+                    offers.Add(artifact);
+                }
+            }
+
+            return offers;
+        }
+
+        internal int SmithPrice(ArtifactInstance artifact)
+        {
+            // Price above the town's buyback quote.
+            var value = SellPrice(artifact);
+            return value + (value + 1) / 2;
+        }
+
+        internal bool CanBuyFromSmith(ArtifactInstance artifact, int price, string town) =>
+            SmithTown == town && Find(artifact.Id) == null && price > 0
+            && _world.MainHeroId is string hero && _world.GetGold(hero) >= price;
+
+        internal bool BuyFromSmith(ArtifactInstance artifact, int price, string town)
+        {
+            if (!CanBuyFromSmith(artifact, price, town) || _world.MainHeroId is not string hero)
+            {
+                return false;
+            }
+
+            _world.ChangeGold(hero, -price);
+            _state.Add(artifact);
+            return true;
         }
 
         internal ArtifactResult RollCommission(string typeId, ArtifactRarity rarity, string source)

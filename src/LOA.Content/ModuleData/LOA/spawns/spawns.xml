@@ -60,7 +60,7 @@
          name="{=loa_spawn_faction_patrol_name}Patrol" />
 
   <!-- Contracts (C10). The caravan belongs to the giver's town's owner clan and travels to the contract's
-       target town. Ambushers hunt the player; the outlaw band roams far from the town, untracked, so the
+       target town. Its raiders hunt the caravan. The outlaw band roams far from the town, untracked, so the
        player follows the scouts' reports. -->
   <Spawn id="loa:escort_caravan" allegiance="faction" behaviour="travel"
          strength="0.3" min="10" max="30" radius="1" distance="1" lifetime="14"

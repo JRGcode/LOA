@@ -60,6 +60,11 @@ namespace LOA.Adapters
         public IReadOnlyList<SpawnTroop>? PartyTemplateTroops(string templateId)
         {
             var template = Campaign.Current == null ? null : MBObjectManager.Instance?.GetObject<PartyTemplateObject>(templateId);
+            return TemplateTroops(template);
+        }
+
+        private static IReadOnlyList<SpawnTroop>? TemplateTroops(PartyTemplateObject? template)
+        {
             if (template?.Stacks == null)
             {
                 return null;
@@ -254,6 +259,21 @@ namespace LOA.Adapters
             return troops;
         }
 
+        // CaravanHelper.cs selects land templates by ShipHulls.Count. CultureObject.cs exposes the rosters.
+        public IReadOnlyList<SpawnTroop>? SettlementCaravanTroops(string settlementId)
+        {
+            var culture = FindSettlement(settlementId)?.Culture;
+            var troops = TemplateTroops(culture?.CaravanPartyTemplates?.FirstOrDefault(template => template.ShipHulls.Count == 0));
+            if (troops?.Count > 0)
+            {
+                return troops;
+            }
+
+            return culture?.CaravanGuard is CharacterObject guard
+                ? new[] { new SpawnTroop(guard.StringId, 1) }
+                : null;
+        }
+
         private static List<(CharacterObject Troop, int Count)>? Troops(PartyOrder order, out string? error)
         {
             error = null;
@@ -340,12 +360,28 @@ namespace LOA.Adapters
 
         public void Hold(string partyId) => Find(partyId)?.SetMoveModeHold();
 
+        public bool AttackPlayerNow(string partyId)
+        {
+            EngagePlayer(partyId);
+            return Find(partyId) != null && LOA.Integration.PlayerAttacks.Add(partyId);
+        }
+
         public void EngagePlayer(string partyId)
         {
             var main = MobileParty.MainParty;
             if (main != null)
             {
                 Find(partyId)?.SetMoveEngageParty(main, Land);
+            }
+        }
+
+        public void EngageParty(string partyId, string targetPartyId)
+        {
+            var party = Find(partyId);
+            var target = Find(targetPartyId);
+            if (party != null && target != null)
+            {
+                SetPartyAiAction.GetActionForEngagingParty(party, target, Land, isFromPort: false);
             }
         }
 

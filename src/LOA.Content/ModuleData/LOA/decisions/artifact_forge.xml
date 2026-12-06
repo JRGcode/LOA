@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Decisions>
+  <Decision id="loa:commission_artifact" category="{=loa_decision_cat_company}Company" major="true"
+            art="LOA/LoaArt/decision/commission_artifact" icon="LOA/LoaArt/decision/legacy_war_hall"
+            title="{=loa_decision_commission_artifact_title}Commission an Artifact"
+            text="{=loa_decision_commission_artifact_text}Visit the town smith to see three artifacts you can buy for your collection.">
+    <ShowIf>
+      <All>
+        <Condition type="at_artifact_smith" />
+        <Condition type="event_available" event="loa:smith_artifact_offers" />
+      </All>
+    </ShowIf>
+    <Effects><Effect type="offer_smith_artifacts" event="loa:smith_artifact_offers" famedChance="0.10" masterworkChance="0.02" /></Effects>
+  </Decision>
+
   <Decision id="loa:commission_artifact_forge" category="{=loa_decision_cat_company}Company" major="true"
             art="LOA/LoaArt/decision/commission_artifact_forge" icon="LOA/LoaArt/decision/legacy_war_hall"
             title="{=loa_forge_order_title}Commission a smith"

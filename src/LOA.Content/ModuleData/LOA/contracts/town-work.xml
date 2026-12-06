@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Contracts>
+  <Contract id="loa:town_where_the_river_went" type="task" givers="notable" purposes="loa:explorer loa:scholar" days="4" weight="8"
+            title="{=loa_contract_town_where_the_river_went_title}Where the River Went"
+            description="{=loa_contract_town_where_the_river_went_contract}Two villages claim the same irrigation channel. {GIVER} wants someone to establish where it used to run."
+            outcome="{=loa_contract_town_where_the_river_went_outcome}A settlement here could reopen a channel both villages depend on.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:town_task_where_the_river_went" /></Post>
+    <Tier level="1" gold="380" prestige="12" relation="2" failRelation="-1" />
+    <OnAccept><Effect type="start_event" event="loa:town_task_where_the_river_went" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:town_fire_bell" type="task" givers="notable lord" purposes="loa:mercenary loa:explorer" days="4" weight="8"
+            title="{=loa_contract_town_fire_bell_title}The Fire Bell"
+            description="{=loa_contract_town_fire_bell_contract}The watch in {TOWN} wants a fire drill planned before the next market day."
+            outcome="{=loa_contract_town_fire_bell_outcome}A successful drill improves town security.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:town_task_fire_bell" /></Post>
+    <Tier level="1" gold="440" prestige="15" relation="2" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:town_task_fire_bell" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:town_missing_cut" type="task" givers="criminal" purposes="loa:freebooter loa:brigand" days="4" weight="8"
+            title="{=loa_contract_town_missing_cut_title}The Missing Cut"
+            description="{=loa_contract_town_missing_cut_contract}A fence in {TOWN} thinks someone has skimmed their share. {GIVER} wants the books read quietly."
+            outcome="{=loa_contract_town_missing_cut_outcome}Tracing the missing share can win standing in the underworld.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:town_task_missing_cut" /></Post>
+    <Tier level="1" gold="520" prestige="13" relation="2" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:town_task_missing_cut" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:town_locked_granary" type="task" givers="notable" purposes="loa:legitimist loa:freebooter" days="4" weight="8"
+            title="{=loa_contract_town_locked_granary_title}The Locked Granary"
+            description="{=loa_contract_town_locked_granary_contract}{GIVER} needs someone to persuade a grain merchant to release stock to a shortage-struck ward."
+            outcome="{=loa_contract_town_locked_granary_outcome}A deal puts grain back into circulation in {TOWN}.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:town_task_locked_granary" /></Post>
+    <Tier level="1" gold="440" prestige="16" relation="2" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:town_task_locked_granary" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:town_unpaid_watch" type="task" givers="notable lord" purposes="loa:mercenary loa:legitimist" days="4" weight="8"
+            title="{=loa_contract_town_unpaid_watch_title}The Unpaid Watch"
+            description="{=loa_contract_town_unpaid_watch_contract}{GIVER} needs someone to keep the watch at its posts while the town settles its arrears."
+            outcome="{=loa_contract_town_unpaid_watch_outcome}Keeping the watch on duty protects {TOWN}.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:town_task_unpaid_watch" /></Post>
+    <Tier level="1" gold="420" prestige="15" relation="2" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:town_task_unpaid_watch" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:town_fair_weight" type="task" givers="notable" purposes="loa:freebooter loa:legitimist" days="4" weight="8"
+            title="{=loa_contract_town_fair_weight_title}A Fair Weight"
+            description="{=loa_contract_town_fair_weight_contract}Two guilds in {TOWN} accuse each other of using short weights. {GIVER} needs someone to audit the receipts."
+            outcome="{=loa_contract_town_fair_weight_outcome}Resolving the dispute returns impounded goods to the market.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:town_task_fair_weight" /></Post>
+    <Tier level="1" gold="400" prestige="13" relation="2" failRelation="-1" />
+    <OnAccept><Effect type="start_event" event="loa:town_task_fair_weight" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:town_winter_ledger" type="task" givers="notable lord" purposes="loa:legitimist loa:scholar" days="4" weight="8"
+            title="{=loa_contract_town_winter_ledger_title}The Winter Ledger"
+            description="{=loa_contract_town_winter_ledger_contract}{GIVER} needs a winter ration plan for the refugees, bakers, and watch of {TOWN}."
+            outcome="{=loa_contract_town_winter_ledger_outcome}A workable ration plan keeps the wards fed through the next delivery.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:town_task_winter_ledger" /></Post>
+    <Tier level="1" gold="470" prestige="16" relation="2" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:town_task_winter_ledger" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:town_fever_ward" type="task" givers="notable" purposes="loa:scholar loa:explorer" days="4" weight="8"
+            title="{=loa_contract_town_fever_ward_title}The Fever Ward"
+            description="{=loa_contract_town_fever_ward_contract}The healer of {TOWN} needs help finding the source of a fever that is filling the ward."
+            outcome="{=loa_contract_town_fever_ward_outcome}Correct treatment relieves pressure on the ward.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:town_task_fever_ward" /></Post>
+    <Tier level="1" gold="470" prestige="18" relation="3" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:town_task_fever_ward" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:town_cracked_sluice" type="task" givers="notable lord" purposes="loa:scholar loa:mercenary" days="4" weight="8"
+            title="{=loa_contract_town_cracked_sluice_title}The Cracked Sluice"
+            description="{=loa_contract_town_cracked_sluice_contract}{GIVER} wants an inspection of the sluice before the mills of {TOWN} lose their water."
+            outcome="{=loa_contract_town_cracked_sluice_outcome}A sound repair keeps the mills running.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:town_task_cracked_sluice" /></Post>
+    <Tier level="1" gold="510" prestige="16" relation="2" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:town_task_cracked_sluice" /></OnAccept>
+  </Contract>
+
+</Contracts>

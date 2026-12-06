@@ -6,13 +6,14 @@ namespace LOA.Systems.Bands
     /// <summary>A troop type as the band logic sees it.</summary>
     public sealed class TroopInfo
     {
-        public TroopInfo(string id, string name, int tier, string? cultureId, bool isMounted = false)
+        public TroopInfo(string id, string name, int tier, string? cultureId, bool isMounted = false, bool isRanged = false)
         {
             Id = id;
             Name = name;
             Tier = tier;
             CultureId = cultureId;
             IsMounted = isMounted;
+            IsRanged = isRanged;
         }
 
         public string Id { get; }
@@ -27,6 +28,8 @@ namespace LOA.Systems.Bands
 
         /// <summary>True if the troop rides a horse. Mounted men cost more provisions to refill.</summary>
         public bool IsMounted { get; }
+
+        public bool IsRanged { get; }
     }
 
     /// <summary>

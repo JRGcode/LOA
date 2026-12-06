@@ -127,6 +127,8 @@ namespace LOA.Services.Spawning
         /// <summary>The settlement culture's basic troops, weighted, or null if there is no such settlement.</summary>
         IReadOnlyList<SpawnTroop>? SettlementCultureTroops(string settlementId);
 
+        IReadOnlyList<SpawnTroop>? SettlementCaravanTroops(string settlementId);
+
         bool PartyExists(string partyId);
 
         MapPoint? PartyPosition(string partyId);
@@ -139,6 +141,14 @@ namespace LOA.Services.Spawning
         void Hold(string partyId);
 
         void EngagePlayer(string partyId);
+
+        /// <summary>
+        /// Has the party fall on the player as soon as the map is free, starting the encounter at once instead of
+        /// chasing (a failed travel dilemma). False if the attack can't be queued.
+        /// </summary>
+        bool AttackPlayerNow(string partyId);
+
+        void EngageParty(string partyId, string targetPartyId);
 
         void GoTo(string partyId, MapPoint point);
 

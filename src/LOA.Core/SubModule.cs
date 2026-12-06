@@ -139,6 +139,7 @@ namespace LOA
             CampHotkey.Tick();
             PurposePrompt.Tick(dt);
             EventsBehavior.Tick(dt);
+            LOA.Integration.PlayerAttacks.Tick(dt);
             LOA.Systems.Intrigue.IntrigueBehavior.Tick(dt);
             LOA.Systems.Starts.StartsBehavior.Tick(dt);
         }

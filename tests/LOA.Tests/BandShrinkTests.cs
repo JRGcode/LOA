@@ -123,27 +123,23 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void TheBonusListHasEveryBandStatModifierWithItsIconAndWhetherItHelps()
+        public void TheBonusListTotalsOnlyTheTroopsApplicableBonuses()
         {
             var kit = Kit();
             kit.AddModifier(StatKeys.BandUnitCap, 1f, source: "test:barracks");
-            kit.AddModifier(StatKeys.BandRefillCost, -0.10f, ModifierKind.Percent, source: "test:wagons");
-            kit.AddModifier(StatKeys.BattleDeaths, 0.05f, ModifierKind.Percent, source: "test:curse");
-            kit.AddModifier(StatKeys.PartySpeed, 1f, source: "test:horses");
-            kit.AddModifier(StatKeys.PartyHealing, 0f, source: "test:nothing");
+            kit.AddModifier(StatKeys.BandRefillCost, -0.15f, ModifierKind.Percent, source: "test:wagons");
+            kit.AddModifier(StatKeys.PartyHealing, 0.10f, ModifierKind.Percent, source: "test:doctor");
+            kit.AddModifier(StatKeys.TroopDamageHorseArchers, 0.10f, ModifierKind.Percent, source: "test:officer");
+            kit.AddModifier(StatKeys.TroopDamageHorseArchers, 0.08f, ModifierKind.Percent, source: "test:artifact");
 
-            var bonuses = BandBonuses.For(kit.Modifiers);
-
-            Assert.Equal(new[] { "test:barracks", "test:wagons", "test:curse" }, bonuses.Select(b => b.Modifier.SourceId));
-            Assert.Equal(new[] { "+1", "-10%", "+5%" }, bonuses.Select(b => b.ValueText));
-            Assert.Equal(new[] { true, true, false }, bonuses.Select(b => b.IsGood));
-            Assert.Equal("General\\Icons\\Party@2x", bonuses[0].Icon);
-        }
-
-        [Fact]
-        public void TheBonusListIsEmptyWithNoModifiers()
-        {
-            Assert.Empty(BandBonuses.For(Kit().Modifiers));
+            var rider = new TroopInfo("rider", "Horse archer", 4, null, isMounted: true, isRanged: true);
+            var archer = new TroopInfo("archer", "Archer", 4, null, isRanged: true);
+            var bonus = Assert.Single(BandBonuses.For(kit.Modifiers, rider));
+            Assert.Equal(StatKeys.TroopDamageHorseArchers, bonus.Stat);
+            Assert.Equal("+18%", bonus.ValueText);
+            Assert.Equal(new[] { "test:officer", "test:artifact" }, bonus.Sources.Select(m => m.SourceId));
+            Assert.True(bonus.IsGood);
+            Assert.Empty(BandBonuses.For(kit.Modifiers, archer));
         }
 
         [Theory]

@@ -120,6 +120,22 @@ namespace LOA.Tests
         }
 
         [Theory]
+        // company, npc adventurers on, bands on, lockdown -> closed. The player's lockdown doesn't matter.
+        [InlineData(true, true, true, false, true)]
+        [InlineData(true, true, true, true, true)]
+        [InlineData(true, false, true, true, false)]
+        [InlineData(true, true, false, true, false)]
+        [InlineData(false, true, true, true, false)]
+        public void NpcCompaniesNeverRecruitWhileTheyUseBands(bool company, bool npc, bool bands, bool lockdown, bool closed)
+        {
+            var settings = new DefaultLoaSettings
+            {
+                NpcAdventurersEnabled = npc, BandsEnabled = bands, RecruitmentLockdown = lockdown, LockdownIncludesPrisoners = false,
+            };
+            Assert.Equal(closed, RecruitmentLockdown.ClosesNpcCompany(settings, company));
+        }
+
+        [Theory]
         [InlineData(true, true, "on (volunteers and prisoners)")]
         [InlineData(true, false, "volunteers only")]
         [InlineData(false, true, "off")]

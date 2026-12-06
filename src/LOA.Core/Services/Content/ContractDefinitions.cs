@@ -94,7 +94,7 @@ namespace LOA.Services.Content
             }
         }
 
-        private const string TypeNames = "beat_parties, deliver, escort, missive, clear_hideout, war, transport or escort_person";
+        private const string TypeNames = "beat_parties, deliver, escort, missive, clear_hideout, war, transport, escort_person or task";
 
         /// <summary>The target a type always has, or null if content picks it (village or town).</summary>
         public static ContractTarget? ImpliedTarget(ContractType type)
@@ -105,6 +105,7 @@ namespace LOA.Services.Content
                 case ContractType.Missive: return ContractTarget.Lord;
                 case ContractType.Hideout: return ContractTarget.Hideout;
                 case ContractType.War: return ContractTarget.Faction;
+                case ContractType.Task: return ContractTarget.Town;
                 case ContractType.Transport:
                 case ContractType.Vip:
                     return ContractTarget.FactionTown;
@@ -141,6 +142,9 @@ namespace LOA.Services.Content
                     return true;
                 case "escort_person":
                     type = ContractType.Vip;
+                    return true;
+                case "task":
+                    type = ContractType.Task;
                     return true;
                 default:
                     type = ContractType.BeatParties;

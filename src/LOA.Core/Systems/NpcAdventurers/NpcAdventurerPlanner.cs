@@ -58,6 +58,23 @@ namespace LOA.Systems.NpcAdventurers
         public int Cost { get; }
     }
 
+    /// <summary>A band a new company could start with: its id, its troop's tier and its size.</summary>
+    public readonly struct NpcStarterBand
+    {
+        public NpcStarterBand(string bandId, int tier, int size)
+        {
+            BandId = bandId;
+            Tier = tier;
+            Size = size;
+        }
+
+        public string BandId { get; }
+
+        public int Tier { get; }
+
+        public int Size { get; }
+    }
+
     /// <summary>
     /// The daily planner's rules (C25), pure logic over a seeded <see cref="IRandom"/> so tests can check the choices.
     /// Since the notes batch after C25, companies never take the player's contracts: a working company picks one of its
@@ -73,7 +90,19 @@ namespace LOA.Systems.NpcAdventurers
         public const int GoldReserve = 500;
 
         /// <summary>A company stops buying bands at this many men.</summary>
-        public const int MaxMen = 60;
+        public const int MaxMen = 80;
+
+        /// <summary>The most bands a company holds. Above the player's base capacity, so companies can stand up to bandits.</summary>
+        public const int MaxBands = 5;
+
+        /// <summary>The fewest bands a generated company starts with.</summary>
+        public const int MinStartBands = 2;
+
+        /// <summary>The most bands a generated company starts with.</summary>
+        public const int MaxStartBands = 4;
+
+        /// <summary>Weights for a starting band's troop tier, by tier (index 0 unused): mostly tiers 2 to 4.</summary>
+        private static readonly int[] StartTierWeights = { 0, 10, 30, 30, 20, 10 };
 
 
         /// <summary>How many of the nearest towns a company may ride to with no job.</summary>
@@ -202,6 +231,67 @@ namespace LOA.Systems.NpcAdventurers
 
             var affordable = (bands ?? Array.Empty<NpcBandChoice>()).Where(b => b.Cost >= 0 && b.Cost <= gold - GoldReserve).ToList();
             return affordable.Count == 0 ? (NpcBandChoice?)null : affordable[random.Next(affordable.Count)];
+        }
+
+        /// <summary>A troop tier for one starting band, from 1 to 5, mostly 2 to 4.</summary>
+        public static int RollStartTier(IRandom random)
+        {
+            if (random == null)
+            {
+                throw new ArgumentNullException(nameof(random));
+            }
+
+            var roll = random.Next(StartTierWeights.Sum());
+            for (var tier = 1; tier < StartTierWeights.Length; tier++)
+            {
+                roll -= StartTierWeights[tier];
+                if (roll < 0)
+                {
+                    return tier;
+                }
+            }
+
+            return StartTierWeights.Length - 1;
+        }
+
+        /// <summary>
+        /// The bands a generated company starts with: <see cref="MinStartBands"/> to <see cref="MaxStartBands"/> of them,
+        /// each at a rolled tier (or the nearest tier on offer), stopping before the company passes <see cref="MaxMen"/>.
+        /// The same band may come up twice. Empty if nothing is on offer.
+        /// </summary>
+        public static IReadOnlyList<string> ChooseStartingBands(IReadOnlyList<NpcStarterBand> available, IRandom random)
+        {
+            if (random == null)
+            {
+                throw new ArgumentNullException(nameof(random));
+            }
+
+            var chosen = new List<string>();
+            var pool = (available ?? Array.Empty<NpcStarterBand>()).Where(b => b.Size > 0)
+                .OrderBy(b => b.BandId, StringComparer.Ordinal).ToList();
+            if (pool.Count == 0)
+            {
+                return chosen;
+            }
+
+            var count = MinStartBands + random.Next(MaxStartBands - MinStartBands + 1);
+            var men = 0;
+            for (var i = 0; i < count; i++)
+            {
+                var tier = RollStartTier(random);
+                var gap = pool.Min(b => Math.Abs(b.Tier - tier));
+                var options = pool.Where(b => Math.Abs(b.Tier - tier) == gap).ToList();
+                var pick = options[random.Next(options.Count)];
+                if (men + pick.Size > MaxMen)
+                {
+                    break;
+                }
+
+                men += pick.Size;
+                chosen.Add(pick.BandId);
+            }
+
+            return chosen;
         }
 
         /// <summary>The chance a company carries out a job against an enemy this size: 0.9 with no enemy, else 0.1 to 0.95.</summary>

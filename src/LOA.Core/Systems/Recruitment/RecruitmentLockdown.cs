@@ -23,6 +23,14 @@ namespace LOA.Systems.Recruitment
         public static bool ClosesTavernMercenaries(ILoaSettings settings, bool isAdventurer)
             => isAdventurer && settings.RecruitmentLockdown && settings.BandsEnabled;
 
+        /// <summary>
+        /// True when an NPC adventurer company may not recruit at all: no volunteers, no prisoners, no settlement
+        /// recruiting. It grows only through its bands, so this follows the NPC adventurer and Bands switches, not the
+        /// player's lockdown. With Bands off, companies recruit as vanilla parties do, so they don't wither away.
+        /// </summary>
+        public static bool ClosesNpcCompany(ILoaSettings settings, bool isNpcCompany)
+            => isNpcCompany && settings.NpcAdventurersEnabled && settings.BandsEnabled;
+
         /// <summary>One line for the console and the log.</summary>
         public static string Describe(ILoaSettings settings)
         {

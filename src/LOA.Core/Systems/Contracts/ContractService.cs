@@ -65,6 +65,9 @@ namespace LOA.Systems.Contracts
         /// <summary>For a delivery, how many of the item the player carries now.</summary>
         public int Have { get; }
         public bool AddsCrime { get; }
+
+        /// <summary>True if the player's renown has not yet opened this tier: a board's rare preview of harder work.</summary>
+        public bool AboveRenown { get; set; }
     }
 
     /// <summary>The answer to accepting an offer: the contract, or why not.</summary>
@@ -292,6 +295,12 @@ namespace LOA.Systems.Contracts
             var level = Math.Min(top, open + 1);
             return level < 2 ? 0 : level;
         }
+
+        /// <summary>The chance a daily posting shows a tier the player's renown has not opened (a preview).</summary>
+        public const float PreviewChance = 0.05f;
+
+        /// <summary>The lowest tier a preview shows: 3 stars and up.</summary>
+        public const int PreviewMinLevel = 3;
 
         public int HarderWorkCost() => HarderWorkLevel() * HarderWorkPrestigePerLevel;
 
@@ -723,6 +732,13 @@ namespace LOA.Systems.Contracts
                 return null;
             }
 
+            var quote = QuoteTier(offer, template, tier);
+            quote.AboveRenown = tier.Renown > _world.PlayerRenown;
+            return quote;
+        }
+
+        private ContractQuote QuoteTier(ContractOffer offer, ContractTemplate template, ContractTier tier)
+        {
             var factor = PayFactor(offer.GiverId);
             var criminal = IsCriminalWork(template, offer.GiverId);
             var player = _world.PlayerPartySize;
@@ -732,6 +748,12 @@ namespace LOA.Systems.Contracts
             {
                 return new ContractQuote(template, tier, gold, prestige, 0, player, ContractDanger.Low,
                     factor, _world.IsLord(offer.GiverId), _world.PlayerItemCount(template.ItemId!), addsCrime: criminal);
+            }
+
+            // A task is a skill check in town, not a fight.
+            if (template.Type == ContractType.Task)
+            {
+                return new ContractQuote(template, tier, gold, prestige, 0, player, ContractDanger.Low, factor, _world.IsLord(offer.GiverId), addsCrime: criminal);
             }
 
             // A war or a hideout has no party to size up beforehand: a hideout is a fair fight, a war a hard one.
@@ -1019,9 +1041,14 @@ namespace LOA.Systems.Contracts
             var now = _clock.Now;
             foreach (var contract in _state.Active.ToList())
             {
+                var template = Template(contract.TemplateId);
                 if (!_world.HeroAlive(contract.GiverId))
                 {
                     Cancel(contract, "the giver is dead");
+                }
+                else if (template?.Type == ContractType.Task && !TaskEventsEnabled(template))
+                {
+                    Cancel(contract, "dilemmas are unavailable");
                 }
                 else if (now >= contract.DueDay)
                 {
@@ -1029,7 +1056,6 @@ namespace LOA.Systems.Contracts
                 }
                 else
                 {
-                    var template = Template(contract.TemplateId);
                     if (template == null)
                     {
                         continue;
@@ -1102,7 +1128,10 @@ namespace LOA.Systems.Contracts
         }
 
         /// <summary>Ends the contract now as the console asks. False if there is no such contract.</summary>
-        public bool End(string contractId, ContractOutcome outcome)
+        public bool End(string contractId, ContractOutcome outcome) => End(contractId, outcome, "ended from the console");
+
+        /// <summary>Ends the contract now, e.g. when a task's dilemma is settled. False if there is no such contract.</summary>
+        public bool End(string contractId, ContractOutcome outcome, string reason)
         {
             var contract = _state.Find(contractId);
             if (contract == null)
@@ -1110,17 +1139,23 @@ namespace LOA.Systems.Contracts
                 return false;
             }
 
+            if (outcome != ContractOutcome.Cancelled && Template(contract.TemplateId)?.Type == ContractType.Task
+                && IsCriminalWork(contract))
+            {
+                ChargeCrime(contract);
+            }
+
             switch (outcome)
             {
                 case ContractOutcome.Succeeded:
                     contract.Defeated = contract.Parties;
-                    Succeed(contract, "ended from the console");
+                    Succeed(contract, reason);
                     break;
                 case ContractOutcome.Failed:
-                    Fail(contract, "ended from the console");
+                    Fail(contract, reason);
                     break;
                 default:
-                    Cancel(contract, "ended from the console");
+                    Cancel(contract, reason);
                     break;
             }
 
@@ -1153,7 +1188,8 @@ namespace LOA.Systems.Contracts
             foreach (var contract in _state.Active.ToList())
             {
                 contract.PartyIds.RemoveAll(id => _spawner.Registry.Find(id)?.OwnerId != contract.SpawnOwner);
-                foreach (var record in _spawner.Registry.OwnedBy(contract.SpawnOwner))
+                var owned = _spawner.Registry.OwnedBy(contract.SpawnOwner);
+                foreach (var record in owned)
                 {
                     if (!contract.PartyIds.Contains(record.PartyId))
                     {
@@ -1174,9 +1210,19 @@ namespace LOA.Systems.Contracts
                     continue;
                 }
 
+                if (template?.Type == ContractType.Escort && template.AmbushSpawnId != null)
+                {
+                    var caravan = owned.FirstOrDefault(r => r.TemplateId == template.SpawnId && !r.Releasing);
+                    var raider = owned.FirstOrDefault(r => r.TemplateId == template.AmbushSpawnId && !r.Releasing);
+                    if (caravan != null && raider != null)
+                    {
+                        raider.TargetPartyId = caravan.PartyId;
+                    }
+                }
+
                 if (!open.Contains(contract.Id))
                 {
-                    _journal.Open(contract, Template(contract.TemplateId));
+                    _journal.Open(contract, template);
                     reopened++;
                 }
             }
@@ -1207,6 +1253,11 @@ namespace LOA.Systems.Contracts
             if (template == null || tier == null)
             {
                 return AcceptResult.Fail($"contract \"{templateId}\" tier {tierLevel} is no longer in the content");
+            }
+
+            if (template.Type == ContractType.Task && (!TaskEventsEnabled(template) || NeedReason(template, townId) != null))
+            {
+                return AcceptResult.Fail("the town dilemma is unavailable");
             }
 
             if (!_world.HeroAlive(giverId))
@@ -1294,6 +1345,7 @@ namespace LOA.Systems.Contracts
                     FactionSettlementId = townId,
                     Behaviour = escort ? SpawnBehaviour.Travel : (SpawnBehaviour?)null,
                     TargetSettlementId = escort ? targetId : null,
+                    UseCaravanTroops = escort,
                 });
                 warnings.AddRange(result.Warnings);
                 if (!result.Ok)
@@ -1339,16 +1391,9 @@ namespace LOA.Systems.Contracts
             }
 
             _journal.Open(contract, template);
-            if (criminal)
+            if (criminal && template.Type != ContractType.Task)
             {
-                if (_world.AddCrimeAtTown(townId, CriminalAcceptanceCrime))
-                {
-                    LoaLog.Info(SystemName, $"{contract.Id}: applied {CriminalAcceptanceCrime} base crime for accepting work posted in {townId}");
-                }
-                else
-                {
-                    LoaLog.Warn(SystemName, $"{contract.Id}: {townId} has no faction to record the crime");
-                }
+                ChargeCrime(contract);
             }
 
             if (template.ReportDays > 0)
@@ -1358,6 +1403,18 @@ namespace LOA.Systems.Contracts
 
             RunEffects(contract, t => t.OnAccept, contract.SpawnOwner);
             return AcceptResult.Success(contract, warnings);
+        }
+
+        private void ChargeCrime(ActiveContract contract)
+        {
+            if (_world.AddCrimeAtTown(contract.TownId, CriminalAcceptanceCrime))
+            {
+                LoaLog.Info(SystemName, $"{contract.Id}: applied {CriminalAcceptanceCrime} base crime for work posted in {contract.TownId}");
+            }
+            else
+            {
+                LoaLog.Warn(SystemName, $"{contract.Id}: {contract.TownId} has no faction to record the crime");
+            }
         }
 
         /// <summary>An escort's caravan left the map (C10): it arrived, with or without the player, or it was lost.</summary>
@@ -1391,12 +1448,30 @@ namespace LOA.Systems.Contracts
             }
         }
 
-        /// <summary>Each day without a live ambusher, rolls the contract's ambush chance and spawns one near the player (C10).</summary>
+        /// <summary>Each day without a live ambusher, rolls for one near the party it is meant to attack.</summary>
         private void TryAmbush(ActiveContract contract, ContractTemplate template)
         {
-            if (template.AmbushSpawnId == null || template.AmbushChance <= 0f
-                || _spawner.Registry.OwnedBy(contract.SpawnOwner).Any(r => r.TemplateId == template.AmbushSpawnId && !r.Releasing)
-                || _random.NextFloat() >= template.AmbushChance)
+            if (template.AmbushSpawnId == null || template.AmbushChance <= 0f)
+            {
+                return;
+            }
+
+            var owned = _spawner.Registry.OwnedBy(contract.SpawnOwner);
+            var escort = template.Type == ContractType.Escort;
+            var targetParty = escort ? owned.FirstOrDefault(r => r.TemplateId == template.SpawnId && !r.Releasing)?.PartyId : null;
+            if (escort && targetParty == null)
+            {
+                return;
+            }
+
+            var active = owned.FirstOrDefault(r => r.TemplateId == template.AmbushSpawnId && !r.Releasing);
+            if (active != null)
+            {
+                active.TargetPartyId = targetParty;
+                return;
+            }
+
+            if (_random.NextFloat() >= template.AmbushChance)
             {
                 return;
             }
@@ -1406,6 +1481,8 @@ namespace LOA.Systems.Contracts
                 Tier = contract.Tier,
                 ContractOpponent = true,
                 FactionSettlementId = contract.TownId,
+                Behaviour = escort ? SpawnBehaviour.Hunt : (SpawnBehaviour?)null,
+                TargetPartyId = targetParty,
             });
             foreach (var warning in result.Warnings)
             {
@@ -1415,7 +1492,7 @@ namespace LOA.Systems.Contracts
             if (result.Ok)
             {
                 contract.PartyIds.Add(result.Record!.PartyId);
-                LoaLog.Info(SystemName, $"{contract.Id}: {template.AmbushSpawnId} ambushes the player ({result.Size} men)");
+                LoaLog.Info(SystemName, $"{contract.Id}: {template.AmbushSpawnId} ambushes {targetParty ?? "the player"} ({result.Size} men)");
             }
             else
             {
@@ -1454,7 +1531,7 @@ namespace LOA.Systems.Contracts
 
             _spawner.Release(contract.SpawnOwner);
             // The bonuses were applied at accept, so the pay is what the board quoted, or half again for an exceptional success.
-            var exceptional = IsExceptional(contract, _clock.Now);
+            var exceptional = Template(contract.TemplateId)?.Type != ContractType.Task && IsExceptional(contract, _clock.Now);
             var gold = exceptional ? ExceptionalAmount(contract.Gold) : contract.Gold;
             _world.GivePlayerGold(gold);
             var prestige = _prestige.Gain(exceptional ? ExceptionalAmount(contract.Prestige) : contract.Prestige, null);
@@ -1609,14 +1686,23 @@ namespace LOA.Systems.Contracts
         private bool Postable(ContractTemplate template) => Offerable(template) && !IsPatronWork(template);
 
         private bool Offerable(ContractTemplate template) =>
-            template.Tiers.Count > 0 && (template.Type == ContractType.Deliver
+            template.Tiers.Count > 0 && (template.Type != ContractType.Task || TaskEventsEnabled(template))
+                && (template.Type == ContractType.Deliver
                 ? template.ItemId != null && _world.ItemExists(template.ItemId)
                 : !template.SpawnsParties || _spawner.PreviewSize(template.SpawnId, 1) != null);
+
+        private bool TaskEventsEnabled(ContractTemplate template) =>
+            _scripts?.Invoke(template.Id) is { EventsEnabled: true, Events: not null };
 
         private bool OfferValid(ContractOffer offer)
         {
             var template = Template(offer.TemplateId);
             if (template?.Tier(offer.Tier) == null || _clock.Now - offer.CreatedDay >= OfferDays || !_world.HeroAlive(offer.GiverId))
+            {
+                return false;
+            }
+
+            if (template.Type == ContractType.Task && (!TaskEventsEnabled(template) || NeedReason(template, offer.TownId) != null))
             {
                 return false;
             }
@@ -1671,7 +1757,7 @@ namespace LOA.Systems.Contracts
 
             if (!force)
             {
-                candidates = candidates.Where(t => _random.NextFloat() < t.PostChance).ToList();
+                candidates = candidates.Where(t => _random.NextFloat() < Math.Min(1f, t.PostChance * PurposeMultiplier(t))).ToList();
             }
 
             // A board doesn't list the same contract twice while others are open to it.
@@ -1684,7 +1770,7 @@ namespace LOA.Systems.Contracts
 
             while (candidates.Count > 0)
             {
-                var template = PickWeighted(candidates, t => t.Weight * (FitsPurpose(t) ? PurposeWeightFactor : 1));
+                var template = PickWeighted(candidates, t => t.Weight * PurposeMultiplier(t));
                 candidates.Remove(template);
 
                 var givers = Givers(template, townId);
@@ -1962,12 +2048,23 @@ namespace LOA.Systems.Contracts
 
         private static float Clamp(float value, float min, float max) => value < min ? min : value > max ? max : value;
 
-        private bool FitsPurpose(ContractTemplate template) => _purposeId != null && template.Purposes.Contains(_purposeId);
+        private int PurposeMultiplier(ContractTemplate template) =>
+            _purposeId != null && template.Purposes.Contains(_purposeId) ? PurposeWeightFactor : 1;
 
-        /// <summary>A tier the player's renown allows, at least the minimum, higher tiers more likely; null if none.</summary>
+        /// <summary>
+        /// A tier the player's renown allows, at least the minimum, higher tiers more likely; null if none. Now and then
+        /// (<see cref="PreviewChance"/>) the board posts instead a high tier, <see cref="PreviewMinLevel"/> or more, that
+        /// the player's renown has not opened yet: a glimpse of the danger and the pay ahead. It can still be taken.
+        /// </summary>
         private ContractTier? PickTier(ContractTemplate template, int minTier = 1)
         {
             var renown = _world.PlayerRenown;
+            var locked = template.Tiers.Where(t => t.Renown > renown && t.Level >= Math.Max(PreviewMinLevel, minTier)).ToList();
+            if (locked.Count > 0 && _random.NextFloat() < PreviewChance)
+            {
+                return locked[_random.Next(locked.Count)];
+            }
+
             var open = template.Tiers.Where(t => t.Renown <= renown && t.Level >= minTier).ToList();
             return open.Count == 0 ? null : PickWeighted(open, t => t.Level);
         }
@@ -1977,26 +2074,28 @@ namespace LOA.Systems.Contracts
         /// a purpose), added together, then the general prestige_gain modifiers.
         /// </summary>
         private int RaisedPrestige(float prestige, ContractType type, bool criminal) =>
-            (int)PrestigeStore.Raised(Raised(prestige, StatKeys.ContractPrestige, StatKeys.ContractPrestigeOf(type),
+            (int)PrestigeStore.Raised(Raised(prestige, StatKeys.ContractPrestige, type == ContractType.Task ? null : StatKeys.ContractPrestigeOf(type),
                 criminal ? StatKeys.CriminalContractPrestige : StatKeys.LawfulContractPrestige), _modifiers);
 
         /// <summary>A contract's pay: contract_gold and the one for its kind, added together.</summary>
         private int RaisedGold(float gold, ContractType type, bool criminal) =>
-            (int)Math.Max(0, Math.Round(Raised(gold, StatKeys.ContractGold, StatKeys.ContractGoldOf(type),
+            (int)Math.Max(0, Math.Round(Raised(gold, StatKeys.ContractGold, type == ContractType.Task ? null : StatKeys.ContractGoldOf(type),
                 criminal ? StatKeys.CriminalContractGold : null)));
 
         /// <summary>A value raised by two stats whose bonuses add, as one stack: (base + flats) x (1 + percents).</summary>
-        private float Raised(float value, string general, string kind, string? work)
+        private float Raised(float value, string general, string? kind, string? work)
         {
             var a = _modifiers.Calculate(general);
-            var b = _modifiers.Calculate(kind);
+            var b = kind == null ? null : _modifiers.Calculate(kind);
+            var flat = a.FlatTotal + (b?.FlatTotal ?? 0f);
+            var percent = a.PercentTotal + (b?.PercentTotal ?? 0f);
             if (work == null)
             {
-                return (value + a.FlatTotal + b.FlatTotal) * (1f + a.PercentTotal + b.PercentTotal);
+                return (value + flat) * (1f + percent);
             }
 
             var c = _modifiers.Calculate(work);
-            return (value + a.FlatTotal + b.FlatTotal + c.FlatTotal) * (1f + a.PercentTotal + b.PercentTotal + c.PercentTotal);
+            return (value + flat + c.FlatTotal) * (1f + percent + c.PercentTotal);
         }
 
         private T PickWeighted<T>(IReadOnlyList<T> items, Func<T, int> weight)

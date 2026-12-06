@@ -118,6 +118,14 @@ namespace LOA.Services.Modifiers
             var now = _clock.Now;
             var active = _modifiers.Where(m => m.Stat == stat && m.IsActiveAt(now)).ToList();
 
+            return Sum(stat, active, GetDefinition(stat)?.PercentCap);
+        }
+
+        /// <summary>Calculates a modifier scoped to the current calculation, such as a pursuit speed bonus for one party.</summary>
+        internal static StatBreakdown CalculateScoped(Modifier modifier) => Sum(modifier.Stat, new[] { modifier }, null);
+
+        private static StatBreakdown Sum(string stat, IReadOnlyList<Modifier> active, float? cap)
+        {
             var flat = 0f;
             var percent = 0f;
             foreach (var modifier in active)
@@ -133,7 +141,6 @@ namespace LOA.Services.Modifiers
             }
 
             var capReduction = 0f;
-            var cap = GetDefinition(stat)?.PercentCap;
             if (cap.HasValue && percent > cap.Value)
             {
                 capReduction = percent - cap.Value;

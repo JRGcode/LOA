@@ -5,6 +5,7 @@ using LOA.Services;
 using LOA.Services.Scripting;
 using LOA.Systems.Chains;
 using LOA.Systems.Decisions;
+using LOA.Systems.Events;
 using LOA.UI.Events;
 using TaleWorlds.Core.ViewModelCollection.Information;
 using TaleWorlds.Library;
@@ -176,6 +177,7 @@ namespace LOA.UI.Camp
         /// <summary>Takes a decision from its details, then tells the player and rebuilds the screen.</summary>
         internal void TakeDecision(string id, string title)
         {
+            var pendingBefore = EventsBehavior.Current?.Pending;
             ActPersonal(() =>
             {
                 if (LoaServices.Decisions.Take(id, false, out var message, out _))
@@ -188,6 +190,11 @@ namespace LOA.UI.Camp
                     LoaLog.Info(DecisionService.SystemName, $"Could not take {id}: {message}");
                 }
             });
+
+            if (EventsBehavior.Current?.Pending is PendingEvent pending && !ReferenceEquals(pending, pendingBefore))
+            {
+                _close();
+            }
         }
     }
 

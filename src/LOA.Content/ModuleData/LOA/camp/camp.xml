@@ -352,7 +352,7 @@
   <Purpose id="loa:mercenary" order="10" art="LOA/LoaArt/purpose/mercenary"
            name="{=loa_purpose_mercenary_name}Mercenary"
            description="{=loa_purpose_mercenary_text}The company sells its swords. Bands know a paying employer when they see one."
-           contracts="{=loa_purpose_mercenary_contracts}Escorts, garrison duty and battles for hire">
+           contracts="{=loa_purpose_mercenary_contracts}Garrison duty, battles for hire and watch disputes">
     <Modifier stat="band_recruit_cost" value="-0.15" />
     <Modifier stat="band_refill_cost" value="-0.15" />
     <NameWord part="first" text="{=loa_camp_name_mercenary_first_iron}Iron" />
@@ -370,7 +370,7 @@
   <Purpose id="loa:explorer" order="20" art="LOA/LoaArt/purpose/explorer"
            name="{=loa_purpose_explorer_name}Explorer"
            description="{=loa_purpose_explorer_text}The company goes where the maps run out, travelling light and fast."
-           contracts="{=loa_purpose_explorer_contracts}Surveys, lost ruins and long journeys">
+           contracts="{=loa_purpose_explorer_contracts}Surveys, recovery work and long journeys">
     <Modifier stat="party_speed" value="0.05" />
     <Modifier stat="provisions_use" value="-0.10" />
     <NameWord part="first" text="{=loa_camp_name_explorer_first_far}Far" />
@@ -388,7 +388,7 @@
   <Purpose id="loa:freebooter" order="30" art="LOA/LoaArt/purpose/freebooter"
            name="{=loa_purpose_freebooter_name}Freebooter"
            description="{=loa_purpose_freebooter_text}The company fights for what it can carry off the field."
-           contracts="{=loa_purpose_freebooter_contracts}Raids, bounties and plunder">
+           contracts="{=loa_purpose_freebooter_contracts}Fencing, customs fraud and underworld deals">
     <Modifier stat="battle_loot" value="0.20" />
     <NameWord part="first" text="{=loa_camp_name_freebooter_first_free}Free" />
     <NameWord part="first" text="{=loa_camp_name_freebooter_first_black_sail}Black-Sail" />
@@ -407,7 +407,7 @@
   <Purpose id="loa:scholar" order="40" art="LOA/LoaArt/purpose/scholar"
            name="{=loa_purpose_scholar_name}Scholar"
            description="{=loa_purpose_scholar_text}The company seeks old knowledge and the relics that hold it."
-           contracts="{=loa_purpose_scholar_contracts}Artifact hunts and expeditions to ruins">
+           contracts="{=loa_purpose_scholar_contracts}Artifact hunts, surveys and technical inquiries">
     <Modifier stat="hero_skill_xp" value="0.10" />
     <Modifier stat="party_healing" value="0.15" />
     <NameWord part="first" text="{=loa_camp_name_scholar_first_learned}Learned" />
@@ -425,7 +425,7 @@
   <Purpose id="loa:legitimist" order="50" art="LOA/LoaArt/purpose/legitimist"
            name="{=loa_purpose_legitimist_name}Legitimist"
            description="{=loa_purpose_legitimist_text}The company serves a claim, and means to see it crowned."
-           contracts="{=loa_purpose_legitimist_contracts}Intrigue, envoys and service to claimants">
+           contracts="{=loa_purpose_legitimist_contracts}Mediation, petitions and service to claimants">
     <Modifier stat="prestige_gain" value="0.10" />
     <Modifier stat="contract_gold_missive" value="0.20" />
     <NameWord part="first" text="{=loa_camp_name_legitimist_first_royal}Royal" />
@@ -443,7 +443,7 @@
   <Purpose id="loa:brigand" order="60" art="LOA/LoaArt/purpose/brigand"
            name="{=loa_purpose_brigand_name}Brigand"
            description="{=loa_purpose_brigand_text}The company answers to no one, and the roads pay its way."
-           contracts="{=loa_purpose_brigand_contracts}Smuggling, extortion and ambushes">
+           contracts="{=loa_purpose_brigand_contracts}Smuggling, territory disputes and raids">
     <Modifier stat="contract_gold_deliver" value="0.20" />
     <Modifier stat="ransom_value" value="0.15" />
     <NameWord part="first" text="{=loa_camp_name_brigand_first_grey}Grey" />
