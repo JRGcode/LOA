@@ -20,4 +20,25 @@
   <Band id="loa:khuzait_heavy_horse_archer" troop="troop:khuzait_heavy_horse_archer" size="6" setting="calradia" />
   <!-- Tier 6 -->
   <Band id="loa:khuzait_khans_guard" troop="troop:khuzait_khans_guard" size="4" recruitable="false" setting="calradia" />
+  <!-- Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing. The rest of the culture's troops: recruits, the noble line, militia and caravan crews. T1 bands are 13 men. -->
+  <!-- Tier 1 -->
+  <Band id="loa:khuzait_nomad" troop="troop:khuzait_nomad" size="13" recruitable="false" setting="calradia" />
+  <!-- Tier 2 -->
+  <Band id="loa:khuzait_noble_son" troop="troop:khuzait_noble_son" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:khuzait_militia_archer" troop="troop:khuzait_militia_archer" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:khuzait_militia_spearman" troop="troop:khuzait_militia_spearman" size="11" recruitable="false" setting="calradia" />
+  <!-- Tier 3 -->
+  <Band id="loa:khuzait_horseman" troop="troop:khuzait_horseman" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:khuzait_qanqli" troop="troop:khuzait_qanqli" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:armed_trader_khuzait" troop="troop:armed_trader_khuzait" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:khuzait_militia_veteran_archer" troop="troop:khuzait_militia_veteran_archer" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:khuzait_militia_veteran_spearman" troop="troop:khuzait_militia_veteran_spearman" size="9" recruitable="false" setting="calradia" />
+  <!-- Tier 4 -->
+  <Band id="loa:khuzait_torguud" troop="troop:khuzait_torguud" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:caravan_guard_khuzait" troop="troop:caravan_guard_khuzait" size="8" recruitable="false" setting="calradia" />
+  <!-- Tier 5 -->
+  <Band id="loa:khuzait_heavy_lancer" troop="troop:khuzait_heavy_lancer" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:khuzait_kheshig" troop="troop:khuzait_kheshig" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:caravan_master_khuzait" troop="troop:caravan_master_khuzait" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:veteran_caravan_guard_khuzait" troop="troop:veteran_caravan_guard_khuzait" size="6" recruitable="false" setting="calradia" />
 </Bands>

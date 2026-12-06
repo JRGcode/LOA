@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mercenaries: the game's neutral mercenaries, eastern and western.
+     Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing.
+     Sizes by tier: T1 13, T2 11, T3 9, T4 8, T5 6, as for the culture bands. -->
+<Bands>
+  <!-- Tier 3 -->
+  <Band id="loa:eastern_mercenary" troop="troop:eastern_mercenary" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:western_mercenary" troop="troop:western_mercenary" size="9" recruitable="false" setting="calradia" />
+  <!-- Tier 4 -->
+  <Band id="loa:eastern_mercenary_t4" troop="troop:eastern_mercenary_t4" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:eastern_mounted_mercenary_t4" troop="troop:eastern_mounted_mercenary_t4" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:western_mercenary_t4" troop="troop:western_mercenary_t4" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:western_crossbow_t4" troop="troop:western_crossbow_t4" size="8" recruitable="false" setting="calradia" />
+  <!-- Tier 5 -->
+  <Band id="loa:eastern_mercenary_t5" troop="troop:eastern_mercenary_t5" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:eastern_mounted_mercenary_t5" troop="troop:eastern_mounted_mercenary_t5" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:western_mercenary_t5" troop="troop:western_mercenary_t5" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:western_crossbow_t5" troop="troop:western_crossbow_t5" size="6" recruitable="false" setting="calradia" />
+</Bands>

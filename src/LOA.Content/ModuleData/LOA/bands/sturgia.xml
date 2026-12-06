@@ -17,4 +17,28 @@
   <Band id="loa:sturgian_shock_troop" troop="troop:sturgian_shock_troop" size="6" setting="calradia" />
   <!-- Tier 6 -->
   <Band id="loa:druzhinnik_champion" troop="troop:druzhinnik_champion" size="4" recruitable="false" setting="calradia" />
+  <!-- Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing. The rest of the culture's troops: recruits, the noble line, militia and caravan crews. T1 bands are 13 men. -->
+  <!-- Tier 1 -->
+  <Band id="loa:sturgian_recruit" troop="troop:sturgian_recruit" size="13" recruitable="false" setting="calradia" />
+  <!-- Tier 2 -->
+  <Band id="loa:sturgian_warrior_son" troop="troop:sturgian_warrior_son" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:sturgian_militia_archer" troop="troop:sturgian_militia_archer" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:sturgian_militia_spearman" troop="troop:sturgian_militia_spearman" size="11" recruitable="false" setting="calradia" />
+  <!-- Tier 3 -->
+  <Band id="loa:varyag" troop="troop:varyag" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:sturgian_brigand" troop="troop:sturgian_brigand" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:armed_trader_sturgia" troop="troop:armed_trader_sturgia" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:sturgian_militia_veteran_archer" troop="troop:sturgian_militia_veteran_archer" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:sturgian_militia_veteran_spearman" troop="troop:sturgian_militia_veteran_spearman" size="9" recruitable="false" setting="calradia" />
+  <!-- Tier 4 -->
+  <Band id="loa:varyag_veteran" troop="troop:varyag_veteran" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:sturgian_hardened_brigand" troop="troop:sturgian_hardened_brigand" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:sturgian_berzerker" troop="troop:sturgian_berzerker" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:caravan_guard_sturgia" troop="troop:caravan_guard_sturgia" size="8" recruitable="false" setting="calradia" />
+  <!-- Tier 5 -->
+  <Band id="loa:druzhinnik" troop="troop:druzhinnik" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:sturgian_horse_raider" troop="troop:sturgian_horse_raider" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:sturgian_ulfhednar" troop="troop:sturgian_ulfhednar" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:caravan_master_sturgia" troop="troop:caravan_master_sturgia" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:veteran_caravan_guard_sturgia" troop="troop:veteran_caravan_guard_sturgia" size="6" recruitable="false" setting="calradia" />
 </Bands>

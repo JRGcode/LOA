@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- War Sails: marines, naval caravan crews, southern pirates, the Sea Hounds and the Vlandian fortune seekers. Their troops come with
+     the War Sails DLC (NavalDLC naval_characters.xml), so every band here is optional="true": without the DLC they are skipped quietly.
+     Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing.
+     Sizes by tier: T1 13, T2 11, T3 9, T4 8, T5 6, as for the culture bands. -->
+<Bands>
+  <!-- Tier 2 -->
+  <Band id="loa:southern_pirates_bandit" troop="troop:southern_pirates_bandit" size="11" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:vlandian_fortune_seekers" troop="troop:vlandian_fortune_seekers" size="11" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:sea_hounds_pups" troop="troop:sea_hounds_pups" size="11" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:sea_hounds" troop="troop:sea_hounds" size="11" recruitable="false" optional="true" setting="calradia" />
+  <!-- Tier 3 -->
+  <Band id="loa:naval_armed_trader_nord" troop="troop:naval_armed_trader_nord" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_armed_trader_aserai" troop="troop:naval_armed_trader_aserai" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_armed_trader_battania" troop="troop:naval_armed_trader_battania" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_armed_trader_empire" troop="troop:naval_armed_trader_empire" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_armed_trader_khuzait" troop="troop:naval_armed_trader_khuzait" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_armed_trader_sturgia" troop="troop:naval_armed_trader_sturgia" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_armed_trader_vlandia" troop="troop:naval_armed_trader_vlandia" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:southern_pirates_raider" troop="troop:southern_pirates_raider" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:sea_hounds_marksman" troop="troop:sea_hounds_marksman" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:empire_marine_t3" troop="troop:empire_marine_t3" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:sturgia_marine_t3" troop="troop:sturgia_marine_t3" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:vlandian_sea_trader" troop="troop:vlandian_sea_trader" size="9" recruitable="false" optional="true" setting="calradia" />
+  <!-- Tier 4 -->
+  <Band id="loa:naval_caravan_guard_nord" troop="troop:naval_caravan_guard_nord" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_caravan_guard_aserai" troop="troop:naval_caravan_guard_aserai" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_caravan_guard_battania" troop="troop:naval_caravan_guard_battania" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_caravan_guard_empire" troop="troop:naval_caravan_guard_empire" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_caravan_guard_khuzait" troop="troop:naval_caravan_guard_khuzait" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_caravan_guard_sturgia" troop="troop:naval_caravan_guard_sturgia" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_caravan_guard_vlandia" troop="troop:naval_caravan_guard_vlandia" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:southern_pirates_chief" troop="troop:southern_pirates_chief" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:vlandian_marine_t4" troop="troop:vlandian_marine_t4" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:aserai_marine_t4" troop="troop:aserai_marine_t4" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:battanian_marine_t4" troop="troop:battanian_marine_t4" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:empire_marine_t4" troop="troop:empire_marine_t4" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:sturgia_marine_t4" troop="troop:sturgia_marine_t4" size="8" recruitable="false" optional="true" setting="calradia" />
+  <!-- Tier 5 -->
+  <Band id="loa:naval_caravan_master_nord" troop="troop:naval_caravan_master_nord" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_caravan_master_aserai" troop="troop:naval_caravan_master_aserai" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_caravan_master_battania" troop="troop:naval_caravan_master_battania" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_caravan_master_empire" troop="troop:naval_caravan_master_empire" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_caravan_master_khuzait" troop="troop:naval_caravan_master_khuzait" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_caravan_master_sturgia" troop="troop:naval_caravan_master_sturgia" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_caravan_master_vlandia" troop="troop:naval_caravan_master_vlandia" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_veteran_caravan_guard_nord" troop="troop:naval_veteran_caravan_guard_nord" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_veteran_caravan_guard_aserai" troop="troop:naval_veteran_caravan_guard_aserai" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_veteran_caravan_guard_battania" troop="troop:naval_veteran_caravan_guard_battania" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_veteran_caravan_guard_empire" troop="troop:naval_veteran_caravan_guard_empire" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_veteran_caravan_guard_khuzait" troop="troop:naval_veteran_caravan_guard_khuzait" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_veteran_caravan_guard_sturgia" troop="troop:naval_veteran_caravan_guard_sturgia" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:naval_veteran_caravan_guard_vlandia" troop="troop:naval_veteran_caravan_guard_vlandia" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:vlandian_marine_t5" troop="troop:vlandian_marine_t5" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:aserai_marine_t5" troop="troop:aserai_marine_t5" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:battanian_marine_t5" troop="troop:battanian_marine_t5" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:empire_marine_t5" troop="troop:empire_marine_t5" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:sturgia_marine_t5" troop="troop:sturgia_marine_t5" size="6" recruitable="false" optional="true" setting="calradia" />
+</Bands>

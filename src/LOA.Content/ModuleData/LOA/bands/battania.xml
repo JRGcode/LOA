@@ -18,4 +18,27 @@
   <Band id="loa:battanian_mounted_skirmisher" troop="troop:battanian_mounted_skirmisher" size="6" setting="calradia" />
   <!-- Tier 6 -->
   <Band id="loa:battanian_fian_champion" troop="troop:battanian_fian_champion" size="4" recruitable="false" setting="calradia" />
+  <!-- Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing. The rest of the culture's troops: recruits, the noble line, militia and caravan crews. T1 bands are 13 men. -->
+  <!-- Tier 1 -->
+  <Band id="loa:battanian_volunteer" troop="troop:battanian_volunteer" size="13" recruitable="false" setting="calradia" />
+  <!-- Tier 2 -->
+  <Band id="loa:battanian_highborn_youth" troop="troop:battanian_highborn_youth" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:battanian_militia_archer" troop="troop:battanian_militia_archer" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:battanian_militia_spearman" troop="troop:battanian_militia_spearman" size="11" recruitable="false" setting="calradia" />
+  <!-- Tier 3 -->
+  <Band id="loa:battanian_raider" troop="troop:battanian_raider" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:battanian_highborn_warrior" troop="troop:battanian_highborn_warrior" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:armed_trader_battania" troop="troop:armed_trader_battania" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:battanian_militia_veteran_archer" troop="troop:battanian_militia_veteran_archer" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:battanian_militia_veteran_spearman" troop="troop:battanian_militia_veteran_spearman" size="9" recruitable="false" setting="calradia" />
+  <!-- Tier 4 -->
+  <Band id="loa:battanian_veteran_skirmisher" troop="troop:battanian_veteran_skirmisher" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:battanian_hero" troop="troop:battanian_hero" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:caravan_guard_battania" troop="troop:caravan_guard_battania" size="8" recruitable="false" setting="calradia" />
+  <!-- Tier 5 -->
+  <Band id="loa:battanian_horseman" troop="troop:battanian_horseman" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:battanian_wildling" troop="troop:battanian_wildling" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:battanian_fian" troop="troop:battanian_fian" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:caravan_master_battania" troop="troop:caravan_master_battania" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:veteran_caravan_guard_battania" troop="troop:veteran_caravan_guard_battania" size="6" recruitable="false" setting="calradia" />
 </Bands>

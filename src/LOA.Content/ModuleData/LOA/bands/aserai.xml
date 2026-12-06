@@ -18,4 +18,27 @@
   <Band id="loa:aserai_mameluke_heavy_cavalry" troop="troop:aserai_mameluke_heavy_cavalry" size="6" setting="calradia" />
   <!-- Tier 6 -->
   <Band id="loa:aserai_vanguard_faris" troop="troop:aserai_vanguard_faris" size="4" recruitable="false" setting="calradia" />
+  <!-- Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing. The rest of the culture's troops: recruits, the noble line, militia and caravan crews. T1 bands are 13 men. -->
+  <!-- Tier 1 -->
+  <Band id="loa:aserai_recruit" troop="troop:aserai_recruit" size="13" recruitable="false" setting="calradia" />
+  <!-- Tier 2 -->
+  <Band id="loa:aserai_mameluke_soldier" troop="troop:aserai_mameluke_soldier" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:aserai_youth" troop="troop:aserai_youth" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:aserai_militia_archer" troop="troop:aserai_militia_archer" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:aserai_militia_spearman" troop="troop:aserai_militia_spearman" size="11" recruitable="false" setting="calradia" />
+  <!-- Tier 3 -->
+  <Band id="loa:aserai_mameluke_regular" troop="troop:aserai_mameluke_regular" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:aserai_mameluke_axeman" troop="troop:aserai_mameluke_axeman" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:armed_trader_aserai" troop="troop:armed_trader_aserai" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:aserai_militia_veteran_archer" troop="troop:aserai_militia_veteran_archer" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:aserai_militia_veteran_spearman" troop="troop:aserai_militia_veteran_spearman" size="9" recruitable="false" setting="calradia" />
+  <!-- Tier 4 -->
+  <Band id="loa:aserai_mameluke_guard" troop="troop:aserai_mameluke_guard" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:aserai_faris" troop="troop:aserai_faris" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:caravan_guard_aserai" troop="troop:caravan_guard_aserai" size="8" recruitable="false" setting="calradia" />
+  <!-- Tier 5 -->
+  <Band id="loa:mamluke_palace_guard" troop="troop:mamluke_palace_guard" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:aserai_veteran_faris" troop="troop:aserai_veteran_faris" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:caravan_master_aserai" troop="troop:caravan_master_aserai" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:veteran_caravan_guard_aserai" troop="troop:veteran_caravan_guard_aserai" size="6" recruitable="false" setting="calradia" />
 </Bands>

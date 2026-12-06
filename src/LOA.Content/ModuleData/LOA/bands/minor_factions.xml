@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Minor factions: three tiers for each minor clan. The Sword Sisters have their own file.
+     Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing.
+     Sizes by tier: T1 13, T2 11, T3 9, T4 8, T5 6, as for the culture bands. -->
+<Bands>
+  <!-- Tier 2 -->
+  <Band id="loa:ghilman_tier_1" troop="troop:ghilman_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:legion_of_the_betrayed_tier_1" troop="troop:legion_of_the_betrayed_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:skolderbrotva_tier_1" troop="troop:skolderbrotva_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:company_of_the_boar_tier_1" troop="troop:company_of_the_boar_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:beni_zilal_tier_1" troop="troop:beni_zilal_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:wolfskins_tier_1" troop="troop:wolfskins_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:hidden_hand_tier_1" troop="troop:hidden_hand_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:lakepike_tier_1" troop="troop:lakepike_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:brotherhood_of_woods_tier_1" troop="troop:brotherhood_of_woods_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:embers_of_flame_tier_1" troop="troop:embers_of_flame_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:jawwal_tier_1" troop="troop:jawwal_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:karakhuzaits_tier_1" troop="troop:karakhuzaits_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:forest_people_tier_1" troop="troop:forest_people_tier_1" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:eleftheroi_tier_1" troop="troop:eleftheroi_tier_1" size="11" recruitable="false" setting="calradia" />
+  <!-- Tier 3 -->
+  <Band id="loa:ghilman_tier_2" troop="troop:ghilman_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:legion_of_the_betrayed_tier_2" troop="troop:legion_of_the_betrayed_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:skolderbrotva_tier_2" troop="troop:skolderbrotva_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:company_of_the_boar_tier_2" troop="troop:company_of_the_boar_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:beni_zilal_tier_2" troop="troop:beni_zilal_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:wolfskins_tier_2" troop="troop:wolfskins_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:hidden_hand_tier_2" troop="troop:hidden_hand_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:lakepike_tier_2" troop="troop:lakepike_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:brotherhood_of_woods_tier_2" troop="troop:brotherhood_of_woods_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:embers_of_flame_tier_2" troop="troop:embers_of_flame_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:jawwal_tier_2" troop="troop:jawwal_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:karakhuzaits_tier_2" troop="troop:karakhuzaits_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:forest_people_tier_2" troop="troop:forest_people_tier_2" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:eleftheroi_tier_2" troop="troop:eleftheroi_tier_2" size="9" recruitable="false" setting="calradia" />
+  <!-- Tier 4 -->
+  <Band id="loa:ghilman_tier_3" troop="troop:ghilman_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:legion_of_the_betrayed_tier_3" troop="troop:legion_of_the_betrayed_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:skolderbrotva_tier_3" troop="troop:skolderbrotva_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:company_of_the_boar_tier_3" troop="troop:company_of_the_boar_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:beni_zilal_tier_3" troop="troop:beni_zilal_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:wolfskins_tier_3" troop="troop:wolfskins_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:hidden_hand_tier_3" troop="troop:hidden_hand_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:lakepike_tier_3" troop="troop:lakepike_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:brotherhood_of_woods_tier_3" troop="troop:brotherhood_of_woods_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:embers_of_flame_tier_3" troop="troop:embers_of_flame_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:jawwal_tier_3" troop="troop:jawwal_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:karakhuzaits_tier_3" troop="troop:karakhuzaits_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:forest_people_tier_3" troop="troop:forest_people_tier_3" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:eleftheroi_tier_3" troop="troop:eleftheroi_tier_3" size="8" recruitable="false" setting="calradia" />
+</Bands>

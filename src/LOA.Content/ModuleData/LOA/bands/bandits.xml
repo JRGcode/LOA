@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bandits: looters, deserters, the regional bandit gangs and their bosses, and town gangsters.
+     Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing.
+     Sizes by tier: T1 13, T2 11, T3 9, T4 8, T5 6, as for the culture bands. -->
+<Bands>
+  <!-- Tier 1 -->
+  <Band id="loa:gangster_1" troop="troop:gangster_1" size="13" recruitable="false" setting="calradia" />
+  <Band id="loa:looter" troop="troop:looter" size="13" recruitable="false" setting="calradia" />
+  <!-- Tier 2 -->
+  <Band id="loa:gangster_2" troop="troop:gangster_2" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:deserter" troop="troop:deserter" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:sea_raiders_bandit" troop="troop:sea_raiders_bandit" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:mountain_bandits_bandit" troop="troop:mountain_bandits_bandit" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:forest_bandits_bandit" troop="troop:forest_bandits_bandit" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:desert_bandits_bandit" troop="troop:desert_bandits_bandit" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:steppe_bandits_bandit" troop="troop:steppe_bandits_bandit" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:mounted_pillager" troop="troop:mounted_pillager" size="11" recruitable="false" setting="calradia" />
+  <!-- Tier 3 -->
+  <Band id="loa:gangster_3" troop="troop:gangster_3" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:sea_raiders_raider" troop="troop:sea_raiders_raider" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:mountain_bandits_raider" troop="troop:mountain_bandits_raider" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:forest_bandits_raider" troop="troop:forest_bandits_raider" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:desert_bandits_raider" troop="troop:desert_bandits_raider" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:steppe_bandits_raider" troop="troop:steppe_bandits_raider" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:mounted_ransacker" troop="troop:mounted_ransacker" size="9" recruitable="false" setting="calradia" />
+  <!-- Tier 4 -->
+  <Band id="loa:sea_raiders_chief" troop="troop:sea_raiders_chief" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:mountain_bandits_chief" troop="troop:mountain_bandits_chief" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:forest_bandits_chief" troop="troop:forest_bandits_chief" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:desert_bandits_chief" troop="troop:desert_bandits_chief" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:steppe_bandits_chief" troop="troop:steppe_bandits_chief" size="8" recruitable="false" setting="calradia" />
+  <!-- Tier 5 -->
+  <Band id="loa:sea_raiders_boss" troop="troop:sea_raiders_boss" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:mountain_bandits_boss" troop="troop:mountain_bandits_boss" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:forest_bandits_boss" troop="troop:forest_bandits_boss" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:desert_bandits_boss" troop="troop:desert_bandits_boss" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:steppe_bandits_boss" troop="troop:steppe_bandits_boss" size="6" recruitable="false" setting="calradia" />
+</Bands>

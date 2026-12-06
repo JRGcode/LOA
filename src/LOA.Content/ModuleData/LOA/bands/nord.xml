@@ -25,4 +25,22 @@
   <Band id="loa:nord_hirdmann" troop="troop:nord_hirdmann" size="6" optional="true" setting="calradia" />
   <!-- Tier 6 -->
   <Band id="loa:nord_huscarl" troop="troop:nord_huscarl" size="4" recruitable="false" optional="true" setting="calradia" />
+  <!-- Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing. The rest of the culture's troops: recruits, the noble line, militia and caravan crews. T1 bands are 13 men. -->
+  <!-- Tier 1 -->
+  <Band id="loa:nord_youngling" troop="troop:nord_youngling" size="13" recruitable="false" optional="true" setting="calradia" />
+  <!-- Tier 2 -->
+  <Band id="loa:nord_ungmann" troop="troop:nord_ungmann" size="11" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:nord_militia_archer" troop="troop:nord_militia_archer" size="11" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:nord_militia_spearman" troop="troop:nord_militia_spearman" size="11" recruitable="false" optional="true" setting="calradia" />
+  <!-- Tier 3 -->
+  <Band id="loa:nord_militia_veteran_archer" troop="troop:nord_militia_veteran_archer" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:nord_militia_veteran_spearman" troop="troop:nord_militia_veteran_spearman" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:armed_trader_nord" troop="troop:armed_trader_nord" size="9" recruitable="false" optional="true" setting="calradia" />
+  <!-- Tier 4 -->
+  <Band id="loa:nord_hew_bearer" troop="troop:nord_hew-bearer" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:caravan_guard_nord" troop="troop:caravan_guard_nord" size="8" recruitable="false" optional="true" setting="calradia" />
+  <!-- Tier 5 -->
+  <Band id="loa:nord_skjaldbrestir" troop="troop:nord_skjaldbrestir" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:caravan_master_nord" troop="troop:caravan_master_nord" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:veteran_caravan_guard_nord" troop="troop:veteran_caravan_guard_nord" size="6" recruitable="false" optional="true" setting="calradia" />
 </Bands>

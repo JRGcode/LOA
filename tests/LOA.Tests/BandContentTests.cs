@@ -231,14 +231,48 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void NordBandsAreOptionalBecauseTheirTroopsComeWithWarSails()
+        public void WarSailsBandsAreOptionalBecauseTheirTroopsComeWithTheDlc()
         {
-            var nord = Shipped.Bands.Entries.Where(e => e.Value.TroopId.StartsWith("nord_", StringComparison.Ordinal)).ToList();
+            var warSails = Shipped.Bands.Entries.Where(e => IsWarSailsTroop(e.Value.TroopId)).ToList();
 
-            Assert.NotEmpty(nord);
-            Assert.All(nord, e => Assert.True(e.Value.Optional, e.Id));
-            Assert.All(Shipped.Bands.Entries.Where(e => !e.Value.TroopId.StartsWith("nord_", StringComparison.Ordinal)), e => Assert.False(e.Value.Optional, e.Id));
+            Assert.Contains(warSails, e => e.Value.TroopId.StartsWith("nord_", StringComparison.Ordinal));
+            Assert.Contains(warSails, e => e.Value.TroopId == "empire_marine_t5");
+            Assert.All(warSails, e => Assert.True(e.Value.Optional, e.Id));
+            Assert.All(Shipped.Bands.Entries.Where(e => !IsWarSailsTroop(e.Value.TroopId)), e => Assert.False(e.Value.Optional, e.Id));
         }
+
+        [Theory]
+        [InlineData("eastern_mercenary")]
+        [InlineData("western_crossbow_t5")]
+        [InlineData("looter")]
+        [InlineData("steppe_bandits_boss")]
+        [InlineData("gangster_3")]
+        [InlineData("ghilman_tier_1")]
+        [InlineData("forest_people_tier_3")]
+        [InlineData("vlandian_squire")]
+        [InlineData("imperial_recruit")]
+        [InlineData("khuzait_militia_veteran_archer")]
+        [InlineData("caravan_guard_aserai")]
+        [InlineData("nord_hew-bearer")]
+        [InlineData("naval_caravan_guard_empire")]
+        [InlineData("southern_pirates_chief")]
+        public void EveryOtherGameTroopHasALockedBand(string troopId)
+        {
+            var band = Assert.Single(Shipped.Bands.Entries, e => e.Value.TroopId == troopId).Value;
+
+            Assert.False(band.Recruitable);
+        }
+
+        /// <summary>Troops that War Sails (NavalDLC) adds: the Nords, the marines, naval caravans, its pirates and the Sea Hounds.</summary>
+        private static bool IsWarSailsTroop(string troopId) =>
+            troopId.StartsWith("nord_", StringComparison.Ordinal)
+            || troopId.StartsWith("naval_", StringComparison.Ordinal)
+            || troopId.StartsWith("southern_pirates_", StringComparison.Ordinal)
+            || troopId.StartsWith("sea_hounds", StringComparison.Ordinal)
+            || troopId.EndsWith("_nord", StringComparison.Ordinal)
+            || troopId.Contains("_marine_")
+            || troopId == "vlandian_sea_trader"
+            || troopId == "vlandian_fortune_seekers";
 
         [Fact]
         public void EliteBandsAreUnlockOnly()
