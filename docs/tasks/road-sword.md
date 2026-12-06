@@ -25,7 +25,7 @@ Numbers in parentheses are Smithing difficulties. Each upgrade charges its diffe
 
 At appraisal, four successful checks always make an Illustrious sword. Three make a Famed one, two make a Masterwork one, and zero or one normally make a Common one. An improved part contributes one material mark and a finest part contributes two. At six marks, one success can produce a Masterwork sword and two can produce a Famed one.
 
-- Illustrious and Famed work sells for the actual cost of materials plus 3,750 denars. A Masterwork sword with two passed checks can sell for its material cost.
+- Illustrious and Famed work sells for the actual cost of materials plus a 10,000 denar bonus. A Masterwork sword with two passed checks can sell for its material cost.
 - At zero or one passed check, the merchant refuses to pay and you can take the blade back. You can also insist on keeping the sword while a sale is on the table, losing 15 Prestige and 4 party morale for five days.
 - A completed sale creates a new male-led adventurer company in the commission town's native culture. The sold blade goes with the son in the story. A kept or rejected blade goes into the player's Artifacts. If company creation fails, the sale falls through and the player gets the blade back.
 - Leaving town defers the next scene until you return to the original town. Each stage with a scene gives you 12 campaign days to come back. Materials bought before a missed appointment remain spent.
@@ -38,4 +38,4 @@ The content uses existing smithy and artifact art. The full scene text is in [ro
 2. Decline once and check that no gold moves and no story begins. Reload, accept, and check that the choice tooltip shows the four checks and 10,000–40,000 denar cost range.
 3. Try the finest choices and confirm the additional 7,500 denars per choice are paid even on failure. Save between two scenes, leave town, and return after reloading to check that the next scene uses the original workshop and prior results.
 4. On a run with four successful checks, keep the sword. Check that the Illustrious artifact appears in Artifacts and that the Prestige and morale penalties apply. On a poor run, verify the refusal option grants the lower-grade artifact.
-5. Reload a strong result and sell the sword. If all parts were finest, verify payment of 43,750 denars and check that the new company near the town has the town's culture and a male leader. Verify there is no sword in your Artifacts after the sale.
+5. Reload a strong result and sell the sword. If all parts were finest, verify payment of 50,000 denars and check that the new company near the town has the town's culture and a male leader. Verify there is no sword in your Artifacts after the sale.

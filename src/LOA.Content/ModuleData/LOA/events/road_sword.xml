@@ -161,8 +161,8 @@
          title="{=loa_road_sword_appraisal_title}What the Sword Is Worth"
          text="{=loa_road_sword_appraisal_text}The merchant turns the finished sword over in his hands. His son holds the scabbard and waits for him to speak. The merchant looks at the line of the blade, tests the fit of each part, and decides whether he will put his money down.">
     <ShowIf><Condition type="artifacts_available" /><Condition type="chain_active" chain="loa:road_sword" /></ShowIf>
-    <Option id="sell_high" text="{=loa_road_sword_sell_high}Take his offer to repay the materials plus 3,750 denars."
-            tooltip="{=loa_road_sword_sell_high_hint}The merchant reimburses everything you spent on the sword and pays another 3,750 denars when his son's company takes to the road."
+    <Option id="sell_high" text="{=loa_road_sword_sell_high}Take his offer to repay the materials plus 10,000 denars."
+            tooltip="{=loa_road_sword_sell_high_hint}The merchant reimburses everything you spent on the sword and pays a 10,000 denar bonus when his son's company takes to the road."
             resultText="{=loa_road_sword_sell_high_result}He checks the sword once more and offers to make good the whole bill, with a fee beyond it. His son asks his companions to meet at the gate.">
       <ShowIf><Condition type="scripted" id="loa:road_sword_excellent" /></ShowIf>
       <ValidIf><Condition type="npc_adventurers_enabled" /></ValidIf>

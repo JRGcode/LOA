@@ -528,7 +528,7 @@ namespace LOA.Tests
 
             Assert.Equal(0, run.Gold);
             run.Answer(run.Next("appraisal"), "sell_high");
-            Assert.Equal(13750, run.Gold);
+            Assert.Equal(20000, run.Gold);
         }
 
         [Theory]
@@ -556,7 +556,7 @@ namespace LOA.Tests
         }
 
         [Theory]
-        [InlineData(true, 4, "sell_high", 103750)]
+        [InlineData(true, 4, "sell_high", 110000)]
         [InlineData(false, 2, "sell_fair", 100000)]
         public void RoadSwordSalePaysTheActualBillAndSpawnsTheTownsCompany(bool finest, int passed, string option, int gold)
         {
