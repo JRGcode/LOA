@@ -50,7 +50,7 @@
 
     <Stage id="sold" text="{=loa_road_sword_sold}The merchant paid the agreed price. His son took the sword and set out with a new adventurer company.">
       <OnStart>
-        <Effect type="add_gold_by_flags" value="10000" perFlag="10000" flags="loa:road_sword_blade_worked_stock loa:road_sword_blade_finest_stock loa:road_sword_guard_worked_stock loa:road_sword_guard_finest_stock loa:road_sword_grip_worked_stock loa:road_sword_grip_finest_stock loa:road_sword_pommel_worked_stock loa:road_sword_pommel_finest_stock loa:road_sword_bonus" />
+        <Effect type="add_gold_by_flags" value="10000" perFlag="3750" flags="loa:road_sword_blade_worked_stock loa:road_sword_blade_finest_stock loa:road_sword_guard_worked_stock loa:road_sword_guard_finest_stock loa:road_sword_grip_worked_stock loa:road_sword_grip_finest_stock loa:road_sword_pommel_worked_stock loa:road_sword_pommel_finest_stock loa:road_sword_bonus" />
         <Effect type="scripted" id="loa:road_sword_clear" />
       </OnStart>
     </Stage>
