@@ -44,6 +44,8 @@ namespace LOA.UI.Contracts
         private string _titleText = string.Empty;
         private string _contractIconArt = string.Empty;
         private string _contractIconSprite = string.Empty;
+        private readonly bool _canTakeAny;
+        private readonly string? _blockedText;
         private string _descriptionText = string.Empty;
         private string _typeText = string.Empty;
         private string _exceptionalWhenText = string.Empty;
@@ -65,8 +67,8 @@ namespace LOA.UI.Contracts
             _take = take;
             _close = close;
             HeaderText = new TextObject("{=loa_contract_window_title}Contract board of {TOWN}").SetTextVariable("TOWN", townName).ToString();
-            CanTake = canTake;
-            TakeHint = Hint(blockedText ?? new TextObject("{=loa_contract_window_take_tip}Take this contract. It goes into your quest log.").ToString());
+            _canTakeAny = canTake;
+            _blockedText = blockedText;
             Offers = new MBBindingList<ContractOfferVM>();
             foreach (var entry in entries)
             {
@@ -87,8 +89,9 @@ namespace LOA.UI.Contracts
         [DataSourceProperty] public string FailureHeaderText => new TextObject("{=loa_contract_window_failure}Failure").ToString();
         [DataSourceProperty] public string DangerHeaderText => new TextObject("{=loa_contract_window_danger}Dangers").ToString();
         [DataSourceProperty] public string TakeText => new TextObject("{=loa_contract_window_take}Take Contract").ToString();
-        [DataSourceProperty] public bool CanTake { get; }
-        [DataSourceProperty] public HintViewModel TakeHint { get; }
+        [DataSourceProperty] public bool CanTake => _canTakeAny && _selected?.Quote.NeedsBoat != true;
+        [DataSourceProperty] public HintViewModel TakeHint => Hint(_blockedText ?? (_selected?.Quote.NeedsBoat == true
+            ? ContractTexts.BoatRequired.ToString() : new TextObject("{=loa_contract_window_take_tip}Take this contract. It goes into your quest log.").ToString()));
         [DataSourceProperty] public string PrestigeIconArt => CampArt.PrestigeIcon;
         [DataSourceProperty] public HintViewModel PrestigeHint => Hint(new TextObject("{=loa_contract_window_prestige}Prestige").ToString());
         [DataSourceProperty] public HintViewModel GoldHint => Hint(new TextObject("{=loa_contract_window_gold}Gold").ToString());
@@ -146,6 +149,8 @@ namespace LOA.UI.Contracts
             }
 
             OnPropertyChanged(nameof(HasSelection));
+            OnPropertyChanged(nameof(CanTake));
+            OnPropertyChanged(nameof(TakeHint));
             if (_selected == null)
             {
                 return;
@@ -171,6 +176,12 @@ namespace LOA.UI.Contracts
             SuccessGoldText = ContractTexts.BoardGold(entry.Quote, exceptional: false);
             SuccessPrestigeText = ContractTexts.BoardPrestige(entry.Quote, exceptional: false);
             SuccessText = ContractTexts.BoardRewards(entry.Offer, entry.Quote, exceptional: false);
+            if (entry.Quote.Tier.ArtifactChance > 0f)
+            {
+                var artifact = ContractTexts.TierArtifact(entry.Quote).ToString();
+                SuccessText += "\n" + artifact;
+                ExceptionalText += "\n" + artifact;
+            }
             FailureWhenText = ContractTexts.BoardFailureWhen(entry.Quote);
             FailureText = ContractTexts.BoardFailures(entry.Offer, entry.Quote);
             DangerText = ContractTexts.BoardDangers(entry.Offer, entry.Quote);

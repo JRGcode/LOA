@@ -5,6 +5,7 @@ using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.Localization;
 
 namespace LOA.Adapters
 {
@@ -22,12 +23,16 @@ namespace LOA.Adapters
                 yield break;
             }
 
-            var inTavern = CampaignMission.Current?.Location?.StringId == "tavern";
+            if (CampaignMission.Current?.Location?.StringId != "tavern")
+            {
+                yield break;
+            }
+
             foreach (var character in characters)
             {
                 var hero = character?.HeroObject;
-                if (hero != null && WandererTown(hero.StringId) == town.StringId
-                    && (inTavern || town.LocationComplex?.GetLocationOfCharacter(hero)?.StringId == "tavern"))
+                if (hero != null && hero.CharacterObject == character && WandererTown(hero.StringId) == town.StringId
+                    && town.LocationComplex?.GetLocationOfCharacter(hero)?.StringId == "tavern")
                 {
                     yield return (hero.StringId, town.StringId);
                 }
@@ -39,7 +44,14 @@ namespace LOA.Adapters
             var hero = CampaignContracts.FindHero(id);
             return hero is { IsWanderer: true, IsActive: true } && IsIndependentTraveler(hero)
                 && hero.CurrentSettlement is { IsTown: true } town
+                && HasName(hero)
                 ? town.StringId : null;
+        }
+
+        private static bool HasName(Hero hero)
+        {
+            var name = hero.Name?.ToString();
+            return !string.IsNullOrWhiteSpace(name) && name != hero.StringId && name != hero.CharacterObject?.StringId;
         }
 
         private static bool IsIndependentTraveler(Hero? hero) =>
@@ -59,7 +71,8 @@ namespace LOA.Adapters
 
             var family = player.Children.Concat(player.Siblings).Concat(new[] { player.Spouse, player.Father, player.Mother });
             return clan.Companions.Concat(family.Where(h => h?.Clan == clan))
-                .Where(h => h != null && h != player && h.IsAlive && h.IsActive && !h.IsChild && h.PartyBelongedTo == party)
+                .Where(h => h != null && h != player && h.IsAlive && h.IsActive && !h.IsChild && !h.IsPrisoner && HasName(h) && h.PartyBelongedTo == party
+                    && party.MemberRoster.FindIndexOfTroop(h.CharacterObject) >= 0)
                 .Select(h => h.StringId).Distinct();
         }
 
@@ -140,7 +153,8 @@ namespace LOA.Adapters
             return true;
         }
 
-        public static string TownName(string id) => CampaignContracts.FindSettlement(id)?.Name?.ToString() ?? id;
+        public static string TownName(string id) => CampaignContracts.FindSettlement(id)?.Name?.ToString()
+            ?? new TextObject("{=loa_commission_unknown_traveler}Unavailable traveler").ToString();
 
         public static void ReleaseOutsideClan(string id, string? returnTownId)
         {
@@ -177,6 +191,7 @@ namespace LOA.Adapters
 
         public static bool IsCaptive(string id) => CampaignContracts.FindHero(id)?.IsPrisoner == true;
 
-        public static string Name(string id) => CampaignContracts.FindHero(id)?.Name?.ToString() ?? id;
+        public static string Name(string id) => CampaignContracts.FindHero(id)?.Name?.ToString()
+            ?? new TextObject("{=loa_commission_unknown_traveler}Unavailable traveler").ToString();
     }
 }

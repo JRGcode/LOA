@@ -71,6 +71,7 @@ namespace LOA.Systems.Contracts
 
         /// <summary>True if the player's renown has not yet opened this tier: a board's rare preview of harder work.</summary>
         public bool AboveRenown { get; set; }
+        public bool NeedsBoat { get; internal set; }
     }
 
     /// <summary>The answer to accepting an offer: the contract, or why not.</summary>
@@ -739,6 +740,7 @@ namespace LOA.Systems.Contracts
 
             var quote = QuoteTier(offer, template, tier);
             quote.AboveRenown = tier.Renown > _world.PlayerRenown;
+            quote.NeedsBoat = NeedsBoat(template);
             return quote;
         }
 
@@ -1078,9 +1080,13 @@ namespace LOA.Systems.Contracts
                 {
                     Cancel(contract, "the giver is dead");
                 }
-                else if ((template?.Type == ContractType.Task || template?.Type == ContractType.ScholarTour) && !TaskEventsEnabled(template))
+                else if ((template?.Type == ContractType.Task || template?.Type == ContractType.ScholarTour || template?.Type == ContractType.VillageRescue) && !TaskEventsEnabled(template))
                 {
                     Cancel(contract, "dilemmas are unavailable");
+                }
+                else if (template != null && IsFieldWork(template.Type) && !FieldObjectiveAvailable(contract, template))
+                {
+                    Cancel(contract, "the contract target is no longer available");
                 }
                 else if (now >= contract.DueDay)
                 {
@@ -1309,6 +1315,17 @@ namespace LOA.Systems.Contracts
                 return AcceptResult.Fail("the giver, town or target has an id LOA can't save");
             }
 
+            var fieldObjective = PrepareFieldObjective(template, townId, targetId);
+            if (NeedsBoat(template))
+            {
+                return AcceptResult.Fail("the player needs a ship to take this bounty");
+            }
+
+            if (IsFieldWork(template.Type) && !ContractState.IsSaveableId(fieldObjective))
+            {
+                return AcceptResult.Fail("the prisoner, villa or pirate crew is no longer available");
+            }
+
             MapPoint? near = null;
             if (template.Target == ContractTarget.Lord)
             {
@@ -1333,7 +1350,7 @@ namespace LOA.Systems.Contracts
             {
                 return AcceptResult.Fail($"the hideout {targetId} has no bandits");
             }
-            else
+            else if (template.Target != ContractTarget.PirateParty)
             {
                 near = _world.SettlementPosition(targetId);
                 if (near == null)
@@ -1377,6 +1394,7 @@ namespace LOA.Systems.Contracts
                 RaisedGold(tier.Gold * PayFactor(giverId), template.Type, criminal), RaisedPrestige(tier.Prestige, template.Type, criminal),
                 tier.Relation, tier.FailRelation) { CriminalWork = criminal, StartingStrength = _world.PlayerPartySize };
 
+            contract.FieldObjective = fieldObjective;
             contract.Itinerary.AddRange(route);
             var warnings = new List<string>();
             var escort = template.Type == ContractType.Escort;
@@ -1414,6 +1432,11 @@ namespace LOA.Systems.Contracts
             if (template.Type == ContractType.ScholarTour && !QueueScholarStop(contract, template))
             {
                 return AcceptResult.Fail("the scholar's first stop is unavailable", warnings);
+            }
+
+            if (template.Type == ContractType.VillageRescue && !QueueVillageClue(contract, template))
+            {
+                return AcceptResult.Fail("the village dilemma is unavailable");
             }
 
             if (template.Type == ContractType.Vip)
@@ -1607,6 +1630,7 @@ namespace LOA.Systems.Contracts
 
             CleanUp(contract);
             RunEffects(contract, t => exceptional && t.OnExceptional.Count > 0 ? t.OnExceptional : t.OnSuccess);
+            GrantTierArtifact(contract);
             var tableId = Template(contract.TemplateId)?.Tier(contract.Tier)?.RewardTableId;
             var pick = tableId == null || _rewards == null ? null : _rewards.Offer(tableId, contract.TemplateId, _journal.Title(contract));
             _journal.Close(contract, ContractOutcome.Succeeded);
@@ -1762,7 +1786,9 @@ namespace LOA.Systems.Contracts
         private bool Postable(ContractTemplate template) => Offerable(template) && !IsPatronWork(template);
 
         private bool Offerable(ContractTemplate template) =>
-            template.Tiers.Count > 0 && ((template.Type != ContractType.Task && template.Type != ContractType.ScholarTour) || TaskEventsEnabled(template))
+            (template.Type != ContractType.PirateBounty || FieldWorld?.NavalContractsAvailable == true)
+                && (template.Type != ContractType.VillageRescue || (TaskEventsEnabled(template) && FieldWorld?.VillaTutorialAvailable == true))
+                && template.Tiers.Count > 0 && ((template.Type != ContractType.Task && template.Type != ContractType.ScholarTour) || TaskEventsEnabled(template))
                 && (template.Type == ContractType.Deliver
                 ? template.ItemId != null && _world.ItemExists(template.ItemId)
                 : !template.SpawnsParties || _spawner.PreviewSize(template.SpawnId, 1) != null);
@@ -1774,6 +1800,11 @@ namespace LOA.Systems.Contracts
         {
             var template = Template(offer.TemplateId);
             if (template?.Tier(offer.Tier) == null || _clock.Now - offer.CreatedDay >= OfferDays || !_world.HeroAlive(offer.GiverId))
+            {
+                return false;
+            }
+
+            if (template.Type == ContractType.VillageRescue && !Offerable(template))
             {
                 return false;
             }
@@ -1802,7 +1833,12 @@ namespace LOA.Systems.Contracts
                     return offer.TargetId != offer.TownId && _world.IsTown(offer.TargetId)
                         && !_world.HostileToPlayer(offer.TownId) && !_world.HostileToPlayer(offer.TargetId);
                 case ContractTarget.Castle:
-                    return _world.TownCastles(offer.TownId).Contains(offer.TargetId);
+                    return template.Type == ContractType.PrisonBreak
+                        ? FieldWorld?.CaptivesNear(offer.TownId).Any(c => c.Keep == offer.TargetId && CaptiveAvailable(c.Prisoner)) == true
+                        : _world.TownCastles(offer.TownId).Contains(offer.TargetId);
+                case ContractTarget.PirateParty:
+                    return FieldWorld?.CanHuntPirate(offer.TargetId) == true
+                        && _state.Active.All(c => c.TargetId != offer.TargetId);
                 case ContractTarget.Lord:
                     return _world.HeroAlive(offer.TargetId) && _world.IsLord(offer.TargetId);
                 case ContractTarget.Hideout:
@@ -1931,6 +1967,16 @@ namespace LOA.Systems.Contracts
                 return PickLandRoute(template.Target, townId, tier);
             }
 
+            if (template.Type == ContractType.PirateBounty)
+            {
+                return PickPirate(townId);
+            }
+
+            if (template.Type == ContractType.PrisonBreak)
+            {
+                return PickBreakoutKeep(townId, tier);
+            }
+
             if (template.Target == ContractTarget.Town)
             {
                 if (template.Type == ContractType.ScholarTour && (_world is not IContractCultureRoutes routes
@@ -1971,6 +2017,7 @@ namespace LOA.Systems.Contracts
             var origin = _world.SettlementPosition(townId);
             var nearby = destinations.Where(ContractState.IsSaveableId)
                 .Where(id => template.Type != ContractType.Task || !_world.HostileToPlayer(id))
+                .Where(id => template.Type != ContractType.VillageRescue || _state.Active.All(c => c.FieldObjective != id))
                 .Select(id => (Id: id, Position: _world.SettlementPosition(id)))
                 .Where(s => s.Position != null)
                 .OrderBy(s => origin == null ? 0f : s.Position!.Value.DistanceTo(origin.Value))
@@ -2131,7 +2178,7 @@ namespace LOA.Systems.Contracts
                     context.SetScope(TargetScope, contract.TargetId);
                 }
             }
-            else if (template.Target != ContractTarget.Faction)
+            else if (template.Target != ContractTarget.Faction && template.Target != ContractTarget.PirateParty)
             {
                 context.SetSettlementScope(TargetScope, contract.TargetId);
             }

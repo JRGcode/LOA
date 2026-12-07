@@ -16,6 +16,7 @@ namespace LOA.Adapters
     internal sealed class CampaignPlayerParty : IPlayerPartyWorld, ISeaPartyWorld
     {
         private static MobileParty? Party => Campaign.Current == null ? null : MobileParty.MainParty;
+        public bool IsWarSailsActive => WarSails.Active;
         public bool IsAtSea => Party?.IsCurrentlyAtSea == true;
 
         public string? Terrain

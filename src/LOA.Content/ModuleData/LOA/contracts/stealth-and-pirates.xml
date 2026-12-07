@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Contracts>
+  <Contract id="loa:village_hostage" type="village_rescue" givers="criminal" setting="calradia" days="8" weight="8"
+            art="LOA/LoaArt/contracts/restore_order" purposes="loa:freebooter loa:brigand"
+            title="{=loa_contract_village_hostage_title}Free the hostage at {TARGET}"
+            description="{=loa_contract_village_hostage_contract}Thugs have taken over {TARGET} and are holding a hostage in a villa. Meet the villagers and find a way inside."
+            outcome="{=loa_contract_village_hostage_outcome}Free the hostage and slip out of the villa.">
+    <Post chance="0.015" />
+    <Scene event="loa:villa_hostage_clue" />
+    <Tier level="3" renown="150" gold="1900" prestige="155" relation="8" failRelation="-8" artifactChance="0.25" famedChance="0.12" masterworkChance="0.03" />
+    <Tier level="4" renown="350" gold="2950" prestige="250" relation="10" failRelation="-10" artifactChance="0.40" famedChance="0.23" masterworkChance="0.07" />
+    <Tier level="5" renown="650" gold="4200" prestige="365" relation="13" failRelation="-13" artifactChance="0.55" famedChance="0.38" masterworkChance="0.17" />
+  </Contract>
+  <Contract id="loa:keep_prison_break" type="prison_break" givers="criminal" days="10" weight="8"
+            art="LOA/LoaArt/contracts/restore_order" purposes="loa:freebooter loa:brigand"
+            title="{=loa_contract_keep_prison_break_title}Break a prisoner out of {TARGET}"
+            description="{=loa_contract_keep_prison_break_contract}A patron wants a particular captive out of the dungeon at {TARGET}. Pick the named prisoner in the keepÃ¢â‚¬â„¢s Stage a Prison Break menu. The guard may demand a bribe."
+            outcome="{=loa_contract_keep_prison_break_outcome}Finish the escape with the named captive to collect the reward.">
+    <Post chance="0.02" />
+    <Tier level="3" renown="150" gold="2400" prestige="170" relation="8" failRelation="-8" artifactChance="0.25" famedChance="0.12" masterworkChance="0.03" />
+    <Tier level="4" renown="350" gold="3700" prestige="280" relation="11" failRelation="-11" artifactChance="0.40" famedChance="0.23" masterworkChance="0.07" />
+    <Tier level="5" renown="650" gold="5300" prestige="400" relation="14" failRelation="-14" artifactChance="0.55" famedChance="0.38" masterworkChance="0.17" />
+  </Contract>
+  <Contract id="loa:pirate_bounty" type="pirate_bounty" givers="lord" days="14" weight="10"
+            art="LOA/LoaArt/contracts/bounty_hunt" purposes="loa:mercenary loa:explorer"
+            title="{=loa_contract_pirate_bounty_title}Pirate bounty off {TOWN}"
+            description="{=loa_contract_pirate_bounty_contract}The harbour has posted a bounty on {TARGET}. Take your own ship, find the crew, and defeat it."
+            outcome="{=loa_contract_pirate_bounty_outcome}Bring the pirate crew to battle to earn the bounty.">
+    <Post chance="0.04" />
+    <Tier level="3" renown="150" gold="2300" prestige="160" relation="7" failRelation="-7" artifactChance="0.25" famedChance="0.12" masterworkChance="0.03" />
+    <Tier level="4" renown="350" gold="3550" prestige="265" relation="10" failRelation="-10" artifactChance="0.40" famedChance="0.23" masterworkChance="0.07" />
+    <Tier level="5" renown="650" gold="5000" prestige="390" relation="13" failRelation="-13" artifactChance="0.55" famedChance="0.38" masterworkChance="0.17" />
+  </Contract>
+</Contracts>

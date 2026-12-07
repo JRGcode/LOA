@@ -116,6 +116,7 @@ namespace LOA.Systems.Contracts
         /// <summary>The classification when accepted. Missing for contracts saved before criminal work was recorded.</summary>
         public bool? CriminalWork { get; internal set; }
         public int StartingStrength { get; internal set; }
+        public string? FieldObjective { get; internal set; }
         public PursuitStage Pursuit { get; internal set; }
         public List<string> Itinerary { get; } = new List<string>();
 
@@ -333,6 +334,7 @@ namespace LOA.Systems.Contracts
             lines.AddRange(_offers.Select(o => Join("O", o.Id, o.TownId, o.TemplateId, I(o.Tier), o.GiverId, o.TargetId, I(o.Parties), D(o.CreatedDay))));
             lines.AddRange(_active.Select(c => Join("A", c.Id, c.TemplateId, I(c.Tier), c.GiverId, c.TownId, c.TargetId, I(c.Parties), I(c.Defeated),
                 D(c.StartDay), D(c.DueDay), I(c.Gold), I(c.Prestige), I(c.Relation), I(c.FailRelation), string.Join(ListSeparator.ToString(), c.PartyIds))));
+            lines.AddRange(_active.Where(c => IsSaveableId(c.FieldObjective)).Select(c => Join("F", c.Id, c.FieldObjective!)));
             lines.AddRange(_active.Where(c => c.Pursuit != PursuitStage.None).Select(c => Join("U", c.Id, c.Pursuit.ToString())));
             lines.AddRange(_active.Where(c => c.Itinerary.Count == 3 && c.Itinerary.All(IsSaveableId))
                 .Select(c => Join("I", c.Id, string.Join(ListSeparator.ToString(), c.Itinerary))));
@@ -402,6 +404,9 @@ namespace LOA.Systems.Contracts
                     CriminalSucceeded = criminal;
                     return true;
 
+                case "F" when p.Length == 3 && IsSaveableId(p[2]) && Find(p[1]) is ActiveContract field:
+                    field.FieldObjective = p[2];
+                    return true;
                 case "U" when p.Length == 3 && Find(p[1]) is ActiveContract pursuit
                     && Enum.TryParse(p[2], out PursuitStage stage) && Enum.IsDefined(typeof(PursuitStage), stage):
                     pursuit.Pursuit = stage;

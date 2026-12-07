@@ -35,5 +35,6 @@ namespace LOA.Services.Scripting
     public interface ISeaPartyWorld
     {
         bool IsAtSea { get; }
+        bool IsWarSailsActive { get; }
     }
 }

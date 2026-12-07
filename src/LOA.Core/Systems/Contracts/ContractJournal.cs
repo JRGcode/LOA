@@ -33,6 +33,7 @@ namespace LOA.Systems.Contracts
             var quest = new LoaContractQuest(contract.Id, giver, ContractTexts.Title(template, contract), due);
             ITrackableCampaignObject? tracked = template?.Target == ContractTarget.Lord
                 ? (ITrackableCampaignObject?)CampaignContracts.FindHero(contract.TargetId)
+                : template?.Type == ContractType.PirateBounty ? (ITrackableCampaignObject?)CampaignContracts.FindFieldParty(contract.TargetId)
                 : CampaignContracts.FindSettlement(TrackedSettlement(contract));
             quest.Begin(ContractTexts.Description(template, contract), ContractTexts.Task(contract, template), ContractTexts.ProgressName(template),
                 contract.Parties, tracked);
@@ -49,6 +50,12 @@ namespace LOA.Systems.Contracts
         {
             var quest = Find(contract.Id);
             quest?.SetProgress(contract.Defeated);
+            if (quest != null && contract.Defeated == 1 && contract.FieldObjective != null
+                && LoaServices.Contracts.Template(contract.TemplateId)?.Type == ContractType.VillageRescue)
+            {
+                quest.AddLog(new TextObject("{=loa_contract_hostage_villa_log}The villagers showed you a way into the villa. Start the rescue from the village menu."));
+            }
+
             if (quest == null || contract.Itinerary.Count != ScholarRoute.StopCount || contract.Defeated < 1 || contract.Defeated > contract.Itinerary.Count)
             {
                 return;

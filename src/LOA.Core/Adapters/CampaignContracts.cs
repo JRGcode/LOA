@@ -34,7 +34,7 @@ namespace LOA.Adapters
     /// Hero.SetNewOccupation, ChangeState, AddCompanionAction.Apply, AddHeroToPartyAction.Apply, EndCaptivityAction.ApplyByEscape,
     /// RemoveCompanionAction.ApplyAfterQuest and KillCharacterAction.ApplyByRemove.
     /// </summary>
-    internal sealed class CampaignContracts : IContractWorld, IContractPatronCulture, IContractCultureRoutes, IContractVillageRaids
+    internal sealed partial class CampaignContracts : IContractWorld, IContractPatronCulture, IContractCultureRoutes, IContractVillageRaids
     {
         public string? TownCulture(string townId) => FindSettlement(townId)?.Culture?.StringId;
 

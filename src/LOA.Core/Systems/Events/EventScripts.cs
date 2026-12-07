@@ -14,7 +14,7 @@ namespace LOA.Systems.Events
         public AtSeaCondition(ScriptArgs args) { }
 
         public ConditionResult Evaluate(ScriptContext context) =>
-            ConditionResult.Of(context.PlayerParty is ISeaPartyWorld { IsAtSea: true }, "the party is not at sea");
+            ConditionResult.Of(context.PlayerParty is ISeaPartyWorld { IsWarSailsActive: true, IsAtSea: true }, "the party is not at sea");
 
         public ScriptLine Describe(ScriptContext context) => new ScriptLine("{=loa_cond_at_sea}Be at sea", false);
     }

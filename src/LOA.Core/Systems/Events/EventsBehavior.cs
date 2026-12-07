@@ -5,6 +5,7 @@ using LOA.Adapters;
 using LOA.Integration;
 using LOA.Systems.NpcAdventurers;
 using LOA.Services;
+using LOA.Services.Scripting;
 using LOA.Services.Content;
 using LOA.Systems.Contracts;
 using LOA.UI.Camp;
@@ -414,6 +415,13 @@ namespace LOA.Systems.Events
                 if (pruned > 0)
                 {
                     LoaLog.Info(SystemName, $"{pruned} flag(s) ran out");
+                }
+
+                if (LoaServices.PlayerParty is ISeaPartyWorld { IsWarSailsActive: true, IsAtSea: true }
+                    && Roll(EventTriggers.SeaTravel, null, () => RandomOn
+                        && LoaServices.PlayerParty is ISeaPartyWorld { IsWarSailsActive: true, IsAtSea: true }))
+                {
+                    return;
                 }
 
                 if (Roll(EventTriggers.PetDaily, CurrentSettlementId()) || TryContractRival())

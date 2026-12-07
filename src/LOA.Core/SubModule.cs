@@ -36,6 +36,7 @@ namespace LOA
             base.OnMissionBehaviorInitialize(mission);
             if (Campaign.Current != null && LoaServices.IsReady)
             {
+                Campaign.Current.GetCampaignBehavior<ContractsBehavior>()?.ConfigureVillaMission(mission);
                 mission.AddMissionBehavior(new LOA.Systems.Traits.TraitMissionBehavior());
             }
         }

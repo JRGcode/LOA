@@ -76,3 +76,5 @@ Campaign traits add `P|hero|trait|deed|target` proof records, and `J|hero|days|x
 | `loa_named_heir` | `string` (the string id of the hero the player named heir, empty for none; missing in old saves, so none) | `SuccessionBehavior` | Testing notes batch 6 | live |
 
 The `loa_camp_pet` decision behavior key stores three string entries: species, name, and a missing-dog bit. Old saves have no pet. New `loa_contracts` records `I|contract|first,second,third` and `U|contract|stage` preserve the scholar itinerary and traveller pursuit stage. Old saves default to an empty itinerary and no pursuit.
+
+The `loa_contracts` record `F|contract|objective` stores the named prisoner, village, or pirate party for field contracts. The existing progress count records whether the village clue has been found. Older saves have no field objective.

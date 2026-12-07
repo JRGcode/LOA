@@ -33,6 +33,13 @@ namespace LOA.Adapters
         {
             var view = new HeroViewModel();
             view.FillFrom(hero, useCharacteristicIdleAction: true);
+            // The encyclopedia hides unmet heroes. A dilemma is a face-to-face meeting.
+            if (view.IsHidden && !hero.IsChild)
+            {
+                view.IsHidden = false;
+                view.FillFrom(hero.CharacterObject, bannerCode: hero.ClanBanner?.BannerCode);
+            }
+
             if (!string.IsNullOrEmpty(view.EquipmentCode))
             {
                 view.SetEquipment(EquipmentIndex.Horse, default);

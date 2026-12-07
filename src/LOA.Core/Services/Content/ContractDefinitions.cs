@@ -58,7 +58,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownTierAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "level", "renown", "gold", "prestige", "relation", "failRelation", "parties", "amount", "rewards",
+            "level", "renown", "gold", "prestige", "relation", "failRelation", "parties", "amount", "rewards", "artifactChance", "famedChance", "masterworkChance",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set, ScriptParser parser)
@@ -100,7 +100,7 @@ namespace LOA.Services.Content
             }
         }
 
-        private const string TypeNames = "beat_parties, deliver, escort, missive, clear_hideout, war, transport, escort_person, task, defend_raid or scholar_tour";
+        private const string TypeNames = "beat_parties, deliver, escort, missive, clear_hideout, war, transport, escort_person, task, defend_raid, scholar_tour, prison_break, village_rescue or pirate_bounty";
 
         /// <summary>The target a type always has, or null if content can choose it.</summary>
         public static ContractTarget? ImpliedTarget(ContractType type)
@@ -113,6 +113,9 @@ namespace LOA.Services.Content
                 case ContractType.War: return ContractTarget.Faction;
                 case ContractType.DefendRaid: return ContractTarget.Village;
                 case ContractType.ScholarTour: return ContractTarget.Town;
+                case ContractType.PrisonBreak: return ContractTarget.Castle;
+                case ContractType.VillageRescue: return ContractTarget.Village;
+                case ContractType.PirateBounty: return ContractTarget.PirateParty;
                 case ContractType.Transport:
                 case ContractType.Vip:
                     return ContractTarget.FactionTown;
@@ -155,6 +158,15 @@ namespace LOA.Services.Content
                     return true;
                 case "scholar_tour":
                     type = ContractType.ScholarTour;
+                    return true;
+                case "prison_break":
+                    type = ContractType.PrisonBreak;
+                    return true;
+                case "village_rescue":
+                    type = ContractType.VillageRescue;
+                    return true;
+                case "pirate_bounty":
+                    type = ContractType.PirateBounty;
                     return true;
                 case "task":
                     type = ContractType.Task;
@@ -388,13 +400,14 @@ namespace LOA.Services.Content
             {
                 var childLine = ScriptParser.LineOf(child);
                 var childName = child.Name.LocalName;
-                if (childName == "Tour")
+                if (childName == "Tour" || childName == "Scene")
                 {
                     stopEvent = Attr(child, "event");
-                    if (!seen.Add(childName) || type != ContractType.ScholarTour || !ContentIds.IsValid(stopEvent ?? string.Empty)
+                    var expected = childName == "Tour" ? ContractType.ScholarTour : ContractType.VillageRescue;
+                    if (!seen.Add(childName) || type != expected || !ContentIds.IsValid(stopEvent ?? string.Empty)
                         || child.HasElements || child.Attributes().Any(a => a.Name.LocalName != "event"))
                     {
-                        issues.Add(new ContentIssue(file, childLine, $"{where}: <Tour> requires one scholar_tour stop event id"));
+                        issues.Add(new ContentIssue(file, childLine, $"{where}: <{childName}> requires one event id for {expected}"));
                     }
 
                     continue;
@@ -485,9 +498,9 @@ namespace LOA.Services.Content
                 tiers.Add(tier);
             }
 
-            if (type == ContractType.ScholarTour && stopEvent == null)
+            if ((type == ContractType.ScholarTour || type == ContractType.VillageRescue) && stopEvent == null)
             {
-                issues.Add(new ContentIssue(file, line, $"{where} requires <Tour event=\"...\"/>"));
+                issues.Add(new ContentIssue(file, line, $"{where} requires its scene event"));
             }
 
             if (tiers.Count == 0)
@@ -644,9 +657,20 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{tierWhere}: rewards=\"{rewards}\" must be a reward table id, e.g. \"loa:contract_small\""));
             }
 
+            var artifactChance = ReadFloat(element, "artifactChance", 0f, 0f, 1f, where, file, line, issues);
+            var famedChance = ReadFloat(element, "famedChance", 0f, 0f, 1f, where, file, line, issues);
+            var masterworkChance = ReadFloat(element, "masterworkChance", 0f, 0f, 1f, where, file, line, issues);
+            if (famedChance + masterworkChance > 1f)
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: famedChance and masterworkChance must sum to at most 1"));
+            }
+
             return issues.Count > count && issues.Skip(count).Any(i => !i.IsWarning)
                 ? null
-                : new ContractTier(level, renown, gold, prestige, relation, failRelation, minParties, maxParties, amount) { RewardTableId = rewards };
+                : new ContractTier(level, renown, gold, prestige, relation, failRelation, minParties, maxParties, amount)
+                {
+                    RewardTableId = rewards, ArtifactChance = artifactChance, FamedChance = famedChance, MasterworkChance = masterworkChance,
+                };
         }
 
         private static bool TryRange(string text, out int min, out int max)

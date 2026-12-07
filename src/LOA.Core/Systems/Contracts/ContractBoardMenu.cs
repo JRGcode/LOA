@@ -206,7 +206,7 @@ namespace LOA.Systems.Contracts
                             .SetTextVariable("CRIMINAL", ContractTexts.CriminalLabel).SetTextVariable("OFFER", label).ToString();
                     }
 
-                    elements.Add(new InquiryElement(offer.Id, label, null, true, ContractTexts.OfferHint(offer, quote)));
+                    elements.Add(new InquiryElement(offer.Id, label, null, !quote.NeedsBoat, ContractTexts.OfferHint(offer, quote)));
                 }
             }
 

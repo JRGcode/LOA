@@ -132,6 +132,11 @@ namespace LOA.Systems.Contracts
             var template = Template(contract.TemplateId);
             if (template?.StopEventId == eventId)
             {
+                if (template.Type == ContractType.VillageRescue)
+                {
+                    return contract.Defeated == 0 && playerTown == contract.TargetId;
+                }
+
                 return contract.Defeated < contract.Itinerary.Count && playerTown == contract.Itinerary[contract.Defeated];
             }
 

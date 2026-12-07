@@ -25,6 +25,24 @@ namespace LOA.Tests
         private static string Key(CustomStartPicks picks, string id) => CustomStartPicks.Key(picks.Offers.Single(o => o.Id == id));
 
         [Fact]
+        public void StartingFundsSpendTheSamePointsAsStatsAndCarryIntoTheStart()
+        {
+            var picks = Picks();
+            var purpose = picks.Offers.First(o => o.Kind == StartOfferKind.Purpose && o.Cost == 0);
+            Assert.True(picks.Toggle(CustomStartPicks.Key(purpose)));
+            var baseFunds = picks.StartingFunds;
+            picks.SetStatSpend(3);
+            Assert.False(picks.SetFundsSpend(picks.Remaining + 1));
+            Assert.True(picks.SetFundsSpend(2));
+            Assert.Equal(baseFunds + 10000, picks.StartingFunds);
+            Assert.Equal(picks.Points - 5, picks.Remaining);
+            Assert.True(picks.TryFinish(out var choice, out var reason), reason);
+            Assert.Equal(baseFunds + 10000, choice!.Gold);
+            Assert.True(picks.SetFundsSpend(0));
+            Assert.Equal(picks.Points - 3, picks.Remaining);
+        }
+
+        [Fact]
         public void NothingIsPickedAtFirstAndTheStartCantFinishWithoutAPurpose()
         {
             var picks = Picks();

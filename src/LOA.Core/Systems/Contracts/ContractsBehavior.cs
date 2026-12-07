@@ -8,6 +8,8 @@ using LOA.Services.Spawning;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.MapEvents;
+using TaleWorlds.CampaignSystem.GameMenus;
+using TaleWorlds.MountAndBlade;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
@@ -33,6 +35,8 @@ namespace LOA.Systems.Contracts
         private const string StateKey = "loa_contracts";
 
         private List<string> _savedLines = new List<string>();
+        private string? _prisonBreakEscape;
+        private string? _villaLaunchContract;
         private bool _wasRunning = true;
 
         public override void RegisterEvents()
@@ -43,6 +47,9 @@ namespace LOA.Systems.Contracts
             CampaignEvents.QuarterHourlyTickEvent.AddNonSerializedListener(this, OnPursuitTick);
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
             CampaignEvents.MapEventEnded.AddNonSerializedListener(this, OnMapEventEnded);
+            CampaignEvents.OnMissionEndedEvent.AddNonSerializedListener(this, OnMissionEnded);
+            CampaignEvents.HeroPrisonerReleased.AddNonSerializedListener(this, OnPrisonerReleased);
+            CampaignEvents.MobilePartyDestroyed.AddNonSerializedListener(this, OnNativePartyDestroyed);
             CampaignEvents.HeroPrisonerTaken.AddNonSerializedListener(this, OnHeroPrisonerTaken);
             CampaignEvents.RaidCompletedEvent.AddNonSerializedListener(this, OnRaidCompleted);
             CampaignEvents.CanHeroDieEvent.AddNonSerializedListener(this, CanHeroDie);
@@ -69,9 +76,17 @@ namespace LOA.Systems.Contracts
                     var opponents = mapEvent.GetMapEventSide(mapEvent.PlayerSide)?.OtherSide;
                     if (opponents != null)
                     {
-                        service.OnBattleResult(mapEvent.PartiesOnSide(opponents.MissionSide)
-                            .Select(p => p.Party.MobileParty?.StringId).OfType<string>().ToList(),
-                            mapEvent.WinningSide == mapEvent.PlayerSide);
+                        var enemyIds = mapEvent.PartiesOnSide(opponents.MissionSide)
+                            .Select(p => p.Party.MobileParty?.StringId).OfType<string>().ToList();
+                        var won = mapEvent.WinningSide == mapEvent.PlayerSide;
+                        service.OnBattleResult(enemyIds, won);
+                        if (won)
+                        {
+                            foreach (var id in enemyIds)
+                            {
+                                service.OnPirateDefeated(id);
+                            }
+                        }
                     }
                 }
 
@@ -96,6 +111,125 @@ namespace LOA.Systems.Contracts
             catch (Exception ex)
             {
                 LoaLog.Error(ContractService.SystemName, "Failed to count a battle for contracts", ex);
+            }
+        }
+
+        internal void ConfigureVillaMission(Mission mission)
+        {
+            var id = _villaLaunchContract;
+            if (id == null)
+            {
+                return;
+            }
+
+            _villaLaunchContract = null;
+            if (!HostageVillaMission.Attach(mission, won =>
+            {
+                try
+                {
+                    if (Running)
+                    {
+                        LoaServices.Contracts.CompleteVilla(id, won);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    LoaLog.Error(ContractService.SystemName, "Failed to settle the villa rescue", ex);
+                }
+            }))
+            {
+                LoaLog.Warn(ContractService.SystemName, "The installed villa controller was not available");
+                mission.EndMission();
+            }
+        }
+
+        private bool VillaOption(MenuCallbackArgs args)
+        {
+            if (!Running || Settlement.CurrentSettlement is not { IsVillage: true } village
+                || (LoaServices.ContractWorld as IContractFieldTargets)?.VillaTutorialAvailable != true
+                || Hero.MainHero?.IsWounded != false || LoaServices.Contracts.VillageRescueAt(village.StringId) == null)
+            {
+                return false;
+            }
+
+            args.optionLeaveType = GameMenuOption.LeaveType.Mission;
+            return true;
+        }
+
+        private void StartVilla()
+        {
+            try
+            {
+                var village = Settlement.CurrentSettlement;
+                var contract = village == null ? null : LoaServices.Contracts.VillageRescueAt(village.StringId);
+                if (contract != null && HostageVillaMission.Available)
+                {
+                    _villaLaunchContract = contract.Id;
+                    HostageVillaMission.Open();
+                }
+            }
+            catch (Exception ex)
+            {
+                _villaLaunchContract = null;
+                LoaLog.Error(ContractService.SystemName, "Could not launch the villa rescue", ex);
+            }
+        }
+
+        private void OnMissionEnded(IMission mission)
+        {
+            _prisonBreakEscape = null;
+            if (!Running)
+            {
+                return;
+            }
+
+            try
+            {
+                var (prisoner, contacted) = CampaignContracts.PrisonBreak(mission);
+                if (contacted && prisoner != null && LoaServices.Contracts.HasBreakoutContract(prisoner))
+                {
+                    _prisonBreakEscape = prisoner;
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to check the native prison break", ex);
+            }
+        }
+
+        private void OnPrisonerReleased(Hero prisoner, PartyBase captor, IFaction faction, EndCaptivityDetail detail, bool show)
+        {
+            try
+            {
+                if (Running && prisoner != null)
+                {
+                    var escape = _prisonBreakEscape == prisoner.StringId && detail == EndCaptivityDetail.ReleasedAfterEscape
+                        && Hero.OneToOneConversationHero == prisoner;
+                    LoaServices.Contracts.OnBreakoutReleased(prisoner.StringId, escape);
+                    if (_prisonBreakEscape == prisoner.StringId)
+                    {
+                        _prisonBreakEscape = null;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to resolve the prisoner contract", ex);
+            }
+        }
+
+        private void OnNativePartyDestroyed(MobileParty party, PartyBase destroyer)
+        {
+            try
+            {
+                if (Running && party != null && destroyer == PartyBase.MainParty)
+                {
+                    LoaServices.Contracts.OnPirateDefeated(party.StringId);
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to resolve the pirate bounty", ex);
             }
         }
 
@@ -219,6 +353,8 @@ namespace LOA.Systems.Contracts
                 LoaServices.SpawnRegistry.Ended += OnSpawnEnded;
                 ContractBoardMenu.Add(starter);
                 AddMissiveDialogue(starter);
+                starter.AddGameMenuOption("village", "loa_rescue_hostage_villa", "{=loa_enter_villa}Sneak into the villa",
+                    VillaOption, _ => StartVilla(), false, 4);
             }
             catch (Exception ex)
             {

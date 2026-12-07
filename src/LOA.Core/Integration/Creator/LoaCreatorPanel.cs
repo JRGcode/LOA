@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -23,6 +24,7 @@ namespace LOA.Integration.Creator
     /// </summary>
     internal sealed class LoaCreatorPanel : ICreatorPanel, ICreatorStatPoints, ICreatorTraits
     {
+        private const string FundsSection = "funds";
         private const string PowerSection = "power";
         private const string PurposeSection = "purpose";
         private const string BandSection = "bands";
@@ -66,6 +68,7 @@ namespace LOA.Integration.Creator
         {
             var sections = new List<CreatorSection>();
             AddPower(sections);
+            AddFunds(sections);
             Add(sections, PurposeSection, "{=loa_creator_purpose}Purpose", StartOfferKind.Purpose, CreatorSectionStyle.Dropdown);
             Add(sections, BandSection, "{=loa_creator_bands}Bands", StartOfferKind.Band, CreatorSectionStyle.Grid);
             Add(sections, ArtifactSection, "{=loa_creator_artifacts}Artifacts", StartOfferKind.Artifact, CreatorSectionStyle.List);
@@ -77,6 +80,12 @@ namespace LOA.Integration.Creator
             if (sectionId == PowerSection)
             {
                 _picks.SetPowerLevel(optionId);
+                return;
+            }
+
+            if (sectionId == FundsSection && int.TryParse(optionId, NumberStyles.None, CultureInfo.InvariantCulture, out var points))
+            {
+                _picks.SetFundsSpend(points);
                 return;
             }
 
@@ -103,9 +112,9 @@ namespace LOA.Integration.Creator
                 lines.Add(StartLines.Artifacts(artifacts));
             }
 
-            if (_picks.Template.Gold != null)
+            if (_picks.Template.Gold != null || _picks.FundsSpend > 0)
             {
-                lines.Add(StartLines.Row(StartLines.GoldSprite, CreatorText.Gold(Number(_picks.Template.Gold.Value))));
+                lines.Add(StartLines.Row(StartLines.GoldSprite, CreatorText.Gold(Number(_picks.StartingFunds))));
             }
 
             return lines;
@@ -180,6 +189,21 @@ namespace LOA.Integration.Creator
                 return new CreatorOption(level.Id, label, Number(level.Points), PowerHint(level), level == _picks.PowerLevel, label: label);
             }).ToList();
             sections.Add(new CreatorSection(PowerSection, new TextObject("{=loa_creator_power}Power level").ToString(), options, CreatorSectionStyle.Dropdown));
+        }
+
+        private void AddFunds(List<CreatorSection> sections)
+        {
+            var hint = new TextObject("{=loa_creator_funds_hint}Spend one point per 5,000 extra denars.").ToString();
+            var options = Enumerable.Range(0, _picks.FundsSpend + Math.Max(0, _picks.Remaining) + 1).Select(points =>
+            {
+                var total = (_picks.Template.Gold ?? 0) + points * CustomStartPicks.GoldPerPoint;
+                var label = new TextObject("{=loa_creator_funds_option}{GOLD} denars ({POINTS} points)")
+                    .SetTextVariable("GOLD", Number(total)).SetTextVariable("POINTS", Number(points)).ToString();
+                return new CreatorOption(points.ToString(CultureInfo.InvariantCulture), label, Number(points), hint,
+                    points == _picks.FundsSpend, label: label);
+            }).ToList();
+            sections.Add(new CreatorSection(FundsSection, new TextObject("{=loa_creator_funds}Starting funds").ToString(),
+                options, CreatorSectionStyle.Dropdown));
         }
 
         private static string PowerHint(StartPowerLevel level) =>

@@ -66,7 +66,7 @@ namespace LOA.Systems.Starts
 
         public string? Equipment { get; }
 
-        public int? Gold { get; }
+        public int? Gold { get; internal set; }
 
         public IReadOnlyList<StartSkill> Skills { get; }
 

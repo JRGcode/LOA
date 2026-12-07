@@ -11,9 +11,9 @@ namespace LOA.Systems.Contracts
         public ContractActionEffect(ScriptArgs args)
         {
             _action = args.Require("value");
-            if (_action != "start_pursuit" && _action != "fight_pursuit" && _action != "collect_stop" && _action != "retry_stop")
+            if (_action != "start_pursuit" && _action != "fight_pursuit" && _action != "collect_stop" && _action != "retry_stop" && _action != "learn_villa_entrance")
             {
-                args.Error("value must be start_pursuit, fight_pursuit, collect_stop or retry_stop");
+                args.Error("value must be start_pursuit, fight_pursuit, collect_stop, retry_stop or learn_villa_entrance");
             }
         }
 
@@ -25,6 +25,7 @@ namespace LOA.Systems.Contracts
         {
             "start_pursuit" => new ScriptLine("{=loa_contract_start_pursuit_effect}Bounty hunters begin following your company", false),
             "fight_pursuit" => new ScriptLine("{=loa_contract_fight_pursuit_effect}Face the bounty hunters in battle", false),
+            "learn_villa_entrance" => new ScriptLine("{=loa_hostage_villa_revealed}Unlock the stealth mission from the village menu", true),
             "retry_stop" => new ScriptLine("{=loa_contract_retry_stop_effect}Try again later", false),
             _ => new ScriptLine("{=loa_contract_collect_stop_effect}Collect this town's keepsake", true),
         };

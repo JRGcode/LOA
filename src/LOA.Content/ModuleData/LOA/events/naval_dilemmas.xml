@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
+  <Category id="loa:sea_travel" name="{=loa_event_cat_sea_travel}Sea travel" cooldownDays="3" />
   <Event id="loa:current_under_bow" art="LOA/LoaArt/event/current_under_bow" fallbackArt="LOA/LoaArt/event/scene/at_sea" figures="player"
-         trigger="daily" category="loa:travel" weight="9" cooldownDays="32"
+         trigger="sea_travel" category="loa:sea_travel" weight="9" cooldownDays="32"
          title="{=loa_current_under_bow_title}The Current under the Bow" text="{=loa_current_under_bow_text}The bow keeps turning back toward land. The crew sees smooth water ahead, but chips of driftwood are moving fast across your wake.">
     <ShowIf>
       <Condition type="at_sea" />
@@ -35,7 +36,7 @@
   </Event>
 
   <Event id="loa:shifting_cargo" art="LOA/LoaArt/event/shifting_cargo" fallbackArt="LOA/LoaArt/event/scene/at_sea" figures="player"
-         trigger="daily" category="loa:travel" weight="9" cooldownDays="32"
+         trigger="sea_travel" category="loa:sea_travel" weight="9" cooldownDays="32"
          title="{=loa_shifting_cargo_title}Cargo to Port" text="{=loa_shifting_cargo_text}Something heavy shifts below deck when the ship heels. The hatch is narrow, the lanterns will not stay lit, and the crew can hear a barrel rolling closer to the stairs.">
     <ShowIf>
       <Condition type="at_sea" />
@@ -69,7 +70,7 @@
   </Event>
 
   <Event id="loa:watch_in_fog" art="LOA/LoaArt/event/watch_in_fog" fallbackArt="LOA/LoaArt/event/scene/at_sea" figures="player"
-         trigger="daily" category="loa:travel" weight="9" cooldownDays="32"
+         trigger="sea_travel" category="loa:sea_travel" weight="9" cooldownDays="32"
          title="{=loa_watch_in_fog_title}A Bell in the Fog" text="{=loa_watch_in_fog_text}A bell sounds to leeward, then again much closer. You have no sight of its boat or the shore. Your lookout asks who will take the next watch.">
     <ShowIf>
       <Condition type="at_sea" />
@@ -102,4 +103,68 @@
     <Option id="pass" text="{=loa_watch_in_fog_pass}Leave the matter to the watch." />
   </Event>
 
+  <Event id="loa:lamp_on_the_rocks" art="LOA/LoaArt/event/lamp_on_the_rocks" fallbackArt="LOA/LoaArt/event/scene/at_sea" figures="player"
+         trigger="sea_travel" category="loa:sea_travel" weight="8" cooldownDays="45"
+         title="{=loa_lamp_on_the_rocks_title}A Lamp on the Rocks"
+         text="{=loa_lamp_on_the_rocks_text}A lamp swings from a rocky point. Your lookout sees another light behind it, but the soundings are growing shallow.">
+    <ShowIf>
+      <Condition type="at_sea" />
+      <Condition type="skill_at_least" skill="Mariner" value="0" />
+    </ShowIf>
+    <Option id="act" text="{=loa_lamp_on_the_rocks_act}Sound the depth and steer clear."
+            resultText="{=loa_lamp_on_the_rocks_win}The crew finds safe water and keeps both lights in sight." failText="{=loa_lamp_on_the_rocks_fail}A scrape along the keel leaves the crew uneasy.">
+      <Check skill="Mariner" difficulty="90" />
+      <Effects><Effect type="add_skill_xp" skill="Mariner" value="700" /></Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="2" source="{=loa_lamp_on_the_rocks_morale}A Lamp on the Rocks" /></OnFailure>
+    </Option>
+    <Option id="caution" text="{=loa_lamp_on_the_rocks_caution}Turn for deeper water." />
+  </Event>
+  <Event id="loa:the_water_casks" art="LOA/LoaArt/event/the_water_casks" fallbackArt="LOA/LoaArt/event/scene/at_sea" figures="player"
+         trigger="sea_travel" category="loa:sea_travel" weight="8" cooldownDays="45"
+         title="{=loa_the_water_casks_title}The Water Casks"
+         text="{=loa_the_water_casks_text}Two freshwater casks have soured. The cook wants to open the last sound cask, while the bosun argues for measured rations.">
+    <ShowIf>
+      <Condition type="at_sea" />
+      <Condition type="skill_at_least" skill="Steward" value="0" />
+    </ShowIf>
+    <Option id="act" text="{=loa_the_water_casks_act}Measure the remaining water and draw up rations."
+            resultText="{=loa_the_water_casks_win}The crew has enough to reach the next port." failText="{=loa_the_water_casks_fail}The rationing breaks down before noon.">
+      <Check skill="Steward" difficulty="90" />
+      <Effects><Effect type="add_skill_xp" skill="Steward" value="700" /></Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="2" source="{=loa_the_water_casks_morale}The Water Casks" /></OnFailure>
+    </Option>
+    <Option id="caution" text="{=loa_the_water_casks_caution}Give the thirsty crew the sound cask." />
+  </Event>
+  <Event id="loa:canvas_in_a_squall" art="LOA/LoaArt/event/canvas_in_a_squall" fallbackArt="LOA/LoaArt/event/scene/at_sea" figures="player"
+         trigger="sea_travel" category="loa:sea_travel" weight="8" cooldownDays="45"
+         title="{=loa_canvas_in_a_squall_title}Canvas in a Squall"
+         text="{=loa_canvas_in_a_squall_text}A sudden squall catches a loose corner of canvas. If the sail tears, everyone on deck will have to work in the rain to replace it.">
+    <ShowIf>
+      <Condition type="at_sea" />
+      <Condition type="skill_at_least" skill="Boatswain" value="0" />
+    </ShowIf>
+    <Option id="act" text="{=loa_canvas_in_a_squall_act}Send a small crew up and reef the sail."
+            resultText="{=loa_canvas_in_a_squall_win}The sail comes in before the worst gust." failText="{=loa_canvas_in_a_squall_fail}A seam opens and the deck crew spends the watch sewing it.">
+      <Check skill="Boatswain" difficulty="90" />
+      <Effects><Effect type="add_skill_xp" skill="Boatswain" value="700" /></Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="2" source="{=loa_canvas_in_a_squall_morale}Canvas in a Squall" /></OnFailure>
+    </Option>
+    <Option id="caution" text="{=loa_canvas_in_a_squall_caution}Take the sail down and wait it out." />
+  </Event>
+  <Event id="loa:a_sail_without_colours" art="LOA/LoaArt/event/a_sail_without_colours" fallbackArt="LOA/LoaArt/event/scene/at_sea" figures="player"
+         trigger="sea_travel" category="loa:sea_travel" weight="8" cooldownDays="45"
+         title="{=loa_a_sail_without_colours_title}A Sail Without Colours"
+         text="{=loa_a_sail_without_colours_text}A ship without colours crosses your wake, then turns back towards you. One helmsman wants to hail it, the other wants more room.">
+    <ShowIf>
+      <Condition type="at_sea" />
+      <Condition type="skill_at_least" skill="Shipmaster" value="0" />
+    </ShowIf>
+    <Option id="act" text="{=loa_a_sail_without_colours_act}Change course and watch how they respond."
+            resultText="{=loa_a_sail_without_colours_win}The strange sail drops astern once it sees you are alert." failText="{=loa_a_sail_without_colours_fail}The crew spends an anxious watch waiting for it to turn away.">
+      <Check skill="Shipmaster" difficulty="90" />
+      <Effects><Effect type="add_skill_xp" skill="Shipmaster" value="700" /></Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="2" source="{=loa_a_sail_without_colours_morale}A Sail Without Colours" /></OnFailure>
+    </Option>
+    <Option id="caution" text="{=loa_a_sail_without_colours_caution}Keep your distance and maintain the watch." />
+  </Event>
 </Events>

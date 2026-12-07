@@ -932,7 +932,11 @@ namespace LOA.Tests
                 Assert.StartsWith("{=loa_contract_", c.Title);
                 Assert.StartsWith("{=loa_contract_", c.Description);
                 Assert.StartsWith("{=loa_contract_", c.Outcome);
-                if (c.Type != ContractType.War && c.Type != ContractType.Task)
+                if (c.Type is ContractType.PrisonBreak or ContractType.VillageRescue or ContractType.PirateBounty)
+                {
+                    Assert.Equal(new[] { 3, 4, 5 }, c.Tiers.Select(t => t.Level));
+                }
+                else if (c.Type != ContractType.War && c.Type != ContractType.Task)
                 {
                     Assert.Contains(c.Tiers, t => t.Renown <= 50);
                 }

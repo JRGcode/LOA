@@ -21,6 +21,10 @@ namespace LOA.Systems.Artifacts
         internal static IReadOnlyList<ArtifactCommissionRequest> Requests()
         {
             State.ExpireRequests(LoaServices.Clock.Now);
+            var party = new HashSet<string>(CampaignCommissionHeroes.Eligible(), StringComparer.Ordinal);
+            State.Requests.RemoveAll(request => Profile(request) == null
+                || (request.TavernTownId == null ? !party.Contains(request.HeroId)
+                    : CampaignCommissionHeroes.WandererTown(request.HeroId) != request.TavernTownId));
             return Enabled ? State.Requests : Array.Empty<ArtifactCommissionRequest>();
         }
 
@@ -106,7 +110,9 @@ namespace LOA.Systems.Artifacts
         private static bool QueueRequest(string heroId, string? townId, string? templateId)
         {
             var requests = Requests();
-            if (!Enabled || requests.Count >= ArtifactCommissionState.RequestLimit || State.Active?.HeroId == heroId
+            var available = townId == null ? CampaignCommissionHeroes.Eligible().Contains(heroId)
+                : CampaignCommissionHeroes.WandererTown(heroId) == townId;
+            if (!Enabled || !available || requests.Count >= ArtifactCommissionState.RequestLimit || State.Active?.HeroId == heroId
                 || requests.Any(request => request.HeroId == heroId))
             {
                 return false;
@@ -147,9 +153,10 @@ namespace LOA.Systems.Artifacts
                 return new TextObject("{=loa_commission_need_gold}You need more gold to fund this expedition.");
             }
 
-            return CampaignCommissionHeroes.Eligible().Contains(request.HeroId)
-                || (request.TavernTownId != null && CampaignCommissionHeroes.WandererTown(request.HeroId) != null)
-                ? null : new TextObject("{=loa_commission_traveler_unavailable}The traveler is currently unavailable.");
+            var available = request.TavernTownId == null
+                ? CampaignCommissionHeroes.Eligible().Contains(request.HeroId)
+                : CampaignCommissionHeroes.WandererTown(request.HeroId) == request.TavernTownId;
+            return available ? null : new TextObject("{=loa_commission_traveler_unavailable}The traveler is currently unavailable.");
         }
 
         internal static void Decline(ArtifactCommissionRequest request) => State.Requests.Remove(request);

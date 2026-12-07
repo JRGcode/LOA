@@ -45,6 +45,7 @@ namespace LOA.Systems.Contracts
         public static TextObject TargetName(ContractTemplate? template, string targetId) =>
             template?.Target == ContractTarget.Lord ? HeroName(targetId)
             : template?.Target == ContractTarget.Faction ? CampaignContracts.FactionName(targetId) ?? new TextObject("{=loa_contract_some_kingdom}an enemy kingdom")
+            : template?.Target == ContractTarget.PirateParty ? CampaignContracts.FindFieldParty(targetId)?.Name ?? new TextObject("{=loa_pirate_crew}the pirate crew")
             : template?.Type == ContractType.Hideout ? HideoutPlace(targetId)
             : SettlementName(targetId);
 
@@ -115,8 +116,20 @@ namespace LOA.Systems.Contracts
             }
         }
 
+        public static TextObject BoatRequired => new TextObject("{=loa_contract_boat_required}Your company needs a ship to take this bounty.");
+
         public static TextObject Task(ActiveContract contract, ContractTemplate? template) =>
-            template?.Type == ContractType.ScholarTour && contract.Itinerary.Count == ScholarRoute.StopCount
+            template?.Type == ContractType.PrisonBreak
+                ? new TextObject("{=loa_contract_task_prison_break}Stage a prison break through the keep menu at {KEEP} and escape with {PRISONER}.")
+                    .SetTextVariable("KEEP", SettlementName(contract.TargetId))
+                    .SetTextVariable("PRISONER", HeroName(contract.FieldObjective ?? string.Empty))
+            : template?.Type == ContractType.VillageRescue
+                ? new TextObject("{=loa_contract_task_hostage}Speak to the villagers at {VILLAGE}, then enter the villa from the village menu. Free the hostage and reach the exit.")
+                    .SetTextVariable("VILLAGE", SettlementName(contract.TargetId))
+            : template?.Type == ContractType.PirateBounty
+                ? new TextObject("{=loa_contract_task_pirate}Find and defeat {PIRATES}. Follow the tracked fleet on the campaign map.")
+                    .SetTextVariable("PIRATES", TargetName(template, contract.TargetId))
+            : template?.Type == ContractType.ScholarTour && contract.Itinerary.Count == ScholarRoute.StopCount
                 ? new TextObject("{=loa_contract_scholar_itinerary}Collect keepsakes in order from {FIRST}, {SECOND}, and {THIRD}, then return to the scholar in {TOWN}.")
                     .SetTextVariable("FIRST", SettlementName(contract.Itinerary[0]))
                     .SetTextVariable("SECOND", SettlementName(contract.Itinerary[1]))
@@ -230,6 +243,15 @@ namespace LOA.Systems.Contracts
             text.Append('\n').Append(new TextObject("{=loa_contract_offer_days}Time: {DAYS} days.")
                 .SetTextVariable("DAYS", quote.Days.ToString("0.#", CultureInfo.InvariantCulture)));
             text.Append('\n').Append(DangerLine(offer, quote));
+            if (quote.NeedsBoat)
+            {
+                text.Append('\n').Append(BoatRequired);
+            }
+
+            if (quote.Tier.ArtifactChance > 0f)
+            {
+                text.Append('\n').Append(TierArtifact(quote));
+            }
             if (quote.AboveRenown)
             {
                 text.Append('\n').Append(new TextObject("{=loa_contract_offer_beyond_renown}Beyond your renown: word of your name brought this work early. It pays well, and it is far more dangerous than you are used to.").ToString());
@@ -244,6 +266,12 @@ namespace LOA.Systems.Contracts
             return text.ToString();
         }
 
+        public static TextObject TierArtifact(ContractQuote quote) => new TextObject(
+            "{=loa_contract_artifact_odds}{CHANCE}% chance of a random artifact. If found, {FAMED}% famed and {MASTERWORK}% masterwork.")
+            .SetTextVariable("CHANCE", (int)System.Math.Round(100 * quote.Tier.ArtifactChance))
+            .SetTextVariable("FAMED", (int)System.Math.Round(100 * quote.Tier.FamedChance))
+            .SetTextVariable("MASTERWORK", (int)System.Math.Round(100 * quote.Tier.MasterworkChance));
+
         // ---- The contract board window (the notes batch after C25, after CK3's contract window) ----
 
         /// <summary>The kind of work, for the board's type line.</summary>
@@ -251,6 +279,9 @@ namespace LOA.Systems.Contracts
         {
             switch (template.Type)
             {
+                case ContractType.PrisonBreak: return new TextObject("{=loa_contract_type_breakout}Prison break");
+                case ContractType.VillageRescue: return new TextObject("{=loa_contract_type_hostage}Hostage rescue");
+                case ContractType.PirateBounty: return new TextObject("{=loa_contract_type_pirate}Pirate bounty");
                 case ContractType.Deliver: return new TextObject("{=loa_contract_type_deliver}Delivery");
                 case ContractType.Escort: return new TextObject("{=loa_contract_type_escort}Caravan escort");
                 case ContractType.Missive: return new TextObject("{=loa_contract_type_missive}Missive");

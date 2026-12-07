@@ -1,0 +1,138 @@
+using System;
+using System.Reflection;
+using HarmonyLib;
+using LOA.Services;
+using SandBox;
+using SandBox.Missions;
+using SandBox.Missions.AgentBehaviors;
+using SandBox.Objects;
+using Storymode.Missions;
+using StoryMode.Missions;
+using TaleWorlds.CampaignSystem;
+using TaleWorlds.Core;
+using TaleWorlds.Engine;
+using TaleWorlds.Localization;
+using TaleWorlds.MountAndBlade;
+using TaleWorlds.ObjectSystem;
+
+namespace LOA.Adapters
+{
+    /// <summary>Runs the installed StoryMode villa scene with a contract outcome in place of its campaign tutorial quest.</summary>
+    internal sealed class HostageVillaMission : SneakIntoTheVillaMissionController
+    {
+        private const string Scene = "villa_singular_c";
+        internal const string CaptiveId = "tutorial_npc_captive_headman";
+        private static readonly MethodInfo SpawnGuards = AccessTools.Method(typeof(SneakIntoTheVillaMissionController), "SpawnStealthAgents");
+        private static readonly MethodInfo SpawnCharacter = AccessTools.Method(typeof(SneakIntoTheVillaMissionController), "SpawnAgent",
+            new[] { typeof(CharacterObject), typeof(GameEntity), typeof(Team) });
+        private static readonly MethodInfo InitializeTriggers = AccessTools.Method(typeof(SneakIntoTheVillaMissionController), "InitializeVolumeBoxes");
+        private static readonly MethodInfo SetHeadman = AccessTools.PropertySetter(typeof(SneakIntoTheVillaMissionController), nameof(HeadmanAgent));
+
+        private readonly Action<bool> _finish;
+        private bool _freed;
+        private bool _escaped;
+        private bool _failed;
+
+        private HostageVillaMission(Action<bool> finish) => _finish = finish;
+
+        internal static bool Available => SpawnGuards != null && SpawnCharacter != null && InitializeTriggers != null && SetHeadman != null
+            && MBObjectManager.Instance.GetObject<CharacterObject>(CaptiveId) != null
+            && MBObjectManager.Instance.GetObject<MBEquipmentRoster>("stealth_tutorial_set_player") != null;
+
+        internal static void Open() => StoryModeMissions.OpenSneakIntoTheVillaMission(Scene, CampaignTime.Now);
+
+        internal static bool Attach(Mission mission, Action<bool> finish)
+        {
+            var tutorial = mission.GetMissionBehavior<SneakIntoTheVillaMissionController>();
+            if (tutorial == null)
+            {
+                return false;
+            }
+
+            mission.RemoveMissionBehavior(tutorial);
+            if (!Available)
+            {
+                return false;
+            }
+
+            mission.AddMissionBehavior(new HostageVillaMission(finish));
+            return true;
+        }
+
+        public override void AfterStart()
+        {
+            try
+            {
+                Mission.SetMissionMode(MissionMode.Stealth, atStart: true);
+                Mission.IsInventoryAccessible = false;
+                Mission.IsQuestScreenAccessible = false;
+                SandBoxHelpers.MissionHelper.SpawnPlayer(civilianEquipment: false, noHorses: true);
+                var outfit = MBObjectManager.Instance.GetObject<MBEquipmentRoster>("stealth_tutorial_set_player");
+                Agent.Main.UpdateSpawnEquipmentAndRefreshVisuals(outfit.DefaultEquipment);
+                SpawnGuards.Invoke(this, null);
+                InitializeTriggers.Invoke(this, null);
+                var captive = MBObjectManager.Instance.GetObject<CharacterObject>(CaptiveId);
+                var marker = Mission.Scene.FindEntityWithTag("sp_captive");
+                var agent = (Agent)SpawnCharacter.Invoke(this, new object[] { captive, marker, Team.Invalid });
+                SetHeadman.Invoke(this, new object[] { agent });
+                Mission.GetMissionBehavior<StealthFailCounterMissionLogic>().SetFailTexts(null,
+                    new TextObject("{=loa_hostage_detected}The guards raise the alarm and seal the villa. The hostage is still inside."));
+                MBInformationManager.AddQuickInformation(new TextObject("{=loa_hostage_find}Find the hostage, free them and reach the exit."));
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error("Contracts", "Could not initialize the villa rescue", ex);
+                _failed = true;
+            }
+        }
+
+        public override void OnMissionTick(float dt)
+        {
+            if (_failed)
+            {
+                Mission.EndMission();
+                return;
+            }
+
+            base.OnMissionTick(dt);
+        }
+
+        public override bool IsThereAgentAction(Agent userAgent, Agent otherAgent) =>
+            !_freed && userAgent.IsMainAgent && otherAgent == HeadmanAgent && otherAgent.IsActive();
+
+        public override void OnAgentInteraction(Agent userAgent, Agent agent, sbyte agentBoneIndex)
+        {
+            if (IsThereAgentAction(userAgent, agent))
+            {
+                OnAfterTalkingToPrisoner();
+                _freed = true;
+                var navigator = agent.GetComponent<CampaignAgentComponent>().CreateAgentNavigator();
+                SandBoxManager.Instance.AgentBehaviorManager.AddCompanionBehaviors(agent);
+                var behavior = navigator.GetBehaviorGroup<DailyBehaviorGroup>();
+                behavior.RemoveBehavior<WalkingBehavior>();
+                behavior.AddBehavior<FollowAgentBehavior>().SetTargetAgent(userAgent);
+                behavior.SetScriptedBehavior<FollowAgentBehavior>();
+                agent.SetTeam(Mission.PlayerTeam, sync: true);
+                MBInformationManager.AddQuickInformation(new TextObject("{=loa_hostage_freed}The hostage is free. Reach the exit before the guards raise the alarm."));
+            }
+        }
+
+        public override void OnObjectUsed(Agent userAgent, UsableMissionObject usedObject)
+        {
+            if (userAgent.IsMainAgent && usedObject is PassageUsePoint { IsMissionExit: true })
+            {
+                _escaped = _freed && HeadmanAgent?.IsActive() == true;
+            }
+        }
+
+        public override void OnAgentRemoved(Agent affectedAgent, Agent affectorAgent, AgentState agentState, KillingBlow blow)
+        {
+            if (!_escaped && (affectedAgent.IsMainAgent || affectedAgent == HeadmanAgent))
+            {
+                _failed = true;
+            }
+        }
+
+        protected override void OnEndMission() => _finish(_escaped && !_failed);
+    }
+}

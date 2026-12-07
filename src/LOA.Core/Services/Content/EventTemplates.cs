@@ -9,6 +9,7 @@ namespace LOA.Services.Content
     {
         public const string Daily = "daily";
         public const string SettlementEntered = "settlement_entered";
+        public const string SeaTravel = "sea_travel";
         public const string TownNight = "town_night";
         public const string PetDaily = "pet_daily";
         public const string TownWait = "town_wait";
@@ -22,7 +23,7 @@ namespace LOA.Services.Content
 
         public static readonly IReadOnlyList<string> All = new[]
         {
-            Daily, SettlementEntered, TownWait, TownNight, PetDaily, BattleWon, BattleLost, ContractFinished, ProvisionsLow, HeroDeath, HeroExecution, Followup,
+            Daily, SettlementEntered, TownWait, TownNight, PetDaily, SeaTravel, BattleWon, BattleLost, ContractFinished, ProvisionsLow, HeroDeath, HeroExecution, Followup,
         };
 
         public static bool IsKnown(string? trigger) => trigger != null && System.Array.IndexOf((string[])All, trigger) >= 0;

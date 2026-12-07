@@ -1,0 +1,150 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using LOA.Services.Content;
+
+namespace LOA.Systems.Contracts
+{
+    public sealed partial class ContractService
+    {
+        private IContractFieldTargets? FieldWorld => _world as IContractFieldTargets;
+
+        private static bool IsFieldWork(ContractType type) =>
+            type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty;
+
+        public bool NeedsBoat(ContractTemplate template) =>
+            template.Type == ContractType.PirateBounty && FieldWorld?.HasBoat != true;
+
+        private string? PickPirate(string townId)
+        {
+            var excluded = _state.Active.Where(c => Template(c.TemplateId)?.Type == ContractType.PirateBounty).Select(c => c.TargetId)
+                .Concat(_state.Offers.Where(o => Template(o.TemplateId)?.Type == ContractType.PirateBounty).Select(o => o.TargetId)).ToList();
+            return FieldWorld?.PirateNear(townId, excluded);
+        }
+
+        private string? PickBreakoutKeep(string townId, int tier)
+        {
+            var keeps = FieldWorld?.CaptivesNear(townId).Where(c => CaptiveAvailable(c.Prisoner)).Select(c => c.Keep).Distinct().ToList();
+            return keeps == null ? null : PickByDistance(keeps, tier);
+        }
+
+        private bool CaptiveAvailable(string prisoner) => _state.Active.All(c => c.FieldObjective != prisoner);
+
+        public ActiveContract? VillageRescueAt(string village) => _state.Active.FirstOrDefault(c => c.TargetId == village
+            && c.Defeated == 1 && _clock.Now < c.DueDay && Template(c.TemplateId)?.Type == ContractType.VillageRescue);
+
+        public void CompleteVilla(string contractId, bool won)
+        {
+            var contract = _state.Find(contractId);
+            if (contract != null && Template(contract.TemplateId)?.Type == ContractType.VillageRescue)
+            {
+                if (won)
+                {
+                    FinishFieldObjective(contract, "freed the hostage in the villa");
+                }
+                else
+                {
+                    Fail(contract, "the company left the villa without freeing the hostage");
+                }
+            }
+        }
+
+        private string? PrepareFieldObjective(ContractTemplate template, string townId, string target)
+        {
+            switch (template.Type)
+            {
+                case ContractType.PrisonBreak:
+                    var captives = FieldWorld?.CaptivesNear(townId).Where(c => c.Keep == target && CaptiveAvailable(c.Prisoner))
+                        .Select(c => c.Prisoner).ToList();
+                    return captives?.Count > 0 ? captives[_random.Next(captives.Count)] : null;
+                case ContractType.VillageRescue:
+                    return FieldWorld?.VillaTutorialAvailable == true && _state.Active.All(c => c.FieldObjective != target) ? target : null;
+                case ContractType.PirateBounty:
+                    return FieldWorld?.CanHuntPirate(target) == true && _state.Active.All(c => c.TargetId != target) ? target : null;
+                default:
+                    return null;
+            }
+        }
+
+        private bool FieldObjectiveAvailable(ActiveContract contract, ContractTemplate template) => template.Type switch
+        {
+            ContractType.PrisonBreak => contract.FieldObjective != null && FieldWorld?.CaptiveHeld(contract.TargetId, contract.FieldObjective) == true,
+            ContractType.VillageRescue => FieldWorld?.VillaTutorialAvailable == true,
+            ContractType.PirateBounty => FieldWorld?.CanHuntPirate(contract.TargetId) == true,
+            _ => true,
+        };
+
+        private bool LearnVillaEntrance(ActiveContract contract)
+        {
+            if (contract.FieldObjective == null || contract.Defeated != 0
+                || (_world as IContractCultureRoutes)?.PlayerSettlementId != contract.TargetId)
+            {
+                return false;
+            }
+
+            contract.Defeated = 1;
+            _journal.Progress(contract);
+            return true;
+        }
+
+        private bool QueueVillageClue(ActiveContract contract, ContractTemplate template) =>
+            ScheduleContractScene(contract, template.StopEventId, contract.TargetId);
+
+        public bool HasBreakoutContract(string prisoner) =>
+            _state.Active.Any(c => c.FieldObjective == prisoner && Template(c.TemplateId)?.Type == ContractType.PrisonBreak);
+
+        public void OnBreakoutReleased(string prisoner, bool nativeEscape)
+        {
+            var contract = _state.Active.FirstOrDefault(c => c.FieldObjective == prisoner
+                && Template(c.TemplateId)?.Type == ContractType.PrisonBreak);
+            if (contract == null)
+            {
+                return;
+            }
+
+            if (nativeEscape)
+            {
+                FinishFieldObjective(contract, "freed the prisoner in a prison break");
+            }
+            else
+            {
+                Cancel(contract, "the prisoner was released by other means");
+            }
+        }
+
+        public void OnPirateDefeated(string partyId)
+        {
+            var contract = _state.Active.FirstOrDefault(c => c.TargetId == partyId
+                && Template(c.TemplateId)?.Type == ContractType.PirateBounty);
+            if (contract != null)
+            {
+                FinishFieldObjective(contract, "defeated the pirate crew");
+            }
+        }
+
+        private void FinishFieldObjective(ActiveContract contract, string outcome)
+        {
+            if (_clock.Now >= contract.DueDay)
+            {
+                Fail(contract, "time ran out");
+                return;
+            }
+
+            contract.Defeated = contract.Parties;
+            _journal.Progress(contract);
+            Succeed(contract, outcome);
+        }
+
+        private void GrantTierArtifact(ActiveContract contract)
+        {
+            var tier = Template(contract.TemplateId)?.Tier(contract.Tier);
+            if (tier == null || tier.ArtifactChance <= 0f || _scripts?.Invoke(contract.TemplateId)?.Artifacts is not { Enabled: true } artifacts
+                || _random.NextFloat() >= tier.ArtifactChance)
+            {
+                return;
+            }
+
+            artifacts.GrantRandom(tier.FamedChance, tier.MasterworkChance, _journal.Title(contract));
+        }
+    }
+}

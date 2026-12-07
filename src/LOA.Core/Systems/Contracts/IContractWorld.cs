@@ -25,6 +25,17 @@ namespace LOA.Systems.Contracts
         void EndRaid(string villageId, string? partyId, bool looted);
     }
 
+    public interface IContractFieldTargets
+    {
+        bool VillaTutorialAvailable { get; }
+        bool NavalContractsAvailable { get; }
+        bool HasBoat { get; }
+        string? PirateNear(string townId, IReadOnlyCollection<string> excluded);
+        bool CanHuntPirate(string partyId);
+        IReadOnlyList<(string Keep, string Prisoner)> CaptivesNear(string originId);
+        bool CaptiveHeld(string keepId, string prisonerId);
+    }
+
     public interface IContractWorld
     {
         bool IsTown(string settlementId);

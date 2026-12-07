@@ -47,6 +47,9 @@ namespace LOA.Services.Content
         Task,
         DefendRaid,
         ScholarTour,
+        PrisonBreak,
+        VillageRescue,
+        PirateBounty,
     }
 
     /// <summary>What a war contract counts.</summary>
@@ -113,6 +116,7 @@ namespace LOA.Services.Content
 
         /// <summary>A nearby friendly castle that can be visited.</summary>
         Castle,
+        PirateParty,
     }
 
     /// <summary>One tier of a contract: who can take it, how hard it is and what it pays.</summary>
@@ -157,6 +161,10 @@ namespace LOA.Services.Content
         public int Amount { get; }
 
         /// <summary>The reward table the player picks one of three rewards from on success (C11), or null for none.</summary>
+        public float ArtifactChance { get; internal set; }
+        public float FamedChance { get; internal set; }
+        public float MasterworkChance { get; internal set; }
+
         public string? RewardTableId { get; internal set; }
 
         /// <summary>
@@ -166,6 +174,7 @@ namespace LOA.Services.Content
         internal int Size(ContractType type, IRandom random) =>
             type == ContractType.Deliver ? Amount
             : type == ContractType.ScholarTour ? 3
+            : type == ContractType.VillageRescue ? 2
             : ContractTemplate.IsSingleJob(type) ? 1
             : random.Next(MinParties, MaxParties + 1);
     }
@@ -278,12 +287,14 @@ namespace LOA.Services.Content
         /// <summary>True for types whose tiers take neither parties nor an amount: the job is done once.</summary>
         public static bool IsSingleJob(ContractType type) =>
             type == ContractType.Escort || type == ContractType.Missive || type == ContractType.Hideout
-            || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour || type == ContractType.DefendRaid;
+            || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour || type == ContractType.DefendRaid
+            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty;
 
         /// <summary>True for types that take no spawn: their foes are the game's own, or there are none.</summary>
         public static bool TakesNoSpawn(ContractType type) =>
             type == ContractType.Deliver || type == ContractType.Missive || type == ContractType.Hideout
-            || type == ContractType.War || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour;
+            || type == ContractType.War || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour
+            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty;
 
         /// <summary>For a war contract, what it counts.</summary>
         public WarGoal Goal { get; internal set; }

@@ -283,6 +283,7 @@ namespace LOA.Systems.Events
             [EventTriggers.Daily] = 0.12f,
             [EventTriggers.SettlementEntered] = 0.25f,
             [EventTriggers.TownWait] = 0.25f,
+            [EventTriggers.SeaTravel] = 0.22f,
             [EventTriggers.TownNight] = 0.16f,
             [EventTriggers.PetDaily] = 0.06f,
             [EventTriggers.BattleWon] = 0.35f,

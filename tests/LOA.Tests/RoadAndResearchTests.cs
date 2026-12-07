@@ -150,6 +150,92 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void PirateBountiesRequireWarSailsAndAnOwnedShip()
+        {
+            _world.Pirates.Add("pirate_1");
+            _world.Lords["town_a"] = "lord_1";
+            Assert.False(_contracts.StartDirect("loa:pirate_bounty", 3, "town_a").Ok);
+            _world.NavalContractsAvailable = true;
+            Assert.False(_contracts.StartDirect("loa:pirate_bounty", 3, "town_a").Ok);
+            _world.HasBoat = true;
+            var result = _contracts.StartDirect("loa:pirate_bounty", 3, "town_a");
+            Assert.True(result.Ok, result.Error);
+            Assert.Equal("pirate_1", result.Contract!.TargetId);
+            _contracts.OnPirateDefeated("wrong_crew");
+            Assert.Single(_state.Active);
+            _contracts.OnPirateDefeated("pirate_1");
+            Assert.Empty(_state.Active);
+            Assert.True(_world.Gold > 0);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void VillageRescueNeedsItsClueAndResolvesFromTheVilla(bool won)
+        {
+            _world.Criminals.Add("notable_1");
+            _world.VillaTutorialAvailable = true;
+            var result = _contracts.StartDirect("loa:village_hostage", 3, "town_a");
+            Assert.True(result.Ok, result.Error);
+            var active = result.Contract!;
+            Assert.Null(_contracts.VillageRescueAt(active.TargetId));
+            _world.PlayerSettlementId = active.TargetId;
+            var clue = Assert.IsType<PendingEvent>(_events.NextDue(active.TargetId));
+            Assert.True(_events.BeginDisplay(clue, active.TargetId));
+            Assert.NotNull(_events.Resolve(clue, "ready"));
+            Assert.Same(active, _contracts.VillageRescueAt(active.TargetId));
+            var roundTrip = new ContractState();
+            Assert.Equal(0, roundTrip.Load(_state.Save()));
+            Assert.Equal(active.TargetId, Assert.Single(roundTrip.Active).FieldObjective);
+            _contracts.CompleteVilla(active.Id, won);
+            Assert.Empty(_state.Active);
+            Assert.Equal(won, _world.Gold > 0);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void KeepContractOnlyPaysForItsNamedPrisonersBreakout(bool escapedWithPlayer)
+        {
+            _world.Criminals.Add("notable_1");
+            _world.Captives.Add(("keep", "hostage"));
+            _world.Positions.Add("keep", new MapPoint(3, 5));
+            var result = _contracts.StartDirect("loa:keep_prison_break", 4, "town_a");
+            Assert.True(result.Ok, result.Error);
+            Assert.Equal("hostage", result.Contract!.FieldObjective);
+            _contracts.OnBreakoutReleased("other", nativeEscape: true);
+            Assert.Single(_state.Active);
+            _contracts.OnBreakoutReleased("hostage", nativeEscape: escapedWithPlayer);
+            Assert.Empty(_state.Active);
+            Assert.Equal(escapedWithPlayer, _world.Gold > 0);
+        }
+
+        [Theory]
+        [InlineData("loa:village_hostage")]
+        [InlineData("loa:keep_prison_break")]
+        [InlineData("loa:pirate_bounty")]
+        public void NewContractTiersRaiseArtifactAndRarityOdds(string id)
+        {
+            var template = _contracts.Template(id)!;
+            Assert.Equal(new[] { 3, 4, 5 }, template.Tiers.Select(t => t.Level));
+            var first = template.Tiers[0];
+            Assert.True(first.ArtifactChance > 0f);
+            foreach (var next in template.Tiers.Skip(1))
+            {
+                Assert.True(next.ArtifactChance > first.ArtifactChance);
+                Assert.True(next.FamedChance > first.FamedChance);
+                Assert.True(next.MasterworkChance > first.MasterworkChance);
+                first = next;
+            }
+        }
+
+        [Fact]
+        public void SeaTravelHasSevenDilemmas()
+        {
+            Assert.Equal(7, Shipped.Value.Events.Entries.Count(e => e.Value.Trigger == EventTriggers.SeaTravel));
+        }
+
+        [Fact]
         public void PetNamesAndMissingDogsAreSaveableAndReversible()
         {
             var state = new PetState();

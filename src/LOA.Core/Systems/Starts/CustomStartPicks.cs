@@ -22,6 +22,22 @@ namespace LOA.Systems.Starts
 
         /// <summary>What one leveled trait costs.</summary>
         public const int TraitCost = 1;
+        public const int GoldPerPoint = 5000;
+
+        public int FundsSpend { get; private set; }
+
+        public int StartingFunds => (Template.Gold ?? 0) + FundsSpend * GoldPerPoint;
+
+        public bool SetFundsSpend(int points)
+        {
+            if (points < 0 || points > FundsSpend + Math.Max(0, Remaining) || points == FundsSpend)
+            {
+                return false;
+            }
+
+            FundsSpend = points;
+            return true;
+        }
 
         /// <param name="traits">The leveled traits the hero may pick, or null for none (traits off).</param>
         public CustomStartPicks(StartService service, StartTemplate template, string? cultureId, IReadOnlyList<LeveledTraitTemplate>? traits = null)
@@ -65,7 +81,7 @@ namespace LOA.Systems.Starts
         public int TraitSpend => _traits.Count * TraitCost;
 
         /// <summary>What the picks and traits cost, not counting stats.</summary>
-        public int Spent => StartService.Cost(_picks) + TraitSpend;
+        public int Spent => StartService.Cost(_picks) + TraitSpend + FundsSpend;
 
         /// <summary>The points the stats may use: what the picks leave.</summary>
         public int StatBudget => Points - Spent;
@@ -203,6 +219,7 @@ namespace LOA.Systems.Starts
             _picks.Clear();
             _traits.Clear();
             StatSpend = 0;
+            FundsSpend = 0;
             PowerLevel = Template.PowerLevels.Count > 0 ? Template.PowerLevels[0] : null;
         }
 
@@ -210,9 +227,14 @@ namespace LOA.Systems.Starts
         public bool TryFinish(out StartChoice? choice, out string reason)
         {
             // The points the stats and traits use are gone, so the picks get what is left.
-            if (!_service.TryCustom(Template, CultureId, _picks, Points - StatSpend - TraitSpend, out choice, out reason) || choice == null)
+            if (!_service.TryCustom(Template, CultureId, _picks, Points - StatSpend - TraitSpend - FundsSpend, out choice, out reason) || choice == null)
             {
                 return false;
+            }
+
+            if (FundsSpend > 0)
+            {
+                choice.Gold = StartingFunds;
             }
 
             choice.LeveledTraits = _traits.ToList();

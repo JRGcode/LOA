@@ -33,6 +33,8 @@ namespace LOA.Systems.Contracts
                     return false;
                 case "collect_stop":
                     return CollectStop(contract, template);
+                case "learn_villa_entrance" when template.Type == ContractType.VillageRescue:
+                    return LearnVillaEntrance(contract);
                 case "retry_stop":
                     return QueueScholarStop(contract, template, 0.25);
                 default:

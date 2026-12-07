@@ -196,7 +196,7 @@ To award training for a passed check, put `<Effect type="add_skill_xp" scope="tr
 
 ### 3.5 Illustrious artifact descriptions
 
-Set `illustriousDescription` on `<ArtifactType>` for generated Illustrious artifacts. Use `{ARTIFACT}` for the full generated name. To give a particular name its own description, add `<IllustriousLore adjective="mypack_adjective_id" word="mypack_word_id" text="{=mypack_lore_id}â€¦"/>` after the rolls. `adjective` and `word` are the localization IDs from `<ArtifactNames>`, without `{=}`. A match takes precedence over the type's Illustrious description. An explicit `description` on an artifact takes precedence over both.
+Set `illustriousDescription` on `<ArtifactType>` for generated Illustrious artifacts. Use `{ARTIFACT}` for the full generated name. To give a particular name its own description, add `<IllustriousLore adjective="mypack_adjective_id" word="mypack_word_id" text="{=mypack_lore_id}Ã¢â‚¬Â¦"/>` after the rolls. `adjective` and `word` are the localization IDs from `<ArtifactNames>`, without `{=}`. A match takes precedence over the type's Illustrious description. An explicit `description` on an artifact takes precedence over both.
 
 ## 4. Dilemmas (events)
 
@@ -690,7 +690,7 @@ Add `disableSettings` to your pack's manifest:
 <LoaPack id="lotr" apiVersion="1" disableSettings="calradia" />
 ```
 
-Players can do the same without a pack: **Mod Options â†’ Life of Adventure â†’ Content packs â†’ Calradia content**.
+Players can do the same without a pack: **Mod Options Ã¢â€ â€™ Life of Adventure Ã¢â€ â€™ Content packs Ã¢â€ â€™ Calradia content**.
 
 Once every pack has loaded:
 
@@ -857,3 +857,10 @@ An `escort_person` contract can declare `<Pursuit spawn="pack:hunter" event="pac
 ### Night and pet dilemmas
 
 Use the `town_night` trigger for events rolled once per night while the player's free party is in a town. Use `pet_daily` with a `pet_state` condition to limit a daily event to the current cat or dog. `{PET}` resolves to the pet's name. `pet_action` can open adoption or mark a dog missing, returned, or gone. `heal_player` restores up to the given number of hit points.
+
+
+### Stealth contracts and pirate bounties
+
+Use `village_rescue` with `<Scene event="pack:clue" />`. The clue uses `waitForSettlement="stop"` and the `learn_villa_entrance` contract action. It unlocks the installed StoryMode villa mission from the target village menu. `prison_break` selects a prisoner held in a native dungeon. `pirate_bounty` tracks a native pirate crew from a port and requires War Sails and a ship at acceptance.
+
+On any contract tier, `artifactChance` gives the chance of an additional random artifact on success. `famedChance` and `masterworkChance` are conditional rarity weights after the first roll succeeds. The remainder is the common weight. Use `sea_travel` with `at_sea` for War Sails events rolled while under sail.

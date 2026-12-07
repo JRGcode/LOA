@@ -58,6 +58,9 @@
       </xs:enumeration>
       <xs:enumeration value="defend_raid" />
       <xs:enumeration value="scholar_tour" />
+      <xs:enumeration value="prison_break" />
+      <xs:enumeration value="village_rescue" />
+      <xs:enumeration value="pirate_bounty" />
       <xs:enumeration value="task">
         <xs:annotation><xs:documentation>A job settled by a dilemma. Defaults to town and can target a village or castle. Its OnAccept queues the dilemma with start_event (give the event waitForSettlement="target"), and end_contract resolves it. Takes no spawn, item, parties or amount.</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -176,10 +179,18 @@
                   <xs:attribute name="event" type="ContentId" use="required" />
                 </xs:complexType>
               </xs:element>
+              <xs:element name="Scene" minOccurs="0">
+                <xs:complexType>
+                  <xs:attribute name="event" type="ContentId" use="required" />
+                </xs:complexType>
+              </xs:element>
               <xs:element name="Tier" minOccurs="0" maxOccurs="5">
                 <xs:annotation><xs:documentation>One tier: when it opens, what it pays and how many parties it spawns. At least one unless mode="remove".</xs:documentation></xs:annotation>
                 <xs:complexType>
                   <xs:attribute name="level" type="ContractTierLevel" use="required" />
+                  <xs:attribute name="artifactChance" type="xs:decimal" />
+                  <xs:attribute name="famedChance" type="xs:decimal" />
+                  <xs:attribute name="masterworkChance" type="xs:decimal" />
                   <xs:attribute name="renown" type="xs:nonNegativeInteger">
                     <xs:annotation><xs:documentation>The clan renown that opens this tier on the board. Default 0.</xs:documentation></xs:annotation>
                   </xs:attribute>
