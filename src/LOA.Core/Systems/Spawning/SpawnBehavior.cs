@@ -133,7 +133,9 @@ namespace LOA.Systems.Spawning
                         DropArtifact(party.StringId);
                     }
 
-                    LoaServices.Spawner.OnPartyDestroyed(party.StringId);
+                    var creditPlayer = destroyer == PartyBase.MainParty && LOA.Systems.Contracts.ContractsBehavior.Running
+                        && LoaServices.Contracts.IsVillageRaider(party.StringId);
+                    LoaServices.Spawner.OnPartyDestroyed(party.StringId, creditPlayer);
                 }
             }
             catch (Exception ex)

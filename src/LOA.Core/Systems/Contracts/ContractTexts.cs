@@ -110,12 +110,19 @@ namespace LOA.Systems.Contracts
                 case ContractType.Transport: return new TextObject("{=loa_contract_quest_task_name_transport}Goods delivered");
                 case ContractType.Vip: return new TextObject("{=loa_contract_quest_task_name_vip}Arrived safely");
                 case ContractType.Task: return new TextObject("{=loa_contract_quest_task_name_task}Matter settled");
+                case ContractType.ScholarTour: return new TextObject("{=loa_contract_quest_task_name_scholar}Keepsakes collected");
                 default: return new TextObject("{=loa_contract_quest_task}Parties beaten");
             }
         }
 
         public static TextObject Task(ActiveContract contract, ContractTemplate? template) =>
-            template?.Type == ContractType.Hideout
+            template?.Type == ContractType.ScholarTour && contract.Itinerary.Count == ScholarRoute.StopCount
+                ? new TextObject("{=loa_contract_scholar_itinerary}Collect keepsakes in order from {FIRST}, {SECOND}, and {THIRD}, then return to the scholar in {TOWN}.")
+                    .SetTextVariable("FIRST", SettlementName(contract.Itinerary[0]))
+                    .SetTextVariable("SECOND", SettlementName(contract.Itinerary[1]))
+                    .SetTextVariable("THIRD", SettlementName(contract.Itinerary[2]))
+                    .SetTextVariable("TOWN", SettlementName(contract.TownId))
+            : template?.Type == ContractType.Hideout
                 ? new TextObject("{=loa_contract_quest_task_hideout}Attack the bandit hideout near {TARGET} and clear it.")
                     .SetTextVariable("TARGET", HideoutPlace(contract.TargetId))
             : template?.Type == ContractType.War

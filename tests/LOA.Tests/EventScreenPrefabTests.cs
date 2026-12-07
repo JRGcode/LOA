@@ -19,6 +19,8 @@ namespace LOA.Tests
         private static readonly Dictionary<string, string> Scopes = new Dictionary<string, string>
         {
             ["Options"] = "EventOptionVM",
+            ["Lineup"] = "DilemmaFigureVM",
+            ["Figure"] = "HeroViewModel",
             ["Player"] = "HeroViewModel",
             ["Actor"] = "HeroViewModel",
             ["Hint"] = "HintViewModel",

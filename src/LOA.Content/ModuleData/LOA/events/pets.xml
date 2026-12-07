@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event figures="player" id="loa:pet_dog_runs_off" trigger="pet_daily" category="loa:story" weight="4" cooldownDays="45"
+         art="LOA/LoaArt/event/pet_dog_runs_off" fallbackArt="LOA/LoaArt/event/pets" title="{=loa_pet_dog_runs_off_title}Over the Ditch"
+         text="{=loa_pet_dog_runs_off_text}{PET} bolts after something in the hedge. It is nearly time to break camp, and your calls go unanswered.">
+    <ShowIf><Condition type="pet_state" value="dog" /></ShowIf>
+    <Option id="track" text="{=loa_pet_dog_track}Look for tracks before the company moves."
+            resultText="{=loa_pet_dog_track_win}You find {PET} stuck behind a thorn fence, very pleased to see you."
+            failText="{=loa_pet_dog_track_fail}The trail goes cold. You tell the company to leave scraps by the road in case {PET} follows.">
+      <Check skill="Scouting" difficulty="80" />
+      <OnFailure>
+        <Effect type="pet_action" value="missing" />
+        <Effect type="start_event" event="loa:pet_dog_missing" days="2" />
+      </OnFailure>
+    </Option>
+    <Option id="wait" text="{=loa_pet_dog_wait}Leave a trail of scraps and wait for word."
+            resultText="{=loa_pet_dog_wait_result}You leave an old blanket by the road so {PET} can pick up your scent.">
+      <Effects>
+        <Effect type="pet_action" value="missing" />
+        <Effect type="start_event" event="loa:pet_dog_missing" days="2" />
+      </Effects>
+    </Option>
+    <Option id="leave" text="{=loa_pet_dog_let_go}Let {PET} go. The road is no life for every dog.">
+      <Effects><Effect type="pet_action" value="missing" /><Effect type="pet_action" value="leave" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:pet_dog_missing" trigger="followup" category="loa:story" art="LOA/LoaArt/event/pet_dog_missing" fallbackArt="LOA/LoaArt/event/pets"
+         title="{=loa_pet_missing_title}Something in the Dark"
+         text="{=loa_pet_missing_text}A sentry heard a dog outside the firelight last night. By dawn all that is left are paw prints beside the road.">
+    <ShowIf><Condition type="pet_state" value="dog_missing" /></ShowIf>
+    <Option id="call" text="{=loa_pet_dog_call}Put out a bowl and call again."
+            resultText="{=loa_pet_dog_call_win}{PET} trots out from the brush and dives into the bowl."
+            failText="{=loa_pet_dog_call_fail}Nothing moves in the brush. Whatever road {PET} took, it leads away from the company.">
+      <Check skill="Scouting" difficulty="65" />
+      <Effects><Effect type="pet_action" value="return" /></Effects>
+      <OnFailure><Effect type="pet_action" value="leave" /></OnFailure>
+    </Option>
+    <Option id="leave" text="{=loa_pet_dog_stop_waiting}Strike camp and stop waiting.">
+      <Effects><Effect type="pet_action" value="leave" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:pet_dog_sentry" trigger="pet_daily" category="loa:story" weight="5" cooldownDays="55"
+         art="LOA/LoaArt/event/pet_dog_sentry" fallbackArt="LOA/LoaArt/event/pets" title="{=loa_pet_sentry_title}The Extra Sentry"
+         text="{=loa_pet_sentry_text}A cook forgot to tie down the food sacks. When a fox came nosing around, {PET} barked loud enough to wake the camp.">
+    <ShowIf><Condition type="pet_state" value="dog" /></ShowIf>
+    <Option id="praise" text="{=loa_pet_sentry_praise}Give the dog a place beside the sentry tonight.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="3" days="3" source="{=loa_pet_sentry_src}A good camp watchdog" /></Effects>
+    </Option>
+    <Option id="rest" text="{=loa_pet_sentry_rest}Let the dog sleep beside my bedroll." />
+  </Event>
+  <Event figures="player" id="loa:pet_dog_boot" trigger="pet_daily" category="loa:story" weight="5" cooldownDays="55"
+         art="LOA/LoaArt/event/pet_dog_boot" fallbackArt="LOA/LoaArt/event/pets" title="{=loa_pet_boot_title}One Boot Short"
+         text="{=loa_pet_boot_text}You find a recruit hopping after {PET}. The dog has their boot, and the foot that should be in it is standing in the mud.">
+    <ShowIf><Condition type="pet_state" value="dog" /></ShowIf>
+    <Option id="trade" text="{=loa_pet_boot_trade}Trade a scrap of leather for the boot.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="2" days="2" source="{=loa_pet_boot_src}Laughter around the fire" /></Effects>
+    </Option>
+    <Option id="scold" text="{=loa_pet_boot_scold}Call the dog to heel and hand back the boot." />
+  </Event>
+  <Event figures="player" id="loa:pet_cat_trinket" trigger="pet_daily" category="loa:story" weight="3" cooldownDays="90"
+         art="LOA/LoaArt/event/pet_cat_trinket" fallbackArt="LOA/LoaArt/event/pets" title="{=loa_pet_trinket_title}From Under the Floor"
+         text="{=loa_pet_trinket_text}{PET} drags an odd little keepsake out from under a floorboard and bats it against your boot.">
+    <ShowIf><Condition type="pet_state" value="cat" /></ShowIf>
+    <Option id="keep" text="{=loa_pet_trinket_keep}Clean it up and keep it.">
+      <Effects><Effect type="give_random_artifact" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_pet_trinket_leave}Let the cat keep its treasure." />
+  </Event>
+  <Event figures="player" id="loa:pet_cat_bird" trigger="pet_daily" category="loa:story" weight="5" cooldownDays="45"
+         art="LOA/LoaArt/event/pet_cat_bird" fallbackArt="LOA/LoaArt/event/pets" title="{=loa_pet_bird_title}A Gift at Breakfast"
+         text="{=loa_pet_bird_text}{PET} drops a dead bird by the breakfast pot. The cook flings away the ladle and tells everyone the stew is off.">
+    <ShowIf><Condition type="pet_state" value="cat" /></ShowIf>
+    <Option id="clear" text="{=loa_pet_bird_clear}Clean up and let the cook start again.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="-2" days="2" source="{=loa_pet_bird_src}Breakfast spoiled by the camp cat" /></Effects>
+    </Option>
+    <Option id="replace" text="{=loa_pet_bird_replace}Pay the cook for a fresh breakfast.">
+      <ValidIf><Condition type="gold_at_least" value="25" /></ValidIf>
+      <Effects><Effect type="add_gold" value="-25" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:pet_cat_map" trigger="pet_daily" category="loa:story" weight="5" cooldownDays="55"
+         art="LOA/LoaArt/event/pet_cat_map" fallbackArt="LOA/LoaArt/event/pets" title="{=loa_pet_map_title}The Warmest Place"
+         text="{=loa_pet_map_text}{PET} is asleep over the route you meant to show your scouts. One muddy paw rests on the only bridge for miles.">
+    <ShowIf><Condition type="pet_state" value="cat" /></ShowIf>
+    <Option id="sketch" text="{=loa_pet_map_sketch}Sketch another copy for the scouts.">
+      <Effects><Effect type="add_skill_xp" skill="Scouting" value="300" /></Effects>
+    </Option>
+    <Option id="move" text="{=loa_pet_map_move}Move the cat to the warm end of the bench." />
+  </Event>
+  <Event figures="player" id="loa:pet_cat_grain" trigger="pet_daily" category="loa:story" weight="5" cooldownDays="55"
+         art="LOA/LoaArt/event/pet_cat_grain" fallbackArt="LOA/LoaArt/event/pets" title="{=loa_pet_grain_title}Guarding the Grain"
+         text="{=loa_pet_grain_text}For three mornings the quartermaster has found gnawed sacks. Today {PET} sits on the pile, and the sacks are whole.">
+    <ShowIf><Condition type="pet_state" value="cat" /></ShowIf>
+    <Option id="praise" text="{=loa_pet_grain_praise}Tell the cooks they have a new grain guard.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="2" days="3" source="{=loa_pet_grain_src}Grain safe from mice" /></Effects>
+    </Option>
+    <Option id="quiet" text="{=loa_pet_grain_quiet}Leave a saucer by the sacks." />
+  </Event>
+</Events>

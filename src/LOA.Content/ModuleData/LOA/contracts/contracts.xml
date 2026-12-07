@@ -244,15 +244,15 @@
 
   <!-- Escort a person: a townsperson rides in the player's party, unhurt, to another town of the faction. -->
   <Contract id="loa:escort_person" type="escort_person" givers="notable lord" longRoutes="true" days="20" weight="10"
-            purposes="loa:explorer loa:legitimist"
+            purposes="loa:explorer loa:legitimist" setting="calradia"
             title="{=loa_contract_escort_person_title}See a traveller safely to {TARGET}"
             description="{=loa_contract_escort_person_text}Bring {GIVER}'s traveller to {TARGET}. They ride with you; keep them out of enemy hands."
             outcome="{=loa_contract_escort_person_outcome}Success: {GIVER} owes you.">
-    <Ambush spawn="loa:missive_interceptors" chance="0.25" />
+    <Pursuit spawn="loa:traveller_bounty_hunters" event="loa:traveller_bounty_demand" />
     <Tier level="1" renown="0" gold="600" prestige="50" relation="6" failRelation="-6" />
     <Tier level="2" renown="150" gold="1300" prestige="110" relation="9" failRelation="-9" />
     <Tier level="3" renown="350" gold="2400" prestige="200" relation="12" failRelation="-12" />
-    <OnAccept><Effect type="start_event" event="loa:contract_challenge_escort" /><Effect type="start_event" event="loa:contract_road_watchers loa:contract_road_toll loa:contract_road_breakdown" days="1.5" chance="0.75" /></OnAccept>
+    <OnAccept><Effect type="start_event" event="loa:traveller_keep_cover" /><Effect type="start_event" event="loa:contract_road_watchers loa:contract_road_toll loa:contract_road_breakdown" days="1.5" chance="0.75" /></OnAccept>
   </Contract>
 
   <!-- Batch 3: criminal work. Offered by gang leaders and by notables with Honor or Mercy below 0 (givers="criminal"). -->

@@ -40,6 +40,7 @@ namespace LOA.Systems.Contracts
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.OnAfterSessionLaunchedEvent.AddNonSerializedListener(this, OnAfterSessionLaunched);
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
+            CampaignEvents.QuarterHourlyTickEvent.AddNonSerializedListener(this, OnPursuitTick);
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
             CampaignEvents.MapEventEnded.AddNonSerializedListener(this, OnMapEventEnded);
             CampaignEvents.HeroPrisonerTaken.AddNonSerializedListener(this, OnHeroPrisonerTaken);
@@ -61,6 +62,17 @@ namespace LOA.Systems.Contracts
                 foreach (var vip in service.VipIds())
                 {
                     CampaignContracts.HealHero(vip);
+                }
+
+                if (mapEvent.HasWinner)
+                {
+                    var opponents = mapEvent.GetMapEventSide(mapEvent.PlayerSide)?.OtherSide;
+                    if (opponents != null)
+                    {
+                        service.OnBattleResult(mapEvent.PartiesOnSide(opponents.MissionSide)
+                            .Select(p => p.Party.MobileParty?.StringId).OfType<string>().ToList(),
+                            mapEvent.WinningSide == mapEvent.PlayerSide);
+                    }
                 }
 
                 if (!mapEvent.HasWinner || mapEvent.WinningSide != mapEvent.PlayerSide)
@@ -298,6 +310,23 @@ namespace LOA.Systems.Contracts
             catch (Exception ex)
             {
                 LoaLog.Error(ContractService.SystemName, "Failed to check contracts after loading", ex);
+            }
+        }
+
+        private void OnPursuitTick()
+        {
+            try
+            {
+                var party = MobileParty.MainParty;
+                if (Running && LoaServices.IsReady && LoaServices.ContractState.Active.Any(c => c.Pursuit != PursuitStage.None)
+                    && party != null && party.CurrentSettlement == null && party.MapEvent == null && Hero.MainHero?.IsPrisoner == false)
+                {
+                    LoaServices.Contracts.TickPursuits();
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to update a pursuit", ex);
             }
         }
 

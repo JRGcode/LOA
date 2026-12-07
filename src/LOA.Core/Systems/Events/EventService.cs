@@ -20,6 +20,7 @@ namespace LOA.Systems.Events
             Context = context;
             Owner = owner;
             Random = random;
+            PetName = context.Pet?.Name ?? string.Empty;
         }
 
         public EventTemplate Template { get; }
@@ -31,12 +32,15 @@ namespace LOA.Systems.Events
         public string? Owner { get; }
 
         public bool Random { get; }
+        internal string PetName { get; }
 
         internal Func<bool>? StillAvailable { get; set; }
         internal QueuedEvent? DeferredEntry { get; set; }
         internal bool KeepQueuedUntilResolved { get; set; }
         internal Action<EventOutcome>? AfterResolve { get; set; }
         internal IReadOnlyDictionary<string, string>? TextVariables { get; set; }
+        internal IReadOnlyList<(TaleWorlds.CampaignSystem.Hero Hero, TaleWorlds.Localization.TextObject Hint)>? Lineup { get; set; }
+        internal Func<string, bool>? SubmitText { get; set; }
         internal IReadOnlyList<string>? PreviewArt { get; set; }
 
         /// <summary>The hero standing across from the player, or null.</summary>
@@ -277,6 +281,8 @@ namespace LOA.Systems.Events
             [EventTriggers.Daily] = 0.12f,
             [EventTriggers.SettlementEntered] = 0.25f,
             [EventTriggers.TownWait] = 0.25f,
+            [EventTriggers.TownNight] = 0.16f,
+            [EventTriggers.PetDaily] = 0.06f,
             [EventTriggers.BattleWon] = 0.35f,
             [EventTriggers.BattleLost] = 0.35f,
             [EventTriggers.ContractFinished] = 0.5f,

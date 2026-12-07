@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Decisions>
+  <Decision id="loa:adopt_pet" category="{=loa_decision_cat_company}Company" art="LOA/LoaArt/event/pets"
+            title="{=loa_pet_adopt_title}Adopt a Pet"
+            text="{=loa_pet_adopt_decision}Ask in town for a cat or dog to keep you company on the road.">
+    <ShowIf><Condition type="pet_state" value="none" /></ShowIf>
+    <ValidIf><Condition type="pet_state" value="adopt" /></ValidIf>
+    <Effects><Effect type="pet_action" value="adopt" /></Effects>
+  </Decision>
+  <Decision id="loa:pet_cat" cooldownDays="7" category="{=loa_decision_cat_company}Company" art="LOA/LoaArt/event/pets"
+            title="{=loa_pet_cat_title}Pet Cat"
+            text="{=loa_pet_cat_text}Sit by the fire and let your cat curl up in your lap.">
+    <ShowIf><Condition type="pet_state" value="cat" /></ShowIf>
+    <Effects>
+      <Effect type="add_modifier" stat="party_morale" value="3" days="2" source="{=loa_pet_cat_morale}The camp cat" />
+      <Effect type="heal_player" value="10" />
+    </Effects>
+  </Decision>
+  <Decision id="loa:pet_dog" cooldownDays="7" category="{=loa_decision_cat_company}Company" art="LOA/LoaArt/event/pets"
+            title="{=loa_pet_dog_title}Pet Dog"
+            text="{=loa_pet_dog_text}Take a quiet moment with your dog before the company sets off again.">
+    <ShowIf><Condition type="pet_state" value="dog" /></ShowIf>
+    <Effects>
+      <Effect type="add_modifier" stat="party_morale" value="3" days="2" source="{=loa_pet_dog_morale}The camp dog" />
+      <Effect type="heal_player" value="10" />
+    </Effects>
+  </Decision>
+</Decisions>

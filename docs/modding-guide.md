@@ -196,7 +196,7 @@ To award training for a passed check, put `<Effect type="add_skill_xp" scope="tr
 
 ### 3.5 Illustrious artifact descriptions
 
-Set `illustriousDescription` on `<ArtifactType>` for generated Illustrious artifacts. Use `{ARTIFACT}` for the full generated name. To give a particular name its own description, add `<IllustriousLore adjective="mypack_adjective_id" word="mypack_word_id" text="{=mypack_lore_id}…"/>` after the rolls. `adjective` and `word` are the localization IDs from `<ArtifactNames>`, without `{=}`. A match takes precedence over the type's Illustrious description. An explicit `description` on an artifact takes precedence over both.
+Set `illustriousDescription` on `<ArtifactType>` for generated Illustrious artifacts. Use `{ARTIFACT}` for the full generated name. To give a particular name its own description, add `<IllustriousLore adjective="mypack_adjective_id" word="mypack_word_id" text="{=mypack_lore_id}â€¦"/>` after the rolls. `adjective` and `word` are the localization IDs from `<ArtifactNames>`, without `{=}`. A match takes precedence over the type's Illustrious description. An explicit `description` on an artifact takes precedence over both.
 
 ## 4. Dilemmas (events)
 
@@ -690,7 +690,7 @@ Add `disableSettings` to your pack's manifest:
 <LoaPack id="lotr" apiVersion="1" disableSettings="calradia" />
 ```
 
-Players can do the same without a pack: **Mod Options → Life of Adventure → Content packs → Calradia content**.
+Players can do the same without a pack: **Mod Options â†’ Life of Adventure â†’ Content packs â†’ Calradia content**.
 
 Once every pack has loaded:
 
@@ -844,3 +844,16 @@ The attributes each one takes are in `schemas/shared/Scripting.xsd`, and LOA's o
 ```xml
 <Effect type="set_npc_adventurer_hostile" adventurer="loa:ragna_grey_pelt" />
 ```
+
+
+### Village defence, scholar tours and pursuits
+
+A `defend_raid` contract takes one bandit spawn and targets a bound village. The village enters the raiding state when the player accepts the offer. A win restores its normal state. Running out of time, abandoning the job, or losing to the raiders leaves the village looted.
+
+A `scholar_tour` contract targets the town that posted it and requires `<Tour event="pack:stop" />`. The service chooses three connected towns with distinct cultures. Place `waitForSettlement="stop"` on the event to open it at each destination. It receives the `stop` and `town` settlement scopes. `contract_action` with `value="collect_stop"` records the keepsake, while `value="retry_stop"` opens the same offer again after six hours. The player returns to the posting town after collecting all three. `<OnExceptional>` replaces `<OnSuccess>` for an exceptional result when supplied.
+
+An `escort_person` contract can declare `<Pursuit spawn="pack:hunter" event="pack:demand" />` before its tiers. Use `contract_action` with `value="start_pursuit"` in the option that draws attention to the escorted person. At contact, the service queues the demand event. Its options can use `end_contract` for surrender and `contract_action` with `value="fight_pursuit"` for combat.
+
+### Night and pet dilemmas
+
+Use the `town_night` trigger for events rolled once per night while the player's free party is in a town. Use `pet_daily` with a `pet_state` condition to limit a daily event to the current cat or dog. `{PET}` resolves to the pet's name. `pet_action` can open adoption or mark a dog missing, returned, or gone. `heal_player` restores up to the given number of hit points.

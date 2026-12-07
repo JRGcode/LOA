@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Contracts>
+  <Contract id="loa:stop_village_raid" type="defend_raid" spawn="loa:village_raiders" setting="calradia" days="2" weight="14"
+            purposes="loa:mercenary loa:legitimist"
+            title="{=loa_contract_stop_raid_title}Stop the raid on {TARGET}"
+            description="{=loa_contract_stop_raid_text}A guard from {TOWN} reports that bandits are already attacking {TARGET}. Defeat them before they finish the raid."
+            outcome="{=loa_contract_stop_raid_outcome}Defeat the raiders to save the village. Losing the battle or running out of time leaves it looted.">
+    <Post chance="0.035" />
+    <Tier level="1" renown="0" gold="550" prestige="55" relation="5" failRelation="-5" />
+    <Tier level="2" renown="150" gold="1250" prestige="115" relation="8" failRelation="-8" />
+    <Tier level="3" renown="350" gold="2300" prestige="200" relation="12" failRelation="-12" />
+    <OnAccept><Effect type="start_event" event="loa:guard_reports_a_raid" /></OnAccept>
+  </Contract>
+  <Contract id="loa:scholar_cultural_tour" type="scholar_tour" days="48" weight="2"
+            purposes="loa:scholar loa:explorer"
+            title="{=loa_contract_scholar_title}Keepsakes for a Scholar"
+            description="{=loa_contract_scholar_text}A scholar in {TOWN} needs a keepsake from each of three different cultures. Speak to someone at each stop and return with what you collect."
+            outcome="{=loa_contract_scholar_outcome}Receive a famed artifact on success, or a masterwork for an exceptional return.">
+    <Post chance="0.003" />
+    <Tour event="loa:scholar_collect_keepsake" />
+    <Tier level="1" renown="0" gold="450" prestige="70" relation="5" failRelation="-4" />
+    <Tier level="2" renown="150" gold="900" prestige="130" relation="8" failRelation="-6" />
+    <Tier level="3" renown="350" gold="1600" prestige="225" relation="10" failRelation="-8" />
+    <OnSuccess><Effect type="give_random_artifact" famedChance="1" /></OnSuccess>
+    <OnExceptional><Effect type="give_random_artifact" masterworkChance="1" /></OnExceptional>
+  </Contract>
+</Contracts>

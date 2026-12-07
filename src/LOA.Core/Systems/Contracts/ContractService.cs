@@ -140,7 +140,7 @@ namespace LOA.Systems.Contracts
     /// ride. Contracts started directly (<see cref="StartDirect"/>, events, the console) ignore all this.
     /// </para>
     /// </summary>
-    public sealed class ContractService
+    public sealed partial class ContractService
     {
         public const int CriminalAcceptanceCrime = 5;
 
@@ -773,7 +773,7 @@ namespace LOA.Systems.Contracts
             // An escort's caravan and a missive's letter are the player's charge, so their danger is the ambushers.
             var enemy = template.BeatsParties
                 ? (_spawner.PreviewSize(template.SpawnId, tier.Level) ?? 0) * offer.Parties
-                : template.AmbushSpawnId == null ? 0 : _spawner.PreviewSize(template.AmbushSpawnId, tier.Level) ?? 0;
+                : (template.AmbushSpawnId ?? template.PursuitSpawnId) is string threat ? _spawner.PreviewSize(threat, tier.Level) ?? 0 : 0;
             return new ContractQuote(template, tier, gold, prestige, enemy, player, DangerOf(enemy, player),
                 factor, _world.IsLord(offer.GiverId), addsCrime: criminal, days: days);
         }
@@ -799,7 +799,7 @@ namespace LOA.Systems.Contracts
 
             var enemy = template.Type == ContractType.Deliver ? 0
                 : template.BeatsParties ? (_spawner.PreviewSize(template.SpawnId, tier.Level) ?? 0) * offer.Parties
-                : template.AmbushSpawnId == null ? 0 : _spawner.PreviewSize(template.AmbushSpawnId, tier.Level) ?? 0;
+                : (template.AmbushSpawnId ?? template.PursuitSpawnId) is string threat ? _spawner.PreviewSize(threat, tier.Level) ?? 0 : 0;
             return ((int)Math.Round(tier.Gold * PayFactor(offer.GiverId)), tier.Prestige, enemy);
         }
 
@@ -911,6 +911,12 @@ namespace LOA.Systems.Contracts
 
             contract.PartyIds.Remove(record.PartyId);
             var template = Template(contract.TemplateId);
+            if (template?.PursuitSpawnId == record.TemplateId)
+            {
+                contract.Pursuit = PursuitStage.None;
+                return;
+            }
+
             if (template != null && record.TemplateId != template.SpawnId)
             {
                 // An ambusher (C10): whatever became of it, the contract goes on.
@@ -920,6 +926,24 @@ namespace LOA.Systems.Contracts
             if (template?.Type == ContractType.Escort)
             {
                 EscortEnded(contract, reason);
+                return;
+            }
+
+            if (template?.Type == ContractType.DefendRaid)
+            {
+                if (reason == SpawnEndReason.DefeatedByPlayer)
+                {
+                    WinRaid(contract);
+                }
+                else if (reason == SpawnEndReason.Expired)
+                {
+                    Fail(contract, "time ran out");
+                }
+                else
+                {
+                    Cancel(contract, "the raiders are no longer attacking");
+                }
+
                 return;
             }
 
@@ -1054,7 +1078,7 @@ namespace LOA.Systems.Contracts
                 {
                     Cancel(contract, "the giver is dead");
                 }
-                else if (template?.Type == ContractType.Task && !TaskEventsEnabled(template))
+                else if ((template?.Type == ContractType.Task || template?.Type == ContractType.ScholarTour) && !TaskEventsEnabled(template))
                 {
                     Cancel(contract, "dilemmas are unavailable");
                 }
@@ -1207,6 +1231,13 @@ namespace LOA.Systems.Contracts
 
                 // Only the main parties count: a contract left with nothing but ambushers has nothing to beat or guard.
                 var template = Template(contract.TemplateId);
+                if (template?.Type == ContractType.ScholarTour && contract.Itinerary.Count != ScholarRoute.StopCount)
+                {
+                    Cancel(contract, "its itinerary was lost");
+                    cancelled++;
+                    continue;
+                }
+
                 var needsParties = template?.SpawnsParties ?? true;
                 var mains = template == null
                     ? contract.PartyIds.Count
@@ -1329,12 +1360,24 @@ namespace LOA.Systems.Contracts
                 return AcceptResult.Fail("the destination can no longer be reached by a safe land route");
             }
 
+            var route = template.Type == ContractType.ScholarTour ? PickScholarRoute(townId, tier.Level) : Array.Empty<string>();
+            if (template.Type == ContractType.ScholarTour && (route.Count != ScholarRoute.StopCount || !TaskEventsEnabled(template)))
+            {
+                return AcceptResult.Fail("the scholar needs three reachable towns of different cultures and enabled dilemmas");
+            }
+
+            if (template.Type == ContractType.DefendRaid && !_world.TownVillages(townId).Contains(targetId))
+            {
+                return AcceptResult.Fail("the village is no longer available for a defence");
+            }
+
             var deadlineDays = DeadlineDays(template, tier.Level, distance);
             var criminal = IsCriminalWork(template, giverId);
             var contract = new ActiveContract(id, template.Id, tier.Level, giverId, townId, targetId, parties, now, now + deadlineDays,
                 RaisedGold(tier.Gold * PayFactor(giverId), template.Type, criminal), RaisedPrestige(tier.Prestige, template.Type, criminal),
                 tier.Relation, tier.FailRelation) { CriminalWork = criminal, StartingStrength = _world.PlayerPartySize };
 
+            contract.Itinerary.AddRange(route);
             var warnings = new List<string>();
             var escort = template.Type == ContractType.Escort;
             var spawns = template.SpawnsParties ? parties : 0;
@@ -1347,7 +1390,7 @@ namespace LOA.Systems.Contracts
                     Near = near,
                     LifetimeDays = deadlineDays + PartyExtraDays,
                     FactionSettlementId = townId,
-                    Behaviour = escort ? SpawnBehaviour.Travel : (SpawnBehaviour?)null,
+                    Behaviour = escort ? SpawnBehaviour.Travel : template.Type == ContractType.DefendRaid ? SpawnBehaviour.Hold : (SpawnBehaviour?)null,
                     TargetSettlementId = escort ? targetId : null,
                     UseCaravanTroops = escort,
                 });
@@ -1359,6 +1402,18 @@ namespace LOA.Systems.Contracts
                 }
 
                 contract.PartyIds.Add(result.Record!.PartyId);
+            }
+
+            if (template.Type == ContractType.DefendRaid
+                && (_world is not IContractVillageRaids raids || !raids.BeginRaid(targetId, contract.PartyIds[0])))
+            {
+                _spawner.Release(contract.SpawnOwner);
+                return AcceptResult.Fail("the raid could not begin", warnings);
+            }
+
+            if (template.Type == ContractType.ScholarTour && !QueueScholarStop(contract, template))
+            {
+                return AcceptResult.Fail("the scholar's first stop is unavailable", warnings);
             }
 
             if (template.Type == ContractType.Vip)
@@ -1538,6 +1593,7 @@ namespace LOA.Systems.Contracts
                 return;
             }
 
+            CloseRaid(contract, looted: false);
             _spawner.Release(contract.SpawnOwner);
             // The bonuses were applied at accept, so the pay is what the board quoted, or half again for an exceptional success.
             var exceptional = Template(contract.TemplateId)?.Type != ContractType.Task && IsExceptional(contract, _clock.Now);
@@ -1550,7 +1606,7 @@ namespace LOA.Systems.Contracts
             }
 
             CleanUp(contract);
-            RunEffects(contract, t => t.OnSuccess);
+            RunEffects(contract, t => exceptional && t.OnExceptional.Count > 0 ? t.OnExceptional : t.OnSuccess);
             var tableId = Template(contract.TemplateId)?.Tier(contract.Tier)?.RewardTableId;
             var pick = tableId == null || _rewards == null ? null : _rewards.Offer(tableId, contract.TemplateId, _journal.Title(contract));
             _journal.Close(contract, ContractOutcome.Succeeded);
@@ -1565,6 +1621,7 @@ namespace LOA.Systems.Contracts
                 return;
             }
 
+            CloseRaid(contract, looted: true);
             _spawner.Release(contract.SpawnOwner);
             if (contract.FailRelation != 0 && _world.HeroAlive(contract.GiverId))
             {
@@ -1584,6 +1641,7 @@ namespace LOA.Systems.Contracts
                 return;
             }
 
+            CloseRaid(contract, looted: false);
             _spawner.Release(contract.SpawnOwner);
             CleanUp(contract);
             _journal.Close(contract, ContractOutcome.Cancelled);
@@ -1668,12 +1726,21 @@ namespace LOA.Systems.Contracts
             foreach (var contract in _state.Active.Where(c => c.TargetId == townId).ToList())
             {
                 var type = Template(contract.TemplateId)?.Type;
+                if (type == ContractType.ScholarTour && contract.Itinerary.Count == ScholarRoute.StopCount
+                    && contract.Defeated == ScholarRoute.StopCount)
+                {
+                    Succeed(contract, "the scholar received every keepsake");
+                    done++;
+                    continue;
+                }
+
                 if (type != ContractType.Transport && type != ContractType.Vip)
                 {
                     continue;
                 }
 
-                if (type == ContractType.Vip && (contract.Extra == null || !_world.VipWithPlayer(contract.Extra)))
+                if (type == ContractType.Vip && (contract.Extra == null || !_world.VipWithPlayer(contract.Extra)
+                    || contract.Pursuit >= PursuitStage.Confronting))
                 {
                     continue;
                 }
@@ -1695,7 +1762,7 @@ namespace LOA.Systems.Contracts
         private bool Postable(ContractTemplate template) => Offerable(template) && !IsPatronWork(template);
 
         private bool Offerable(ContractTemplate template) =>
-            template.Tiers.Count > 0 && (template.Type != ContractType.Task || TaskEventsEnabled(template))
+            template.Tiers.Count > 0 && ((template.Type != ContractType.Task && template.Type != ContractType.ScholarTour) || TaskEventsEnabled(template))
                 && (template.Type == ContractType.Deliver
                 ? template.ItemId != null && _world.ItemExists(template.ItemId)
                 : !template.SpawnsParties || _spawner.PreviewSize(template.SpawnId, 1) != null);
@@ -1866,6 +1933,13 @@ namespace LOA.Systems.Contracts
 
             if (template.Target == ContractTarget.Town)
             {
+                if (template.Type == ContractType.ScholarTour && (_world is not IContractCultureRoutes routes
+                    || _world.AllTowns().Where(t => t != townId && !_world.HostileToPlayer(t)).Select(routes.TownCulture)
+                        .Where(c => c != null).Distinct(StringComparer.Ordinal).Count() < ScholarRoute.StopCount))
+                {
+                    return null;
+                }
+
                 return townId;
             }
 

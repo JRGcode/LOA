@@ -73,6 +73,8 @@ namespace LOA.UI.Events
         private GauntletLayer? _layer;
         private GauntletMovieIdentifier? _movie;
         private CampaignTimeControlMode _previousTimeMode;
+        private bool _ownedTimeLock;
+        private ScreenLayer? _previousFocus;
         private bool _closing;
         private bool _closedCalled;
         private int _lastEscape;
@@ -128,13 +130,18 @@ namespace LOA.UI.Events
                 _layer.Input.RegisterHotKeyCategory(HotKeyManager.GetCategory("GenericPanelGameKeyCategory"));
                 _layer.InputRestrictions.SetInputRestrictions();
                 _layer.IsFocusLayer = true;
+                _previousFocus = ScreenManager.FocusedLayer;
                 ScreenManager.TrySetFocus(_layer);
                 _movie = _layer.LoadMovie(MovieName, _dataSource);
                 MapScreen.AddLayer(_layer);
 
                 _previousTimeMode = Campaign.Current.TimeControlMode;
-                Campaign.Current.TimeControlMode = CampaignTimeControlMode.Stop;
-                Campaign.Current.SetTimeControlModeLock(true);
+                if (!Campaign.Current.TimeControlModeLock)
+                {
+                    Campaign.Current.TimeControlMode = CampaignTimeControlMode.Stop;
+                    Campaign.Current.SetTimeControlModeLock(true);
+                    _ownedTimeLock = true;
+                }
                 UISoundsHelper.PlayUISound("event:/ui/notification/quest_start");
                 _dataSource.BeginEntrance();
                 LoaLog.Info(EventService.SystemName, $"Opened the event window for {_request.Pending.Template.Id}");
@@ -192,7 +199,12 @@ namespace LOA.UI.Events
                     _layer.IsFocusLayer = false;
                     ScreenManager.TryLoseFocus(_layer);
                     MapScreen.RemoveLayer(_layer);
-                    if (Campaign.Current != null)
+                    if (_previousFocus != null)
+                    {
+                        ScreenManager.TrySetFocus(_previousFocus);
+                    }
+
+                    if (_ownedTimeLock && Campaign.Current != null)
                     {
                         Campaign.Current.SetTimeControlModeLock(false);
                         Campaign.Current.TimeControlMode = _previousTimeMode;

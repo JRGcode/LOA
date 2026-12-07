@@ -45,6 +45,8 @@ namespace LOA.Services.Content
         /// event, and the event's end_contract effect wins or loses it. Content writes task.
         /// </summary>
         Task,
+        DefendRaid,
+        ScholarTour,
     }
 
     /// <summary>What a war contract counts.</summary>
@@ -163,6 +165,7 @@ namespace LOA.Services.Content
         /// </summary>
         internal int Size(ContractType type, IRandom random) =>
             type == ContractType.Deliver ? Amount
+            : type == ContractType.ScholarTour ? 3
             : ContractTemplate.IsSingleJob(type) ? 1
             : random.Next(MinParties, MaxParties + 1);
     }
@@ -193,6 +196,7 @@ namespace LOA.Services.Content
             OnAccept = Array.Empty<IEffect>();
             OnSuccess = Array.Empty<IEffect>();
             OnFail = Array.Empty<IEffect>();
+            OnExceptional = Array.Empty<IEffect>();
             Id = id;
             Type = type;
             Title = title;
@@ -262,7 +266,8 @@ namespace LOA.Services.Content
             {
                 case ContractType.Deliver: return "LOA/LoaArt/contracts/delivery";
                 case ContractType.Escort: return "LOA/LoaArt/contracts/escort";
-                case ContractType.Missive: return "LOA/LoaArt/contracts/missive";
+                case ContractType.Missive:
+                case ContractType.ScholarTour: return "LOA/LoaArt/contracts/missive";
                 case ContractType.Transport: return "LOA/LoaArt/contracts/delivery";
                 case ContractType.Vip: return "LOA/LoaArt/contracts/escort";
                 case ContractType.Task: return "LOA/LoaArt/contracts/task";
@@ -273,12 +278,12 @@ namespace LOA.Services.Content
         /// <summary>True for types whose tiers take neither parties nor an amount: the job is done once.</summary>
         public static bool IsSingleJob(ContractType type) =>
             type == ContractType.Escort || type == ContractType.Missive || type == ContractType.Hideout
-            || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task;
+            || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour || type == ContractType.DefendRaid;
 
         /// <summary>True for types that take no spawn: their foes are the game's own, or there are none.</summary>
         public static bool TakesNoSpawn(ContractType type) =>
             type == ContractType.Deliver || type == ContractType.Missive || type == ContractType.Hideout
-            || type == ContractType.War || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task;
+            || type == ContractType.War || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour;
 
         /// <summary>For a war contract, what it counts.</summary>
         public WarGoal Goal { get; internal set; }
@@ -305,16 +310,18 @@ namespace LOA.Services.Content
         }
 
         /// <summary>True for types whose main spawn must be beaten to win: beat_parties.</summary>
-        public bool BeatsParties => Type == ContractType.BeatParties;
+        public bool BeatsParties => Type == ContractType.BeatParties || Type == ContractType.DefendRaid;
 
         /// <summary>True for types that spawn main parties when taken: beat_parties and escort.</summary>
-        public bool SpawnsParties => Type == ContractType.BeatParties || Type == ContractType.Escort;
+        public bool SpawnsParties => BeatsParties || Type == ContractType.Escort;
 
         /// <summary>
         /// C10: a spawn template that may waylay the player while the contract runs, or null. It never counts towards
         /// success. Each day without a live ambush party, <see cref="AmbushChance"/> is rolled.
         /// </summary>
         public string? AmbushSpawnId { get; internal set; }
+        public string? PursuitSpawnId { get; internal set; }
+        public string? PursuitEventId { get; internal set; }
 
         /// <summary>The daily chance of an ambush, 0 to 1.</summary>
         public float AmbushChance { get; internal set; }
@@ -333,6 +340,10 @@ namespace LOA.Services.Content
 
         /// <summary>Run when the player fails or abandons it. The same scopes.</summary>
         public IReadOnlyList<IEffect> OnFail { get; internal set; }
+
+        public IReadOnlyList<IEffect> OnExceptional { get; internal set; }
+
+        public string? StopEventId { get; internal set; }
 
         /// <summary>How likely the board is to pick it against the other contracts, before the camp purpose.</summary>
         public int Weight { get; }

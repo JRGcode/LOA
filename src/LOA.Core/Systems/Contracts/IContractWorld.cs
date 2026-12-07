@@ -13,6 +13,18 @@ namespace LOA.Systems.Contracts
         string? LordCulture(string heroId);
     }
 
+    public interface IContractCultureRoutes
+    {
+        string? TownCulture(string townId);
+        string? PlayerSettlementId { get; }
+    }
+
+    public interface IContractVillageRaids
+    {
+        bool BeginRaid(string villageId, string partyId);
+        void EndRaid(string villageId, string? partyId, bool looted);
+    }
+
     public interface IContractWorld
     {
         bool IsTown(string settlementId);

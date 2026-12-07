@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using LOA.Services.Content;
+using LOA.Adapters;
 using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
 using LOA.Services.Spawning;
@@ -56,6 +57,9 @@ namespace LOA.Services
         private static double _daysInYear = DefaultDaysInYear;
         private static EventState? _eventState;
         private static FlagStore? _flags;
+        private static LOA.Systems.Decisions.PetState? _pet;
+        public static LOA.Systems.Decisions.PetState Pet => _pet ?? throw new InvalidOperationException("LoaServices has no pet state.");
+
         private static LOA.Systems.Decisions.DecisionState? _decisionState;
         internal static CompanionSearchState CompanionSearch { get; private set; } = new CompanionSearchState();
         internal static LeveledTraitState LeveledTraitState { get; private set; } = new LeveledTraitState();
@@ -125,6 +129,10 @@ namespace LOA.Services
                 Artifacts = ArtifactsOrNull,
                 Forge = ForgeOrNull,
                 CompanionSearch = CompanionSearchOrNull,
+                Pet = _settings.DecisionsEnabled ? _pet : null,
+                OpenPetAdoption = _settings.DecisionsEnabled ? (Func<ScriptContext, bool>)CampaignPets.OpenAdoption : null,
+                HealPlayer = CampaignPets.HealPlayer,
+                ContractAction = _contractWorld == null ? null : (Func<string, string, bool>)((owner, action) => Contracts.RunAction(owner, action)),
                 Heroes = _heroes,
                 Flags = _flags,
                 ContractProgress = _settings.ContractsEnabled ? _contractState : null,
@@ -487,6 +495,7 @@ namespace LOA.Services
             ArtifactForge = new ArtifactForgeState();
             _eventState = new EventState();
             _flags = new FlagStore();
+            _pet = new LOA.Systems.Decisions.PetState();
             _decisionState = new LOA.Systems.Decisions.DecisionState();
             CompanionSearch = new CompanionSearchState();
             LeveledTraitState = new LeveledTraitState();

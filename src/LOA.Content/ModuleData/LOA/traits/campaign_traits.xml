@@ -101,15 +101,12 @@
                 art="LOA/LoaArt/trait/peasant_leader" fallbackArt="LOA/LoaArt/ui/tab_purpose"
                 name="{=loa_leveled_peasant_leader_name}Peasant Leader" text="{=loa_leveled_peasant_leader_text}Protect two villages in credible battles with at least twenty tier-one or tier-two soldiers making up most of your company.">
     <Level xp="30">
-      <Modifier stat="recruit_wages" value="-0.05" kind="percent" />
       <Modifier stat="recruit_damage_taken" value="-0.03" kind="percent" />
     </Level>
     <Level xp="90">
-      <Modifier stat="recruit_wages" value="-0.1" kind="percent" />
       <Modifier stat="recruit_damage_taken" value="-0.06" kind="percent" />
     </Level>
     <Level xp="180">
-      <Modifier stat="recruit_wages" value="-0.15" kind="percent" />
       <Modifier stat="recruit_damage_taken" value="-0.09" kind="percent" />
     </Level>
   </LeveledTrait>

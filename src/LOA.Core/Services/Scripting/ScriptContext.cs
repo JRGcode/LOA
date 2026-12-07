@@ -66,6 +66,11 @@ namespace LOA.Services.Scripting
         public LOA.Systems.Artifacts.ArtifactService? Artifacts { get; set; }
         public LOA.Systems.Artifacts.ArtifactForgeService? Forge { get; set; }
         internal LOA.Systems.Artifacts.SmithStock? SmithStock { get; set; }
+        public LOA.Systems.Decisions.PetState? Pet { get; set; }
+        public Func<ScriptContext, bool>? OpenPetAdoption { get; set; }
+        public Func<int, int>? HealPlayer { get; set; }
+        public Func<string, string, bool>? ContractAction { get; set; }
+
         public LOA.Systems.Decisions.CompanionSearchService? CompanionSearch { get; set; }
 
         /// <summary>Hero traits, relations and scope candidates (C15), or null where they aren't set up.</summary>

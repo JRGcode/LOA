@@ -70,7 +70,9 @@ namespace LOA.Tests
 
             Assert.All(content.Events.Entries.Where(e => e.Value.Category != "loa:town_life"),
                 e => Assert.Equal("LOA/LoaArt/event/" + Short(e.Id), e.Value.Art));
-            Assert.All(content.Decisions.Entries, d => Assert.Equal("LOA/LoaArt/decision/" + Short(d.Id), d.Value.Art));
+            var sharedPetArt = new[] { "loa:adopt_pet", "loa:pet_cat", "loa:pet_dog" };
+            Assert.All(content.Decisions.Entries, d => Assert.Equal(sharedPetArt.Contains(d.Id)
+                ? "LOA/LoaArt/event/pets" : "LOA/LoaArt/decision/" + Short(d.Id), d.Value.Art));
             Assert.All(content.Artifacts.Entries.Where(a => a.Value.IsUnique),
                 a => Assert.Equal("LOA/LoaArt/artifact/unique/" + Short(a.Id), a.Value.Art));
             Assert.Equal(

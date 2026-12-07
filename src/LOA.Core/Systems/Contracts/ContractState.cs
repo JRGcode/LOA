@@ -53,6 +53,14 @@ namespace LOA.Systems.Contracts
         public double CreatedDay { get; }
     }
 
+    public enum PursuitStage
+    {
+        None,
+        Following,
+        Confronting,
+        Fighting,
+    }
+
     /// <summary>A contract the player took. The pay is fixed when it is accepted, so later bonuses don't change it.</summary>
     public sealed class ActiveContract
     {
@@ -108,6 +116,8 @@ namespace LOA.Systems.Contracts
         /// <summary>The classification when accepted. Missing for contracts saved before criminal work was recorded.</summary>
         public bool? CriminalWork { get; internal set; }
         public int StartingStrength { get; internal set; }
+        public PursuitStage Pursuit { get; internal set; }
+        public List<string> Itinerary { get; } = new List<string>();
 
         /// <summary>The spawned parties still on the map.</summary>
         public List<string> PartyIds { get; } = new List<string>();
@@ -323,6 +333,9 @@ namespace LOA.Systems.Contracts
             lines.AddRange(_offers.Select(o => Join("O", o.Id, o.TownId, o.TemplateId, I(o.Tier), o.GiverId, o.TargetId, I(o.Parties), D(o.CreatedDay))));
             lines.AddRange(_active.Select(c => Join("A", c.Id, c.TemplateId, I(c.Tier), c.GiverId, c.TownId, c.TargetId, I(c.Parties), I(c.Defeated),
                 D(c.StartDay), D(c.DueDay), I(c.Gold), I(c.Prestige), I(c.Relation), I(c.FailRelation), string.Join(ListSeparator.ToString(), c.PartyIds))));
+            lines.AddRange(_active.Where(c => c.Pursuit != PursuitStage.None).Select(c => Join("U", c.Id, c.Pursuit.ToString())));
+            lines.AddRange(_active.Where(c => c.Itinerary.Count == 3 && c.Itinerary.All(IsSaveableId))
+                .Select(c => Join("I", c.Id, string.Join(ListSeparator.ToString(), c.Itinerary))));
             lines.AddRange(_active.Where(c => IsSaveableId(c.Extra)).Select(c => Join("E", c.Id, c.Extra!)));
             lines.AddRange(_active.Where(c => c.CriminalWork.HasValue)
                 .Select(c => Join("K", c.Id, c.CriminalWork == true ? "1" : "0", I(c.StartingStrength))));
@@ -389,6 +402,20 @@ namespace LOA.Systems.Contracts
                     CriminalSucceeded = criminal;
                     return true;
 
+                case "U" when p.Length == 3 && Find(p[1]) is ActiveContract pursuit
+                    && Enum.TryParse(p[2], out PursuitStage stage) && Enum.IsDefined(typeof(PursuitStage), stage):
+                    pursuit.Pursuit = stage;
+                    return true;
+                case "I" when p.Length == 3 && Find(p[1]) is ActiveContract traveller:
+                    var stops = p[2].Split(ListSeparator);
+                    if (stops.Length != 3 || !stops.All(IsSaveableId) || stops.Distinct(StringComparer.Ordinal).Count() != 3)
+                    {
+                        return false;
+                    }
+
+                    traveller.Itinerary.Clear();
+                    traveller.Itinerary.AddRange(stops);
+                    return true;
                 case "P" when p.Length == 3 && IsSaveableId(p[1]) && int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var patron) && patron > 0:
                     _lordContracts[p[1]] = patron;
                     return true;

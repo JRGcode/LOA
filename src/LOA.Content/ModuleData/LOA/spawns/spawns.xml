@@ -35,6 +35,10 @@
          strength="0.7" min="8" max="40" distance="6" lifetime="3" setting="calradia"
          name="{=loa_spawn_bounty_riders_name}Bounty riders" />
 
+  <Spawn id="loa:traveller_bounty_hunters" behaviour="hold" clan="clan:steppe_bandits" template="party_template:steppe_bandits_template"
+         strength="0.75" min="8" max="60" distance="5" lifetime="20" tracked="true" setting="calradia"
+         name="{=loa_spawn_traveller_bounty_hunters}Traveller's bounty hunters" />
+
   <!-- Contracts (C07). The contract sets each party's lifetime to its days plus two. -->
   <Spawn id="loa:road_raiders" setting="calradia" behaviour="patrol" clan="clan:looters" template="party_template:looters_template"
          strength="0.5" min="8" max="60" radius="4" lifetime="14" tracked="true"

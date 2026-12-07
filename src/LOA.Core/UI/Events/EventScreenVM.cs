@@ -61,6 +61,52 @@ namespace LOA.UI.Events
         private float _slideOffset = SlideTransition.Distance;
         private readonly SlideTransition _slide = new SlideTransition();
         private Hero? _actorHero;
+        private string _inputText = string.Empty;
+        private bool _invalidInput;
+
+        [DataSourceProperty]
+        public string InputText
+        {
+            get => _inputText;
+            set
+            {
+                if (_inputText == value)
+                {
+                    return;
+                }
+
+                _inputText = value;
+                InvalidInput = false;
+                OnPropertyChangedWithValue(value, nameof(InputText));
+            }
+        }
+
+        [DataSourceProperty]
+        public bool InvalidInput
+        {
+            get => _invalidInput;
+            private set
+            {
+                if (_invalidInput != value)
+                {
+                    _invalidInput = value;
+                    OnPropertyChangedWithValue(value, nameof(InvalidInput));
+                }
+            }
+        }
+
+        [DataSourceProperty]
+        public string InputError => new TextObject("{=loa_event_invalid_name}Enter a name between 1 and 32 characters without angle brackets or braces.").ToString();
+
+        [DataSourceProperty]
+        public bool HasTextInput => _pending.SubmitText != null && !IsResult;
+
+        [DataSourceProperty]
+        public MBBindingList<DilemmaFigureVM> Lineup { get; } = new MBBindingList<DilemmaFigureVM>();
+
+        [DataSourceProperty]
+        public bool HasLineup => Lineup.Count > 0;
+
 
         public EventScreenVM(PendingEvent pending, IReadOnlyList<EventOptionView> options, Func<string, EventOutcome?> choose, Action close,
             Func<EventWindowPage?>? next = null)
@@ -109,7 +155,17 @@ namespace LOA.UI.Events
 
             ContinueText = new TextObject("{=loa_event_continue}Continue").ToString();
 
-            if (!HasPreviewArt && Hero.MainHero != null)
+            ClearLineup();
+            foreach (var figure in _pending.Lineup ?? Array.Empty<(Hero Hero, TextObject Hint)>())
+            {
+                Lineup.Add(new DilemmaFigureVM(figure.Hero, figure.Hint));
+            }
+
+            OnPropertyChangedWithValue(HasLineup, nameof(HasLineup));
+            InputText = string.Empty;
+            InvalidInput = false;
+            OnPropertyChangedWithValue(HasTextInput, nameof(HasTextInput));
+            if (!HasLineup && !HasPreviewArt && Hero.MainHero != null)
             {
                 Player = CharacterPoses.CreateStandingFigure(Hero.MainHero);
                 PlayerNameText = Hero.MainHero.Name?.ToString() ?? string.Empty;
@@ -127,7 +183,7 @@ namespace LOA.UI.Events
             // The 3D player and actor stand in front of the placeholder art, and in front of any event's art when the
             // event is about someone, as in CK3, or when it says figures="player" (batch 6). Art for those events should
             // leave room on the left for them.
-            ShowFigures = EventFigureRule.Show(template.Figures, HasPreviewArt, ArtPath == DefaultArt, HasActor);
+            ShowFigures = !HasLineup && EventFigureRule.Show(template.Figures, HasPreviewArt, ArtPath == DefaultArt, HasActor);
             foreach (var pose in template.Poses)
             {
                 ApplyPose(pose);
@@ -163,6 +219,7 @@ namespace LOA.UI.Events
             try
             {
                 var text = new TextObject(template);
+                text.SetTextVariable("PET", pending.PetName);
                 text.SetTextVariable("PLAYER", Hero.MainHero?.Name?.ToString() ?? string.Empty);
                 foreach (var pair in pending.Context.HeroScopes)
                 {
@@ -203,6 +260,12 @@ namespace LOA.UI.Events
         {
             if (IsResult || _slide.IsRunning)
             {
+                return;
+            }
+
+            if (optionId == "custom" && _pending.SubmitText != null && !_pending.SubmitText(InputText))
+            {
+                InvalidInput = true;
                 return;
             }
 
@@ -356,9 +419,20 @@ namespace LOA.UI.Events
             Build(page.Options);
         }
 
+        private void ClearLineup()
+        {
+            foreach (var figure in Lineup)
+            {
+                figure.OnFinalize();
+            }
+
+            Lineup.Clear();
+        }
+
         public override void OnFinalize()
         {
             base.OnFinalize();
+            ClearLineup();
             Player?.OnFinalize();
             Actor?.OnFinalize();
             foreach (var option in Options)
@@ -450,6 +524,28 @@ namespace LOA.UI.Events
         /// <summary>How far the window has slid from its place during a page turn. Bound to its PositionXOffset.</summary>
         [DataSourceProperty]
         public float SlideOffset { get => _slideOffset; set { if (value != _slideOffset) { _slideOffset = value; OnPropertyChangedWithValue(value, nameof(SlideOffset)); } } }
+    }
+
+    /// <summary>A live character and their hover profile in a dilemma lineup.</summary>
+    public sealed class DilemmaFigureVM : ViewModel
+    {
+        public DilemmaFigureVM(Hero hero, TextObject hint)
+        {
+            Figure = CharacterPoses.CreateStandingFigure(hero);
+            Name = hero.Name.ToString();
+            Hint = new HintViewModel(hint);
+        }
+
+        [DataSourceProperty] public HeroViewModel Figure { get; }
+        [DataSourceProperty] public string Name { get; }
+        [DataSourceProperty] public HintViewModel Hint { get; }
+
+        public override void OnFinalize()
+        {
+            Hint.OnFinalize();
+            Figure.OnFinalize();
+            base.OnFinalize();
+        }
     }
 
     /// <summary>One option in the event window.</summary>

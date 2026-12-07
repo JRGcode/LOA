@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LOA.Services;
 using LOA.Systems.Bands;
 using LOA.UI.Camp;
 using TaleWorlds.CampaignSystem;
@@ -8,7 +9,7 @@ using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.Extensions;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Core;
-using TaleWorlds.Core.ImageIdentifiers;
+using LOA.UI.Events;
 using TaleWorlds.Localization;
 using TaleWorlds.ObjectSystem;
 
@@ -59,7 +60,8 @@ namespace LOA.Adapters
 
         public bool PickProspect(IReadOnlyList<string> candidates, Func<string, bool> hire)
         {
-            var elements = new List<InquiryElement>();
+            var choices = new List<(string Id, string Text, string? Hint, bool Enabled)>();
+            var lineup = new List<(Hero Hero, TextObject Hint)>();
             foreach (var id in candidates)
             {
                 var hero = RecruitableWanderer(id);
@@ -70,38 +72,43 @@ namespace LOA.Adapters
                 }
 
                 var skills = Skills.All.Select(skill => (skill, value: hero.GetSkillValue(skill)))
-                    .Where(entry => entry.value > BaseApplicantSkill).OrderByDescending(entry => entry.value)
+                    .OrderByDescending(entry => entry.value)
                     .Select(entry => new TextObject("{=loa_companion_search_skill}{SKILL} {LEVEL}")
-                        .SetTextVariable("SKILL", entry.skill.Name).SetTextVariable("LEVEL", entry.value).ToString()).ToList();
+                        .SetTextVariable("SKILL", entry.skill.Name).SetTextVariable("LEVEL", entry.value).ToString());
                 var detail = new TextObject("{=loa_companion_search_profile}{SKILLS}\nHiring fee {PRICE} denars")
-                    .SetTextVariable("SKILLS", string.Join("\n", skills)).SetTextVariable("PRICE", price.Value).ToString();
-                var name = skills.Count == 0 ? hero.Name.ToString() : new TextObject("{=loa_companion_search_candidate}{HERO} · {SKILL}")
-                    .SetTextVariable("HERO", hero.Name).SetTextVariable("SKILL", skills[0]).ToString();
-                elements.Add(new InquiryElement(id, name,
-                    new CharacterImageIdentifier(CharacterCode.CreateFrom(hero.CharacterObject)), Hero.MainHero.Gold >= price.Value, detail));
+                    .SetTextVariable("SKILLS", string.Join("\n", skills)).SetTextVariable("PRICE", price.Value);
+                var label = new TextObject("{=loa_companion_search_hire_named}Hire {HERO} ({PRICE} denars)")
+                    .SetTextVariable("HERO", hero.Name).SetTextVariable("PRICE", price.Value);
+                lineup.Add((hero, detail));
+                var affordable = Hero.MainHero.Gold >= price.Value;
+                var tooltip = affordable ? detail.ToString()
+                    : new TextObject("{=loa_companion_search_cannot_pay}You cannot afford the hiring fee.\n{DETAIL}")
+                        .SetTextVariable("DETAIL", detail).ToString();
+                choices.Add((id, label.ToString(), tooltip, affordable));
             }
 
-            if (elements.Count == 0)
+            if (lineup.Count == 0)
             {
                 return false;
             }
 
-            var inquiry = new MultiSelectionInquiryData(new TextObject("{=loa_companion_search_title}Invite companions").ToString(),
-                new TextObject("{=loa_companion_search_picker}Inspect the candidates' skills and hiring fees. Any candidates you leave behind remain wanderers.").ToString(),
-                elements, true, 1, 1, new TextObject("{=loa_companion_search_hire}Hire").ToString(),
-                new TextObject("{=loa_companion_search_later}Decide later").ToString(), choices => CampMenu.Guard(() =>
+            choices.Add(("later", "{=loa_companion_search_later}Decide later", null, true));
+            var page = ChoiceDilemma.Page(LoaServices.NewScriptContext("loa:invite_companions"),
+                "{=loa_companion_search_title}Invite companions",
+                "{=loa_companion_search_picker}Inspect the candidates' skills and hiring fees. Any candidates you leave behind remain wanderers.",
+                "LOA/LoaArt/decision/invite_companions", choices, id =>
                 {
-                    if (choices.FirstOrDefault()?.Identifier is string id)
+                    if (id == "later")
                     {
-                        CampMenu.Message(hire(id)
-                            ? new TextObject("{=loa_companion_search_hired}{HERO} joined your company.")
-                                .SetTextVariable("HERO", CampaignContracts.FindHero(id)?.Name ?? new TextObject("{=loa_companion_search_new_member}A companion"))
-                            : new TextObject("{=loa_companion_search_hire_failed}This applicant is no longer available to hire here."));
-                        CampScreenView.RefreshOpen();
+                        return;
                     }
-                }), null);
-            MBInformationManager.ShowMultiSelectionInquiry(inquiry, pauseGameActiveState: true);
-            return true;
+
+                    CampMenu.Guard(() => CampMenu.Message(hire(id)
+                        ? new TextObject("{=loa_companion_search_hired}{HERO} joined your company.")
+                            .SetTextVariable("HERO", CampaignContracts.FindHero(id)?.Name ?? new TextObject("{=loa_companion_search_new_member}A companion"))
+                        : new TextObject("{=loa_companion_search_hire_failed}This applicant is no longer available to hire here.")));
+                }, lineup);
+            return EventScreenView.TryOpen(new EventWindowRequest(page.Pending, page.Options, page.Choose, CampScreenView.RefreshOpen));
         }
 
         private static bool IsWandererTemplate(CharacterObject template) => template.IsTemplate && template.Occupation == Occupation.Wanderer;

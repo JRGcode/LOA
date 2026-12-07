@@ -33,11 +33,14 @@ namespace LOA.Systems.Contracts
             var quest = new LoaContractQuest(contract.Id, giver, ContractTexts.Title(template, contract), due);
             ITrackableCampaignObject? tracked = template?.Target == ContractTarget.Lord
                 ? (ITrackableCampaignObject?)CampaignContracts.FindHero(contract.TargetId)
-                : CampaignContracts.FindSettlement(contract.TargetId);
+                : CampaignContracts.FindSettlement(TrackedSettlement(contract));
             quest.Begin(ContractTexts.Description(template, contract), ContractTexts.Task(contract, template), ContractTexts.ProgressName(template),
                 contract.Parties, tracked);
             quest.SetProgress(contract.Defeated);
         }
+
+        private static string TrackedSettlement(ActiveContract contract) => contract.Defeated < contract.Itinerary.Count
+            ? contract.Itinerary[contract.Defeated] : contract.TargetId;
 
         public string Title(ActiveContract contract) =>
             ContractTexts.Title(LoaServices.Contracts.Template(contract.TemplateId), contract).ToString();
@@ -46,6 +49,26 @@ namespace LOA.Systems.Contracts
         {
             var quest = Find(contract.Id);
             quest?.SetProgress(contract.Defeated);
+            if (quest == null || contract.Itinerary.Count != ScholarRoute.StopCount || contract.Defeated < 1 || contract.Defeated > contract.Itinerary.Count)
+            {
+                return;
+            }
+
+            var previous = contract.Itinerary[contract.Defeated - 1];
+            if (CampaignContracts.FindSettlement(previous) is ITrackableCampaignObject oldStop)
+            {
+                quest.RemoveTrackedObject(oldStop);
+            }
+
+            var next = TrackedSettlement(contract);
+            if (CampaignContracts.FindSettlement(next) is ITrackableCampaignObject newStop)
+            {
+                quest.AddTrackedObject(newStop);
+            }
+
+            quest.AddLog(new TextObject("{=loa_contract_scholar_next_stop}The keepsake from {STOP} is safely packed. Next stop: {NEXT}.")
+                .SetTextVariable("STOP", ContractTexts.SettlementName(previous))
+                .SetTextVariable("NEXT", ContractTexts.SettlementName(next)));
         }
 
         public void Sighted(ActiveContract contract, string settlementId, MapDirection? direction)

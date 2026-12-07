@@ -23,6 +23,9 @@ namespace LOA.Services.Spawning
 
         /// <summary>It was gone when LOA looked for it, e.g. another mod removed it.</summary>
         Missing,
+
+        /// <summary>A contract target destroyed directly by the main party.</summary>
+        DefeatedByPlayer,
     }
 
     /// <summary>One party the spawner put on the map, and who owns it. Saved by SpawnBehavior.</summary>

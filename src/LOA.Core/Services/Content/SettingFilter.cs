@@ -121,7 +121,8 @@ namespace LOA.Services.Content
                 changed |= DropWhere(set.Secrets, v => v.References.Any(GoneRef));
                 changed |= DropWhere(set.Dialogues, v => v.References.Any(GoneRef));
                 changed |= DropWhere(set.Contracts, v => v.References.Any(GoneRef)
-                    || Gone(set.Spawns.TypeName, v.SpawnId) || Gone(set.Spawns.TypeName, v.AmbushSpawnId));
+                    || Gone(set.Spawns.TypeName, v.SpawnId) || Gone(set.Spawns.TypeName, v.AmbushSpawnId) || Gone(set.Spawns.TypeName, v.PursuitSpawnId)
+                    || Gone(set.Events.TypeName, v.PursuitEventId) || Gone(set.Events.TypeName, v.StopEventId));
                 changed |= DropWhere(set.Chains, v => v.References.Any(GoneRef) || v.Entries.Any(e =>
                     (e.Type == ChainEntryTypes.Decision && Gone(set.Decisions.TypeName, e.Id))
                     || (e.Type == ChainEntryTypes.EventOption && Gone(set.Events.TypeName, e.Id))

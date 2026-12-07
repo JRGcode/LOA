@@ -34,8 +34,45 @@ namespace LOA.Adapters
     /// Hero.SetNewOccupation, ChangeState, AddCompanionAction.Apply, AddHeroToPartyAction.Apply, EndCaptivityAction.ApplyByEscape,
     /// RemoveCompanionAction.ApplyAfterQuest and KillCharacterAction.ApplyByRemove.
     /// </summary>
-    internal sealed class CampaignContracts : IContractWorld, IContractPatronCulture
+    internal sealed class CampaignContracts : IContractWorld, IContractPatronCulture, IContractCultureRoutes, IContractVillageRaids
     {
+        public string? TownCulture(string townId) => FindSettlement(townId)?.Culture?.StringId;
+
+        public string? PlayerSettlementId => MobileParty.MainParty?.CurrentSettlement?.StringId;
+
+        public bool BeginRaid(string villageId, string partyId)
+        {
+            var settlement = FindSettlement(villageId);
+            var raider = MobileParty.All.FirstOrDefault(p => p.StringId == partyId);
+            if (raider == null || settlement?.Village?.VillageState != Village.VillageStates.Normal || settlement.IsUnderRaid)
+            {
+                return false;
+            }
+
+            ChangeVillageStateAction.ApplyBySettingToBeingRaided(settlement, raider);
+            return true;
+        }
+
+        public void EndRaid(string villageId, string? partyId, bool looted)
+        {
+            var settlement = FindSettlement(villageId);
+            if (settlement?.Village?.VillageState != Village.VillageStates.BeingRaided || settlement.IsUnderRaid)
+            {
+                return;
+            }
+
+            if (looted)
+            {
+                var raider = partyId == null ? null : MobileParty.All.FirstOrDefault(p => p.StringId == partyId);
+                IncreaseSettlementHealthAction.Apply(settlement, -settlement.SettlementHitPoints);
+                ChangeVillageStateAction.ApplyBySettingToLooted(settlement, raider);
+            }
+            else
+            {
+                ChangeVillageStateAction.ApplyBySettingToNormal(settlement);
+            }
+        }
+
         public bool IsTown(string settlementId) => FindSettlement(settlementId)?.IsTown == true;
 
         public IReadOnlyList<string> TownNotables(string townId)

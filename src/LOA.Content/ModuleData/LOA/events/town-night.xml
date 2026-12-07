@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Category id="loa:town_night" name="{=loa_event_cat_town_night}Town after dark" cooldownDays="4" />
+  <Event figures="player" id="loa:night_mugging" trigger="town_night" weight="5" cooldownDays="55" category="loa:town_night"
+         art="LOA/LoaArt/event/night_mugging" fallbackArt="LOA/LoaArt/event/town_night" title="{=loa_night_mugging_title}The Narrow Way"
+         text="{=loa_night_mugging_text}A figure steps out of a side passage and demands your purse. A second pair of boots scrapes the cobbles behind you.">
+    <Option id="run" text="{=loa_night_mugging_run}Run for the watch lantern."
+            resultText="{=loa_night_mugging_run_success}You make the corner before either of them can grab you."
+            failText="{=loa_night_mugging_run_fail}You reach the lights, but only after one of them cuts away your loose coin pouch.">
+      <Check skill="Athletics" difficulty="80" />
+      <Effects><Effect type="add_skill_xp" skill="Athletics" value="500" /></Effects>
+      <OnFailure><Effect type="add_gold" value="-35" /></OnFailure>
+    </Option>
+    <Option id="call" text="{=loa_night_mugging_call}Back away and call for the watch."
+            resultText="{=loa_night_mugging_call_result}The pair disappear when shutters open above the lane." />
+  </Event>
+  <Event figures="player" id="loa:night_tavern_company" trigger="town_night" weight="4" cooldownDays="70" category="loa:town_night"
+         art="LOA/LoaArt/event/night_tavern_company" fallbackArt="LOA/LoaArt/event/town_night" title="{=loa_night_tavern_company_title}The Last Table"
+         text="{=loa_night_tavern_company_text}Two women who earn their living entertaining visitors are sharing the last warm table at the inn. One waves you over. They have been trading stories about the strangers passing through town.">
+    <Option id="stories" text="{=loa_night_tavern_company_share}Offer a story of your own and ask to join them."
+            resultText="{=loa_night_tavern_company_win}They make room. By closing time you all have a new story to tell."
+            failText="{=loa_night_tavern_company_fail}Your opening joke lands poorly. You wish them a good night and make for the door.">
+      <Check skill="Charm" difficulty="70" />
+      <Effects><Effect type="add_skill_xp" skill="Charm" value="500" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_night_tavern_company_leave}Wish them a good evening." />
+  </Event>
+  <Event figures="player" id="loa:night_guard_questions" trigger="town_night" weight="5" cooldownDays="50" category="loa:town_night"
+         art="LOA/LoaArt/event/night_guard_questions" fallbackArt="LOA/LoaArt/event/town_night" title="{=loa_night_guard_questions_title}A Word with the Watch"
+         text="{=loa_night_guard_questions_text}The watch stops you by a shuttered shop. Someone has been testing locked doors, and the sergeant wants to know why you are still out.">
+    <Option id="answer" text="{=loa_night_guard_questions_answer}Explain your business and ask what the watch has seen."
+            resultText="{=loa_night_guard_questions_win}The sergeant accepts your story and tells his patrol to watch the empty shop."
+            failText="{=loa_night_guard_questions_fail}The sergeant escorts you back to your lodging and tells you to stay there until morning.">
+      <Check skill="Charm" difficulty="75" />
+      <Effects><Effect type="add_skill_xp" skill="Charm" value="400" /></Effects>
+    </Option>
+    <Option id="escort" text="{=loa_night_guard_questions_escort}Ask the patrol to walk you back to the inn." />
+  </Event>
+</Events>

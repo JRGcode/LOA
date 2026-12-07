@@ -81,6 +81,7 @@
       <xs:enumeration value="artifacts_available" />
       <xs:enumeration value="artifact_forge" />
       <xs:enumeration value="chain_available" />
+      <xs:enumeration value="pet_state" />
       <xs:enumeration value="companion_search" />
       <xs:enumeration value="at_sea" />
       <xs:enumeration value="trait_at_most">
@@ -191,6 +192,7 @@
       <xs:enumeration value="give_random_artifact">
         <xs:annotation><xs:documentation>Gives the player a new artifact of a random type with rolled bonuses, to storage: common, or famed or masterwork by chance. Attributes: [famedChance], [masterworkChance] (0 to 1, together at most 1).</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="contract_action" />
       <xs:enumeration value="end_contract">
         <xs:annotation><xs:documentation>In an event a contract started, wins or loses that contract now: how a task contract's dilemma settles it. Does nothing elsewhere. Attributes: outcome (success or failure).</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -231,6 +233,8 @@
         <xs:annotation><xs:documentation>Indexes artifacts by the count of active flags. An optional upgradeArtifacts list replaces artifacts when at least upgradeAtLeast of upgradeFlags are active.</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="artifact_forge" />
+      <xs:enumeration value="pet_action" />
+      <xs:enumeration value="heal_player" />
       <xs:enumeration value="companion_search" />
       <xs:enumeration value="become_outlaw" />
       <xs:enumeration value="add_skill_xp">

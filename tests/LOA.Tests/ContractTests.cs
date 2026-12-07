@@ -50,8 +50,21 @@ namespace LOA.Tests
     }
 
     /// <summary>Towns, their notables and villages, and what the contracts did to the player.</summary>
-    internal sealed class FakeContractWorld : IContractWorld
+    internal sealed class FakeContractWorld : IContractWorld, IContractVillageRaids, IContractCultureRoutes
     {
+        public Dictionary<string, string> Cultures { get; } = new Dictionary<string, string>();
+        public string? PlayerSettlementId { get; set; }
+        public string? TownCulture(string townId) => Cultures.TryGetValue(townId, out var culture) ? culture : null;
+        public List<(string Village, bool? Looted)> RaidChanges { get; } = new List<(string, bool?)>();
+
+        public bool BeginRaid(string villageId, string partyId)
+        {
+            RaidChanges.Add((villageId, null));
+            return true;
+        }
+
+        public void EndRaid(string villageId, string? partyId, bool looted) => RaidChanges.Add((villageId, looted));
+
         public Dictionary<string, List<string>> Notables { get; } = new Dictionary<string, List<string>>
         {
             ["town_a"] = new List<string> { "notable_1", "notable_2", "notable_3", "notable_4" },
@@ -1176,7 +1189,7 @@ namespace LOA.Tests
 
             Assert.Equal(5, _world.Items["grain"]);
             Assert.Equal(ContractOutcome.Succeeded, Assert.Single(_ends).Outcome);
-            // Handed over at once: an exceptional success, 500 × 1.5.
+            // Handed over at once: an exceptional success, 500 Ã— 1.5.
             Assert.Equal(750, _world.Gold);
             Assert.Equal(60f, _settlements.Stats["town_a"][SettlementStat.Food], 3);
             Assert.NotNull(Scripted().Deliver(contract.Id));
@@ -1728,7 +1741,7 @@ namespace LOA.Tests
             Assert.True(Service().End(b.Id, ContractOutcome.Cancelled));
             Assert.False(Service().End("nope", ContractOutcome.Failed));
 
-            // Ended at once: an exceptional success, 500 × 1.5.
+            // Ended at once: an exceptional success, 500 Ã— 1.5.
             Assert.Equal(750, _world.Gold);
             Assert.Equal(new[] { ContractOutcome.Succeeded, ContractOutcome.Cancelled }, _ends.Select(e => e.Outcome));
             // Batch 4: only the success counts towards mercenary offers.

@@ -77,6 +77,7 @@ namespace LOA.Systems.Events
         {
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
+            CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, OnNightHour);
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
             CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
             CampaignEvents.BeforeHeroKilledEvent.AddNonSerializedListener(this, OnBeforeHeroKilled);
@@ -263,7 +264,8 @@ namespace LOA.Systems.Events
                         && LoaServices.Content?.Contracts.Find(contract.TemplateId)?.Type == Services.Content.ContractType.Task;
                     next.KeepQueuedUntilResolved = task;
                     next.StillAvailable = () => ContractsBehavior.Running
-                        && LoaServices.ContractState.Find(contractId) != null
+                        && LoaServices.ContractState.Find(contractId) is ActiveContract current
+                        && LoaServices.Contracts.CanShowScene(current, next.Template.Id, CurrentSettlementId())
                         && (!task || (LoaServices.Settings.EventsEnabled && CurrentSettlementId() == contract!.TargetId
                             && LoaServices.Clock.Now < contract.DueDay));
                 }
@@ -414,7 +416,7 @@ namespace LOA.Systems.Events
                     LoaLog.Info(SystemName, $"{pruned} flag(s) ran out");
                 }
 
-                if (TryContractRival())
+                if (Roll(EventTriggers.PetDaily, CurrentSettlementId()) || TryContractRival())
                 {
                     return;
                 }
@@ -438,6 +440,36 @@ namespace LOA.Systems.Events
                 {
                     Roll(EventTriggers.TownWait, townId, () => RandomOn && CampaignSettlements.WaitingTownId() == townId);
                 }
+            }
+            catch (Exception ex)
+            {
+                LogTickFailure(ex);
+            }
+        }
+
+        private int _lastNightDay = -1;
+
+        private void OnNightHour()
+        {
+            try
+            {
+                var now = CampaignTime.Now;
+                var town = MobileParty.MainParty?.CurrentSettlement;
+                if (!RandomOn || !now.IsNightTime || town?.IsTown != true || town.IsUnderSiege || !CanShow(out _))
+                {
+                    return;
+                }
+
+                // Group the hours before and after midnight under the same night.
+                var night = (int)Math.Floor(now.ToDays - 0.5);
+                if (night == _lastNightDay)
+                {
+                    return;
+                }
+
+                _lastNightDay = night;
+                Roll(EventTriggers.TownNight, town.StringId, () => RandomOn && CampaignTime.Now.IsNightTime
+                    && MobileParty.MainParty?.CurrentSettlement == town && !town.IsUnderSiege);
             }
             catch (Exception ex)
             {

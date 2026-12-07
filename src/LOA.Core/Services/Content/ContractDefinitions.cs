@@ -84,7 +84,13 @@ namespace LOA.Services.Content
 
                 if (template != null)
                 {
-                    template.References = parser.References.Skip(firstReference).ToList();
+                    var references = parser.References.Skip(firstReference).ToList();
+                    foreach (var eventId in new[] { template.PursuitEventId, template.StopEventId }.OfType<string>())
+                    {
+                        references.Add(new ScriptReference(ScriptReferenceKind.Event, eventId, file, line));
+                    }
+
+                    template.References = references;
                 }
 
                 if (set.Contracts.Apply(set, pack, id, mode, template, file, line))
@@ -94,7 +100,7 @@ namespace LOA.Services.Content
             }
         }
 
-        private const string TypeNames = "beat_parties, deliver, escort, missive, clear_hideout, war, transport, escort_person or task";
+        private const string TypeNames = "beat_parties, deliver, escort, missive, clear_hideout, war, transport, escort_person, task, defend_raid or scholar_tour";
 
         /// <summary>The target a type always has, or null if content can choose it.</summary>
         public static ContractTarget? ImpliedTarget(ContractType type)
@@ -105,6 +111,8 @@ namespace LOA.Services.Content
                 case ContractType.Missive: return ContractTarget.Lord;
                 case ContractType.Hideout: return ContractTarget.Hideout;
                 case ContractType.War: return ContractTarget.Faction;
+                case ContractType.DefendRaid: return ContractTarget.Village;
+                case ContractType.ScholarTour: return ContractTarget.Town;
                 case ContractType.Transport:
                 case ContractType.Vip:
                     return ContractTarget.FactionTown;
@@ -141,6 +149,12 @@ namespace LOA.Services.Content
                     return true;
                 case "escort_person":
                     type = ContractType.Vip;
+                    return true;
+                case "defend_raid":
+                    type = ContractType.DefendRaid;
+                    return true;
+                case "scholar_tour":
+                    type = ContractType.ScholarTour;
                     return true;
                 case "task":
                     type = ContractType.Task;
@@ -363,6 +377,10 @@ namespace LOA.Services.Content
             IReadOnlyList<IEffect>? onAccept = null;
             IReadOnlyList<IEffect>? onSuccess = null;
             IReadOnlyList<IEffect>? onFail = null;
+            IReadOnlyList<IEffect>? onExceptional = null;
+            string? stopEvent = null;
+            string? pursuitSpawn = null;
+            string? pursuitEvent = null;
             string? ambushSpawn = null;
             var ambushChance = 0f;
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -370,6 +388,32 @@ namespace LOA.Services.Content
             {
                 var childLine = ScriptParser.LineOf(child);
                 var childName = child.Name.LocalName;
+                if (childName == "Tour")
+                {
+                    stopEvent = Attr(child, "event");
+                    if (!seen.Add(childName) || type != ContractType.ScholarTour || !ContentIds.IsValid(stopEvent ?? string.Empty)
+                        || child.HasElements || child.Attributes().Any(a => a.Name.LocalName != "event"))
+                    {
+                        issues.Add(new ContentIssue(file, childLine, $"{where}: <Tour> requires one scholar_tour stop event id"));
+                    }
+
+                    continue;
+                }
+
+                if (childName == "Pursuit")
+                {
+                    pursuitSpawn = Attr(child, "spawn");
+                    pursuitEvent = Attr(child, "event");
+                    if (!seen.Add(childName) || type != ContractType.Vip || !ContentIds.IsValid(pursuitSpawn ?? string.Empty)
+                        || !ContentIds.IsValid(pursuitEvent ?? string.Empty) || child.HasElements
+                        || child.Attributes().Any(a => a.Name.LocalName != "spawn" && a.Name.LocalName != "event"))
+                    {
+                        issues.Add(new ContentIssue(file, childLine, $"{where}: <Pursuit> requires one escort_person pursuit with spawn and event ids"));
+                    }
+
+                    continue;
+                }
+
                 if (childName == AmbushElement)
                 {
                     if (!seen.Add(childName))
@@ -382,7 +426,7 @@ namespace LOA.Services.Content
                     continue;
                 }
 
-                if (childName == PostElement || childName == AcceptElement || childName == SuccessElement || childName == FailElement)
+                if (childName == PostElement || childName == AcceptElement || childName == SuccessElement || childName == FailElement || childName == "OnExceptional")
                 {
                     if (!seen.Add(childName))
                     {
@@ -407,6 +451,10 @@ namespace LOA.Services.Content
                     else if (childName == SuccessElement)
                     {
                         onSuccess = parser.ParseEffectBlock(child, file, issues);
+                    }
+                    else if (childName == "OnExceptional")
+                    {
+                        onExceptional = parser.ParseEffectBlock(child, file, issues);
                     }
                     else
                     {
@@ -437,6 +485,11 @@ namespace LOA.Services.Content
                 tiers.Add(tier);
             }
 
+            if (type == ContractType.ScholarTour && stopEvent == null)
+            {
+                issues.Add(new ContentIssue(file, line, $"{where} requires <Tour event=\"...\"/>"));
+            }
+
             if (tiers.Count == 0)
             {
                 issues.Add(new ContentIssue(file, line, type == ContractType.Deliver
@@ -465,7 +518,11 @@ namespace LOA.Services.Content
                 OnAccept = onAccept ?? Array.Empty<IEffect>(),
                 OnSuccess = onSuccess ?? Array.Empty<IEffect>(),
                 OnFail = onFail ?? Array.Empty<IEffect>(),
+                OnExceptional = onExceptional ?? Array.Empty<IEffect>(),
+                StopEventId = stopEvent,
                 AmbushSpawnId = ambushSpawn,
+                PursuitSpawnId = pursuitSpawn,
+                PursuitEventId = pursuitEvent,
                 AmbushChance = ambushChance,
                 ReportDays = reportDays,
                 LongRoutes = longRoutes,

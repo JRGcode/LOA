@@ -15,6 +15,9 @@ namespace LOA.Systems.Decisions
     {
         private const string SystemName = DecisionService.SystemName;
         private const string SaveKey = "loa_decisions";
+        private const string PetKey = "loa_camp_pet";
+        private List<string>? _savedPet;
+
         private const string SearchKey = "loa_companion_search";
 
         private List<string>? _saved = new List<string>();
@@ -32,12 +35,14 @@ namespace LOA.Systems.Decisions
                 if (dataStore.IsSaving)
                 {
                     _saved = LoaServices.DecisionState.Save();
+                    _savedPet = LoaServices.Pet.Save();
                     _savedSearch = LoaServices.CompanionSearch.Save();
                 }
 
                 // A save from before C16 has no key: no decision has been taken.
                 dataStore.SyncData(SaveKey, ref _saved);
                 dataStore.SyncData(SearchKey, ref _savedSearch);
+                dataStore.SyncData(PetKey, ref _savedPet);
             }
             catch (Exception ex)
             {
@@ -49,6 +54,7 @@ namespace LOA.Systems.Decisions
         {
             try
             {
+                LoaServices.Pet.Load(_savedPet);
                 var skipped = LoaServices.DecisionState.Load(_saved);
                 if (!LoaServices.CompanionSearch.Load(_savedSearch))
                 {

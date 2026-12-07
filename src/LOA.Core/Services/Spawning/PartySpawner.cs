@@ -139,6 +139,18 @@ namespace LOA.Services.Spawning
         /// </summary>
         public bool AttackPlayerNow(string partyId) => _registry.Find(partyId) != null && _world.AttackPlayerNow(partyId);
 
+        public void FollowPlayerPosition(string partyId)
+        {
+            if (_world.PlayerPosition is MapPoint point && _world.IsLand(point))
+            {
+                _world.GoTo(partyId, point);
+            }
+        }
+
+        public void HoldPosition(string partyId) => _world.Hold(partyId);
+
+        public void EngagePlayer(string partyId) => _world.EngagePlayer(partyId);
+
         public SpawnResult Spawn(SpawnRequest request)
         {
             if (request == null)
@@ -394,7 +406,8 @@ namespace LOA.Services.Spawning
         public int ReleaseEverything() => ReleaseAll(_registry.Records);
 
         /// <summary>The game says the party was destroyed (MobilePartyDestroyed). False if the spawner doesn't own it.</summary>
-        public bool OnPartyDestroyed(string partyId) => _registry.End(partyId, SpawnEndReason.Defeated);
+        public bool OnPartyDestroyed(string partyId, bool creditPlayer = false) =>
+            _registry.End(partyId, creditPlayer ? SpawnEndReason.DefeatedByPlayer : SpawnEndReason.Defeated);
 
         /// <summary>The game says a party entered a settlement. A travelling party at its target has arrived.</summary>
         public bool OnSettlementEntered(string partyId, string settlementId)
