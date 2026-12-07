@@ -6,7 +6,7 @@
   on each, at least one option open to everyone, and every option's effects shown in its tooltip.
 -->
 <Events>
-  <Event id="loa:portrait_painter" art="LOA/LoaArt/event/portrait_painter" trigger="settlement_entered" category="loa:opportunity" weight="8" cooldownDays="120" figures="player"
+  <Event id="loa:portrait_painter" art="LOA/LoaArt/event/portrait_painter" fallbackArt="LOA/LoaArt/event/scene/market" trigger="settlement_entered" category="loa:opportunity" weight="8" cooldownDays="120" figures="player"
          title="{=loa_portrait_painter_title}A Likeness in Oils"
          text="{=loa_portrait_painter_text}A painter with ink-stained cuffs stops you in the square. He has painted counts and merchant princes, he says, and never a face like yours. For a fee he will make sure the town remembers it.">
     <ShowIf><Condition type="in_settlement" kind="town" /></ShowIf>
@@ -36,7 +36,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:morning_drill" art="LOA/LoaArt/event/morning_drill" trigger="daily" category="loa:camp" weight="10" cooldownDays="30" figures="player"
+  <Event id="loa:morning_drill" art="LOA/LoaArt/event/morning_drill" fallbackArt="LOA/LoaArt/event/scene/drill_yard" trigger="daily" category="loa:camp" weight="10" cooldownDays="30" figures="player"
          title="{=loa_morning_drill_title}Steel at Dawn"
          text="{=loa_morning_drill_text}The sergeants have the men out in lines before the dew is off the grass. They are slow and they know it, and every few strokes someone looks over to see whether you are watching.">
     <ShowIf><Condition type="men_at_least" value="15" /></ShowIf>
@@ -67,7 +67,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:fireside_tale" art="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:camp" weight="10" cooldownDays="45" figures="player"
+  <Event id="loa:fireside_tale" art="LOA/LoaArt/event/fireside_tale" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="daily" category="loa:camp" weight="10" cooldownDays="45" figures="player"
          title="{=loa_fireside_tale_title}A Tale by the Fire"
          text="{=loa_fireside_tale_text}The wine has gone round twice and someone starts banging a cup. They want a story, and they want it from you: the worst fight you were ever in, and how you lived through it.">
     <ShowIf><Condition type="men_at_least" value="10" /></ShowIf>
@@ -123,7 +123,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:victory_speech" art="LOA/LoaArt/event/victory_speech" trigger="battle_won" category="loa:camp" weight="10" cooldownDays="20" figures="player"
+  <Event id="loa:victory_speech" art="LOA/LoaArt/event/victory_speech" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" trigger="battle_won" category="loa:camp" weight="10" cooldownDays="20" figures="player"
          title="{=loa_victory_speech_title}The Field is Ours"
          text="{=loa_victory_speech_text}The last of the enemy are running. Your men stand among the dead, chests heaving, and one by one they turn to look at you. They are waiting for you to say something.">
     <ShowIf><Condition type="men_at_least" value="10" /></ShowIf>
@@ -154,7 +154,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:hard_lesson" art="LOA/LoaArt/event/hard_lesson" trigger="battle_lost" category="loa:camp" weight="10" cooldownDays="20" figures="player"
+  <Event id="loa:hard_lesson" art="LOA/LoaArt/event/hard_lesson" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" trigger="battle_lost" category="loa:camp" weight="10" cooldownDays="20" figures="player"
          title="{=loa_hard_lesson_title}A Hard Lesson"
          text="{=loa_hard_lesson_text}You lost. The survivors straggle into camp in ones and twos, bandaged and silent. They don't say it, but every one of them is wondering whether you know what you are doing.">
     <Pose who="player" pose="weary" face="convo_beaten" />
@@ -182,7 +182,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:minstrels_verse" art="LOA/LoaArt/event/minstrels_verse" trigger="settlement_entered" category="loa:opportunity" weight="8" cooldownDays="90" figures="player"
+  <Event id="loa:minstrels_verse" art="LOA/LoaArt/event/minstrels_verse" fallbackArt="LOA/LoaArt/event/scene/tavern" trigger="settlement_entered" category="loa:opportunity" weight="8" cooldownDays="90" figures="player"
          title="{=loa_minstrels_verse_title}Your Name in a Song"
          text="{=loa_minstrels_verse_text}A minstrel in the tavern is singing about a captain who sounds a great deal like you, though you don't remember fighting a dragon. The room hasn't noticed you yet. The minstrel has.">
     <ShowIf>

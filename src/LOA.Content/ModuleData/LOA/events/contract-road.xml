@@ -5,7 +5,7 @@
      (spawn_party attack="true"), so the fight cannot be dodged on the map. One option always leads straight to the fight. -->
 <Events>
   <!-- Cunning: Scouting, Tactics, Roguery. -->
-  <Event id="loa:contract_road_watchers" trigger="followup" category="loa:story" setting="calradia" figures="player" art="LOA/LoaArt/event/contract_road_watchers" fallbackArt="LOA/LoaArt/event/contract_challenge_raid"
+  <Event id="loa:contract_road_watchers" trigger="followup" category="loa:story" setting="calradia" figures="player" art="LOA/LoaArt/event/contract_road_watchers" fallbackArt="LOA/LoaArt/event/scene/road_danger"
          title="{=loa_road_watchers_title}Riders on the Ridge"
          text="{=loa_road_watchers_text}Half a day out of {TOWN}, your outriders come back at a gallop. A band of armed riders has been keeping pace with you along the ridge since dawn, just out of bowshot. They are waiting for the road to narrow.">
     <Option id="scout" text="{=loa_road_watchers_scout}Find a way off the road they won't be watching."
@@ -51,7 +51,7 @@
   </Event>
 
   <!-- Social: Charm, Leadership, Trade. -->
-  <Event id="loa:contract_road_toll" trigger="followup" category="loa:story" setting="calradia" figures="player" art="LOA/LoaArt/event/contract_road_toll" fallbackArt="LOA/LoaArt/event/contract_challenge_missive"
+  <Event id="loa:contract_road_toll" trigger="followup" category="loa:story" setting="calradia" figures="player" art="LOA/LoaArt/event/contract_road_toll" fallbackArt="LOA/LoaArt/event/scene/river_ford"
          title="{=loa_road_toll_title}Toll at the Ford"
          text="{=loa_road_toll_text}A dozen armed men hold the only ford for miles. They say they collect a toll for the local lord, but none of them wears his colours, and their price goes up every time one of them looks over your wagons.">
     <Option id="charm" text="{=loa_road_toll_charm}Share a drink and find out who they really answer to."
@@ -99,7 +99,7 @@
   </Event>
 
   <!-- Intelligence: Steward, Medicine, Engineering. -->
-  <Event id="loa:contract_road_breakdown" trigger="followup" category="loa:story" setting="calradia" figures="player" art="LOA/LoaArt/event/contract_road_breakdown" fallbackArt="LOA/LoaArt/event/contract_challenge_escort"
+  <Event id="loa:contract_road_breakdown" trigger="followup" category="loa:story" setting="calradia" figures="player" art="LOA/LoaArt/event/contract_road_breakdown" fallbackArt="LOA/LoaArt/event/scene/mountain_pass"
          title="{=loa_road_breakdown_title}Stuck in the Pass"
          text="{=loa_road_breakdown_text}In the narrowest part of the pass, a wagon wheel splits on a rock, and half the drovers are sick from bad water at the last spring. Behind you, someone has lit a signal fire. You don't have long before whoever lit it arrives.">
     <Option id="engineering" text="{=loa_road_breakdown_engineering}Rig a skid from the tailboard and drag the wagon clear."

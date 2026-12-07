@@ -229,7 +229,7 @@
          text="{=loa_town_empire_scraped_off_text}Over the Imperial gate a stone mason is cutting a date below a line of older letters. The emperor's name has been scraped away so often that the middle of the stone is hollow.">
     <ShowIf><Condition type="town_culture_is" value="culture:empire" /></ShowIf>
     <Option id="ask" text="{=loa_town_empire_scraped_off_ask}Ask why the date survives."
-            resultText="{=loa_town_empire_scraped_off_ask_result}The mason taps the date with his chisel. It was the year the aqueduct came through. Every faction in town still drinks from it." />
+            resultText="{=loa_town_empire_scraped_off_ask_result}The mason taps the date with his chisel. It was the year the aqueduct came through. For more than one hundred years this aqueduct has stood, bring fresh water to its citizens." />
     <Option id="stay" text="{=loa_town_empire_scraped_off_stay}Look for the mason's own mark."
             resultText="{=loa_town_empire_scraped_off_stay_result}He shows you a tiny notch under the ledge where rain cannot reach. His mother's mark is on the block beside it." />
     <Option id="leave" text="{=loa_town_empire_scraped_off_leave}Leave them to it." />

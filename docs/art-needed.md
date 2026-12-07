@@ -2,6 +2,8 @@
 
 See [LOA art direction and image generation](art-direction.md) for visual references, reusable prompts, and export checks.
 
+Before adding a row for a new event or decision, check whether an existing image fits it. Most events can reuse a shared scene such as a campfire, a road, a guild hall table or a letter. The [art sharing audit](art-sharing-audit.md) lists the shared scenes and which events use them.
+
 Struck-through entries have finished artwork. Integration work is listed where the screen or map still needs to use the new files.
 
 Rows 167 to 194 and the new decision, leveled trait and trait dilemma art are in `LOA_Officers_Legacy_Traits_Art.zip`. Extract it into `src/LOA.Core/_Module/`.
@@ -47,7 +49,7 @@ New contracts need a row here too, unless the type's default suits them.
 | 18 | ~~Badge on hover~~ | `badge_hover.png` | 180 x 180 | Replaces row 3 |
 | 19 | ~~Pointer~~ | `tail.png` | 40 x 48 | Row 4 |
 | 19b | ~~Tier star~~ | `star.png` | 32 x 32, shown at 13 x 13 | Painted gold star with a dark edge. One per tier across the badge's lower half. |
-| 19a | ~~Work symbols~~ | `fight.png`, `delivery.png`, `escort.png`, `missive.png`, `clear_the_road.png`, `restore_order.png`, `supply_run.png`, `defend_villages.png`, `hunt_bandits.png`, `bounty_hunt.png` | 112 x 112 each | Rows 5 to 16. Transparent background, one strong silhouette each, light on dark so it reads over the badge |
+| 19a | ~~Work symbols~~ | `fight.png`, `delivery.png`, `escort.png`, `missive.png`, `restore_order.png`, `bounty_hunt.png` (Clear the road, Defend a village and Hunt the bandits now use `fight.png`, and Grain for the town uses `delivery.png`) | 112 x 112 each | Rows 5 to 16. Transparent background, one strong silhouette each, light on dark so it reads over the badge |
 
 ## Camp and bands screen (U01)
 
@@ -95,7 +97,7 @@ Content packs set a building's art with `art="<module id>/<path without .png>"` 
 | 61 | ~~Side tab: Artifacts (C14)~~ | `LoaArt/ui/tab_artifacts.png` | 64 x 64 | Painted chalice with an inset gem. |
 | 121 | ~~Side tab: Decisions (C16)~~ | `LoaArt/ui/tab_decisions.png` | 64 x 64 | Ivory quill over a folded order with a red wax seal, in a bronze octagon. Transparent PNG, shown at 56 × 56. |
 | 122 | ~~Side tab: Stories (C17)~~ | `LoaArt/ui/tab_stories.png` | 64 x 64 | Open leather journal with a teal ribbon, in a bronze octagon. Transparent PNG, shown at 56 × 56 when a story is under way. |
-| 62 | ~~Artifacts by type and rarity (C12)~~ | `LoaArt/artifact/<type>_<rarity>.png` for helm, armour, blade, circlet, charm, standard, war_table, reliquary and trophy_rack × common, masterwork, famed and illustrious (36), plus `<type>.png` and `default[_<rarity>].png` | 96 x 96 | Painted object in a medallion whose ring matches the rarity colour (grey, blue, violet, gold); famed adds 3 stars, illustrious 5 stars and rays. A unique can name its own `art=` |
+| 62 | ~~Artifacts by type and rarity (C12)~~ | `LoaArt/artifact/<type>.png` for helm, armour, blade, circlet, charm, standard, war_table, reliquary and trophy_rack, plus `default.png`, and the rarity rings `LoaArt/artifact/frame/{masterwork,famed,illustrious}.png` | 96 x 96 | Painted object in a grey medallion. The screen draws the ring for its rarity over it (blue; violet with 3 stars; gold with 5 stars), so one picture serves every rarity. A unique can name its own `art=`, with its own ring painted in |
 
 These pieces still use vanilla art, and can stay that way:
 
@@ -378,7 +380,7 @@ The dilemma backgrounds are 760 × 760. Leave the left third quiet for the playe
 
 ### Unique artifacts
 
-A portrait for each named artifact, on the Artifacts tab (60 x 60 in the list, 96 x 96 in the detail). When a named file is absent, the game uses the corresponding type and rarity art, for example `artifact/blade_famed`.
+A portrait for each named artifact, on the Artifacts tab (60 x 60 in the list, 96 x 96 in the detail). When a named file is absent, the game uses its `fallbackArt=` or its type's art with the rarity ring drawn over it, for example `artifact/blade` with the famed ring. The perfumes (`artifact/unique/perfume_*`) and the road sword's four forms (`artifact/unique/road_sword_*`) name portraits that are not needed: they share `artifact/perfume_bottle` and `artifact/blade`.
 
 | # | Artifact | File | Size | Notes |
 | --- | --- | --- | --- | --- |
@@ -440,7 +442,7 @@ See the [artifact commission brief](tasks/artifact-commissions.md#campaign-hud).
 | --- | --- | --- | --- | --- |
 | 160 | ~~Expedition badge backing~~ | `LoaArt/commission/badge.png` | 160 × 160 RGBA, shown at 80 × 80 | Dark circular backing with a quiet center. Leave the outer 12 px of the source for the separate ring. Transparent corners. |
 | 161 | ~~Countdown ring~~ | `LoaArt/commission/ring_track.png`, `LoaArt/commission/ring_fill.png` | 160 × 160 RGBA each, shown at 80 × 80 | Two concentric rings with identical bounds and a 10 px stroke in the source files. Muted bronze track and bright gold fill. Supply both as complete circles. The HUD clips the fill in a radial sweep from 12 o'clock as the return approaches. |
-| 162 | ~~Expedition artifact symbols~~ | `LoaArt/commission/<type>.png` and `LoaArt/commission/default.png` | 88 × 88 RGBA each, shown at 44 × 44 | One pale, readable silhouette per supported type. Use the shapes from row 62 as references. Keep the canvas transparent and the symbol centered. Use a reliquary silhouette as the generic fallback. |
+| 162 | ~~Expedition artifact symbols~~ | `LoaArt/commission/<type>.png` | 88 × 88 RGBA each, shown at 44 × 44 | One pale, readable silhouette per supported type. Use the shapes from row 62 as references. Keep the canvas transparent and the symbol centered. A type without one uses its artifact art. |
 | 163 | ~~Dilemma indicator~~ | `LoaArt/commission/dilemma.png` | 32 × 32 RGBA, shown at 16 × 16 | A sealed letter on a small dark disc, overlaid at the tracker's upper-left edge. Keep clearance from the center symbol. |
 
 Commission requests use the right column of the Artifacts tab. Each card is 560 × 158 and uses the existing artifact type art at 56 × 56. The Artifacts tab's 20 × 20 request count uses existing Gauntlet sprites. All nine artifact types have expedition silhouettes for the existing 44 × 44 tracker slot. The dilemma window uses these full-bleed backgrounds and falls back to `LoaArt/event/default.png` when their PNGs are missing. Leave the lower-left and lower-right figure strips quiet for the hero tableaux. The returned artifact uses row 62. The map marker's entrance animates its existing art.
@@ -451,7 +453,7 @@ Commission requests use the right column of the Artifacts tab. Each card is 560 
 | 165 | ~~A Broker's Price~~ | `LoaArt/event/commission_bargain.png` | 760 × 760 | A broker's study with shelves of ledgers and an open register on a desk in the middle distance. |
 | 166 | ~~The Last Lead~~ | `LoaArt/event/commission_cache.png` | 760 × 760 | An old stone cache near a wooded trail, with a pack and digging tools beside the entrance. |
 
-~~The Expedition Returns background~~ is `LoaArt/event/commission_return.png` at 760 × 760. The existing rarity medallion from row 62 is drawn at 256 × 256 over the quiet centre of the right-hand panel. The item details and choices sit in the left-hand panel.
+~~The Expedition Returns background~~ is `LoaArt/event/commission_return.png` at 760 × 760. The artifact's medallion from row 62, with its rarity ring, is drawn at 256 × 256 over the quiet centre of the right-hand panel. The item details and choices sit in the left-hand panel.
 
 ## Varek's longer story
 

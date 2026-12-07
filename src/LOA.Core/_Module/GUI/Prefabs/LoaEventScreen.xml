@@ -29,6 +29,8 @@
                   <Children>
                     <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1Brush" />
                     <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="256" SuggestedHeight="256" HorizontalAlignment="Center" VerticalAlignment="Center" ImagePath="@PreviewArtPath" />
+                    <!-- Rarity ring over LOA's shared type art. Common artifacts, and art drawn for one artifact, have none. -->
+                    <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="256" SuggestedHeight="256" HorizontalAlignment="Center" VerticalAlignment="Center" ImagePath="@PreviewRingPath" IsVisible="@HasPreviewRing" />
                   </Children>
                 </Widget>
 

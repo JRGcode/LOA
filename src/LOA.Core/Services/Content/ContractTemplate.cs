@@ -252,7 +252,7 @@ namespace LOA.Services.Content
 
         /// <summary>
         /// The PNG of its map icon's work symbol, a path under the Modules folder without ".png", such as
-        /// "LOA/LoaArt/contracts/supply_run", or null for its type's default.
+        /// "LOA/LoaArt/contracts/bounty_hunt", or null for its type's default.
         /// </summary>
         public string? Art { get; internal set; }
 

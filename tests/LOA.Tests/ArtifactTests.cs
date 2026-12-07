@@ -738,6 +738,43 @@ namespace LOA.Tests
             Assert.Empty(service.ArtOf(standard));
         }
 
+        [Theory]
+        [InlineData("a:helm_common", "LOA/LoaArt/artifact/helm", null)]
+        [InlineData("a:helm_masterwork", "LOA/LoaArt/artifact/helm", "LOA/LoaArt/artifact/frame/masterwork")]
+        [InlineData("a:helm_famed", "LOA/LoaArt/artifact/helm", "LOA/LoaArt/artifact/frame/famed")]
+        [InlineData("a:helm_illustrious", "LOA/LoaArt/artifact/helm", "LOA/LoaArt/artifact/frame/illustrious")]
+        [InlineData("a:helm_famed", ArtifactService.DefaultArt, "LOA/LoaArt/artifact/frame/famed")]
+        [InlineData("a:helm_famed", "LOA/LoaArt/artifact/helm_famed", null)]
+        [InlineData("a:wolf_helm", "LOA/LoaArt/artifact/unique/wolf", null)]
+        [InlineData("a:wolf_helm", "LOA/LoaArt/artifact/helm", "LOA/LoaArt/artifact/frame/famed")]
+        public void LoasSharedTypeArtGetsARingForItsRarity(string template, string shown, string? ring)
+        {
+            _set = Use(Content.Replace("T/art/helm", "LOA/LoaArt/artifact/helm"));
+            var service = Service();
+            var artifact = Grant(service, template);
+
+            Assert.Equal(ring, service.RingOf(artifact, shown));
+        }
+
+        [Fact]
+        public void APacksOwnTypeArtGetsNoRing()
+        {
+            var service = Service();
+            var artifact = Grant(service, "a:helm_famed");
+
+            Assert.Null(service.RingOf(artifact, "T/art/helm"));
+        }
+
+        [Fact]
+        public void EveryRarityAboveCommonShipsARing()
+        {
+            var folder = Path.Combine(ShippedContent.LoaPack, "..", "..", "..", "LOA.Core", "_Module", "LoaArt", "artifact", "frame");
+            foreach (var rarity in new[] { ArtifactRarity.Masterwork, ArtifactRarity.Famed, ArtifactRarity.Illustrious })
+            {
+                Assert.True(File.Exists(Path.Combine(folder, ArtifactService.RarityId(rarity) + ".png")), rarity.ToString());
+            }
+        }
+
         // Saving
 
         [Fact]

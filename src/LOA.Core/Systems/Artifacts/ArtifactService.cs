@@ -188,10 +188,17 @@ namespace LOA.Systems.Artifacts
         /// <summary>Batch 4 note 3: a unique's own story from its <c>story=</c> attribute, shown under when it was found. Null when it has none.</summary>
         public string? StoryOf(ArtifactInstance artifact) => FindTemplate(artifact.TemplateId)?.Story;
 
+        /// <summary>The art shown when nothing better exists.</summary>
+        public const string DefaultArt = OwnArt + "default";
+
+        /// <summary>LOA's own artifact art. Its rarity rings are in <c>frame/</c>.</summary>
+        private const string OwnArt = "LOA/LoaArt/artifact/";
+
         /// <summary>
         /// The art to try for it, best first; the screen shows the first file that exists, else its default.
-        /// An artifact's own <c>art=</c> comes first (a unique's portrait). Then its type's art for its rarity,
-        /// <c>&lt;type art&gt;_&lt;rarity&gt;</c> (for example <c>LOA/LoaArt/artifact/helm_famed</c>), then the type's art.
+        /// An artifact's own <c>art=</c> comes first (a unique's portrait), then its <c>fallbackArt=</c>. Then its
+        /// type's art for its rarity, <c>&lt;type art&gt;_&lt;rarity&gt;</c>, which a content pack may supply, then
+        /// the type's art. LOA ships one picture per type and draws the rarity as a ring over it (<see cref="RingOf"/>).
         /// </summary>
         public IReadOnlyList<string> ArtOf(ArtifactInstance artifact)
         {
@@ -215,6 +222,24 @@ namespace LOA.Systems.Artifacts
             }
 
             return list;
+        }
+
+        /// <summary>
+        /// The rarity ring drawn over <paramref name="shownArt"/>, the art the screen shows for it, or null for none.
+        /// LOA's type pictures and its default serve every rarity, so the ring tells a famed helm from a common one.
+        /// A common artifact gets none, and nor does art drawn for one artifact or a pack's own art, which carry their
+        /// own frames.
+        /// </summary>
+        public string? RingOf(ArtifactInstance artifact, string shownArt)
+        {
+            if (artifact.Rarity == ArtifactRarity.Common || !shownArt.StartsWith(OwnArt, StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            return shownArt == DefaultArt || shownArt == FindType(artifact.TypeId)?.Art
+                ? OwnArt + "frame/" + RarityId(artifact.Rarity)
+                : null;
         }
 
         /// <summary>The rarity's id as content writes it: common, masterwork, famed or illustrious.</summary>

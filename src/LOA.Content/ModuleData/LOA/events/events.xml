@@ -15,7 +15,7 @@
 
   <!-- ==================== Travel danger (6) ==================== -->
 
-  <Event id="loa:washed_out_ford" art="LOA/LoaArt/event/washed_out_ford" trigger="daily" category="loa:travel" weight="10" cooldownDays="40"
+  <Event id="loa:washed_out_ford" art="LOA/LoaArt/event/washed_out_ford" fallbackArt="LOA/LoaArt/event/scene/river_ford" trigger="daily" category="loa:travel" weight="10" cooldownDays="40"
          title="{=loa_washed_out_ford_title}A Washed-Out Ford"
          text="{=loa_washed_out_ford_text}Days of rain have swollen the river. The ford your guide swore by is now a brown torrent, and the bridge is half a day upstream." figures="player">
     <ShowIf>
@@ -52,7 +52,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:snowbound_pass" art="LOA/LoaArt/event/snowbound_pass" trigger="daily" category="loa:travel" weight="8" cooldownDays="60"
+  <Event id="loa:snowbound_pass" art="LOA/LoaArt/event/snowbound_pass" fallbackArt="LOA/LoaArt/event/scene/mountain_pass" trigger="daily" category="loa:travel" weight="8" cooldownDays="60"
          title="{=loa_snowbound_pass_title}Snow in the Pass"
          text="{=loa_snowbound_pass_text}Overnight the snow came down thick and silent. By dawn the track ahead is buried to the knee, and the men stamp their feet around dying fires." figures="player">
     <ShowIf>
@@ -85,7 +85,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:sandstorm" art="LOA/LoaArt/event/sandstorm" trigger="daily" category="loa:travel" weight="8" cooldownDays="60"
+  <Event id="loa:sandstorm" art="LOA/LoaArt/event/sandstorm" fallbackArt="LOA/LoaArt/event/scene/desert" trigger="daily" category="loa:travel" weight="8" cooldownDays="60"
          title="{=loa_sandstorm_title}The Wall of Sand"
          text="{=loa_sandstorm_text}A brown wall rises on the horizon and swallows the sun. Your scouts ride back with their faces wrapped. It will be on you within the hour." figures="player">
     <ShowIf>
@@ -111,7 +111,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:roadside_ambush" setting="calradia" art="LOA/LoaArt/event/roadside_ambush" trigger="daily" category="loa:travel" weight="6" cooldownDays="45"
+  <Event id="loa:roadside_ambush" setting="calradia" art="LOA/LoaArt/event/roadside_ambush" fallbackArt="LOA/LoaArt/event/scene/road_danger" trigger="daily" category="loa:travel" weight="6" cooldownDays="45"
          title="{=loa_roadside_ambush_title}Too Quiet a Road"
          text="{=loa_roadside_ambush_text}The birds have stopped singing. Your outriders spot fresh hoofprints leading off the road into the trees, and a glint of steel where no steel should be." figures="player">
     <ShowIf>
@@ -145,7 +145,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:spoiled_stores" art="LOA/LoaArt/event/spoiled_stores" trigger="provisions_low" category="loa:travel" weight="10" cooldownDays="30"
+  <Event id="loa:spoiled_stores" art="LOA/LoaArt/event/spoiled_stores" fallbackArt="LOA/LoaArt/event/scene/stores" trigger="provisions_low" category="loa:travel" weight="10" cooldownDays="30"
          title="{=loa_spoiled_stores_title}Spoiled Stores"
          text="{=loa_spoiled_stores_text}The quartermaster opens the last barrels and steps back from the smell. Weevils in the flour, maggots in the salt pork. What is left will not last long." figures="player">
     <Pose who="player" pose="closed" face="convo_annoyed" />
@@ -168,7 +168,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:lame_horses" art="LOA/LoaArt/event/lame_horses" trigger="daily" category="loa:travel" weight="6" cooldownDays="50"
+  <Event id="loa:lame_horses" art="LOA/LoaArt/event/lame_horses" fallbackArt="LOA/LoaArt/event/scene/horse_lines" trigger="daily" category="loa:travel" weight="6" cooldownDays="50"
          title="{=loa_lame_horses_title}Lame Horses"
          text="{=loa_lame_horses_text}Stones in the road have split hooves and bruised fetlocks. A third of your horses are limping, and the farrier shakes his head." figures="player">
     <ShowIf>
@@ -193,7 +193,7 @@
 
   <!-- ==================== Camp life (6) ==================== -->
 
-  <Event id="loa:stranger_at_camp" art="LOA/LoaArt/event/stranger_at_camp" trigger="daily" setting="calradia" category="loa:camp" weight="5" cooldownDays="120"
+  <Event id="loa:stranger_at_camp" art="LOA/LoaArt/event/stranger_at_camp" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="daily" setting="calradia" category="loa:camp" weight="5" cooldownDays="120"
          title="{=loa_stranger_at_camp_title}A Stranger at the Fire"
          text="{=loa_stranger_at_camp_text}A hooded traveller asks to share your fire. Over the stew, he talks of a Vlandian lord who swore an oath before the gods and broke it for gold. Men died for that broken word, and he says he can prove it." figures="player">
     <ShowIf>
@@ -214,7 +214,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:officers_quarrel" art="LOA/LoaArt/event/officers_quarrel" trigger="daily" category="loa:camp" weight="10" cooldownDays="40" actor="rival"
+  <Event id="loa:officers_quarrel" art="LOA/LoaArt/event/officers_quarrel" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="daily" category="loa:camp" weight="10" cooldownDays="40" actor="rival"
          title="{=loa_officers_quarrel_title}Words Around the Fire"
          text="{=loa_officers_quarrel_text}{RIVAL} and the men around them have been drinking, and someone has said something about cowardice. Knives are out by the time you arrive.">
     <ShowIf><Condition type="men_at_least" value="20" /></ShowIf>
@@ -251,7 +251,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:deserters_caught" art="LOA/LoaArt/event/deserters_caught" trigger="daily" category="loa:camp" weight="8" cooldownDays="45"
+  <Event id="loa:deserters_caught" art="LOA/LoaArt/event/deserters_caught" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="daily" category="loa:camp" weight="8" cooldownDays="45"
          title="{=loa_deserters_caught_title}Caught in the Night"
          text="{=loa_deserters_caught_text}The sentries drag three men before you at dawn. They were caught slipping away with their packs, and with a sack of the company's silver." figures="player">
     <ShowIf><Condition type="men_at_least" value="15" /></ShowIf>
@@ -284,7 +284,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:camp_fever" art="LOA/LoaArt/event/camp_fever" trigger="daily" category="loa:camp" weight="6" cooldownDays="60"
+  <Event id="loa:camp_fever" art="LOA/LoaArt/event/camp_fever" fallbackArt="LOA/LoaArt/event/scene/sickroom" trigger="daily" category="loa:camp" weight="6" cooldownDays="60"
          title="{=loa_camp_fever_title}Fever in the Tents"
          text="{=loa_camp_fever_text}A sweating sickness has started among the men. Five are down already, and the ones nursing them are coughing." figures="player">
     <ShowIf><Condition type="men_at_least" value="20" /></ShowIf>
@@ -314,7 +314,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:camp_wrestling" art="LOA/LoaArt/event/camp_wrestling" trigger="daily" category="loa:camp" weight="10" cooldownDays="30"
+  <Event id="loa:camp_wrestling" art="LOA/LoaArt/event/camp_wrestling" fallbackArt="LOA/LoaArt/event/scene/camp_day" trigger="daily" category="loa:camp" weight="10" cooldownDays="30"
          title="{=loa_camp_wrestling_title}A Challenge in the Ring"
          text="{=loa_camp_wrestling_text}The men have marked out a ring in the dirt and are betting on bouts. Now they are chanting your name. The company champion, stripped to the waist, waits for you in the middle." figures="player">
     <ShowIf><Condition type="men_at_least" value="10" /></ShowIf>
@@ -361,7 +361,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:follower_request" art="LOA/LoaArt/event/follower_request" trigger="daily" category="loa:camp" weight="8" cooldownDays="50" actor="follower"
+  <Event id="loa:follower_request" art="LOA/LoaArt/event/follower_request" fallbackArt="LOA/LoaArt/event/scene/camp_day" trigger="daily" category="loa:camp" weight="8" cooldownDays="50" actor="follower"
          title="{=loa_follower_request_title}A Favour Asked"
          text="{=loa_follower_request_text}{FOLLOWER} comes to you privately. Their family's village is on the brink, they say. A loan, a small one, would see them through the winter.">
     <Scope name="follower" pick="companion" />
@@ -392,7 +392,7 @@
 
   <!-- ==================== Artifact (3) ==================== -->
 
-  <Event id="loa:artifact_old_owner" art="LOA/LoaArt/event/artifact_old_owner" trigger="settlement_entered" category="loa:artifact" weight="10" cooldownDays="90"
+  <Event id="loa:artifact_old_owner" art="LOA/LoaArt/event/artifact_old_owner" fallbackArt="LOA/LoaArt/event/scene/market" trigger="settlement_entered" category="loa:artifact" weight="10" cooldownDays="90"
          title="{=loa_artifact_old_owner_title}A Name on the Blade"
          text="{=loa_artifact_old_owner_text}An old soldier in the market stops dead at the sight of your gear. He knew the one who carried it before you, he says, and he tells you how they died. It is a good story, and a better one for the telling." figures="player">
     <ShowIf>
@@ -414,7 +414,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:artifact_rival_claim" art="LOA/LoaArt/event/artifact_rival_claim" trigger="settlement_entered" category="loa:artifact" weight="6" cooldownDays="120" actor="claimant"
+  <Event id="loa:artifact_rival_claim" art="LOA/LoaArt/event/artifact_rival_claim" fallbackArt="LOA/LoaArt/event/scene/market" trigger="settlement_entered" category="loa:artifact" weight="6" cooldownDays="120" actor="claimant"
          title="{=loa_artifact_rival_claim_title}A Claim on Your Gear"
          text="{=loa_artifact_rival_claim_text}{CLAIMANT} confronts you in the street before a crowd. The famed piece you carry was stolen from their family, they say, and they want it back, or satisfaction.">
     <ShowIf>
@@ -452,7 +452,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:wandering_smith" art="LOA/LoaArt/event/wandering_smith" trigger="daily" category="loa:artifact" weight="6" cooldownDays="90"
+  <Event id="loa:wandering_smith" art="LOA/LoaArt/event/wandering_smith" fallbackArt="LOA/LoaArt/event/scene/workbench" trigger="daily" category="loa:artifact" weight="6" cooldownDays="90"
          title="{=loa_wandering_smith_title}The Wandering Smith"
          text="{=loa_wandering_smith_text}A travelling smith with a donkey and a portable forge asks to camp with you. Over supper he looks at your gear with a professional eye, and offers to fix what he can." figures="player">
     <ShowIf>
@@ -481,7 +481,7 @@
 
   <!-- ==================== Opportunity (5) ==================== -->
 
-  <Event id="loa:merchant_in_need" art="LOA/LoaArt/event/merchant_in_need" trigger="daily" category="loa:opportunity" weight="10" cooldownDays="40"
+  <Event id="loa:merchant_in_need" art="LOA/LoaArt/event/merchant_in_need" fallbackArt="LOA/LoaArt/event/scene/road" trigger="daily" category="loa:opportunity" weight="10" cooldownDays="40"
          title="{=loa_merchant_in_need_title}A Merchant in Need"
          text="{=loa_merchant_in_need_text}A merchant's cart has lost a wheel by the roadside, and his guards have run off. He offers good silver if you'll see him to the next town, or at least help him mend it." figures="player">
     <ShowIf>
@@ -511,7 +511,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:tavern_gambler" art="LOA/LoaArt/event/tavern_gambler" trigger="settlement_entered" category="loa:opportunity" weight="10" cooldownDays="30"
+  <Event id="loa:tavern_gambler" art="LOA/LoaArt/event/tavern_gambler" fallbackArt="LOA/LoaArt/event/scene/tavern" trigger="settlement_entered" category="loa:opportunity" weight="10" cooldownDays="30"
          title="{=loa_tavern_gambler_title}Dice in the Tavern"
          text="{=loa_tavern_gambler_text}A sharp-eyed gambler is cleaning out every table in the tavern. He looks up as you come in and rattles the dice. A game, captain? Five hundred a throw." figures="player">
     <ShowIf><Condition type="in_settlement" kind="town" /></ShowIf>
@@ -540,7 +540,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:refugees_on_road" art="LOA/LoaArt/event/refugees_on_road" trigger="daily" category="loa:opportunity" weight="8" cooldownDays="45"
+  <Event id="loa:refugees_on_road" art="LOA/LoaArt/event/refugees_on_road" fallbackArt="LOA/LoaArt/event/scene/road" trigger="daily" category="loa:opportunity" weight="8" cooldownDays="45"
          title="{=loa_refugees_on_road_title}Refugees on the Road"
          text="{=loa_refugees_on_road_text}A column of families pushes past, carts piled high with what they could carry. Raiders burned their village, they say. A few of the young men look at your company with hungry eyes." figures="player">
     <ShowIf>
@@ -567,7 +567,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:battlefield_spoils" art="LOA/LoaArt/event/battlefield_spoils" trigger="battle_won" category="loa:opportunity" weight="10" cooldownDays="20"
+  <Event id="loa:battlefield_spoils" art="LOA/LoaArt/event/battlefield_spoils" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" trigger="battle_won" category="loa:opportunity" weight="10" cooldownDays="20"
          title="{=loa_battlefield_spoils_title}Picking the Field"
          text="{=loa_battlefield_spoils_text}The fighting is done. Your men move across the field, turning over the dead. One of them calls out: a fallen enemy captain still wears a heavy purse and a fine signet ring." figures="player">
     <Pose who="player" pose="warrior" face="convo_stern" />
@@ -596,7 +596,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:contract_bonus" art="LOA/LoaArt/event/contract_bonus" trigger="settlement_entered" category="loa:opportunity" weight="4" cooldownDays="30"
+  <Event id="loa:contract_bonus" art="LOA/LoaArt/event/contract_bonus" fallbackArt="LOA/LoaArt/event/scene/payment" trigger="settlement_entered" category="loa:opportunity" weight="4" cooldownDays="30"
          title="{=loa_contract_bonus_title}A Grateful Patron"
          text="{=loa_contract_bonus_text}Word of your work has spread. A messenger finds you with a sealed letter from a minor noble who heard of the job and would like to hire you, if your price is fair." figures="player">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>
@@ -621,7 +621,7 @@
 
   <!-- ==================== The Oathbreaker's Debt: the chain's own events (chains/chains.xml) ==================== -->
 
-  <Event id="loa:ob_witness_talk" art="LOA/LoaArt/event/ob_witness_talk" trigger="followup" setting="calradia" category="loa:story"
+  <Event id="loa:ob_witness_talk" art="LOA/LoaArt/event/ob_witness_talk" fallbackArt="LOA/LoaArt/event/scene/tavern" trigger="followup" setting="calradia" category="loa:story"
          title="{=loa_ob_witness_talk_title}The Witness"
          text="{=loa_ob_witness_talk_text}{WITNESS} goes pale at the name {OATHBREAKER}. Yes, they were there. They saw the oath sworn on the altar stone, and three days later they saw the gold change hands. They have kept quiet for years. Speaking now could cost them everything." figures="player">
     <Pose who="player" pose="confident" face="convo_thinking" />
@@ -647,7 +647,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:ob_confrontation" art="LOA/LoaArt/event/ob_confrontation" trigger="followup" setting="calradia" category="loa:story"
+  <Event id="loa:ob_confrontation" art="LOA/LoaArt/event/ob_confrontation" fallbackArt="LOA/LoaArt/event/scene/lords_hall" trigger="followup" setting="calradia" category="loa:story"
          title="{=loa_ob_confrontation_title}The Debt Called In"
          text="{=loa_ob_confrontation_text}You tell {OATHBREAKER} what you know: the oath, the gold, the men who died. The lord's face gives nothing away, but the hand on the cup is white at the knuckles. 'And what,' they ask quietly, 'do you want for this?'" figures="player">
     <Pose who="player" pose="warrior" face="convo_very_stern" />
@@ -667,7 +667,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:ob_payment" art="LOA/LoaArt/event/ob_payment" trigger="followup" setting="calradia" category="loa:story"
+  <Event id="loa:ob_payment" art="LOA/LoaArt/event/ob_payment" fallbackArt="LOA/LoaArt/event/scene/payment" trigger="followup" setting="calradia" category="loa:story"
          title="{=loa_ob_payment_title}A Purse in the Dark"
          text="{=loa_ob_payment_text}A rider meets you at the edge of camp after nightfall, hood up, and drops a heavy purse at your feet. 'From {OATHBREAKER},' he says. 'With the message that this is the last of it.'" figures="player">
     <Pose who="player" pose="hip" face="convo_pondering" />

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
-  <Event id="loa:road_sword_offer" art="LOA/LoaArt/event/road_sword_offer" fallbackArt="LOA/LoaArt/event/merchant_in_need" figures="player"
+  <Event id="loa:road_sword_offer" art="LOA/LoaArt/event/road_sword_offer" fallbackArt="LOA/LoaArt/event/scene/tavern" figures="player"
          trigger="town_wait" category="loa:opportunity" weight="8" cooldownDays="90"
          title="{=loa_road_sword_offer_title}A Sword for the Road"
          text="{=loa_road_sword_offer_text}A rich merchant waits for you at the inn. He has heard what you can do at a forge. His son is setting out with a company of his own, and the merchant wants to send him off with a sword worth handing down. He will judge the work before he puts any money on the table.">
@@ -28,7 +28,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:road_sword_blade" art="LOA/LoaArt/event/road_sword_blade" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+  <Event id="loa:road_sword_blade" art="LOA/LoaArt/event/road_sword_blade" fallbackArt="LOA/LoaArt/event/scene/workbench" figures="player"
          trigger="followup" category="loa:story" waitForSettlement="town"
          title="{=loa_road_sword_blade_title}The Blade"
          text="{=loa_road_sword_blade_text}On the bench are three steel billets and three chalk outlines. The merchant's son has drawn the longest blade all the way to the edge of the board. You need to leave room for a tang.">
@@ -60,7 +60,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:road_sword_guard" art="LOA/LoaArt/event/road_sword_guard" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+  <Event id="loa:road_sword_guard" art="LOA/LoaArt/event/road_sword_guard" fallbackArt="LOA/LoaArt/event/scene/workbench" figures="player"
          trigger="followup" category="loa:story" waitForSettlement="town"
          title="{=loa_road_sword_guard_title}The Guard"
          text="{=loa_road_sword_guard_text}The blade is ready for its guard. A simple cross would keep the hand clear of the edge. The merchant's pattern book shows two more demanding shapes.">
@@ -92,7 +92,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:road_sword_grip" art="LOA/LoaArt/event/road_sword_grip" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+  <Event id="loa:road_sword_grip" art="LOA/LoaArt/event/road_sword_grip" fallbackArt="LOA/LoaArt/event/scene/workbench" figures="player"
          trigger="followup" category="loa:story" waitForSettlement="town"
          title="{=loa_road_sword_grip_title}The Grip"
          text="{=loa_road_sword_grip_text}The son stops by to place his hand around the bare tang. He asks for a grip he can hold with wet gloves. You lay the three materials out for him to feel.">
@@ -124,7 +124,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:road_sword_pommel" art="LOA/LoaArt/event/road_sword_pommel" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+  <Event id="loa:road_sword_pommel" art="LOA/LoaArt/event/road_sword_pommel" fallbackArt="LOA/LoaArt/event/scene/workbench" figures="player"
          trigger="followup" category="loa:story" waitForSettlement="town"
          title="{=loa_road_sword_pommel_title}The Pommel"
          text="{=loa_road_sword_pommel_text}You have left the end of the tang bare for the pommel. Small changes of weight matter here. A plain shape is easy to adjust, while a fine finish gives you very little room to correct a mistake.">
@@ -156,7 +156,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:road_sword_appraisal" art="LOA/LoaArt/event/road_sword_appraisal" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+  <Event id="loa:road_sword_appraisal" art="LOA/LoaArt/event/road_sword_appraisal" fallbackArt="LOA/LoaArt/event/scene/workbench" figures="player"
          trigger="followup" category="loa:story" waitForSettlement="town"
          title="{=loa_road_sword_appraisal_title}What the Sword Is Worth"
          text="{=loa_road_sword_appraisal_text}The merchant turns the finished sword over in his hands. His son holds the scabbard and waits for him to speak. The merchant looks at the line of the blade, tests the fit of each part, and decides whether he will put his money down.">

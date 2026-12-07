@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
-  <Event id="loa:vlandian_winches" art="LOA/LoaArt/event/vlandian_winches" fallbackArt="LOA/LoaArt/event/morning_drill" figures="player" setting="calradia"
+  <Event id="loa:vlandian_winches" art="LOA/LoaArt/event/vlandian_winches" fallbackArt="LOA/LoaArt/event/scene/drill_yard" figures="player" setting="calradia"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_vlandian_winches_title}The Bent Crank"
          text="{=loa_vlandian_winches_text}A Vlandian crossbow crew has built a winch large enough to lift its heaviest pavise, but the crank folds whenever the line goes taut. They ask which part of the arrangement you would trust with your fingers.">
@@ -38,7 +38,7 @@
     <Option id="pass" text="{=loa_vlandian_winches_pass}Leave it to the people already there." />
   </Event>
 
-  <Event id="loa:battanian_ash_branch" art="LOA/LoaArt/event/battanian_ash_branch" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player" setting="calradia"
+  <Event id="loa:battanian_ash_branch" art="LOA/LoaArt/event/battanian_ash_branch" fallbackArt="LOA/LoaArt/event/scene/camp_day" figures="player" setting="calradia"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_battanian_ash_branch_title}A Bow from Living Ash"
          text="{=loa_battanian_ash_branch_text}Two Battanian hands bring in a length of green ash and argue over whether it can be bent to a bow. The fire is going cold and the last straight billets are already spoken for.">
@@ -77,7 +77,7 @@
     <Option id="pass" text="{=loa_battanian_ash_branch_pass}Leave it to the people already there." />
   </Event>
 
-  <Event id="loa:sturgian_river_doors" art="LOA/LoaArt/event/sturgian_river_doors" fallbackArt="LOA/LoaArt/event/snowbound_pass" figures="player" setting="calradia"
+  <Event id="loa:sturgian_river_doors" art="LOA/LoaArt/event/sturgian_river_doors" fallbackArt="LOA/LoaArt/event/scene/river_ford" figures="player" setting="calradia"
          trigger="daily" category="loa:travel" weight="7" cooldownDays="45"
          title="{=loa_sturgian_river_doors_title}Doors across the Ice"
          text="{=loa_sturgian_river_doors_text}A Sturgian drover unhinges two doors from an empty wayhouse. The lads want to drag a hurt packer over the frozen stream before the light goes.">
@@ -118,7 +118,7 @@
     <Option id="pass" text="{=loa_sturgian_river_doors_pass}Leave it to the people already there." />
   </Event>
 
-  <Event id="loa:khuzait_remount_line" art="LOA/LoaArt/event/khuzait_remount_line" fallbackArt="LOA/LoaArt/event/roadside_ambush" figures="player" setting="calradia"
+  <Event id="loa:khuzait_remount_line" art="LOA/LoaArt/event/khuzait_remount_line" fallbackArt="LOA/LoaArt/event/scene/horse_lines" figures="player" setting="calradia"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_khuzait_remount_line_title}The Remount Line"
          text="{=loa_khuzait_remount_line_text}A Khuzait rider points out three horses nobody will take. Each has a different bad habit. Your outriders say they can work with any of them if you decide how to begin.">
@@ -158,7 +158,7 @@
     <Option id="pass" text="{=loa_khuzait_remount_line_pass}Leave it to the people already there." />
   </Event>
 
-  <Event id="loa:aserai_cistern" art="LOA/LoaArt/event/aserai_cistern" fallbackArt="LOA/LoaArt/event/sandstorm" figures="player" setting="calradia"
+  <Event id="loa:aserai_cistern" art="LOA/LoaArt/event/aserai_cistern" fallbackArt="LOA/LoaArt/event/town_aserai" figures="player" setting="calradia"
          trigger="daily" category="loa:travel" weight="7" cooldownDays="45"
          title="{=loa_aserai_cistern_title}The Cistern Cup"
          text="{=loa_aserai_cistern_text}An Aserai well keeper finds your party at an old cistern. The chain has fallen in, and no one can agree whether the cup is still attached. Water is moving at the bottom.">
@@ -198,7 +198,7 @@
     <Option id="pass" text="{=loa_aserai_cistern_pass}Leave it to the people already there." />
   </Event>
 
-  <Event id="loa:imperial_watch" art="LOA/LoaArt/event/imperial_watch" fallbackArt="LOA/LoaArt/event/contract_challenge_battle" figures="player" setting="calradia"
+  <Event id="loa:imperial_watch" art="LOA/LoaArt/event/imperial_watch" fallbackArt="LOA/LoaArt/event/scene/walls_and_gate" figures="player" setting="calradia"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_imperial_watch_title}The Last Watch Bell"
          text="{=loa_imperial_watch_text}A retired Imperial corporal carries the bell from an abandoned watch post. He wants to know if your company remembers how to hold a gate without leaving its own flanks open.">
@@ -238,7 +238,7 @@
     <Option id="pass" text="{=loa_imperial_watch_pass}Leave it to the people already there." />
   </Event>
 
-  <Event id="loa:nord_shield_wall" art="LOA/LoaArt/event/nord_shield_wall" fallbackArt="LOA/LoaArt/event/morning_drill" figures="player" setting="calradia"
+  <Event id="loa:nord_shield_wall" art="LOA/LoaArt/event/nord_shield_wall" fallbackArt="LOA/LoaArt/event/scene/campfire_night" figures="player" setting="calradia"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_nord_shield_wall_title}The Skald's Wager"
          text="{=loa_nord_shield_wall_text}A grey Nord skald shares your fire for the price of a cup. Before the night is out she wagers that your company could not hold a shield wall against her two nephews and a barrel of ale.">
@@ -279,7 +279,7 @@
     <Option id="pass" text="{=loa_nord_shield_wall_pass}Leave it to the people already there." />
   </Event>
 
-  <Event id="loa:bent_tang" art="LOA/LoaArt/event/bent_tang" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+  <Event id="loa:bent_tang" art="LOA/LoaArt/event/bent_tang" fallbackArt="LOA/LoaArt/event/scene/workbench" figures="player"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_bent_tang_title}A Bent Tang"
          text="{=loa_bent_tang_text}A guard brings you a sword that turns in the hand. Its tang has bent inside the grip, and the armourer is about to hammer it straight over the cooking fire.">
@@ -317,7 +317,7 @@
     <Option id="pass" text="{=loa_bent_tang_pass}Leave it to the people already there." />
   </Event>
 
-  <Event id="loa:reeds_targets" art="LOA/LoaArt/event/reeds_targets" fallbackArt="LOA/LoaArt/event/washed_out_ford" figures="player"
+  <Event id="loa:reeds_targets" art="LOA/LoaArt/event/reeds_targets" fallbackArt="LOA/LoaArt/event/scene/river_ford" figures="player"
          trigger="daily" category="loa:travel" weight="7" cooldownDays="45"
          title="{=loa_reeds_targets_title}Marks in the Reeds"
          text="{=loa_reeds_targets_text}A squall has moved the reed beds over the practice marks. A few hands want a shoot before you break camp. All they can see now are wet stems and the piece of white cloth they tied to each target.">
@@ -356,7 +356,7 @@
     <Option id="pass" text="{=loa_reeds_targets_pass}Leave it to the people already there." />
   </Event>
 
-  <Event id="loa:quarantine_house" art="LOA/LoaArt/event/quarantine_house" fallbackArt="LOA/LoaArt/event/camp_fever" figures="player"
+  <Event id="loa:quarantine_house" art="LOA/LoaArt/event/quarantine_house" fallbackArt="LOA/LoaArt/event/scene/sickroom" figures="player"
          trigger="settlement_entered" category="loa:opportunity" weight="7" cooldownDays="45"
          title="{=loa_quarantine_house_title}The House with the Closed Shutters"
          text="{=loa_quarantine_house_text}A cook swears the cough behind a shutter is the same one that went through your camp last winter. A worried steward asks for help with food and linen before the watch gets involved.">
@@ -394,7 +394,7 @@
     <Option id="pass" text="{=loa_quarantine_house_pass}Leave it to the people already there." />
   </Event>
 
-  <Event id="loa:wounded_team" art="LOA/LoaArt/event/wounded_team" fallbackArt="LOA/LoaArt/event/battlefield_spoils" figures="player"
+  <Event id="loa:wounded_team" art="LOA/LoaArt/event/wounded_team" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" figures="player"
          trigger="battle_won" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_wounded_team_title}A Litter under Fire"
          text="{=loa_wounded_team_text}The fighting has moved on, but a teamster lies behind a loose horse and a half-loaded cart. You can have the horse turned, the litter carried, or the wound dressed where the teamster fell.">
@@ -433,7 +433,7 @@
     <Option id="pass" text="{=loa_wounded_team_pass}Leave it to the people already there." />
   </Event>
 
-  <Event id="loa:shield_files" art="LOA/LoaArt/event/shield_files" fallbackArt="LOA/LoaArt/event/morning_drill" figures="player"
+  <Event id="loa:shield_files" art="LOA/LoaArt/event/shield_files" fallbackArt="LOA/LoaArt/event/scene/drill_yard" figures="player"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_shield_files_title}The Second File"
          text="{=loa_shield_files_text}The shield drill keeps stopping at the same turn. The front file moves too early and the crossbows behind it see nothing but the backs of their own men.">
@@ -472,7 +472,7 @@
     <Option id="pass" text="{=loa_shield_files_pass}Leave it to the people already there." />
   </Event>
 
-  <Event id="loa:stone_in_harness" art="LOA/LoaArt/event/stone_in_harness" fallbackArt="LOA/LoaArt/event/lame_horses" figures="player"
+  <Event id="loa:stone_in_harness" art="LOA/LoaArt/event/stone_in_harness" fallbackArt="LOA/LoaArt/event/scene/road" figures="player"
          trigger="daily" category="loa:travel" weight="7" cooldownDays="45"
          title="{=loa_stone_in_harness_title}The Stone in the Harness"
          text="{=loa_stone_in_harness_text}A small stone has cut through a cart's harness where the leather rubs. The cart has stopped on a slope with the off-side wheel swinging over a rut.">

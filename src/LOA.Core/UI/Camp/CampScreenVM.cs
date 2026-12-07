@@ -55,7 +55,7 @@ namespace LOA.UI.Camp
         public const string DefaultAttachment = "LOA/LoaArt/attachment/default";
         public const string DefaultOfficer = "LOA/LoaArt/officer/default";
         public const string TabArtifacts = "LOA/LoaArt/ui/tab_artifacts";
-        public const string DefaultArtifact = "LOA/LoaArt/artifact/default";
+        public const string DefaultArtifact = LOA.Systems.Artifacts.ArtifactService.DefaultArt;
         public const string TabDecisions = "LOA/LoaArt/ui/tab_decisions";
         public const string TabStories = "LOA/LoaArt/ui/tab_stories";
         public const string TabIntrigue = "LOA/LoaArt/ui/tab_intrigue";
@@ -63,8 +63,8 @@ namespace LOA.UI.Camp
         public const string DefaultDecision = "LOA/LoaArt/decision/default";
 
         /// <summary>
-        /// An artifact's art: its own, else its type's for its rarity, else its type's, else the default for its
-        /// rarity, else the default. The first whose file exists wins.
+        /// An artifact's art: the first of <see cref="LOA.Systems.Artifacts.ArtifactService.ArtOf"/> whose file
+        /// exists, else the default.
         /// </summary>
         public static string Of(LOA.Systems.Artifacts.ArtifactInstance artifact, LOA.Systems.Artifacts.ArtifactService service)
         {
@@ -76,9 +76,12 @@ namespace LOA.UI.Camp
                 }
             }
 
-            var byRarity = DefaultArtifact + "_" + LOA.Systems.Artifacts.ArtifactService.RarityId(artifact.Rarity);
-            return LoaArtCache.Exists(byRarity) ? byRarity : DefaultArtifact;
+            return DefaultArtifact;
         }
+
+        /// <summary>The rarity ring to draw over <paramref name="art"/>, or empty for none.</summary>
+        public static string RingOf(LOA.Systems.Artifacts.ArtifactInstance artifact, LOA.Systems.Artifacts.ArtifactService service, string art) =>
+            service.RingOf(artifact, art) is string ring && LoaArtCache.Exists(ring) ? ring : string.Empty;
 
         /// <summary>A decision's art, else its icon, else the default, whichever file exists first.</summary>
         public static string Of(LOA.Services.Content.DecisionTemplate decision)

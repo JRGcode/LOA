@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
-  <Event id="loa:decision_practice_at_arms" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_practice_at_arms" fallbackArt="LOA/LoaArt/event/camp_wrestling"
+  <Event id="loa:decision_practice_at_arms" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_practice_at_arms" fallbackArt="LOA/LoaArt/event/scene/drill_yard"
          title="{=loa_decision_event_practice_at_arms_title}A Blunted Blade"
          text="{=loa_decision_event_practice_at_arms_text}The quartermaster buys an hour of the company's best swordsman's time. He pitches you a blunted blade, then points at the muddy end of the yard.">
     <Pose who="player" pose="normal" face="convo_pondering" />
@@ -26,7 +26,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:decision_survey_old_roads" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_survey_old_roads" fallbackArt="LOA/LoaArt/event/washed_out_ford"
+  <Event id="loa:decision_survey_old_roads" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_survey_old_roads" fallbackArt="LOA/LoaArt/event/scene/road"
          title="{=loa_decision_event_survey_old_roads_title}The Last Milestone"
          text="{=loa_decision_event_survey_old_roads_text}An old milestone leans above a washed-out cut in the hill. The guides disagree about whether the road once ran along the ridge or beneath it.">
     <Pose who="player" pose="normal" face="convo_pondering" />
@@ -52,7 +52,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:decision_settle_market_dispute" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_settle_market_dispute" fallbackArt="LOA/LoaArt/event/contract_challenge_trade"
+  <Event id="loa:decision_settle_market_dispute" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_settle_market_dispute" fallbackArt="LOA/LoaArt/event/scene/market"
          title="{=loa_decision_event_settle_market_dispute_title}Two Names on the Crate"
          text="{=loa_decision_event_settle_market_dispute_text}The cooper swears the crate is his. The dyer has a receipt just as good. The watchman at the gate is already reaching for his staff.">
     <Pose who="player" pose="normal" face="convo_pondering" />
@@ -78,7 +78,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:decision_lead_vanguard" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_lead_vanguard" fallbackArt="LOA/LoaArt/event/contract_challenge_battle"
+  <Event id="loa:decision_lead_vanguard" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_lead_vanguard" fallbackArt="LOA/LoaArt/event/scene/drill_yard"
          title="{=loa_decision_event_lead_vanguard_title}The First Rank"
          text="{=loa_decision_event_lead_vanguard_text}The sergeants stack shields at the mouth of a narrow lane. The first file through must clear the way before the files behind it lose their footing.">
     <Pose who="player" pose="normal" face="convo_pondering" />
@@ -105,7 +105,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:decision_publish_company_chronicle" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_publish_company_chronicle" fallbackArt="LOA/LoaArt/event/varek_choice"
+  <Event id="loa:decision_publish_company_chronicle" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_publish_company_chronicle" fallbackArt="LOA/LoaArt/event/scene/letter"
          title="{=loa_decision_event_publish_company_chronicle_title}A Book With Two Uses"
          text="{=loa_decision_event_publish_company_chronicle_text}The clerk has drawn routes in the margins of the company chronicle. The first copies will either travel in saddle bags or go to patrons who can read the story aloud at supper.">
     <Pose who="player" pose="normal" face="convo_pondering" />
@@ -132,7 +132,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:decision_convene_patron_council" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_convene_patron_council" fallbackArt="LOA/LoaArt/event/officers_quarrel"
+  <Event id="loa:decision_convene_patron_council" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_convene_patron_council" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          title="{=loa_decision_event_convene_patron_council_title}A Place at the Table"
          text="{=loa_decision_event_convene_patron_council_text}The last patron arrives after dark. You have the room until the lamps burn down, and enough goodwill to persuade the council to back one proposal.">
     <Pose who="player" pose="normal" face="convo_pondering" />

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
   <Event id="loa:wanderer_duel" trigger="settlement_entered" category="loa:opportunity" weight="10" cooldownDays="35"
-         actor="challenger" figures="player" art="LOA/LoaArt/event/wanderer_duel" fallbackArt="LOA/LoaArt/event/camp_wrestling"
+         actor="challenger" figures="player" art="LOA/LoaArt/event/wanderer_duel" fallbackArt="LOA/LoaArt/event/scene/tavern"
          title="{=loa_wanderer_duel_title}Terms at the Tavern"
          text="{=loa_wanderer_duel_text}{CHALLENGER} has been looking for a company to ride with. Name the usual fee, they say, or face them in a friendly contest fought on their terms. Win, and they will take your oath in place of your coin.">
     <ShowIf>
@@ -45,7 +45,7 @@
   </Event>
 
   <Event id="loa:mystery_wares" trigger="daily" category="loa:travel" weight="11" cooldownDays="36"
-         figures="player" art="LOA/LoaArt/event/mystery_wares" fallbackArt="LOA/LoaArt/event/merchant_in_need"
+         figures="player" art="LOA/LoaArt/event/mystery_wares" fallbackArt="LOA/LoaArt/event/scene/road"
          title="{=loa_mystery_wares_title}Wax on Every Box"
          text="{=loa_mystery_wares_text}A hawker overtakes your party at a watering place. Three boxes hang from the mule, all sealed with identical wax. For the same price you may have any one, but the hawker will not break a seal until the money changes hands.">
     <ShowIf>
@@ -73,7 +73,7 @@
   </Event>
 
   <Event id="loa:mountain_missing_companion" trigger="daily" category="loa:travel" weight="12" cooldownDays="42"
-         figures="player" art="LOA/LoaArt/event/mountain_missing_companion" fallbackArt="LOA/LoaArt/event/snowbound_pass"
+         figures="player" art="LOA/LoaArt/event/mountain_missing_companion" fallbackArt="LOA/LoaArt/event/scene/mountain_pass"
          title="{=loa_mountain_missing_companion_title}Search for {MISSING}"
          text="{=loa_mountain_missing_companion_text}At the next halt there is a gap where {MISSING}'s horse should be. Someone saw loose stone come down across the track. Now the cloud has closed over the pass.">
     <ShowIf>

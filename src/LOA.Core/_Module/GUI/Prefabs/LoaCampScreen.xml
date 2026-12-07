@@ -1179,6 +1179,8 @@
                                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="40" SuggestedHeight="40" MarginLeft="120" VerticalAlignment="Center" IsVisible="@HasArtifact">
                                   <Children>
                                     <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@Art" />
+                                    <!-- Rarity ring over LOA's shared type art. Common artifacts, and art drawn for one artifact, have none. -->
+                                    <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@RingArt" IsVisible="@HasRing" />
                                   </Children>
                                 </Widget>
                                 <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" MarginLeft="168" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#8A7E6AFF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsEmpty" />
@@ -1205,6 +1207,8 @@
                                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="40" SuggestedHeight="40" MarginLeft="120" VerticalAlignment="Center" IsVisible="@HasArtifact">
                                   <Children>
                                     <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@Art" />
+                                    <!-- Rarity ring over LOA's shared type art. Common artifacts, and art drawn for one artifact, have none. -->
+                                    <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@RingArt" IsVisible="@HasRing" />
                                   </Children>
                                 </Widget>
                                 <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="210" SuggestedHeight="52" MarginLeft="168" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#8A7E6AFF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsEmpty" />
@@ -1239,6 +1243,8 @@
                                       <Children>
                                         <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1E140CFF" AlphaFactor="0.6" />
                                         <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="60" SuggestedHeight="60" MarginLeft="10" VerticalAlignment="Center" ImagePath="@Art" />
+                                        <!-- Rarity ring over LOA's shared type art. Common artifacts, and art drawn for one artifact, have none. -->
+                                        <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="60" SuggestedHeight="60" MarginLeft="10" VerticalAlignment="Center" ImagePath="@RingArt" IsVisible="@HasRing" />
                                         <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="26" MarginLeft="82" MarginTop="10" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.FontColor="#D8D0C0FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsCommon" />
                                         <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="26" MarginLeft="82" MarginTop="10" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.FontColor="#7FB2E5FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsMasterwork" />
                                         <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="26" MarginLeft="82" MarginTop="10" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.FontColor="#C78CE6FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsFamed" />
@@ -1322,6 +1328,8 @@
                             <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1E140CFF" AlphaFactor="0.6" />
                             <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#8C7038FF" AlphaFactor="0.8" />
                             <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="96" SuggestedHeight="96" MarginLeft="20" MarginTop="20" ImagePath="@Art" />
+                            <!-- Rarity ring over LOA's shared type art. Common artifacts, and art drawn for one artifact, have none. -->
+                            <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="96" SuggestedHeight="96" MarginLeft="20" MarginTop="20" ImagePath="@RingArt" IsVisible="@HasRing" />
                             <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="34" MarginLeft="132" MarginTop="22" Brush="Popup.Title.Text" Brush.FontSize="24" Brush.FontColor="#D8D0C0FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsCommon" />
                             <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="34" MarginLeft="132" MarginTop="22" Brush="Popup.Title.Text" Brush.FontSize="24" Brush.FontColor="#7FB2E5FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsMasterwork" />
                             <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="34" MarginLeft="132" MarginTop="22" Brush="Popup.Title.Text" Brush.FontSize="24" Brush.FontColor="#C78CE6FF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@IsFamed" />

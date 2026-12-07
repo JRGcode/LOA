@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
-  <Event id="loa:commission_pass" trigger="followup" actor="traveler" art="LOA/LoaArt/event/commission_pass"
+  <Event id="loa:commission_pass" trigger="followup" actor="traveler" art="LOA/LoaArt/event/commission_pass" fallbackArt="LOA/LoaArt/event/scene/river_ford"
          title="{=loa_commission_pass_title}A Road Cut Off"
          text="{=loa_commission_pass_text}A letter from {TRAVELER} tells of a washed-out crossing. The guides know a dry route, but they want danger pay. The old trail upstream may still be passable.">
     <Scope name="traveler" pick="companion" />
@@ -18,7 +18,7 @@
             resultText="{=loa_commission_pass_wait}By the time the ford opens, the best leads have gone cold." />
   </Event>
 
-  <Event id="loa:commission_bargain" trigger="followup" actor="traveler" art="LOA/LoaArt/event/commission_bargain"
+  <Event id="loa:commission_bargain" trigger="followup" actor="traveler" art="LOA/LoaArt/event/commission_bargain" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_commission_bargain_title}A Broker's Price"
          text="{=loa_commission_bargain_text}{TRAVELER} has found a broker who keeps records of old estates. For a fee the broker will share the best leads. {TRAVELER} asks if you can suggest a better bargain.">
     <Scope name="traveler" pick="companion" />
@@ -35,7 +35,7 @@
             resultText="{=loa_commission_bargain_wait}The public records point to estates that have already been picked over." />
   </Event>
 
-  <Event id="loa:commission_cache" trigger="followup" actor="traveler" art="LOA/LoaArt/event/commission_cache"
+  <Event id="loa:commission_cache" trigger="followup" actor="traveler" art="LOA/LoaArt/event/commission_cache" fallbackArt="LOA/LoaArt/event/scene/ruins"
          title="{=loa_commission_cache_title}The Last Lead"
          text="{=loa_commission_cache_text_crew}{TRAVELER} hears of an old cache just off the road home. The crew has lost its nerve after a rockfall. The road is still clear, but only {TRAVELER} can persuade them to stay for one last search.">
     <Scope name="traveler" pick="companion" />
@@ -57,7 +57,7 @@
             resultText="{=loa_commission_return_sold}The buyer takes {ARTIFACT} and pays you {PRICE} gold." />
   </Event>
   <Event id="loa:smith_artifact_offers" trigger="followup" art="LOA/LoaArt/event/smith_artifact_offers"
-         fallbackArt="LOA/LoaArt/decision/commission_artifact_forge" figures="player"
+         fallbackArt="LOA/LoaArt/event/scene/workbench" figures="player"
          title="{=loa_smith_offers_title}The Smith's Offer"
          text="{=loa_smith_offers_text}The smith sets three pieces on the workbench, each wrapped in oiled cloth.">
     <Option id="buy_1" text="{=loa_smith_option_1}{ARTIFACT_1} ({RARITY_1}) · {PRICE_1} denars"

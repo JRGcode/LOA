@@ -96,7 +96,7 @@ namespace LOA.Adapters
             var page = ChoiceDilemma.Page(LoaServices.NewScriptContext("loa:invite_companions"),
                 "{=loa_companion_search_title}Invite companions",
                 "{=loa_companion_search_picker}Inspect the candidates' skills and hiring fees. Any candidates you leave behind remain wanderers.",
-                "LOA/LoaArt/decision/invite_companions", choices, id =>
+                "LOA/LoaArt/decision/shared/companions", choices, id =>
                 {
                     if (id == "later")
                     {

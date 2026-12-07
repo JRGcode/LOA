@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
-  <Event id="loa:scent_of_the_road" art="LOA/LoaArt/event/scent_of_the_road" fallbackArt="LOA/LoaArt/event/tavern_gambler" figures="player"
+  <Event id="loa:scent_of_the_road" art="LOA/LoaArt/event/scent_of_the_road" fallbackArt="LOA/LoaArt/event/scene/perfumer" figures="player"
          trigger="settlement_entered" category="loa:opportunity" weight="8" cooldownDays="70"
          title="{=loa_scent_of_the_road_title}A Scent of the Road" text="{=loa_scent_of_the_road_text}Your groom pinches their nose when you hand over the reins. A perfumer could cure the trouble, they say, but the first thing you will need is a bottle that seals.">
     <ShowIf>
@@ -26,7 +26,7 @@
     <Option id="stop" text="{=loa_scent_of_the_road_stop}Leave the matter for the next bath." />
   </Event>
 
-  <Event id="loa:perfume_oil" art="LOA/LoaArt/event/perfume_oil" fallbackArt="LOA/LoaArt/event/merchant_in_need" figures="player"
+  <Event id="loa:perfume_oil" art="LOA/LoaArt/event/perfume_oil" fallbackArt="LOA/LoaArt/event/scene/perfumer" figures="player"
          trigger="followup" category="loa:story"
          title="{=loa_perfume_oil_title}The Carrier Oil" text="{=loa_perfume_oil_text}The perfumer rubs two drops into a strip of linen. The cheap oil smells of cooked nuts. The pale oil leaves little scent of its own.">
     <Option id="premium" text="{=loa_perfume_oil_premium}Buy the pale first pressing." resultText="{=loa_perfume_oil_premium_result}It sinks into the cloth without leaving a trace of its own.">
@@ -45,7 +45,7 @@
     <Option id="stop" text="{=loa_perfume_oil_stop}Stop spending money on this." />
   </Event>
 
-  <Event id="loa:perfume_heart" art="LOA/LoaArt/event/perfume_heart" fallbackArt="LOA/LoaArt/event/wandering_smith" figures="player"
+  <Event id="loa:perfume_heart" art="LOA/LoaArt/event/perfume_heart" fallbackArt="LOA/LoaArt/event/scene/perfumer" figures="player"
          trigger="followup" category="loa:story"
          title="{=loa_perfume_heart_title}The Heart of the Scent" text="{=loa_perfume_heart_text}Three bowls sit under cloths. The perfumer uncovers one packed with petals and another full of bruised herbs. You can smell the fresh blossoms from the doorway.">
     <Option id="premium" text="{=loa_perfume_heart_premium}Buy the fresh orange blossoms and rose petals." resultText="{=loa_perfume_heart_premium_result}The petals come wrapped in a damp cloth, cool to the touch.">
@@ -64,7 +64,7 @@
     <Option id="stop" text="{=loa_perfume_heart_stop}Thank the perfumer and leave the bowls alone." />
   </Event>
 
-  <Event id="loa:perfume_fixative" art="LOA/LoaArt/event/perfume_fixative" fallbackArt="LOA/LoaArt/event/varek_choice" figures="player"
+  <Event id="loa:perfume_fixative" art="LOA/LoaArt/event/perfume_fixative" fallbackArt="LOA/LoaArt/event/scene/perfumer" figures="player"
          trigger="followup" category="loa:story"
          title="{=loa_perfume_fixative_title}What Remains at Dusk" text="{=loa_perfume_fixative_text}The perfumer can make the scent linger by stirring in a fixative. The cheap resin will hold for supper. A merchant has offered a grain of imported ambergris at a price that makes the perfumer wince.">
     <Option id="premium" text="{=loa_perfume_fixative_premium}Pay for the imported fixative and seal the bottle." resultText="{=loa_perfume_fixative_premium_result}The perfumer shows you how little to use. It will last a long time.">

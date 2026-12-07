@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Decisions>
-  <Decision id="loa:practice_at_arms" cooldownDays="21" art="LOA/LoaArt/decision/practice_at_arms" icon="LOA/LoaArt/decision/camp_tourney"
+  <Decision id="loa:practice_at_arms" cooldownDays="21" art="LOA/LoaArt/decision/practice_at_arms" icon="LOA/LoaArt/decision/shared/drill"
             category="{=loa_decision_cat_character}Character"
             title="{=loa_decision_practice_at_arms_title}Practice at Arms"
             text="{=loa_decision_practice_at_arms_text}Set a purse for the best sparring partner in camp. Take the practice blade yourself and see whether the old hands can still teach you something.">
@@ -15,7 +15,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:survey_old_roads" cooldownDays="21" art="LOA/LoaArt/decision/survey_old_roads" icon="LOA/LoaArt/decision/caravan_guides"
+  <Decision id="loa:survey_old_roads" cooldownDays="21" art="LOA/LoaArt/decision/survey_old_roads" icon="LOA/LoaArt/decision/shared/map"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_survey_old_roads_title}Survey the Old Roads"
             text="{=loa_decision_survey_old_roads_text}Map an abandoned stretch of road between the old mileposts. What you learn could save the company a hard day's marching.">
@@ -31,7 +31,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:settle_market_dispute" cooldownDays="21" art="LOA/LoaArt/decision/settle_market_dispute" icon="LOA/LoaArt/decision/pay_bonus"
+  <Decision id="loa:settle_market_dispute" cooldownDays="21" art="LOA/LoaArt/decision/settle_market_dispute" icon="LOA/LoaArt/decision/shared/coin"
             category="{=loa_decision_cat_character}Character"
             title="{=loa_decision_settle_market_dispute_title}Settle a Market Dispute"
             text="{=loa_decision_settle_market_dispute_text}Two market stalls claim the same delivery. Hear them both before the watch gets called in.">
@@ -45,7 +45,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:lead_vanguard" major="true" cooldownDays="90" art="LOA/LoaArt/decision/lead_vanguard" icon="LOA/LoaArt/decision/legion_drill"
+  <Decision id="loa:lead_vanguard" major="true" cooldownDays="90" art="LOA/LoaArt/decision/lead_vanguard" icon="LOA/LoaArt/decision/shared/drill"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_lead_vanguard_title}Lead the Vanguard"
             text="{=loa_decision_lead_vanguard_text}Plan an exercise for a charge through narrow ground. You can put yourself in front or teach the sergeants to take the lead.">
@@ -65,7 +65,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:publish_company_chronicle" major="true" once="true" art="LOA/LoaArt/decision/publish_company_chronicle" icon="LOA/LoaArt/decision/legacy_pathfinder"
+  <Decision id="loa:publish_company_chronicle" major="true" once="true" art="LOA/LoaArt/decision/publish_company_chronicle" icon="LOA/LoaArt/decision/shared/book"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_publish_company_chronicle_title}Publish the Company Chronicle"
             text="{=loa_decision_publish_company_chronicle_text}Have a clerk collect the routes and stories you have brought home. Decide whether the finished book belongs in the hands of scouts or patrons.">
@@ -84,7 +84,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:convene_patron_council" major="true" once="true" art="LOA/LoaArt/decision/convene_patron_council" icon="LOA/LoaArt/decision/legacy_merchant_prince"
+  <Decision id="loa:convene_patron_council" major="true" once="true" art="LOA/LoaArt/decision/convene_patron_council" icon="LOA/LoaArt/decision/shared/feast"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_convene_patron_council_title}Convene the Patron Council"
             text="{=loa_decision_convene_patron_council_text}Invite the patrons who take your word seriously. Ask them to agree on a fair rate for hard work, or to put the company's name before their peers.">
@@ -104,7 +104,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:forage_beyond_camp" cooldownDays="14" art="LOA/LoaArt/decision/forage_beyond_camp" icon="LOA/LoaArt/decision/caravan_guides"
+  <Decision id="loa:forage_beyond_camp" cooldownDays="14" art="LOA/LoaArt/decision/forage_beyond_camp" icon="LOA/LoaArt/decision/shared/map"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_forage_beyond_camp_title}Forage Beyond Camp"
             text="{=loa_decision_forage_beyond_camp_text}Send a few hands out to gather whatever the countryside can spare. Do this between settlements when the company is low on supplies.">
@@ -119,7 +119,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:commission_company_ballad" cooldownDays="56" art="LOA/LoaArt/decision/commission_company_ballad" icon="LOA/LoaArt/decision/legacy_living_legend"
+  <Decision id="loa:commission_company_ballad" cooldownDays="56" art="LOA/LoaArt/decision/commission_company_ballad" icon="LOA/LoaArt/decision/shared/song"
             category="{=loa_decision_cat_character}Character"
             title="{=loa_decision_commission_company_ballad_title}Commission a Company Ballad"
             text="{=loa_decision_commission_company_ballad_text}Pay a singer to put one of your company's better stories to music. A good refrain goes further than a letter of introduction.">
@@ -133,7 +133,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:hire_local_guide" cooldownDays="28" art="LOA/LoaArt/decision/hire_local_guide" icon="LOA/LoaArt/decision/caravan_guides"
+  <Decision id="loa:hire_local_guide" cooldownDays="28" art="LOA/LoaArt/decision/hire_local_guide" icon="LOA/LoaArt/decision/shared/map"
             category="{=loa_decision_cat_character}Character"
             title="{=loa_decision_hire_local_guide_title}Hire a Local Guide"
             text="{=loa_decision_hire_local_guide_text}Pay someone from the town to show your scouts the tracks waggons seldom take and the crossings merchants use in flood season.">
@@ -147,7 +147,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:found_company_salon" major="true" once="true" art="LOA/LoaArt/decision/found_company_salon" icon="LOA/LoaArt/decision/hold_camp_feast"
+  <Decision id="loa:found_company_salon" major="true" once="true" art="LOA/LoaArt/decision/found_company_salon" icon="LOA/LoaArt/decision/shared/song"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_found_company_salon_title}Sponsor a Company Salon"
             text="{=loa_decision_found_company_salon_text}Pay a regular purse to performers and scholars who travel with the company. Their gatherings give would-be patrons a reason to remember your name.">
@@ -166,7 +166,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:banner_for_outcasts" major="true" once="true" art="LOA/LoaArt/decision/banner_for_outcasts" icon="LOA/LoaArt/decision/sword_sisters_charter"
+  <Decision id="loa:banner_for_outcasts" major="true" once="true" art="LOA/LoaArt/decision/banner_for_outcasts" icon="LOA/LoaArt/decision/shared/banner"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_banner_for_outcasts_title}Offer the Dispossessed a Banner"
             text="{=loa_decision_banner_for_outcasts_text}Put your mark on a charter for soldiers without a home. The recruits will fill more places on your muster rolls, and you will be responsible for feeding them.">

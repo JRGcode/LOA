@@ -7,7 +7,7 @@
   The Empire's cause opens only when all three imperial realms are gone. Tagged setting="calradia".
 -->
 <Decisions>
-  <Decision id="loa:restore_battania_cause" major="true" art="LOA/LoaArt/decision/restore_battania_cause" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_battania_cause" major="true" art="LOA/LoaArt/decision/restore_battania_cause" icon="LOA/LoaArt/decision/shared/culture_battania" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_battania}Battania"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_battania_cause_title}Restore the rightful forest rulers"
@@ -36,7 +36,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_battania_realm" major="true" art="LOA/LoaArt/decision/restore_battania_realm" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_battania_realm" major="true" art="LOA/LoaArt/decision/restore_battania_realm" icon="LOA/LoaArt/decision/shared/culture_battania" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_battania}Battania"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_battania_realm_title}Crown a High King of Battania"
@@ -61,7 +61,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_vlandia_cause" major="true" art="LOA/LoaArt/decision/restore_vlandia_cause" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_vlandia_cause" major="true" art="LOA/LoaArt/decision/restore_vlandia_cause" icon="LOA/LoaArt/decision/shared/culture_vlandia" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_vlandia}Vlandia"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_vlandia_cause_title}Call the knights of Vlandia home"
@@ -90,7 +90,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_vlandia_realm" major="true" art="LOA/LoaArt/decision/restore_vlandia_realm" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_vlandia_realm" major="true" art="LOA/LoaArt/decision/restore_vlandia_realm" icon="LOA/LoaArt/decision/shared/culture_vlandia" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_vlandia}Vlandia"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_vlandia_realm_title}Seat a Vlandian king"
@@ -115,7 +115,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_sturgia_cause" major="true" art="LOA/LoaArt/decision/restore_sturgia_cause" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_sturgia_cause" major="true" art="LOA/LoaArt/decision/restore_sturgia_cause" icon="LOA/LoaArt/decision/shared/culture_sturgia" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_sturgia}Sturgia"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_sturgia_cause_title}Raise the northern war-host"
@@ -144,7 +144,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_sturgia_realm" major="true" art="LOA/LoaArt/decision/restore_sturgia_realm" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_sturgia_realm" major="true" art="LOA/LoaArt/decision/restore_sturgia_realm" icon="LOA/LoaArt/decision/shared/culture_sturgia" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_sturgia}Sturgia"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_sturgia_realm_title}Seat a Sturgian ruler on the high seat"
@@ -169,7 +169,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_khuzait_cause" major="true" art="LOA/LoaArt/decision/restore_khuzait_cause" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_khuzait_cause" major="true" art="LOA/LoaArt/decision/restore_khuzait_cause" icon="LOA/LoaArt/decision/shared/culture_khuzait" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_khuzait}Khuzait"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_khuzait_cause_title}Raise the horsetail standard"
@@ -198,7 +198,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_khuzait_realm" major="true" art="LOA/LoaArt/decision/restore_khuzait_realm" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_khuzait_realm" major="true" art="LOA/LoaArt/decision/restore_khuzait_realm" icon="LOA/LoaArt/decision/shared/culture_khuzait" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_khuzait}Khuzait"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_khuzait_realm_title}Call the clans to choose a Khan"
@@ -223,7 +223,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_aserai_cause" major="true" art="LOA/LoaArt/decision/restore_aserai_cause" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_aserai_cause" major="true" art="LOA/LoaArt/decision/restore_aserai_cause" icon="LOA/LoaArt/decision/shared/culture_aserai" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_aserai}Aserai"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_aserai_cause_title}Answer the call of the Banu"
@@ -252,7 +252,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_aserai_realm" major="true" art="LOA/LoaArt/decision/restore_aserai_realm" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_aserai_realm" major="true" art="LOA/LoaArt/decision/restore_aserai_realm" icon="LOA/LoaArt/decision/shared/culture_aserai" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_aserai}Aserai"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_aserai_realm_title}Raise a new Sultan"
@@ -277,7 +277,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_empire_cause" major="true" art="LOA/LoaArt/decision/restore_empire_cause" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_empire_cause" major="true" art="LOA/LoaArt/decision/restore_empire_cause" icon="LOA/LoaArt/decision/shared/culture_empire" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_empire}Empire"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_empire_cause_title}Restore the Calradic Empire"
@@ -306,7 +306,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_empire_realm" major="true" art="LOA/LoaArt/decision/restore_empire_realm" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_empire_realm" major="true" art="LOA/LoaArt/decision/restore_empire_realm" icon="LOA/LoaArt/decision/shared/culture_empire" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_empire}Empire"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_empire_realm_title}Raise a new Emperor"
@@ -331,7 +331,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_nord_cause" major="true" art="LOA/LoaArt/decision/restore_nord_cause" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_nord_cause" major="true" art="LOA/LoaArt/decision/restore_nord_cause" icon="LOA/LoaArt/decision/shared/culture_nord" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_nord}Nords"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_nord_cause_title}Raise the jarls' banner again"
@@ -360,7 +360,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:restore_nord_realm" major="true" art="LOA/LoaArt/decision/restore_nord_realm" cooldownDays="365" setting="calradia"
+  <Decision id="loa:restore_nord_realm" major="true" art="LOA/LoaArt/decision/restore_nord_realm" icon="LOA/LoaArt/decision/shared/culture_nord" cooldownDays="365" setting="calradia"
             cultureSection="{=loa_decision_section_nord}Nords"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_nord_realm_title}Call a Nord thing to choose a king"

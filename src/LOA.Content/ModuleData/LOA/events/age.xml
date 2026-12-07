@@ -2,7 +2,7 @@
 <Events>
   <Category id="loa:age" name="{=loa_event_cat_age}Age and experience" cooldownDays="12" />
 
-  <Event id="loa:age_someone_my_age" art="LOA/LoaArt/event/age_someone_my_age" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_someone_my_age" art="LOA/LoaArt/event/age_someone_my_age" fallbackArt="LOA/LoaArt/event/scene/camp_day" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_someone_my_age_title}Someone My Age"
          text="{=loa_age_someone_my_age_text}You hear your name followed by the words 'still a child' from the doorway of a storehouse. A young carter the same age as you is inside, trying to be paid for a journey that took three days." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="10" maxAge="19" /></ShowIf>
@@ -25,7 +25,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_the_first_wager" art="LOA/LoaArt/event/age_the_first_wager" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_the_first_wager" art="LOA/LoaArt/event/age_the_first_wager" fallbackArt="LOA/LoaArt/event/scene/road_danger" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_the_first_wager_title}The First Wager"
          text="{=loa_age_the_first_wager_text}During a halt, older riders make a small wager on whether you can keep up past the next marker. One quietly offers to split the pot if you take it." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="10" maxAge="19" /></ShowIf>
@@ -50,7 +50,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_on_your_own_name" art="LOA/LoaArt/event/age_on_your_own_name" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_on_your_own_name" art="LOA/LoaArt/event/age_on_your_own_name" fallbackArt="LOA/LoaArt/event/scene/guild_hall" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_on_your_own_name_title}On Your Own Name"
          text="{=loa_age_on_your_own_name_text}A broker still introduces you as someone's promising young acquaintance. When a job goes unclaimed, the broker gives you the chance to put your own name beside the price." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="20" maxAge="29" /></ShowIf>
@@ -74,7 +74,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_a_bed_for_the_winter" art="LOA/LoaArt/event/age_a_bed_for_the_winter" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_a_bed_for_the_winter" art="LOA/LoaArt/event/age_a_bed_for_the_winter" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_a_bed_for_the_winter_title}A Bed for the Winter"
          text="{=loa_age_a_bed_for_the_winter_text}Someone you travelled with when you first set out has taken a room for the winter. A letter offers you a key to the spare one. It has been a long time since you knew where you would sleep next month." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="20" maxAge="29" /></ShowIf>
@@ -94,7 +94,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_two_appointments" art="LOA/LoaArt/event/age_two_appointments" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_two_appointments" art="LOA/LoaArt/event/age_two_appointments" fallbackArt="LOA/LoaArt/event/scene/camp_day" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_two_appointments_title}Two Appointments"
          text="{=loa_age_two_appointments_text}A pay dispute and a long-standing promise come due on the same evening. Both people have heard you are old enough to keep your own calendar." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="30" maxAge="39" /></ShowIf>
@@ -120,7 +120,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_whose_trick_is_that" art="LOA/LoaArt/event/age_whose_trick_is_that" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_whose_trick_is_that" art="LOA/LoaArt/event/age_whose_trick_is_that" fallbackArt="LOA/LoaArt/event/scene/drill_yard" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_whose_trick_is_that_title}Whose Trick Is That?"
          text="{=loa_age_whose_trick_is_that_text}A new hand teaches recruits the shortcut you once worked out for raising a shelter in the rain. You were certain your company had forgotten where it came from." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="30" maxAge="39" /></ShowIf>
@@ -140,7 +140,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_the_cost_of_a_good_name" art="LOA/LoaArt/event/age_the_cost_of_a_good_name" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_the_cost_of_a_good_name" art="LOA/LoaArt/event/age_the_cost_of_a_good_name" fallbackArt="LOA/LoaArt/event/scene/guild_hall" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_the_cost_of_a_good_name_title}The Cost of a Good Name"
          text="{=loa_age_the_cost_of_a_good_name_text}A trader you have never met offers you a cut from a business deal if you let your name appear on the papers. Your reputation seems to have arrived before you did." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="40" maxAge="49" /></ShowIf>
@@ -165,7 +165,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_the_old_company_roll" art="LOA/LoaArt/event/age_the_old_company_roll" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_the_old_company_roll" art="LOA/LoaArt/event/age_the_old_company_roll" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_the_old_company_roll_title}The Old Company Roll"
          text="{=loa_age_the_old_company_roll_text}The quartermaster finds a roll from a much earlier muster. The company remembers the names at the top. You remember who carried the pack at the bottom." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="40" maxAge="49" /></ShowIf>
@@ -186,7 +186,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_the_second_chair" art="LOA/LoaArt/event/age_the_second_chair" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_the_second_chair" art="LOA/LoaArt/event/age_the_second_chair" fallbackArt="LOA/LoaArt/event/scene/camp_day" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_the_second_chair_title}The Second Chair"
          text="{=loa_age_the_second_chair_text}When a recruit asks who gives the orders if you are away, three officers give different answers. You used to take that question as a challenge. Now you want to hear a good answer." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="50" maxAge="59" /></ShowIf>
@@ -210,7 +210,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_splinters_in_the_old_shield" art="LOA/LoaArt/event/age_splinters_in_the_old_shield" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_splinters_in_the_old_shield" art="LOA/LoaArt/event/age_splinters_in_the_old_shield" fallbackArt="LOA/LoaArt/event/scene/workbench" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_splinters_in_the_old_shield_title}Splinters in the Old Shield"
          text="{=loa_age_splinters_in_the_old_shield_text}The armourer finds a second crack in a shield you have carried since before half the company signed on. The seller who offers to replace it makes a fair price and an extravagant promise." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="50" maxAge="59" /></ShowIf>
@@ -231,7 +231,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_an_ear_for_weather" art="LOA/LoaArt/event/age_an_ear_for_weather" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_an_ear_for_weather" art="LOA/LoaArt/event/age_an_ear_for_weather" fallbackArt="LOA/LoaArt/event/scene/road_danger" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_an_ear_for_weather_title}An Ear for Weather"
          text="{=loa_age_an_ear_for_weather_text}A younger scout favours the route everyone used last spring. You remember a spring when the same clouds were sitting low over the hills and the first cart went in up to its axle." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="60" maxAge="69" /></ShowIf>
@@ -255,7 +255,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_a_place_by_the_fire" art="LOA/LoaArt/event/age_a_place_by_the_fire" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_a_place_by_the_fire" art="LOA/LoaArt/event/age_a_place_by_the_fire" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_a_place_by_the_fire_title}A Place by the Fire"
          text="{=loa_age_a_place_by_the_fire_text}Someone leaves the best seat by the fire empty for you. The youngest hand keeps glancing at it from a spot where the wind comes under the canvas." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="60" maxAge="69" /></ShowIf>
@@ -275,7 +275,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_the_nearest_gate" art="LOA/LoaArt/event/age_the_nearest_gate" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_the_nearest_gate" art="LOA/LoaArt/event/age_the_nearest_gate" fallbackArt="LOA/LoaArt/event/scene/road" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_the_nearest_gate_title}The Nearest Gate"
          text="{=loa_age_the_nearest_gate_text}A young captain asks which road to take into country you knew well decades ago. The gates have changed names, but you remember where the old road flooded and where the tollkeepers used to stand." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="70" maxAge="79" /></ShowIf>
@@ -299,7 +299,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_tell_it_with_their_names" art="LOA/LoaArt/event/age_tell_it_with_their_names" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_tell_it_with_their_names" art="LOA/LoaArt/event/age_tell_it_with_their_names" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_tell_it_with_their_names_title}Tell It with Their Names"
          text="{=loa_age_tell_it_with_their_names_text}A song about your early campaigns reaches your fire. The singer has forgotten nearly everyone except you and the lord who paid for the supper." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="70" maxAge="79" /></ShowIf>
@@ -320,7 +320,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_what_the_box_can_hold" art="LOA/LoaArt/event/age_what_the_box_can_hold" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_what_the_box_can_hold" art="LOA/LoaArt/event/age_what_the_box_can_hold" fallbackArt="LOA/LoaArt/event/scene/guild_hall" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_what_the_box_can_hold_title}What the Box Can Hold"
          text="{=loa_age_what_the_box_can_hold_text}A clerk asks which papers should go into a dry box if the camp has to pack in a hurry. The recent books are thick. The bundle you carried on your first journey could fit in a coat pocket." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="80" maxAge="89" /></ShowIf>
@@ -341,7 +341,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:age_one_more_muster" art="LOA/LoaArt/event/age_one_more_muster" fallbackArt="LOA/LoaArt/event/watch_in_fog" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
+  <Event id="loa:age_one_more_muster" art="LOA/LoaArt/event/age_one_more_muster" fallbackArt="LOA/LoaArt/event/scene/drill_yard" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_one_more_muster_title}One More Muster"
          text="{=loa_age_one_more_muster_text}The officers ask whether you will walk the line at dawn. The drill can run without you, but tonight a new recruit asks how you always remember whose name comes next." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="80" maxAge="89" /></ShowIf>

@@ -2,7 +2,7 @@
 <Events>
   <Category id="loa:trait_deeds" name="{=loa_event_cat_trait_deeds}Deeds and reputations" cooldownDays="5" />
 
-  <Event id="loa:poet_commission" art="LOA/LoaArt/event/poet_commission" fallbackArt="LOA/LoaArt/event/minstrels_verse"
+  <Event id="loa:poet_commission" art="LOA/LoaArt/event/poet_commission" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          trigger="town_wait" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
          title="{=loa_poet_commission_title}The Price of a Verse" text="{=loa_poet_commission_text}{PATRON} wants a verse for a household occasion. The patron will pay for a truthful account of the family’s better days, even if the metre takes longer to get right.">
     <ShowIf>
@@ -22,7 +22,7 @@
     <Option id="leave" text="{=loa_poet_commission_leave}Leave the work to someone else." tooltip="{=loa_poet_commission_leave_tip}Leave the matter for today." />
   </Event>
 
-  <Event id="loa:poet_recitation" art="LOA/LoaArt/event/poet_recitation" fallbackArt="LOA/LoaArt/event/minstrels_verse"
+  <Event id="loa:poet_recitation" art="LOA/LoaArt/event/poet_recitation" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          trigger="town_wait" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
          title="{=loa_poet_recitation_title}A Verse Heard Twice" text="{=loa_poet_recitation_text}Two guests at the hall tell different stories about a long quarrel. {PATRON} asks whether you can find a verse they would both stand to hear.">
     <ShowIf>
@@ -43,7 +43,7 @@
     <Option id="leave" text="{=loa_poet_recitation_leave}Leave the work to someone else." tooltip="{=loa_poet_recitation_leave_tip}Leave the matter for today." />
   </Event>
 
-  <Event id="loa:engineer_mill" art="LOA/LoaArt/event/engineer_mill" fallbackArt="LOA/LoaArt/event/fireside_tale"
+  <Event id="loa:engineer_mill" art="LOA/LoaArt/event/engineer_mill" fallbackArt="LOA/LoaArt/event/scene/river_ford"
          trigger="town_wait" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
          title="{=loa_engineer_mill_title}The Wheel Below the Dam" text="{=loa_engineer_mill_text}A flood has put the town mill out of line. The miller will pay an experienced hand to inspect the works and oversee a repair.">
     <ShowIf>
@@ -61,7 +61,7 @@
     <Option id="leave" text="{=loa_engineer_mill_leave}Leave the work to someone else." tooltip="{=loa_engineer_mill_leave_tip}Leave the matter for today." />
   </Event>
 
-  <Event id="loa:hunt_woodland" art="LOA/LoaArt/event/hunt_woodland" fallbackArt="LOA/LoaArt/event/watch_in_fog"
+  <Event id="loa:hunt_woodland" art="LOA/LoaArt/event/hunt_woodland" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
          trigger="daily" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
          title="{=loa_hunt_woodland_title}Tracks Under the Leaves" text="{=loa_hunt_woodland_text}The company’s ration stores could use fresh meat. Under the trees, fresh tracks cross the stream and vanish among older prints.">
     <ShowIf>
@@ -80,7 +80,7 @@
     <Option id="leave" text="{=loa_hunt_woodland_leave}Leave the work to someone else." tooltip="{=loa_hunt_woodland_leave_tip}Leave the matter for today." />
   </Event>
 
-  <Event id="loa:hunt_open" art="LOA/LoaArt/event/hunt_open" fallbackArt="LOA/LoaArt/event/watch_in_fog"
+  <Event id="loa:hunt_open" art="LOA/LoaArt/event/hunt_open" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
          trigger="daily" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
          title="{=loa_hunt_open_title}The Long Approach" text="{=loa_hunt_open_text}Several animals have been feeding in an exposed hollow. The company can see them from the road, and they will scatter when they catch the party’s scent.">
     <ShowIf>
@@ -123,7 +123,7 @@
     <Option id="leave" text="{=loa_hunt_open_leave}Leave the work to someone else." tooltip="{=loa_hunt_open_leave_tip}Leave the matter for today." />
   </Event>
 
-  <Event id="loa:errant_oath" art="LOA/LoaArt/event/errant_oath" fallbackArt="LOA/LoaArt/event/fireside_tale"
+  <Event id="loa:errant_oath" art="LOA/LoaArt/event/errant_oath" fallbackArt="LOA/LoaArt/event/scene/road"
          trigger="town_wait" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
          title="{=loa_errant_oath_title}A Promise Before the Purse" text="{=loa_errant_oath_text}A patron asks your company to stay with a slow wagon carrying a family’s belongings. Their wealthier neighbours will pay you to leave first.">
     <ShowIf>
@@ -142,7 +142,7 @@
     <Option id="leave" text="{=loa_errant_oath_leave}Leave the work to someone else." tooltip="{=loa_errant_oath_leave_tip}Leave the matter for today." />
   </Event>
 
-  <Event id="loa:cultural_oath" art="LOA/LoaArt/event/cultural_oath" fallbackArt="LOA/LoaArt/event/fireside_tale"
+  <Event id="loa:cultural_oath" art="LOA/LoaArt/event/cultural_oath" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          trigger="town_wait" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
          title="{=loa_cultural_oath_title}An Oath for the Hearths" text="{=loa_cultural_oath_text}A clerk is collecting pledges from captains who have fought over the villages around this town. A witness asks whether the people you fought beside can count on you again.">
     <ShowIf>
@@ -162,7 +162,7 @@
     <Option id="leave" text="{=loa_cultural_oath_leave}Leave the work to someone else." tooltip="{=loa_cultural_oath_leave_tip}Leave the matter for today." />
   </Event>
 
-  <Event id="loa:ford_survey" art="LOA/LoaArt/event/ford_survey" fallbackArt="LOA/LoaArt/event/watch_in_fog"
+  <Event id="loa:ford_survey" art="LOA/LoaArt/event/ford_survey" fallbackArt="LOA/LoaArt/event/scene/river_ford"
          trigger="daily" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
          title="{=loa_ford_survey_title}The Old Ford Marks" text="{=loa_ford_survey_text}A broken stone marker stands near the water. A local carter says the road had a sound crossing here before two spring floods rearranged the bank.">
     <ShowIf>

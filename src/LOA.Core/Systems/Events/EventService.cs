@@ -42,6 +42,8 @@ namespace LOA.Systems.Events
         internal IReadOnlyList<(TaleWorlds.CampaignSystem.Hero Hero, TaleWorlds.Localization.TextObject Hint)>? Lineup { get; set; }
         internal Func<string, bool>? SubmitText { get; set; }
         internal IReadOnlyList<string>? PreviewArt { get; set; }
+        /// <summary>Given the <see cref="PreviewArt"/> path shown, the rarity ring to draw over it, or null for none.</summary>
+        internal Func<string, string?>? PreviewRing { get; set; }
 
         /// <summary>The hero standing across from the player, or null.</summary>
         public string? ActorHeroId =>

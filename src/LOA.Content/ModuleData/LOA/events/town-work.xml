@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
   <Event id="loa:town_task_where_the_river_went" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
-         art="LOA/LoaArt/event/town_task_where_the_river_went" fallbackArt="LOA/LoaArt/event/washed_out_ford"
+         art="LOA/LoaArt/event/town_task_where_the_river_went" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_contract_town_where_the_river_went_title}Where the River Went"
          text="{=loa_contract_town_where_the_river_went_text}Floodwater cut a new channel last spring. Both villages swear the old intake belonged to them. {GIVER} has brought a survey stake dug up from the silt and wants you to say what it proves.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -41,7 +41,7 @@
   </Event>
 
   <Event id="loa:town_task_fire_bell" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
-         art="LOA/LoaArt/event/town_task_fire_bell" fallbackArt="LOA/LoaArt/event/contract_challenge_battle"
+         art="LOA/LoaArt/event/town_task_fire_bell" fallbackArt="LOA/LoaArt/event/scene/walls_and_gate"
          title="{=loa_contract_town_fire_bell_title}The Fire Bell"
          text="{=loa_contract_town_fire_bell_text}After a brazier fire trapped a row of traders behind a closed gate, {GIVER} has ordered a drill. On the table is a map of the lanes, wells, and gatehouses.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -82,7 +82,7 @@
   </Event>
 
   <Event id="loa:town_task_missing_cut" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
-         art="LOA/LoaArt/event/town_task_missing_cut" fallbackArt="LOA/LoaArt/event/contract_challenge_criminal"
+         art="LOA/LoaArt/event/town_task_missing_cut" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_contract_town_missing_cut_title}The Missing Cut"
          text="{=loa_contract_town_missing_cut_text}A fence pushes a wax tablet across the table. The chalk totals are right, but every third entry carries the same nick. {GIVER} wants a name before the next payment comes due.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -123,7 +123,7 @@
   </Event>
 
   <Event id="loa:town_task_locked_granary" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
-         art="LOA/LoaArt/event/town_task_locked_granary" fallbackArt="LOA/LoaArt/event/contract_challenge_trade"
+         art="LOA/LoaArt/event/town_task_locked_granary" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_contract_town_locked_granary_title}The Locked Granary"
          text="{=loa_contract_town_locked_granary_text}The ward has two days of flour left. A grain merchant has enough to see it through, but the steward still owes her for the winter. {GIVER} brings her to the bargaining table.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -165,7 +165,7 @@
   </Event>
 
   <Event id="loa:town_task_unpaid_watch" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
-         art="LOA/LoaArt/event/town_task_unpaid_watch" fallbackArt="LOA/LoaArt/event/contract_challenge_escort"
+         art="LOA/LoaArt/event/town_task_unpaid_watch" fallbackArt="LOA/LoaArt/event/scene/walls_and_gate"
          title="{=loa_contract_town_unpaid_watch_title}The Unpaid Watch"
          text="{=loa_contract_town_unpaid_watch_text}The watch will stand down at sunset unless someone answers for six weeks of unpaid wages. {GIVER} has found just enough volunteers to cover the gates if talks fail.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -206,7 +206,7 @@
   </Event>
 
   <Event id="loa:town_task_fair_weight" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
-         art="LOA/LoaArt/event/town_task_fair_weight" fallbackArt="LOA/LoaArt/event/contract_challenge_trade"
+         art="LOA/LoaArt/event/town_task_fair_weight" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_contract_town_fair_weight_title}A Fair Weight"
          text="{=loa_contract_town_fair_weight_text}The watch has impounded a cartload of goods while two guilds argue over their scales. {GIVER} sets both sets of receipts in front of you. Each guild is certain it is owed restitution.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -248,7 +248,7 @@
   </Event>
 
   <Event id="loa:town_task_winter_ledger" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
-         art="LOA/LoaArt/event/town_task_winter_ledger" fallbackArt="LOA/LoaArt/event/contract_challenge_trade"
+         art="LOA/LoaArt/event/town_task_winter_ledger" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_contract_town_winter_ledger_title}The Winter Ledger"
          text="{=loa_contract_town_winter_ledger_text}One storehouse has to feed three groups until the next grain delivery. {GIVER} shows you the tally and asks which allotments you can defend in front of the ward elders.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -291,7 +291,7 @@
   </Event>
 
   <Event id="loa:town_task_fever_ward" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
-         art="LOA/LoaArt/event/town_task_fever_ward" fallbackArt="LOA/LoaArt/event/contract_challenge_hunt"
+         art="LOA/LoaArt/event/town_task_fever_ward" fallbackArt="LOA/LoaArt/event/scene/sickroom"
          title="{=loa_contract_town_fever_ward_title}The Fever Ward"
          text="{=loa_contract_town_fever_ward_text}Some of the fever patients share a well. Others fell sick only after sleeping in the ward. {GIVER} asks you to examine the admission notes before any more beds are filled.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -331,7 +331,7 @@
   </Event>
 
   <Event id="loa:town_task_cracked_sluice" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
-         art="LOA/LoaArt/event/town_task_cracked_sluice" fallbackArt="LOA/LoaArt/event/contract_challenge_escort"
+         art="LOA/LoaArt/event/town_task_cracked_sluice" fallbackArt="LOA/LoaArt/event/scene/river_ford"
          title="{=loa_contract_town_cracked_sluice_title}The Cracked Sluice"
          text="{=loa_contract_town_cracked_sluice_text}The millers show you a crack where the sluice gate rests against its stone seat. {GIVER} wants to know whether a brace will hold or they must divert the millstream.">
     <Scope name="giver" pick="notable_here" optional="true" />

@@ -154,7 +154,7 @@ namespace LOA.UI.Artifacts
                     var typeArt = LoaServices.Artifacts.FindType(trip.Type)?.Art;
                     var typeKey = trip.Type.Substring(trip.Type.IndexOf(':') + 1);
                     _typeArt = ArtOr("LOA/LoaArt/commission/" + typeKey,
-                        ArtOr(typeArt, ArtOr("LOA/LoaArt/commission/default", "LOA/LoaArt/artifact/default")));
+                        ArtOr(typeArt, LOA.Systems.Artifacts.ArtifactService.DefaultArt));
                     OnPropertyChanged(nameof(TypeArt));
                 }
 

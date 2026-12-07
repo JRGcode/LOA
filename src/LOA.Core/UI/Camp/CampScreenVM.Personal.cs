@@ -206,7 +206,7 @@ namespace LOA.UI.Camp
             _screen = screen;
             _request = request;
             var type = service.FindType(profile.Type);
-            Art = type?.Art is string path && LoaArtCache.Exists(path) ? path : "LOA/LoaArt/artifact/default";
+            Art = type?.Art is string path && LoaArtCache.Exists(path) ? path : CampArt.DefaultArtifact;
             TitleText = new TextObject("{=loa_commission_request_type}{TYPE} · {RARITY}")
                 .SetTextVariable("TYPE", new TextObject(type?.Name ?? "{=loa_commission_unknown_type}artifact"))
                 .SetTextVariable("RARITY", ArtifactTexts.RarityName(profile.Target)).ToString();
@@ -291,6 +291,7 @@ namespace LOA.UI.Camp
                 NameText = new TextObject("{=loa_camp_screen_artifact_slot_empty}Empty").ToString();
                 DurabilityText = string.Empty;
                 Art = CampArt.DefaultArtifact;
+                RingArt = string.Empty;
                 ItemHint = Hint(new TextObject("{=loa_camp_screen_artifact_slot_tip}Your {SLOT} slot is empty. Equip an artifact of this kind from the list.")
                     .SetTextVariable("SLOT", SlotText.ToLower(CultureInfo.CurrentCulture)).ToString());
             }
@@ -300,6 +301,7 @@ namespace LOA.UI.Camp
                 DurabilityText = ArtifactTexts.Durability(artifact);
                 IsBroken = artifact.IsBroken;
                 Art = CampArt.Of(artifact, service);
+                RingArt = CampArt.RingOf(artifact, service, Art);
                 ItemHint = Hint(CampArtifactVM.Summary(artifact, service));
             }
         }
@@ -308,6 +310,8 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string NameText { get; }
         [DataSourceProperty] public string DurabilityText { get; }
         [DataSourceProperty] public string Art { get; }
+        [DataSourceProperty] public string RingArt { get; }
+        [DataSourceProperty] public bool HasRing => RingArt.Length > 0;
         [DataSourceProperty] public bool HasArtifact { get; }
         [DataSourceProperty] public bool IsEmpty { get; }
         [DataSourceProperty] public bool IsBroken { get; }
@@ -339,6 +343,7 @@ namespace LOA.UI.Camp
             _id = artifact.Id;
             IsSelected = selected;
             Art = CampArt.Of(artifact, service);
+            RingArt = CampArt.RingOf(artifact, service, Art);
             NameText = service.NameOf(artifact);
             InfoText = Info(artifact);
             DurabilityText = ArtifactTexts.Durability(artifact);
@@ -354,6 +359,8 @@ namespace LOA.UI.Camp
         }
 
         [DataSourceProperty] public string Art { get; }
+        [DataSourceProperty] public string RingArt { get; }
+        [DataSourceProperty] public bool HasRing => RingArt.Length > 0;
         [DataSourceProperty] public string NameText { get; }
         [DataSourceProperty] public string InfoText { get; }
         [DataSourceProperty] public string DurabilityText { get; }
@@ -403,6 +410,7 @@ namespace LOA.UI.Camp
             _screen = screen;
             _id = artifact.Id;
             Art = CampArt.Of(artifact, service);
+            RingArt = CampArt.RingOf(artifact, service, Art);
             NameText = service.NameOf(artifact);
             InfoText = CampArtifactVM.Info(artifact) + (artifact.Equipped
                 ? new TextObject("{=loa_camp_screen_artifact_info_equipped}, equipped").ToString()
@@ -503,6 +511,8 @@ namespace LOA.UI.Camp
         }
 
         [DataSourceProperty] public string Art { get; }
+        [DataSourceProperty] public string RingArt { get; }
+        [DataSourceProperty] public bool HasRing => RingArt.Length > 0;
         [DataSourceProperty] public string NameText { get; }
         [DataSourceProperty] public string InfoText { get; }
         [DataSourceProperty] public bool IsCommon { get; }

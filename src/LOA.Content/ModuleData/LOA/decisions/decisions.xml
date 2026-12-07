@@ -10,7 +10,7 @@
   (a million gold, a mastered skill, a famous name), can be taken once (once="true") and give permanent bonuses.
 -->
 <Decisions>
-  <Decision id="loa:sword_sisters_charter" major="true" art="LOA/LoaArt/decision/sword_sisters_charter" once="true" setting="calradia"
+  <Decision id="loa:sword_sisters_charter" major="true" art="LOA/LoaArt/decision/sword_sisters_charter" icon="LOA/LoaArt/decision/shared/sisters" once="true" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_sisters_charter_title}Grant the Sword Sisters a charter"
             text="{=loa_sisters_charter_text}The Sword Sisters will send recruits to your camp if you stand surety for their pay and put your name on their charter. Their captains took notice when a woman raised this company. Now they want to see whether it will stand behind them.">
@@ -32,7 +32,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:sword_sisters_veterans" major="true" art="LOA/LoaArt/decision/sword_sisters_veterans" once="true" setting="calradia"
+  <Decision id="loa:sword_sisters_veterans" major="true" art="LOA/LoaArt/decision/sword_sisters_veterans" icon="LOA/LoaArt/decision/shared/sisters" once="true" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_sisters_veterans_title}Retain the Sword Sisters' finest"
             text="{=loa_sisters_veterans_text}The Sisters' senior captains have served under your charter long enough to trust it. Guarantee horses for their riders and armour for their foot, and they'll let their best companies sign on.">
@@ -55,7 +55,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:hold_camp_feast" art="LOA/LoaArt/decision/hold_camp_feast" cooldownDays="60"
+  <Decision id="loa:hold_camp_feast" art="LOA/LoaArt/decision/hold_camp_feast" icon="LOA/LoaArt/decision/shared/feast" cooldownDays="60"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_hold_camp_feast_title}Hold a camp feast"
             text="{=loa_hold_camp_feast_text}Roast an ox, broach the casks and let the company eat until they can't stand. A captain who feeds their men well is a captain they follow.">
@@ -72,7 +72,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:pay_bonus" art="LOA/LoaArt/decision/pay_bonus" cooldownDays="30"
+  <Decision id="loa:pay_bonus" art="LOA/LoaArt/decision/pay_bonus" icon="LOA/LoaArt/decision/shared/coin" cooldownDays="30"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_pay_bonus_title}Pay the men a bonus"
             text="{=loa_pay_bonus_text}A purse of silver for every man in the company, for no reason but that they have earned it.">
@@ -84,7 +84,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:drill_company" art="LOA/LoaArt/decision/drill_company" cooldownDays="30"
+  <Decision id="loa:drill_company" art="LOA/LoaArt/decision/drill_company" icon="LOA/LoaArt/decision/shared/drill" cooldownDays="30"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_drill_company_title}Drill the company hard"
             text="{=loa_drill_company_text}Dawn to dusk at the practice posts, with full kit and short rations. They'll hate you for a week and thank you in their next battle.">
@@ -100,7 +100,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:seek_old_debts" art="LOA/LoaArt/decision/seek_old_debts" cooldownDays="30" setting="calradia"
+  <Decision id="loa:seek_old_debts" art="LOA/LoaArt/decision/seek_old_debts" icon="LOA/LoaArt/decision/shared/coin" cooldownDays="30" setting="calradia"
             category="{=loa_decision_cat_story}Stories"
             title="{=loa_seek_old_debts_title}Put word out for old debts"
             text="{=loa_seek_old_debts_text}Every tavern has someone who knows a lord's secret. Pay the right informants, and one of those secrets may be worth a fortune.">
@@ -119,7 +119,7 @@
 
   <!-- C24: landing. Founding needs a town or castle already in hand, taken as an independent company or a mercenary.
        The costs are their own effects; can_found_realm guards them, since later effects run after a skipped one. -->
-  <Decision id="loa:found_realm" major="true" art="LOA/LoaArt/decision/found_realm" cooldownDays="30"
+  <Decision id="loa:found_realm" major="true" art="LOA/LoaArt/decision/found_realm" icon="LOA/LoaArt/decision/shared/crown" cooldownDays="30"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_found_realm_title}Found a realm"
             text="{=loa_found_realm_text}You hold walls of your own now, and men who would follow your banner anywhere. Raise it over your lands, call yourself a ruler, and let the kingdoms around you decide what to make of you. A landed lord recruits from towns and villages again, but the free company's ways are over.">
@@ -155,7 +155,7 @@
     </Effects>
   </Decision>
   <!-- Batch 6: name an heir. A grown member of the family or a companion takes up the company should the player fall. -->
-  <Decision id="loa:name_heir" major="true" art="LOA/LoaArt/decision/name_heir" cooldownDays="7"
+  <Decision id="loa:name_heir" major="true" art="LOA/LoaArt/decision/name_heir" icon="LOA/LoaArt/decision/shared/crown" cooldownDays="7"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_name_heir_title}Name your heir"
             text="{=loa_name_heir_text}A sellsword's luck runs out one day. Before it does, say before the whole camp who takes up the banner, the men and the debts. A companion you name swears an oath to your family and stands as kin.">
@@ -167,7 +167,7 @@
   </Decision>
   <!-- Batch 2 note 5: customs of the player's own culture. Each shows only to a character of that culture, and costs
        gold or provisions for a month's bonus to the troops that culture fields best. -->
-  <Decision id="loa:legion_drill" art="LOA/LoaArt/decision/legion_drill" cooldownDays="60" setting="calradia"
+  <Decision id="loa:legion_drill" art="LOA/LoaArt/decision/legion_drill" icon="LOA/LoaArt/decision/shared/drill" cooldownDays="60" setting="calradia"
             cultureSection="{=loa_decision_section_empire}Empire"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_legion_drill_title}Drill in the legion's manner"
@@ -207,7 +207,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:caravan_guides" art="LOA/LoaArt/decision/caravan_guides" cooldownDays="60" setting="calradia"
+  <Decision id="loa:caravan_guides" art="LOA/LoaArt/decision/caravan_guides" icon="LOA/LoaArt/decision/shared/map" cooldownDays="60" setting="calradia"
             cultureSection="{=loa_decision_section_aserai}Aserai"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_caravan_guides_title}Hire caravan guides"
@@ -245,7 +245,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:forest_ambush_drills" art="LOA/LoaArt/decision/forest_ambush_drills" cooldownDays="60" setting="calradia"
+  <Decision id="loa:forest_ambush_drills" art="LOA/LoaArt/decision/forest_ambush_drills" icon="LOA/LoaArt/decision/shared/drill" cooldownDays="60" setting="calradia"
             cultureSection="{=loa_decision_section_battania}Battania"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_forest_ambush_drills_title}Drill forest ambushes"
@@ -265,7 +265,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:steppe_ride" art="LOA/LoaArt/decision/steppe_ride" cooldownDays="60" setting="calradia"
+  <Decision id="loa:steppe_ride" art="LOA/LoaArt/decision/steppe_ride" icon="LOA/LoaArt/decision/shared/drill" cooldownDays="60" setting="calradia"
             cultureSection="{=loa_decision_section_khuzait}Khuzait"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_steppe_ride_title}Ride the steppe circuit"
@@ -285,7 +285,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:raid_drill" art="LOA/LoaArt/decision/raid_drill" cooldownDays="60" setting="calradia"
+  <Decision id="loa:raid_drill" art="LOA/LoaArt/decision/raid_drill" icon="LOA/LoaArt/decision/shared/drill" cooldownDays="60" setting="calradia"
             cultureSection="{=loa_decision_section_nord}Nords"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_raid_drill_title}Drill the Nord raid"
@@ -335,7 +335,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:legacy_tactician" major="true" art="LOA/LoaArt/decision/legacy_tactician" once="true"
+  <Decision id="loa:legacy_tactician" major="true" art="LOA/LoaArt/decision/legacy_tactician" icon="LOA/LoaArt/decision/shared/book" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_tactician_title}Write a book of war"
             text="{=loa_legacy_tactician_text}You have won more battles than you can remember. Set down what you know, and the company fights by it long after.">
@@ -347,7 +347,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:legacy_pathfinder" major="true" art="LOA/LoaArt/decision/legacy_pathfinder" once="true"
+  <Decision id="loa:legacy_pathfinder" major="true" art="LOA/LoaArt/decision/legacy_pathfinder" icon="LOA/LoaArt/decision/shared/map" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_pathfinder_title}Map the roads of the world"
             text="{=loa_legacy_pathfinder_text}There is no pass, ford or goat track you have not ridden. Your maps are better than any king's.">
@@ -360,7 +360,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:legacy_merchant_prince" major="true" art="LOA/LoaArt/decision/legacy_merchant_prince" once="true"
+  <Decision id="loa:legacy_merchant_prince" major="true" art="LOA/LoaArt/decision/legacy_merchant_prince" icon="LOA/LoaArt/decision/shared/coin" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_merchant_prince_title}Open a trading house"
             text="{=loa_legacy_merchant_prince_text}Your name is good for credit in every market. Put it on a house of your own, and let it buy and sell for the company.">
@@ -373,7 +373,7 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:legacy_living_legend" major="true" art="LOA/LoaArt/decision/legacy_living_legend" once="true"
+  <Decision id="loa:legacy_living_legend" major="true" art="LOA/LoaArt/decision/legacy_living_legend" icon="LOA/LoaArt/decision/shared/song" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_living_legend_title}Let the bards sing"
             text="{=loa_legacy_living_legend_text}Every hall has a song about you, and most of them are true. Pay the bards well and they will make sure the world never forgets.">

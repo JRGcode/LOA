@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
-  <Event id="loa:contract_challenge_criminal" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_criminal"
+  <Event id="loa:contract_challenge_criminal" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_criminal" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_challenge_criminal_title}The Wrong Seal"
          text="{=loa_challenge_criminal_text}One of {GIVER}'s runners has brought a wax seal taken from a customs clerk. The stamp is genuine. The name engraved on it belongs to a man who hanged last winter.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -20,7 +20,7 @@
     <Option id="continue" text="{=loa_challenge_criminal_decline}Leave the seal and stick to the agreed plan." />
   </Event>
 
-  <Event id="loa:contract_challenge_battle" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_battle"
+  <Event id="loa:contract_challenge_battle" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_battle" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          title="{=loa_challenge_battle_title}A Map of Old Scars"
          text="{=loa_challenge_battle_text}{GIVER} has laid out a map with stones to mark the enemy. One village elder insists the stones are in the wrong places. He's the only one at the table who's seen the enemy move.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -37,7 +37,7 @@
     <Option id="continue" text="{=loa_challenge_battle_decline}Take the original orders and ride." />
   </Event>
 
-  <Event id="loa:contract_challenge_hunt" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_hunt"
+  <Event id="loa:contract_challenge_hunt" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_hunt" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
          title="{=loa_challenge_hunt_title}Tracks in the Verge"
          text="{=loa_challenge_hunt_text}The trail marked for you in {TOWN} splits at a dry stream. There are fresh prints on both sides, but one set ends at the water's edge.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -54,7 +54,7 @@
     <Option id="continue" text="{=loa_challenge_hunt_decline}Ride the route you were given." />
   </Event>
 
-  <Event id="loa:contract_challenge_trade" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_trade"
+  <Event id="loa:contract_challenge_trade" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_trade" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_challenge_trade_title}A Merchant's Measure"
          text="{=loa_challenge_trade_text}At the weighhouse in {TOWN}, two merchants offer to handle your supplies. One quotes a better price, but none of the porters will touch his scales.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -71,7 +71,7 @@
     <Option id="continue" text="{=loa_challenge_trade_decline}Keep to the original terms." />
   </Event>
 
-  <Event id="loa:contract_challenge_escort" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_escort"
+  <Event id="loa:contract_challenge_escort" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_escort" fallbackArt="LOA/LoaArt/event/scene/road"
          title="{=loa_challenge_escort_title}One Set of Orders"
          text="{=loa_challenge_escort_text}The people riding under your protection have heard three different marching orders. A veteran has already started saddling up, while the wagoners are still trying to find a place for the stragglers.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -88,7 +88,7 @@
     <Option id="continue" text="{=loa_challenge_escort_decline}Let each group keep to its assigned place." />
   </Event>
 
-  <Event id="loa:contract_challenge_missive" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_missive"
+  <Event id="loa:contract_challenge_missive" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_missive" fallbackArt="LOA/LoaArt/event/scene/letter"
          title="{=loa_challenge_missive_title}The Courtesy Copy"
          text="{=loa_challenge_missive_text}Before you leave {TOWN}, {GIVER} asks to hear how you'll present the letter. Its recipient has taken offence at smaller things than a misplaced title.">
     <Scope name="giver" pick="notable_here" optional="true" />
@@ -105,7 +105,7 @@
     <Option id="continue" text="{=loa_challenge_missive_decline}Let the seal speak for itself." />
   </Event>
 
-  <Event id="loa:contract_challenge_raid" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_raid"
+  <Event id="loa:contract_challenge_raid" trigger="followup" category="loa:story" actor="giver" art="LOA/LoaArt/event/contract_challenge_raid" fallbackArt="LOA/LoaArt/event/scene/raid"
          title="{=loa_challenge_raid_title}The Supply Track"
          text="{=loa_challenge_raid_text}A drover tells {GIVER} the enemy has shifted its supplies onto a track used by charcoal burners. The track describes a wide loop, and he can't say which part is still watched.">
     <Scope name="giver" pick="notable_here" optional="true" />

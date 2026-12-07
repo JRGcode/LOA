@@ -43,6 +43,7 @@ namespace LOA.UI.Events
         private string _bodyText = string.Empty;
         private string _artPath = DefaultArt;
         private string _previewArtPath = string.Empty;
+        private string _previewRingPath = string.Empty;
         private string _iconPath = string.Empty;
         private bool _hasIcon;
         private HeroViewModel? _player;
@@ -150,6 +151,10 @@ namespace LOA.UI.Events
             _previewArtPath = _pending.PreviewArt?.FirstOrDefault(LOA.UI.Camp.LoaArtCache.Exists) ?? string.Empty;
             OnPropertyChanged(nameof(PreviewArtPath));
             OnPropertyChangedWithValue(HasPreviewArt, nameof(HasPreviewArt));
+            _previewRingPath = HasPreviewArt && _pending.PreviewRing?.Invoke(_previewArtPath) is string ring
+                && LOA.UI.Camp.LoaArtCache.Exists(ring) ? ring : string.Empty;
+            OnPropertyChanged(nameof(PreviewRingPath));
+            OnPropertyChangedWithValue(HasPreviewRing, nameof(HasPreviewRing));
             HasIcon = template.Icon != null && LOA.UI.Camp.LoaArtCache.Exists(template.Icon);
             IconPath = HasIcon ? template.Icon! : string.Empty;
 
@@ -469,6 +474,10 @@ namespace LOA.UI.Events
 
         [DataSourceProperty] public string PreviewArtPath => _previewArtPath;
         [DataSourceProperty] public bool HasPreviewArt => _previewArtPath.Length > 0;
+
+        /// <summary>The rarity ring drawn over the preview art. A common artifact, or one with its own art, has none.</summary>
+        [DataSourceProperty] public string PreviewRingPath => _previewRingPath;
+        [DataSourceProperty] public bool HasPreviewRing => _previewRingPath.Length > 0;
 
         [DataSourceProperty]
         public HeroViewModel? Player { get => _player; set { if (value != _player) { _player = value; OnPropertyChangedWithValue(value, nameof(Player)); } } }

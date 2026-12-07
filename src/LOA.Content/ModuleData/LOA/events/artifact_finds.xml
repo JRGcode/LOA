@@ -3,7 +3,7 @@
      which rolls a new artifact of a random type. -->
 <Events>
   <Event id="loa:old_fort_rest" trigger="daily" category="loa:artifact" weight="9" cooldownDays="45"
-         figures="player" art="LOA/LoaArt/event/old_fort_rest" fallbackArt="LOA/LoaArt/event/mystery_wares"
+         figures="player" art="LOA/LoaArt/event/old_fort_rest" fallbackArt="LOA/LoaArt/event/scene/ruins"
          title="{=loa_old_fort_title}The Old Fort"
          text="{=loa_old_fort_text}At dusk you come across a ruined fort above the road. Its walls are tumbled, but the gate tower still has a roof, and the company is glad of it. While the fires are being lit, someone notices a cellar door half buried in rubble.">
     <ShowIf>
@@ -38,7 +38,7 @@
   </Event>
 
   <Event id="loa:merchant_curio" trigger="settlement_entered" category="loa:artifact" weight="8" cooldownDays="40"
-         figures="player" art="LOA/LoaArt/event/merchant_curio" fallbackArt="LOA/LoaArt/event/merchant_in_need"
+         figures="player" art="LOA/LoaArt/event/merchant_curio" fallbackArt="LOA/LoaArt/event/scene/market"
          title="{=loa_merchant_curio_title}The Merchant's Curio"
          text="{=loa_merchant_curio_text}A merchant in {TOWN}'s market sees your sword and calls you over. Under the counter he keeps a piece he says came from a dead captain's kit. He wants 1,200 denars for it, and he swears there is no other like it in the world. He says that about everything.">
     <ShowIf>

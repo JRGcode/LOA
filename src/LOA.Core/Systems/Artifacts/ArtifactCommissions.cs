@@ -281,7 +281,8 @@ namespace LOA.Systems.Artifacts
                 ["BONUSES"] = bonuses,
                 ["PRICE"] = quote.ToString("N0", System.Globalization.CultureInfo.CurrentCulture),
             };
-            pending.PreviewArt = artifacts.ArtOf(artifact).Concat(new[] { "LOA/LoaArt/artifact/default" }).ToArray();
+            pending.PreviewArt = artifacts.ArtOf(artifact).Concat(new[] { ArtifactService.DefaultArt }).ToArray();
+            pending.PreviewRing = art => artifacts.RingOf(artifact, art);
             pending.StillAvailable = () => Enabled && ReferenceEquals(State.ReturnedArtifact, artifact);
             pending.AfterResolve = outcome => ResolveReturn(artifact, outcome.OptionId == "sell" ? (int?)quote : null);
             behavior.Offer(pending, out _);

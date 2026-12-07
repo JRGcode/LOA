@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
 
-  <Event id="loa:last_ladle" art="LOA/LoaArt/event/last_ladle" fallbackArt="LOA/LoaArt/event/spoiled_stores" figures="player"
+  <Event id="loa:last_ladle" art="LOA/LoaArt/event/last_ladle" fallbackArt="LOA/LoaArt/event/scene/stores" figures="player"
          trigger="provisions_low" category="loa:travel" weight="10" cooldownDays="28"
          title="{=loa_last_ladle_title}The Last Ladle"
          text="{=loa_last_ladle_text}Your cook has set out two rows of bowls. There is enough thick broth for the injured and the watch, or enough thin broth for everyone. The men can see exactly which row their bowl is in.">
@@ -28,7 +28,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:miller_terms" art="LOA/LoaArt/event/miller_terms" fallbackArt="LOA/LoaArt/event/merchant_in_need" figures="player"
+  <Event id="loa:miller_terms" art="LOA/LoaArt/event/miller_terms" fallbackArt="LOA/LoaArt/event/scene/stores" figures="player"
          trigger="provisions_low" category="loa:opportunity" weight="8" cooldownDays="35"
          title="{=loa_miller_terms_title}A Miller's Terms"
          text="{=loa_miller_terms_text}A flour factor has learned how little is left in your stores. He offers sound meal at an ugly price. His handlers are short of help and he will take labor in place of coin.">
@@ -49,7 +49,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:mixed_cloth_sacks" art="LOA/LoaArt/event/mixed_cloth_sacks" fallbackArt="LOA/LoaArt/event/spoiled_stores" figures="player"
+  <Event id="loa:mixed_cloth_sacks" art="LOA/LoaArt/event/mixed_cloth_sacks" fallbackArt="LOA/LoaArt/event/scene/stores" figures="player"
          trigger="provisions_low" category="loa:travel" weight="9" cooldownDays="36"
          title="{=loa_mixed_cloth_sacks_title}A Sack of Sweepings"
          text="{=loa_mixed_cloth_sacks_text}A seller has sacks of oats mixed with grit. He needs the grit cleared before he can reuse the sacks and offers you the sound grain if you can sift it out.">
@@ -73,7 +73,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:hidden_seam" art="LOA/LoaArt/event/hidden_seam" fallbackArt="LOA/LoaArt/event/officers_quarrel" figures="player"
+  <Event id="loa:hidden_seam" art="LOA/LoaArt/event/hidden_seam" fallbackArt="LOA/LoaArt/event/scene/stores" figures="player"
          trigger="provisions_low" category="loa:camp" weight="8" cooldownDays="42"
          title="{=loa_hidden_seam_title}The Bread in the Lining"
          text="{=loa_hidden_seam_text}Someone has sewn flatbread into the lining of a bedroll. The owner says he saved it for a sick friend. The ration queue has turned around to watch what you do.">
@@ -93,7 +93,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:broken_pay_tally" art="LOA/LoaArt/event/broken_pay_tally" fallbackArt="LOA/LoaArt/event/hard_lesson" figures="player"
+  <Event id="loa:broken_pay_tally" art="LOA/LoaArt/event/broken_pay_tally" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" figures="player"
          trigger="battle_lost" category="loa:camp" weight="10" cooldownDays="30"
          title="{=loa_broken_pay_tally_title}The Broken Pay Tally"
          text="{=loa_broken_pay_tally_text}The pay clerk has two halves of a tally stick, both claiming the same advance. The soldiers are sure losses have left enough names off the roll already. They ask you to settle it before the next march.">
@@ -113,7 +113,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:one_sound_cart" art="LOA/LoaArt/event/one_sound_cart" fallbackArt="LOA/LoaArt/event/wounded_team" figures="player"
+  <Event id="loa:one_sound_cart" art="LOA/LoaArt/event/one_sound_cart" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" figures="player"
          trigger="battle_lost" category="loa:camp" weight="9" cooldownDays="35"
          title="{=loa_one_sound_cart_title}One Sound Cart"
          text="{=loa_one_sound_cart_text}There is one sound cart left to the company after the defeat. The infirmary wants it for bandages and bedding. The quartermaster wants it for the loads that men otherwise have to carry.">
@@ -133,7 +133,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:missing_signal" art="LOA/LoaArt/event/missing_signal" fallbackArt="LOA/LoaArt/event/hard_lesson" figures="player"
+  <Event id="loa:missing_signal" art="LOA/LoaArt/event/missing_signal" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" figures="player"
          trigger="battle_lost" category="loa:camp" weight="8" cooldownDays="38"
          title="{=loa_missing_signal_title}Who Heard the Signal?"
          text="{=loa_missing_signal_text}Three survivors give three accounts of the signal that preceded the defeat. Each heard a different order. The officers want you to settle which mistake to drill out before the next fight.">
@@ -157,7 +157,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:bootmakers_reckoning" art="LOA/LoaArt/event/bootmakers_reckoning" fallbackArt="LOA/LoaArt/event/lame_horses" figures="player"
+  <Event id="loa:bootmakers_reckoning" art="LOA/LoaArt/event/bootmakers_reckoning" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" figures="player"
          trigger="battle_lost" category="loa:opportunity" weight="8" cooldownDays="34"
          title="{=loa_bootmakers_reckoning_title}The Bootmaker's Reckoning"
          text="{=loa_bootmakers_reckoning_text}Men who came back from the defeat have been wrapping their split soles in cloth. A traveling cobbler offers enough leather for the worst pairs if you pay for the offcuts or help stitch them in place.">
@@ -191,7 +191,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:contested_share" art="LOA/LoaArt/event/contested_share" fallbackArt="LOA/LoaArt/event/battlefield_spoils" figures="player"
+  <Event id="loa:contested_share" art="LOA/LoaArt/event/contested_share" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" figures="player"
          trigger="battle_won" category="loa:opportunity" weight="8" cooldownDays="32"
          title="{=loa_contested_share_title}A Claim on the Booty"
          text="{=loa_contested_share_text}Two parties of your own soldiers each claim that a captured purse was promised to them. Both have witnesses. The money has already been counted into the company chest and neither group will accept being passed over.">
@@ -218,7 +218,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:sketch_of_the_field" art="LOA/LoaArt/event/sketch_of_the_field" fallbackArt="LOA/LoaArt/event/victory_speech" figures="player"
+  <Event id="loa:sketch_of_the_field" art="LOA/LoaArt/event/sketch_of_the_field" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" figures="player"
          trigger="battle_won" category="loa:camp" weight="8" cooldownDays="35"
          title="{=loa_sketch_of_the_field_title}A Sketch of the Field"
          text="{=loa_sketch_of_the_field_text}One of your people has scratched a sketch of the battle on the inside of a broken shield. The drawings are rough, but they mark details nobody could see from where you stood. You have time to follow one set of marks.">

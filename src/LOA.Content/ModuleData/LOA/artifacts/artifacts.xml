@@ -6,9 +6,9 @@
   tables: a common roll is about one camp upgrade tier, an illustrious artifact about three.
   Personal stats: helms and armour can roll hero_hit_points (the player hero's own hit points), blades and
   charms hero_skill_xp (the experience the player hero earns in every skill). Every other roll is a company stat.
-  Art: each type names its art, and the screen shows <art>_<rarity>.png for an artifact of that rarity
-  (helm_common, helm_masterwork, helm_famed, helm_illustrious), falling back to the type's art and then
-  the default. A unique artifact can name its own art=.
+  Art: each type names one picture for every rarity, and the screen draws the rarity's ring over it
+  (artifact/frame/). A pack may still supply <art>_<rarity>.png, which is tried first and gets no ring.
+  A unique artifact can name its own art= and fallbackArt=.
 -->
 <Artifacts>
   <!-- Types: one per slot. -->

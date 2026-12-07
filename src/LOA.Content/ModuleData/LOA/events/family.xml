@@ -2,7 +2,7 @@
 <Events>
   <Category id="loa:family" name="{=loa_event_cat_family}Family" cooldownDays="12" />
 
-  <Event id="loa:family_hearth_ledger" art="LOA/LoaArt/event/family_hearth_ledger" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_hearth_ledger" art="LOA/LoaArt/event/family_hearth_ledger" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_hearth_ledger_title}The Hearth Ledger"
          text="{=loa_family_hearth_ledger_text}{KIN} has sent a household account with one line circled. The neighbours who kept the hearth going through the last hard winter are short of grain themselves." figures="player">
     <Scope name="kin" pick="mother" />
@@ -24,7 +24,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_the_old_recipe" art="LOA/LoaArt/event/family_the_old_recipe" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_the_old_recipe" art="LOA/LoaArt/event/family_the_old_recipe" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_the_old_recipe_title}The Old Recipe"
          text="{=loa_family_the_old_recipe_text}A recipe from {KIN} reaches your cook. The measurements are all in handfuls. The last line names a spice nobody in the baggage train can agree how to pronounce." figures="player">
     <Scope name="kin" pick="mother" />
@@ -43,7 +43,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_an_unpaid_promise" art="LOA/LoaArt/event/family_an_unpaid_promise" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_an_unpaid_promise" art="LOA/LoaArt/event/family_an_unpaid_promise" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_an_unpaid_promise_title}An Unpaid Promise"
          text="{=loa_family_an_unpaid_promise_text}{KIN} writes about an old deal. A drover once delivered a load in good faith and was never paid after a clerk lost the receipt. The drover still has the tally stick." figures="player">
     <Scope name="kin" pick="father" />
@@ -65,7 +65,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_a_sound_horse" art="LOA/LoaArt/event/family_a_sound_horse" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_a_sound_horse" art="LOA/LoaArt/event/family_a_sound_horse" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_a_sound_horse_title}A Sound Horse"
          text="{=loa_family_a_sound_horse_text}{KIN} has enclosed the marks to look for on a good riding horse. A trader is offering a fine-looking gelding with one foot planted exactly as the letter warns against." figures="player">
     <Scope name="kin" pick="father" />
@@ -90,7 +90,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_the_second_share" art="LOA/LoaArt/event/family_the_second_share" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_the_second_share" art="LOA/LoaArt/event/family_the_second_share" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_the_second_share_title}The Second Share"
          text="{=loa_family_the_second_share_text}News from your brother {KIN} comes with a scrap of map. Two drovers have been arguing over a shortcut. One will pay for an estimate of whether laden carts can use it." figures="player">
     <Scope name="kin" pick="brother" />
@@ -115,7 +115,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_the_second_place" art="LOA/LoaArt/event/family_the_second_place" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_the_second_place" art="LOA/LoaArt/event/family_the_second_place" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_the_second_place_title}The Second Place"
          text="{=loa_family_the_second_place_text}Your brother {KIN} is named in a travelling storyteller's tale about your family. The teller has handed you every good line, including an act of kindness your brother deserves credit for." figures="player">
     <Scope name="kin" pick="brother" />
@@ -135,7 +135,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_a_place_at_the_table" art="LOA/LoaArt/event/family_a_place_at_the_table" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_a_place_at_the_table" art="LOA/LoaArt/event/family_a_place_at_the_table" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_a_place_at_the_table_title}A Place at the Table"
          text="{=loa_family_a_place_at_the_table_text}Your sister {KIN} has been left out of the toast at a family gathering. Her household writes that what stung was hearing everyone praise the reunion without once saying her name." figures="player">
     <Scope name="kin" pick="sister" />
@@ -156,7 +156,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_the_spare_seal" art="LOA/LoaArt/event/family_the_spare_seal" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_the_spare_seal" art="LOA/LoaArt/event/family_the_spare_seal" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_the_spare_seal_title}The Spare Seal"
          text="{=loa_family_the_spare_seal_text}A broker claims your sister {KIN} vouched for a shipment. The wax bears a family mark, but one branch of the mark points the wrong way." figures="player">
     <Scope name="kin" pick="sister" />
@@ -182,7 +182,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_a_map_in_the_margin" art="LOA/LoaArt/event/family_a_map_in_the_margin" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_a_map_in_the_margin" art="LOA/LoaArt/event/family_a_map_in_the_margin" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_a_map_in_the_margin_title}A Map in the Margin"
          text="{=loa_family_a_map_in_the_margin_text}The household of your daughter {KIN} asks for a map of the country your company has crossed. The only copy you can spare is full of notes about bad roads and good wells." figures="player">
     <Scope name="kin" pick="daughter" />
@@ -203,7 +203,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_a_door_left_open" art="LOA/LoaArt/event/family_a_door_left_open" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_a_door_left_open" art="LOA/LoaArt/event/family_a_door_left_open" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_a_door_left_open_title}A Door Left Open"
          text="{=loa_family_a_door_left_open_text}A letter about your daughter {KIN} reaches you with a question. Should the household tell her the family has already chosen the trade that will bear its name for another generation?" figures="player">
     <Scope name="kin" pick="daughter" />
@@ -225,7 +225,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_the_first_knife" art="LOA/LoaArt/event/family_the_first_knife" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_the_first_knife" art="LOA/LoaArt/event/family_the_first_knife" fallbackArt="LOA/LoaArt/event/scene/workbench" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_the_first_knife_title}The First Knife"
          text="{=loa_family_the_first_knife_text}A parcel meant for your son {KIN} contains a handsome knife with a poorly fitted handle. The maker has offered to engrave it for free." figures="player">
     <Scope name="kin" pick="son" />
@@ -247,7 +247,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_a_name_in_the_ledger" art="LOA/LoaArt/event/family_a_name_in_the_ledger" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_a_name_in_the_ledger" art="LOA/LoaArt/event/family_a_name_in_the_ledger" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_a_name_in_the_ledger_title}A Name in the Ledger"
          text="{=loa_family_a_name_in_the_ledger_text}A recruiting man has been promising wages in the name of your son {KIN}. Your family knows nothing about it. One prospective recruit has already sold the tools of his trade." figures="player">
     <Scope name="kin" pick="son" />
@@ -269,7 +269,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_boots_by_the_door" art="LOA/LoaArt/event/family_boots_by_the_door" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_boots_by_the_door" art="LOA/LoaArt/event/family_boots_by_the_door" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_boots_by_the_door_title}Boots by the Door"
          text="{=loa_family_boots_by_the_door_text}Word from your grandson {KIN}'s household comes with a tracing of two small boot soles. The old pair has been cut at the toes to make it last a little longer." figures="player">
     <Scope name="kin" pick="grandson" />
@@ -290,7 +290,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_the_missing_verse" art="LOA/LoaArt/event/family_the_missing_verse" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_the_missing_verse" art="LOA/LoaArt/event/family_the_missing_verse" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_the_missing_verse_title}The Missing Verse"
          text="{=loa_family_the_missing_verse_text}A song sung at the hearth of your grandson {KIN} has lost its last verse. Two company veterans know different endings and each insists their version is older." figures="player">
     <Scope name="kin" pick="grandson" />
@@ -312,7 +312,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_a_box_of_seeds" art="LOA/LoaArt/event/family_a_box_of_seeds" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_a_box_of_seeds" art="LOA/LoaArt/event/family_a_box_of_seeds" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_a_box_of_seeds_title}A Box of Seeds"
          text="{=loa_family_a_box_of_seeds_text}A letter from your granddaughter {KIN}'s household asks what grows along the old roads. The company cook offers a handful of seeds saved from the best meal of the season." figures="player">
     <Scope name="kin" pick="granddaughter" />
@@ -333,7 +333,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:family_the_blank_page" art="LOA/LoaArt/event/family_the_blank_page" fallbackArt="LOA/LoaArt/event/fireside_tale" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
+  <Event id="loa:family_the_blank_page" art="LOA/LoaArt/event/family_the_blank_page" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"
          title="{=loa_family_the_blank_page_title}The Blank Page"
          text="{=loa_family_the_blank_page_text}A book intended for your granddaughter {KIN} comes back from the binder. He left the first page blank so the family could decide how the book should begin." figures="player">
     <Scope name="kin" pick="granddaughter" />

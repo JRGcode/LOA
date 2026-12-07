@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Varek's chain: a decision that shows only while the chain runs (chain_active), and starts its rally event. -->
 <Decisions>
-  <Decision id="loa:varek_rally_exiles" cooldownDays="14" art="LOA/LoaArt/decision/varek_rally_exiles" icon="LOA/LoaArt/decision/pay_bonus"
+  <Decision id="loa:varek_rally_exiles" cooldownDays="14" art="LOA/LoaArt/decision/varek_rally_exiles" icon="LOA/LoaArt/decision/shared/banner"
             category="{=loa_decision_cat_adventurer}Adventurer" setting="calradia"
             title="{=loa_decision_varek_rally_exiles_title}Rally the Exiles"
             text="{=loa_decision_varek_rally_exiles_text}Put word round the northern taverns that Varek of Tyal is buying the ale, and see who comes to hear his claim.">

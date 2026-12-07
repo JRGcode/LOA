@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
   <Event id="loa:local_task_town_counterfeit_weights" trigger="followup" waitForSettlement="target" figures="player"
-         art="LOA/LoaArt/event/local_task_town_counterfeit_weights" fallbackArt="LOA/LoaArt/event/mystery_wares"
+         art="LOA/LoaArt/event/local_task_town_counterfeit_weights" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_contract_town_counterfeit_weights_title}The Counterfeit Dies"
          text="{=loa_contract_town_counterfeit_weights_text}A sack of rejected seals sits beside a fresh set of guild receipts. The guild wants an answer before the next wagon is unloaded.">
     <Option id="check" text="{=loa_contract_town_counterfeit_weights_check}Compare the seal marks against past shipments and follow the altered invoices."
@@ -30,7 +30,7 @@
   </Event>
 
   <Event id="loa:local_task_town_disputed_charter" trigger="followup" waitForSettlement="target" figures="player"
-         art="LOA/LoaArt/event/local_task_town_disputed_charter" fallbackArt="LOA/LoaArt/event/town_task_winter_ledger"
+         art="LOA/LoaArt/event/local_task_town_disputed_charter" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_contract_town_disputed_charter_title}The Disputed Charter"
          text="{=loa_contract_town_disputed_charter_text}Two charter copies differ on who pays the market watch. Neither guild will submit to the other's reading.">
     <Option id="check" text="{=loa_contract_town_disputed_charter_check}Bring both guilds to the table and negotiate a single levy."
@@ -59,7 +59,7 @@
   </Event>
 
   <Event id="loa:local_task_town_missing_masons" trigger="followup" waitForSettlement="target" figures="player"
-         art="LOA/LoaArt/event/local_task_town_missing_masons" fallbackArt="LOA/LoaArt/event/town_task_cracked_sluice"
+         art="LOA/LoaArt/event/local_task_town_missing_masons" fallbackArt="LOA/LoaArt/event/scene/walls_and_gate"
          title="{=loa_contract_town_missing_masons_title}The Missing Masons"
          text="{=loa_contract_town_missing_masons_text}The masons have walked off a retaining wall after three weeks without pay. The merchants on the street are gathering in the square.">
     <Option id="check" text="{=loa_contract_town_missing_masons_check}Negotiate a written payment schedule and organize a crew for the worst stretch."
@@ -88,7 +88,7 @@
   </Event>
 
   <Event id="loa:local_task_castle_gate_counterweight" trigger="followup" waitForSettlement="target" figures="player"
-         art="LOA/LoaArt/event/local_task_castle_gate_counterweight" fallbackArt="LOA/LoaArt/event/old_fort_rest"
+         art="LOA/LoaArt/event/local_task_castle_gate_counterweight" fallbackArt="LOA/LoaArt/event/scene/walls_and_gate"
          title="{=loa_contract_castle_gate_counterweight_title}The Gate Counterweight"
          text="{=loa_contract_castle_gate_counterweight_text}The watch leaves the damaged gate shut. The spare weights are sound, but the beam holding them sags when the crew tries to lift it.">
     <Option id="check" text="{=loa_contract_castle_gate_counterweight_check}Survey the beam and rig a temporary support before replacing the weight."
@@ -117,7 +117,7 @@
   </Event>
 
   <Event id="loa:local_task_castle_garrison_arrears" trigger="followup" waitForSettlement="target" figures="player"
-         art="LOA/LoaArt/event/local_task_castle_garrison_arrears" fallbackArt="LOA/LoaArt/event/imperial_watch"
+         art="LOA/LoaArt/event/local_task_castle_garrison_arrears" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_contract_castle_garrison_arrears_title}The Garrison's Arrears"
          text="{=loa_contract_castle_garrison_arrears_text}The garrison has stopped running patrols. Its captain insists the payroll names men who left at the end of summer.">
     <Option id="check" text="{=loa_contract_castle_garrison_arrears_check}Audit the rolls with the captain and publish the corrected payroll."
@@ -146,7 +146,7 @@
   </Event>
 
   <Event id="loa:local_task_castle_night_manifest" trigger="followup" waitForSettlement="target" figures="player"
-         art="LOA/LoaArt/event/local_task_castle_night_manifest" fallbackArt="LOA/LoaArt/event/contract_road_watchers"
+         art="LOA/LoaArt/event/local_task_castle_night_manifest" fallbackArt="LOA/LoaArt/event/scene/walls_and_gate"
          title="{=loa_contract_castle_night_manifest_title}The Night Manifest"
          text="{=loa_contract_castle_night_manifest_text}A carter says the disputed manifest is being held until the steward returns. Tomorrow a clerk will carry the papers to the town court.">
     <Option id="check" text="{=loa_contract_castle_night_manifest_check}Persuade the carter and a clerk to exchange the manifest for a copy."
@@ -175,7 +175,7 @@
   </Event>
 
   <Event id="loa:local_task_village_spoiled_seed" trigger="followup" waitForSettlement="target" figures="player"
-         art="LOA/LoaArt/event/local_task_village_spoiled_seed" fallbackArt="LOA/LoaArt/event/spoiled_stores"
+         art="LOA/LoaArt/event/local_task_village_spoiled_seed" fallbackArt="LOA/LoaArt/event/scene/stores"
          title="{=loa_contract_village_spoiled_seed_title}The Spoiled Seed"
          text="{=loa_contract_village_spoiled_seed_text}The headman shows you two sacks from the same wagon. One is dry. The other smells sweet and has already begun to germinate.">
     <Option id="check" text="{=loa_contract_village_spoiled_seed_check}Trace where the sacks were unloaded and identify which stores stayed dry."
@@ -204,7 +204,7 @@
   </Event>
 
   <Event id="loa:local_task_village_midwife_round" trigger="followup" waitForSettlement="target" figures="player"
-         art="LOA/LoaArt/event/local_task_village_midwife_round" fallbackArt="LOA/LoaArt/event/camp_fever"
+         art="LOA/LoaArt/event/local_task_village_midwife_round" fallbackArt="LOA/LoaArt/event/scene/village"
          title="{=loa_contract_village_midwife_round_title}The Midwife's Round"
          text="{=loa_contract_village_midwife_round_text}The midwife has patients on both sides of the stream and can only reach one side before sundown.">
     <Option id="check" text="{=loa_contract_village_midwife_round_check}Triage the patients and teach two households to tend those who can wait."
@@ -233,7 +233,7 @@
   </Event>
 
   <Event id="loa:local_task_village_boundary_oath" trigger="followup" waitForSettlement="target" figures="player"
-         art="LOA/LoaArt/event/local_task_village_boundary_oath" fallbackArt="LOA/LoaArt/event/washed_out_ford"
+         art="LOA/LoaArt/event/local_task_village_boundary_oath" fallbackArt="LOA/LoaArt/event/scene/village"
          title="{=loa_contract_village_boundary_oath_title}The Boundary Oath"
          text="{=loa_contract_village_boundary_oath_text}Two herding families stand on opposite sides of a damaged fence. Each wants the other barred from the common grazing.">
     <Option id="check" text="{=loa_contract_village_boundary_oath_check}Negotiate a shared grazing schedule in front of both households."

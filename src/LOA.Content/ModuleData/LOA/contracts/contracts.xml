@@ -10,7 +10,7 @@
      target (a settlement, or the lord for a missive). -->
 <Contracts>
   <!-- Always possible, rarely posted: no <Post>, so the default 2% a day. -->
-  <Contract id="loa:clear_the_road" art="LOA/LoaArt/contracts/clear_the_road" type="beat_parties" spawn="loa:road_raiders" days="12" weight="10"
+  <Contract id="loa:clear_the_road" type="beat_parties" spawn="loa:road_raiders" days="12" weight="10"
             purposes="loa:mercenary"
             title="{=loa_contract_clear_the_road_title}Clear the road to {VILLAGE}"
             description="{=loa_contract_clear_the_road_text}Raiders rob everyone on the road to {VILLAGE}. Beat the {PARTIES} bands."
@@ -51,7 +51,7 @@
   </Contract>
 
   <!-- Need: low food. The player buys or brings grain and hands it over in town. -->
-  <Contract id="loa:supply_run" art="LOA/LoaArt/contracts/supply_run" type="deliver" icon="General\Icons\Food" item="item:grain" target="town" givers="notable lord" days="15" weight="12"
+  <Contract id="loa:supply_run" type="deliver" icon="General\Icons\Food" item="item:grain" target="town" givers="notable lord" days="15" weight="12"
             purposes="loa:legitimist"
             title="{=loa_contract_supply_run_title}Grain for {TOWN}"
             description="{=loa_contract_supply_run_text}{TOWN}'s granaries are nearly empty. Bring {AMOUNT} {ITEM}."
@@ -72,7 +72,7 @@
   </Contract>
 
   <!-- Need: raided villages. Raiders threaten the villages still standing. -->
-  <Contract id="loa:defend_villages" art="LOA/LoaArt/contracts/defend_villages" type="beat_parties" icon="General\Icons\Militia" spawn="loa:village_raiders" givers="lord" days="12" weight="12"
+  <Contract id="loa:defend_villages" type="beat_parties" icon="General\Icons\Militia" spawn="loa:village_raiders" givers="lord" days="12" weight="12"
             purposes="loa:mercenary"
             title="{=loa_contract_defend_villages_title}Defend {VILLAGE}"
             description="{=loa_contract_defend_villages_text}Raiders gather near {VILLAGE}. Beat the {PARTIES} bands before it burns."
@@ -94,7 +94,7 @@
   </Contract>
 
   <!-- Need: bandits near the town. Beating the worst of them lets the lord send out a patrol to keep the roads. -->
-  <Contract id="loa:hunt_bandits" art="LOA/LoaArt/contracts/hunt_bandits" type="beat_parties" icon="General\Icons\quest_target_icon" spawn="loa:bandit_gang" target="town" givers="lord" days="12" weight="10"
+  <Contract id="loa:hunt_bandits" type="beat_parties" icon="General\Icons\quest_target_icon" spawn="loa:bandit_gang" target="town" givers="lord" days="12" weight="10"
             purposes="loa:mercenary"
             title="{=loa_contract_hunt_bandits_title}Hunt the bandits around {TOWN}"
             description="{=loa_contract_hunt_bandits_text}Bandits swarm the roads around {TOWN}. Break the {PARTIES} worst gangs."

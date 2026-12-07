@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
-  <Event id="loa:current_under_bow" art="LOA/LoaArt/event/current_under_bow" fallbackArt="LOA/LoaArt/event/washed_out_ford" figures="player"
+  <Event id="loa:current_under_bow" art="LOA/LoaArt/event/current_under_bow" fallbackArt="LOA/LoaArt/event/scene/at_sea" figures="player"
          trigger="daily" category="loa:travel" weight="9" cooldownDays="32"
          title="{=loa_current_under_bow_title}The Current under the Bow" text="{=loa_current_under_bow_text}The bow keeps turning back toward land. The crew sees smooth water ahead, but chips of driftwood are moving fast across your wake.">
     <ShowIf>
@@ -34,7 +34,7 @@
     <Option id="pass" text="{=loa_current_under_bow_pass}Leave the matter to the watch." />
   </Event>
 
-  <Event id="loa:shifting_cargo" art="LOA/LoaArt/event/shifting_cargo" fallbackArt="LOA/LoaArt/event/sandstorm" figures="player"
+  <Event id="loa:shifting_cargo" art="LOA/LoaArt/event/shifting_cargo" fallbackArt="LOA/LoaArt/event/scene/at_sea" figures="player"
          trigger="daily" category="loa:travel" weight="9" cooldownDays="32"
          title="{=loa_shifting_cargo_title}Cargo to Port" text="{=loa_shifting_cargo_text}Something heavy shifts below deck when the ship heels. The hatch is narrow, the lanterns will not stay lit, and the crew can hear a barrel rolling closer to the stairs.">
     <ShowIf>
@@ -68,7 +68,7 @@
     <Option id="pass" text="{=loa_shifting_cargo_pass}Leave the matter to the watch." />
   </Event>
 
-  <Event id="loa:watch_in_fog" art="LOA/LoaArt/event/watch_in_fog" fallbackArt="LOA/LoaArt/event/roadside_ambush" figures="player"
+  <Event id="loa:watch_in_fog" art="LOA/LoaArt/event/watch_in_fog" fallbackArt="LOA/LoaArt/event/scene/at_sea" figures="player"
          trigger="daily" category="loa:travel" weight="9" cooldownDays="32"
          title="{=loa_watch_in_fog_title}A Bell in the Fog" text="{=loa_watch_in_fog_text}A bell sounds to leeward, then again much closer. You have no sight of its boat or the shore. Your lookout asks who will take the next watch.">
     <ShowIf>

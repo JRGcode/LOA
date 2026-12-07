@@ -2,7 +2,7 @@
 <Events>
   <Category id="loa:memories" name="{=loa_event_cat_memories}Remembrance" />
 
-  <Event id="loa:death_an_empty_place" art="LOA/LoaArt/event/death_an_empty_place" fallbackArt="LOA/LoaArt/event/minstrels_verse" trigger="hero_death" category="loa:memories" weight="10" cooldownDays="0"
+  <Event id="loa:death_an_empty_place" art="LOA/LoaArt/event/death_an_empty_place" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="hero_death" category="loa:memories" weight="10" cooldownDays="0"
          title="{=loa_death_an_empty_place_title}An Empty Place at the Table"
          text="{=loa_death_an_empty_place_text}Since {DECEASED} died, you keep counting one extra place when the company makes camp. Tonight the cook sets that place without being asked." figures="player">
     <ShowIf>
@@ -26,7 +26,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:death_the_empty_road" art="LOA/LoaArt/event/death_the_empty_road" fallbackArt="LOA/LoaArt/event/minstrels_verse" trigger="hero_death" category="loa:memories" weight="10" cooldownDays="0"
+  <Event id="loa:death_the_empty_road" art="LOA/LoaArt/event/death_the_empty_road" fallbackArt="LOA/LoaArt/event/scene/road_danger" trigger="hero_death" category="loa:memories" weight="10" cooldownDays="0"
          title="{=loa_death_the_empty_road_title}A Road You Knew Together"
          text="{=loa_death_the_empty_road_text}Word of {DECEASED}'s death follows you down a road you once travelled together. At a fork you still expect to hear the argument about which way is quicker." figures="player">
     <ShowIf>
@@ -49,7 +49,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:execution_what_we_owe_the_living" art="LOA/LoaArt/event/execution_what_we_owe_the_living" fallbackArt="LOA/LoaArt/event/still_water" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
+  <Event id="loa:execution_what_we_owe_the_living" art="LOA/LoaArt/event/execution_what_we_owe_the_living" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
          title="{=loa_execution_what_we_owe_the_living_title}What We Owe the Living"
          text="{=loa_execution_what_we_owe_the_living_text}Since {DECEASED} was executed, people close to your family have begun speaking of debts that can only be paid in blood. One asks whether the youngest should be taught the names involved." figures="player">
     <ShowIf>
@@ -71,7 +71,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:execution_the_witnesses_account" art="LOA/LoaArt/event/execution_the_witnesses_account" fallbackArt="LOA/LoaArt/event/still_water" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
+  <Event id="loa:execution_the_witnesses_account" art="LOA/LoaArt/event/execution_the_witnesses_account" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
          title="{=loa_execution_the_witnesses_account_title}The Witness's Account"
          text="{=loa_execution_the_witnesses_account_text}A witness to {DECEASED}'s execution offers to record what happened. Others in your family would rather preserve the account they have already been telling." figures="player">
     <ShowIf>
@@ -93,7 +93,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:execution_the_last_petition" art="LOA/LoaArt/event/execution_the_last_petition" fallbackArt="LOA/LoaArt/event/still_water" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
+  <Event id="loa:execution_the_last_petition" art="LOA/LoaArt/event/execution_the_last_petition" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
          title="{=loa_execution_the_last_petition_title}The Last Petition"
          text="{=loa_execution_the_last_petition_text}A copy of the petition for {DECEASED}'s release reaches you after the execution. Names have been scratched out, and there is a blank space where another seal could have gone." figures="player">
     <ShowIf>
@@ -116,7 +116,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:execution_the_word_for_it" art="LOA/LoaArt/event/execution_the_word_for_it" fallbackArt="LOA/LoaArt/event/still_water" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
+  <Event id="loa:execution_the_word_for_it" art="LOA/LoaArt/event/execution_the_word_for_it" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
          title="{=loa_execution_the_word_for_it_title}The Word for It"
          text="{=loa_execution_the_word_for_it_text}A clerk speaks of {DECEASED}'s execution as a matter concluded. You keep thinking about how quickly a familiar name can turn into a line someone wants to finish writing." figures="player">
     <ShowIf>
@@ -139,7 +139,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:execution_the_toast_that_waited" art="LOA/LoaArt/event/execution_the_toast_that_waited" fallbackArt="LOA/LoaArt/event/still_water" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
+  <Event id="loa:execution_the_toast_that_waited" art="LOA/LoaArt/event/execution_the_toast_that_waited" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
          title="{=loa_execution_the_toast_that_waited_title}The Toast That Waited"
          text="{=loa_execution_the_toast_that_waited_text}Word of {DECEASED}'s execution brings a bottle out of the baggage. Someone has saved it for this news and waits to see whether you will drink." figures="player">
     <ShowIf>
@@ -162,7 +162,7 @@
     </Option>
   </Event>
 
-  <Event id="loa:execution_the_invoice_you_kept" art="LOA/LoaArt/event/execution_the_invoice_you_kept" fallbackArt="LOA/LoaArt/event/still_water" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
+  <Event id="loa:execution_the_invoice_you_kept" art="LOA/LoaArt/event/execution_the_invoice_you_kept" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="hero_execution" category="loa:memories" weight="10" cooldownDays="0"
          title="{=loa_execution_the_invoice_you_kept_title}The Invoice You Kept"
          text="{=loa_execution_the_invoice_you_kept_text}You saved an old account of what {DECEASED} cost you. Now that your rival has been executed, there is nothing to stop you from making the numbers sound worse." figures="player">
     <ShowIf>
