@@ -40,6 +40,9 @@ namespace LOA.Integration.Models
 
         private static bool IsCompany(Clan? clan) => GameClans.IsNpcCompany(clan);
 
+        private static bool RejectsKingdomMembership(Clan clan) => IsCompany(clan)
+            || (Campaign.Current != null && clan == Clan.PlayerClan && LoaServices.PlayerIsOutlaw);
+
         /// <summary>True when one side is the player's clan or faction and the other a company at war with the player.</summary>
         private static bool AtWarWithPlayer(IFaction? faction1, IFaction? faction2)
         {
@@ -54,6 +57,12 @@ namespace LOA.Integration.Models
                 if (player == null)
                 {
                     return false;
+                }
+
+                if (LoaServices.PlayerIsOutlaw && player.Kingdom == null && faction1 != faction2
+                    && (faction1 == player || faction2 == player))
+                {
+                    return true;
                 }
 
                 var company = IsPlayerSide(faction1, player) ? faction2 as Clan : IsPlayerSide(faction2, player) ? faction1 as Clan : null;
@@ -82,13 +91,13 @@ namespace LOA.Integration.Models
         public override float GetHourlyInfluenceAwardForRaidingEnemyVillage(MobileParty mobileParty) => BaseModel.GetHourlyInfluenceAwardForRaidingEnemyVillage(mobileParty);
         public override float GetHourlyInfluenceAwardForBesiegingEnemyFortification(MobileParty mobileParty) => BaseModel.GetHourlyInfluenceAwardForBesiegingEnemyFortification(mobileParty);
         public override float GetHourlyInfluenceAwardForBeingArmyMember(MobileParty mobileParty) => BaseModel.GetHourlyInfluenceAwardForBeingArmyMember(mobileParty);
-        public override float GetScoreOfClanToJoinKingdom(Clan clan, Kingdom kingdom) => IsCompany(clan) ? Never : BaseModel.GetScoreOfClanToJoinKingdom(clan, kingdom);
+        public override float GetScoreOfClanToJoinKingdom(Clan clan, Kingdom kingdom) => RejectsKingdomMembership(clan) ? Never : BaseModel.GetScoreOfClanToJoinKingdom(clan, kingdom);
         public override float GetScoreOfClanToLeaveKingdom(Clan clan, Kingdom kingdom) => BaseModel.GetScoreOfClanToLeaveKingdom(clan, kingdom);
-        public override float GetScoreOfKingdomToGetClan(Kingdom kingdom, Clan clan) => IsCompany(clan) ? Never : BaseModel.GetScoreOfKingdomToGetClan(kingdom, clan);
+        public override float GetScoreOfKingdomToGetClan(Kingdom kingdom, Clan clan) => RejectsKingdomMembership(clan) ? Never : BaseModel.GetScoreOfKingdomToGetClan(kingdom, clan);
         public override float GetScoreOfKingdomToSackClan(Kingdom kingdom, Clan clan) => BaseModel.GetScoreOfKingdomToSackClan(kingdom, clan);
-        public override float GetScoreOfMercenaryToJoinKingdom(Clan clan, Kingdom kingdom) => IsCompany(clan) ? Never : BaseModel.GetScoreOfMercenaryToJoinKingdom(clan, kingdom);
+        public override float GetScoreOfMercenaryToJoinKingdom(Clan clan, Kingdom kingdom) => RejectsKingdomMembership(clan) ? Never : BaseModel.GetScoreOfMercenaryToJoinKingdom(clan, kingdom);
         public override float GetScoreOfMercenaryToLeaveKingdom(Clan clan, Kingdom kingdom) => BaseModel.GetScoreOfMercenaryToLeaveKingdom(clan, kingdom);
-        public override float GetScoreOfKingdomToHireMercenary(Kingdom kingdom, Clan mercenaryClan) => IsCompany(mercenaryClan) ? Never : BaseModel.GetScoreOfKingdomToHireMercenary(kingdom, mercenaryClan);
+        public override float GetScoreOfKingdomToHireMercenary(Kingdom kingdom, Clan mercenaryClan) => RejectsKingdomMembership(mercenaryClan) ? Never : BaseModel.GetScoreOfKingdomToHireMercenary(kingdom, mercenaryClan);
         public override float GetScoreOfKingdomToSackMercenary(Kingdom kingdom, Clan mercenaryClan) => BaseModel.GetScoreOfKingdomToSackMercenary(kingdom, mercenaryClan);
         public override float GetScoreOfDeclaringPeaceForClan(IFaction factionDeclaresPeace, IFaction factionDeclaredPeace, Clan evaluatingClan, out TextObject reason, bool includeReason = false)
         {

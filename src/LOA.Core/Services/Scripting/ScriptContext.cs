@@ -105,6 +105,9 @@ namespace LOA.Services.Scripting
         /// Ends a contract by id with the requested outcome. Returns false if it had
         /// already ended. Null where contracts are off or not set up.
         /// </summary>
+        public LOA.Systems.Contracts.ContractState? ContractProgress { get; set; }
+        public Action? RefreshFactionHostility { get; set; }
+
         public Func<string, LOA.Systems.Contracts.ContractOutcome, bool>? EndContract { get; set; }
 
         /// <summary>NPC adventurer companies (C25), or null where they aren't set up.</summary>

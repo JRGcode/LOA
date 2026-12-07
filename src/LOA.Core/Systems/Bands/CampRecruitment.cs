@@ -61,9 +61,12 @@ namespace LOA.Systems.Bands
         private readonly BandUnlocks _unlocks;
         private readonly ContentRegistry<BandTemplate>? _templates;
         private readonly Func<string?>? _alliedCulture;
+        private readonly Func<string, bool>? _patronage;
+        private readonly Func<string, bool>? _outlawRecruitment;
 
         public CampRecruitment(BandService bands, ITroopWorld troops, IGameWorld world, ModifierService modifiers, BandUnlocks unlocks,
-            ContentRegistry<BandTemplate>? templates, Func<string?>? alliedCulture = null)
+            ContentRegistry<BandTemplate>? templates, Func<string?>? alliedCulture = null,
+            Func<string, bool>? patronage = null, Func<string, bool>? outlawRecruitment = null)
         {
             _bands = bands ?? throw new ArgumentNullException(nameof(bands));
             _troops = troops ?? throw new ArgumentNullException(nameof(troops));
@@ -72,6 +75,8 @@ namespace LOA.Systems.Bands
             _unlocks = unlocks ?? throw new ArgumentNullException(nameof(unlocks));
             _templates = templates;
             _alliedCulture = alliedCulture;
+            _patronage = patronage;
+            _outlawRecruitment = outlawRecruitment;
         }
 
         /// <summary>The player hero's culture id, or null.</summary>
@@ -146,7 +151,7 @@ namespace LOA.Systems.Bands
 
             var ledger = _bands.Ledger;
             var factor = BandService.CompanyFactorFor(ledger.Count + 1, ledger.TotalFullSize + template.Size);
-            return PriceQuote.Create(_troops.GetRecruitCost(template.TroopId), template.Size, factor, _modifiers.Calculate(StatKeys.BandRecruitCost));
+            return PriceQuote.Create(_troops.GetRecruitCost(template.TroopId), template.Size, factor, _modifiers.Calculate(StatKeys.BandRecruitCost), PriceQuote.RecruitmentMarkup);
         }
 
         /// <summary>Recruits a band: checks it is open, takes the gold and adds the full band to the party.</summary>
@@ -198,9 +203,10 @@ namespace LOA.Systems.Bands
                 return null;
             }
 
-            var byCulture = IsOpenByCulture(template, troop, culture);
-            var unlocked = _unlocks.IsUnlocked(template.Id);
-            var byMarriage = !byCulture && !unlocked && IsOpenByAlliance(template, troop, culture, alliedCulture);
+            var outlaw = _outlawRecruitment != null;
+            var byCulture = !outlaw && IsOpenByCulture(template, troop, culture);
+            var unlocked = outlaw ? template.Bandit || _outlawRecruitment!(troop.Id) : _unlocks.IsUnlocked(template.Id) || _patronage?.Invoke(troop.Id) == true;
+            var byMarriage = !outlaw && !byCulture && !unlocked && IsOpenByAlliance(template, troop, culture, alliedCulture);
             var quote = Quote(template);
             BandFailure failure;
             if (!byCulture && !unlocked && !byMarriage)

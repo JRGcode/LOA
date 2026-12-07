@@ -37,12 +37,14 @@ namespace LOA.Services.Modifiers
         }
 
         /// <summary>What the troop's damage is multiplied by: 1 plus the summed percent, between 0 and <see cref="MaxDealt"/>.</summary>
-        public static float DealtFactor(ModifierService modifiers, bool mounted, bool ranged, int tier) =>
-            Clamp(1f + Sum(modifiers, DealtKeys(mounted, ranged, tier)), 0f, MaxDealt);
+        public static float DealtFactor(ModifierService modifiers, bool mounted, bool ranged, int tier, bool bandit = false) =>
+            Clamp(1f + Sum(modifiers, DealtKeys(mounted, ranged, tier))
+                + (bandit ? modifiers.Calculate(StatKeys.BanditDamage).PercentTotal : 0f), 0f, MaxDealt);
 
         /// <summary>What damage to the troop is multiplied by: 1 plus the summed percent, between <see cref="MinTaken"/> and 2.</summary>
-        public static float TakenFactor(ModifierService modifiers, bool mounted, bool ranged, int tier) =>
-            Clamp(1f + Sum(modifiers, TakenKeys(mounted, ranged, tier)), MinTaken, 2f);
+        public static float TakenFactor(ModifierService modifiers, bool mounted, bool ranged, int tier, bool bandit = false) =>
+            Clamp(1f + Sum(modifiers, TakenKeys(mounted, ranged, tier))
+                + (bandit ? modifiers.Calculate(StatKeys.BanditDamageTaken).PercentTotal : 0f), MinTaken, 2f);
 
         private static float Sum(ModifierService modifiers, IEnumerable<string> keys)
         {

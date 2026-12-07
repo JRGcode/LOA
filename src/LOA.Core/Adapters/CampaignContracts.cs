@@ -34,7 +34,7 @@ namespace LOA.Adapters
     /// Hero.SetNewOccupation, ChangeState, AddCompanionAction.Apply, AddHeroToPartyAction.Apply, EndCaptivityAction.ApplyByEscape,
     /// RemoveCompanionAction.ApplyAfterQuest and KillCharacterAction.ApplyByRemove.
     /// </summary>
-    internal sealed class CampaignContracts : IContractWorld
+    internal sealed class CampaignContracts : IContractWorld, IContractPatronCulture
     {
         public bool IsTown(string settlementId) => FindSettlement(settlementId)?.IsTown == true;
 
@@ -146,6 +146,8 @@ namespace LOA.Adapters
                 .Select(h => h.StringId)
                 .ToList();
         }
+
+        public string? LordCulture(string heroId) => IsLord(heroId) ? FindHero(heroId)?.Culture?.StringId : null;
 
         public bool IsLord(string heroId) => FindHero(heroId)?.IsLord == true;
 

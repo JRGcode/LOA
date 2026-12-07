@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using LOA.Adapters;
+using LOA.Integration;
+using LOA.Systems.NpcAdventurers;
 using LOA.Services;
 using LOA.Services.Content;
 using LOA.Systems.Contracts;
@@ -377,6 +379,10 @@ namespace LOA.Systems.Events
                 _tickFailed = false;
                 var skipped = LoaServices.EventState.Load(_savedEvents);
                 var skippedFlags = LoaServices.Flags.Load(_savedFlags);
+                if (LoaServices.PlayerIsOutlaw)
+                {
+                    CampaignRealm.RefreshFactionHostility();
+                }
                 if (skipped + skippedFlags > 0)
                 {
                     LoaLog.Warn(SystemName, $"Skipped {skipped} damaged event line(s) and {skippedFlags} damaged flag line(s) in the save");
@@ -408,6 +414,11 @@ namespace LOA.Systems.Events
                     LoaLog.Info(SystemName, $"{pruned} flag(s) ran out");
                 }
 
+                if (TryContractRival())
+                {
+                    return;
+                }
+
                 // Provisions running low fires once as they cross the line, not every day they stay low.
                 var low = ProvisionsLow();
                 var crossed = low && !_provisionsWereLow;
@@ -432,6 +443,40 @@ namespace LOA.Systems.Events
             {
                 LogTickFailure(ex);
             }
+        }
+
+        private bool TryContractRival()
+        {
+            if (!RandomOn || _pending != null || _showing || CurrentSettlementId() != null
+                || !LoaServices.Settings.ContractsEnabled || !GameClans.IsAdventurer(Clan.PlayerClan) || !CanShow(out _))
+            {
+                return false;
+            }
+
+            var events = LoaServices.Events;
+            var template = events.Find(NpcAdventurerService.ContractRivalEventId);
+            var companies = LoaServices.NpcAdventurersOrNull;
+            if (companies?.Enabled != true || template == null || template.Weight <= 0
+                || !events.IsOffCooldown(template, LoaServices.Clock.Now))
+            {
+                return false;
+            }
+
+            var rival = companies.NearbyContractRival();
+            if (rival == null || LoaServices.Random.Next(100) >= template.Weight)
+            {
+                return false;
+            }
+
+            var heroes = new Dictionary<string, string> { ["rival"] = rival.HeroId };
+            var pending = events.PrepareById(template.Id, null, null, heroes, null, force: false, out _);
+            if (pending == null)
+            {
+                return false;
+            }
+
+            pending.StillAvailable = () => RandomOn && CurrentSettlementId() == null && companies.CanConfrontPlayer(rival);
+            return Offer(pending, out _);
         }
 
         private void OnSettlementEntered(MobileParty party, Settlement settlement, Hero hero)

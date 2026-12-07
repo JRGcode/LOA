@@ -1,5 +1,8 @@
 using System;
+using System.Linq;
 using LOA.Services;
+using LOA.Services.Content;
+using LOA.Systems.Contracts;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
 
@@ -13,6 +16,13 @@ namespace LOA.Integration
     internal static class Upkeep
     {
         private static bool _loggedFailure;
+
+        /// <summary>Native caravans and LOA quest caravans travel without starvation.</summary>
+        public static bool CaravanFoodExempt(MobileParty party) => party.IsCaravan
+            || (LoaServices.TryGetSpawnRegistry(out var registry)
+                && registry.Find(party.StringId) is { } record && record.OwnerId.StartsWith(ContractService.SpawnOwnerPrefix, StringComparison.Ordinal)
+                && LoaServices.Content?.Contracts.Entries.Any(entry => entry.Value.Type == ContractType.Escort
+                    && entry.Value.SpawnId == record.TemplateId) == true);
 
         /// <summary>True while provisions replace food for this party.</summary>
         public static bool ProvisionsApply(MobileParty? party) =>

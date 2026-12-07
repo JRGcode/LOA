@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LOA.Services.Content;
 using LOA.Services.Modifiers;
 using LOA.Services.Scripting;
@@ -32,6 +33,7 @@ namespace LOA.Services
         private static ScriptTypeRegistry? _scriptTypes;
         private static IGameWorld? _world;
         private static ContentSet? _content;
+        private static HashSet<string> _banditTroops = new HashSet<string>(StringComparer.Ordinal);
         private static ITroopWorld? _troops;
         private static BandLedger? _bandLedger;
         private static BandUnlocks? _bandUnlocks;
@@ -125,6 +127,8 @@ namespace LOA.Services
                 CompanionSearch = CompanionSearchOrNull,
                 Heroes = _heroes,
                 Flags = _flags,
+                ContractProgress = _settings.ContractsEnabled ? _contractState : null,
+                RefreshFactionHostility = LOA.Adapters.CampaignRealm.RefreshFactionHostility,
                 Events = EventsOrNull,
                 EventsEnabled = _settings.EventsEnabled,
                 Chains = ChainsOrNull,
@@ -174,7 +178,18 @@ namespace LOA.Services
 
         /// <summary>Recruiting bands from the camp. A new, stateless service each time.</summary>
         public static CampRecruitment Recruitment => new CampRecruitment(Bands, Troops, World, Modifiers, BandUnlocks, _content?.Bands,
-            LOA.Adapters.CampaignWorld.MarriageRecruitmentCulture);
+            LOA.Adapters.CampaignWorld.MarriageRecruitmentCulture, NobleBandUnlocked,
+            PlayerIsOutlaw ? LOA.Adapters.CampaignTroops.IsBanditBand : null);
+
+        internal const string OutlawFlag = "loa:embraced_banditry";
+        internal static bool PlayerIsOutlaw => IsReady && _settings.BandsEnabled && _flags?.Has(OutlawFlag, Clock.Now) == true;
+
+        internal static bool IsPlayerBanditTroop(string troopId, bool nativeBandit) => PlayerIsOutlaw
+            && (nativeBandit || _banditTroops.Contains(troopId));
+
+        private static bool NobleBandUnlocked(string troopId) => _settings.ContractsEnabled && _contractState != null
+            && Troops.GetTroop(troopId)?.CultureId is string culture && _contractState.LordContracts(culture) >= 30
+            && LOA.Adapters.CampaignTroops.IsNobleBand(troopId);
 
         /// <summary>The player's camp: upgrades, the build under way and the purpose. Saved by CampBehavior.</summary>
         public static CampState CampState => _campState ?? throw new InvalidOperationException("LoaServices has no camp state.");
@@ -530,6 +545,8 @@ namespace LOA.Services
         public static void UseContent(ContentSet? content)
         {
             _content = content;
+            _banditTroops = new HashSet<string>(content?.Bands.Entries.Where(entry => entry.Value.Bandit)
+                .Select(entry => entry.Value.TroopId) ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
         }
 
         /// <summary>Sets the campaign's days in a year, the purpose cooldown. Called at session launch.</summary>

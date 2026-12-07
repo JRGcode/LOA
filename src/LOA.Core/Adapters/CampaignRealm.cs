@@ -40,6 +40,20 @@ namespace LOA.Adapters
 
         private Kingdom? _founded;
 
+        // The player and other factions cache their wars (Clan/Kingdom.UpdateFactionsAtWarWith in refs/1.5.7).
+        internal static void RefreshFactionHostility()
+        {
+            if (Campaign.Current == null || Clan.PlayerClan == null)
+            {
+                return;
+            }
+
+            foreach (var faction in Kingdom.All.Cast<IFaction>().Concat(Clan.All))
+            {
+                faction.UpdateFactionsAtWarWith();
+            }
+        }
+
         public string? PlayerClanId => Campaign.Current == null ? null : Clan.PlayerClan?.StringId;
 
         public int FiefCount => Campaign.Current == null ? 0 : Clan.PlayerClan?.Fiefs?.Count ?? 0;

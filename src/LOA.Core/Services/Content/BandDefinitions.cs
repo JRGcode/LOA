@@ -29,7 +29,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "troop", "size", "recruitable", "cultures", "name", "setting", "optional",
+            "id", "mode", "troop", "size", "recruitable", "cultures", "name", "setting", "optional", "bandit",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set)
@@ -136,6 +136,13 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"<Band id=\"{id}\">: recruitable=\"{recruitableText}\" must be true or false"));
             }
 
+            var bandit = false;
+            var banditText = Attr(element, "bandit");
+            if (banditText != null && !bool.TryParse(banditText, out bandit))
+            {
+                issues.Add(new ContentIssue(file, line, $"<Band id={id}>: bandit must be true or false"));
+            }
+
             var optional = false;
             var optionalText = Attr(element, "optional");
             if (optionalText != null && !bool.TryParse(optionalText, out optional))
@@ -173,7 +180,7 @@ namespace LOA.Services.Content
                 return null;
             }
 
-            return new BandTemplate(id, troop!, size, recruitable, cultures, displayName, Attr(element, "setting"), file, line, optional);
+            return new BandTemplate(id, troop!, size, recruitable, cultures, displayName, Attr(element, "setting"), file, line, optional, bandit);
         }
 
         private static string? Attr(XElement element, string name)

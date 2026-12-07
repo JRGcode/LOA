@@ -8,6 +8,11 @@ namespace LOA.Systems.Contracts
     /// The game behind contracts: towns, notables, villages, relations and gold. The campaign version is
     /// Adapters/CampaignContracts. Tests use a fake. Ids are the game's string ids, without prefixes.
     /// </summary>
+    public interface IContractPatronCulture
+    {
+        string? LordCulture(string heroId);
+    }
+
     public interface IContractWorld
     {
         bool IsTown(string settlementId);

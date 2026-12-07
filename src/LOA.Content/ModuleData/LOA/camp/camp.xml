@@ -101,26 +101,25 @@
 
   <Upgrade id="loa:barracks_tents" order="20" art="LOA/LoaArt/camp/barracks_tents"
            name="{=loa_camp_barracks_tents_name}Barracks tents"
-           description="{=loa_camp_barracks_tents_text}Room under canvas for more bands, and for bigger ones: each tier raises the band unit cap.">
+           description="{=loa_camp_barracks_tents_text}Sturdier tents improve every troop’s health. At levels four and five, the barracks also support more bands and let them grow larger.">
     <Tier gold="1500" days="4">
+      <Modifier stat="troop_hit_points" value="0.02" kind="percent" />
+    </Tier>
+    <Tier gold="4000" days="6">
+      <Modifier stat="troop_hit_points" value="0.04" kind="percent" />
+    </Tier>
+    <Tier gold="8000" days="8">
+      <Modifier stat="troop_hit_points" value="0.06" kind="percent" />
+    </Tier>
+    <Tier gold="14400" days="10">
+      <Modifier stat="troop_hit_points" value="0.10" kind="percent" />
       <Modifier stat="roster_capacity" value="1" kind="flat" />
       <Modifier stat="band_unit_cap" value="1" kind="flat" />
     </Tier>
-    <Tier gold="4000" days="6">
+    <Tier gold="25600" days="12">
+      <Modifier stat="troop_hit_points" value="0.15" kind="percent" />
       <Modifier stat="roster_capacity" value="2" kind="flat" />
       <Modifier stat="band_unit_cap" value="2" kind="flat" />
-    </Tier>
-    <Tier gold="8000" days="8">
-      <Modifier stat="roster_capacity" value="3" kind="flat" />
-      <Modifier stat="band_unit_cap" value="3" kind="flat" />
-    </Tier>
-    <Tier gold="14400" days="10">
-      <Modifier stat="roster_capacity" value="4" kind="flat" />
-      <Modifier stat="band_unit_cap" value="4" kind="flat" />
-    </Tier>
-    <Tier gold="25600" days="12">
-      <Modifier stat="roster_capacity" value="5" kind="flat" />
-      <Modifier stat="band_unit_cap" value="5" kind="flat" />
     </Tier>
 
     <Attachment id="loa:guard_posts" gold="800" days="2" art="LOA/LoaArt/attachment/guard_posts" officer="loa:captain_of_the_guard"

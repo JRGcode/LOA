@@ -1505,6 +1505,30 @@
                                         </ListPanel>
                                       </Children>
                                     </Widget>
+                                    <ListPanel DataSource="{CultureDecisions}" WidthSizePolicy="Fixed" SuggestedWidth="620" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                      <ItemTemplate>
+                                        <ListPanel WidthSizePolicy="Fixed" SuggestedWidth="620" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                          <Children>
+                                            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="604" SuggestedHeight="38" MarginLeft="16" Brush="Popup.Tuple.Text" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" Text="@Title" />
+                                            <ListPanel DataSource="{Rows}" WidthSizePolicy="Fixed" SuggestedWidth="620" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                              <ItemTemplate>
+                                                <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="604" SuggestedHeight="44" MarginLeft="8" MarginRight="8" MarginBottom="4" Command.Click="ExecuteSelect">
+                                                  <Children>
+                                                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#2B2116FF" AlphaFactor="@RowOpacity" />
+                                                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#8C7038FF" AlphaFactor="@RowOpacity" />
+                                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="3" MarginTop="6" MarginBottom="6" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" IsVisible="@IsSelected" />
+                                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="15" MarginRight="116" Brush="Popup.Tuple.Text" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsVisible="@CanTake" />
+                                                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="15" MarginRight="116" Brush="Popup.Tuple.Text" Brush.FontSize="17" Brush.FontColor="#AD9A7EFF" Brush.TextHorizontalAlignment="Left" Text="@NameText" IsHidden="@CanTake" />
+                                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="100" HorizontalAlignment="Right" MarginRight="14" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#9ACB91FF" Brush.TextHorizontalAlignment="Right" Text="@StatusText" IsVisible="@CanTake" />
+                                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="100" HorizontalAlignment="Right" MarginRight="14" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#B08A7DFF" Brush.TextHorizontalAlignment="Right" Text="@StatusText" IsHidden="@CanTake" />
+                                                  </Children>
+                                                </ButtonWidget>
+                                              </ItemTemplate>
+                                            </ListPanel>
+                                          </Children>
+                                        </ListPanel>
+                                      </ItemTemplate>
+                                    </ListPanel>
                                   </Children>
                                 </ListPanel>
                               </Children>

@@ -134,6 +134,39 @@ namespace LOA.Adapters
 
         private static TroopRoster? Roster => Campaign.Current == null ? null : MobileParty.MainParty?.MemberRoster;
 
+        internal static bool IsBanditBand(string troopId) => Find(troopId)?.Occupation == Occupation.Bandit;
+
+        internal static bool IsNobleBand(string troopId)
+        {
+            var troop = Find(troopId);
+            if (troop?.Culture?.EliteBasicTroop is not CharacterObject root || root == troop.Culture.BasicTroop)
+            {
+                return false;
+            }
+
+            var visited = new HashSet<CharacterObject>();
+            var remaining = new Stack<CharacterObject>();
+            remaining.Push(root);
+            while (remaining.Count > 0)
+            {
+                var candidate = remaining.Pop();
+                if (candidate == troop)
+                {
+                    return true;
+                }
+
+                if (visited.Add(candidate))
+                {
+                    foreach (var target in candidate.UpgradeTargets)
+                    {
+                        remaining.Push(target);
+                    }
+                }
+            }
+
+            return false;
+        }
+
         private static CharacterObject? Find(string troopId)
         {
             if (Campaign.Current == null || string.IsNullOrEmpty(troopId))

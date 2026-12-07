@@ -17,7 +17,7 @@ namespace LOA.Services.Content
 
         public const int MaxSize = 50;
 
-        public BandTemplate(string id, string troopId, int size, bool recruitable, IReadOnlyList<string> cultures, string? name, string? setting, string file, int line, bool optional = false)
+        public BandTemplate(string id, string troopId, int size, bool recruitable, IReadOnlyList<string> cultures, string? name, string? setting, string file, int line, bool optional = false, bool bandit = false)
         {
             Id = id;
             TroopId = troopId;
@@ -29,6 +29,7 @@ namespace LOA.Services.Content
             File = file;
             Line = line;
             Optional = optional;
+            Bandit = bandit;
         }
 
         public string Id { get; }
@@ -65,6 +66,8 @@ namespace LOA.Services.Content
         /// such troop the band is skipped quietly instead of reported as an error.
         /// </summary>
         public bool Optional { get; }
+
+        public bool Bandit { get; }
 
         /// <summary>True if the band is meant for heroes of this culture, given the troop's own culture.</summary>
         public bool IsForCulture(string? heroCultureId, string? troopCultureId)

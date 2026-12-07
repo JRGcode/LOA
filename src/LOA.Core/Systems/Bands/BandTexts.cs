@@ -114,6 +114,12 @@ namespace LOA.Systems.Bands
                     ? new TextObject("{=loa_price_summary_provisions}Cost: {TOTAL}{ICON}").SetTextVariable("ICON", ProvisionsIcon)
                     : new TextObject("{=loa_price_summary}Cost: {TOTAL}{ICON}").SetTextVariable("ICON", GoldIcon))
                 .SetTextVariable("TOTAL", quote.Total));
+            if (quote.Markup != 1d)
+            {
+                lines.Append('\n').Append(new TextObject("{=loa_price_band_markup}Band markup: ×{FACTOR}")
+                    .SetTextVariable("FACTOR", quote.Markup.ToString("0.###", CultureInfo.InvariantCulture)));
+            }
+
             foreach (var modifier in quote.Modifiers.Modifiers)
             {
                 var value = modifier.Kind == ModifierKind.Percent
@@ -143,6 +149,12 @@ namespace LOA.Systems.Bands
             {
                 lines.Append('\n').Append(new TextObject("{=loa_price_company}Company size: ×{FACTOR}")
                     .SetTextVariable("FACTOR", Factor(quote.CompanyFactor)));
+            }
+
+            if (quote.Markup != 1d)
+            {
+                lines.Append('\n').Append(new TextObject("{=loa_price_band_markup}Band markup: ×{FACTOR}")
+                    .SetTextVariable("FACTOR", quote.Markup.ToString("0.###", CultureInfo.InvariantCulture)));
             }
 
             foreach (var modifier in quote.Modifiers.Modifiers)

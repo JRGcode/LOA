@@ -55,6 +55,7 @@
             <xs:attribute name="name" type="xs:string">
               <xs:annotation><xs:documentation>Display name with a text id, e.g. "{=mypack_band_legionaries}Legionaries". Leave out to use the troop's name.</xs:documentation></xs:annotation>
             </xs:attribute>
+            <xs:attribute name="bandit" type="xs:boolean" />
             <xs:attribute name="optional" type="xs:boolean">
               <xs:annotation><xs:documentation>true if the troop may not be in every game, such as a DLC's or another mod's troop: when the game has no such troop the band is skipped quietly instead of logged as an error. Default false.</xs:documentation></xs:annotation>
             </xs:attribute>

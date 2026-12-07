@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Decisions>
+  <Decision id="loa:embrace_banditry" major="true" once="true" art="LOA/LoaArt/decision/embrace_banditry" icon="LOA/LoaArt/purpose/brigand"
+            category="{=loa_decision_cat_adventurer}Adventurer"
+            title="{=loa_decision_embrace_banditry_title}Embrace Banditry"
+            text="{=loa_decision_embrace_banditry_text}Leave the respectable contracts to the other companies. Raise a bandit banner and every faction will set its patrols against you.">
+    <ShowIf>
+      <Condition type="bands_enabled" />
+      <Condition type="is_adventurer" />
+      <Condition type="leveled_trait_at_least" trait="loa:gallowsbait" value="0" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="serves_no_liege" />
+      <Condition type="criminal_contracts_at_least" value="20" />
+      <Condition type="leveled_trait_at_least" trait="loa:gallowsbait" value="3" />
+      <Condition type="skill_at_least" skill="Roguery" value="150" />
+    </ValidIf>
+    <Effects>
+      <Effect type="become_outlaw" />
+      <Effect type="add_modifier" stat="bandit_damage" value="50%" source="{=loa_decision_embrace_banditry_title}Embrace Banditry" />
+      <Effect type="add_modifier" stat="bandit_damage_taken" value="-30%" source="{=loa_decision_embrace_banditry_title}Embrace Banditry" />
+    </Effects>
+  </Decision>
+</Decisions>

@@ -84,6 +84,8 @@ namespace LOA.Tests
             ["ImproveHint"] = "HintViewModel",
             ["MajorDecisions"] = "CampDecisionVM",
             ["MinorDecisions"] = "CampDecisionVM",
+            ["CultureDecisions"] = "CampDecisionSectionVM",
+            ["Rows"] = "CampDecisionVM",
             ["DecisionDetail"] = "CampDecisionVM",
             ["Requirements"] = "CampRequirementVM",
             ["Costs"] = "CampDecisionCostVM",

@@ -16,13 +16,16 @@ namespace LOA.Systems.Bands
         /// <summary>Bands cost a quarter more than the game's recruit price for their men (the notes batch after C25).</summary>
         public const double BandMarkup = 1.25d;
 
-        private PriceQuote(int perMan, int men, int baseCost, float companyFactor, StatBreakdown modifiers, int total, bool floorApplied)
+        public const double RecruitmentMarkup = BandMarkup * 1.5d;
+
+        private PriceQuote(int perMan, int men, int baseCost, float companyFactor, StatBreakdown modifiers, double markup, int total, bool floorApplied)
         {
             PerMan = perMan;
             Men = men;
             BaseCost = baseCost;
             CompanyFactor = companyFactor;
             Modifiers = modifiers;
+            Markup = markup;
             Total = total;
             FloorApplied = floorApplied;
         }
@@ -40,6 +43,8 @@ namespace LOA.Systems.Bands
 
         /// <summary>LOA's modifiers on the price stat. Each has a source name for the tooltip.</summary>
         public StatBreakdown Modifiers { get; }
+
+        public double Markup { get; }
 
         public int Total { get; }
 
@@ -61,13 +66,14 @@ namespace LOA.Systems.Bands
                 companyFactor = 1f;
             }
 
-            var beforeModifiers = baseCost * (double)companyFactor * Math.Max(0d, markup);
+            markup = Math.Max(0d, markup);
+            var beforeModifiers = baseCost * (double)companyFactor * markup;
             var modified = modifiers.ApplyTo((float)beforeModifiers);
             var floor = beforeModifiers * MinPriceFraction;
             var floorApplied = modified < floor;
             var total = floorApplied ? floor : modified;
             var rounded = (int)Math.Min(int.MaxValue, Math.Max(0d, Math.Round(total, MidpointRounding.AwayFromZero)));
-            return new PriceQuote(perMan, men, baseCost, companyFactor, modifiers, rounded, floorApplied && baseCost > 0);
+            return new PriceQuote(perMan, men, baseCost, companyFactor, modifiers, markup, rounded, floorApplied && baseCost > 0);
         }
     }
 }

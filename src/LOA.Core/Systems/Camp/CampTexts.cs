@@ -49,6 +49,8 @@ namespace LOA.Systems.Camp
             [StatKeys.TroopDamageArchers] = "{=loa_stat_troop_damage_archers}Archer damage",
             [StatKeys.TroopDamageCavalry] = "{=loa_stat_troop_damage_cavalry}Cavalry damage",
             [StatKeys.TroopDamageHorseArchers] = "{=loa_stat_troop_damage_horse_archers}Horse archer damage",
+            [StatKeys.BanditDamage] = "{=loa_stat_bandit_damage}Bandit damage",
+            [StatKeys.BanditDamageTaken] = "{=loa_stat_bandit_damage_taken}Damage bandits take",
             [StatKeys.TroopDamageVeterans] = "{=loa_stat_troop_damage_veterans}Veteran (tier 4+) damage",
             [StatKeys.TroopDamageTaken] = "{=loa_stat_troop_damage_taken}Damage troops take",
             [StatKeys.TroopDamageTakenInfantry] = "{=loa_stat_troop_damage_taken_infantry}Damage infantry take",

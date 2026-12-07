@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Helpers;
 using LOA.Services.Content;
 using LOA.Systems.Artifacts;
 using LOA.Systems.Bands;
@@ -20,8 +21,11 @@ namespace LOA.Adapters
     /// ItemRoster), Settlement.cs (IsTown), Hero.cs (IsPrisoner), ItemRoster.cs (AddToCounts(ItemObject, int))
     /// and MBObjectManager.GetObject&lt;ItemObject&gt;, as CampaignContracts.FindItem uses it.
     /// </summary>
-    internal sealed class CampaignArtifacts : IArtifactWorld, IArtifactForgeWorld, IArtifactSmithWorld
+    internal sealed class CampaignArtifacts : IArtifactWorld, IArtifactForgeWorld, IArtifactSmithWorld, IArtifactLocation
     {
+        // HeroHelper.GetClosestSettlement checks the current settlement and the party’s map position.
+        public string? LocalCultureId => Hero.MainHero == null ? null : HeroHelper.GetClosestSettlement(Hero.MainHero)?.Culture?.StringId;
+
         public string? ForgeTownId => InTown() ? MobileParty.MainParty.CurrentSettlement.StringId : null;
 
         // PlayerTownVisitCampaignBehavior.game_menu_craft_item_on_condition uses the same settlement action.

@@ -500,12 +500,12 @@ namespace LOA.Systems.Contracts
         /// An exceptional success (the notes batch after C25, after CK3's contracts): done within this share of the
         /// time allowed. It pays <see cref="ExceptionalPay"/> times the gold and Prestige.
         /// </summary>
-        public const double ExceptionalShare = 0.5d;
+        public const double ExceptionalShare = 0.25d;
 
         /// <summary>How much an exceptional success multiplies the gold and Prestige by.</summary>
         public const double ExceptionalPay = 1.5d;
 
-        /// <summary>True when finishing the contract now is an exceptional success: within the first half of its time.</summary>
+        /// <summary>True when finishing the contract now is an exceptional success: within the first quarter of its time.</summary>
         public static bool IsExceptional(ActiveContract contract, double now) =>
             contract.DueDay > contract.StartDay && now - contract.StartDay <= (contract.DueDay - contract.StartDay) * ExceptionalShare;
 
@@ -1554,7 +1554,7 @@ namespace LOA.Systems.Contracts
             var tableId = Template(contract.TemplateId)?.Tier(contract.Tier)?.RewardTableId;
             var pick = tableId == null || _rewards == null ? null : _rewards.Offer(tableId, contract.TemplateId, _journal.Title(contract));
             _journal.Close(contract, ContractOutcome.Succeeded);
-            _state.Succeeded++;
+            _state.RecordSuccess(IsCriminalWork(contract), (_world as IContractPatronCulture)?.LordCulture(contract.GiverId));
             _state.RaiseEnded(new ContractEnd(contract, ContractOutcome.Succeeded, gold, prestige, contract.Relation, reason) { Pick = pick, Exceptional = exceptional });
         }
 

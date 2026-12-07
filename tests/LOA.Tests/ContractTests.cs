@@ -1552,7 +1552,7 @@ namespace LOA.Tests
             Assert.Contains($"progress:{contract.Id}:1", _journal.Calls);
             Assert.Empty(_ends);
 
-            // Past half the 10 days, so a plain success: the quoted pay.
+            // Past the first quarter of the 10 days, so a plain success: the quoted pay.
             _clock.Now += 6;
             Beat(contract.PartyIds[0]);
 
@@ -1567,12 +1567,12 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void FinishingInTheFirstHalfOfTheTimeIsAnExceptionalSuccessThatPaysHalfAgain()
+        public void FinishingInTheFirstQuarterOfTheTimeIsAnExceptionalSuccessThatPaysHalfAgain()
         {
             Use();
             var contract = StartOk();
             Beat(contract.PartyIds[0]);
-            _clock.Now += 5;
+            _clock.Now += 2.5;
             Beat(contract.PartyIds[0]);
 
             var end = Assert.Single(_ends);
@@ -1584,15 +1584,38 @@ namespace LOA.Tests
 
         [Theory]
         [InlineData(0d, true)]
-        [InlineData(5d, true)]
-        [InlineData(5.01d, false)]
+        [InlineData(2.5d, true)]
+        [InlineData(2.51d, false)]
         [InlineData(10d, false)]
-        public void AnExceptionalSuccessIsDoneWithinHalfTheTime(double daysTaken, bool exceptional)
+        public void AnExceptionalSuccessIsDoneWithinAQuarterOfTheTime(double daysTaken, bool exceptional)
         {
             var contract = new ActiveContract("c", "t", 1, "giver", "town", "target", 1, 0d, 10d, 100, 40, 5, -6);
             Assert.Equal(exceptional, ContractService.IsExceptional(contract, daysTaken));
             Assert.Equal(150, ContractService.ExceptionalAmount(100));
             Assert.Equal(62, ContractService.ExceptionalAmount(41));
+        }
+
+        [Fact]
+        public void CriminalAndLordSuccessesRoundTripSeparately()
+        {
+            _state.RecordSuccess(criminal: true, lordCulture: null);
+            _state.RecordSuccess(criminal: false, lordCulture: "empire");
+            _state.RecordSuccess(criminal: false, lordCulture: "empire");
+            _state.RecordSuccess(criminal: false, lordCulture: "sturgia");
+            _state.RecordSuccess(criminal: false, lordCulture: null);
+
+            var loaded = new ContractState();
+            Assert.Equal(0, loaded.Load(_state.Save()));
+            Assert.Equal(5, loaded.Succeeded);
+            Assert.Equal(1, loaded.CriminalSucceeded);
+            Assert.Equal(2, loaded.LordContracts("empire"));
+            Assert.Equal(1, loaded.LordContracts("sturgia"));
+            Assert.Equal(0, loaded.LordContracts("aserai"));
+
+            Assert.Equal(0, loaded.Load(new[] { "D|42" }));
+            Assert.Equal(42, loaded.Succeeded);
+            Assert.Equal(0, loaded.CriminalSucceeded);
+            Assert.Empty(loaded.LordContractsByCulture);
         }
 
         [Fact]

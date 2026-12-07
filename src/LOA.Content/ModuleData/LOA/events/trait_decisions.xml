@@ -10,7 +10,7 @@
       <Check skill="OneHanded" difficulty="65" />
       <Effects>
         <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="12" />
-        <Effect type="add_skill_xp" skill="OneHanded" value="350" />
+        <Effect type="add_skill_xp" skill="OneHanded TwoHanded Polearm Bow Crossbow Throwing" value="350" />
       </Effects>
     </Option>
     <Option id="teach" text="{=loa_decision_practice_at_arms_teach}Make the apprentices show you their weakest guard."

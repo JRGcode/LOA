@@ -26,6 +26,12 @@ namespace LOA.Integration.Console
             var text = new StringBuilder($"Contracts switch {LoaServices.Settings.ContractsEnabled}, spawner switch {LoaServices.Settings.SpawnerEnabled}. Prestige {LoaServices.Prestige.Amount:0.#}.");
             text.Append($"\nFinished with a success: {service.State.Succeeded}. Kingdoms offer mercenary service from {LOA.Systems.Landing.MercenaryOffers.ContractsNeeded}, ")
                 .Append($"or above {LOA.Systems.Landing.MercenaryOffers.PrestigeNeeded:0} Prestige: {(LOA.Systems.Landing.MercenaryOffers.Qualified(service.State.Succeeded, LoaServices.Prestige.Amount) ? "offers open" : "not yet")}.");
+            text.Append($"\nSuccessful criminal contracts: {service.State.CriminalSucceeded}.");
+            foreach (var patron in service.State.LordContractsByCulture.OrderBy(entry => entry.Key))
+            {
+                text.Append($"\n  {patron.Key} lord contracts: {patron.Value}");
+            }
+
             text.Append($"\nActive contracts: {service.State.Active.Count} of {ContractService.MaxActive}");
             foreach (var c in service.State.Active)
             {

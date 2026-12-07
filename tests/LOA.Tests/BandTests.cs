@@ -135,13 +135,13 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void CapacityIsThreePlusRosterCapacityAndNeverNegative()
+        public void CapacityIsTwoPlusRosterCapacityAndNeverNegative()
         {
             var kit = Kit();
             Assert.Equal(BandService.BaseCapacity, kit.Bands.Capacity);
 
             kit.AddModifier(StatKeys.RosterCapacity, 2f, source: "test:camp");
-            Assert.Equal(5, kit.Bands.Capacity);
+            Assert.Equal(4, kit.Bands.Capacity);
             Assert.Equal("test:camp", Assert.Single(kit.Bands.CapacityBreakdown.Modifiers).SourceId);
 
             kit.AddModifier(StatKeys.RosterCapacity, -20f, source: "test:curse");
@@ -193,7 +193,7 @@ namespace LOA.Tests
 
             Assert.True(over.Ok);
             Assert.True(over.OverCapacity);
-            Assert.Equal(4, kit.Ledger.Count);
+            Assert.Equal(3, kit.Ledger.Count);
         }
 
         [Fact]

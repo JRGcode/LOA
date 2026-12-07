@@ -27,11 +27,12 @@ namespace LOA.Services.Content
             IReadOnlyList<IEffect> effects,
             IReadOnlyList<ScriptReference> references,
             bool once = false,
-            bool major = false)
+            bool major = false, string? cultureSection = null)
         {
             Id = id;
             Once = once;
             Major = major;
+            CultureSection = cultureSection;
             Category = category;
             Title = title;
             Text = text;
@@ -64,6 +65,7 @@ namespace LOA.Services.Content
         /// <summary>Taken at most once a campaign, then no longer listed (batch 2 note 5: permanent late-game rewards).</summary>
         public bool Once { get; }
         public bool Major { get; }
+        public string? CultureSection { get; }
 
         public string? Setting { get; }
 
@@ -103,7 +105,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "title", "text", "category", "cooldownDays", "icon", "art", "aiWeight", "setting", "once", "major",
+            "id", "mode", "title", "text", "category", "cooldownDays", "icon", "art", "aiWeight", "setting", "once", "major", "cultureSection",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set, ScriptParser parser)
@@ -160,6 +162,7 @@ namespace LOA.Services.Content
             var title = EventDefinitions.Text(element, "title", where, file, line, issues) ?? string.Empty;
             var text = EventDefinitions.Text(element, "text", where, file, line, issues) ?? string.Empty;
             var category = EventDefinitions.OptionalText(element, "category", where, file, line, issues);
+            var cultureSection = EventDefinitions.OptionalText(element, "cultureSection", where, file, line, issues);
             var cooldown = EventDefinitions.Int(element, "cooldownDays", 0, 0, 3650, where, file, line, issues);
             var aiWeight = EventDefinitions.Int(element, "aiWeight", 0, 0, 1000, where, file, line, issues);
             var onceText = EventDefinitions.Attr(element, "once");
@@ -211,7 +214,7 @@ namespace LOA.Services.Content
 
             var references = parser.References.Skip(firstReference).ToList();
             return new DecisionTemplate(id, category, title, text, EventDefinitions.Attr(element, "icon"), EventDefinitions.Attr(element, "art"),
-                cooldown, EventDefinitions.Attr(element, "setting"), aiWeight, showIf, validIf, effects ?? Array.Empty<IEffect>(), references, once, major);
+                cooldown, EventDefinitions.Attr(element, "setting"), aiWeight, showIf, validIf, effects ?? Array.Empty<IEffect>(), references, once, major, cultureSection);
         }
     }
 }

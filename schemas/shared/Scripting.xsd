@@ -44,6 +44,7 @@
       </xs:enumeration>
       <xs:enumeration value="campaign_founder_is_female" />
       <xs:enumeration value="bands_enabled" />
+      <xs:enumeration value="criminal_contracts_at_least" />
       <xs:enumeration value="settlement_stat">
         <xs:annotation><xs:documentation>A settlement stat is below a value or at least a value. Attributes: stat (security, loyalty, food, prosperity, hearth or militia), below or at_least, [settlement] (a settlement scope, "town" by default).</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -231,6 +232,7 @@
       </xs:enumeration>
       <xs:enumeration value="artifact_forge" />
       <xs:enumeration value="companion_search" />
+      <xs:enumeration value="become_outlaw" />
       <xs:enumeration value="add_skill_xp">
         <xs:annotation><xs:documentation>Gives the scoped hero a direct skill XP award. Attributes: skill, value (1 to 10000), [scope].</xs:documentation></xs:annotation>
       </xs:enumeration>

@@ -192,7 +192,7 @@ Each dilemma is a `followup` event. Use a scope named `traveler`. The expedition
 
 See `artifacts/commissions.xml` and `events/artifact_commissions.xml` under `ModuleData/LOA` for shipped examples.
 
-To award training for a passed check, put `<Effect type="add_skill_xp" scope="traveler" skill="Scouting" value="1500"/>` in its `<Effects>`. This gives the scoped hero skill XP without the focus multiplier and shows the award in the event window. Leave it out of `<OnFailure>` to award it only on success. The effect also works in other scripts, and omitting `scope` uses the normal script scope.
+To award training for a passed check, put `<Effect type="add_skill_xp" scope="traveler" skill="Scouting" value="1500"/>` in its `<Effects>`. This gives the scoped hero skill XP without the focus multiplier and shows the award in the event window. Leave it out of `<OnFailure>` to award it only on success. The effect also works in other scripts, and omitting `scope` uses the normal script scope. Supply a space-separated list such as `skill="OneHanded TwoHanded Polearm"` to randomly choose one skill for the award.
 
 ### 3.5 Illustrious artifact descriptions
 
@@ -295,6 +295,8 @@ LOA never fires an event during a battle, a siege or while the player is a priso
   </Decision>
 </Decisions>
 ```
+
+A decision with `cultureSection="{=mypack_culture_section}Culture name"` appears under that heading. Add a `culture_is` condition to `<ShowIf>` to restrict it to that culture. `criminal_contracts_at_least` reads the campaign's successful criminal contract count. `become_outlaw` marks the player clan as permanently outlawed, refreshes faction hostility and switches camp recruitment to bandit bands.
 
 Set `major="true"` for decisions that belong in the Major list. All other decisions appear under Minor. The list shows names and availability. The details panel previews effects, requirements and cooldown, and separates negative gold, provisions and Prestige effects into the cost section. To launch a follow-up, pair `<Condition type="event_available" event="mypack:my_dilemma" />` in `<ValidIf>` with a `start_event` effect. The decision stays locked when the dilemma is missing or events are switched off.
 
@@ -723,7 +725,7 @@ What stays:
 
 ### 7.3 Put your own world back
 
-- **Bands.** Add `<Band>`s for your troops, with `cultures=` naming your culture ids. Nothing recruits in the camp until you do.
+- **Bands.** Add `<Band>`s for your troops, with `cultures=` naming your culture ids. Mark a template `bandit="true"` to include it in outlaw recruitment and apply bandit modifiers to its troops. Noble lines follow each culture's in-game elite troop upgrade tree.
 - **Contracts.** Each contract below keeps working if your pack replaces its spawn with your own version. Use the same id, and your troops and bandit clan:
 
   | Contract | Spawn ids to replace |

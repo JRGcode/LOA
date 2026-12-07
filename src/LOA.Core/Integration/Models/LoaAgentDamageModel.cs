@@ -43,7 +43,7 @@ namespace LOA.Integration.Models
                 if (!attackInformation.IsAttackerAgentMount
                     && PlayerTroop(attackInformation.AttackerAgentCharacter, attackInformation.AttackerAgentOrigin, player) is { } attacker)
                 {
-                    damage *= TroopCombat.DealtFactor(LoaServices.Modifiers, attacker.IsMounted, attacker.IsRanged, attacker.Tier);
+                    damage *= TroopCombat.DealtFactor(LoaServices.Modifiers, attacker.IsMounted, attacker.IsRanged, attacker.Tier, LoaServices.IsPlayerBanditTroop(attacker.StringId, attacker.Occupation == Occupation.Bandit));
                     damage *= CampaignTraitCombat.RegularDamageFactor(attacker, MobileParty.MainParty?.MapEvent);
                 }
                 else if (!attackInformation.IsAttackerAgentMount
@@ -96,7 +96,7 @@ namespace LOA.Integration.Models
                 if (!attackInformation.IsVictimAgentMount
                     && PlayerTroop(attackInformation.VictimAgentCharacter, attackInformation.VictimAgentOrigin, player) is { } victim)
                 {
-                    damage *= TroopCombat.TakenFactor(LoaServices.Modifiers, victim.IsMounted, victim.IsRanged, victim.Tier);
+                    damage *= TroopCombat.TakenFactor(LoaServices.Modifiers, victim.IsMounted, victim.IsRanged, victim.Tier, LoaServices.IsPlayerBanditTroop(victim.StringId, victim.Occupation == Occupation.Bandit));
                     if (victim.Tier <= 2)
                     {
                         damage = LoaServices.Modifiers.Calculate(StatKeys.RecruitDamageTaken).ApplyTo(damage);

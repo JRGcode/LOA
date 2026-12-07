@@ -19,6 +19,11 @@ namespace LOA.Systems.Artifacts
         bool GiveItem(string itemId);
     }
 
+    public interface IArtifactLocation
+    {
+        string? LocalCultureId { get; }
+    }
+
     public interface IArtifactSmithWorld
     {
         string? AvailableSmithTown { get; }
@@ -403,7 +408,10 @@ namespace LOA.Systems.Artifacts
             }
             else
             {
-                NameParts(template.Culture, out var adjective, out var word);
+                var common = template.Rarity == ArtifactRarity.Common;
+                var culture = template.Culture ?? (common ? (_artifactWorld as IArtifactLocation)?.LocalCultureId
+                    : _world.MainHeroId == null ? null : _world.GetCultureId(_world.MainHeroId));
+                NameParts(culture, common && template.Culture == null, out var adjective, out var word);
                 artifact.Adjective = adjective;
                 artifact.Word = word;
             }
@@ -762,16 +770,16 @@ namespace LOA.Systems.Artifacts
 
         public static string FameSource(string artifactId) => SourcePrefix + artifactId + ":fame";
 
-        private void NameParts(string? culture, out string? adjective, out string? word)
+        private void NameParts(string? culture, bool regional, out string? adjective, out string? word)
         {
             var lists = _names?.Entries.Select(e => e.Value).ToList() ?? new List<ArtifactNameList>();
             var cultureLists = lists.Where(l => l.Culture != ArtifactNameList.AnyCulture).ToList();
-            var wanted = culture ?? (_world.MainHeroId == null ? null : _world.GetCultureId(_world.MainHeroId));
-            var own = cultureLists.Where(l => l.Culture == wanted).ToList();
-            if (own.Count == 0)
+            var own = cultureLists.Where(l => l.Culture == culture).ToList();
+            // Common finds mostly match the region. Merchants and travellers also carry imports.
+            var imports = regional && own.Count > 0 && cultureLists.Any(list => list.Culture != culture) && _random.Next(4) == 0;
+            if (own.Count == 0 || imports)
             {
-                // No words for that culture (a bandit, or an overhaul's culture): borrow a random culture's.
-                var cultures = cultureLists.Select(l => l.Culture).Distinct().ToList();
+                var cultures = cultureLists.Where(list => !imports || list.Culture != culture).Select(l => l.Culture).Distinct().ToList();
                 if (cultures.Count > 0)
                 {
                     var pick = cultures[_random.Next(cultures.Count)];

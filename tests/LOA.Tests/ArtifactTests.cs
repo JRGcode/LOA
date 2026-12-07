@@ -13,9 +13,11 @@ using Xunit;
 namespace LOA.Tests
 {
     /// <summary>The town and inventory calls in memory, so artifact rules run without the game.</summary>
-    internal sealed class FakeArtifactWorld : IArtifactWorld, IArtifactSmithWorld
+    internal sealed class FakeArtifactWorld : IArtifactWorld, IArtifactSmithWorld, IArtifactLocation
     {
         public bool Town { get; set; } = true;
+
+        public string? LocalCultureId { get; set; } = "sturgia";
 
         public List<string> Items { get; } = new List<string>();
 
@@ -84,6 +86,19 @@ namespace LOA.Tests
         private ArtifactService Service(int seed = 7, bool enabled = true, double daysInYear = LoaServices.DefaultDaysInYear) =>
             new ArtifactService(_state, _set.ArtifactTypes, _set.Artifacts, _set.ArtifactNames,
                 _world, _artifactWorld, _modifiers, _prestige, new SeededRandom(seed), _clock, null, enabled, daysInYear);
+
+        [Fact]
+        public void CommonFindsFavorTheRegionAndCanBeImports()
+        {
+            _set = Use(Content + "<ArtifactNames id=\"a:names_battania\" culture=\"battania\" adjective=\"{=a_battanian}Battanian\"><Word text=\"{=a_stag}Stag\"/></ArtifactNames>");
+            _artifactWorld.LocalCultureId = "battania";
+            var service = Service(seed: 17);
+            var finds = Enumerable.Range(0, 40).Select(_ => service.Grant("a:helm_common", "test").Artifact!.Adjective).ToList();
+
+            Assert.True(finds.Count(adjective => adjective == "{=a_battanian}Battanian") > 20);
+            Assert.Contains("{=a_sturgian}Sturgian", finds);
+            Assert.Equal("{=a_sturgian}Sturgian", service.Grant("a:helm_famed", "test").Artifact!.Adjective);
+        }
 
         [Fact]
         public void SmithOffersThreeArtifactsAndOnlyChargesForAnAvailablePurchase()

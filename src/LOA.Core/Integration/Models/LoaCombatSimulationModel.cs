@@ -42,7 +42,7 @@ namespace LOA.Integration.Models
 
                 if (strikerParty == player && strikerTroop != null && !strikerTroop.IsHero)
                 {
-                    var factor = TroopCombat.DealtFactor(LoaServices.Modifiers, strikerTroop.IsMounted, strikerTroop.IsRanged, strikerTroop.Tier);
+                    var factor = TroopCombat.DealtFactor(LoaServices.Modifiers, strikerTroop.IsMounted, strikerTroop.IsRanged, strikerTroop.Tier, LoaServices.IsPlayerBanditTroop(strikerTroop.StringId, strikerTroop.Occupation == Occupation.Bandit));
                     factor *= CampaignTraitCombat.RegularDamageFactor(strikerTroop, battle);
                     if (factor != 1f)
                     {
@@ -52,10 +52,20 @@ namespace LOA.Integration.Models
 
                 if (struckParty == player && struckTroop != null && !struckTroop.IsHero)
                 {
-                    var factor = TroopCombat.TakenFactor(LoaServices.Modifiers, struckTroop.IsMounted, struckTroop.IsRanged, struckTroop.Tier);
+                    var factor = TroopCombat.TakenFactor(LoaServices.Modifiers, struckTroop.IsMounted, struckTroop.IsRanged, struckTroop.Tier, LoaServices.IsPlayerBanditTroop(struckTroop.StringId, struckTroop.Occupation == Occupation.Bandit));
                     if (factor != 1f)
                     {
                         result.AddFactor(factor - 1f, new TextObject("{=loa_stat_troop_damage_taken}Damage troops take"));
+                    }
+
+                    // MapEventSide compares damage with vanilla MaxHitPoints. Apply the extra HP as damage scaling.
+                    var baseHitPoints = (float)struckTroop.MaxHitPoints();
+                    var extraHitPoints = PartyCombat.TroopHitPoints(LoaServices.Modifiers, struckTroop.IsMounted,
+                        struckTroop.IsRanged, struckTroop.Tier, baseHitPoints);
+                    if (baseHitPoints > 0f && extraHitPoints > 0f)
+                    {
+                        result.AddFactor(factor * (baseHitPoints / (baseHitPoints + extraHitPoints) - 1f),
+                            new TextObject("{=loa_stat_troop_hit_points}Troop hit points"));
                     }
 
                     if (struckTroop.Tier <= 2)

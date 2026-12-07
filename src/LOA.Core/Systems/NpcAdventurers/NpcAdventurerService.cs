@@ -41,6 +41,9 @@ namespace LOA.Systems.NpcAdventurers
         public const string SystemName = "NpcAdventurers";
 
         /// <summary>The followup event offered when a company takes an offer the player saw.</summary>
+        public const string ContractRivalEventId = "loa:contract_rival_confrontation";
+        private const float ContractRivalDistance = 12f;
+
         public const string RivalEventId = "loa:rival_took_contract";
 
         /// <summary>The longest a hired company follows the player, in days.</summary>
@@ -196,6 +199,13 @@ namespace LOA.Systems.NpcAdventurers
         }
 
         /// <summary>Runs once a day: drops companies that are gone, tops up the population, then moves each company along.</summary>
+        public bool CanConfrontPlayer(NpcCompany company) => Enabled && State.FindByHero(company.HeroId) == company
+            && !company.HostileToPlayer && company.Plan != NpcPlan.Following && _world.HeroActive(company.HeroId)
+            && _world.Men(company.PartyId) > 0 && _world.DistanceToPlayer(company.PartyId) <= ContractRivalDistance;
+
+        public NpcCompany? NearbyContractRival() => Companies.Where(CanConfrontPlayer)
+            .OrderBy(company => _world.DistanceToPlayer(company.PartyId)).FirstOrDefault();
+
         public void DailyTick()
         {
             if (!_enabled)
@@ -708,7 +718,8 @@ namespace LOA.Systems.NpcAdventurers
 
         private int BandPrice(NpcCompany company, string troopId, int men, float factor, string stat) =>
             PriceQuote.Create(_world.TroopCost(company.HeroId, troopId), men, factor,
-                new StatBreakdown(stat, Array.Empty<Modifier>(), 0, 0, 0)).Total;
+                new StatBreakdown(stat, Array.Empty<Modifier>(), 0, 0, 0),
+                stat == StatKeys.BandRecruitCost ? PriceQuote.RecruitmentMarkup : PriceQuote.BandMarkup).Total;
 
         /// <summary>What the player pays to hire the company now.</summary>
         public int HireCost(NpcCompany company) => NpcAdventurerPlanner.HireCost(_world.Men(company.PartyId), company.Rivalry);

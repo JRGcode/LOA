@@ -44,6 +44,7 @@ namespace LOA.Systems.Provisions
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, OnHourlyTick);
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
+            CampaignEvents.DailyTickPartyEvent.AddNonSerializedListener(this, OnDailyPartyTick);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -124,6 +125,15 @@ namespace LOA.Systems.Provisions
                     _loggedTickFailure = true;
                     LoaLog.Error(SystemName, "The hourly provisions tick failed", ex);
                 }
+            }
+        }
+
+        // Clear starvation saved before caravans stopped consuming food.
+        private static void OnDailyPartyTick(MobileParty party)
+        {
+            if (party.Party.RemainingFoodPercentage < 0 && Upkeep.CaravanFoodExempt(party))
+            {
+                party.Party.RemainingFoodPercentage = 0;
             }
         }
 

@@ -210,6 +210,9 @@ namespace LOA.Services.Modifiers
         public const string TroopDamageArchers = "troop_damage_archers";
         public const string TroopDamageCavalry = "troop_damage_cavalry";
         public const string TroopDamageHorseArchers = "troop_damage_horse_archers";
+        public const string BanditDamage = "bandit_damage";
+        public const string BanditDamageTaken = "bandit_damage_taken";
+
         public const string TroopDamageVeterans = "troop_damage_veterans";
         public const string TroopDamageTaken = "troop_damage_taken";
         public const string TroopDamageTakenInfantry = "troop_damage_taken_infantry";
@@ -426,6 +429,8 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.TroopDamageCavalry, null),
             new StatDefinition(StatKeys.TroopDamageHorseArchers, null),
             new StatDefinition(StatKeys.TroopDamageVeterans, null),
+            new StatDefinition(StatKeys.BanditDamage, null),
+            new StatDefinition(StatKeys.BanditDamageTaken, null),
             new StatDefinition(StatKeys.TroopDamageTaken, null),
             new StatDefinition(StatKeys.TroopDamageTakenInfantry, null),
             new StatDefinition(StatKeys.TroopDamageTakenArchers, null),

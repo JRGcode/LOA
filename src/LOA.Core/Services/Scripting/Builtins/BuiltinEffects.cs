@@ -8,13 +8,17 @@ namespace LOA.Services.Scripting.Builtins
     [LoaEffect("add_skill_xp")]
     public sealed class AddSkillXpEffect : IEffect, IDescribedScript
     {
-        private readonly string _skill;
+        private readonly string[] _skills;
         private readonly int _amount;
         private readonly string? _scope;
 
         public AddSkillXpEffect(ScriptArgs args)
         {
-            _skill = args.Require("skill");
+            _skills = args.Require("skill").Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            if (_skills.Length == 0 && !args.HasErrors)
+            {
+                args.Error("skill must name at least one skill");
+            }
             _amount = args.RequireInt("value");
             _scope = args.Scope();
             if ((_amount < 1 || _amount > 10000) && !args.HasErrors)
@@ -30,14 +34,22 @@ namespace LOA.Services.Scripting.Builtins
                 return EffectResult.Skipped(reason);
             }
 
-            return context.World.TryAddSkillXp(hero, _skill, _amount)
-                ? EffectResult.Done($"{hero} gained {_amount} {_skill} XP")
-                : EffectResult.Skipped($"{hero} could not gain {_skill} XP");
+            if (_skills.Length == 0 || (_skills.Length > 1 && context.Random == null))
+            {
+                return EffectResult.Skipped("skill training has no skills or random source");
+            }
+
+            var skill = _skills.Length == 1 ? _skills[0] : _skills[context.Random!.Next(_skills.Length)];
+            return context.World.TryAddSkillXp(hero, skill, _amount)
+                ? EffectResult.Done($"{hero} gained {_amount} {skill} XP")
+                : EffectResult.Skipped($"{hero} could not gain {skill} XP");
         }
 
         public ScriptLine? Describe(ScriptContext context) => new ScriptLine(
-            "{=loa_fx_skill_xp}{HERO} gains {VALUE} {SKILL} XP", true,
-            ("HERO", "@scope:" + ScriptContext.NormalizeScopeName(_scope)), ("VALUE", ScriptLine.Signed(_amount)), ("SKILL", "@skill:" + _skill));
+            _skills.Length == 1 ? "{=loa_fx_skill_xp}{HERO} gains {VALUE} {SKILL} XP"
+                : "{=loa_fx_random_skill_xp}{HERO} gains {VALUE} XP in a random skill", true,
+            ("HERO", "@scope:" + ScriptContext.NormalizeScopeName(_scope)), ("VALUE", ScriptLine.Signed(_amount)),
+            ("SKILL", _skills.Length == 1 ? "@skill:" + _skills[0] : string.Empty));
     }
 
     /// <summary>

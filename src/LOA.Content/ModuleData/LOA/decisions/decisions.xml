@@ -168,6 +168,7 @@
   <!-- Batch 2 note 5: customs of the player's own culture. Each shows only to a character of that culture, and costs
        gold or provisions for a month's bonus to the troops that culture fields best. -->
   <Decision id="loa:legion_drill" art="LOA/LoaArt/decision/legion_drill" cooldownDays="60" setting="calradia"
+            cultureSection="{=loa_decision_section_empire}Empire"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_legion_drill_title}Drill in the legion's manner"
             text="{=loa_legion_drill_text}An old centurion's manual, bought from a pawnbroker in Lycaron: marching order, the testudo, the long javelin throw. The men grumble at the Imperial fuss and fight better for it.">
@@ -187,6 +188,7 @@
   </Decision>
 
   <Decision id="loa:winter_oath" art="LOA/LoaArt/decision/winter_oath" cooldownDays="60" setting="calradia"
+            cultureSection="{=loa_decision_section_sturgia}Sturgia"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_winter_oath_title}Swear the winter oath"
             text="{=loa_winter_oath_text}Around the fire, every man drinks from the same horn and swears to hold the line until the thaw. A Sturgian shield wall that has sworn does not break.">
@@ -206,6 +208,7 @@
   </Decision>
 
   <Decision id="loa:caravan_guides" art="LOA/LoaArt/decision/caravan_guides" cooldownDays="60" setting="calradia"
+            cultureSection="{=loa_decision_section_aserai}Aserai"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_caravan_guides_title}Hire caravan guides"
             text="{=loa_caravan_guides_text}Banu guides know every well and shaded wadi between here and the next city. They are not cheap, and they never get lost.">
@@ -224,6 +227,7 @@
   </Decision>
 
   <Decision id="loa:camp_tourney" art="LOA/LoaArt/decision/camp_tourney" cooldownDays="60" setting="calradia"
+            cultureSection="{=loa_decision_section_vlandia}Vlandia"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_camp_tourney_title}Hold a tourney in camp"
             text="{=loa_camp_tourney_text}Lances, a cleared field and a purse for the winner. Every rider in the company wants to unhorse a sergeant in front of the rest.">
@@ -242,6 +246,7 @@
   </Decision>
 
   <Decision id="loa:forest_ambush_drills" art="LOA/LoaArt/decision/forest_ambush_drills" cooldownDays="60" setting="calradia"
+            cultureSection="{=loa_decision_section_battania}Battania"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_forest_ambush_drills_title}Drill forest ambushes"
             text="{=loa_forest_ambush_drills_text}Up before dawn, into the trees, silent until the signal. The Battanian way of war is patience, then a storm of arrows.">
@@ -261,6 +266,7 @@
   </Decision>
 
   <Decision id="loa:steppe_ride" art="LOA/LoaArt/decision/steppe_ride" cooldownDays="60" setting="calradia"
+            cultureSection="{=loa_decision_section_khuzait}Khuzait"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_steppe_ride_title}Ride the steppe circuit"
             text="{=loa_steppe_ride_text}A week of hard riding with the remounts, shooting at a gallop at hides staked across the grass. The horses come back lean and the riders come back deadly.">
@@ -280,6 +286,7 @@
   </Decision>
 
   <Decision id="loa:raid_drill" art="LOA/LoaArt/decision/raid_drill" cooldownDays="60" setting="calradia"
+            cultureSection="{=loa_decision_section_nord}Nords"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_raid_drill_title}Drill the Nord raid"
             text="{=loa_raid_drill_text}A week of the old Nord drill: off the keel at a run, shields locked before the beach is crossed, axes swung at stakes until the arms burn. Then a feast, as the jarls always gave one.">

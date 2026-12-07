@@ -27,13 +27,13 @@ namespace LOA.Services.Modifiers
         }
 
         /// <summary>The hit points to add to one of the player's troops, never below 0.</summary>
-        public static float TroopHitPoints(ModifierService modifiers, bool mounted, bool ranged, int tier)
+        public static float TroopHitPoints(ModifierService modifiers, bool mounted, bool ranged, int tier, float baseHitPoints = 0f)
         {
             var total = 0f;
             foreach (var key in TroopHitPointKeys(mounted, ranged, tier))
             {
                 var stat = modifiers.Calculate(key);
-                total += stat.FlatTotal;
+                total += stat.FlatTotal + baseHitPoints * stat.PercentTotal;
             }
 
             return Math.Max(0f, total);

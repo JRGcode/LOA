@@ -92,6 +92,22 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void OutlawRecruitmentReplacesCultureAndPatronageOffers()
+        {
+            var kit = Kit();
+            kit.Troops.Troop("looter", 2, "looters", cost: 50);
+            kit.Add(BandTestKit.Template("test:looters", "looter", 10, recruitable: false));
+            kit.Unlocks.Unlock("test:khans_guard");
+            var recruitment = new CampRecruitment(kit.Bands, kit.Troops, kit.World, kit.Modifiers, kit.Unlocks, kit.Content.Bands,
+                () => "vlandia", troop => troop == "imperial_cataphract", troop => troop == "looter");
+
+            Assert.Equal("test:looters", Assert.Single(recruitment.Choices()).Template.Id);
+            Assert.Equal(BandFailure.NotRecruitable, recruitment.Recruit("test:legion").Failure);
+            Assert.Equal(BandFailure.NotRecruitable, recruitment.Recruit("test:cataphracts").Failure);
+            Assert.True(recruitment.Recruit("test:looters").Ok);
+        }
+
+        [Fact]
         public void ATemplatesCultureListOrAnyOverridesTheTroopsCulture()
         {
             var kit = Kit();
@@ -124,11 +140,11 @@ namespace LOA.Tests
 
             var result = kit.Recruitment.Recruit("test:legion");
 
-            // 10 men × 100 × 1.05 (a company of one band of 10) × 1.25 markup.
+            // 10 men × 100 × 1.05 (a company of one band of 10) × 1.875 markup.
             Assert.True(result.Ok);
-            Assert.Equal(1313, result.Gold);
+            Assert.Equal(1969, result.Gold);
             Assert.Equal(10, result.Men);
-            Assert.Equal(3687, kit.Gold);
+            Assert.Equal(3031, kit.Gold);
             Assert.Equal(10, kit.Troops.Party["imperial_legionary"]);
             var band = Assert.Single(kit.Ledger.Bands);
             Assert.Equal(1, band.Number);
@@ -146,7 +162,7 @@ namespace LOA.Tests
             // Two bands, 20 men: 1 + 0.10 + 0.10 = ×1.2.
             Assert.Equal(1000, quote.BaseCost);
             Assert.Equal(1.2f, quote.CompanyFactor, 3);
-            Assert.Equal(1500, quote.Total);
+            Assert.Equal(2250, quote.Total);
         }
 
         [Fact]
@@ -173,12 +189,12 @@ namespace LOA.Tests
             kit.AddModifier(StatKeys.BandRecruitCost, -0.2f, ModifierKind.Percent, "test:banner");
 
             var quote = kit.Recruitment.Choice("test:legion")!.Quote;
-            Assert.Equal(1050, quote.Total);
+            Assert.Equal(1575, quote.Total);
             Assert.Equal("test:banner", Assert.Single(quote.Modifiers.Modifiers).SourceId);
 
             kit.AddModifier(StatKeys.BandRecruitCost, -0.9f, ModifierKind.Percent, "test:miracle");
             var floored = kit.Recruitment.Choice("test:legion")!.Quote;
-            Assert.Equal(656, floored.Total);
+            Assert.Equal(984, floored.Total);
             Assert.True(floored.FloorApplied);
         }
 

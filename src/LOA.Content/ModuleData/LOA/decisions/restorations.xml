@@ -8,6 +8,7 @@
 -->
 <Decisions>
   <Decision id="loa:restore_battania_cause" major="true" art="LOA/LoaArt/decision/restore_battania_cause" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_battania}Battania"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_battania_cause_title}Restore the rightful forest rulers"
             text="{=loa_restore_battania_cause_text}The glens are held by foreigners and the High King's seat stands empty. Every Battanian clan that still keeps its oaths is waiting for someone to call them. Raise the old banner and every realm that holds Battanian land will answer you with war.">
@@ -36,6 +37,7 @@
   </Decision>
 
   <Decision id="loa:restore_battania_realm" major="true" art="LOA/LoaArt/decision/restore_battania_realm" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_battania}Battania"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_battania_realm_title}Crown a High King of Battania"
             text="{=loa_restore_battania_realm_text}The glens you have taken back belong to the Battanian clans, not to a sellsword's purse. Call the clans together, let them raise the worthiest among them to the High King's seat, and hand the lands over. Battania stands again, and it remembers who brought it back.">
@@ -60,6 +62,7 @@
   </Decision>
 
   <Decision id="loa:restore_vlandia_cause" major="true" art="LOA/LoaArt/decision/restore_vlandia_cause" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_vlandia}Vlandia"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_vlandia_cause_title}Call the knights of Vlandia home"
             text="{=loa_restore_vlandia_cause_text}Vlandia was won by hired swords who came over the sea and took a kingdom as their pay. Now its castles fly foreign banners and its barons serve other lords. Call them home. Every realm that holds Vlandian land will answer you with war.">
@@ -88,6 +91,7 @@
   </Decision>
 
   <Decision id="loa:restore_vlandia_realm" major="true" art="LOA/LoaArt/decision/restore_vlandia_realm" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_vlandia}Vlandia"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_vlandia_realm_title}Seat a Vlandian king"
             text="{=loa_restore_vlandia_realm_text}The castles you have taken back need a lord the barons will kneel to, and a crown they will fight for. Give the lands to the worthiest Vlandian house and let it rule. Vlandia stands again, and its knights remember who brought it back.">
@@ -112,6 +116,7 @@
   </Decision>
 
   <Decision id="loa:restore_sturgia_cause" major="true" art="LOA/LoaArt/decision/restore_sturgia_cause" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_sturgia}Sturgia"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_sturgia_cause_title}Raise the northern war-host"
             text="{=loa_restore_sturgia_cause_text}The river towns and the forest forts of the north answer to foreigners now, and the Sturgian high seat is cold. The old war-bands still know the songs. Raise them, and every realm that holds Sturgian land will answer you with war.">
@@ -140,6 +145,7 @@
   </Decision>
 
   <Decision id="loa:restore_sturgia_realm" major="true" art="LOA/LoaArt/decision/restore_sturgia_realm" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_sturgia}Sturgia"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_sturgia_realm_title}Seat a Sturgian ruler on the high seat"
             text="{=loa_restore_sturgia_realm_text}The northern towns you have taken back want their own rulers, not a captain's garrison. Give them to the worthiest Sturgian house and let it take the high seat. Sturgia stands again, and its war-bands remember who brought it back.">
@@ -164,6 +170,7 @@
   </Decision>
 
   <Decision id="loa:restore_khuzait_cause" major="true" art="LOA/LoaArt/decision/restore_khuzait_cause" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_khuzait}Khuzait"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_khuzait_cause_title}Raise the horsetail standard"
             text="{=loa_restore_khuzait_cause_text}The Khanate is broken and its clans ride under other banners, or under none. Plant the horsetail standard on the steppe and call the clans to it. Every realm that holds Khuzait land will answer you with war.">
@@ -192,6 +199,7 @@
   </Decision>
 
   <Decision id="loa:restore_khuzait_realm" major="true" art="LOA/LoaArt/decision/restore_khuzait_realm" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_khuzait}Khuzait"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_khuzait_realm_title}Call the clans to choose a Khan"
             text="{=loa_restore_khuzait_realm_text}The towns and pastures you have taken back are the clans' to rule. Call the clans together, let them raise the worthiest among them as Khan, and hand the lands over. The Khanate rides again, and the clans remember who brought it back.">
@@ -216,6 +224,7 @@
   </Decision>
 
   <Decision id="loa:restore_aserai_cause" major="true" art="LOA/LoaArt/decision/restore_aserai_cause" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_aserai}Aserai"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_aserai_cause_title}Answer the call of the Banu"
             text="{=loa_restore_aserai_cause_text}The Sultanate is gone, and the oasis towns pay their dues to foreigners. The great families of the Banu have not forgotten what they were. Answer their call, and every realm that holds Aserai land will answer you with war.">
@@ -244,6 +253,7 @@
   </Decision>
 
   <Decision id="loa:restore_aserai_realm" major="true" art="LOA/LoaArt/decision/restore_aserai_realm" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_aserai}Aserai"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_aserai_realm_title}Raise a new Sultan"
             text="{=loa_restore_aserai_realm_text}The desert towns you have taken back belong to the Banu, not to a sellsword's ledger. Let the great families raise the worthiest among them as Sultan, and hand the lands over. The Sultanate stands again, and the Banu remember who brought it back.">
@@ -268,6 +278,7 @@
   </Decision>
 
   <Decision id="loa:restore_empire_cause" major="true" art="LOA/LoaArt/decision/restore_empire_cause" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_empire}Empire"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_empire_cause_title}Restore the Calradic Empire"
             text="{=loa_restore_empire_cause_text}The Empire tore itself in three when the old emperor died, and now not one of the three is left. Calradia's roads, cities and laws still remember the purple. Raise it again, and every realm that holds an imperial city will answer you with war.">
@@ -296,6 +307,7 @@
   </Decision>
 
   <Decision id="loa:restore_empire_realm" major="true" art="LOA/LoaArt/decision/restore_empire_realm" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_empire}Empire"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_empire_realm_title}Raise a new Emperor"
             text="{=loa_restore_empire_realm_text}The imperial cities you have taken back want an emperor, not a mercenary governor. Hand them to the worthiest imperial house and let the senate's old families hail a new emperor. The Empire stands again, and it remembers who brought it back.">
@@ -320,6 +332,7 @@
   </Decision>
 
   <Decision id="loa:restore_nord_cause" major="true" art="LOA/LoaArt/decision/restore_nord_cause" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_nord}Nords"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_nord_cause_title}Raise the jarls' banner again"
             text="{=loa_restore_nord_cause_text}The fjord halls are held by foreigners and no jarl sits at the high table. Every Nord who still keeps the old oaths is waiting for a ship to put out. Raise the banner and every realm that holds Nord land will answer you with war.">
@@ -348,6 +361,7 @@
   </Decision>
 
   <Decision id="loa:restore_nord_realm" major="true" art="LOA/LoaArt/decision/restore_nord_realm" cooldownDays="365" setting="calradia"
+            cultureSection="{=loa_decision_section_nord}Nords"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_restore_nord_realm_title}Call a Nord thing to choose a king"
             text="{=loa_restore_nord_realm_text}The fjords you have taken back belong to the Nord clans, not to a sellsword's purse. Call the clans to a thing, let them raise the worthiest among them to the high seat, and hand the lands over. The Nords stand again, and they remember who brought them back.">

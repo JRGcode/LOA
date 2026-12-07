@@ -266,6 +266,28 @@ namespace LOA.Systems.Contracts
         /// </summary>
         public int Succeeded { get; set; }
 
+        private readonly Dictionary<string, int> _lordContracts = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        public int CriminalSucceeded { get; private set; }
+
+        public IReadOnlyDictionary<string, int> LordContractsByCulture => _lordContracts;
+
+        public int LordContracts(string culture) => _lordContracts.TryGetValue(culture, out var count) ? count : 0;
+
+        internal void RecordSuccess(bool criminal, string? lordCulture)
+        {
+            Succeeded++;
+            if (criminal)
+            {
+                CriminalSucceeded++;
+            }
+
+            if (lordCulture != null)
+            {
+                _lordContracts[lordCulture] = LordContracts(lordCulture) + 1;
+            }
+        }
+
         public void Clear()
         {
             _offers.Clear();
@@ -275,6 +297,8 @@ namespace LOA.Systems.Contracts
             LastPatronDay = null;
             LastHarderDay = null;
             Succeeded = 0;
+            CriminalSucceeded = 0;
+            _lordContracts.Clear();
             NextId = 1;
         }
 
@@ -319,6 +343,13 @@ namespace LOA.Systems.Contracts
                 lines.Add(Join("D", I(Succeeded)));
             }
 
+            if (CriminalSucceeded > 0)
+            {
+                lines.Add(Join("R", I(CriminalSucceeded)));
+            }
+
+            lines.AddRange(_lordContracts.OrderBy(entry => entry.Key, StringComparer.Ordinal)
+                .Select(entry => Join("P", entry.Key, I(entry.Value))));
             return lines;
         }
 
@@ -354,6 +385,14 @@ namespace LOA.Systems.Contracts
             var p = line!.Split(Separator);
             switch (p[0])
             {
+                case "R" when p.Length == 2 && int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var criminal) && criminal >= 0:
+                    CriminalSucceeded = criminal;
+                    return true;
+
+                case "P" when p.Length == 3 && IsSaveableId(p[1]) && int.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out var patron) && patron > 0:
+                    _lordContracts[p[1]] = patron;
+                    return true;
+
                 case "N" when p.Length == 2 && int.TryParse(p[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var next) && next > 0:
                     NextId = Math.Max(NextId, next);
                     return true;

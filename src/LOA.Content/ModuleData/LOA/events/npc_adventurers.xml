@@ -30,4 +30,22 @@
       </Effects>
     </Option>
   </Event>
+  <Event id="loa:contract_rival_confrontation" trigger="followup" category="loa:opportunity" weight="3" cooldownDays="90"
+         art="LOA/LoaArt/event/contract_rival_confrontation" fallbackArt="LOA/LoaArt/event/rival_took_contract" figures="player"
+         title="{=loa_contract_rival_title}A Dispute Over Work"
+         text="{=loa_contract_rival_text}{RIVAL} rides up alongside you. ‘Every board we come to has one of your marks on it. Leave us a contract or answer for it here.’">
+    <ShowIf><Condition type="is_npc_adventurer" scope="rival" /></ShowIf>
+    <Option id="defuse" text="{=loa_contract_rival_defuse}Talk them down."
+            tooltip="{=loa_contract_rival_defuse_tip}Pass a Charm check to settle the dispute. On failure, this company becomes hostile."
+            resultText="{=loa_contract_rival_defuse_ok}You name two towns where their company might find work. After a long pause, they give the order to ride on."
+            failText="{=loa_contract_rival_defuse_fail}They take your words for mockery and ride off promising to settle the score.">
+      <Check skill="Charm" difficulty="100" />
+      <OnFailure><Effect type="set_npc_adventurer_hostile" scope="rival" /></OnFailure>
+    </Option>
+    <Option id="stand_ground" text="{=loa_contract_rival_stand_ground}Tell them to draw steel if they want a fight."
+            tooltip="{=loa_contract_rival_stand_ground_tip}This company becomes hostile."
+            resultText="{=loa_contract_rival_stand_ground_ok}The other captain calls their riders back. ‘Next time,’ they say, ‘we’ll come ready.’">
+      <Effects><Effect type="set_npc_adventurer_hostile" scope="rival" /></Effects>
+    </Option>
+  </Event>
 </Events>

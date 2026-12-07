@@ -23,12 +23,12 @@ namespace LOA.Tests
             kit.Bands.Give(BandTestKit.Template("test:horse", "horseman", 10), "console").Band!;
 
         [Fact]
-        public void UnitCapIsTwoPlusBandUnitCapAndNeverBelowOne()
+        public void UnitCapIsOnePlusBandUnitCapAndNeverBelowOne()
         {
             var kit = Kit();
             Assert.Equal(BandService.BaseUnitCap, kit.Bands.UnitCap);
 
-            kit.AddModifier(StatKeys.BandUnitCap, 8f, source: "test:barracks");
+            kit.AddModifier(StatKeys.BandUnitCap, 9f, source: "test:barracks");
             Assert.Equal(10, kit.Bands.UnitCap);
             Assert.Equal("test:barracks", kit.Bands.UnitCapBreakdown.Modifiers.Single().SourceId);
 
@@ -40,7 +40,7 @@ namespace LOA.Tests
         public void ABandOfTenUnderACapOfTenGrowsToAHundredAndNoFurther()
         {
             var kit = Kit();
-            kit.AddModifier(StatKeys.BandUnitCap, 8f, source: "test:barracks");
+            kit.AddModifier(StatKeys.BandUnitCap, 9f, source: "test:barracks");
             kit.Gold = 1_000_000;
             var band = GiveHorsemen(kit);
             Assert.Equal(100, kit.Bands.MaxSizeOf(band));
@@ -63,6 +63,7 @@ namespace LOA.Tests
         public void GrowingChargesTheFeeAndLeavesTheNewPlacesForARefill()
         {
             var kit = Kit();
+            kit.AddModifier(StatKeys.BandUnitCap, 1f);
             kit.Gold = 10_000;
             var band = GiveHorsemen(kit);
 
@@ -108,6 +109,7 @@ namespace LOA.Tests
         public void GrowWithoutEnoughGoldChangesNothing()
         {
             var kit = Kit();
+            kit.AddModifier(StatKeys.BandUnitCap, 1f);
             kit.Gold = 524;
             var band = GiveHorsemen(kit);
 

@@ -6,7 +6,7 @@ using TaleWorlds.CampaignSystem.Party;
 namespace LOA.Integration.Models
 {
     /// <summary>
-    /// Stops the adventurer's party eating food items while provisions replace food; every other party eats
+    /// Stops caravans eating their supplies on the road and lets provisions replace the adventurer's food. Other parties eat
     /// as the model registered before LOA says. Wraps BaseModel.
     /// Checked against refs/1.5.7: ComponentInterfaces/MobilePartyFoodConsumptionModel.cs, and
     /// FoodConsumptionBehavior.DailyTickParty, which only eats food when DoesPartyConsumeFood is true.
@@ -22,6 +22,6 @@ namespace LOA.Integration.Models
             => BaseModel.CalculateDailyFoodConsumptionf(party, baseConsumption);
 
         public override bool DoesPartyConsumeFood(MobileParty mobileParty)
-            => !Upkeep.ProvisionsApply(mobileParty) && BaseModel.DoesPartyConsumeFood(mobileParty);
+            => !Upkeep.CaravanFoodExempt(mobileParty) && !Upkeep.ProvisionsApply(mobileParty) && BaseModel.DoesPartyConsumeFood(mobileParty);
     }
 }

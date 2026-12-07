@@ -37,6 +37,8 @@ namespace LOA.Integration
         private bool _hasRefreshed;
         private NavigationPermissionItem _permission;
         private int _waiting;
+        private int _expiring;
+        private const int ArtifactWarningDays = 3;
 
         private CampMapButton(MapNavigationHandler? handler)
         {
@@ -63,7 +65,7 @@ namespace LOA.Integration
             get
             {
                 Refresh();
-                return _waiting > 0;
+                return _waiting > 0 || _expiring > 0;
             }
         }
 
@@ -82,9 +84,18 @@ namespace LOA.Integration
         {
             get
             {
-                var text = new TextObject("{=loa_camp_button_alert}Artifact commission requests are waiting in camp: {COUNT}");
-                text.SetTextVariable("COUNT", _waiting);
-                return text;
+                Refresh();
+                var commissions = new TextObject("{=loa_camp_button_alert}Artifact commission requests are waiting in camp: {COUNT}")
+                    .SetTextVariable("COUNT", _waiting);
+                var wear = new TextObject("{=loa_camp_button_artifact_wear}Equipped artifacts expected to break within {DAYS} days: {COUNT}")
+                    .SetTextVariable("DAYS", ArtifactWarningDays).SetTextVariable("COUNT", _expiring);
+                if (_waiting == 0)
+                {
+                    return wear;
+                }
+
+                return _expiring == 0 ? commissions : new TextObject("{=loa_camp_button_alert_both}{COMMISSIONS}\n{WEAR}")
+                    .SetTextVariable("COMMISSIONS", commissions).SetTextVariable("WEAR", wear);
             }
         }
 
@@ -154,6 +165,9 @@ namespace LOA.Integration
             {
                 _permission = WorkOutPermission();
                 _waiting = WaitingCommissions();
+                var artifacts = LoaServices.ArtifactsOrNull;
+                _expiring = artifacts?.Enabled == true ? artifacts.State.Equipped.Count(artifact =>
+                    !artifact.IsBroken && artifacts.RemainingServiceDays(artifact) <= ArtifactWarningDays) : 0;
             }
             catch (Exception ex)
             {
@@ -166,6 +180,7 @@ namespace LOA.Integration
                 _failed = true;
                 _permission = new NavigationPermissionItem(false, null);
                 _waiting = 0;
+                _expiring = 0;
             }
         }
 

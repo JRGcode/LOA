@@ -80,10 +80,10 @@ namespace LOA.Systems.Bands
     public sealed class BandService
     {
         /// <summary>Bands the party holds before camp upgrades and Paths add to roster_capacity.</summary>
-        public const int BaseCapacity = 3;
+        public const int BaseCapacity = 2;
 
         /// <summary>How many times its base size a band can grow to before camp upgrades and Paths add to band_unit_cap.</summary>
-        public const int BaseUnitCap = 2;
+        public const int BaseUnitCap = 1;
 
         /// <summary>The growth fee per man already in the band at full size, as a share of his recruit price.</summary>
         public const float GrowFeeShare = 0.5f;
@@ -129,7 +129,7 @@ namespace LOA.Systems.Bands
         public bool HasRoom => _ledger.Count < Capacity;
 
         /// <summary>
-        /// The band unit cap: how many times its base size a band can grow to. 2 plus band_unit_cap, never below 1.
+        /// The band unit cap: how many times its base size a band can grow to. 1 plus band_unit_cap, never below 1.
         /// A band of 10 under a cap of 10 can grow to 100.
         /// </summary>
         public int UnitCap

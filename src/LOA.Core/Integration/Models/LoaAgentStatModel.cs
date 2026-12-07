@@ -38,7 +38,7 @@ namespace LOA.Integration.Models
                 if (player != null && agent.IsHuman && agent.Character is CharacterObject troop && !troop.IsHero
                     && agentBuildData?.AgentOrigin?.BattleCombatant == player)
                 {
-                    var extra = PartyCombat.TroopHitPoints(LoaServices.Modifiers, troop.IsMounted, troop.IsRanged, troop.Tier);
+                    var extra = PartyCombat.TroopHitPoints(LoaServices.Modifiers, troop.IsMounted, troop.IsRanged, troop.Tier, agent.HealthLimit);
                     if (extra > 0f)
                     {
                         agent.HealthLimit += extra;
