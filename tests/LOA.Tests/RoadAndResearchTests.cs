@@ -6,6 +6,7 @@ using LOA.Services.Content;
 using LOA.Services.Scripting;
 using LOA.Services.Spawning;
 using LOA.Systems.Contracts;
+using LOA.Systems.Artifacts;
 using LOA.Systems.Decisions;
 using LOA.Systems.Events;
 using LOA.Systems.Prestige;
@@ -26,6 +27,7 @@ namespace LOA.Tests
         private readonly SpawnRegistry _registry = new SpawnRegistry();
         private readonly ContractService _contracts;
         private readonly EventService _events;
+        private ArtifactService? _artifacts;
 
         public RoadAndResearchTests()
         {
@@ -38,7 +40,11 @@ namespace LOA.Tests
             _state.Ended += end => _queue.RemoveOwnedBy(end.Contract.SpawnOwner);
             _kit.World.Heroes.Add("notable_1");
             _parties.Clans.UnionWith(new[] { "mountain_bandits", "steppe_bandits" });
-            _parties.Templates["mountain_bandits_template"] = _parties.Templates["looters_template"];
+            _parties.Templates["mountain_bandits_template"] = new List<SpawnTroop>
+            {
+                new SpawnTroop("looter", 3),
+                new SpawnTroop("bandit_chief", 1),
+            };
             _parties.Templates["steppe_bandits_template"] = _parties.Templates["looters_template"];
             foreach (var town in new[] { "town_b", "town_c", "town_d", "town_e" })
             {
@@ -52,6 +58,7 @@ namespace LOA.Tests
         {
             var context = _kit.Context(source);
             context.Events = _events;
+            context.Artifacts = _artifacts;
             context.EndContract = (id, outcome) => _contracts.End(id, outcome);
             context.ContractAction = (owner, action) => _contracts.RunAction(owner, action);
             return context;
@@ -121,15 +128,21 @@ namespace LOA.Tests
             Assert.Empty(_state.Active);
         }
 
-        [Fact]
-        public void ScholarStopsAreDifferentCulturesAndOnlyTheReturnCompletesTheTour()
+        [Theory]
+        [InlineData(true, ArtifactRarity.Masterwork)]
+        [InlineData(false, ArtifactRarity.Famed)]
+        public void ScholarOnlyGrantsOneArtifactOnReturnAndSavesItsReceipt(bool exceptional, ArtifactRarity rarity)
         {
+            var content = Shipped.Value;
+            _artifacts = new ArtifactService(new ArtifactState(), content.ArtifactTypes, content.Artifacts, content.ArtifactNames,
+                _kit.World, null, _kit.Modifiers, null, new SeededRandom(17), _kit.Clock, null, true, LoaServices.DefaultDaysInYear);
             _kit.World.Gold["main_hero"] = 800;
             var result = _contracts.StartDirect("loa:scholar_cultural_tour", 2, "town_a");
             Assert.True(result.Ok, result.Error);
             var active = result.Contract!;
             Assert.Equal(3, active.Itinerary.Select(stop => _world.Cultures[stop]).Distinct().Count());
             Assert.Equal(0, _contracts.OnArrived(active.TownId));
+            Assert.Empty(_artifacts.Owned);
             Assert.Null(_events.NextDue(active.TownId));
 
             foreach (var town in active.Itinerary)
@@ -145,8 +158,53 @@ namespace LOA.Tests
             var roundTrip = new ContractState();
             Assert.Equal(0, roundTrip.Load(_state.Save()));
             Assert.Equal(active.Itinerary, Assert.Single(roundTrip.Active).Itinerary);
+            if (!exceptional)
+            {
+                _kit.Clock.Now = active.DueDay - 1;
+            }
+
             Assert.Equal(1, _contracts.OnArrived(active.TownId));
+            Assert.Equal(0, _contracts.OnArrived(active.TownId));
+            var artifact = Assert.Single(_artifacts.Owned);
+            Assert.Equal(rarity, artifact.Rarity);
+            Assert.Equal(0, roundTrip.Load(_state.Save()));
+            Assert.Equal((artifact.Id, active.GiverId), Assert.Single(roundTrip.ScholarReceipts));
+            roundTrip.AcknowledgeScholarReceipt(artifact.Id);
+            Assert.Empty(roundTrip.ScholarReceipts);
             Assert.Empty(_state.Active);
+        }
+
+        [Fact]
+        public void HigherRaidTiersSpawnMoreTroopsAndLootingEndsTheContractEarly()
+        {
+            var sizes = new List<int>();
+            foreach (var tier in new[] { 1, 3, 5 })
+            {
+                var result = _contracts.StartDirect("loa:stop_village_raid", tier, "town_a");
+                Assert.True(result.Ok, result.Error);
+                var contract = result.Contract!;
+                sizes.Add(_parties.Created.Last().Troops.Sum(t => t.Value));
+                var raider = Assert.Single(contract.PartyIds);
+                _contracts.OnContractVillageLooted(contract.TargetId, "another_party");
+                Assert.Same(contract, Assert.Single(_state.Active));
+                _contracts.OnContractVillageLooted(contract.TargetId, raider);
+                Assert.Empty(_state.Active);
+                Assert.Equal((contract.TargetId, (bool?)true), _world.RaidChanges.Last());
+            }
+
+            Assert.True(sizes[1] >= 54);
+            Assert.True(sizes[1] > sizes[0]);
+            Assert.True(sizes[2] > sizes[1]);
+            Assert.Equal(0, _world.Gold);
+        }
+
+        [Fact]
+        public void HostageCommandReportsTheVillaAvailabilityFailure()
+        {
+            _world.Criminals.Add("notable_1");
+            var result = _contracts.StartDirect("loa:village_hostage", 3, "town_a");
+            Assert.False(result.Ok);
+            Assert.Contains("StoryMode villa controller", result.Error);
         }
 
         [Fact]

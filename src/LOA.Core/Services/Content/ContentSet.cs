@@ -84,6 +84,12 @@ namespace LOA.Services.Content
 
         /// <summary>&lt;Decision&gt;s (C16) on the camp screen's Decisions tab. Decisions can't be merged.</summary>
         public ContentRegistry<DecisionTemplate> Decisions { get; } = new ContentRegistry<DecisionTemplate>("decision", null);
+
+        /// <summary>Activities the player plans from the camp, such as the hunt, by id.</summary>
+        public ContentRegistry<ActivityTemplate> Activities { get; } = new ContentRegistry<ActivityTemplate>("activity", null);
+
+        /// <summary>The quarry an activity can offer at its site, by id.</summary>
+        public ContentRegistry<QuarryTemplate> Quarries { get; } = new ContentRegistry<QuarryTemplate>("quarry", null);
         public ContentRegistry<CompanionArchetype> CompanionArchetypes { get; } = new ContentRegistry<CompanionArchetype>("companion archetype", null);
 
         /// <summary>&lt;Chain&gt;s (C17): multi-stage stories. Chains can't be merged.</summary>

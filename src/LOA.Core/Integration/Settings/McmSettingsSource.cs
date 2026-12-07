@@ -75,6 +75,12 @@ namespace LOA.Integration.Settings
 
         public int ContractVisitDays => Current.ContractVisitDays;
 
+        public bool ActivitiesEnabled => Current.ActivitiesEnabled;
+
+        public bool HuntEnabled => Current.HuntEnabled;
+
+        public int ActivityDilemmas => Current.ActivityDilemmas;
+
 
         public bool ContractPartyColours => Current.ContractPartyColours;
 

@@ -26,7 +26,7 @@ namespace LOA.Adapters
         private static readonly System.Reflection.FieldInfo PrisonerCharacter =
             AccessTools.Field(typeof(PrisonBreakMissionController), "_prisonerCharacter");
 
-        public bool VillaTutorialAvailable => ModuleHelper.IsModuleActive("StoryMode") && HasVillaContent();
+        public bool VillaTutorialAvailable => HasVillaContent();
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static bool HasVillaContent() => HostageVillaMission.Available;

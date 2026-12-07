@@ -184,6 +184,8 @@ An artifact only reaches the player when something hands it out:
 - **A start**: `<Artifact id="mypack:silver_horn"/>` inside a `<Start>`.
 - **The console**, for testing: `loa.give_artifact mypack:silver_horn`.
 
+Set `randomFinds="false"` on an `<ArtifactType>` to keep it out of random finds (`give_random_artifact` and other random artifacts) and the smith's stock. Don't give such a type an expedition commission. LOA's hunting trophies use it, so they come only from the hunt.
+
 ### 3.4 Expedition commissions
 
 Add an `<ArtifactCommission>` in an `<Artifacts>` file. It names a rollable artifact `type`, a target rarity in `target`, a localized `destination`, a Bannerlord `skill` for the traveler, a base `cost`, a `premiumPerSkill`, and a trip duration in `days`. The quote adds the premium per point of the traveler's skill, up to 300. Give it two to ten `<Dilemma event="mypack:my_dilemma" day="7"/>` entries in increasing day order before the return. The game generates an artifact of the promised type at the rolled rarity.
@@ -389,6 +391,50 @@ For a reward that depends on choices across a chain, set distinct flags on the q
 The Invite Companions decision draws from `<CompanionArchetypes>`. Author two or more distinct `<Skill id="Medicine" min="90" max="140" />` ranges and a localized name. The selector draws three different archetypes and templates with LOA's seeded random service. All candidates become native wanderers. [Shipped companion profiles](../src/LOA.Content/ModuleData/LOA/companions/archetypes.xml)
 
 Artifact forging reads optional `forgeItems` from an `<ArtifactType>` or a template-specific `<Artifact>`. Supply four space-separated native item IDs ordered from Common to Illustrious. A template's list overrides its type, so a named bow or axe can share the Blade artifact slot while forging the correct weapon class. A type and template without a recipe do not appear in the smith's picker.
+
+### 4.5 Activities: the hunt
+
+An activity is an outing the player plans from the camp, rides to, and plays through as a run of dilemmas, ending in one dice roll. LOA ships one, the hunt (`activities/hunt.xml`, `events/hunt.xml`, `artifacts/trophies.xml`, `decisions/activities.xml`). An `<Activities>` file holds `<Activity>` and `<Quarry>` elements; `schemas/Activities.xsd` documents every attribute.
+
+**How a run goes.**
+
+1. A camp decision with `<Effect type="start_activity" value="mypack:hunt"/>` opens the planning map. Give it `<ShowIf><Condition type="activity_enabled" value="..."/></ShowIf>` and `<ValidIf><Condition type="activity_available" value="..."/></ValidIf>`, so it hides when the activity is off and shows the reason (cooldown, gold, busy) when it can't be planned.
+2. The player picks grounds near a village within `travelDays`, pays `cost`, and rides there. `cooldownDays` starts now. The site, a tent on the map like a battle site, waits `siteDays`.
+3. Riding into the site opens the activity window, and the `startEvent` puts up one `<Quarry>` of each `<Risk>`, chosen by the village's culture and the site's terrain. Its options use `choose_activity_quarry` with the risk. Text can show `{QUARRY_LOW}` and `{CHANCE_LOW}` (and the same for each risk id in upper case). Later events show `{QUARRY}`, the quarry taken; quarry names are lower case ("a red deer stag"), so write `{.^}{QUARRY}` where one starts a sentence, and the game capitalizes it. An option with `end_activity` lets the player turn back.
+4. Each `<Phase>` puts up `dilemmas` events, a few hours apart, while the window holds the party at the site and time runs. A dilemma is an event with `trigger="activity"`, the activity's `category`, and `<ShowIf><Condition type="activity_phase_is" value="tracking"/></ShowIf>`. Its options move the chance with `add_activity_progress`. A phase marked `stretch="true"` takes the extra dilemmas when the player raises "Activity dilemmas" in Mod Options. The village is the settlement in play, so scopes such as `lord_here` and `notable_here` find its lord and headmen.
+5. The final roll takes the first `<Outcome>`, in file order, whose `margin` (the chance less the roll) the roll reached, and puts up its event. Each risk needs an outcome with no margin that it can reach. Outcome events give the rewards with `give_activity_trophy` and `add_activity_rewards`.
+6. The window then shows the conclusion: Success when the roll was within the chance, the outcome event's title as the headline, and every result the outcome and the dilemmas gave, until the player presses Return.
+
+**The activity window.** Every event of the run shows inside it, above its foot: the phase's `name` with its number ("Tracking (2 of 5)") and the chance. Give each `<Phase>` a `name` with a `{=...}` id. The window uses the activity's `art`, or the shared default. A battle, a conversation or a settlement closes it; the run waits until the player rides back in.
+
+```xml
+<Activities>
+  <Activity id="mypack:falconry" cost="200" cooldownDays="20" travelDays="1.5" siteDays="4"
+            startEvent="mypack:falconry_quarry" category="mypack:falconry" minChance="5" maxChance="85"
+            title="{=mypack_falconry_title}Falconry" text="{=mypack_falconry_text}Fly your hawks over open country.">
+    <Phase id="casting" name="{=mypack_falconry_casting}Casting" dilemmas="2" stretch="true" />
+    <Phase id="stoop" name="{=mypack_falconry_stoop}The stoop" dilemmas="1" />
+    <Risk id="low" chance="60" prestige="4" renown="2" />
+    <Risk id="high" chance="35" prestige="12" renown="12" />
+    <Chance type="skill" skills="Riding" per="20" max="10" terrain="plain steppe" label="{=mypack_falconry_riding}Your Riding" />
+    <Chance type="trait" trait="calculating" value="3" label="{=mypack_falconry_patience}Your patience" />
+    <Chance type="stat" stat="hunt_chance" />
+    <Outcome id="great" margin="30" event="mypack:falconry_great" />
+    <Outcome id="caught" margin="1" event="mypack:falconry_caught" />
+    <Outcome id="empty" event="mypack:falconry_empty" />
+  </Activity>
+  <Quarry id="mypack:hare" activity="mypack:falconry" risk="low" trophy="mypack:trophy_feathers"
+          terrain="plain steppe" name="{=mypack_quarry_hare}a brown hare" />
+  <Quarry id="mypack:bustard" activity="mypack:falconry" risk="high" trophy="mypack:trophy_feathers"
+          cultures="khuzait" setting="calradia" name="{=mypack_quarry_bustard}a great bustard" />
+</Activities>
+```
+
+**Chance lines.** The chance starts at the risk's `chance`, and each `<Chance>` adds a line the player sees in the breakdown: `skill` (the player's best of `skills`, a point per `per`, capped at `max`), `trait` (level times `value`), `stat` (each bonus on that stat under its own source name, so it needs no label), `attachment` (`value` while the camp has it), `officer` (the camp officer's skill, like `skill`) and `wounded` (`value` while the player is wounded). `risks` and `terrain` limit a line to some quarry or ground. The total stays between `minChance` and `maxChance`.
+
+**Quarry.** At the start event the run offers one quarry of each risk, by `weight`. It prefers quarry that fits both the village's culture and the site's terrain, then culture alone, then terrain alone, then any. Leave `cultures` out for quarry found anywhere. Its `trophy` is an artifact type: `give_activity_trophy value="famed"` gives `<trophy>_famed`, so ship `_common`, `_masterwork` and `_famed` artifacts for each trophy type, with `randomFinds="false"` on the type.
+
+**Testing.** `loa.activities` lists activities and the run under way. `loa.plan_activity <id>` opens the planning map. `loa.spawn_hunt_site [culture]` puts the hunt's site where you stand, free and with no cooldown, and opens the window. `loa.start_hunt <quarry>` skips the quarry choice. `loa.hunt_chance [risk]` prints the chance line by line. `loa.end_activity` and `loa.reset_activity_cooldown [id]` clean up.
 
 ## 5. Camp buildings
 
@@ -813,18 +859,19 @@ Bonuses in artifacts, buildings, attachments and `add_modifier` effects use thes
 | Artifacts | `artifact_wear`, `artifact_repair_cost` |
 | The camp | `camp_slots` |
 | Intrigue | `secret_reveal` |
+| Activities | `hunt_chance` (flat points on the hunt's chance), `hunting_check` (flat points on checks that name it as `bonusStat`) |
 
 ### Conditions
 
 Use inside `<ShowIf>`, `<ValidIf>`, scopes and `condition` objectives, combined with `<All>`, `<Any>` and `<Not>`:
 
-`artifacts_at_least`, `band_unlocked`, `bandits_near`, `bands_enabled`, `campaign_founder_is_female`, `can_abandon_realm`, `can_found_realm`, `can_restore_kingdom`, `chain_active`, `chain_ended`, `clan_tier_at_least`, `crime_at_least`, `culture_fiefs_at_least`, `culture_is`, `culture_kingdoms_at_most`, `fiefs_at_least`, `gold_at_least`, `has_artifact`, `has_favour`, `has_flag`, `has_heir_candidates`, `has_hired_adventurer`, `heirs_enabled`, `in_settlement`, `is_adventurer`, `is_npc_adventurer`, `knows_secret`, `landing_enabled`, `men_at_least`, `npc_adventurers_enabled`, `prestige_at_least`, `provisions_at_least`, `rare_window`, `relation_at_least`, `restoration_enabled`, `scripted`, `serves_no_liege`, `settlement_at_war`, `settlement_owner_is`, `settlement_stat`, `skill_at_least`, `terrain_is`, `trait_at_least`, `trait_at_most`, `villages_raided`.
+`activity_active`, `activity_available`, `activity_enabled`, `activity_phase_is`, `activity_progress_at_least`, `activity_quarry_is`, `activity_risk_is`, `activity_terrain_is`, `artifacts_at_least`, `band_unlocked`, `bandits_near`, `bands_enabled`, `campaign_founder_is_female`, `can_abandon_realm`, `can_found_realm`, `can_restore_kingdom`, `chain_active`, `chain_ended`, `clan_tier_at_least`, `crime_at_least`, `culture_fiefs_at_least`, `culture_is`, `culture_kingdoms_at_most`, `fiefs_at_least`, `gold_at_least`, `has_artifact`, `has_favour`, `has_flag`, `has_heir_candidates`, `has_hired_adventurer`, `heirs_enabled`, `in_settlement`, `is_adventurer`, `is_npc_adventurer`, `knows_secret`, `landing_enabled`, `men_at_least`, `npc_adventurers_enabled`, `prestige_at_least`, `provisions_at_least`, `rare_window`, `relation_at_least`, `restoration_enabled`, `scripted`, `serves_no_liege`, `settlement_at_war`, `settlement_owner_is`, `settlement_stat`, `skill_at_least`, `terrain_is`, `trait_at_least`, `trait_at_most`, `villages_raided`.
 
 ### Effects
 
 Use inside `<Effects>`, `<OnFailure>`, `<OnStart>`, `<OnAccept>`, `<OnSuccess>`, `<OnExpire>`, `<OnFail>` and `<Branch>`:
 
-`abandon_realm`, `add_crime`, `add_favour`, `add_gold`, `add_modifier`, `add_prestige`, `add_provisions`, `add_renown`, `add_trait_xp`, `change_power`, `change_relation`, `change_settlement`, `change_settlement_owner`, `clear_flag`, `declare_war_on_culture_holders`, `end_contract`, `expose_secret`, `found_realm`, `give_artifact`, `give_random_artifact`, `hire_npc_adventurer`, `name_heir`, `restore_kingdom`, `reveal_secret`, `scripted`, `secret_to_favour`, `set_flag`, `set_npc_adventurer_hostile`, `spawn_npc_adventurer`, `spawn_party`, `spawn_patrol`, `start_chain`, `start_event`, `unlock_band`, `use_favour`, `wound_troops`.
+`abandon_realm`, `add_activity_progress`, `add_activity_rewards`, `add_crime`, `add_favour`, `add_gold`, `add_modifier`, `add_prestige`, `add_provisions`, `add_renown`, `add_trait_xp`, `change_power`, `change_relation`, `change_settlement`, `change_settlement_owner`, `choose_activity_quarry`, `clear_flag`, `declare_war_on_culture_holders`, `end_activity`, `end_contract`, `expose_secret`, `found_realm`, `give_activity_trophy`, `give_artifact`, `give_random_artifact`, `hire_npc_adventurer`, `name_heir`, `restore_kingdom`, `reveal_secret`, `scripted`, `secret_to_favour`, `set_flag`, `set_npc_adventurer_hostile`, `spawn_npc_adventurer`, `spawn_party`, `spawn_patrol`, `start_activity`, `start_chain`, `start_event`, `unlock_band`, `use_favour`, `wound_troops`.
 
 The attributes each one takes are in `schemas/shared/Scripting.xsd`, and LOA's own content uses every one of them. Search `src/LOA.Content` for `type="add_modifier"` (or any other name) to see it in use.
 

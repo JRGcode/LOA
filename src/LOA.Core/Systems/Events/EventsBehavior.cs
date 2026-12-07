@@ -199,7 +199,7 @@ namespace LOA.Systems.Events
                 return "the map is not showing";
             }
 
-            if (CampScreenView.IsOpen || EventScreenView.IsOpen || InformationManager.IsAnyInquiryActive())
+            if (CampScreenView.IsOpen || EventScreenView.IsOpen || LOA.UI.Activities.ActivityScreenView.IsOpen || InformationManager.IsAnyInquiryActive())
             {
                 return "another window is open";
             }

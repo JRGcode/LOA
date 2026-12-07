@@ -1,0 +1,151 @@
+<!-- The activity window, laid out after CK3's activity window. Bound to LOA.UI.Activities.ActivityScreenVM by
+     ActivityScreenView, which holds the party at the site while it is up.
+     The map is dimmed. A 1500 x 980 frame sits in the middle: its top 860 is the page, its foot the chance bar.
+     Page, while no dilemma shows: the outing's title, its art on the right with the player standing in front, and
+     on the left either the waiting text and "Call off the outing", or the conclusion: Success or Failure, the outcome's
+     title, what the outing brought (good lines green, bad red) and "Return to the map".
+     While a dilemma shows, the page hides and LoaActivityEvent.xml draws the event in its place.
+     Foot: the phase ("Tracking (2 of 4)"), a bar filled to the chance, and the chance of success; hovering it lists
+     every line the chance is made of.
+     Every container has a fixed size: a StretchToParent child of a ListPanel collapses to nothing. -->
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.6">
+      <Children>
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1500" SuggestedHeight="980" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <Children>
+
+            <!-- ==================== The page ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1500" SuggestedHeight="860" HorizontalAlignment="Center" VerticalAlignment="Top" IsVisible="@ShowPage">
+              <Children>
+                <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1Brush" />
+
+                <!-- Right: the art with the player in front -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="760" SuggestedHeight="760" HorizontalAlignment="Right" MarginRight="40" MarginTop="60">
+                  <Children>
+                    <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@ArtPath" />
+                    <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1.Border" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="380" SuggestedHeight="700" HorizontalAlignment="Center" VerticalAlignment="Bottom" ClipContents="true">
+                      <Children>
+                        <CharacterTableauWidget DataSource="{Player}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="760" HorizontalAlignment="Center" VerticalAlignment="Bottom" PositionYOffset="60" BannerCodeText="@BannerCodeText" BodyProperties="@BodyProperties" CharStringId="@CharStringId" ClipContents="false" EquipmentCode="@EquipmentCode" IsFemale="@IsFemale" MountCreationKey="@MountCreationKey" StanceIndex="@StanceIndex" ArmorColor1="@ArmorColor1" ArmorColor2="@ArmorColor2" Race="@Race" IdleAction="@IdleAction" IdleFaceAnim="@IdleFaceAnim" CustomAnimation="@CustomAnimation" IsPlayingCustomAnimations="@IsPlayingCustomAnimations" ShouldLoopCustomAnimation="@ShouldLoopCustomAnimation" DoNotUseCustomScale="true" IsEnabled="false" />
+                        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="44" VerticalAlignment="Bottom" MarginBottom="14" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.55">
+                          <Children>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Event.Name.Text" Text="@PlayerNameText" />
+                          </Children>
+                        </Widget>
+                      </Children>
+                    </Widget>
+                  </Children>
+                </Widget>
+
+                <!-- Top left: the title -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="640" SuggestedHeight="70" MarginLeft="50" MarginTop="44">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Title.Text" Brush.FontSize="34" Brush.TextHorizontalAlignment="Left" Text="@TitleText" />
+                  </Children>
+                </Widget>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="640" SuggestedHeight="2" MarginLeft="50" MarginTop="124" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.5" />
+
+                <!-- Left, while waiting: what the party is doing, and calling it off -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="640" SuggestedHeight="680" MarginLeft="50" MarginTop="140" IsVisible="@IsWaiting">
+                  <Children>
+                    <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Brush="Loa.Event.Body.Text" Text="@StatusText" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="360" SuggestedHeight="56" VerticalAlignment="Bottom" MarginBottom="10">
+                      <Children>
+                        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteAbandon">
+                          <Children>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Text="@AbandonText" />
+                          </Children>
+                        </ButtonWidget>
+                      </Children>
+                    </Widget>
+                  </Children>
+                </Widget>
+
+                <!-- Left, once concluded: the verdict, the outcome, what it brought, and back to the map -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="640" SuggestedHeight="680" MarginLeft="50" MarginTop="140" IsVisible="@ShowConclusion">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="640" SuggestedHeight="44">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Title.Text" Brush.FontSize="30" Brush.FontColor="#9ACB91FF" Brush.TextHorizontalAlignment="Left" Text="@VerdictText" IsVisible="@IsSuccess" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Title.Text" Brush.FontSize="30" Brush.FontColor="#E07A6AFF" Brush.TextHorizontalAlignment="Left" Text="@VerdictText" IsVisible="@IsFailure" />
+                      </Children>
+                    </Widget>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="640" SuggestedHeight="40" MarginTop="48">
+                      <Children>
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Event.Check.Text" Brush.TextHorizontalAlignment="Left" Text="@HeadlineText" />
+                      </Children>
+                    </Widget>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="640" SuggestedHeight="470" MarginTop="112">
+                      <Children>
+                        <RichTextWidget WidthSizePolicy="Fixed" SuggestedWidth="626" HeightSizePolicy="CoverChildren" Brush="Loa.Event.Body.Text" Text="@NoResultsText" IsVisible="@HasNoResults" />
+                        <ScrollablePanel Id="ResultsScroll" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" InnerPanel="ResultsClip\ResultsInner" ClipRect="ResultsClip" AutoHideScrollBars="true" VerticalScrollbar="..\ResultsScrollbar" IsVisible="@HasResults">
+                          <Children>
+                            <Widget Id="ResultsClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                              <Children>
+                                <ListPanel Id="ResultsInner" DataSource="{Results}" WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                  <ItemTemplate>
+                                    <Widget WidthSizePolicy="Fixed" SuggestedWidth="626" HeightSizePolicy="CoverChildren" MarginBottom="8">
+                                      <Children>
+                                        <RichTextWidget WidthSizePolicy="Fixed" SuggestedWidth="626" HeightSizePolicy="CoverChildren" Brush="Loa.Event.Body.Text" Brush.FontColor="#9ACB91FF" Text="@Text" IsVisible="@IsGood" />
+                                        <RichTextWidget WidthSizePolicy="Fixed" SuggestedWidth="626" HeightSizePolicy="CoverChildren" Brush="Loa.Event.Body.Text" Brush.FontColor="#E07A6AFF" Text="@Text" IsVisible="@IsBad" />
+                                      </Children>
+                                    </Widget>
+                                  </ItemTemplate>
+                                </ListPanel>
+                              </Children>
+                            </Widget>
+                          </Children>
+                        </ScrollablePanel>
+                        <ScrollbarWidget Id="ResultsScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" MarginRight="-14" AlignmentAxis="Vertical" Handle="ResultsScrollbarHandle" MaxValue="100" MinValue="0">
+                          <Children>
+                            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" AlphaFactor="0.6" />
+                            <ImageWidget Id="ResultsScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="8" SuggestedHeight="40" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                          </Children>
+                        </ScrollbarWidget>
+                      </Children>
+                    </Widget>
+
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="626" SuggestedHeight="64" VerticalAlignment="Bottom" MarginBottom="10">
+                      <Children>
+                        <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteReturn">
+                          <Children>
+                            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Text="@ReturnText" />
+                          </Children>
+                        </ButtonWidget>
+                      </Children>
+                    </Widget>
+                  </Children>
+                </Widget>
+              </Children>
+            </Widget>
+
+            <!-- ==================== The foot: phase, bar and chance of success ==================== -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="1500" SuggestedHeight="104" HorizontalAlignment="Center" VerticalAlignment="Bottom">
+              <Children>
+                <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1Brush" />
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="50" MarginLeft="50" VerticalAlignment="Center">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Event.Name.Text" Brush.TextHorizontalAlignment="Left" Text="@PhaseText" />
+                  </Children>
+                </Widget>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="14" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#584128FF">
+                  <Children>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="@ChanceWidth" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" />
+                  </Children>
+                </Widget>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="50" HorizontalAlignment="Right" MarginRight="50" VerticalAlignment="Center">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Event.Name.Text" Brush.TextHorizontalAlignment="Right" Text="@ChanceText" />
+                  </Children>
+                </Widget>
+                <HintWidget DataSource="{ChanceHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+              </Children>
+            </Widget>
+
+          </Children>
+        </Widget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

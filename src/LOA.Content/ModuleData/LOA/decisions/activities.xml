@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Activities (design doc: Activities). Each opens the planning map: the player picks where to hold it, and the
+  cost is paid when the plan is confirmed. activity_available explains why one can't be planned (cooldown, gold,
+  an outing already under way, in an army, at sea...).
+-->
+<Decisions>
+  <Decision id="loa:plan_hunt" category="{=loa_decision_cat_activities}Activities" art="LOA/LoaArt/decision/plan_hunt"
+            title="{=loa_decision_plan_hunt_title}Plan a Hunt"
+            text="{=loa_decision_plan_hunt_text}Choose hunting grounds near a village and ride out after a trophy. Bigger quarry is harder to bring down but brings more fame.">
+    <ShowIf><Condition type="activity_enabled" value="loa:hunt" /></ShowIf>
+    <ValidIf><Condition type="activity_available" value="loa:hunt" /></ValidIf>
+    <Effects><Effect type="start_activity" value="loa:hunt" /></Effects>
+  </Decision>
+</Decisions>

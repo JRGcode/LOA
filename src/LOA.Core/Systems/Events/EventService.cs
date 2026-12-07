@@ -332,7 +332,7 @@ namespace LOA.Systems.Events
         /// </summary>
         public PendingEvent? TryTrigger(string trigger, string? settlementId, bool skipRoll = false)
         {
-            if (trigger == EventTriggers.Followup || EventTriggers.IsDeathMemory(trigger) || _events == null)
+            if (EventTriggers.IsNeverRolled(trigger) || EventTriggers.IsDeathMemory(trigger) || _events == null)
             {
                 return null;
             }

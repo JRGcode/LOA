@@ -774,7 +774,7 @@ namespace LOA.Systems.Contracts
 
             // An escort's caravan and a missive's letter are the player's charge, so their danger is the ambushers.
             var enemy = template.BeatsParties
-                ? (_spawner.PreviewSize(template.SpawnId, tier.Level) ?? 0) * offer.Parties
+                ? (PreviewContractPartySize(template, tier.Level) ?? 0) * offer.Parties
                 : (template.AmbushSpawnId ?? template.PursuitSpawnId) is string threat ? _spawner.PreviewSize(threat, tier.Level) ?? 0 : 0;
             return new ContractQuote(template, tier, gold, prestige, enemy, player, DangerOf(enemy, player),
                 factor, _world.IsLord(offer.GiverId), addsCrime: criminal, days: days);
@@ -800,7 +800,7 @@ namespace LOA.Systems.Contracts
             }
 
             var enemy = template.Type == ContractType.Deliver ? 0
-                : template.BeatsParties ? (_spawner.PreviewSize(template.SpawnId, tier.Level) ?? 0) * offer.Parties
+                : template.BeatsParties ? (PreviewContractPartySize(template, tier.Level) ?? 0) * offer.Parties
                 : (template.AmbushSpawnId ?? template.PursuitSpawnId) is string threat ? _spawner.PreviewSize(threat, tier.Level) ?? 0 : 0;
             return ((int)Math.Round(tier.Gold * PayFactor(offer.GiverId)), tier.Prestige, enemy);
         }
@@ -911,8 +911,11 @@ namespace LOA.Systems.Contracts
                 return;
             }
 
-            contract.PartyIds.Remove(record.PartyId);
             var template = Template(contract.TemplateId);
+            if (template?.Type != ContractType.DefendRaid)
+            {
+                contract.PartyIds.Remove(record.PartyId);
+            }
             if (template?.PursuitSpawnId == record.TemplateId)
             {
                 contract.Pursuit = PursuitStage.None;
@@ -1265,6 +1268,14 @@ namespace LOA.Systems.Contracts
                     }
                 }
 
+                if (template?.Type == ContractType.DefendRaid && _world is IContractVillageRaids raids
+                    && contract.PartyIds.FirstOrDefault() is string villageRaider && !raids.BeginRaid(contract.TargetId, villageRaider))
+                {
+                    Cancel(contract, "the raid could not be restored");
+                    cancelled++;
+                    continue;
+                }
+
                 if (!open.Contains(contract.Id))
                 {
                     _journal.Open(contract, template);
@@ -1319,6 +1330,16 @@ namespace LOA.Systems.Contracts
             if (NeedsBoat(template))
             {
                 return AcceptResult.Fail("the player needs a ship to take this bounty");
+            }
+
+            if (template.Type == ContractType.VillageRescue && FieldWorld?.VillaTutorialAvailable != true)
+            {
+                return AcceptResult.Fail("the installed StoryMode villa controller is unavailable; check the LOA log");
+            }
+
+            if (template.Type == ContractType.VillageRescue && fieldObjective == null)
+            {
+                return AcceptResult.Fail("this village already has an active hostage rescue");
             }
 
             if (IsFieldWork(template.Type) && !ContractState.IsSaveableId(fieldObjective))
@@ -1405,6 +1426,7 @@ namespace LOA.Systems.Contracts
                 {
                     Tier = tier.Level,
                     ContractOpponent = template.BeatsParties,
+                    Headcount = template.Type == ContractType.DefendRaid ? PreviewContractPartySize(template, tier.Level) : null,
                     Near = near,
                     LifetimeDays = deadlineDays + PartyExtraDays,
                     FactionSettlementId = townId,
@@ -1629,7 +1651,7 @@ namespace LOA.Systems.Contracts
             }
 
             CleanUp(contract);
-            RunEffects(contract, t => exceptional && t.OnExceptional.Count > 0 ? t.OnExceptional : t.OnSuccess);
+            RunSuccessEffects(contract, exceptional);
             GrantTierArtifact(contract);
             var tableId = Template(contract.TemplateId)?.Tier(contract.Tier)?.RewardTableId;
             var pick = tableId == null || _rewards == null ? null : _rewards.Offer(tableId, contract.TemplateId, _journal.Title(contract));

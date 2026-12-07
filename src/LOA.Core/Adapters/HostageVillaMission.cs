@@ -29,19 +29,22 @@ namespace LOA.Adapters
         private static readonly MethodInfo SetHeadman = AccessTools.PropertySetter(typeof(SneakIntoTheVillaMissionController), nameof(HeadmanAgent));
 
         private readonly Action<bool> _finish;
+        private readonly CharacterObject _captive;
         private bool _freed;
         private bool _escaped;
         private bool _failed;
 
-        private HostageVillaMission(Action<bool> finish) => _finish = finish;
+        private HostageVillaMission(CharacterObject captive, Action<bool> finish)
+        {
+            _captive = captive;
+            _finish = finish;
+        }
 
-        internal static bool Available => SpawnGuards != null && SpawnCharacter != null && InitializeTriggers != null && SetHeadman != null
-            && MBObjectManager.Instance.GetObject<CharacterObject>(CaptiveId) != null
-            && MBObjectManager.Instance.GetObject<MBEquipmentRoster>("stealth_tutorial_set_player") != null;
+        internal static bool Available => SpawnGuards != null && SpawnCharacter != null && InitializeTriggers != null && SetHeadman != null;
 
         internal static void Open() => StoryModeMissions.OpenSneakIntoTheVillaMission(Scene, CampaignTime.Now);
 
-        internal static bool Attach(Mission mission, Action<bool> finish)
+        internal static bool Attach(Mission mission, CharacterObject villageCaptive, Action<bool> finish)
         {
             var tutorial = mission.GetMissionBehavior<SneakIntoTheVillaMissionController>();
             if (tutorial == null)
@@ -55,7 +58,9 @@ namespace LOA.Adapters
                 return false;
             }
 
-            mission.AddMissionBehavior(new HostageVillaMission(finish));
+            // The StoryMode tutorial NPC is only registered in campaigns that load the tutorial objects.
+            var captive = MBObjectManager.Instance.GetObject<CharacterObject>(CaptiveId) ?? villageCaptive;
+            mission.AddMissionBehavior(new HostageVillaMission(captive, finish));
             return true;
         }
 
@@ -68,12 +73,11 @@ namespace LOA.Adapters
                 Mission.IsQuestScreenAccessible = false;
                 SandBoxHelpers.MissionHelper.SpawnPlayer(civilianEquipment: false, noHorses: true);
                 var outfit = MBObjectManager.Instance.GetObject<MBEquipmentRoster>("stealth_tutorial_set_player");
-                Agent.Main.UpdateSpawnEquipmentAndRefreshVisuals(outfit.DefaultEquipment);
+                Agent.Main.UpdateSpawnEquipmentAndRefreshVisuals(outfit?.DefaultEquipment ?? Hero.MainHero.StealthEquipment);
                 SpawnGuards.Invoke(this, null);
                 InitializeTriggers.Invoke(this, null);
-                var captive = MBObjectManager.Instance.GetObject<CharacterObject>(CaptiveId);
                 var marker = Mission.Scene.FindEntityWithTag("sp_captive");
-                var agent = (Agent)SpawnCharacter.Invoke(this, new object[] { captive, marker, Team.Invalid });
+                var agent = (Agent)SpawnCharacter.Invoke(this, new object[] { _captive, marker, Team.Invalid });
                 SetHeadman.Invoke(this, new object[] { agent });
                 Mission.GetMissionBehavior<StealthFailCounterMissionLogic>().SetFailTexts(null,
                     new TextObject("{=loa_hostage_detected}The guards raise the alarm and seal the villa. The hostage is still inside."));

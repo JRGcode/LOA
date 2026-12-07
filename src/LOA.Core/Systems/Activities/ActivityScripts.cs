@@ -1,0 +1,362 @@
+using System;
+using System.Globalization;
+using System.Linq;
+using LOA.Services.Content;
+using LOA.Services.Scripting;
+
+namespace LOA.Systems.Activities
+{
+    /// <summary>
+    /// The activity can be planned now: it is on, no outing is under way, it is off cooldown, the player can pay and is free.
+    /// &lt;Condition type="activity_available" value="loa:hunt"/&gt;
+    /// </summary>
+    [LoaCondition("activity_available")]
+    public sealed class ActivityAvailableCondition : ICondition, IDescribedScript
+    {
+        private readonly string _activity;
+
+        public ActivityAvailableCondition(ScriptArgs args)
+        {
+            _activity = args.Require("value");
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (context.Activities == null || context.OpenActivityPlanning == null)
+            {
+                return ConditionResult.Of(false, "activities are off");
+            }
+
+            return ConditionResult.Of(context.Activities.CanPlan(_activity, out var reason), reason.Plain());
+        }
+
+        public ScriptLine? Describe(ScriptContext context)
+        {
+            if (context.Activities == null || context.OpenActivityPlanning == null)
+            {
+                return new ScriptLine("{=loa_activity_off}This activity is switched off", false);
+            }
+
+            context.Activities.CanPlan(_activity, out var reason);
+            return reason;
+        }
+    }
+
+    /// <summary>
+    /// Holds when activities and this activity are switched on in Mod Options and it is loaded. For a ShowIf, so the
+    /// planning decision hides when the activity is off. &lt;Condition type="activity_enabled" value="loa:hunt"/&gt;
+    /// </summary>
+    [LoaCondition("activity_enabled")]
+    public sealed class ActivityEnabledCondition : ICondition, IDescribedScript
+    {
+        private readonly string _activity;
+
+        public ActivityEnabledCondition(ScriptArgs args)
+        {
+            _activity = args.Require("value");
+        }
+
+        public ConditionResult Evaluate(ScriptContext context) => ConditionResult.Of(
+            context.Activities != null && context.OpenActivityPlanning != null && context.Activities.Find(_activity) != null
+                && context.Activities.IsOn(_activity),
+            "the activity is switched off");
+
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_activity_off}This activity is switched off", false);
+    }
+
+    /// <summary>
+    /// An outing is under way, of this activity when a value is given. &lt;Condition type="activity_active" [value="loa:hunt"]/&gt;
+    /// </summary>
+    [LoaCondition("activity_active")]
+    public sealed class ActivityActiveCondition : ICondition, IDescribedScript
+    {
+        private readonly string? _activity;
+
+        public ActivityActiveCondition(ScriptArgs args)
+        {
+            _activity = args.Optional("value");
+        }
+
+        public ConditionResult Evaluate(ScriptContext context) => ConditionResult.Of(
+            context.Activities?.Run is ActivityRun run && (_activity == null || run.ActivityId == _activity), "no such outing is under way");
+
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_activity_active}An outing is under way", true);
+    }
+
+    /// <summary>The run's quarry is of this risk, such as low, medium or high. &lt;Condition type="activity_risk_is" value="high"/&gt;</summary>
+    [LoaCondition("activity_risk_is")]
+    public sealed class ActivityRiskIsCondition : ICondition, IDescribedScript
+    {
+        private readonly string[] _risks;
+
+        public ActivityRiskIsCondition(ScriptArgs args)
+        {
+            _risks = ActivityArgs.List(args.Require("value"));
+        }
+
+        public ConditionResult Evaluate(ScriptContext context) => ConditionResult.Of(
+            context.Activities?.Run is ActivityRun run && _risks.Contains(run.Risk), "the quarry is not of that risk");
+
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_activity_risk_is}The quarry is of the right risk", true);
+    }
+
+    /// <summary>The run's quarry is one of these. &lt;Condition type="activity_quarry_is" value="loa:hunt_boar loa:hunt_bear"/&gt;</summary>
+    [LoaCondition("activity_quarry_is")]
+    public sealed class ActivityQuarryIsCondition : ICondition, IDescribedScript
+    {
+        private readonly string[] _quarry;
+
+        public ActivityQuarryIsCondition(ScriptArgs args)
+        {
+            _quarry = ActivityArgs.List(args.Require("value"));
+        }
+
+        public ConditionResult Evaluate(ScriptContext context) => ConditionResult.Of(
+            context.Activities?.Run is ActivityRun run && _quarry.Contains(run.Quarry), "the quarry is not that one");
+
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_activity_quarry_is}You are after the right quarry", true);
+    }
+
+    /// <summary>The run's dilemmas are in one of these phases. &lt;Condition type="activity_phase_is" value="tracking"/&gt;</summary>
+    [LoaCondition("activity_phase_is")]
+    public sealed class ActivityPhaseIsCondition : ICondition, IDescribedScript
+    {
+        private readonly string[] _phases;
+
+        public ActivityPhaseIsCondition(ScriptArgs args)
+        {
+            _phases = ActivityArgs.List(args.Require("value"));
+        }
+
+        public ConditionResult Evaluate(ScriptContext context) => ConditionResult.Of(
+            context.Activities?.RunPhase is ActivityPhase phase && _phases.Contains(phase.Id), "the outing is not at that stage");
+
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_activity_phase_is}The outing is at the right stage", true);
+    }
+
+    /// <summary>The run's site lies on one of these terrains, in lower case. &lt;Condition type="activity_terrain_is" value="forest"/&gt;</summary>
+    [LoaCondition("activity_terrain_is")]
+    public sealed class ActivityTerrainIsCondition : ICondition, IDescribedScript
+    {
+        private readonly string[] _terrains;
+
+        public ActivityTerrainIsCondition(ScriptArgs args)
+        {
+            _terrains = ActivityArgs.List(args.Require("value")).Select(t => t.ToLowerInvariant()).ToArray();
+        }
+
+        public ConditionResult Evaluate(ScriptContext context) => ConditionResult.Of(
+            context.Activities?.Run is ActivityRun run && _terrains.Contains(run.Terrain), "the grounds are not of that terrain");
+
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_activity_terrain_is}The grounds suit it", true);
+    }
+
+    /// <summary>The run's choices have added at least this much to its chance. &lt;Condition type="activity_progress_at_least" value="10"/&gt;</summary>
+    [LoaCondition("activity_progress_at_least")]
+    public sealed class ActivityProgressAtLeastCondition : ICondition, IDescribedScript
+    {
+        private readonly int _value;
+
+        public ActivityProgressAtLeastCondition(ScriptArgs args)
+        {
+            _value = args.RequireInt("value");
+        }
+
+        public ConditionResult Evaluate(ScriptContext context) => ConditionResult.Of(
+            context.Activities?.Run is ActivityRun run && run.Progress >= _value, "the outing has not gone well enough");
+
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_activity_progress_at_least}Your choices have added at least {VALUE} to the chance", true,
+            ("VALUE", _value.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    /// <summary>Opens the planning map for an activity. The cost is paid when the plan is confirmed. &lt;Effect type="start_activity" value="loa:hunt"/&gt;</summary>
+    [LoaEffect("start_activity")]
+    public sealed class StartActivityEffect : IEffect, IDescribedScript
+    {
+        private readonly string _activity;
+
+        public StartActivityEffect(ScriptArgs args)
+        {
+            _activity = args.Require("value");
+        }
+
+        public EffectResult Apply(ScriptContext context) =>
+            context.OpenActivityPlanning?.Invoke(_activity) == true ? EffectResult.Done("opened planning for " + _activity) : EffectResult.Skipped("activities are off");
+
+        public ScriptLine? Describe(ScriptContext context)
+        {
+            var template = context.Activities?.Find(_activity);
+            return template == null || template.Cost <= 0
+                ? new ScriptLine("{=loa_fx_start_activity}Choose where to hold it on the map", true)
+                : new ScriptLine("{=loa_fx_start_activity_cost}Choose where to hold it on the map, then pay {GOLD} denars", true,
+                    ("GOLD", template.Cost.ToString(CultureInfo.InvariantCulture)));
+        }
+    }
+
+    /// <summary>At the start event: hunt the quarry of this risk. &lt;Effect type="choose_activity_quarry" value="medium"/&gt;</summary>
+    [LoaEffect("choose_activity_quarry")]
+    public sealed class ChooseActivityQuarryEffect : IEffect, IDescribedScript
+    {
+        private readonly string _risk;
+
+        public ChooseActivityQuarryEffect(ScriptArgs args)
+        {
+            _risk = args.Require("value");
+        }
+
+        public EffectResult Apply(ScriptContext context) =>
+            context.Activities?.ChooseQuarry(_risk) == true ? EffectResult.Done("chose the " + _risk + " quarry") : EffectResult.Skipped("no outing is choosing its quarry");
+
+        public ScriptLine? Describe(ScriptContext context)
+        {
+            var activities = context.Activities;
+            var run = activities?.Run;
+            var template = activities?.RunTemplate;
+            var risk = template?.Risk(_risk);
+            if (activities == null || run == null || template == null || risk == null)
+            {
+                return new ScriptLine("{=loa_fx_choose_quarry_plain}Set out after this quarry", true);
+            }
+
+            var chance = activities.ChanceFor(template, _risk, run.Terrain, 0).Total;
+            return new ScriptLine("{=loa_fx_choose_quarry}Set out after it: {CHANCE}% chance to start with; {PRESTIGE} prestige and {RENOWN} renown on success", true,
+                ("CHANCE", chance.ToString(CultureInfo.InvariantCulture)),
+                ("PRESTIGE", risk.Prestige.ToString(CultureInfo.InvariantCulture)),
+                ("RENOWN", risk.Renown.ToString("0.#", CultureInfo.InvariantCulture)));
+        }
+    }
+
+    /// <summary>Moves the outing's chance of success. &lt;Effect type="add_activity_progress" value="5"/&gt;</summary>
+    [LoaEffect("add_activity_progress")]
+    public sealed class AddActivityProgressEffect : IEffect, IDescribedScript
+    {
+        private readonly int _value;
+
+        public AddActivityProgressEffect(ScriptArgs args)
+        {
+            _value = args.RequireInt("value");
+            if (_value == 0 && !args.HasErrors)
+            {
+                args.Error("value must not be 0");
+            }
+        }
+
+        public EffectResult Apply(ScriptContext context) =>
+            context.Activities?.AddProgress(_value) == true ? EffectResult.Done($"outing chance {ScriptLine.Signed(_value)}") : EffectResult.Skipped("no outing is under way");
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_fx_activity_progress}{VALUE}% chance of success", _value > 0, ("VALUE", ScriptLine.Signed(_value)));
+    }
+
+    /// <summary>Ends the outing at once, with no outcome. &lt;Effect type="end_activity"/&gt;</summary>
+    [LoaEffect("end_activity")]
+    public sealed class EndActivityEffect : IEffect, IDescribedScript
+    {
+        public EndActivityEffect(ScriptArgs args)
+        {
+        }
+
+        public EffectResult Apply(ScriptContext context) =>
+            context.Activities?.End("ended by " + context.SourceId) == true ? EffectResult.Done("ended the outing") : EffectResult.Skipped("no outing is under way");
+
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_fx_end_activity}End the outing", false);
+    }
+
+    /// <summary>
+    /// Gives the trophy of the run's quarry: its trophy type's artifact of this rarity.
+    /// &lt;Effect type="give_activity_trophy" value="masterwork"/&gt;
+    /// </summary>
+    [LoaEffect("give_activity_trophy")]
+    public sealed class GiveActivityTrophyEffect : IEffect, IDescribedScript
+    {
+        private readonly string _rarity;
+
+        public GiveActivityTrophyEffect(ScriptArgs args)
+        {
+            _rarity = args.Require("value");
+            if (_rarity != "common" && _rarity != "masterwork" && _rarity != "famed")
+            {
+                args.Error("value must be common, masterwork or famed");
+            }
+        }
+
+        public EffectResult Apply(ScriptContext context)
+        {
+            if (context.Activities == null || context.Artifacts == null)
+            {
+                return EffectResult.Skipped("activities or artifacts are off");
+            }
+
+            var result = context.Activities.GiveTrophy(_rarity, context.Artifacts, context.SourceId);
+            return result == null ? EffectResult.Skipped("no quarry was chosen")
+                : result.Ok ? EffectResult.Done("gave a " + _rarity + " trophy")
+                : EffectResult.Skipped("the trophy could not be given: " + result.Failure);
+        }
+
+        public ScriptLine? Describe(ScriptContext context)
+        {
+            var quarry = context.Activities?.RunQuarry;
+            return quarry == null
+                ? new ScriptLine("{=loa_fx_trophy_plain}Gain a trophy", true)
+                : new ScriptLine("{=loa_fx_trophy}Gain {ARTIFACT}", true, ("ARTIFACT", "@artifact:" + quarry.Trophy + "_" + _rarity));
+        }
+    }
+
+    /// <summary>
+    /// Gives the prestige and renown of the run's risk, times the share. &lt;Effect type="add_activity_rewards" [share="2"]/&gt;
+    /// </summary>
+    [LoaEffect("add_activity_rewards")]
+    public sealed class AddActivityRewardsEffect : IEffect, IDescribedScript
+    {
+        private readonly float _share;
+
+        public AddActivityRewardsEffect(ScriptArgs args)
+        {
+            _share = args.OptionalFloat("share") ?? 1f;
+            if (_share <= 0 || _share > 10)
+            {
+                args.Error("share must be above 0 and at most 10");
+            }
+        }
+
+        public EffectResult Apply(ScriptContext context)
+        {
+            var risk = context.Activities?.RunRisk;
+            if (risk == null)
+            {
+                return EffectResult.Skipped("no quarry was chosen");
+            }
+
+            var prestige = Prestige(risk);
+            var renown = risk.Renown * _share;
+            var gained = prestige > 0 && context.Prestige != null ? context.Prestige.Gain(prestige, context.Modifiers) : 0f;
+            var renowned = renown > 0 && context.Intrigue != null && context.World.MainHeroId is string hero && context.Intrigue.AddRenown(hero, renown, out _);
+            return EffectResult.Done($"prestige {gained:0.#}, renown {(renowned ? renown.ToString("0.#", CultureInfo.InvariantCulture) : "none")}");
+        }
+
+        public ScriptLine? Describe(ScriptContext context)
+        {
+            var risk = context.Activities?.RunRisk;
+            if (risk == null)
+            {
+                return new ScriptLine("{=loa_fx_activity_rewards_plain}Prestige and renown for the quarry", true);
+            }
+
+            var prestige = Prestige(risk);
+            return new ScriptLine("{=loa_fx_activity_rewards}+{PRESTIGE} prestige and +{RENOWN} renown", true,
+                ("PRESTIGE", prestige.ToString(CultureInfo.InvariantCulture)),
+                ("RENOWN", (risk.Renown * _share).ToString("0.#", CultureInfo.InvariantCulture)))
+            {
+                Resource = ScriptResource.Prestige,
+                ResourceDelta = prestige,
+            };
+        }
+
+        private int Prestige(ActivityRisk risk) => (int)Math.Round(risk.Prestige * _share, MidpointRounding.AwayFromZero);
+    }
+
+    internal static class ActivityArgs
+    {
+        public static string[] List(string value) => value.Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries);
+    }
+}

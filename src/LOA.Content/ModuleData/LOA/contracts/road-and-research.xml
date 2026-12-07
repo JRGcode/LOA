@@ -9,6 +9,8 @@
     <Tier level="1" renown="0" gold="550" prestige="55" relation="5" failRelation="-5" />
     <Tier level="2" renown="150" gold="1250" prestige="115" relation="8" failRelation="-8" />
     <Tier level="3" renown="350" gold="2300" prestige="200" relation="12" failRelation="-12" />
+    <Tier level="4" renown="550" gold="3600" prestige="290" relation="14" failRelation="-14" />
+    <Tier level="5" renown="800" gold="5200" prestige="400" relation="16" failRelation="-16" />
     <OnAccept><Effect type="start_event" event="loa:guard_reports_a_raid" /></OnAccept>
   </Contract>
   <Contract id="loa:scholar_cultural_tour" type="scholar_tour" days="48" weight="2"

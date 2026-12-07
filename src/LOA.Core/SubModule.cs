@@ -55,6 +55,9 @@ namespace LOA
             // the screen is initialised (refs/1.5.7 ScreenManager.PushScreen), so MapScreen.AddMapView can build it.
             TaleWorlds.ScreenSystem.ScreenManager.OnPushScreen += LOA.UI.Contracts.ContractMapIconsView.AttachTo;
             TaleWorlds.ScreenSystem.ScreenManager.OnPushScreen += LOA.UI.Artifacts.CommissionTrackerView.AttachTo;
+            TaleWorlds.ScreenSystem.ScreenManager.OnPushScreen += LOA.UI.Activities.ActivityMapView.AttachTo;
+            TaleWorlds.ScreenSystem.ScreenManager.OnPushScreen += LOA.UI.Activities.ActivitySiteVisualManager.AttachTo;
+            TaleWorlds.ScreenSystem.ScreenManager.OnPushScreen += LOA.UI.Activities.ActivityScreenView.AttachTo;
             TaleWorlds.ScreenSystem.ScreenManager.OnPushScreen += LOA.Integration.CampMapButton.AttachTo;
             LOA.Adapters.MapBarButtons.CheckAtStartup();
 
@@ -119,6 +122,8 @@ namespace LOA
                 LoaServices.UseRestoration(new CampaignRestoration(), LOA.Systems.Landing.LandingBehavior.Notify);
                 LoaServices.UseNpcAdventurers(new CampaignNpcAdventurers(LoaServices.Random), LOA.Systems.NpcAdventurers.NpcAdventurerBehavior.Notify,
                     LOA.Systems.NpcAdventurers.NpcAdventurerBehavior.OfferName);
+                LoaServices.UseActivities(new CampaignActivities(new CampaignParties()), new CampaignActivityEvents(),
+                    LOA.Systems.Activities.ActivitiesBehavior.Notify, LOA.UI.Activities.ActivityMapView.RequestPlanning);
 
                 // Band troop ids are checked at session launch (BandsBehavior), once the game has loaded its troops.
                 ContentStartup.Reload(checkTroops: false);
@@ -214,6 +219,9 @@ namespace LOA
 
             // After ContractsBehavior, whose session launch loads the board companies take offers from.
             starter.AddBehavior(new LOA.Systems.NpcAdventurers.NpcAdventurerBehavior());
+
+            // After EventsBehavior, which shows the hunt's events, and CampBehavior, whose kennels and huntsman it reads.
+            starter.AddBehavior(new LOA.Systems.Activities.ActivitiesBehavior());
         }
     }
 }

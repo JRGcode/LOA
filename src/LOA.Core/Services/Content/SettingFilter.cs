@@ -83,6 +83,8 @@ namespace LOA.Services.Content
             DropTagged(set.Dialogues);
             DropTagged(set.NamedAdventurers);
             DropTagged(set.AdventurerNicknames);
+            DropTagged(set.Activities);
+            DropTagged(set.Quarries);
 
             if (gone.Count == 0)
             {
@@ -135,6 +137,10 @@ namespace LOA.Services.Content
                 changed |= DropWhere(set.NamedAdventurers, v => v.Bands.Any(b => Gone(set.Bands.TypeName, b.BandId)));
                 changed |= DropWhere(set.ArtifactCommissions, v => Gone(set.ArtifactTypes.TypeName, v.Type)
                     || v.Dilemmas.Any(d => Gone(set.Events.TypeName, d.EventId)));
+                changed |= DropWhere(set.Activities, v => Gone(set.Events.TypeName, v.StartEvent)
+                    || v.Outcomes.Any(o => Gone(set.Events.TypeName, o.EventId)));
+                changed |= DropWhere(set.Quarries, v => Gone(set.Activities.TypeName, v.Activity)
+                    || Gone(set.ArtifactTypes.TypeName, v.Trophy));
             }
             while (changed);
 

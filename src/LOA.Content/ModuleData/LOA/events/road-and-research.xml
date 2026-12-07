@@ -52,4 +52,16 @@
       <Effects><Effect type="contract_action" value="retry_stop" /></Effects>
     </Option>
   </Event>
+  <Event id="loa:scholar_reward" trigger="followup" category="loa:story" figures="player"
+         art="LOA/LoaArt/event/scholar_reward" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
+         title="{=loa_scholar_reward_title}The Scholar's Thanks"
+         text="{=loa_scholar_reward_text}{SCHOLAR} lays out the three keepsakes and presents your reward.
+
+{ARTIFACT} Â· {RARITY}
+{DESCRIPTION}
+{BONUSES}
+
+The artifact is in your camp inventory.">
+    <Option id="continue" text="{=loa_scholar_reward_accept}Accept the scholar's thanks." />
+  </Event>
 </Events>

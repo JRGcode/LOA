@@ -137,6 +137,9 @@ namespace LOA.Services.Modifiers
         public const string ProtectionCompanionDamage = "protection_companion_damage";
         public const string CivilEngineeringCheck = "civil_engineering_check";
         public const string HuntingCheck = "hunting_check";
+
+        /// <summary>Flat points on a hunt's success chance (Activities): trophies, dilemmas' lasting marks.</summary>
+        public const string HuntChance = "hunt_chance";
         public const string CampBuildTime = "camp_build_time";
         public const string RecruitDamageTaken = "recruit_damage_taken";
         public const string RecruitWages = "recruit_wages";
@@ -471,6 +474,7 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.ProtectionCompanionDamage, null),
             new StatDefinition(StatKeys.CivilEngineeringCheck, null),
             new StatDefinition(StatKeys.HuntingCheck, null),
+            new StatDefinition(StatKeys.HuntChance, null),
             new StatDefinition(StatKeys.CampBuildTime, null),
             new StatDefinition(StatKeys.RecruitDamageTaken, null),
             new StatDefinition(StatKeys.RecruitWages, null),

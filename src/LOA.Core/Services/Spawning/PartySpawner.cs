@@ -25,6 +25,8 @@ namespace LOA.Services.Spawning
         /// <summary>Scale the troop quality for spawned opponents in combat contracts.</summary>
         public bool ContractOpponent { get; set; }
 
+        public int? Headcount { get; set; }
+
         /// <summary>Use the player's ready headcount and a similar troop tier for a dilemma ambush.</summary>
         public bool MatchPlayer { get; set; }
 
@@ -258,7 +260,7 @@ namespace LOA.Services.Spawning
             }
             else
             {
-                var size = SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, request.Tier, request.ContractOpponent);
+                var size = request.Headcount ?? SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, request.Tier, request.ContractOpponent);
                 troops = request.ContractOpponent && request.Tier > 1
                     ? RollContractTroops(pool, size, request.Tier, factionTown)
                     : SpawnMath.RollTroops(pool, size, _random);

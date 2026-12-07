@@ -38,6 +38,28 @@ namespace LOA.Systems.Contracts
             }
         }
 
+        internal static int RaidHeadcount(int ordinary, int tier)
+        {
+            var steps = System.Math.Max(0, tier - 1);
+            return System.Math.Max(ordinary + steps * 16, 18 + steps * 18);
+        }
+
+        public void OnContractVillageLooted(string villageId, string? raiderId)
+        {
+            var contract = _state.Active.FirstOrDefault(c => c.TargetId == villageId && raiderId != null
+                && c.PartyIds.Contains(raiderId) && Template(c.TemplateId)?.Type == ContractType.DefendRaid);
+            if (contract != null)
+            {
+                Fail(contract, "the raiders finished looting the village");
+            }
+        }
+
+        private int? PreviewContractPartySize(ContractTemplate template, int tier)
+        {
+            var ordinary = _spawner.PreviewSize(template.SpawnId, tier);
+            return template.Type == ContractType.DefendRaid && ordinary is int count ? RaidHeadcount(count, tier) : ordinary;
+        }
+
         public bool IsVillageRaider(string partyId) => _state.Active.Any(c => c.PartyIds.Contains(partyId)
             && Template(c.TemplateId)?.Type == ContractType.DefendRaid);
 

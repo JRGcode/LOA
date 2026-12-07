@@ -118,6 +118,12 @@ namespace LOA.Services.Scripting
         /// <summary>NPC adventurer companies (C25), or null where they aren't set up.</summary>
         public LOA.Systems.NpcAdventurers.NpcAdventurerService? NpcAdventurers { get; set; }
 
+        /// <summary>Activities such as the hunt, or null where they aren't set up.</summary>
+        public LOA.Systems.Activities.ActivityService? Activities { get; set; }
+
+        /// <summary>Opens the planning map for an activity by id. Null where activities are off or there is no map.</summary>
+        public Func<string, bool>? OpenActivityPlanning { get; set; }
+
         /// <summary>
         /// The scope a hero script uses when it names none. Null means the player. A chain's SaveScope sets it to the
         /// candidate while it checks its conditions, so &lt;Condition type="trait_at_least" trait="honor" value="1"/&gt;

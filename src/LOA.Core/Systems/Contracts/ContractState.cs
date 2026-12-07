@@ -175,6 +175,20 @@ namespace LOA.Systems.Contracts
         private const char Separator = '|';
         private const char ListSeparator = ',';
 
+        private readonly List<(string ArtifactId, string GiverId)> _scholarReceipts = new List<(string, string)>();
+
+        internal IReadOnlyList<(string ArtifactId, string GiverId)> ScholarReceipts => _scholarReceipts;
+
+        internal void AddScholarReceipt(string artifactId, string giverId)
+        {
+            if (IsSaveableId(artifactId) && IsSaveableId(giverId) && _scholarReceipts.All(r => r.ArtifactId != artifactId))
+            {
+                _scholarReceipts.Add((artifactId, giverId));
+            }
+        }
+
+        internal void AcknowledgeScholarReceipt(string artifactId) => _scholarReceipts.RemoveAll(r => r.ArtifactId == artifactId);
+
         private readonly List<ContractOffer> _offers = new List<ContractOffer>();
         private readonly List<ActiveContract> _active = new List<ActiveContract>();
         private readonly HashSet<string> _seen = new HashSet<string>(StringComparer.Ordinal);
@@ -303,6 +317,7 @@ namespace LOA.Systems.Contracts
         {
             _offers.Clear();
             _active.Clear();
+            _scholarReceipts.Clear();
             _seen.Clear();
             _visits.Clear();
             LastPatronDay = null;
@@ -331,6 +346,7 @@ namespace LOA.Systems.Contracts
         public List<string> Save()
         {
             var lines = new List<string> { Join("N", NextId.ToString(CultureInfo.InvariantCulture)) };
+            lines.AddRange(_scholarReceipts.Select(r => Join("Y", r.ArtifactId, r.GiverId)));
             lines.AddRange(_offers.Select(o => Join("O", o.Id, o.TownId, o.TemplateId, I(o.Tier), o.GiverId, o.TargetId, I(o.Parties), D(o.CreatedDay))));
             lines.AddRange(_active.Select(c => Join("A", c.Id, c.TemplateId, I(c.Tier), c.GiverId, c.TownId, c.TargetId, I(c.Parties), I(c.Defeated),
                 D(c.StartDay), D(c.DueDay), I(c.Gold), I(c.Prestige), I(c.Relation), I(c.FailRelation), string.Join(ListSeparator.ToString(), c.PartyIds))));
@@ -404,6 +420,9 @@ namespace LOA.Systems.Contracts
                     CriminalSucceeded = criminal;
                     return true;
 
+                case "Y" when p.Length == 3 && IsSaveableId(p[1]) && IsSaveableId(p[2]):
+                    AddScholarReceipt(p[1], p[2]);
+                    return true;
                 case "F" when p.Length == 3 && IsSaveableId(p[2]) && Find(p[1]) is ActiveContract field:
                     field.FieldObjective = p[2];
                     return true;

@@ -179,5 +179,20 @@ namespace LOA.Integration.Settings
             HintText = "{=loa_settings_npc_adventurer_cap_hint}How many NPC adventurer companies can be on the map. The world replaces losses below four companies, or below this limit if it is lower. The population grows by one a day up to this limit.")]
         [SettingPropertyGroup("{=loa_settings_group_npc_adventurers}Other adventurers", GroupOrder = 11)]
         public int NpcAdventurerCap { get; set; } = 15;
+
+        [SettingPropertyBool("{=loa_settings_activities}Activities", Order = 0, RequireRestart = false,
+            HintText = "{=loa_settings_activities_hint}Outings you plan from the camp's Decisions tab, such as a hunt: pick a place on the map, ride there, and make the choices that decide how it goes. Off hides them and ends one under way.")]
+        [SettingPropertyGroup("{=loa_settings_group_activities}Activities", GroupOrder = 12)]
+        public bool ActivitiesEnabled { get; set; } = true;
+
+        [SettingPropertyBool("{=loa_settings_hunt}The hunt", Order = 1, RequireRestart = false,
+            HintText = "{=loa_settings_hunt_hint}Hunt game near a village for a trophy, prestige and renown. Off hides the hunt and ends one under way.")]
+        [SettingPropertyGroup("{=loa_settings_group_activities}Activities", GroupOrder = 12)]
+        public bool HuntEnabled { get; set; } = true;
+
+        [SettingPropertyInteger("{=loa_settings_activity_dilemmas}Choices in an activity", 5, 8, "0", Order = 2, RequireRestart = false,
+            HintText = "{=loa_settings_activity_dilemmas_hint}How many choices come up during an activity before its outcome. More choices take longer and move the chance further either way.")]
+        [SettingPropertyGroup("{=loa_settings_group_activities}Activities", GroupOrder = 12)]
+        public int ActivityDilemmas { get; set; } = 5;
     }
 }

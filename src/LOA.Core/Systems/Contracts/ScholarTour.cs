@@ -122,6 +122,22 @@ namespace LOA.Systems.Contracts
             return context.Events.Schedule(eventId, delay, context, out _);
         }
 
+        private void RunSuccessEffects(ActiveContract contract, bool exceptional)
+        {
+            var artifacts = Template(contract.TemplateId)?.Type == ContractType.ScholarTour
+                ? _scripts?.Invoke(contract.TemplateId)?.Artifacts : null;
+            var ownedBefore = artifacts == null ? null : new HashSet<string>(artifacts.Owned.Select(a => a.Id), StringComparer.Ordinal);
+            RunEffects(contract, t => exceptional && t.OnExceptional.Count > 0 ? t.OnExceptional : t.OnSuccess);
+
+            if (ownedBefore != null && artifacts != null)
+            {
+                foreach (var granted in artifacts.Owned.Where(a => !ownedBefore.Contains(a.Id)))
+                {
+                    _state.AddScholarReceipt(granted.Id, contract.GiverId);
+                }
+            }
+        }
+
         internal bool CanShowScene(ActiveContract contract, string eventId, string? playerTown)
         {
             if (_clock.Now >= contract.DueDay)

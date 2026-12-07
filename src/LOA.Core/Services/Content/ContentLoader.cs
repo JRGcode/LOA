@@ -190,6 +190,9 @@ namespace LOA.Services.Content
                 case AdventurerDefinitions.RootElement:
                     AdventurerDefinitions.Load(root, file, pack, set);
                     break;
+                case ActivityDefinitions.RootElement:
+                    ActivityDefinitions.Load(root, file, pack, set);
+                    break;
                 case PackManifest.RootElement:
                     set.AddIssue(new ContentIssue(file, 1, $"only the {PackManifest.FileName} at the top of ModuleData/LOA is a manifest; this one was ignored", isWarning: true));
                     break;
@@ -289,6 +292,7 @@ namespace LOA.Services.Content
             ChainDefinitions.CheckAfterLoad(set);
             StartDefinitions.CheckAfterLoad(set);
             AdventurerDefinitions.CheckAfterLoad(set);
+            ActivityDefinitions.CheckAfterLoad(set);
         }
 
         private static void CheckRegistry<T>(ContentSet set, ContentRegistry<T> registry, Func<ContentEntry<T>, IEnumerable<ScriptReference>> referencesOf)

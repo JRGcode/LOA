@@ -285,7 +285,7 @@ namespace LOA.Systems.Artifacts
                 return ArtifactResult.Fail(ArtifactFailure.Disabled);
             }
 
-            var types = _types?.Entries.Select(entry => entry.Value).Where(type => type.Rolls.Count > 0)
+            var types = _types?.Entries.Select(entry => entry.Value).Where(type => type.Rolls.Count > 0 && type.RandomFinds)
                 .OrderBy(type => type.Id, StringComparer.Ordinal).ToList();
             if (types == null || types.Count == 0)
             {
@@ -303,7 +303,7 @@ namespace LOA.Systems.Artifacts
 
         internal string? SmithTown => _enabled && _artifactWorld is IArtifactSmithWorld smith ? smith.AvailableSmithTown : null;
 
-        internal bool HasSmithStock => _types?.Entries.Any(entry => entry.Value.Rolls.Count > 0) == true;
+        internal bool HasSmithStock => _types?.Entries.Any(entry => entry.Value.Rolls.Count > 0 && entry.Value.RandomFinds) == true;
 
         internal IReadOnlyList<ArtifactInstance> RollSmithStock(string source, float famedChance, float masterworkChance)
         {
@@ -312,7 +312,7 @@ namespace LOA.Systems.Artifacts
                 return Array.Empty<ArtifactInstance>();
             }
 
-            var types = _types!.Entries.Select(entry => entry.Value).Where(type => type.Rolls.Count > 0).ToList();
+            var types = _types!.Entries.Select(entry => entry.Value).Where(type => type.Rolls.Count > 0 && type.RandomFinds).ToList();
             var available = new List<ArtifactTypeTemplate>(types);
             var offers = new List<ArtifactInstance>(3);
             for (var index = 0; index < 3; index++)

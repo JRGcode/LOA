@@ -70,6 +70,7 @@ namespace LOA.Systems.Camp
             [StatKeys.ProtectionCompanionDamage] = "{=loa_stat_protection_companion_damage}Companion damage in protection-contract battles",
             [StatKeys.CivilEngineeringCheck] = "{=loa_stat_civil_engineering_check}Civil Engineering check chance",
             [StatKeys.HuntingCheck] = "{=loa_stat_hunting_check}Hunting check chance",
+            [StatKeys.HuntChance] = "{=loa_stat_hunt_chance}Hunt success chance",
             [StatKeys.CampBuildTime] = "{=loa_stat_camp_build_time}Camp construction time",
             [StatKeys.RecruitDamageTaken] = "{=loa_stat_recruit_damage_taken}Damage taken by tier 1–2 troops",
             [StatKeys.RecruitWages] = "{=loa_stat_recruit_wages}Tier 1–2 troop wages",

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Hunt trophies: one type per kind of quarry, all in the camp's trophy_rack slot. The hunt's outcome events give
+  <trophy>_<rarity> with give_activity_trophy (common, masterwork or famed). randomFinds="false" keeps them out of
+  random finds and the smith's stock: they come only from the hunt. They share the trophy rack's art for now.
+  Every trophy rolls prestige and a better chance on the next hunt; each kind adds one bonus of its own.
+-->
+<Artifacts>
+  <ArtifactType id="loa:trophy_antlers" value="0.6" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
+                name="{=loa_artifact_type_trophy_antlers}Antler trophy" noun="{=loa_artifact_noun_trophy_antlers}Antlers"
+                illustriousDescription="{=loa_artifact_illustrious_trophy_antlers}{ARTIFACT} spreads wider than a man's arms, the tines worn smooth where hunters have touched them for luck before riding out.">
+    <Roll stat="prestige_gain" min="0.03" max="0.06" />
+    <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
+    <Roll stat="hunting_check" min="3" max="5" kind="flat" />
+    <Roll stat="party_morale" min="2" max="3" kind="flat" />
+  </ArtifactType>
+  <ArtifactType id="loa:trophy_horns" value="0.6" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
+                name="{=loa_artifact_type_trophy_horns}Horn trophy" noun="{=loa_artifact_noun_trophy_horns}Horns"
+                illustriousDescription="{=loa_artifact_illustrious_trophy_horns}{ARTIFACT} curls back on itself in heavy ridges, one ring for every year the beast kept to the high ground and out of reach.">
+    <Roll stat="prestige_gain" min="0.03" max="0.06" />
+    <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
+    <Roll stat="hunting_check" min="3" max="5" kind="flat" />
+    <Roll stat="party_morale" min="2" max="3" kind="flat" />
+  </ArtifactType>
+  <ArtifactType id="loa:trophy_wolf_pelt" value="0.75" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
+                name="{=loa_artifact_type_trophy_wolf_pelt}Wolf pelt" noun="{=loa_artifact_noun_trophy_wolf_pelt}Pelt"
+                illustriousDescription="{=loa_artifact_illustrious_trophy_wolf_pelt}{ARTIFACT} is grey shot through with silver, and the hounds still raise their hackles when it is carried past the kennels.">
+    <Roll stat="prestige_gain" min="0.03" max="0.06" />
+    <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
+    <Roll stat="hunting_check" min="3" max="5" kind="flat" />
+    <Roll stat="battle_deaths" min="-0.03" max="-0.05" />
+  </ArtifactType>
+  <ArtifactType id="loa:trophy_tusks" value="0.75" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
+                name="{=loa_artifact_type_trophy_tusks}Tusk trophy" noun="{=loa_artifact_noun_trophy_tusks}Tusks"
+                illustriousDescription="{=loa_artifact_illustrious_trophy_tusks}{ARTIFACT} is yellowed and chipped along one edge, where the boar broke a spear shaft before it fell.">
+    <Roll stat="prestige_gain" min="0.03" max="0.06" />
+    <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
+    <Roll stat="hunting_check" min="3" max="5" kind="flat" />
+    <Roll stat="battle_loot" min="0.04" max="0.07" />
+  </ArtifactType>
+  <ArtifactType id="loa:trophy_viper_skin" value="0.75" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
+                name="{=loa_artifact_type_trophy_viper_skin}Viper skin" noun="{=loa_artifact_noun_trophy_viper_skin}Skin"
+                illustriousDescription="{=loa_artifact_illustrious_trophy_viper_skin}{ARTIFACT} is stretched on a frame of tamarisk, its scales catching the light like hammered bronze.">
+    <Roll stat="prestige_gain" min="0.03" max="0.06" />
+    <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
+    <Roll stat="hunting_check" min="3" max="5" kind="flat" />
+    <Roll stat="ransom_value" min="0.04" max="0.07" />
+  </ArtifactType>
+  <ArtifactType id="loa:trophy_bear_pelt" value="1" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
+                name="{=loa_artifact_type_trophy_bear_pelt}Bear pelt" noun="{=loa_artifact_noun_trophy_bear_pelt}Pelt"
+                illustriousDescription="{=loa_artifact_illustrious_trophy_bear_pelt}{ARTIFACT} is heavy enough to need two men to lift, and the claws were left on so no one could doubt the tale.">
+    <Roll stat="prestige_gain" min="0.03" max="0.06" />
+    <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
+    <Roll stat="hunting_check" min="3" max="5" kind="flat" />
+    <Roll stat="battle_deaths" min="-0.04" max="-0.07" />
+  </ArtifactType>
+  <ArtifactType id="loa:trophy_great_cat" value="1" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
+                name="{=loa_artifact_type_trophy_great_cat}Great cat pelt" noun="{=loa_artifact_noun_trophy_great_cat}Pelt"
+                illustriousDescription="{=loa_artifact_illustrious_trophy_great_cat}{ARTIFACT} still holds the shape of the shoulders that carried it, and visitors lower their voices when they pass it.">
+    <Roll stat="prestige_gain" min="0.03" max="0.06" />
+    <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
+    <Roll stat="hunting_check" min="3" max="5" kind="flat" />
+    <Roll stat="party_morale" min="3" max="4" kind="flat" />
+  </ArtifactType>
+  <ArtifactType id="loa:trophy_aurochs_horns" value="1" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
+                name="{=loa_artifact_type_trophy_aurochs_horns}Aurochs horns" noun="{=loa_artifact_noun_trophy_aurochs_horns}Horns"
+                illustriousDescription="{=loa_artifact_illustrious_trophy_aurochs_horns}{ARTIFACT} is bound in bronze at the tips, wider from point to point than a cart, from a bull the old songs said was gone from the world.">
+    <Roll stat="prestige_gain" min="0.03" max="0.06" />
+    <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
+    <Roll stat="hunting_check" min="3" max="5" kind="flat" />
+    <Roll stat="battle_gold" min="0.05" max="0.08" />
+  </ArtifactType>
+
+  <Artifact id="loa:trophy_antlers_common" type="loa:trophy_antlers" rarity="common" />
+  <Artifact id="loa:trophy_antlers_masterwork" type="loa:trophy_antlers" rarity="masterwork" />
+  <Artifact id="loa:trophy_antlers_famed" type="loa:trophy_antlers" rarity="famed" />
+  <Artifact id="loa:trophy_horns_common" type="loa:trophy_horns" rarity="common" />
+  <Artifact id="loa:trophy_horns_masterwork" type="loa:trophy_horns" rarity="masterwork" />
+  <Artifact id="loa:trophy_horns_famed" type="loa:trophy_horns" rarity="famed" />
+  <Artifact id="loa:trophy_wolf_pelt_common" type="loa:trophy_wolf_pelt" rarity="common" />
+  <Artifact id="loa:trophy_wolf_pelt_masterwork" type="loa:trophy_wolf_pelt" rarity="masterwork" />
+  <Artifact id="loa:trophy_wolf_pelt_famed" type="loa:trophy_wolf_pelt" rarity="famed" />
+  <Artifact id="loa:trophy_tusks_common" type="loa:trophy_tusks" rarity="common" />
+  <Artifact id="loa:trophy_tusks_masterwork" type="loa:trophy_tusks" rarity="masterwork" />
+  <Artifact id="loa:trophy_tusks_famed" type="loa:trophy_tusks" rarity="famed" />
+  <Artifact id="loa:trophy_viper_skin_common" type="loa:trophy_viper_skin" rarity="common" />
+  <Artifact id="loa:trophy_viper_skin_masterwork" type="loa:trophy_viper_skin" rarity="masterwork" />
+  <Artifact id="loa:trophy_viper_skin_famed" type="loa:trophy_viper_skin" rarity="famed" />
+  <Artifact id="loa:trophy_bear_pelt_common" type="loa:trophy_bear_pelt" rarity="common" />
+  <Artifact id="loa:trophy_bear_pelt_masterwork" type="loa:trophy_bear_pelt" rarity="masterwork" />
+  <Artifact id="loa:trophy_bear_pelt_famed" type="loa:trophy_bear_pelt" rarity="famed" />
+  <Artifact id="loa:trophy_great_cat_common" type="loa:trophy_great_cat" rarity="common" />
+  <Artifact id="loa:trophy_great_cat_masterwork" type="loa:trophy_great_cat" rarity="masterwork" />
+  <Artifact id="loa:trophy_great_cat_famed" type="loa:trophy_great_cat" rarity="famed" />
+  <Artifact id="loa:trophy_aurochs_horns_common" type="loa:trophy_aurochs_horns" rarity="common" />
+  <Artifact id="loa:trophy_aurochs_horns_masterwork" type="loa:trophy_aurochs_horns" rarity="masterwork" />
+  <Artifact id="loa:trophy_aurochs_horns_famed" type="loa:trophy_aurochs_horns" rarity="famed" />
+</Artifacts>

@@ -96,6 +96,15 @@ namespace LOA.Services
 
         /// <summary>Days away from a town before entering it posts new contracts there and nearby. 0 posts on every visit.</summary>
         int ContractVisitDays { get; }
+
+        /// <summary>Activities: outings planned from the camp's Decisions tab. Off hides them and ends a run under way.</summary>
+        bool ActivitiesEnabled { get; }
+
+        /// <summary>Activities: the hunt. Off hides it and ends a hunt under way.</summary>
+        bool HuntEnabled { get; }
+
+        /// <summary>Activities: how many dilemmas a run draws, 5 to 8. The extra ones go to the activity's stretch phases.</summary>
+        int ActivityDilemmas { get; }
     }
 
     /// <summary>The design's defaults: full lockdown.</summary>
@@ -161,5 +170,11 @@ namespace LOA.Services
         public int NpcAdventurerCap { get; set; } = 15;
 
         public int ContractVisitDays { get; set; } = 15;
+
+        public bool ActivitiesEnabled { get; set; } = true;
+
+        public bool HuntEnabled { get; set; } = true;
+
+        public int ActivityDilemmas { get; set; } = 5;
     }
 }

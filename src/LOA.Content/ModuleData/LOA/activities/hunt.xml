@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The hunt (design doc: Activities → The hunt). Planned from the camp's Activities decision: the player picks hunting
+  grounds near a village on the planning map, pays the cost and rides to the site. There the start event offers three
+  quarry, one of each risk, picked by the village's culture and the site's terrain. The phases then put up the hunt's
+  dilemmas (trigger="activity", category="loa:hunt"), each moving the chance. The final roll picks the first outcome
+  whose margin (chance less roll) it reached.
+
+  Chance lines follow the design's table: weapons and Scouting for everyone, Riding only on open ground, Valor only
+  against dangerous quarry, the kennels and their huntsman, the hunting_check and hunt_chance bonuses (trophies roll
+  them), and a wounded leader. The total is held between minChance and maxChance.
+-->
+<Activities>
+  <Activity id="loa:hunt" art="LOA/LoaArt/event/scene/woodland_hunt" cost="300" cooldownDays="30" travelDays="2" siteDays="5"
+            startEvent="loa:hunt_quarry" category="loa:hunt" minChance="5" maxChance="80" minHours="2" maxHours="4"
+            title="{=loa_activity_hunt_title}The Hunt"
+            text="{=loa_activity_hunt_text}Ride out to the woods and fields near a village, choose your quarry, and bring home a trophy worth talking about.">
+    <Phase id="setting_out" name="{=loa_hunt_phase_setting_out}Setting out" dilemmas="1" />
+    <Phase id="tracking" name="{=loa_hunt_phase_tracking}Tracking" dilemmas="2" stretch="true" />
+    <Phase id="approach" name="{=loa_hunt_phase_approach}The approach" dilemmas="1" />
+    <Phase id="kill" name="{=loa_hunt_phase_kill}The kill" dilemmas="1" />
+
+    <Risk id="low" chance="55" prestige="5" renown="3" />
+    <Risk id="medium" chance="40" prestige="10" renown="10" />
+    <Risk id="high" chance="25" prestige="15" renown="20" />
+
+    <Chance type="skill" skills="Bow Crossbow Throwing Polearm" per="15" max="15" label="{=loa_hunt_chance_weapons}Your best hunting weapon" />
+    <Chance type="skill" skills="Scouting" per="20" max="10" label="{=loa_hunt_chance_scouting}Your Scouting" />
+    <Chance type="skill" skills="Riding" per="25" max="8" terrain="plain steppe desert" label="{=loa_hunt_chance_riding}Your Riding, on open ground" />
+    <Chance type="trait" trait="valor" value="3" risks="medium high" label="{=loa_hunt_chance_valor}Your valor against dangerous quarry" />
+    <Chance type="trait" trait="calculating" value="3" label="{=loa_hunt_chance_calculating}Your patience" />
+    <Chance type="stat" stat="hunting_check" />
+    <Chance type="stat" stat="hunt_chance" />
+    <Chance type="attachment" attachment="loa:kennels" value="5" label="{=loa_hunt_chance_kennels}Hounds from the kennels" />
+    <Chance type="officer" officer="loa:huntsman" skills="Scouting" per="30" max="10" label="{=loa_hunt_chance_huntsman}Your huntsman" />
+    <Chance type="wounded" value="-10" label="{=loa_hunt_chance_wounded}You are wounded" />
+
+    <Outcome id="famed" margin="40" event="loa:hunt_end_famed" />
+    <Outcome id="masterwork" margin="15" event="loa:hunt_end_masterwork" />
+    <Outcome id="common" margin="1" event="loa:hunt_end_common" />
+    <Outcome id="near_miss" margin="-19" event="loa:hunt_end_near_miss" />
+    <Outcome id="failure" margin="-45" event="loa:hunt_end_failure" />
+    <!-- A bad miss: dangerous quarry turns on the hunters; smaller quarry simply gets away. -->
+    <Outcome id="mauled" event="loa:hunt_end_mauled" risks="medium high" />
+    <Outcome id="lost" event="loa:hunt_end_failure" risks="low" />
+  </Activity>
+
+  <!-- Quarry found across Calradia's woods and fields: no culture, so they fit anywhere their terrain does. -->
+  <Quarry id="loa:hunt_red_deer" activity="loa:hunt" risk="low" trophy="loa:trophy_antlers" terrain="forest plain ruralarea" weight="10"
+          name="{=loa_hunt_quarry_red_deer}a red deer stag" />
+  <Quarry id="loa:hunt_boar" activity="loa:hunt" risk="medium" trophy="loa:trophy_tusks" terrain="forest plain swamp" weight="10"
+          name="{=loa_hunt_quarry_boar}a wild boar" />
+  <Quarry id="loa:hunt_bear" activity="loa:hunt" risk="high" trophy="loa:trophy_bear_pelt" terrain="forest mountain snow" weight="8"
+          name="{=loa_hunt_quarry_bear}a brown bear" />
+
+  <!-- Quarry of particular lands. -->
+  <Quarry id="loa:hunt_elk" activity="loa:hunt" risk="low" trophy="loa:trophy_antlers" cultures="sturgia nord" terrain="forest snow" setting="calradia"
+          name="{=loa_hunt_quarry_elk}a bull elk" />
+  <Quarry id="loa:hunt_ibex" activity="loa:hunt" risk="low" trophy="loa:trophy_horns" cultures="empire battania" terrain="mountain canyon" setting="calradia"
+          name="{=loa_hunt_quarry_ibex}a mountain ibex" />
+  <Quarry id="loa:hunt_gazelle" activity="loa:hunt" risk="low" trophy="loa:trophy_horns" cultures="aserai" terrain="desert dune plain" setting="calradia"
+          name="{=loa_hunt_quarry_gazelle}a desert gazelle" />
+  <Quarry id="loa:hunt_saiga" activity="loa:hunt" risk="low" trophy="loa:trophy_horns" cultures="khuzait" terrain="steppe plain" setting="calradia"
+          name="{=loa_hunt_quarry_saiga}a saiga buck" />
+  <Quarry id="loa:hunt_wolf" activity="loa:hunt" risk="medium" trophy="loa:trophy_wolf_pelt" cultures="sturgia nord khuzait battania" terrain="forest snow steppe" setting="calradia"
+          name="{=loa_hunt_quarry_wolf}the grey wolf of the pack" />
+  <Quarry id="loa:hunt_viper" activity="loa:hunt" risk="medium" trophy="loa:trophy_viper_skin" cultures="aserai" terrain="desert dune canyon" setting="calradia"
+          name="{=loa_hunt_quarry_viper}a horned sand viper" />
+  <Quarry id="loa:hunt_aurochs" activity="loa:hunt" risk="high" trophy="loa:trophy_aurochs_horns" cultures="vlandia empire battania" terrain="forest plain" setting="calradia"
+          name="{=loa_hunt_quarry_aurochs}an aurochs bull" />
+  <Quarry id="loa:hunt_lion" activity="loa:hunt" risk="high" trophy="loa:trophy_great_cat" cultures="aserai" terrain="desert plain dune" setting="calradia"
+          name="{=loa_hunt_quarry_lion}a desert lion" />
+  <Quarry id="loa:hunt_snow_leopard" activity="loa:hunt" risk="high" trophy="loa:trophy_great_cat" cultures="khuzait sturgia" terrain="mountain snow steppe" setting="calradia"
+          name="{=loa_hunt_quarry_snow_leopard}a snow leopard" />
+</Activities>

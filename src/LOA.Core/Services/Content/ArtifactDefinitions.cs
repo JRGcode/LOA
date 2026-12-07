@@ -43,7 +43,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownStats = new HashSet<string>(StatCatalog.Defaults.Select(s => s.Key), StringComparer.Ordinal);
 
-        private static readonly HashSet<string> TypeAttributes = new HashSet<string>(StringComparer.Ordinal) { "id", "mode", "slot", "name", "noun", "art", "setting", "value", "illustriousDescription", "forgeItems" };
+        private static readonly HashSet<string> TypeAttributes = new HashSet<string>(StringComparer.Ordinal) { "id", "mode", "slot", "name", "noun", "art", "setting", "value", "illustriousDescription", "forgeItems", "randomFinds" };
 
         private static readonly HashSet<string> ArtifactAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -252,7 +252,11 @@ namespace LOA.Services.Content
             }
 
             return new ArtifactTypeTemplate(id, slot!, Attr(element, "name"), Attr(element, "noun"), art, rolls, Attr(element, "setting"), file, line, value,
-                Attr(element, "illustriousDescription"), lore) { ForgeItems = ReadForgeItems(element, where, file, line, issues) };
+                Attr(element, "illustriousDescription"), lore)
+            {
+                ForgeItems = ReadForgeItems(element, where, file, line, issues),
+                RandomFinds = Attr(element, "randomFinds") != "false",
+            };
         }
 
         private static ArtifactRoll? ReadRoll(XElement element, string where, string file, int line, List<ContentIssue> issues)

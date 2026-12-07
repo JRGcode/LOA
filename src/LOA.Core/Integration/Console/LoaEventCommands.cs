@@ -84,7 +84,7 @@ namespace LOA.Integration.Console
             var behavior = EventsBehavior.Current;
             text.Append($"\nWaiting: {behavior?.Pending?.Template.Id ?? "-"}{(behavior?.IsShowing == true ? " (a window is open)" : string.Empty)}. ");
             text.Append(EventsBehavior.CanShow(out var why) ? "The map is free." : $"Can't show now: {why}.");
-            text.Append("\nTrigger chances: ").Append(string.Join(", ", EventTriggers.All.Where(t => t != EventTriggers.Followup && !EventTriggers.IsDeathMemory(t))
+            text.Append("\nTrigger chances: ").Append(string.Join(", ", EventTriggers.All.Where(t => !EventTriggers.IsNeverRolled(t) && !EventTriggers.IsDeathMemory(t))
                 .Select(t => $"{t} {service.TriggerChance(t) * 100f:0}%")));
 
             var events = service.All.OrderBy(e => e.Trigger).ThenBy(e => e.Id).ToList();

@@ -21,14 +21,20 @@ namespace LOA.Services.Content
         public const string HeroExecution = "hero_execution";
         public const string Followup = "followup";
 
+        /// <summary>Never rolled: an activity (the hunt) draws its dilemmas from events with this trigger.</summary>
+        public const string Activity = "activity";
+
         public static readonly IReadOnlyList<string> All = new[]
         {
-            Daily, SettlementEntered, TownWait, TownNight, PetDaily, SeaTravel, BattleWon, BattleLost, ContractFinished, ProvisionsLow, HeroDeath, HeroExecution, Followup,
+            Daily, SettlementEntered, TownWait, TownNight, PetDaily, SeaTravel, BattleWon, BattleLost, ContractFinished, ProvisionsLow, HeroDeath, HeroExecution, Followup, Activity,
         };
 
         public static bool IsKnown(string? trigger) => trigger != null && System.Array.IndexOf((string[])All, trigger) >= 0;
 
         public static bool IsDeathMemory(string? trigger) => trigger == HeroDeath || trigger == HeroExecution;
+
+        /// <summary>True for a trigger that is never rolled on its own: followups and activity dilemmas.</summary>
+        public static bool IsNeverRolled(string? trigger) => trigger == Followup || trigger == Activity;
     }
 
     /// <summary>An &lt;EventCategory&gt;: a group of events that share a cooldown, e.g. travel danger or camp life.</summary>
@@ -327,7 +333,7 @@ namespace LOA.Services.Content
         /// <summary>Batch 6: when the 3D player and actor stand in front of the event's art.</summary>
         public EventFigures Figures { get; internal set; } = EventFigures.Auto;
 
-        public bool IsRandom => Trigger != EventTriggers.Followup;
+        public bool IsRandom => !EventTriggers.IsNeverRolled(Trigger);
     }
 
     /// <summary>

@@ -253,7 +253,8 @@ namespace LOA.Tests
             var source = new PackSource("LOA", Path.Combine(root!.FullName, "src", "LOA.Content", "ModuleData", "LOA"));
             var content = new ContentLoader(ScriptTypeRegistry.CreateDefault()).Load(new[] { source });
             Assert.True(content.ErrorCount == 0, string.Join(Environment.NewLine, content.Issues));
-            Assert.Equal(content.ArtifactTypes.Entries.Select(e => e.Id).OrderBy(id => id),
+            // Every type that can turn up by chance can be commissioned; hunting trophies (randomFinds="false") are only won.
+            Assert.Equal(content.ArtifactTypes.Entries.Where(e => e.Value.RandomFinds).Select(e => e.Id).OrderBy(id => id),
                 content.ArtifactCommissions.Entries.Select(e => e.Value.Type).Distinct().OrderBy(id => id));
             return content;
         }

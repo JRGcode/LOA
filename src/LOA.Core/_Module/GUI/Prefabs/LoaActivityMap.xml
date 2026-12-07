@@ -1,0 +1,81 @@
+<!-- Activities on the map. Bound to LOA.UI.Activities.ActivityMapVM by ActivityMapView, on the map's nameplate layer.
+     While planning: the map is dimmed (the dim takes no clicks, so the map can still be zoomed and dragged), each
+     grounds within reach shows as a green marker with its village's name, and a header gives the cost, the chosen
+     grounds, Set out and Cancel. Otherwise: a gold marker over the site of the outing under way.
+     Each marker is 72 x 92: the 72 x 72 badge, then its label. The activity's art="" PNG shows on it, else a sprite. -->
+<Prefab>
+  <Window>
+    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+      <Children>
+        <!-- The dim over the map while planning -->
+        <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.45"
+                IsVisible="@IsPlanning" DoNotAcceptEvents="true" />
+
+        <!-- The grounds within reach -->
+        <Widget DataSource="{Grounds}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true">
+          <ItemTemplate>
+            <ButtonWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="72" SuggestedHeight="92"
+                          HorizontalAlignment="Left" VerticalAlignment="Top"
+                          ScaledPositionXOffset="@X" ScaledPositionYOffset="@Y" IsVisible="@IsVisible"
+                          DoNotPassEventsToChildren="true" UpdateChildrenStates="true"
+                          Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" Command.Click="ExecuteClick">
+              <Children>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="72" SuggestedHeight="72" DoNotAcceptEvents="true">
+                  <Children>
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#2F8F45FF" AlphaFactor="0.55" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#5FD07AFF" AlphaFactor="0.35" IsVisible="@IsHovered" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#9BF0A8FF" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginLeft="-4" MarginRight="-4" MarginTop="-4" MarginBottom="-4"
+                            Sprite="WhiteFrame_9" Color="#E8C56FFF" IsVisible="@IsSelected" DoNotAcceptEvents="true" />
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="44" SuggestedHeight="44" HorizontalAlignment="Center" VerticalAlignment="Center" DoNotAcceptEvents="true">
+                      <Children>
+                        <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@Art" IsVisible="@HasArt" DoNotAcceptEvents="true" />
+                        <ImageWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="@Sprite" IsHidden="@HasArt" DoNotAcceptEvents="true" />
+                      </Children>
+                    </Widget>
+                  </Children>
+                </Widget>
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="140" SuggestedHeight="20" HorizontalAlignment="Center" MarginTop="72" DoNotAcceptEvents="true">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="15" Brush.FontColor="#F4E2B0FF" Text="@Name" DoNotAcceptEvents="true" />
+                  </Children>
+                </Widget>
+              </Children>
+            </ButtonWidget>
+          </ItemTemplate>
+        </Widget>
+
+        <!-- The planning header -->
+        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="720" SuggestedHeight="150" HorizontalAlignment="Center" VerticalAlignment="Top" MarginTop="40"
+                IsVisible="@IsPlanning">
+          <Children>
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#1A1410F4" />
+            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="WhiteFrame_9" Color="#D4AF5AFF" DoNotAcceptEvents="true" />
+            <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="32" MarginLeft="20" MarginRight="20" MarginTop="10"
+                        Brush="Popup.Title.Text" Brush.FontSize="24" Text="@TitleText" DoNotAcceptEvents="true" />
+            <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="24" MarginLeft="20" MarginRight="20" MarginTop="44"
+                            Brush="Popup.Description.Text" Brush.FontSize="16" Text="@HelpText" DoNotAcceptEvents="true" />
+            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="420" SuggestedHeight="22" MarginLeft="20" MarginTop="76"
+                        Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Text="@SelectedText" DoNotAcceptEvents="true" />
+            <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="420" SuggestedHeight="22" MarginLeft="20" MarginTop="102"
+                        Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Text="@CostText" DoNotAcceptEvents="true" />
+            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="120" SuggestedHeight="40"
+                          HorizontalAlignment="Right" VerticalAlignment="Bottom" MarginRight="150" MarginBottom="16"
+                          Brush="Popup.Done.Button.NineGrid" IsEnabled="@CanConfirm" Command.Click="ExecuteConfirm">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="18" Text="@ConfirmText" />
+              </Children>
+            </ButtonWidget>
+            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="120" SuggestedHeight="40"
+                          HorizontalAlignment="Right" VerticalAlignment="Bottom" MarginRight="20" MarginBottom="16"
+                          Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteCancel">
+              <Children>
+                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="18" Text="@CancelText" />
+              </Children>
+            </ButtonWidget>
+          </Children>
+        </Widget>
+      </Children>
+    </Widget>
+  </Window>
+</Prefab>

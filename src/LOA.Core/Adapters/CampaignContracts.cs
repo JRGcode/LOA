@@ -10,6 +10,7 @@ using TaleWorlds.CampaignSystem.Actions;
 using TaleWorlds.CampaignSystem.CharacterDevelopment;
 using TaleWorlds.Core;
 using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.MapEvents;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Library;
 using TaleWorlds.ObjectSystem;
@@ -44,30 +45,63 @@ namespace LOA.Adapters
         {
             var settlement = FindSettlement(villageId);
             var raider = MobileParty.All.FirstOrDefault(p => p.StringId == partyId);
-            if (raider == null || settlement?.Village?.VillageState != Village.VillageStates.Normal || settlement.IsUnderRaid)
+            if (raider == null || settlement?.Village == null || settlement.IsRaided)
             {
                 return false;
             }
 
-            ChangeVillageStateAction.ApplyBySettingToBeingRaided(settlement, raider);
+            if (settlement.Party.MapEvent is MapEvent existing)
+            {
+                return existing.IsRaid && existing.AttackerSide.LeaderParty == raider.Party;
+            }
+
+            if (raider.MapEvent != null)
+            {
+                return false;
+            }
+
+            raider.Position = settlement.GatePosition;
+            RaidEventComponent.CreateRaidEvent(raider.Party, settlement.Party);
             return true;
         }
 
         public void EndRaid(string villageId, string? partyId, bool looted)
         {
             var settlement = FindSettlement(villageId);
-            if (settlement?.Village?.VillageState != Village.VillageStates.BeingRaided || settlement.IsUnderRaid)
+            if (settlement?.Village == null)
             {
                 return;
             }
 
-            if (looted)
+            var raider = partyId == null ? null : MobileParty.All.FirstOrDefault(p => p.StringId == partyId);
+            if (settlement.Party.MapEvent is MapEvent raid)
             {
-                var raider = partyId == null ? null : MobileParty.All.FirstOrDefault(p => p.StringId == partyId);
+                if (!raid.IsRaid || raid.AttackerSide.LeaderParty?.MobileParty?.StringId != partyId)
+                {
+                    return;
+                }
+
+                if (looted)
+                {
+                    IncreaseSettlementHealthAction.Apply(settlement, -settlement.SettlementHitPoints);
+                }
+
+                // During the game's finalization callback it still owns the map event and will set the village state itself.
+                if (!raid.IsFinalized && !raid.IsPlayerMapEvent)
+                {
+                    raid.FinalizeEvent();
+                }
+
+                return;
+            }
+
+            // Old contracts only set the village state. A failed raid can also end just after a militia battle.
+            if (looted && !settlement.IsRaided)
+            {
                 IncreaseSettlementHealthAction.Apply(settlement, -settlement.SettlementHitPoints);
                 ChangeVillageStateAction.ApplyBySettingToLooted(settlement, raider);
             }
-            else
+            else if (!looted && settlement.Village.VillageState == Village.VillageStates.BeingRaided)
             {
                 ChangeVillageStateAction.ApplyBySettingToNormal(settlement);
             }

@@ -82,6 +82,11 @@ namespace LOA.Services
         private static LOA.Systems.NpcAdventurers.INpcWorld? _npcWorld;
         private static Action<ScriptLine>? _npcNotify;
         private static Func<ContractOffer, string>? _npcOfferName;
+        private static LOA.Systems.Activities.ActivityState? _activityState;
+        private static LOA.Systems.Activities.IActivityWorld? _activityWorld;
+        private static LOA.Systems.Activities.IActivityEvents? _activityEvents;
+        private static Action<ScriptLine>? _activityNotify;
+        private static Func<string, bool>? _openActivityPlanning;
 
         /// <summary>Days in a campaign year in 1.5.7 (CampaignTime.DaysInYear), until the campaign sets it.</summary>
         public const double DefaultDaysInYear = 84;
@@ -148,6 +153,8 @@ namespace LOA.Services
                 Succession = SuccessionOrNull,
                 Restoration = RestorationOrNull,
                 NpcAdventurers = NpcAdventurersOrNull,
+                Activities = ActivitiesOrNull,
+                OpenActivityPlanning = _settings.ActivitiesEnabled && _settings.DecisionsEnabled ? _openActivityPlanning : null,
                 LeveledTraits = LeveledTraitsOrNull,
                 EndContract = _settings.ContractsEnabled && _settings.SpawnerEnabled ? EndContractNow : (Func<string, ContractOutcome, bool>?)null,
             };
@@ -408,6 +415,36 @@ namespace LOA.Services
                         : null,
                     _random, _clock, _settings.NpcAdventurersEnabled, _settings.NpcAdventurerCap, _npcNotify, ScheduleRivalEvent, _settings.BandsEnabled);
 
+        /// <summary>Activities' saved state: the outing under way and the cooldowns. Saved by ActivitiesBehavior.</summary>
+        public static LOA.Systems.Activities.ActivityState ActivityState =>
+            _activityState ?? throw new InvalidOperationException("LoaServices has no activity state.");
+
+        /// <summary>The hunt's own switch sits under the activities switch; other activities have only that one.</summary>
+        public const string HuntActivityId = "loa:hunt";
+
+        /// <summary>Activities such as the hunt. Null before the activity world is set.</summary>
+        public static LOA.Systems.Activities.ActivityService? ActivitiesOrNull =>
+            _activityState == null || _activityWorld == null || _world == null || _modifiers == null || _random == null || _clock == null
+                ? null
+                : new LOA.Systems.Activities.ActivityService(_activityState, _content, _activityWorld, _activityEvents, _world, _heroes, _modifiers,
+                    _random, _clock, ActivityOn, _settings.ActivityDilemmas, _activityNotify);
+
+        /// <summary>The game as activities see it, for the planning map. Null before it is set.</summary>
+        public static LOA.Systems.Activities.IActivityWorld? ActivityWorldOrNull => _activityWorld;
+
+        private static bool ActivityOn(string activityId) =>
+            _settings.ActivitiesEnabled && (activityId != HuntActivityId || _settings.HuntEnabled);
+
+        /// <summary>Sets the game as activities see it, how they put up events, where messages go and how the planning map opens. Called when a campaign starts, and by tests.</summary>
+        public static void UseActivities(LOA.Systems.Activities.IActivityWorld? world, LOA.Systems.Activities.IActivityEvents? events,
+            Action<ScriptLine>? notify, Func<string, bool>? openPlanning)
+        {
+            _activityWorld = world;
+            _activityEvents = events;
+            _activityNotify = notify;
+            _openActivityPlanning = openPlanning;
+        }
+
         /// <summary>Sets the game as NPC companies see it, where their messages go and how offers are named. Called when a campaign starts, and by tests.</summary>
         public static void UseNpcAdventurers(LOA.Systems.NpcAdventurers.INpcWorld? world, Action<ScriptLine>? notify, Func<ContractOffer, string>? offerName = null)
         {
@@ -503,6 +540,7 @@ namespace LOA.Services
             _whereabouts = new LOA.Systems.Chains.WhereaboutsCache();
             _intrigueState = new LOA.Systems.Intrigue.IntrigueState();
             _npcState = new LOA.Systems.NpcAdventurers.NpcAdventurerState();
+            _activityState = new LOA.Systems.Activities.ActivityState();
             _successionState = new LOA.Systems.Succession.SuccessionState();
         }
 

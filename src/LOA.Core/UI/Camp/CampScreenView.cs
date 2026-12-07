@@ -98,6 +98,9 @@ namespace LOA.UI.Camp
         /// <summary>True while the screen is open.</summary>
         public static bool IsOpen => (ScreenManager.TopScreen as MapScreen)?.GetMapView<CampScreenView>() != null;
 
+        /// <summary>Closes the screen if it is open, as its close button does. Activities use it to show the planning map.</summary>
+        internal static void CloseIfOpen() => MapScreen.Instance?.GetMapView<CampScreenView>()?.Close();
+
         internal static void RefreshOpen() => MapScreen.Instance?.GetMapView<CampScreenView>()?._dataSource?.Refresh();
 
         /// <summary>

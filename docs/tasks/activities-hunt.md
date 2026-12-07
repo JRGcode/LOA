@@ -1,0 +1,65 @@
+# Activities: the hunt
+
+Roadmap phase: after NPC adventurers. Design: [Activities → The hunt](https://claude.ai/artifact/3ovgWHk3h7XPifHwYzPm6k), planned in the [CK3 travel and activities plan](https://claude.ai/artifact/35TUNFUwKj7PeDwumDZkUN). Done when the player can plan a hunt from camp, ride to the grounds, pick one of three quarry, work through the dilemmas and roll for a trophy.
+
+## Game code checked (refs/1.5.7)
+
+- `MobileParty.cs`: `MainParty`, `IsActive`, `Speed`, `Position`, `Army`, `MapEvent`, `SiegeEvent`, `BesiegerCamp`, `CurrentSettlement`, `IsCurrentlyAtSea`, `SetMoveModeHold`, `SetMoveGoToPoint(CampaignVec2, NavigationType)`.
+- `Hero.cs` (`MainHero`, `IsPrisoner`, `IsWounded`), `Settlement.cs` (`All`, `IsVillage`, `Village`, `IsRaided`, `IsUnderRaid`, `Culture`, `Name`, `Position`) and `Village.cs` (`VillageState`).
+- `CampaignVec2.Face` and `IMapScene.GetFaceTerrainType` for the terrain at a point. `Campaign.TickMapTime` advances 4320 seconds per unit of dt and parties move `Speed × dt`, so a party covers `Speed × 20` map units a day.
+- `MapView` (`OnMapScreenUpdate`, `IsEscaped`, `IsOpeningEscapeMenuOnFocusChangeAllowed`), `MapScreen` (`Instance`, `GetMapView`, `AddMapView`, `MapCameraView`, `FastMoveCameraToPosition`), `GauntletMapBasicView` (`GauntletNameplateLayer`) and `MBWindowManager.WorldToScreenInsideUsableArea`, following LOA's own `ContractMapIconsView`.
+- `Campaign.TimeControlMode`, `SetTimeControlModeLock`, and `GameTexts` `str_terrain_types`.
+- `CampaignEvents.cs` (`OnSessionLaunchedEvent`, `HourlyTickEvent`) and `IDataStore.SyncData`.
+- The battle site, for the hunt's site on the map: `BattleWreckage`, `BattleWreckageVisual` (`CreateEmpty`, `AddSphereAsBody`, `MapScreen.VisualsOfEntities`, figures made with `AgentVisuals.Create` on the first tick, `OnRemoved`), `BattleWreckageVisualManager`, `IInteractablePoint`, `MapEntityVisual<T>`, `MobileParty.SetMoveGoToInteractablePoint`, `MobilePartyVisual.AddTentEntityForParty` (`map_icon_siege_camp_tent`) and `MBInformationManager.ShowHint`.
+- For the activity window: `MapScreen.OnFrameTick` (calls `OnMapScreenUpdate` every frame), `MapState.OnMapModeTick` (keeps the campaign ticking whatever layer has focus), `MapScreen.OpenEscapeMenu`, `IsEscapeMenuOpened`, `MapView.OnMainPartyEncounter` and `OnMapConversationStart`, `PlayerEncounter.Current`, `Campaign.CurrentMenuContext`, `ConversationManager.IsConversationInProgress`, `TimeControlModeLock` (the setter is ignored while it is set) and `GetSimplifiedTimeControlMode` (`UnstoppablePlay` runs even while the party is held), `InquiryData` and `InformationManager.IsAnyInquiryActive`.
+
+## What was built
+
+- **Content** (`schemas/Activities.xsd`, `activities/hunt.xml`): an `<Activity>` has phases, risks (starting chance, prestige, renown), chance lines and outcomes by margin. A `<Quarry>` belongs to an activity and a risk and names its trophy type, cultures, terrain and weight. LOA ships the hunt with 4 phases, 3 risks, 10 chance lines, 7 outcomes and 12 quarry, 9 of them tagged `setting="calradia"`.
+- **Events** (`events/hunt.xml`): the quarry choice, 18 dilemmas (trigger `activity`, category `loa:hunt`, each tied to a phase with `activity_phase_is`) and 6 outcome events. Each has an option open to everyone. Options trade chance for gold, secrets, artifacts, relations, morale and time.
+- **Trophies** (`artifacts/trophies.xml`): 8 trophy types (antlers, tusks, horns, bear pelt, wolf pelt, viper skin, aurochs horns, great cat) for the `trophy_rack` slot. They are never random finds or smith stock (`randomFinds="false"`, a new attribute on artifact types).
+- **State** (`ActivityState`): the cooldowns and the outing under way (site, grounds, culture, terrain, quarry offered and taken, phase, dilemmas drawn, progress, the awaited event, outcome, final roll and the results for the conclusion). Saved as lines under `loa_activities`; see `State/SaveIds.md`. No new save type ids.
+- **Service** (`ActivityService`, plain C#, unit tested): finds grounds within `travelDays`, plans (pays the cost, starts the cooldown, sends the party), notices arrival, offers one quarry per risk (culture and terrain first), puts up the dilemmas phase by phase, adds up the chance and rolls the outcome. Riding away, the site lapsing, the switch going off or closing the quarry event without a choice ends the outing.
+- **Map** (`ActivityMapView`, `ActivityMapVM`, `LoaActivityMap.xml`): the planning screen dims the map, stops time and shows the grounds as green markers you can still zoom and drag around. Picking one shows its village, distance, terrain and the cost; Set out confirms.
+- **The site** (`ActivitySitePoint`, `ActivitySiteVisual`, `ActivitySiteVisualManager`): an object on the map built the way a battle site is, a tent with a few of the party's own men and two pack horses. Hovering shows the outing, the grounds, the quarry and the chance; clicking sends the party there. It is not saved: it is rebuilt from the run when the map opens.
+- **The activity window** (`ActivityScreenView`, `ActivityScreenVM`, `LoaActivityScreen.xml`, `LoaActivityEvent.xml`): riding into the site opens a full-screen window the player can't click past. The outing's art, the player and a status line fill it; the foot shows the phase ("Tracking (2 of 5)") and a bar with the chance, whose tooltip breaks it down line by line. Time runs between dilemmas while the party stays held at the site, as when searching a battle site, and stops while a dilemma or the conclusion is up. Each event shows inside the window, above the foot. Esc opens the game's menu. A battle, a conversation, a settlement or menu closes the window, and riding back into the site opens it again. "Call off the outing" asks first, then ends it with nothing back.
+- **The conclusion**: after the final roll and its outcome event the window shows Success or Failure, the outcome's headline, the player, and a list of what the outing gave and took (not the quarry choice or the chance moving, which the foot shows), each good result in green and each loss in red, with a "Return to the map" button that closes the window and ends the run.
+- **Camp**: an Activities section in the Decisions tab with `loa:plan_hunt` (`decisions/activities.xml`), which shows the cost and the cooldown in its tooltip.
+- **Scripts** (`ActivityScripts`): conditions `activity_enabled`, `activity_available`, `activity_active`, `activity_phase_is`, `activity_risk_is`, `activity_quarry_is`, `activity_terrain_is`, `activity_progress_at_least`; effects `start_activity`, `choose_activity_quarry`, `add_activity_progress`, `add_activity_rewards`, `give_activity_trophy`, `end_activity`.
+- **Bonuses**: stat keys `hunt_chance` and `hunting_check`. Each modifier shows as its own line in the chance breakdown under its source name.
+- **Settings**: Mod Options group "Activities": Activities on/off, Hunt on/off, and "Activity dilemmas" (default 5), which stretches the tracking phase.
+- **Console**: `loa.spawn_hunt_site` now arrives at once and opens the window. `loa.activities`, `loa.plan_activity`, `loa.spawn_hunt_site`, `loa.start_hunt`, `loa.hunt_chance`, `loa.end_activity`, `loa.reset_activity_cooldown`.
+- **Docs**: modding guide §4.5 (Activities: the hunt), the new conditions and effects, the stats and `randomFinds`.
+
+## Where the code differs from the design
+
+Posted as a comment on the design doc's Activities section (Quests and story tab), with the reward meter noted for later.
+
+- The site is a 3D object like a battle site, but riding into it opens LOA's own activity window rather than a game menu with a wait option. The window holds the party at the site and lets time run between dilemmas.
+- The reward meter with levels (as CK3's university studiousness) is not built; it is noted for later activities.
+- On the planning map the player picks from marked grounds near villages rather than clicking any patch of terrain.
+- Trophies are artifact types per animal kind, each in three rarities (common, masterwork, famed: `<trophy>_<rarity>`), not one artifact per quarry.
+- The outcome tiers (famed, masterwork, common, near miss, failure, mauled) are events chosen by the margin of the final roll.
+- There is no effect that wounds the player. The mauled outcome wounds troops and lowers morale instead.
+- The grounds' village is the settlement the hunt events see, so settlement conditions read it.
+- Hunt events and the decision point at art that doesn't exist yet and fall back to shared scenes.
+
+## Tests
+
+`ActivityTests` (33 tests: content against the design, enough dilemmas per phase, an open option on every event, saving mid-run, results surviving a save and old saves still loading, the chance lines and limits, outcome margins, quarry picks, planning, a full run from arrival to the conclusion, events waiting for the window, calling the outing off, skipped phases, lapsed and abandoned runs, conditions, effects, bad arguments, every phase named, hunt texts capitalizing the quarry and leaving out the roll, trophies kept out of random finds). `ArtifactTests` and `ArtifactCommissionTests` were updated for the trophy types. 1554 tests pass. XML check: 83 files, 0 errors. `dotnet build -c Release`: 0 warnings, 0 errors. Not yet run in game.
+
+## In-game check
+
+Use a save with a camp built. Open the console with Alt+~.
+
+1. **Settings.** In Mod Options, find the "Activities" group: Activities and Hunt on, Activity dilemmas 5.
+2. **Plan.** Open the camp, Decisions tab. An "Activities" section shows "Plan a Hunt", with the cost (300) in its tooltip. Choose it. The map dims, time stops, and green markers sit near villages within about two days' ride. You can still zoom and drag the map.
+3. **Choose and set out.** Click a marker: its village, distance and terrain show. Press Set out. 300 denars are paid, the planning screen closes and the party rides there. The site is a tent on the map with a few of your men and two pack horses by it. Hovering over it shows the hunt, the grounds and "Click the camp to ride there"; clicking it sends the party there. Esc or Cancel instead closes it with nothing paid.
+4. **Cooldown.** Back in the Decisions tab, "Plan a Hunt" is greyed out, and its tooltip says how many days are left (30).
+5. **Arrive.** Ride into the tent. The activity window opens over the map: "Hunt near <village>" at the top, the art and your character on the right, and at the foot the phase and a bar with the chance. You can't click the map behind it. An event comes up inside the window offering three quarry, one each of low, medium and high risk, fitting the village's culture and the terrain (for example a Sturgian forest: an elk, a wolf, a bear).
+6. **Dilemmas.** Pick one. The event closes, the foot reads "Setting out (1 of 4)" with the chance for that quarry, and the clock runs while the party stays put. Every 2 to 4 hours a hunt dilemma comes up in the window, 5 in all, and time stops while it is up. Their options show what they do in their tooltips. After each, the bar and its number move; hovering the bar lists each chance line. Esc while waiting opens the game's menu; closing it brings back the window.
+7. **Outcome.** After the last dilemma the foot shows the final chance and the roll, and an outcome event comes up. Its text starts with a capital ("A red deer stag lies still") and doesn't mention the roll. Continue it: the window shows Success (green) or Failure (red), the headline, your character, and the list of what the hunt gave and took (trophy, prestige, renown, gold, with losses in red), with no heading above it and no line for the quarry you chose. Press "Return to the map": the window closes and you can ride on. On a success, a trophy appears in the camp's trophy_rack slot (Artifacts tab). On a bad miss against medium or high quarry, some troops are wounded and morale drops.
+8. **Console shortcut.** `loa.reset_activity_cooldown`, then `loa.spawn_hunt_site vlandia`. Close the console: the window opens where you stand and the quarry event offers Vlandian quarry. Close it with `loa.end_activity`; `loa.activities` then says no outing is under way. `loa.spawn_hunt_site`, then `loa.start_hunt loa:hunt_bear` skips the choice. `loa.hunt_chance` lists each line, with any `hunt_chance` bonus under its source's name.
+9. **Ending it early.** In the window, press "Call off the outing" and confirm: the window closes and the outing ends. Start another, get attacked or let a dilemma's wait run into a battle: the window closes for it; afterwards ride well away from the site and the outing ends with a message. Start another and switch Hunt off in Mod Options: it ends, and "Plan a Hunt" leaves the Decisions tab.
+10. **Save and load.** Save partway through the dilemmas, quit, load. `loa.activities` shows the same quarry, phase and progress; ride into the site and the window opens with the dilemmas carrying on. Save on the conclusion page, load, and the same results list shows.
+11. **No camp.** On a save without a camp, nothing about activities appears and the game plays normally.

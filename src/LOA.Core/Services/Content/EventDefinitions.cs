@@ -204,8 +204,8 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{where}: category=\"{category}\" must be a category id, e.g. \"mypack:travel\""));
             }
 
-            var isRandom = trigger != EventTriggers.Followup;
-            if (isRandom && Attr(element, "weight") == null)
+            var isRandom = !EventTriggers.IsNeverRolled(trigger);
+            if ((isRandom || trigger == EventTriggers.Activity) && Attr(element, "weight") == null)
             {
                 issues.Add(new ContentIssue(file, line, $"{where} is a random event, so it needs a weight"));
             }

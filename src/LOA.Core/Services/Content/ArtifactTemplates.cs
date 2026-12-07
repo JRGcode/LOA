@@ -206,6 +206,12 @@ namespace LOA.Services.Content
         public float Value { get; }
         public IReadOnlyList<string> ForgeItems { get; internal init; } = Array.Empty<string>();
 
+        /// <summary>
+        /// False keeps the type out of give_random_artifact's draw and the smith's stock, for types only one system hands out, such as
+        /// hunt trophies. From the XML's <c>randomFinds</c>; true by default.
+        /// </summary>
+        public bool RandomFinds { get; internal init; } = true;
+
         public string Id { get; }
 
         /// <summary>One of <see cref="ArtifactSlots.All"/>.</summary>

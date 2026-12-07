@@ -1,0 +1,500 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The hunt's events (design doc: Activities → The hunt). activities/hunt.xml runs them:
+  - loa:hunt_quarry is the start event at the site: pick one of the three quarry, or call the hunt off.
+  - The dilemmas have trigger="activity" and category="loa:hunt". The hunt draws them by weight, one at a time,
+    and each one's activity_phase_is ShowIf keeps it to its phase: setting_out, tracking, approach or kill.
+    Their options move the chance with add_activity_progress, or trade chance for gold, secrets, artifacts and goodwill.
+    Every dilemma has an option open to every character, with no check and no cost.
+  - The outcome events give the trophy and the quarry's prestige and renown, or the cost of a miss.
+  Text variables: {GROUNDS} is the village; {QUARRY} the chosen quarry; {QUARRY_LOW}, {QUARRY_MEDIUM} and
+  {QUARRY_HIGH} the three on offer, with {CHANCE_LOW} and so on; {CHANCE} the chance now (at the end, the final
+  chance) and {ROLL} the final roll. Write {.^}{QUARRY} where the quarry starts a sentence, so its first letter is a capital. lord_here and notable_here pick the village's lord and headmen.
+-->
+<Events>
+  <Category id="loa:hunt" name="{=loa_event_cat_hunt}The hunt" cooldownDays="0" />
+
+  <!-- The start: choose the quarry. -->
+  <Event figures="player" id="loa:hunt_quarry" trigger="followup" category="loa:hunt" art="LOA/LoaArt/event/hunt_quarry" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
+         title="{=loa_hunt_quarry_title}The Hunting Grounds"
+         text="{=loa_hunt_quarry_text}The grounds near {GROUNDS} are quiet in the early light. By noon your trackers have found the sign of three beasts worth the chase. Bigger game is harder to bring down, but it makes a better story.">
+    <Option id="low" text="{=loa_hunt_quarry_low}Go after {QUARRY_LOW} ({CHANCE_LOW}% to start)."
+            tooltip="{=loa_hunt_quarry_low_tip}The safest quarry. It brings the least fame.">
+      <Effects><Effect type="choose_activity_quarry" value="low" /></Effects>
+    </Option>
+    <Option id="medium" text="{=loa_hunt_quarry_medium}Go after {QUARRY_MEDIUM} ({CHANCE_MEDIUM}% to start)."
+            tooltip="{=loa_hunt_quarry_medium_tip}A dangerous quarry. A bad miss can cost you wounded men.">
+      <Effects><Effect type="choose_activity_quarry" value="medium" /></Effects>
+    </Option>
+    <Option id="high" text="{=loa_hunt_quarry_high}Go after {QUARRY_HIGH} ({CHANCE_HIGH}% to start)." trait="valor" traitXp="20"
+            tooltip="{=loa_hunt_quarry_high_tip}The hardest and most dangerous quarry, and the one people will talk about. A bad miss can cost you wounded men.">
+      <Effects><Effect type="choose_activity_quarry" value="high" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_hunt_quarry_leave}Call off the hunt and ride back to the road."
+            tooltip="{=loa_hunt_quarry_leave_tip}The cost is not refunded, and the hunt still has to wait its cooldown.">
+      <Effects><Effect type="end_activity" /></Effects>
+    </Option>
+  </Event>
+
+  <!-- Setting out -->
+  <Event figures="player" id="loa:hunt_beaters" trigger="activity" category="loa:hunt" weight="10" art="LOA/LoaArt/event/hunt_beaters" fallbackArt="LOA/LoaArt/event/scene/village"
+         title="{=loa_hunt_beaters_title}Beaters for Hire"
+         text="{=loa_hunt_beaters_text}{HEADMAN} walks out from {GROUNDS} with a dozen youths carrying sticks and pot lids. 'They know every thicket around here,' the headman says. 'Fifty denars and they will drive {QUARRY} right to you.'">
+    <ShowIf><Condition type="activity_phase_is" value="setting_out" /></ShowIf>
+    <Scope name="headman" pick="notable_here" />
+    <Option id="hire" text="{=loa_hunt_beaters_hire}Hire the village youths.">
+      <ValidIf><Condition type="gold_at_least" value="50" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-50" />
+        <Effect type="add_activity_progress" value="8" />
+        <Effect type="change_relation" value="3" scope="headman" />
+      </Effects>
+    </Option>
+    <Option id="own" text="{=loa_hunt_beaters_own}Your own men can beat the bushes.">
+      <Effects>
+        <Effect type="add_activity_progress" value="5" />
+        <Effect type="add_modifier" stat="party_morale" value="-2" days="3" source="{=loa_hunt_beaters_own_src}Beating bushes for the captain's hunt" />
+      </Effects>
+    </Option>
+    <Option id="none" text="{=loa_hunt_beaters_none}Thank the headman and go quietly. Too much noise spoils a hunt." />
+  </Event>
+
+  <Event figures="player" id="loa:hunt_rain" trigger="activity" category="loa:hunt" weight="10" art="LOA/LoaArt/event/hunt_rain" fallbackArt="LOA/LoaArt/event/scene/campfire_night"
+         title="{=loa_hunt_rain_title}Rain in the Night"
+         text="{=loa_hunt_rain_text}Rain hammered the tents all night. By morning every track is washed out, but the ground is soft, and anything that moves today will leave a clear print.">
+    <ShowIf><Condition type="activity_phase_is" value="setting_out" /></ShowIf>
+    <Option id="wait" text="{=loa_hunt_rain_wait}Wait a day and let fresh tracks form.">
+      <ValidIf><Condition type="provisions_at_least" value="3" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-3" />
+        <Effect type="add_activity_progress" value="6" />
+      </Effects>
+    </Option>
+    <Option id="read" text="{=loa_hunt_rain_read}Read the mud yourself."
+            resultText="{=loa_hunt_rain_read_win}A fresh print, deep and sharp-edged. You are on its trail before the camp has finished breakfast."
+            failText="{=loa_hunt_rain_read_fail}You follow a trail half the morning before you realise it belongs to a farmer's cow.">
+      <Check skill="Scouting" difficulty="70" bonusStat="hunting_check" />
+      <Effects><Effect type="add_activity_progress" value="10" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-5" /></OnFailure>
+    </Option>
+    <Option id="ride" text="{=loa_hunt_rain_ride}Ride out anyway. Wet boots never stopped a hunter.">
+      <Effects><Effect type="add_skill_xp" skill="Riding" value="200" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_hounds" trigger="activity" category="loa:hunt" weight="10" art="LOA/LoaArt/event/hunt_hounds" fallbackArt="LOA/LoaArt/event/scene/village"
+         title="{=loa_hunt_hounds_title}The Houndsman"
+         text="{=loa_hunt_hounds_text}An old houndsman from {GROUNDS} watches your company ride past, a pack of lean hounds lying around his feet. 'Those beasts don't follow strangers,' he says. 'But they follow me, and I follow coin.'">
+    <ShowIf><Condition type="activity_phase_is" value="setting_out" /></ShowIf>
+    <Option id="rent" text="{=loa_hunt_hounds_rent}Pay for the houndsman and his pack.">
+      <ValidIf><Condition type="gold_at_least" value="80" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-80" />
+        <Effect type="add_activity_progress" value="10" />
+      </Effects>
+    </Option>
+    <Option id="talk" text="{=loa_hunt_hounds_talk}Talk him into coming along for the sport of it."
+            resultText="{=loa_hunt_hounds_talk_win}He laughs, whistles up the pack and falls in beside your horse."
+            failText="{=loa_hunt_hounds_talk_fail}'Sport doesn't feed hounds,' he says, and goes back to his porch.">
+      <Check skill="Charm" difficulty="60" />
+      <Effects><Effect type="add_activity_progress" value="10" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_hunt_hounds_leave}Ride on without him." />
+  </Event>
+
+  <Event figures="player" id="loa:hunt_poacher" trigger="activity" category="loa:hunt" weight="8" art="LOA/LoaArt/event/hunt_poacher" fallbackArt="LOA/LoaArt/event/scene/road"
+         title="{=loa_hunt_poacher_title}The Poacher"
+         text="{=loa_hunt_poacher_text}A man with a sack and a guilty look steps out of the trees. He knows every trail around {GROUNDS}, he says, because he has been taking game from them for years. He will lead you to {QUARRY} if you forget you ever saw him.">
+    <ShowIf><Condition type="activity_phase_is" value="setting_out" /></ShowIf>
+    <Option id="hire" text="{=loa_hunt_poacher_hire}Let him lead. A good guide is a good guide." trait="-honor" traitXp="20">
+      <Effects><Effect type="add_activity_progress" value="10" /></Effects>
+    </Option>
+    <Option id="report" text="{=loa_hunt_poacher_report}Take him to the village and let the headman judge him." trait="honor" traitXp="20">
+      <ShowIf><Condition type="men_at_least" value="5" /></ShowIf>
+      <Effects><Effect type="add_prestige" value="3" /></Effects>
+    </Option>
+    <Option id="send" text="{=loa_hunt_poacher_send}Send him on his way." trait="mercy" traitXp="10" />
+  </Event>
+
+  <!-- Tracking -->
+  <Event figures="player" id="loa:hunt_two_trails" trigger="activity" category="loa:hunt" weight="10" art="LOA/LoaArt/event/hunt_two_trails" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
+         title="{=loa_hunt_two_trails_title}Two Trails"
+         text="{=loa_hunt_two_trails_text}The trail of {QUARRY} splits at a fallen oak. One line of prints runs downhill toward water; the other climbs into thick brush, fresher but harder to follow.">
+    <ShowIf><Condition type="activity_phase_is" value="tracking" /></ShowIf>
+    <Option id="brush" text="{=loa_hunt_two_trails_brush}Take the fresh trail into the brush."
+            resultText="{=loa_hunt_two_trails_brush_win}Broken twigs, a tuft of hair on a thorn. You are close."
+            failText="{=loa_hunt_two_trails_brush_fail}The brush swallows the trail. You lose an hour finding your way out.">
+      <Check skill="Scouting" difficulty="75" bonusStat="hunting_check" />
+      <Effects><Effect type="add_activity_progress" value="12" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-6" /></OnFailure>
+    </Option>
+    <Option id="water" text="{=loa_hunt_two_trails_water}Follow the trail down to the water. Everything drinks sooner or later.">
+      <Effects><Effect type="add_activity_progress" value="4" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_shrine" trigger="activity" category="loa:hunt" weight="8" art="LOA/LoaArt/event/hunt_shrine" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_hunt_shrine_title}The Hunters' Shrine"
+         text="{=loa_hunt_shrine_text}Deep in the woods you find a little shrine of stacked stones. Coins, arrowheads and bits of antler have been left there by hunters before you, asking the woods for luck.">
+    <ShowIf><Condition type="activity_phase_is" value="tracking" /></ShowIf>
+    <Option id="take" text="{=loa_hunt_shrine_take}Empty the shrine. The woods have no use for coin." trait="-honor" traitXp="10">
+      <Effects>
+        <Effect type="add_gold" value="90" />
+        <Effect type="add_activity_progress" value="-6" />
+        <Effect type="add_modifier" stat="party_morale" value="-2" days="5" source="{=loa_hunt_shrine_take_src}The captain robbed a hunters' shrine" />
+      </Effects>
+    </Option>
+    <Option id="offer" text="{=loa_hunt_shrine_offer}Leave a few coins of your own and ask for luck.">
+      <ValidIf><Condition type="gold_at_least" value="30" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-30" />
+        <Effect type="add_activity_progress" value="5" />
+      </Effects>
+    </Option>
+    <Option id="pass" text="{=loa_hunt_shrine_pass}Nod to the stones and walk on." />
+  </Event>
+
+  <Event figures="player" id="loa:hunt_preserve" trigger="activity" category="loa:hunt" weight="8" art="LOA/LoaArt/event/hunt_preserve" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
+         title="{=loa_hunt_preserve_title}The Lord's Preserve"
+         text="{=loa_hunt_preserve_text}The trail crosses a line of boundary stones into {LORD}'s private preserve. A gamekeeper sits on the wall, chewing a grass stem, watching you decide.">
+    <ShowIf><Condition type="activity_phase_is" value="tracking" /></ShowIf>
+    <Scope name="lord" pick="lord_here" />
+    <Option id="cross" text="{=loa_hunt_preserve_cross}Cross the boundary. The beast doesn't care whose land it is.">
+      <Effects>
+        <Effect type="add_activity_progress" value="10" />
+        <Effect type="change_relation" value="-5" scope="lord" />
+      </Effects>
+    </Option>
+    <Option id="bribe" text="{=loa_hunt_preserve_bribe}Pay the gamekeeper to look away, and to tell you what his master gets up to."
+            tooltip="{=loa_hunt_preserve_bribe_tip}Gamekeepers hear everything the lord's guests say after a long day's hunting.">
+      <ValidIf><Condition type="gold_at_least" value="120" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-120" />
+        <Effect type="add_activity_progress" value="5" />
+        <Effect type="reveal_secret" scope="lord" />
+      </Effects>
+    </Option>
+    <Option id="turn" text="{=loa_hunt_preserve_turn}Turn back at the stones and look for the trail elsewhere." trait="honor" traitXp="10">
+      <Effects>
+        <Effect type="add_activity_progress" value="-4" />
+        <Effect type="change_relation" value="3" scope="lord" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_glint" trigger="activity" category="loa:hunt" weight="5" art="LOA/LoaArt/event/hunt_glint" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_hunt_glint_title}A Glint in the Ruins"
+         text="{=loa_hunt_glint_text}The trail of {QUARRY} runs past an old ruin. Something catches the light among the fallen stones. Digging it out would cost the rest of the afternoon, and the trail will go cold.">
+    <ShowIf><Condition type="activity_phase_is" value="tracking" /></ShowIf>
+    <Option id="dig" text="{=loa_hunt_glint_dig}Dig it out. The beast can wait.">
+      <Effects>
+        <Effect type="give_random_artifact" />
+        <Effect type="add_activity_progress" value="-12" />
+      </Effects>
+    </Option>
+    <Option id="mark" text="{=loa_hunt_glint_mark}Keep to the trail. Whatever it is has waited this long."
+            tooltip="{=loa_hunt_glint_mark_tip}No cost and no gain.">
+      <Effects><Effect type="add_skill_xp" skill="Scouting" value="150" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_stream" trigger="activity" category="loa:hunt" weight="10" art="LOA/LoaArt/event/hunt_stream" fallbackArt="LOA/LoaArt/event/scene/river_ford"
+         title="{=loa_hunt_stream_title}Lost at the Stream"
+         text="{=loa_hunt_stream_text}The prints of {QUARRY} end at the edge of a fast stream. On the far bank there is nothing but stones and moss.">
+    <ShowIf><Condition type="activity_phase_is" value="tracking" /></ShowIf>
+    <Option id="cast" text="{=loa_hunt_stream_cast}Work both banks for where it climbed out."
+            resultText="{=loa_hunt_stream_cast_win}A scrape on a wet stone, a hundred paces upstream. You have it again."
+            failText="{=loa_hunt_stream_cast_fail}By the time you pick up the trail, it is hours old.">
+      <Check skill="Scouting" difficulty="80" bonusStat="hunting_check" />
+      <Effects><Effect type="add_activity_progress" value="12" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-5" /></OnFailure>
+    </Option>
+    <Option id="spread" text="{=loa_hunt_stream_spread}Spread the men out along the water.">
+      <ShowIf><Condition type="men_at_least" value="10" /></ShowIf>
+      <Effects><Effect type="add_activity_progress" value="5" /></Effects>
+    </Option>
+    <Option id="slow" text="{=loa_hunt_stream_slow}Take it slowly and search the far bank yourself.">
+      <Effects><Effect type="add_activity_progress" value="2" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_rivals" trigger="activity" category="loa:hunt" weight="8" art="LOA/LoaArt/event/hunt_rivals" fallbackArt="LOA/LoaArt/event/scene/road"
+         title="{=loa_hunt_rivals_title}Another Hunting Party"
+         text="{=loa_hunt_rivals_text}Horns sound through the trees. A party of young nobles in bright cloaks is on the same trail, and they have just seen your company.">
+    <ShowIf><Condition type="activity_phase_is" value="tracking" /></ShowIf>
+    <Option id="race" text="{=loa_hunt_rivals_race}Race them to it."
+            resultText="{=loa_hunt_rivals_race_win}You leave them tangled in a thicket, shouting at their horses."
+            failText="{=loa_hunt_rivals_race_fail}Their horses are fresher. By the time you catch up, they have scared the beast halfway across the valley.">
+      <Check skill="Riding" difficulty="70" />
+      <Effects><Effect type="add_activity_progress" value="12" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-8" /></OnFailure>
+    </Option>
+    <Option id="talk" text="{=loa_hunt_rivals_talk}Ride over and trade news. A hunt is no reason to make enemies.">
+      <Effects>
+        <Effect type="add_skill_xp" skill="Charm" value="300" />
+        <Effect type="add_activity_progress" value="-3" />
+      </Effects>
+    </Option>
+    <Option id="warn" text="{=loa_hunt_rivals_warn}Send them a curt message: this beast is taken." trait="valor" traitXp="10">
+      <ShowIf><Condition type="men_at_least" value="20" /></ShowIf>
+      <Effects><Effect type="add_activity_progress" value="6" /></Effects>
+    </Option>
+    <Option id="let" text="{=loa_hunt_rivals_let}Let them go ahead and follow at a distance." />
+  </Event>
+
+  <!-- The approach -->
+  <Event figures="player" id="loa:hunt_wind" trigger="activity" category="loa:hunt" weight="10" art="LOA/LoaArt/event/hunt_wind" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
+         title="{=loa_hunt_wind_title}The Wind Turns"
+         text="{=loa_hunt_wind_text}You can see {QUARRY} at last, grazing at the far end of a clearing. Then the wind shifts and blows straight from your back toward it.">
+    <ShowIf><Condition type="activity_phase_is" value="approach" /></ShowIf>
+    <Option id="circle" text="{=loa_hunt_wind_circle}Circle round to come at it from downwind."
+            resultText="{=loa_hunt_wind_circle_win}It never lifts its head. You are well within range."
+            failText="{=loa_hunt_wind_circle_fail}A twig cracks under your boot. It bolts into the trees, and you start again.">
+      <Check skill="Scouting" difficulty="75" bonusStat="hunting_check" />
+      <Effects><Effect type="add_activity_progress" value="10" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-6" /></OnFailure>
+    </Option>
+    <Option id="rush" text="{=loa_hunt_wind_rush}Rush it before it catches your scent." trait="valor" traitXp="10">
+      <Effects><Effect type="add_activity_progress" value="4" /></Effects>
+    </Option>
+    <Option id="wait" text="{=loa_hunt_wind_wait}Lie still and wait for the wind to change back.">
+      <Effects><Effect type="add_activity_progress" value="2" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_bad_ground" trigger="activity" category="loa:hunt" weight="10" art="LOA/LoaArt/event/hunt_bad_ground" fallbackArt="LOA/LoaArt/event/scene/road_danger"
+         title="{=loa_hunt_bad_ground_title}Bad Ground"
+         text="{=loa_hunt_bad_ground_text}Between you and {QUARRY} lies a stretch of bog, thorn and broken stone. A horse could cross it quickly, or break a leg in the trying.">
+    <ShowIf><Condition type="activity_phase_is" value="approach" /></ShowIf>
+    <Option id="ride" text="{=loa_hunt_bad_ground_ride}Ride straight through."
+            resultText="{=loa_hunt_bad_ground_ride_win}Your horse picks its way through as if it were a paved road."
+            failText="{=loa_hunt_bad_ground_ride_fail}Two horses go down in the bog. The riders limp back, bruised and swearing.">
+      <Check skill="Riding" difficulty="80" />
+      <Effects><Effect type="add_activity_progress" value="10" /></Effects>
+      <OnFailure>
+        <Effect type="add_activity_progress" value="-5" />
+        <Effect type="wound_troops" share="0.02" />
+      </OnFailure>
+    </Option>
+    <Option id="walk" text="{=loa_hunt_bad_ground_walk}Leave the horses and go on foot.">
+      <Effects>
+        <Effect type="add_activity_progress" value="3" />
+        <Effect type="add_skill_xp" skill="Athletics" value="200" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_young" trigger="activity" category="loa:hunt" weight="8" art="LOA/LoaArt/event/hunt_young" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
+         title="{=loa_hunt_young_title}Not Alone"
+         text="{=loa_hunt_young_text}As you creep closer you see that {QUARRY} is not alone. Young ones stumble about at its side.">
+    <ShowIf><Condition type="activity_phase_is" value="approach" /></ShowIf>
+    <Option id="strike" text="{=loa_hunt_young_strike}Strike now. You may not get this close again." trait="-mercy" traitXp="20">
+      <Effects><Effect type="add_activity_progress" value="8" /></Effects>
+    </Option>
+    <Option id="wait" text="{=loa_hunt_young_wait}Wait until the young ones wander off, however long it takes." trait="mercy" traitXp="20">
+      <Effects><Effect type="add_activity_progress" value="-4" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_blind" trigger="activity" category="loa:hunt" weight="10" art="LOA/LoaArt/event/hunt_blind" fallbackArt="LOA/LoaArt/event/scene/village"
+         title="{=loa_hunt_blind_title}The Old Blind"
+         text="{=loa_hunt_blind_text}A woodcutter from {GROUNDS} says there is an old hunting blind on the ridge, right above the place {QUARRY} comes to feed. It belongs to her brother, who does not like sharing it.">
+    <ShowIf><Condition type="activity_phase_is" value="approach" /></ShowIf>
+    <Option id="pay" text="{=loa_hunt_blind_pay}Pay the brother for a day in his blind.">
+      <ValidIf><Condition type="gold_at_least" value="60" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-60" />
+        <Effect type="add_activity_progress" value="8" />
+      </Effects>
+    </Option>
+    <Option id="build" text="{=loa_hunt_blind_build}Have your men build a blind of your own."
+            resultText="{=loa_hunt_blind_build_win}By evening you have a fine blind of cut branches, better than the brother's."
+            failText="{=loa_hunt_blind_build_fail}The blind collapses in the night. The noise carries for a mile.">
+      <Check skill="Engineering" difficulty="50" />
+      <Effects><Effect type="add_activity_progress" value="8" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-3" /></OnFailure>
+    </Option>
+    <Option id="none" text="{=loa_hunt_blind_none}You don't need a blind." />
+  </Event>
+
+  <!-- The kill -->
+  <Event figures="player" id="loa:hunt_clear_shot" trigger="activity" category="loa:hunt" weight="10" art="LOA/LoaArt/event/hunt_clear_shot" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
+         title="{=loa_hunt_clear_shot_title}The Clear Shot"
+         text="{=loa_hunt_clear_shot_text}{.^}{QUARRY} steps into the open, broadside, forty paces off. It hasn't seen you. You have this one moment.">
+    <ShowIf><Condition type="activity_phase_is" value="kill" /></ShowIf>
+    <Option id="bow" text="{=loa_hunt_clear_shot_bow}Draw and loose."
+            resultText="{=loa_hunt_clear_shot_bow_win}The arrow strikes exactly where you aimed."
+            failText="{=loa_hunt_clear_shot_bow_fail}The arrow hisses past its shoulder. It is gone in two bounds.">
+      <Check skill="Bow" difficulty="90" bonusStat="hunting_check" />
+      <Effects><Effect type="add_activity_progress" value="15" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-10" /></OnFailure>
+    </Option>
+    <Option id="throw" text="{=loa_hunt_clear_shot_throw}Rise and throw your spear."
+            resultText="{=loa_hunt_clear_shot_throw_win}The spear flies true and the beast staggers."
+            failText="{=loa_hunt_clear_shot_throw_fail}The spear falls short. It is gone in two bounds.">
+      <Check skill="Throwing" difficulty="90" bonusStat="hunting_check" />
+      <Effects><Effect type="add_activity_progress" value="15" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-10" /></OnFailure>
+    </Option>
+    <Option id="wait" text="{=loa_hunt_clear_shot_wait}Wait for it to come closer.">
+      <Effects><Effect type="add_activity_progress" value="4" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_charge" trigger="activity" category="loa:hunt" weight="12" art="LOA/LoaArt/event/hunt_charge" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
+         title="{=loa_hunt_charge_title}It Charges"
+         text="{=loa_hunt_charge_text}{.^}{QUARRY} has had enough of being chased. It turns and comes straight at you, and the men around you scatter.">
+    <ShowIf>
+      <Condition type="activity_phase_is" value="kill" />
+      <Condition type="activity_risk_is" value="medium high" />
+    </ShowIf>
+    <Option id="stand" text="{=loa_hunt_charge_stand}Set your spear and stand your ground." trait="valor" traitXp="30"
+            resultText="{=loa_hunt_charge_stand_win}It runs onto the spear. The shaft bends but holds."
+            failText="{=loa_hunt_charge_stand_fail}The shaft snaps. You throw yourself aside, and the beast crashes off into the trees.">
+      <Check skill="Polearm" difficulty="85" bonusStat="hunting_check" />
+      <Effects><Effect type="add_activity_progress" value="15" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-10" /></OnFailure>
+    </Option>
+    <Option id="men" text="{=loa_hunt_charge_men}Shout for the men to bring it down with their spears.">
+      <ShowIf><Condition type="men_at_least" value="10" /></ShowIf>
+      <Effects>
+        <Effect type="add_activity_progress" value="8" />
+        <Effect type="wound_troops" share="0.03" />
+      </Effects>
+    </Option>
+    <Option id="dodge" text="{=loa_hunt_charge_dodge}Get out of its way." trait="-valor" traitXp="10">
+      <Effects><Effect type="add_activity_progress" value="-5" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_dusk" trigger="activity" category="loa:hunt" weight="10" art="LOA/LoaArt/event/hunt_dusk" fallbackArt="LOA/LoaArt/event/scene/campfire_night"
+         title="{=loa_hunt_dusk_title}Last Light"
+         text="{=loa_hunt_dusk_text}You have {QUARRY} cornered in a gully, but the sun is going down. In an hour you won't see your own hand.">
+    <ShowIf><Condition type="activity_phase_is" value="kill" /></ShowIf>
+    <Option id="press" text="{=loa_hunt_dusk_press}Light torches and go in now." trait="valor" traitXp="10">
+      <Effects>
+        <Effect type="add_activity_progress" value="6" />
+        <Effect type="add_modifier" stat="party_morale" value="-1" days="2" source="{=loa_hunt_dusk_press_src}Hunting in the dark" />
+      </Effects>
+    </Option>
+    <Option id="camp" text="{=loa_hunt_dusk_camp}Post watchers on the gully mouth and finish it at dawn.">
+      <ValidIf><Condition type="provisions_at_least" value="2" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-2" />
+        <Effect type="add_activity_progress" value="5" />
+      </Effects>
+    </Option>
+    <Option id="hope" text="{=loa_hunt_dusk_hope}Wait where you are and hope it is still there in the morning." />
+  </Event>
+
+  <Event figures="player" id="loa:hunt_watchers" trigger="activity" category="loa:hunt" weight="8" art="LOA/LoaArt/event/hunt_watchers" fallbackArt="LOA/LoaArt/event/scene/village"
+         title="{=loa_hunt_watchers_title}The Village Watches"
+         text="{=loa_hunt_watchers_text}Word has spread in {GROUNDS}. Half the village has come out to the field's edge to watch you finish {QUARRY}, and {HEADMAN}'s son is begging to carry a spear.">
+    <ShowIf><Condition type="activity_phase_is" value="kill" /></ShowIf>
+    <Scope name="headman" pick="notable_here" />
+    <Option id="show" text="{=loa_hunt_watchers_show}Give them something to talk about. Ride in at the gallop."
+            resultText="{=loa_hunt_watchers_show_win}The cheer from the field's edge carries all the way back to {GROUNDS}."
+            failText="{=loa_hunt_watchers_show_fail}Your horse shies and you nearly come off in front of everyone. The laughter carries too.">
+      <Check skill="Riding" difficulty="85" />
+      <Effects>
+        <Effect type="add_activity_progress" value="8" />
+        <Effect type="add_prestige" value="5" />
+      </Effects>
+      <OnFailure>
+        <Effect type="add_activity_progress" value="-8" />
+        <Effect type="add_prestige" value="-3" />
+      </OnFailure>
+    </Option>
+    <Option id="son" text="{=loa_hunt_watchers_son}Let the boy carry a spear beside you." trait="generosity" traitXp="20">
+      <Effects>
+        <Effect type="add_activity_progress" value="-5" />
+        <Effect type="change_relation" value="10" scope="headman" />
+      </Effects>
+    </Option>
+    <Option id="back" text="{=loa_hunt_watchers_back}Have the men keep the crowd back and get on with it.">
+      <Effects><Effect type="add_activity_progress" value="3" /></Effects>
+    </Option>
+  </Event>
+
+  <!-- Outcomes: the final roll picks one. -->
+  <Event figures="player" id="loa:hunt_end_famed" trigger="followup" category="loa:hunt" art="LOA/LoaArt/event/hunt_end_famed" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
+         title="{=loa_hunt_end_famed_title}A Kill to Remember"
+         text="{=loa_hunt_end_famed_text}{.^}{QUARRY} lies still, and it is a giant of its kind. Your men cannot stop talking about it, and by the time you reach {GROUNDS} the story has already grown in the telling.">
+    <Option id="take" text="{=loa_hunt_end_famed_take}Have the trophy prepared for the camp.">
+      <Effects>
+        <Effect type="give_activity_trophy" value="famed" />
+        <Effect type="add_activity_rewards" share="2" />
+      </Effects>
+    </Option>
+    <Option id="feast" text="{=loa_hunt_end_famed_feast}Keep the trophy and roast the rest for the whole company." trait="generosity" traitXp="20">
+      <ValidIf><Condition type="gold_at_least" value="150" /></ValidIf>
+      <Effects>
+        <Effect type="give_activity_trophy" value="famed" />
+        <Effect type="add_activity_rewards" share="2" />
+        <Effect type="add_gold" value="-150" />
+        <Effect type="add_modifier" stat="party_morale" value="8" days="7" source="{=loa_hunt_feast_src}The hunt feast" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_end_masterwork" trigger="followup" category="loa:hunt" art="LOA/LoaArt/event/hunt_end_masterwork" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
+         title="{=loa_hunt_end_masterwork_title}A Fine Kill"
+         text="{=loa_hunt_end_masterwork_text}{.^}{QUARRY} is down: a fine beast, taken cleanly. The huntsmen of {GROUNDS} will be talking about this one for a while.">
+    <Option id="take" text="{=loa_hunt_end_masterwork_take}Have the trophy prepared for the camp.">
+      <Effects>
+        <Effect type="give_activity_trophy" value="masterwork" />
+        <Effect type="add_activity_rewards" share="1.5" />
+      </Effects>
+    </Option>
+    <Option id="feast" text="{=loa_hunt_end_masterwork_feast}Keep the trophy and roast the rest for the whole company." trait="generosity" traitXp="20">
+      <ValidIf><Condition type="gold_at_least" value="100" /></ValidIf>
+      <Effects>
+        <Effect type="give_activity_trophy" value="masterwork" />
+        <Effect type="add_activity_rewards" share="1.5" />
+        <Effect type="add_gold" value="-100" />
+        <Effect type="add_modifier" stat="party_morale" value="6" days="5" source="{=loa_hunt_feast_src}The hunt feast" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_end_common" trigger="followup" category="loa:hunt" art="LOA/LoaArt/event/hunt_end_common" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
+         title="{=loa_hunt_end_common_title}The Kill"
+         text="{=loa_hunt_end_common_text}It took longer than you hoped, but {QUARRY} is down. It is not the biggest you have seen, and it will still look good in camp.">
+    <Option id="take" text="{=loa_hunt_end_common_take}Have the trophy prepared and ride back.">
+      <Effects>
+        <Effect type="give_activity_trophy" value="common" />
+        <Effect type="add_activity_rewards" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_end_near_miss" trigger="followup" category="loa:hunt" art="LOA/LoaArt/event/hunt_end_near_miss" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
+         title="{=loa_hunt_end_near_miss_title}So Close"
+         text="{=loa_hunt_end_near_miss_text}You had {QUARRY} in reach, and then it was gone. Still, people saw how close you came, and you learned a great deal about these woods.">
+    <Option id="next" text="{=loa_hunt_end_near_miss_next}Next time.">
+      <Effects>
+        <Effect type="add_activity_rewards" share="0.25" />
+        <Effect type="add_skill_xp" skill="Scouting" value="400" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_end_failure" trigger="followup" category="loa:hunt" art="LOA/LoaArt/event/hunt_end_failure" fallbackArt="LOA/LoaArt/event/scene/road"
+         title="{=loa_hunt_end_failure_title}Empty-Handed"
+         text="{=loa_hunt_end_failure_text}{.^}{QUARRY} got away clean. The company rides back from {GROUNDS} with nothing to show but mud and saddle sores.">
+    <Option id="back" text="{=loa_hunt_end_failure_back}Back to the road.">
+      <Effects><Effect type="add_skill_xp" skill="Scouting" value="200" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:hunt_end_mauled" trigger="followup" category="loa:hunt" art="LOA/LoaArt/event/hunt_end_mauled" fallbackArt="LOA/LoaArt/event/scene/sickroom"
+         title="{=loa_hunt_end_mauled_title}Mauled"
+         text="{=loa_hunt_end_mauled_text}{.^}{QUARRY} turned on the hunters. When it finally broke away into the trees, it left men bleeding in the grass behind it.">
+    <Option id="carry" text="{=loa_hunt_end_mauled_carry}Carry the wounded back to camp.">
+      <Effects>
+        <Effect type="wound_troops" share="0.06" />
+        <Effect type="add_modifier" stat="party_morale" value="-4" days="5" source="{=loa_hunt_mauled_src}A hunt gone wrong" />
+      </Effects>
+    </Option>
+  </Event>
+</Events>

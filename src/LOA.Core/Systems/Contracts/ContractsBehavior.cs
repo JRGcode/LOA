@@ -37,10 +37,12 @@ namespace LOA.Systems.Contracts
         private List<string> _savedLines = new List<string>();
         private string? _prisonBreakEscape;
         private string? _villaLaunchContract;
+        private CharacterObject? _villaCaptive;
         private bool _wasRunning = true;
 
         public override void RegisterEvents()
         {
+            CampaignEvents.TickEvent.AddNonSerializedListener(this, OnCampaignTick);
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.OnAfterSessionLaunchedEvent.AddNonSerializedListener(this, OnAfterSessionLaunched);
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
@@ -117,13 +119,15 @@ namespace LOA.Systems.Contracts
         internal void ConfigureVillaMission(Mission mission)
         {
             var id = _villaLaunchContract;
-            if (id == null)
+            var captive = _villaCaptive;
+            if (id == null || captive == null)
             {
                 return;
             }
 
             _villaLaunchContract = null;
-            if (!HostageVillaMission.Attach(mission, won =>
+            _villaCaptive = null;
+            if (!HostageVillaMission.Attach(mission, captive, won =>
             {
                 try
                 {
@@ -162,15 +166,18 @@ namespace LOA.Systems.Contracts
             {
                 var village = Settlement.CurrentSettlement;
                 var contract = village == null ? null : LoaServices.Contracts.VillageRescueAt(village.StringId);
-                if (contract != null && HostageVillaMission.Available)
+                var captive = village?.Culture?.Villager ?? village?.Culture?.BasicTroop;
+                if (contract != null && captive != null && HostageVillaMission.Available)
                 {
                     _villaLaunchContract = contract.Id;
+                    _villaCaptive = captive;
                     HostageVillaMission.Open();
                 }
             }
             catch (Exception ex)
             {
                 _villaLaunchContract = null;
+                _villaCaptive = null;
                 LoaLog.Error(ContractService.SystemName, "Could not launch the villa rescue", ex);
             }
         }
@@ -258,13 +265,19 @@ namespace LOA.Systems.Contracts
             {
                 var mapEvent = raidEvent?.MapEvent;
                 var village = raidEvent?.MapEventSettlement;
-                if (mapEvent == null || village == null || !mapEvent.IsPlayerMapEvent || !village.IsVillage || mapEvent.PlayerSide != winnerSide
-                    || village.SettlementHitPoints > 0f || village.MapFaction == null || !Running)
+                if (mapEvent == null || village == null || !village.IsVillage || village.SettlementHitPoints > 0.00001f || !Running)
                 {
                     return;
                 }
 
-                LoaServices.Contracts.OnWarDeed(Services.Content.WarGoal.RaidVillages, village.MapFaction.StringId);
+                var service = LoaServices.Contracts;
+                service.OnContractVillageLooted(village.StringId, raidEvent?.AttackerSide.LeaderParty?.MobileParty?.StringId);
+                if (!mapEvent.IsPlayerMapEvent || mapEvent.PlayerSide != winnerSide || village.MapFaction == null)
+                {
+                    return;
+                }
+
+                service.OnWarDeed(Services.Content.WarGoal.RaidVillages, village.MapFaction.StringId);
             }
             catch (Exception ex)
             {
@@ -449,6 +462,23 @@ namespace LOA.Systems.Contracts
             }
         }
 
+        private void OnCampaignTick(float dt)
+        {
+            if (!LoaServices.IsReady)
+            {
+                return;
+            }
+
+            try
+            {
+                ScholarReceiptWindow.Offer();
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to show the scholar reward", ex);
+            }
+        }
+
         private void OnPursuitTick()
         {
             try
@@ -547,6 +577,7 @@ namespace LOA.Systems.Contracts
                 var color = end.Outcome == ContractOutcome.Succeeded ? Colors.Green : end.Outcome == ContractOutcome.Failed ? Colors.Red : Colors.White;
                 var template = LoaServices.Contracts.Template(end.Contract.TemplateId);
                 InformationManager.DisplayMessage(new InformationMessage(ContractTexts.Ended(end, template).ToString(), color));
+                ScholarReceiptWindow.Offer();
             }
             catch (Exception ex)
             {
