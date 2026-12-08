@@ -63,7 +63,7 @@ namespace LOA.Adapters
             return reason.Length == 0;
         }
 
-        public IReadOnlyList<ActivityGround> FindGrounds(float travelDays)
+        public IReadOnlyList<ActivityGround> FindGrounds(float travelDays, IReadOnlyCollection<string> venues)
         {
             var party = MobileParty.MainParty;
             if (Campaign.Current == null || party == null || !party.IsActive || !(PlayerPosition is MapPoint from))
@@ -78,29 +78,55 @@ namespace LOA.Adapters
             {
                 try
                 {
-                    if (settlement == null || !settlement.IsVillage || settlement.Village == null
-                        || settlement.Village.VillageState != Village.VillageStates.Normal || settlement.IsRaided || settlement.IsUnderRaid)
+                    var venue = VenueOf(settlement);
+                    if (venue == null || !venues.Contains(venue))
                     {
                         continue;
                     }
 
-                    var village = ToPoint(settlement.Position);
-                    var days = from.DistanceTo(village) * RouteFactor / perDay;
-                    if (days * perDay > reach || !(PlaceSite(village, from) is MapPoint site))
+                    var place = ToPoint(settlement.Position);
+                    var days = from.DistanceTo(place) * RouteFactor / perDay;
+                    if (days * perDay > reach || !(PlaceSite(place, from) is MapPoint site))
                     {
                         continue;
                     }
 
                     grounds.Add(new ActivityGround(settlement.StringId, settlement.Name?.ToString() ?? settlement.StringId,
-                        settlement.Culture?.StringId ?? string.Empty, site, TerrainAt(site), days));
+                        settlement.Culture?.StringId ?? string.Empty, site, TerrainAt(site), days, venue));
                 }
                 catch (Exception ex)
                 {
-                    LoaLog.Warn(ActivityService.SystemName, $"Skipped {settlement?.StringId} as hunting grounds: {ex.Message}");
+                    LoaLog.Warn(ActivityService.SystemName, $"Skipped {settlement?.StringId} as activity grounds: {ex.Message}");
                 }
             }
 
             return grounds;
+        }
+
+        /// <summary>
+        /// The venue a settlement can host an activity as: a village that is not raided or looted, or a town or castle
+        /// not under siege. Null for anything else, such as a hideout or a settlement in trouble.
+        /// </summary>
+        private static string? VenueOf(Settlement? settlement)
+        {
+            if (settlement == null)
+            {
+                return null;
+            }
+
+            if (settlement.IsVillage)
+            {
+                return settlement.Village.VillageState == Village.VillageStates.Normal && !settlement.IsRaided && !settlement.IsUnderRaid
+                    ? ActivityVenues.Village
+                    : null;
+            }
+
+            if (settlement.IsUnderSiege)
+            {
+                return null;
+            }
+
+            return settlement.IsTown ? ActivityVenues.Town : settlement.IsCastle ? ActivityVenues.Castle : null;
         }
 
         public void HoldParty()
@@ -200,9 +226,9 @@ namespace LOA.Adapters
 
         /// <summary>
         /// Lines that are not rewards, so the conclusion page leaves them out: the chance moving (add_activity_progress)
-        /// shows in the window's footer, and the quarry choice (choose_activity_quarry) only says what was at stake.
+        /// shows in the window's footer, and the pursuit choice (choose_activity_pursuit) only says what was at stake.
         /// </summary>
-        private static readonly string[] NotResults = { "{=loa_fx_activity_progress}", "{=loa_fx_choose_quarry" };
+        private static readonly string[] NotResults = { "{=loa_fx_activity_progress}", "{=loa_fx_choose_pursuit" };
 
         public bool IsWindowOpen => ActivityScreenView.IsOpen;
 

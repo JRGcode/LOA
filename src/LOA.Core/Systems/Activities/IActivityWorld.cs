@@ -6,10 +6,10 @@ using LOA.Systems.Events;
 
 namespace LOA.Systems.Activities
 {
-    /// <summary>A place an activity can be held: a site on open ground near a village.</summary>
+    /// <summary>A place an activity can be held: a site on open ground near a settlement of the activity's venue.</summary>
     public sealed class ActivityGround
     {
-        public ActivityGround(string settlementId, string name, string cultureId, MapPoint site, string terrain, float days)
+        public ActivityGround(string settlementId, string name, string cultureId, MapPoint site, string terrain, float days, string venue = ActivityVenues.Village)
         {
             SettlementId = settlementId;
             Name = name;
@@ -17,16 +17,20 @@ namespace LOA.Systems.Activities
             Site = site;
             Terrain = terrain;
             Days = days;
+            Venue = venue;
         }
 
-        /// <summary>The village the grounds lie by.</summary>
+        /// <summary>The settlement the grounds lie by.</summary>
         public string SettlementId { get; }
 
-        /// <summary>The village's name, for the planning screen.</summary>
+        /// <summary>The settlement's name, for the planning screen.</summary>
         public string Name { get; }
 
-        /// <summary>The village's culture, such as "vlandia".</summary>
+        /// <summary>The settlement's culture, such as "vlandia".</summary>
         public string CultureId { get; }
+
+        /// <summary>What kind of settlement it is: village, town or castle (<see cref="ActivityVenues"/>).</summary>
+        public string Venue { get; }
 
         /// <summary>The site itself: a point on land, away from settlements.</summary>
         public MapPoint Site { get; }
@@ -47,8 +51,8 @@ namespace LOA.Systems.Activities
         /// <summary>True when the player is free to set out: not a prisoner, in an army or a siege, and not at sea.</summary>
         bool CanSetOut(out string reason);
 
-        /// <summary>Grounds within the given number of days' ride, nearest first.</summary>
-        IReadOnlyList<ActivityGround> FindGrounds(float travelDays);
+        /// <summary>Grounds near settlements of these venues (village, town, castle) within the given number of days' ride.</summary>
+        IReadOnlyList<ActivityGround> FindGrounds(float travelDays, IReadOnlyCollection<string> venues);
 
         /// <summary>Stops the player's party where it stands.</summary>
         void HoldParty();

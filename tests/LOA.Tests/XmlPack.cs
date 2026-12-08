@@ -12,7 +12,10 @@ namespace LOA.Tests
         private int _count;
 
         /// <summary>Loads files given as (root element, body) pairs, each in its own file.</summary>
-        public ContentSet Load(params (string Root, string Body)[] files)
+        public ContentSet Load(params (string Root, string Body)[] files) => Load(Array.Empty<string>(), files);
+
+        /// <summary>Loads files with some settings switched off, such as "calradia".</summary>
+        public ContentSet Load(string[] disabledSettings, params (string Root, string Body)[] files)
         {
             var source = new PackSource("ModA", Path.Combine(_root, "load" + (_count++), "ModA", "ModuleData", "LOA"));
             Directory.CreateDirectory(source.Directory);
@@ -23,7 +26,7 @@ namespace LOA.Tests
                     "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<" + files[i].Root + ">\n" + files[i].Body + "\n</" + files[i].Root + ">");
             }
 
-            return new ContentLoader(ScriptTypeRegistry.CreateDefault(), null).Load(new[] { source });
+            return new ContentLoader(ScriptTypeRegistry.CreateDefault(), null).Load(new[] { source }, disabledSettings);
         }
 
         public void Dispose()

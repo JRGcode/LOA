@@ -83,7 +83,7 @@ namespace LOA.Systems.Activities
         public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_activity_active}An outing is under way", true);
     }
 
-    /// <summary>The run's quarry is of this risk, such as low, medium or high. &lt;Condition type="activity_risk_is" value="high"/&gt;</summary>
+    /// <summary>The run's pursuit is of this risk, such as low, medium or high. &lt;Condition type="activity_risk_is" value="high"/&gt;</summary>
     [LoaCondition("activity_risk_is")]
     public sealed class ActivityRiskIsCondition : ICondition, IDescribedScript
     {
@@ -95,26 +95,26 @@ namespace LOA.Systems.Activities
         }
 
         public ConditionResult Evaluate(ScriptContext context) => ConditionResult.Of(
-            context.Activities?.Run is ActivityRun run && _risks.Contains(run.Risk), "the quarry is not of that risk");
+            context.Activities?.Run is ActivityRun run && _risks.Contains(run.Risk), "the pursuit is not of that risk");
 
-        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_activity_risk_is}The quarry is of the right risk", true);
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_activity_risk_is}The pursuit is of the right risk", true);
     }
 
-    /// <summary>The run's quarry is one of these. &lt;Condition type="activity_quarry_is" value="loa:hunt_boar loa:hunt_bear"/&gt;</summary>
-    [LoaCondition("activity_quarry_is")]
-    public sealed class ActivityQuarryIsCondition : ICondition, IDescribedScript
+    /// <summary>The run's pursuit is one of these. &lt;Condition type="activity_pursuit_is" value="loa:hunt_boar loa:hunt_bear"/&gt;</summary>
+    [LoaCondition("activity_pursuit_is")]
+    public sealed class ActivityPursuitIsCondition : ICondition, IDescribedScript
     {
-        private readonly string[] _quarry;
+        private readonly string[] _pursuit;
 
-        public ActivityQuarryIsCondition(ScriptArgs args)
+        public ActivityPursuitIsCondition(ScriptArgs args)
         {
-            _quarry = ActivityArgs.List(args.Require("value"));
+            _pursuit = ActivityArgs.List(args.Require("value"));
         }
 
         public ConditionResult Evaluate(ScriptContext context) => ConditionResult.Of(
-            context.Activities?.Run is ActivityRun run && _quarry.Contains(run.Quarry), "the quarry is not that one");
+            context.Activities?.Run is ActivityRun run && _pursuit.Contains(run.Pursuit), "the pursuit is not that one");
 
-        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_activity_quarry_is}You are after the right quarry", true);
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_activity_pursuit_is}You are after the right pursuit", true);
     }
 
     /// <summary>The run's dilemmas are in one of these phases. &lt;Condition type="activity_phase_is" value="tracking"/&gt;</summary>
@@ -193,19 +193,19 @@ namespace LOA.Systems.Activities
         }
     }
 
-    /// <summary>At the start event: hunt the quarry of this risk. &lt;Effect type="choose_activity_quarry" value="medium"/&gt;</summary>
-    [LoaEffect("choose_activity_quarry")]
-    public sealed class ChooseActivityQuarryEffect : IEffect, IDescribedScript
+    /// <summary>At the start event: hunt the pursuit of this risk. &lt;Effect type="choose_activity_pursuit" value="medium"/&gt;</summary>
+    [LoaEffect("choose_activity_pursuit")]
+    public sealed class ChooseActivityPursuitEffect : IEffect, IDescribedScript
     {
         private readonly string _risk;
 
-        public ChooseActivityQuarryEffect(ScriptArgs args)
+        public ChooseActivityPursuitEffect(ScriptArgs args)
         {
             _risk = args.Require("value");
         }
 
         public EffectResult Apply(ScriptContext context) =>
-            context.Activities?.ChooseQuarry(_risk) == true ? EffectResult.Done("chose the " + _risk + " quarry") : EffectResult.Skipped("no outing is choosing its quarry");
+            context.Activities?.ChoosePursuit(_risk) == true ? EffectResult.Done("chose the " + _risk + " pursuit") : EffectResult.Skipped("no outing is choosing its pursuit");
 
         public ScriptLine? Describe(ScriptContext context)
         {
@@ -215,11 +215,11 @@ namespace LOA.Systems.Activities
             var risk = template?.Risk(_risk);
             if (activities == null || run == null || template == null || risk == null)
             {
-                return new ScriptLine("{=loa_fx_choose_quarry_plain}Set out after this quarry", true);
+                return new ScriptLine("{=loa_fx_choose_pursuit_plain}Set out after this pursuit", true);
             }
 
             var chance = activities.ChanceFor(template, _risk, run.Terrain, 0).Total;
-            return new ScriptLine("{=loa_fx_choose_quarry}Set out after it: {CHANCE}% chance to start with; {PRESTIGE} prestige and {RENOWN} renown on success", true,
+            return new ScriptLine("{=loa_fx_choose_pursuit}Set out after it: {CHANCE}% chance to start with; {PRESTIGE} prestige and {RENOWN} renown on success", true,
                 ("CHANCE", chance.ToString(CultureInfo.InvariantCulture)),
                 ("PRESTIGE", risk.Prestige.ToString(CultureInfo.InvariantCulture)),
                 ("RENOWN", risk.Renown.ToString("0.#", CultureInfo.InvariantCulture)));
@@ -263,7 +263,7 @@ namespace LOA.Systems.Activities
     }
 
     /// <summary>
-    /// Gives the trophy of the run's quarry: its trophy type's artifact of this rarity.
+    /// Gives the trophy of the run's pursuit: its trophy type's artifact of this rarity.
     /// &lt;Effect type="give_activity_trophy" value="masterwork"/&gt;
     /// </summary>
     [LoaEffect("give_activity_trophy")]
@@ -274,9 +274,9 @@ namespace LOA.Systems.Activities
         public GiveActivityTrophyEffect(ScriptArgs args)
         {
             _rarity = args.Require("value");
-            if (_rarity != "common" && _rarity != "masterwork" && _rarity != "famed")
+            if (_rarity != "common" && _rarity != "masterwork" && _rarity != "famed" && _rarity != "illustrious")
             {
-                args.Error("value must be common, masterwork or famed");
+                args.Error("value must be common, masterwork, famed or illustrious");
             }
         }
 
@@ -288,17 +288,18 @@ namespace LOA.Systems.Activities
             }
 
             var result = context.Activities.GiveTrophy(_rarity, context.Artifacts, context.SourceId);
-            return result == null ? EffectResult.Skipped("no quarry was chosen")
+            return result == null ? EffectResult.Skipped("no pursuit with a trophy was chosen")
                 : result.Ok ? EffectResult.Done("gave a " + _rarity + " trophy")
                 : EffectResult.Skipped("the trophy could not be given: " + result.Failure);
         }
 
         public ScriptLine? Describe(ScriptContext context)
         {
-            var quarry = context.Activities?.RunQuarry;
-            return quarry == null
+            var pursuit = context.Activities?.RunPursuit;
+            return pursuit == null
                 ? new ScriptLine("{=loa_fx_trophy_plain}Gain a trophy", true)
-                : new ScriptLine("{=loa_fx_trophy}Gain {ARTIFACT}", true, ("ARTIFACT", "@artifact:" + quarry.Trophy + "_" + _rarity));
+                : pursuit.Trophy.Length == 0 ? null
+                : new ScriptLine("{=loa_fx_trophy}Gain {ARTIFACT}", true, ("ARTIFACT", "@artifact:" + pursuit.Trophy + "_" + _rarity));
         }
     }
 
@@ -324,7 +325,7 @@ namespace LOA.Systems.Activities
             var risk = context.Activities?.RunRisk;
             if (risk == null)
             {
-                return EffectResult.Skipped("no quarry was chosen");
+                return EffectResult.Skipped("no pursuit was chosen");
             }
 
             var prestige = Prestige(risk);
@@ -339,7 +340,7 @@ namespace LOA.Systems.Activities
             var risk = context.Activities?.RunRisk;
             if (risk == null)
             {
-                return new ScriptLine("{=loa_fx_activity_rewards_plain}Prestige and renown for the quarry", true);
+                return new ScriptLine("{=loa_fx_activity_rewards_plain}Prestige and renown for the pursuit", true);
             }
 
             var prestige = Prestige(risk);

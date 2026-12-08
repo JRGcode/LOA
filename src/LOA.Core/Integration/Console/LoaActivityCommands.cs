@@ -70,7 +70,7 @@ namespace LOA.Integration.Console
 
         /// <summary>
         /// loa.spawn_hunt_site [culture] places the hunt's site where the party stands, free and without a cooldown, and arrives
-        /// there at once, so the activity window opens when the console closes. The culture (such as vlandia) picks the quarry; by default the nearest village's.
+        /// there at once, so the activity window opens when the console closes. The culture (such as vlandia) picks the pursuit; by default the nearest village's.
         /// </summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("spawn_hunt_site", "loa")]
         public static string SpawnHuntSite(List<string> args) => ConsoleGuard.Run(SystemName, () =>
@@ -98,17 +98,17 @@ namespace LOA.Integration.Console
                 return "The player has no party on the map.";
             }
 
-            var nearest = world.FindGrounds(30f).OrderBy(g => g.Days).FirstOrDefault();
+            var nearest = world.FindGrounds(30f, LOA.Services.Content.ActivityVenues.All).OrderBy(g => g.Days).FirstOrDefault();
             var culture = args != null && args.Count > 0 ? args[0] : nearest?.CultureId ?? string.Empty;
             var ground = new ActivityGround(nearest?.SettlementId ?? string.Empty, nearest?.Name ?? "here", culture, here,
                 CampaignActivities.TerrainAt(here), 0f);
             var run = service.PlaceSite(id, ground);
             ActivitiesBehavior.Current?.OnSiteReached();
             return $"Placed the hunt's site where you stand (culture \"{run.Culture}\", terrain \"{run.Terrain}\", near {ground.Name}). "
-                + "Close the console: the activity window opens and offers the quarry.";
+                + "Close the console: the activity window opens and offers the pursuit.";
         });
 
-        /// <summary>loa.start_hunt &lt;quarry&gt; skips the quarry choice of the outing under way and starts its dilemmas.</summary>
+        /// <summary>loa.start_hunt &lt;pursuit&gt; skips the pursuit choice of the outing under way and starts its dilemmas.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("start_hunt", "loa")]
         public static string StartHunt(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {
@@ -118,17 +118,17 @@ namespace LOA.Integration.Console
                 return why;
             }
 
-            var quarries = LoaServices.Content?.Quarries.Entries.Select(e => e.Value).Where(q => q.Activity == LoaServices.HuntActivityId).ToList()
-                ?? new List<LOA.Services.Content.QuarryTemplate>();
+            var pursuits = LoaServices.Content?.Pursuits.Entries.Select(e => e.Value).Where(q => q.Activity == LoaServices.HuntActivityId).ToList()
+                ?? new List<LOA.Services.Content.PursuitTemplate>();
             if (args == null || args.Count < 1)
             {
-                return "Usage: loa.start_hunt <quarry id>. Quarry: " + string.Join(", ", quarries.Select(q => $"{q.Id} ({q.Risk})"));
+                return "Usage: loa.start_hunt <pursuit id>. Pursuit: " + string.Join(", ", pursuits.Select(q => $"{q.Id} ({q.Risk})"));
             }
 
-            var quarry = service.FindQuarry(args[0]);
-            if (quarry == null)
+            var pursuit = service.FindPursuit(args[0]);
+            if (pursuit == null)
             {
-                return $"There is no quarry \"{args[0]}\".";
+                return $"There is no pursuit \"{args[0]}\".";
             }
 
             if (service.Run == null)
@@ -136,9 +136,9 @@ namespace LOA.Integration.Console
                 return "No outing is under way. Use loa.spawn_hunt_site first.";
             }
 
-            return service.StartWith(quarry)
-                ? $"Hunting {quarry.Id}: the first dilemma comes up in the activity window within a few hours. Chance now {service.Chance().Total}%."
-                : $"Could not start with {quarry.Id}: it must belong to {service.Run.ActivityId}, and the outing must not be at its outcome.";
+            return service.StartWith(pursuit)
+                ? $"Hunting {pursuit.Id}: the first dilemma comes up in the activity window within a few hours. Chance now {service.Chance().Total}%."
+                : $"Could not start with {pursuit.Id}: it must belong to {service.Run.ActivityId}, and the outing must not be at its outcome.";
         });
 
         /// <summary>loa.hunt_chance [risk] prints the chance of the outing under way, line by line.</summary>
@@ -207,7 +207,7 @@ namespace LOA.Integration.Console
             }
 
             return $"Under way: {run.ActivityId} near {run.GroundId} ({run.Culture}, {run.Terrain}), stage {run.Stage}, "
-                + $"quarry {(run.Quarry.Length == 0 ? "none yet" : $"{run.Quarry} ({run.Risk})")}, phase {run.Phase} done {run.PhaseDone} of "
+                + $"pursuit {(run.Pursuit.Length == 0 ? "none yet" : $"{run.Pursuit} ({run.Risk})")}, phase {run.Phase} done {run.PhaseDone} of "
                 + $"[{string.Join("/", run.PhaseCounts)}], progress {run.Progress}, next due day {run.NextDue:0.00}, "
                 + $"waiting on \"{run.AwaitingEvent}\", chance {service.Chance().Total}%.";
         }

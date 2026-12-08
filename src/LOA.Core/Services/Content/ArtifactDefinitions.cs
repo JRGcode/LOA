@@ -108,6 +108,45 @@ namespace LOA.Services.Content
         }
 
         /// <summary>
+        /// Gives every artifact type that rolls bonuses one generated artifact per rarity, "&lt;type id&gt;_&lt;rarity&gt;"
+        /// (loa:helm gives loa:helm_common, loa:helm_masterwork, loa:helm_famed and loa:helm_illustrious), so content can
+        /// hand out "a famed helm" without an &lt;Artifact&gt; for each. An &lt;Artifact&gt; with the same id wins. Runs once
+        /// every pack has loaded and before the setting filter, so a switched-off type takes its artifacts with it.
+        /// Returns how many it added.
+        /// </summary>
+        public static int AddRarityArtifacts(ContentSet set)
+        {
+            var added = 0;
+            foreach (var entry in set.ArtifactTypes.Entries)
+            {
+                var type = entry.Value;
+                if (type.Rolls.Count == 0)
+                {
+                    continue;
+                }
+
+                foreach (ArtifactRarity rarity in Enum.GetValues(typeof(ArtifactRarity)))
+                {
+                    var id = RarityArtifactId(type.Id, rarity);
+                    var artifact = new ArtifactTemplate(id, type.Id, rarity, null, null, null, null, null, Array.Empty<CampModifier>(), type.Setting, entry.File, entry.Line)
+                    {
+                        IsGenerated = true,
+                    };
+                    if (set.Artifacts.AddGenerated(id, artifact, entry.PackId, entry.File, entry.Line))
+                    {
+                        added++;
+                    }
+                }
+            }
+
+            return added;
+        }
+
+        /// <summary>The id of a type's generated artifact of one rarity: "loa:helm" and famed give "loa:helm_famed".</summary>
+        public static string RarityArtifactId(string typeId, ArtifactRarity rarity) =>
+            typeId + "_" + rarity.ToString().ToLowerInvariant();
+
+        /// <summary>
         /// Drops artifacts whose type no pack defines, or whose type's slot can't take fixed bonuses they'd roll
         /// nothing from. Run once every pack has loaded, since a later pack may define the type.
         /// </summary>

@@ -205,7 +205,7 @@ namespace LOA.UI.Activities
             _grounds = service.Grounds(activityId).ToList();
             if (_grounds.Count == 0)
             {
-                ActivitiesBehavior.Notify(new ScriptLine("{=loa_activity_no_grounds}There are no grounds within reach. Ride closer to some villages and try again.", false));
+                ActivitiesBehavior.Notify(new ScriptLine("{=loa_activity_no_grounds}There are no grounds within reach. Ride closer to a place this can be held and try again.", false));
                 return;
             }
 
@@ -267,8 +267,8 @@ namespace LOA.UI.Activities
             _dataSource.CanConfirm = ground != null;
             _dataSource.SelectedText = ground == null
                 ? new TextObject("{=loa_activity_plan_none}No grounds chosen yet.").ToString()
-                : new TextObject("{=loa_activity_plan_selected}Grounds near {VILLAGE}, about {DAYS} day(s) away.")
-                    .SetTextVariable("VILLAGE", ground.Name)
+                : new TextObject("{=loa_activity_plan_selected}Grounds near {SETTLEMENT}, about {DAYS} day(s) away.")
+                    .SetTextVariable("SETTLEMENT", ground.Name)
                     .SetTextVariable("DAYS", Math.Max(0.1f, ground.Days).ToString("0.#", CultureInfo.CurrentCulture)).ToString();
         }
 
@@ -286,7 +286,7 @@ namespace LOA.UI.Activities
             if (service.Plan(activity, ground, out var reason))
             {
                 UISoundsHelper.PlayUISound("event:/ui/default");
-                ActivitiesBehavior.Notify(new ScriptLine("{=loa_activity_set_out}You set out for the grounds near {VILLAGE}.", true, ("VILLAGE", ground.Name)));
+                ActivitiesBehavior.Notify(new ScriptLine("{=loa_activity_set_out}You set out for the grounds near {SETTLEMENT}.", true, ("SETTLEMENT", ground.Name)));
             }
             else
             {
@@ -362,7 +362,7 @@ namespace LOA.UI.Activities
         private static string GroundHint(ActivityGround ground)
         {
             var text = new StringBuilder();
-            text.Append(new TextObject("{=loa_activity_ground_title}Grounds near {VILLAGE}").SetTextVariable("VILLAGE", ground.Name));
+            text.Append(new TextObject("{=loa_activity_ground_title}Grounds near {SETTLEMENT}").SetTextVariable("SETTLEMENT", ground.Name));
             text.Append("\n").Append(new TextObject("{=loa_activity_ground_days}About {DAYS} day(s) away")
                 .SetTextVariable("DAYS", Math.Max(0.1f, ground.Days).ToString("0.#", CultureInfo.CurrentCulture)));
             var terrain = TerrainName(ground.Terrain);

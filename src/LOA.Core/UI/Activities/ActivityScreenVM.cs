@@ -72,29 +72,25 @@ namespace LOA.UI.Activities
             }
 
             var title = new TextObject(template.Title).ToString();
-            var village = Settlement.Find(run.GroundId);
-            TitleText = village == null
+            var settlement = Settlement.Find(run.GroundId);
+            TitleText = settlement == null
                 ? title
-                : new TextObject("{=loa_activity_window_title}{ACTIVITY} near {VILLAGE}").SetTextVariable("ACTIVITY", title).SetTextVariable("VILLAGE", village.Name).ToString();
+                : new TextObject("{=loa_activity_window_title}{ACTIVITY} near {SETTLEMENT}").SetTextVariable("ACTIVITY", title).SetTextVariable("SETTLEMENT", settlement.Name).ToString();
             ArtPath = !string.IsNullOrEmpty(template.Art) && LoaArtCache.Exists(template.Art!) ? template.Art! : EventScreenVM.DefaultArt;
             IsConcluded = run.Stage == ActivityStage.Concluded;
             PhaseText = PhaseLine(run, template);
 
             var chance = Math.Max(0, Math.Min(100, service.ShownChance()));
             ChanceWidth = (float)Math.Round(BarWidth * chance / 100d);
-            ChanceText = run.Stage >= ActivityStage.Outcome
-                ? new TextObject("{=loa_activity_final_chance}Chance of success: {CHANCE}% (rolled {ROLL})")
-                    .SetTextVariable("CHANCE", chance.ToString(CultureInfo.CurrentCulture))
-                    .SetTextVariable("ROLL", run.FinalRoll.ToString(CultureInfo.CurrentCulture)).ToString()
-                : new TextObject("{=loa_activity_window_chance}Chance of success: {CHANCE}%").SetTextVariable("CHANCE", chance.ToString(CultureInfo.CurrentCulture)).ToString();
-            var hint = ChanceBreakdown(service, run);
+            ChanceText = ChanceLine(run, template, chance);
+            var hint = ChanceBreakdown(service, run, template);
             if (hint != _chanceHintText)
             {
                 _chanceHintText = hint;
                 ChanceHint = new HintViewModel(new TextObject("{=!}" + hint));
             }
 
-            StatusText = Status(service, run);
+            StatusText = Status(service, run, template);
             if (IsConcluded)
             {
                 RefreshConclusion(service, run, template);
@@ -126,11 +122,45 @@ namespace LOA.UI.Activities
             Player = null;
         }
 
+        /// <summary>The bar's label: the activity's chanceLabel, or "Chance of success" for a roll and "Progress" for a meter.</summary>
+        private static TextObject ChanceLabel(ActivityTemplate template) =>
+            template.Texts.ChanceLabel.Length > 0 ? new TextObject(template.Texts.ChanceLabel)
+            : template.Result == ActivityResultMode.Meter ? new TextObject("{=loa_activity_meter_label}Progress")
+            : new TextObject("{=loa_activity_chance_label}Chance of success");
+
+        /// <summary>The outcome's level name, when it has one.</summary>
+        private static string? LevelOf(ActivityRun run, ActivityTemplate template) =>
+            template.Outcomes.FirstOrDefault(o => o.Id == run.Outcome) is ActivityOutcome outcome && outcome.Name.Length > 0
+                ? new TextObject(outcome.Name).ToString()
+                : null;
+
+        private static string ChanceLine(ActivityRun run, ActivityTemplate template, int chance)
+        {
+            var label = ChanceLabel(template);
+            var value = chance.ToString(CultureInfo.CurrentCulture);
+            if (template.Result == ActivityResultMode.Meter)
+            {
+                var level = run.Stage >= ActivityStage.Outcome ? LevelOf(run, template) : null;
+                return level == null
+                    ? new TextObject("{=loa_activity_window_meter}{LABEL}: {VALUE} of 100").SetTextVariable("LABEL", label).SetTextVariable("VALUE", value).ToString()
+                    : new TextObject("{=loa_activity_final_meter}{LABEL}: {VALUE} of 100 ({LEVEL})").SetTextVariable("LABEL", label)
+                        .SetTextVariable("VALUE", value).SetTextVariable("LEVEL", level).ToString();
+            }
+
+            return run.Stage >= ActivityStage.Outcome
+                ? new TextObject("{=loa_activity_final_chance}{LABEL}: {CHANCE}% (rolled {ROLL})").SetTextVariable("LABEL", label)
+                    .SetTextVariable("CHANCE", value)
+                    .SetTextVariable("ROLL", run.FinalRoll.ToString(CultureInfo.CurrentCulture)).ToString()
+                : new TextObject("{=loa_activity_window_chance}{LABEL}: {CHANCE}%").SetTextVariable("LABEL", label).SetTextVariable("CHANCE", value).ToString();
+        }
+
         private static string PhaseLine(ActivityRun run, ActivityTemplate template)
         {
-            if (run.Stage == ActivityStage.ChoosingQuarry)
+            if (run.Stage == ActivityStage.ChoosingPursuit)
             {
-                return new TextObject("{=loa_activity_phase_quarry}Choosing the quarry").ToString();
+                return template.Texts.ChoosingName.Length > 0
+                    ? new TextObject(template.Texts.ChoosingName).ToString()
+                    : new TextObject("{=loa_activity_phase_choosing}Choosing what to pursue").ToString();
             }
 
             if (run.Stage >= ActivityStage.Outcome || template.Phases.Count == 0)
@@ -147,18 +177,25 @@ namespace LOA.UI.Activities
                 .SetTextVariable("COUNT", template.Phases.Count.ToString(CultureInfo.CurrentCulture)).ToString();
         }
 
-        private static string Status(ActivityService service, ActivityRun run)
+        private static string Status(ActivityService service, ActivityRun run, ActivityTemplate template)
         {
             switch (run.Stage)
             {
-                case ActivityStage.ChoosingQuarry:
-                    return new TextObject("{=loa_activity_status_quarry}Your hunters scout the grounds for game worth the chase.").ToString();
+                case ActivityStage.ChoosingPursuit:
+                    return template.Texts.ChoosingText.Length > 0
+                        ? new TextObject(template.Texts.ChoosingText).ToString()
+                        : new TextObject("{=loa_activity_status_choosing}Your party looks over what the grounds have to offer.").ToString();
                 case ActivityStage.Dilemmas:
-                    var quarry = service.RunQuarry;
-                    return quarry == null
-                        ? new TextObject("{=loa_activity_status_hunt}The outing goes on. Time passes while your party works the grounds.").ToString()
-                        : new TextObject("{=loa_activity_status_quarry_hunt}You are after {QUARRY}. Time passes while your party works the grounds.")
-                            .SetTextVariable("QUARRY", new TextObject(quarry.Name)).ToString();
+                    var pursuit = service.RunPursuit;
+                    if (pursuit == null)
+                    {
+                        return new TextObject("{=loa_activity_status_hunt}The outing goes on. Time passes while your party works the grounds.").ToString();
+                    }
+
+                    var line = template.Texts.PursuingText.Length > 0
+                        ? new TextObject(template.Texts.PursuingText)
+                        : new TextObject("{=loa_activity_status_pursuing}You are after {PURSUIT}. Time passes while your party works the grounds.");
+                    return line.SetTextVariable("PURSUIT", new TextObject(pursuit.Name)).ToString();
                 case ActivityStage.Outcome:
                     return new TextObject("{=loa_activity_status_outcome}The moment has come.").ToString();
                 default:
@@ -166,15 +203,18 @@ namespace LOA.UI.Activities
             }
         }
 
-        private static string ChanceBreakdown(ActivityService service, ActivityRun run)
+        private static string ChanceBreakdown(ActivityService service, ActivityRun run, ActivityTemplate template)
         {
             var text = new StringBuilder();
-            text.Append(new TextObject("{=loa_activity_chance_title}Chance of success"));
+            text.Append(ChanceLabel(template));
             if (run.Stage >= ActivityStage.Outcome)
             {
-                text.Append("\n").Append(new TextObject("{=loa_activity_chance_final}Final chance: {CHANCE}%. Rolled {ROLL}; the roll had to be under the chance.")
-                    .SetTextVariable("CHANCE", run.FinalChance.ToString(CultureInfo.CurrentCulture))
-                    .SetTextVariable("ROLL", run.FinalRoll.ToString(CultureInfo.CurrentCulture)));
+                text.Append("\n").Append(template.Result == ActivityResultMode.Meter
+                    ? new TextObject("{=loa_activity_meter_final}It ended at {CHANCE} of 100; the outcome goes by where it ended.")
+                        .SetTextVariable("CHANCE", run.FinalChance.ToString(CultureInfo.CurrentCulture))
+                    : new TextObject("{=loa_activity_chance_final}Final chance: {CHANCE}%. Rolled {ROLL}; the roll had to be under the chance.")
+                        .SetTextVariable("CHANCE", run.FinalChance.ToString(CultureInfo.CurrentCulture))
+                        .SetTextVariable("ROLL", run.FinalRoll.ToString(CultureInfo.CurrentCulture)));
                 return text.ToString();
             }
 
@@ -196,7 +236,8 @@ namespace LOA.UI.Activities
                 var outcome = template.Outcomes.FirstOrDefault(o => o.Id == run.Outcome);
                 IsSuccess = outcome?.Success == true;
                 HeadlineText = Headline(service, run, template, outcome);
-                VerdictText = IsSuccess
+                VerdictText = outcome != null && outcome.Name.Length > 0 ? new TextObject(outcome.Name).ToString()
+                    : IsSuccess
                     ? new TextObject("{=loa_activity_verdict_success}Success").ToString()
                     : new TextObject("{=loa_activity_verdict_failure}Failure").ToString();
             }
@@ -216,7 +257,7 @@ namespace LOA.UI.Activities
             }
         }
 
-        /// <summary>The outcome event's title, with the run's variables (the quarry, the grounds) filled in.</summary>
+        /// <summary>The outcome event's title, with the run's variables (the pursuit, the grounds) filled in.</summary>
         private static string Headline(ActivityService service, ActivityRun run, ActivityTemplate template, ActivityOutcome? outcome)
         {
             var title = outcome == null ? null : LoaServices.Events.Find(outcome.EventId)?.Title;

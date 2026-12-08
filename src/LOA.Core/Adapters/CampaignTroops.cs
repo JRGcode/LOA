@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LOA.Services.Content;
 using LOA.Systems.Bands;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
@@ -19,8 +20,31 @@ namespace LOA.Adapters
     /// ComponentInterfaces/PartyWageModel.cs (GetTroopRecruitmentCost), CharacterObject.IsMounted, and
     /// TroopRoster.Count, TotalManCount and GetElementCopyAtIndex (TroopRosterElement.Character, Number).
     /// </summary>
-    internal sealed class CampaignTroops : ITroopWorld
+    internal sealed class CampaignTroops : ITroopWorld, ITroopListing
     {
+        /// <summary>
+        /// Every regular troop for &lt;AutoBands&gt;: CharacterObject.All (Campaign.Current.Characters), leaving out
+        /// heroes (IsHero), templates (IsTemplate) and obsolete troops (BasicCharacterObject.IsObsolete). Empty before
+        /// the campaign has loaded its troops.
+        /// </summary>
+        public IEnumerable<ListedTroop> AllTroops()
+        {
+            if (Campaign.Current == null)
+            {
+                yield break;
+            }
+
+            foreach (var troop in CharacterObject.All)
+            {
+                if (troop == null || troop.IsHero || troop.IsTemplate || troop.IsObsolete || string.IsNullOrEmpty(troop.StringId))
+                {
+                    continue;
+                }
+
+                yield return new ListedTroop(troop.StringId, troop.Tier, troop.Culture?.StringId, troop.Occupation.ToString());
+            }
+        }
+
         // CharacterObject.EncyclopediaLink opens EncyclopediaUnitPageVM, which builds the troop tree.
         // EncyclopediaManager.GoToLink(string), refs/1.5.7.
         internal static void OpenTroopTree(string troopId)

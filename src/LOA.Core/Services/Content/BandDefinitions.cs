@@ -23,6 +23,7 @@ namespace LOA.Services.Content
     {
         public const string RootElement = "Bands";
         public const string BandElement = "Band";
+        public const string AutoElement = "AutoBands";
 
         private const string TroopPrefix = "troop:";
         private const string CulturePrefix = "culture:";
@@ -32,15 +33,34 @@ namespace LOA.Services.Content
             "id", "mode", "troop", "size", "recruitable", "cultures", "name", "setting", "optional", "bandit",
         };
 
+        private static readonly HashSet<string> AutoAttributes = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "id", "mode", "recruitable", "minTier", "maxTier", "sizes", "occupations", "cultures", "exclude", "setting",
+        };
+
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set)
         {
             foreach (var element in root.Elements())
             {
                 var line = ScriptParser.LineOf(element);
                 var name = element.Name.LocalName;
+                if (name == AutoElement)
+                {
+                    var autoIssues = new List<ContentIssue>();
+                    var rule = ReadAuto(element, file, line, autoIssues, out var ruleId, out var ruleMode);
+                    set.AddIssues(autoIssues);
+                    if (ruleId.Length > 0 && (rule != null || ruleMode == ContentMode.Remove) && !autoIssues.Any(i => !i.IsWarning)
+                        && set.AutoBandRules.Apply(set, pack, ruleId, ruleMode, rule, file, line))
+                    {
+                        pack.DefinitionCount++;
+                    }
+
+                    continue;
+                }
+
                 if (name != BandElement)
                 {
-                    set.AddIssue(new ContentIssue(file, line, $"<{name}> can't go in <{RootElement}>. Use <{BandElement}>"));
+                    set.AddIssue(new ContentIssue(file, line, $"<{name}> can't go in <{RootElement}>. Use <{BandElement}> or <{AutoElement}>"));
                     continue;
                 }
 
@@ -181,6 +201,92 @@ namespace LOA.Services.Content
             }
 
             return new BandTemplate(id, troop!, size, recruitable, cultures, displayName, Attr(element, "setting"), file, line, optional, bandit);
+        }
+
+        private static AutoBandRule? ReadAuto(XElement element, string file, int line, List<ContentIssue> issues, out string id, out ContentMode mode)
+        {
+            id = Attr(element, "id") ?? string.Empty;
+            mode = ContentMode.Replace;
+            if (id.Length == 0 || !ContentIds.IsValid(id))
+            {
+                issues.Add(new ContentIssue(file, line, $"<{AutoElement}> needs an id, namespace:name in lower case with underscores, e.g. id=\"mypack:every_troop\""));
+                id = string.Empty;
+                return null;
+            }
+
+            var where = $"<{AutoElement} id=\"{id}\">";
+            foreach (var attribute in element.Attributes().Where(a => !a.IsNamespaceDeclaration))
+            {
+                if (!AutoAttributes.Contains(attribute.Name.LocalName))
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where}: unknown attribute {attribute.Name.LocalName}"));
+                }
+            }
+
+            var modeText = Attr(element, "mode");
+            if (modeText == "remove")
+            {
+                mode = ContentMode.Remove;
+                return null;
+            }
+
+            if (modeText != null && modeText != "replace")
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: mode=\"{modeText}\" must be replace or remove"));
+                return null;
+            }
+
+            var recruitable = true;
+            var recruitableText = Attr(element, "recruitable");
+            if (recruitableText != null && !bool.TryParse(recruitableText, out recruitable))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: recruitable=\"{recruitableText}\" must be true or false"));
+            }
+
+            int Tier(string name, int fallback)
+            {
+                var text = Attr(element, name);
+                if (text == null)
+                {
+                    return fallback;
+                }
+
+                if (!AutoBands.TryInt(text, out var value) || value < 0 || value > 10)
+                {
+                    issues.Add(new ContentIssue(file, line, $"{where}: {name}=\"{text}\" must be a whole number from 0 to 10"));
+                }
+
+                return value;
+            }
+
+            var minTier = Tier("minTier", 1);
+            var maxTier = Tier("maxTier", 10);
+            if (minTier > maxTier)
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: minTier ({minTier}) is above maxTier ({maxTier})"));
+            }
+
+            var sizes = new List<int>();
+            var sizesText = Attr(element, "sizes");
+            if (sizesText != null)
+            {
+                foreach (var part in sizesText.Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries))
+                {
+                    if (!AutoBands.TryInt(part, out var size) || size < BandTemplate.MinSize || size > BandTemplate.MaxSize)
+                    {
+                        issues.Add(new ContentIssue(file, line, $"{where}: sizes has \"{part}\"; each size must be a whole number from {BandTemplate.MinSize} to {BandTemplate.MaxSize}"));
+                        break;
+                    }
+
+                    sizes.Add(size);
+                }
+            }
+
+            return issues.Any(i => !i.IsWarning) ? null : new AutoBandRule(id, recruitable, minTier, maxTier, sizes,
+                AutoBands.ReadList(Attr(element, "occupations"), string.Empty, lowerCase: true),
+                AutoBands.ReadList(Attr(element, "cultures"), CulturePrefix),
+                AutoBands.ReadList(Attr(element, "exclude"), TroopPrefix),
+                Attr(element, "setting"), file, line);
         }
 
         private static string? Attr(XElement element, string name)

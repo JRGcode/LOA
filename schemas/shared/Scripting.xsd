@@ -176,10 +176,10 @@
         <xs:annotation><xs:documentation>An outing is under way; of this activity when value is given. Attributes: [value].</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="activity_risk_is">
-        <xs:annotation><xs:documentation>The outing's chosen quarry is of one of these risks. Attributes: value (space-separated, such as "medium high").</xs:documentation></xs:annotation>
+        <xs:annotation><xs:documentation>The outing's chosen pursuit is of one of these risks. Attributes: value (space-separated, such as "medium high").</xs:documentation></xs:annotation>
       </xs:enumeration>
-      <xs:enumeration value="activity_quarry_is">
-        <xs:annotation><xs:documentation>The outing's chosen quarry is one of these. Attributes: value (space-separated quarry ids).</xs:documentation></xs:annotation>
+      <xs:enumeration value="activity_pursuit_is">
+        <xs:annotation><xs:documentation>The outing's chosen pursuit (such as its quarry) is one of these. Attributes: value (space-separated pursuit ids).</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="activity_phase_is">
         <xs:annotation><xs:documentation>The outing's dilemmas are in one of these phases. Attributes: value (space-separated phase ids).</xs:documentation></xs:annotation>
@@ -327,8 +327,8 @@
       <xs:enumeration value="start_activity">
         <xs:annotation><xs:documentation>Opens the planning map for the activity; its cost is paid when the plan is confirmed. Attributes: value (the activity id).</xs:documentation></xs:annotation>
       </xs:enumeration>
-      <xs:enumeration value="choose_activity_quarry">
-        <xs:annotation><xs:documentation>At the activity's start event: go after the quarry of this risk, and begin the dilemmas. Attributes: value (low, medium, high or another risk id).</xs:documentation></xs:annotation>
+      <xs:enumeration value="choose_activity_pursuit">
+        <xs:annotation><xs:documentation>At the activity's start event: go after the pursuit of this risk, and begin the dilemmas. Attributes: value (low, medium, high or another risk id).</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="add_activity_progress">
         <xs:annotation><xs:documentation>Moves the outing's chance of success by this many points. Attributes: value (not 0).</xs:documentation></xs:annotation>
@@ -337,7 +337,7 @@
         <xs:annotation><xs:documentation>Ends the outing at once, with no outcome and no refund. No attributes.</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="give_activity_trophy">
-        <xs:annotation><xs:documentation>Gives the trophy of the outing's quarry at this rarity: its trophy type's &lt;trophy&gt;_&lt;rarity&gt; artifact. Attributes: value (common, masterwork or famed).</xs:documentation></xs:annotation>
+        <xs:annotation><xs:documentation>Gives the trophy of the outing's pursuit at this rarity: its trophy type's &lt;trophy&gt;_&lt;rarity&gt; artifact. Nothing if the pursuit has no trophy. Attributes: value (common, masterwork, famed or illustrious).</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="add_activity_rewards">
         <xs:annotation><xs:documentation>Gives the prestige and renown of the outing's risk, times share. Attributes: [share] (above 0, at most 10; 1 by default).</xs:documentation></xs:annotation>

@@ -72,6 +72,7 @@ Folders and file names inside `ModuleData/LOA` are up to you. LOA reads every `.
 - **Setting.** Content that depends on Calradia's map, towns, cultures or troops carries `setting="calradia"`, so total conversions with their own world can switch it off (see [section 7](#7-using-loa-in-a-total-conversion)).
 - **Troops from a DLC or another mod.** A `<Band>` whose troop is missing from the game is skipped with an error in LOA's log. Add `optional="true"` when the troop only exists with a DLC or another mod, and the band is skipped quietly in a game without it. LOA's own Nord bands (`bands/nord.xml`) and the other War Sails troops' bands (`bands/war_sails.xml`) do this, because those troops come with the War Sails DLC.
 - **Every game troop has a band.** Besides each culture's recruitable bands, LOA ships a locked band (`recruitable="false"`) for every other soldier in the game: recruits, noble lines, militia, caravan crews, mercenaries (`bands/mercenaries.xml`), bandits (`bands/bandits.xml`), minor factions (`bands/minor_factions.xml`) and War Sails troops. They're ids you can unlock with `unlock_band` or give as rewards, so your pack doesn't need to define them again.
+- **An overhaul's troops get bands without a `<Band>` each.** Once the game has loaded its troops, LOA's rule `loa:every_troop` (`bands/auto.xml`) makes a band for every soldier, mercenary, bandit and caravan guard troop that no `<Band>` names. Each gets the id `loa:auto_<troop id>`, the troop's own culture, a size by tier, and `bandit="true"` for bandits; tiers 2 to 5 can be recruited by heroes of that culture. A `<Band>` for the same troop always wins, so write one only where you want a different size, cost or name. Write your own `<AutoBands>` rule to narrow it (`minTier`, `maxTier`, `occupations`, `cultures`, `exclude` with `*` and `?` wildcards, `sizes`, `recruitable`), or switch LOA's off with `<AutoBands id="loa:every_troop" mode="remove"/>`. Your rule's bands take your namespace: `mypack:auto_<troop id>`.
 - **Replacing someone else's content.** Give the same id in a pack that loads later. Most types are replaced whole. Add `mode="remove"` and only the id to take something out. Reward tables and artifact name lists also take `mode="merge"`, which adds entries instead.
 - **Mistakes don't crash the game.** A bad entry is skipped and written to LOA's log (`C:\ProgramData\Mount and Blade II Bannerlord\logs\LOA.log`) with the file and line. The rest of the file still loads.
 - **Schemas.** `schemas/` has an XSD for every root element. Point your editor at it (Visual Studio Code with the XML extension, for example) for autocomplete and checks as you type.
@@ -152,9 +153,9 @@ In the full format, values are fractions (`0.04` is 4%) unless `kind="flat"`.
 
 **An artifact** is a type and a rarity. Without a name, each one given out is new, with a generated name ("The Vlandian Stag-Horn") and rolled bonuses. With a name, it is unique: only one can exist, and it keeps the bonuses you list.
 
-```xml
-  <Artifact id="mypack:war_horn_masterwork" type="mypack:war_horn" rarity="masterwork" />
+**One artifact per rarity comes free with each type.** Every type with at least one `<Roll>` gets an artifact of each rarity, named `<type id>_<rarity>`, so the war horn above gives `mypack:war_horn_common`, `mypack:war_horn_masterwork`, `mypack:war_horn_famed` and `mypack:war_horn_illustrious` without another line. Use those ids anywhere an artifact goes: `give_artifact`, reward tables, a spawn's loot. Write an `<Artifact>` only for a unique, named one, or to change a generated one (an `<Artifact>` with the same id wins).
 
+```xml
   <Artifact id="mypack:silver_horn" type="mypack:war_horn" rarity="famed" culture="vlandia" setting="calradia"
             name="{=mypack_silver_horn_name}The Silver Horn"
             description="{=mypack_silver_horn_desc}A hunting horn chased with silver."
@@ -180,7 +181,8 @@ An artifact only reaches the player when something hands it out:
 - **An effect** in an event option, a decision or a chain stage: `<Effect type="give_artifact" artifact="mypack:silver_horn"/>`.
 - **A random new artifact**: `<Effect type="give_random_artifact" famedChance="0.1"/>` makes an artifact of a random type with rolled bonuses. It is common unless `famedChance` or `masterworkChance` hits.
 - **A reward table**, merged into one of LOA's: `<RewardTable id="loa:contract_large" mode="merge"><Reward kind="artifact" artifact="mypack:silver_horn" weight="1"/></RewardTable>` in a `<Rewards>` file.
-- **Spawned parties' loot**: `artifact="mypack:war_horn_masterwork" artifact_chance="0.25"` on a `<Spawn>`.
+- **Spawned parties' loot**: `artifact="mypack:war_horn_masterwork" artifact_chance="0.25"` on a `<Spawn>` (a generated id, made from the type).
+- **An activity's trophy**: a `<Pursuit trophy="mypack:war_horn">` and `give_activity_trophy value="famed"` give `mypack:war_horn_famed` (see 4.5).
 - **A start**: `<Artifact id="mypack:silver_horn"/>` inside a `<Start>`.
 - **The console**, for testing: `loa.give_artifact mypack:silver_horn`.
 
@@ -392,26 +394,46 @@ The Invite Companions decision draws from `<CompanionArchetypes>`. Author two or
 
 Artifact forging reads optional `forgeItems` from an `<ArtifactType>` or a template-specific `<Artifact>`. Supply four space-separated native item IDs ordered from Common to Illustrious. A template's list overrides its type, so a named bow or axe can share the Blade artifact slot while forging the correct weapon class. A type and template without a recipe do not appear in the smith's picker.
 
-### 4.5 Activities: the hunt
+### 4.5 Activities: the hunt, and your own
 
-An activity is an outing the player plans from the camp, rides to, and plays through as a run of dilemmas, ending in one dice roll. LOA ships one, the hunt (`activities/hunt.xml`, `events/hunt.xml`, `artifacts/trophies.xml`, `decisions/activities.xml`). An `<Activities>` file holds `<Activity>` and `<Quarry>` elements; `schemas/Activities.xsd` documents every attribute.
+An activity is an outing the player plans from the camp, rides to, and plays through as a run of dilemmas, ending in a dice roll or on a meter. LOA ships one, the hunt (`activities/hunt.xml`, `events/hunt.xml`, `artifacts/trophies.xml`, `decisions/activities.xml`). An `<Activities>` file holds `<Activity>` elements and the `<Pursuit>`s each offers: what the run goes after, such as the hunt's quarry or a course of study. `schemas/Activities.xsd` documents every attribute.
 
 **How a run goes.**
 
 1. A camp decision with `<Effect type="start_activity" value="mypack:hunt"/>` opens the planning map. Give it `<ShowIf><Condition type="activity_enabled" value="..."/></ShowIf>` and `<ValidIf><Condition type="activity_available" value="..."/></ValidIf>`, so it hides when the activity is off and shows the reason (cooldown, gold, busy) when it can't be planned.
-2. The player picks grounds near a village within `travelDays`, pays `cost`, and rides there. `cooldownDays` starts now. The site, a tent on the map like a battle site, waits `siteDays`.
-3. Riding into the site opens the activity window, and the `startEvent` puts up one `<Quarry>` of each `<Risk>`, chosen by the village's culture and the site's terrain. Its options use `choose_activity_quarry` with the risk. Text can show `{QUARRY_LOW}` and `{CHANCE_LOW}` (and the same for each risk id in upper case). Later events show `{QUARRY}`, the quarry taken; quarry names are lower case ("a red deer stag"), so write `{.^}{QUARRY}` where one starts a sentence, and the game capitalizes it. An option with `end_activity` lets the player turn back.
+2. The player picks grounds within `travelDays` near a settlement of the activity's `venue` (`village`, the default, `town`, `castle`, or several such as `venue="town castle"`), pays `cost`, and rides there. `settlements="town:town_S5 castle:castle_A1"` limits it to those places. A raided village, or a town or castle under siege, can't host one. `cooldownDays` starts now. The site, a tent on the map like a battle site, waits `siteDays`.
+3. Riding into the site opens the activity window, and the `startEvent` puts up one `<Pursuit>` of each `<Risk>`, chosen by the settlement's culture and the site's terrain. Its options use `choose_activity_pursuit` with the risk. Text can show `{PURSUIT_LOW}` and `{CHANCE_LOW}` (and the same for each risk id in upper case). Later events show `{PURSUIT}`, the pursuit taken; the hunt's names are lower case ("a red deer stag"), so write `{.^}{PURSUIT}` where one starts a sentence, and the game capitalizes it. An option with `end_activity` lets the player turn back.
 4. Each `<Phase>` puts up `dilemmas` events, a few hours apart, while the window holds the party at the site and time runs. A dilemma is an event with `trigger="activity"`, the activity's `category`, and `<ShowIf><Condition type="activity_phase_is" value="tracking"/></ShowIf>`. Its options move the chance with `add_activity_progress`. A phase marked `stretch="true"` takes the extra dilemmas when the player raises "Activity dilemmas" in Mod Options. The village is the settlement in play, so scopes such as `lord_here` and `notable_here` find its lord and headmen.
-5. The final roll takes the first `<Outcome>`, in file order, whose `margin` (the chance less the roll) the roll reached, and puts up its event. Each risk needs an outcome with no margin that it can reach. Outcome events give the rewards with `give_activity_trophy` and `add_activity_rewards`.
-6. The window then shows the conclusion: Success when the roll was within the chance, the outcome event's title as the headline, and every result the outcome and the dilemmas gave, until the player presses Return.
+5. The end takes the first `<Outcome>`, in file order, whose `margin` was reached, and puts up its event. With `result="roll"` (the default) the margin is the chance less a roll of 1 to 100. With `result="meter"` there is no roll: the chance is a meter from 0 to 100 that the dilemmas fill, and the margin is the least value it must end at. Each risk needs an outcome with no margin that it can reach. Outcome events give the rewards with `give_activity_trophy` and `add_activity_rewards`, and can show `{LEVEL}`, the outcome's `name`.
+6. The window then shows the conclusion: Success when the outcome reached has a margin above 0, the outcome event's title as the headline (on a meter, with the outcome's `name`, such as "Distinction"), and every result the outcome and the dilemmas gave, until the player presses Return.
 
 **The activity window.** Every event of the run shows inside it, above its foot: the phase's `name` with its number ("Tracking (2 of 5)") and the chance. Give each `<Phase>` a `name` with a `{=...}` id. The window uses the activity's `art`, or the shared default. A battle, a conversation or a settlement closes it; the run waits until the player rides back in.
+
+**Its words.** The window's own lines fit any activity unless you give it yours, each with a `{=...}` id: `choosingName` is the phase line while the start event is up ("Choosing the quarry"), `choosingText` the line under it, `pursuingText` the line during the dilemmas (it can show `{PURSUIT}`), `pursuitLabel` what a pursuit is called ("Quarry", "Course") and `chanceLabel` what the chance is called ("Standing"). Name each `<Outcome>` with `name` on a meter, so the player sees the level reached.
+
+**A course of study, on a meter.** This sketch is held in two towns, offers courses with no trophy, and ends on the level the meter reached. Its events are written like the hunt's.
+
+```xml
+  <Activity id="mypack:lectures" venue="town" settlements="town:town_ES3 town:town_V1" result="meter"
+            cost="500" cooldownDays="60" travelDays="3" siteDays="10" minChance="0" maxChance="100"
+            startEvent="mypack:lectures_course" category="mypack:lectures"
+            choosingName="{=mypack_lectures_choosing}Choosing a course" pursuitLabel="{=mypack_lectures_course}Course"
+            chanceLabel="{=mypack_lectures_standing}Standing"
+            title="{=mypack_lectures_title}Lectures" text="{=mypack_lectures_text}Sit at the feet of the masters for a season.">
+    <Phase id="term" name="{=mypack_lectures_term}The term" dilemmas="3" stretch="true" />
+    <Risk id="low" chance="30" prestige="5" renown="2" />
+    <Outcome id="distinction" margin="80" event="mypack:lectures_distinction" name="{=mypack_lectures_distinction}Distinction" />
+    <Outcome id="pass" margin="40" event="mypack:lectures_pass" name="{=mypack_lectures_pass}Pass" />
+    <Outcome id="fail" event="mypack:lectures_fail" name="{=mypack_lectures_fail}Fail" />
+  </Activity>
+  <Pursuit id="mypack:rhetoric" activity="mypack:lectures" risk="low" name="{=mypack_course_rhetoric}rhetoric" />
+```
 
 ```xml
 <Activities>
   <Activity id="mypack:falconry" cost="200" cooldownDays="20" travelDays="1.5" siteDays="4"
             startEvent="mypack:falconry_quarry" category="mypack:falconry" minChance="5" maxChance="85"
-            title="{=mypack_falconry_title}Falconry" text="{=mypack_falconry_text}Fly your hawks over open country.">
+            pursuitLabel="{=mypack_falconry_label}Quarry" title="{=mypack_falconry_title}Falconry" text="{=mypack_falconry_text}Fly your hawks over open country.">
     <Phase id="casting" name="{=mypack_falconry_casting}Casting" dilemmas="2" stretch="true" />
     <Phase id="stoop" name="{=mypack_falconry_stoop}The stoop" dilemmas="1" />
     <Risk id="low" chance="60" prestige="4" renown="2" />
@@ -423,18 +445,18 @@ An activity is an outing the player plans from the camp, rides to, and plays thr
     <Outcome id="caught" margin="1" event="mypack:falconry_caught" />
     <Outcome id="empty" event="mypack:falconry_empty" />
   </Activity>
-  <Quarry id="mypack:hare" activity="mypack:falconry" risk="low" trophy="mypack:trophy_feathers"
-          terrain="plain steppe" name="{=mypack_quarry_hare}a brown hare" />
-  <Quarry id="mypack:bustard" activity="mypack:falconry" risk="high" trophy="mypack:trophy_feathers"
-          cultures="khuzait" setting="calradia" name="{=mypack_quarry_bustard}a great bustard" />
+  <Pursuit id="mypack:hare" activity="mypack:falconry" risk="low" trophy="mypack:trophy_feathers"
+           terrain="plain steppe" name="{=mypack_quarry_hare}a brown hare" />
+  <Pursuit id="mypack:bustard" activity="mypack:falconry" risk="high" trophy="mypack:trophy_feathers"
+           cultures="khuzait" setting="calradia" name="{=mypack_quarry_bustard}a great bustard" />
 </Activities>
 ```
 
-**Chance lines.** The chance starts at the risk's `chance`, and each `<Chance>` adds a line the player sees in the breakdown: `skill` (the player's best of `skills`, a point per `per`, capped at `max`), `trait` (level times `value`), `stat` (each bonus on that stat under its own source name, so it needs no label), `attachment` (`value` while the camp has it), `officer` (the camp officer's skill, like `skill`) and `wounded` (`value` while the player is wounded). `risks` and `terrain` limit a line to some quarry or ground. The total stays between `minChance` and `maxChance`.
+**Chance lines.** The chance starts at the risk's `chance`, and each `<Chance>` adds a line the player sees in the breakdown: `skill` (the player's best of `skills`, a point per `per`, capped at `max`), `trait` (level times `value`), `stat` (each bonus on that stat under its own source name, so it needs no label), `attachment` (`value` while the camp has it), `officer` (the camp officer's skill, like `skill`) and `wounded` (`value` while the player is wounded). `risks` and `terrain` limit a line to some pursuits or ground. The total stays between `minChance` and `maxChance`.
 
-**Quarry.** At the start event the run offers one quarry of each risk, by `weight`. It prefers quarry that fits both the village's culture and the site's terrain, then culture alone, then terrain alone, then any. Leave `cultures` out for quarry found anywhere. Its `trophy` is an artifact type: `give_activity_trophy value="famed"` gives `<trophy>_famed`, so ship `_common`, `_masterwork` and `_famed` artifacts for each trophy type, with `randomFinds="false"` on the type.
+**Pursuits.** At the start event the run offers one pursuit of each risk, by `weight`. It prefers one that fits both the settlement's culture and the site's terrain, then culture alone, then terrain alone, then any. Leave `cultures` out for one found anywhere. Its `trophy` is optional and names an artifact type with at least one `<Roll>`: `give_activity_trophy value="famed"` gives the type's generated `<trophy>_famed` (see 3.2), so you write no `<Artifact>` for it. Put `randomFinds="false"` on the type to keep it to the activity. With no trophy, `give_activity_trophy` gives nothing, and the outcome events give their own rewards.
 
-**Testing.** `loa.activities` lists activities and the run under way. `loa.plan_activity <id>` opens the planning map. `loa.spawn_hunt_site [culture]` puts the hunt's site where you stand, free and with no cooldown, and opens the window. `loa.start_hunt <quarry>` skips the quarry choice. `loa.hunt_chance [risk]` prints the chance line by line. `loa.end_activity` and `loa.reset_activity_cooldown [id]` clean up.
+**Testing.** `loa.activities` lists activities and the run under way. `loa.plan_activity <id>` opens the planning map. `loa.spawn_hunt_site [culture]` puts the hunt's site where you stand, free and with no cooldown, and opens the window. `loa.start_hunt <pursuit id>` skips the choice. `loa.hunt_chance [risk]` prints the chance line by line. `loa.end_activity` and `loa.reset_activity_cooldown [id]` clean up.
 
 ## 5. Camp buildings
 
@@ -771,7 +793,7 @@ What stays:
 
 ### 7.3 Put your own world back
 
-- **Bands.** Add `<Band>`s for your troops, with `cultures=` naming your culture ids. Mark a template `bandit="true"` to include it in outlaw recruitment and apply bandit modifiers to its troops. Noble lines follow each culture's in-game elite troop upgrade tree.
+- **Bands.** Your troops get bands from the `<AutoBands>` rule (see 2) unless you switch it off; add `<Band>`s where you want your own, with `cultures=` naming your culture ids. Mark a template `bandit="true"` to include it in outlaw recruitment and apply bandit modifiers to its troops. Noble lines follow each culture's in-game elite troop upgrade tree.
 - **Contracts.** Each contract below keeps working if your pack replaces its spawn with your own version. Use the same id, and your troops and bandit clan:
 
   | Contract | Spawn ids to replace |
@@ -865,13 +887,13 @@ Bonuses in artifacts, buildings, attachments and `add_modifier` effects use thes
 
 Use inside `<ShowIf>`, `<ValidIf>`, scopes and `condition` objectives, combined with `<All>`, `<Any>` and `<Not>`:
 
-`activity_active`, `activity_available`, `activity_enabled`, `activity_phase_is`, `activity_progress_at_least`, `activity_quarry_is`, `activity_risk_is`, `activity_terrain_is`, `artifacts_at_least`, `band_unlocked`, `bandits_near`, `bands_enabled`, `campaign_founder_is_female`, `can_abandon_realm`, `can_found_realm`, `can_restore_kingdom`, `chain_active`, `chain_ended`, `clan_tier_at_least`, `crime_at_least`, `culture_fiefs_at_least`, `culture_is`, `culture_kingdoms_at_most`, `fiefs_at_least`, `gold_at_least`, `has_artifact`, `has_favour`, `has_flag`, `has_heir_candidates`, `has_hired_adventurer`, `heirs_enabled`, `in_settlement`, `is_adventurer`, `is_npc_adventurer`, `knows_secret`, `landing_enabled`, `men_at_least`, `npc_adventurers_enabled`, `prestige_at_least`, `provisions_at_least`, `rare_window`, `relation_at_least`, `restoration_enabled`, `scripted`, `serves_no_liege`, `settlement_at_war`, `settlement_owner_is`, `settlement_stat`, `skill_at_least`, `terrain_is`, `trait_at_least`, `trait_at_most`, `villages_raided`.
+`activity_active`, `activity_available`, `activity_enabled`, `activity_phase_is`, `activity_progress_at_least`, `activity_pursuit_is`, `activity_risk_is`, `activity_terrain_is`, `artifacts_at_least`, `band_unlocked`, `bandits_near`, `bands_enabled`, `campaign_founder_is_female`, `can_abandon_realm`, `can_found_realm`, `can_restore_kingdom`, `chain_active`, `chain_ended`, `clan_tier_at_least`, `crime_at_least`, `culture_fiefs_at_least`, `culture_is`, `culture_kingdoms_at_most`, `fiefs_at_least`, `gold_at_least`, `has_artifact`, `has_favour`, `has_flag`, `has_heir_candidates`, `has_hired_adventurer`, `heirs_enabled`, `in_settlement`, `is_adventurer`, `is_npc_adventurer`, `knows_secret`, `landing_enabled`, `men_at_least`, `npc_adventurers_enabled`, `prestige_at_least`, `provisions_at_least`, `rare_window`, `relation_at_least`, `restoration_enabled`, `scripted`, `serves_no_liege`, `settlement_at_war`, `settlement_owner_is`, `settlement_stat`, `skill_at_least`, `terrain_is`, `trait_at_least`, `trait_at_most`, `villages_raided`.
 
 ### Effects
 
 Use inside `<Effects>`, `<OnFailure>`, `<OnStart>`, `<OnAccept>`, `<OnSuccess>`, `<OnExpire>`, `<OnFail>` and `<Branch>`:
 
-`abandon_realm`, `add_activity_progress`, `add_activity_rewards`, `add_crime`, `add_favour`, `add_gold`, `add_modifier`, `add_prestige`, `add_provisions`, `add_renown`, `add_trait_xp`, `change_power`, `change_relation`, `change_settlement`, `change_settlement_owner`, `choose_activity_quarry`, `clear_flag`, `declare_war_on_culture_holders`, `end_activity`, `end_contract`, `expose_secret`, `found_realm`, `give_activity_trophy`, `give_artifact`, `give_random_artifact`, `hire_npc_adventurer`, `name_heir`, `restore_kingdom`, `reveal_secret`, `scripted`, `secret_to_favour`, `set_flag`, `set_npc_adventurer_hostile`, `spawn_npc_adventurer`, `spawn_party`, `spawn_patrol`, `start_activity`, `start_chain`, `start_event`, `unlock_band`, `use_favour`, `wound_troops`.
+`abandon_realm`, `add_activity_progress`, `add_activity_rewards`, `add_crime`, `add_favour`, `add_gold`, `add_modifier`, `add_prestige`, `add_provisions`, `add_renown`, `add_trait_xp`, `change_power`, `change_relation`, `change_settlement`, `change_settlement_owner`, `choose_activity_pursuit`, `clear_flag`, `declare_war_on_culture_holders`, `end_activity`, `end_contract`, `expose_secret`, `found_realm`, `give_activity_trophy`, `give_artifact`, `give_random_artifact`, `hire_npc_adventurer`, `name_heir`, `restore_kingdom`, `reveal_secret`, `scripted`, `secret_to_favour`, `set_flag`, `set_npc_adventurer_hostile`, `spawn_npc_adventurer`, `spawn_party`, `spawn_patrol`, `start_activity`, `start_chain`, `start_event`, `unlock_band`, `use_favour`, `wound_troops`.
 
 The attributes each one takes are in `schemas/shared/Scripting.xsd`, and LOA's own content uses every one of them. Search `src/LOA.Content` for `type="add_modifier"` (or any other name) to see it in use.
 

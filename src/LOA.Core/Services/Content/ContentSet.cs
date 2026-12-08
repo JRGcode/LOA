@@ -43,6 +43,9 @@ namespace LOA.Services.Content
         /// <summary>&lt;Band&gt; templates: what the camp recruits and rewards hand out. Bands can't be merged.</summary>
         public ContentRegistry<BandTemplate> Bands { get; } = new ContentRegistry<BandTemplate>("band", null);
 
+        /// <summary>&lt;AutoBands&gt; rules: make bands for the game's troops that no &lt;Band&gt; names (AutoBands.Apply).</summary>
+        public ContentRegistry<AutoBandRule> AutoBandRules { get; } = new ContentRegistry<AutoBandRule>("auto band rule", null);
+
         /// <summary>&lt;Upgrade&gt;s the camp can build. Upgrades can't be merged.</summary>
         public ContentRegistry<CampUpgradeTemplate> CampUpgrades { get; } = new ContentRegistry<CampUpgradeTemplate>("camp upgrade", null);
 
@@ -88,8 +91,8 @@ namespace LOA.Services.Content
         /// <summary>Activities the player plans from the camp, such as the hunt, by id.</summary>
         public ContentRegistry<ActivityTemplate> Activities { get; } = new ContentRegistry<ActivityTemplate>("activity", null);
 
-        /// <summary>The quarry an activity can offer at its site, by id.</summary>
-        public ContentRegistry<QuarryTemplate> Quarries { get; } = new ContentRegistry<QuarryTemplate>("quarry", null);
+        /// <summary>The pursuits an activity can offer (the hunt's quarry) at its site, by id.</summary>
+        public ContentRegistry<PursuitTemplate> Pursuits { get; } = new ContentRegistry<PursuitTemplate>("pursuit", null);
         public ContentRegistry<CompanionArchetype> CompanionArchetypes { get; } = new ContentRegistry<CompanionArchetype>("companion archetype", null);
 
         /// <summary>&lt;Chain&gt;s (C17): multi-stage stories. Chains can't be merged.</summary>

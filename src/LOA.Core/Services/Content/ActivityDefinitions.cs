@@ -30,7 +30,7 @@ namespace LOA.Services.Content
         public bool Stretch { get; }
     }
 
-    /// <summary>A risk level the activity's quarry can have: its base chance and the prestige and renown a success gives.</summary>
+    /// <summary>A risk level the activity's pursuit can have: its base chance and the prestige and renown a success gives.</summary>
     public sealed class ActivityRisk
     {
         public ActivityRisk(string id, int chance, int prestige, float renown)
@@ -116,7 +116,7 @@ namespace LOA.Services.Content
         /// <summary>The flat value of an attachment or wounded line.</summary>
         public int Value { get; }
 
-        /// <summary>Counts only for quarry of these risks. Empty for any.</summary>
+        /// <summary>Counts only for pursuit of these risks. Empty for any.</summary>
         public IReadOnlyList<string> Risks { get; }
 
         /// <summary>Counts only on these terrains (lower case). Empty for any.</summary>
@@ -125,29 +125,89 @@ namespace LOA.Services.Content
 
     /// <summary>
     /// An outcome tier: the final roll lands here when it beats the chance by at least <see cref="Margin"/> (or always,
-    /// when it has none) and the quarry's risk is one of <see cref="Risks"/>. Its event shows the result and gives
+    /// when it has none) and the pursuit's risk is one of <see cref="Risks"/>. Its event shows the result and gives
     /// the rewards.
     /// </summary>
     public sealed class ActivityOutcome
     {
-        public ActivityOutcome(string id, int? margin, string eventId, IReadOnlyList<string> risks)
+        public ActivityOutcome(string id, int? margin, string eventId, IReadOnlyList<string> risks, string name = "")
         {
             Id = id;
             Margin = margin;
             EventId = eventId;
             Risks = risks;
+            Name = name;
         }
 
         public string Id { get; }
 
-        /// <summary>The chance minus the roll (0–99) must be at least this. Above 0 means the roll succeeded.</summary>
+        /// <summary>
+        /// With result="roll", the chance minus the roll (0–99) must be at least this: above 0 means the roll succeeded.
+        /// With result="meter", the meter must be at least this.
+        /// </summary>
         public int? Margin { get; }
+
+        /// <summary>"{=..}Distinction": the level the activity window shows for this outcome. Empty to show Success or Failure.</summary>
+        public string Name { get; }
 
         public string EventId { get; }
 
         public IReadOnlyList<string> Risks { get; }
 
         public bool Success => Margin > 0;
+    }
+
+    /// <summary>The kinds of settlement an activity can be held by (the Activity's venue attribute).</summary>
+    public static class ActivityVenues
+    {
+        public const string Village = "village";
+        public const string Town = "town";
+        public const string Castle = "castle";
+
+        public static readonly IReadOnlyList<string> All = new[] { Village, Town, Castle };
+    }
+
+    /// <summary>How an activity ends (the Activity's result attribute).</summary>
+    public enum ActivityResultMode
+    {
+        /// <summary>One roll against the chance: the outcome is picked by the chance less the roll.</summary>
+        Roll,
+
+        /// <summary>No roll: the chance is a meter the dilemmas fill, and the outcome is picked by where it stands.</summary>
+        Meter,
+    }
+
+    /// <summary>
+    /// The activity window's words for an activity, each a {=..} text or empty for the generic default: so a hunt
+    /// can say "Choosing the quarry" and a course of study "Choosing a course".
+    /// </summary>
+    public sealed class ActivityTexts
+    {
+        public static readonly ActivityTexts None = new ActivityTexts(string.Empty, string.Empty, string.Empty, string.Empty, string.Empty);
+
+        public ActivityTexts(string choosingName, string choosingText, string pursuingText, string pursuitLabel, string chanceLabel)
+        {
+            ChoosingName = choosingName;
+            ChoosingText = choosingText;
+            PursuingText = pursuingText;
+            PursuitLabel = pursuitLabel;
+            ChanceLabel = chanceLabel;
+        }
+
+        /// <summary>The phase line while the start event is up, such as "Choosing the quarry".</summary>
+        public string ChoosingName { get; }
+
+        /// <summary>The status line while the start event is up.</summary>
+        public string ChoosingText { get; }
+
+        /// <summary>The status line between dilemmas, with {PURSUIT}.</summary>
+        public string PursuingText { get; }
+
+        /// <summary>What a pursuit is called, such as "Quarry" or "Course": the site's tooltip and the chance's first line.</summary>
+        public string PursuitLabel { get; }
+
+        /// <summary>The bar's label, such as "Chance of success" or "Standing".</summary>
+        public string ChanceLabel { get; }
     }
 
     /// <summary>
@@ -205,7 +265,7 @@ namespace LOA.Services.Content
         /// <summary>Days the site waits for the party before the plan lapses.</summary>
         public int SiteDays { get; }
 
-        /// <summary>The event shown on arrival, where the player picks the quarry.</summary>
+        /// <summary>The event shown on arrival, where the player picks the pursuit.</summary>
         public string StartEvent { get; }
 
         /// <summary>The event category its dilemmas carry (trigger="activity").</summary>
@@ -228,6 +288,17 @@ namespace LOA.Services.Content
 
         public IReadOnlyList<ActivityOutcome> Outcomes { get; }
 
+        /// <summary>The kinds of settlement it can be held by: village, town or castle. Village by default.</summary>
+        public IReadOnlyList<string> Venues { get; internal init; } = new[] { ActivityVenues.Village };
+
+        /// <summary>The settlements' string ids (without "town:" and the like) it can be held by. Empty for any of its venues.</summary>
+        public IReadOnlyList<string> Settlements { get; internal init; } = Array.Empty<string>();
+
+        /// <summary>Roll (the default) for one roll against the chance, or meter for an outcome picked by the chance itself.</summary>
+        public ActivityResultMode Result { get; internal init; }
+
+        public ActivityTexts Texts { get; internal init; } = ActivityTexts.None;
+
         public ActivityRisk? Risk(string id) => Risks.FirstOrDefault(r => r.Id == id);
 
         /// <summary>How many dilemmas each phase draws when the settings ask for <paramref name="wanted"/> in all.</summary>
@@ -246,12 +317,12 @@ namespace LOA.Services.Content
     }
 
     /// <summary>
-    /// A &lt;Quarry&gt;: what an activity's start event offers, by risk. The hunt offers one of each risk that fits the
+    /// A &lt;Pursuit&gt;: what an activity's start event offers, by risk. The hunt offers one of each risk that fits the
     /// grounds' culture and terrain.
     /// </summary>
-    public sealed class QuarryTemplate : ISettingTagged
+    public sealed class PursuitTemplate : ISettingTagged
     {
-        public QuarryTemplate(string id, string activity, string risk, string name, string trophy, IReadOnlyList<string> cultures,
+        public PursuitTemplate(string id, string activity, string risk, string name, string trophy, IReadOnlyList<string> cultures,
             IReadOnlyList<string> terrains, int weight, string? setting)
         {
             Id = id;
@@ -271,10 +342,10 @@ namespace LOA.Services.Content
 
         public string Risk { get; }
 
-        /// <summary>"{=..}red deer": used in the start event's and dilemmas' text as {QUARRY}.</summary>
+        /// <summary>"{=..}red deer": used in the start event's and dilemmas' text as {PURSUIT}.</summary>
         public string Name { get; }
 
-        /// <summary>The artifact type its trophy is made as (give_activity_trophy).</summary>
+        /// <summary>The artifact type its trophy is made as (give_activity_trophy), or empty for a pursuit with no trophy.</summary>
         public string Trophy { get; }
 
         /// <summary>Culture ids whose lands it lives in. Empty for anywhere.</summary>
@@ -293,13 +364,15 @@ namespace LOA.Services.Content
     /// <code>
     /// &lt;Activities&gt;
     ///   &lt;Activity id="loa:hunt" title="{=..}" text="{=..}" [art=".."] cost="300" cooldownDays="30" travelDays="2" siteDays="5"
-    ///             startEvent="loa:hunt_quarry" category="loa:hunt" [minChance="5"] [maxChance="80"] [minHours="2"] [maxHours="4"]&gt;
+    ///             startEvent="loa:hunt_quarry" category="loa:hunt" [minChance="5"] [maxChance="80"] [minHours="2"] [maxHours="4"]
+    ///             [venue="village town castle"] [settlements="town:town_S5"] [result="roll|meter"]
+    ///             [choosingName="{=..}"] [choosingText="{=..}"] [pursuingText="{=..}"] [pursuitLabel="{=..}"] [chanceLabel="{=..}"]&gt;
     ///     &lt;Phase id="tracking" dilemmas="2" [stretch="true"]/&gt;
     ///     &lt;Risk id="low" chance="55" prestige="5" renown="3"/&gt;
     ///     &lt;Chance type="skill|trait|stat|attachment|officer|wounded" label="{=..}" .../&gt;
-    ///     &lt;Outcome id="famed" [margin="40"] event="loa:hunt_end_famed" [risks="medium high"]/&gt;
+    ///     &lt;Outcome id="famed" [margin="40"] event="loa:hunt_end_famed" [risks="medium high"] [name="{=..}"]/&gt;
     ///   &lt;/Activity&gt;
-    ///   &lt;Quarry id="loa:red_deer" activity="loa:hunt" risk="low" name="{=..}" trophy="loa:trophy_antlers"
+    ///   &lt;Pursuit id="loa:red_deer" activity="loa:hunt" risk="low" name="{=..}" [trophy="loa:trophy_antlers"]
     ///          [cultures="vlandia empire"] [terrain="forest plain"] [weight="10"] [setting="calradia"]/&gt;
     /// &lt;/Activities&gt;
     /// </code>
@@ -309,15 +382,18 @@ namespace LOA.Services.Content
     {
         public const string RootElement = "Activities";
         public const string ActivityElement = "Activity";
-        public const string QuarryElement = "Quarry";
+        public const string PursuitElement = "Pursuit";
 
         private static readonly HashSet<string> ActivityAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
             "id", "mode", "title", "text", "art", "setting", "cost", "cooldownDays", "travelDays", "siteDays", "startEvent", "category",
-            "minChance", "maxChance", "minHours", "maxHours",
+            "minChance", "maxChance", "minHours", "maxHours", "venue", "settlements", "result",
+            "choosingName", "choosingText", "pursuingText", "pursuitLabel", "chanceLabel",
         };
 
-        private static readonly HashSet<string> QuarryAttributes = new HashSet<string>(StringComparer.Ordinal)
+        private static readonly string[] SettlementPrefixes = { "town:", "castle:", "village:", "settlement:" };
+
+        private static readonly HashSet<string> PursuitAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
             "id", "mode", "activity", "risk", "name", "trophy", "cultures", "terrain", "weight", "setting",
         };
@@ -344,24 +420,24 @@ namespace LOA.Services.Content
                         pack.DefinitionCount++;
                     }
                 }
-                else if (name == QuarryElement)
+                else if (name == PursuitElement)
                 {
-                    var quarry = ReadQuarry(element, file, line, issues, out var id, out var mode);
+                    var pursuit = ReadPursuit(element, file, line, issues, out var id, out var mode);
                     set.AddIssues(issues);
-                    if (id.Length > 0 && (quarry != null || mode == ContentMode.Remove) && !issues.Any(i => !i.IsWarning)
-                        && set.Quarries.Apply(set, pack, id, mode, quarry, file, line))
+                    if (id.Length > 0 && (pursuit != null || mode == ContentMode.Remove) && !issues.Any(i => !i.IsWarning)
+                        && set.Pursuits.Apply(set, pack, id, mode, pursuit, file, line))
                     {
                         pack.DefinitionCount++;
                     }
                 }
                 else
                 {
-                    set.AddIssue(new ContentIssue(file, line, $"<{name}> can't go in <{RootElement}>. Use <{ActivityElement}> or <{QuarryElement}>"));
+                    set.AddIssue(new ContentIssue(file, line, $"<{name}> can't go in <{RootElement}>. Use <{ActivityElement}> or <{PursuitElement}>"));
                 }
             }
         }
 
-        /// <summary>After every pack: the events, categories and artifact types the activities and quarries name must exist.</summary>
+        /// <summary>After every pack: the events, categories and artifact types the activities and pursuits name must exist.</summary>
         public static void CheckAfterLoad(ContentSet set)
         {
             foreach (var entry in set.Activities.Entries)
@@ -384,31 +460,31 @@ namespace LOA.Services.Content
 
                 foreach (var risk in activity.Risks)
                 {
-                    if (!set.Quarries.Entries.Any(q => q.Value.Activity == activity.Id && q.Value.Risk == risk.Id))
+                    if (!set.Pursuits.Entries.Any(q => q.Value.Activity == activity.Id && q.Value.Risk == risk.Id))
                     {
-                        set.AddIssue(new ContentIssue(entry.File, entry.Line, $"{where} has no <Quarry> of risk \"{risk.Id}\"", isWarning: true));
+                        set.AddIssue(new ContentIssue(entry.File, entry.Line, $"{where} has no <Pursuit> of risk \"{risk.Id}\"", isWarning: true));
                     }
                 }
             }
 
-            foreach (var entry in set.Quarries.Entries)
+            foreach (var entry in set.Pursuits.Entries)
             {
-                var quarry = entry.Value;
-                var where = $"<Quarry id=\"{quarry.Id}\">";
-                var activity = set.Activities.Find(quarry.Activity);
+                var pursuit = entry.Value;
+                var where = $"<Pursuit id=\"{pursuit.Id}\">";
+                var activity = set.Activities.Find(pursuit.Activity);
                 if (activity == null)
                 {
-                    set.AddIssue(new ContentIssue(entry.File, entry.Line, $"{where} names activity \"{quarry.Activity}\", which no pack defines"));
+                    set.AddIssue(new ContentIssue(entry.File, entry.Line, $"{where} names activity \"{pursuit.Activity}\", which no pack defines"));
                 }
-                else if (activity.Risk(quarry.Risk) == null)
+                else if (activity.Risk(pursuit.Risk) == null)
                 {
                     set.AddIssue(new ContentIssue(entry.File, entry.Line,
-                        $"{where} has risk=\"{quarry.Risk}\"; {quarry.Activity} has {string.Join(", ", activity.Risks.Select(r => r.Id))}"));
+                        $"{where} has risk=\"{pursuit.Risk}\"; {pursuit.Activity} has {string.Join(", ", activity.Risks.Select(r => r.Id))}"));
                 }
 
-                if (!set.ArtifactTypes.Contains(quarry.Trophy))
+                if (pursuit.Trophy.Length > 0 && !set.ArtifactTypes.Contains(pursuit.Trophy))
                 {
-                    set.AddIssue(new ContentIssue(entry.File, entry.Line, $"{where} names trophy type \"{quarry.Trophy}\", which no pack defines"));
+                    set.AddIssue(new ContentIssue(entry.File, entry.Line, $"{where} names trophy type \"{pursuit.Trophy}\", which no pack defines"));
                 }
             }
         }
@@ -529,7 +605,8 @@ namespace LOA.Services.Content
                         }
 
                         var eventId = RequireId(child, "event", where, "mypack:falconry_end", file, childLine, issues);
-                        outcomes.Add(new ActivityOutcome(outcomeId, margin, eventId, List(child, "risks")));
+                        outcomes.Add(new ActivityOutcome(outcomeId, margin, eventId, List(child, "risks"),
+                            EventDefinitions.OptionalText(child, "name", where + " <Outcome>", file, childLine, issues) ?? string.Empty));
                         break;
                     default:
                         issues.Add(new ContentIssue(file, childLine, $"<{child.Name.LocalName}> can't go in <{ActivityElement}>. Use <Phase>, <Risk>, <Chance> or <Outcome>"));
@@ -572,8 +649,43 @@ namespace LOA.Services.Content
                 }
             }
 
+            var venues = List(element, "venue").Select(v => v.ToLowerInvariant()).Distinct().ToList();
+            foreach (var venue in venues.Where(v => !ActivityVenues.All.Contains(v)))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: venue \"{venue}\" must be village, town or castle"));
+            }
+
+            if (venues.Count == 0)
+            {
+                venues.Add(ActivityVenues.Village);
+            }
+
+            var settlements = List(element, "settlements")
+                .Select(s => SettlementPrefixes.FirstOrDefault(p => s.StartsWith(p, StringComparison.Ordinal)) is string prefix ? s.Substring(prefix.Length) : s)
+                .Where(s => s.Length > 0).Distinct().ToList();
+
+            var resultText = EventDefinitions.Attr(element, "result") ?? "roll";
+            var result = ActivityResultMode.Roll;
+            if (resultText == "meter")
+            {
+                result = ActivityResultMode.Meter;
+            }
+            else if (resultText != "roll")
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: result=\"{resultText}\" must be roll or meter"));
+            }
+
+            string Optional(string name) => EventDefinitions.OptionalText(element, name, where, file, line, issues) ?? string.Empty;
+            var texts = new ActivityTexts(Optional("choosingName"), Optional("choosingText"), Optional("pursuingText"), Optional("pursuitLabel"), Optional("chanceLabel"));
+
             return new ActivityTemplate(id, title, text, EventDefinitions.Attr(element, "art"), EventDefinitions.Attr(element, "setting"), cost, cooldown,
-                travelDays, siteDays, startEvent, category, minChance, maxChance, minHours, maxHours, phases, risks, chance, outcomes);
+                travelDays, siteDays, startEvent, category, minChance, maxChance, minHours, maxHours, phases, risks, chance, outcomes)
+            {
+                Venues = venues,
+                Settlements = settlements,
+                Result = result,
+                Texts = texts,
+            };
         }
 
         private static ActivityChanceRule? ReadChance(XElement element, string where, string file, int line, List<ContentIssue> issues)
@@ -630,18 +742,18 @@ namespace LOA.Services.Content
                 List(element, "terrain").Select(t => t.ToLowerInvariant()).ToList());
         }
 
-        private static QuarryTemplate? ReadQuarry(XElement element, string file, int line, List<ContentIssue> issues, out string id, out ContentMode mode)
+        private static PursuitTemplate? ReadPursuit(XElement element, string file, int line, List<ContentIssue> issues, out string id, out ContentMode mode)
         {
             mode = ContentMode.Replace;
             id = EventDefinitions.Attr(element, "id") ?? string.Empty;
-            if (!EventDefinitions.CheckId(id, "<Quarry>", "mypack:wild_goat", file, line, issues))
+            if (!EventDefinitions.CheckId(id, "<Pursuit>", "mypack:wild_goat", file, line, issues))
             {
                 id = string.Empty;
                 return null;
             }
 
-            var where = $"<Quarry id=\"{id}\">";
-            CheckAttributes(element, QuarryAttributes, where, file, line, issues);
+            var where = $"<Pursuit id=\"{id}\">";
+            CheckAttributes(element, PursuitAttributes, where, file, line, issues);
             if (!EventDefinitions.ReadMode(element, file, line, issues, ref mode) || mode == ContentMode.Remove)
             {
                 return null;
@@ -655,9 +767,14 @@ namespace LOA.Services.Content
             }
 
             var name = EventDefinitions.Text(element, "name", where, file, line, issues) ?? string.Empty;
-            var trophy = RequireId(element, "trophy", where, "loa:trophy_antlers", file, line, issues);
+            var trophy = EventDefinitions.Attr(element, "trophy") ?? string.Empty;
+            if (trophy.Length > 0 && !ContentIds.IsValid(trophy))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: trophy=\"{trophy}\" must be an artifact type id, such as \"loa:trophy_antlers\", or left out"));
+            }
+
             var weight = EventDefinitions.Int(element, "weight", 10, 1, 1000, where, file, line, issues);
-            return new QuarryTemplate(id, activity, risk, name, trophy, List(element, "cultures"),
+            return new PursuitTemplate(id, activity, risk, name, trophy, List(element, "cultures"),
                 List(element, "terrain").Select(t => t.ToLowerInvariant()).ToList(), weight, EventDefinitions.Attr(element, "setting"));
         }
 

@@ -12,8 +12,8 @@ namespace LOA.Systems.Activities
         /// <summary>The site is placed and the party is riding to it.</summary>
         Travelling,
 
-        /// <summary>At the site; the start event offers the quarry.</summary>
-        ChoosingQuarry,
+        /// <summary>At the site; the start event offers the pursuit.</summary>
+        ChoosingPursuit,
 
         /// <summary>The dilemmas, phase by phase.</summary>
         Dilemmas,
@@ -69,13 +69,13 @@ namespace LOA.Systems.Activities
 
         public ActivityStage Stage { get; internal set; } = ActivityStage.Travelling;
 
-        /// <summary>The quarry offered at the site, one id per risk, set on arrival.</summary>
-        public List<string> QuarryOptions { get; } = new List<string>();
+        /// <summary>The pursuit offered at the site, one id per risk, set on arrival.</summary>
+        public List<string> PursuitOptions { get; } = new List<string>();
 
-        /// <summary>The quarry chosen, or empty before the choice.</summary>
-        public string Quarry { get; internal set; } = string.Empty;
+        /// <summary>The pursuit chosen, or empty before the choice.</summary>
+        public string Pursuit { get; internal set; } = string.Empty;
 
-        /// <summary>The quarry's risk id, or empty before the choice.</summary>
+        /// <summary>The pursuit's risk id, or empty before the choice.</summary>
         public string Risk { get; internal set; } = string.Empty;
 
         /// <summary>The phase the dilemmas are in, as an index into the activity's phases.</summary>
@@ -84,7 +84,7 @@ namespace LOA.Systems.Activities
         /// <summary>Dilemmas resolved in the current phase.</summary>
         public int PhaseDone { get; internal set; }
 
-        /// <summary>How many dilemmas each phase draws, fixed when the quarry is chosen.</summary>
+        /// <summary>How many dilemmas each phase draws, fixed when the pursuit is chosen.</summary>
         public List<int> PhaseCounts { get; } = new List<int>();
 
         /// <summary>Every dilemma drawn so far, so none repeats in one run.</summary>
@@ -143,7 +143,7 @@ namespace LOA.Systems.Activities
                 lines.Add(string.Join(Field.ToString(),
                     "run", run.ActivityId, ((int)run.Stage).ToString(CultureInfo.InvariantCulture),
                     Num(run.Site.X), Num(run.Site.Y), run.GroundId, run.Culture, run.Terrain, Num(run.CreatedDay),
-                    string.Join(Item.ToString(), run.QuarryOptions), run.Quarry, run.Risk,
+                    string.Join(Item.ToString(), run.PursuitOptions), run.Pursuit, run.Risk,
                     Int(run.Phase), Int(run.PhaseDone), string.Join(Item.ToString(), run.PhaseCounts.Select(Int)),
                     string.Join(Item.ToString(), run.Drawn), Int(run.Progress), Num(run.NextDue), run.AwaitingEvent,
                     run.Outcome, Int(run.FinalChance), Int(run.FinalRoll),
@@ -205,7 +205,7 @@ namespace LOA.Systems.Activities
             run = new ActivityRun(p[1], new MapPoint(x, y), p[5], p[6], p[7], created)
             {
                 Stage = (ActivityStage)stage,
-                Quarry = p[10],
+                Pursuit = p[10],
                 Risk = p[11],
                 Phase = Math.Max(0, phase),
                 PhaseDone = Math.Max(0, phaseDone),
@@ -216,7 +216,7 @@ namespace LOA.Systems.Activities
                 FinalChance = finalChance,
                 FinalRoll = finalRoll,
             };
-            run.QuarryOptions.AddRange(Items(p[9]));
+            run.PursuitOptions.AddRange(Items(p[9]));
             run.PhaseCounts.AddRange(counts);
             run.Drawn.AddRange(Items(p[15]));
             if (p.Length > 22)

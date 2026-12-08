@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Activities (design doc: Activities), such as the hunt. A camp decision with start_activity opens the planning map;
-  the player picks grounds near a village and rides to the site. There the start event offers one quarry of each risk
-  (choose_activity_quarry), picked by the village's culture and the site's terrain. The phases then put up the
-  activity's dilemmas: events with trigger="activity" and the activity's category. Their options move the chance with
-  add_activity_progress. The final roll picks the first outcome whose margin (chance less roll) it reached, and puts
-  up its event, which gives the rewards (give_activity_trophy, add_activity_rewards).
+  the player picks grounds near a settlement of the activity's venue (a village by default) and rides to the site.
+  There the start event offers one <Pursuit> of each risk (choose_activity_pursuit), picked by the settlement's culture
+  and the site's terrain: the hunt's quarry, or a course of study. The phases then put up the activity's dilemmas:
+  events with trigger="activity" and the activity's category. Their options move the chance with
+  add_activity_progress. At the end, result="roll" (the default) picks the first outcome whose margin (chance less one
+  roll) was reached; result="meter" makes no roll and picks the first outcome whose margin the chance itself reached.
+  The outcome's event gives the rewards (give_activity_trophy, add_activity_rewards).
 -->
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
   <xs:include schemaLocation="shared/Scripting.xsd" />
@@ -27,6 +29,25 @@
     </xs:restriction>
   </xs:simpleType>
 
+  <xs:simpleType name="ActivityVenueList">
+    <xs:list>
+      <xs:simpleType>
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="village" />
+          <xs:enumeration value="town" />
+          <xs:enumeration value="castle" />
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:list>
+  </xs:simpleType>
+
+  <xs:simpleType name="ActivityResult">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="roll" />
+      <xs:enumeration value="meter" />
+    </xs:restriction>
+  </xs:simpleType>
+
   <xs:complexType name="ActivityPhase">
     <xs:annotation><xs:documentation>A stage of the outing, run in order. Its dilemmas have activity_phase_is with this id.</xs:documentation></xs:annotation>
     <xs:attribute name="id" type="ActivityLocalId" use="required" />
@@ -36,7 +57,7 @@
   </xs:complexType>
 
   <xs:complexType name="ActivityRisk">
-    <xs:annotation><xs:documentation>A risk the quarry can be of, such as low, medium or high: its starting chance and the prestige and renown add_activity_rewards gives.</xs:documentation></xs:annotation>
+    <xs:annotation><xs:documentation>A risk a pursuit can be of, such as low, medium or high: its starting chance and the prestige and renown add_activity_rewards gives.</xs:documentation></xs:annotation>
     <xs:attribute name="id" type="ActivityLocalId" use="required" />
     <xs:attribute name="chance" type="xs:nonNegativeInteger"><xs:annotation><xs:documentation>The starting chance, 0 to 100; 50 by default.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="prestige" type="xs:nonNegativeInteger" />
@@ -62,9 +83,10 @@
   <xs:complexType name="ActivityOutcome">
     <xs:annotation><xs:documentation>An ending. The final roll takes the first outcome, in file order, that fits the risk and whose margin the roll reached. Each risk needs one with no margin that it can reach.</xs:documentation></xs:annotation>
     <xs:attribute name="id" type="ActivityLocalId" use="required" />
-    <xs:attribute name="margin" type="xs:integer"><xs:annotation><xs:documentation>The least chance-less-roll, -100 to 100: above 0 is a success. Missing: any roll.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="margin" type="xs:integer"><xs:annotation><xs:documentation>-100 to 100. With result="roll", the least chance-less-roll: above 0 is a success. With result="meter", the least the meter must reach. Missing: any result.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="event" type="ContentId" use="required" />
     <xs:attribute name="risks" type="xs:string"><xs:annotation><xs:documentation>Only for these risks, space-separated. Every risk if missing.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="name" type="xs:string"><xs:annotation><xs:documentation>The level the activity window shows for this ending, with a {=loa_...} id, such as "Distinction"; also {LEVEL} in the activity's events. Missing: Success or Failure, by margin.</xs:documentation></xs:annotation></xs:attribute>
   </xs:complexType>
 
   <xs:complexType name="Activity">
@@ -84,22 +106,30 @@
     <xs:attribute name="cooldownDays" type="xs:nonNegativeInteger"><xs:annotation><xs:documentation>Days from planning until it can be planned again, up to 3650.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="travelDays" type="xs:decimal"><xs:annotation><xs:documentation>How far the grounds may be, in days of the party's travel: above 0, at most 30; 2 by default.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="siteDays" type="xs:positiveInteger"><xs:annotation><xs:documentation>Days the site waits for the party before the outing lapses, 1 to 60; 5 by default.</xs:documentation></xs:annotation></xs:attribute>
-    <xs:attribute name="startEvent" type="ContentId" use="required"><xs:annotation><xs:documentation>The event put up on arrival, with choose_activity_quarry options. Usually trigger="followup".</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="startEvent" type="ContentId" use="required"><xs:annotation><xs:documentation>The event put up on arrival, with choose_activity_pursuit options. Usually trigger="followup".</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="category" type="ContentId" use="required"><xs:annotation><xs:documentation>The event category its dilemmas (trigger="activity") are in.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="minChance" type="xs:nonNegativeInteger"><xs:annotation><xs:documentation>The chance is never below this; 5 by default.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="maxChance" type="xs:nonNegativeInteger"><xs:annotation><xs:documentation>The chance is never above this; 95 by default.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="minHours" type="xs:positiveInteger"><xs:annotation><xs:documentation>The fewest hours between dilemmas, 1 to 48; 2 by default.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="maxHours" type="xs:positiveInteger"><xs:annotation><xs:documentation>The most hours between dilemmas, 1 to 48; 4 by default.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="venue" type="ActivityVenueList"><xs:annotation><xs:documentation>The kinds of settlement its grounds lie by, space-separated: village, town, castle. village by default. Raided villages and besieged towns and castles are left out.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="settlements" type="xs:string"><xs:annotation><xs:documentation>Only these settlements, space-separated, such as "town:town_S5 town:town_V1". Any settlement of its venue if missing.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="result" type="ActivityResult"><xs:annotation><xs:documentation>roll (the default): one roll against the chance. meter: no roll; the chance is a meter the dilemmas fill, and the outcome goes by where it ends.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="choosingName" type="xs:string"><xs:annotation><xs:documentation>The phase line while the start event is up, with a {=loa_...} id, such as "Choosing the quarry". Missing: "Choosing what to pursue".</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="choosingText" type="xs:string"><xs:annotation><xs:documentation>The window's status line while the start event is up, with a {=loa_...} id.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="pursuingText" type="xs:string"><xs:annotation><xs:documentation>The window's status line between dilemmas, with a {=loa_...} id; {PURSUIT} is the pursuit's name.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="pursuitLabel" type="xs:string"><xs:annotation><xs:documentation>What a pursuit is called, with a {=loa_...} id, such as "Quarry" or "Course": the site's tooltip and the chance's first line. Missing: "Pursuit".</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="chanceLabel" type="xs:string"><xs:annotation><xs:documentation>The bar's label, with a {=loa_...} id. Missing: "Chance of success" for a roll, "Progress" for a meter.</xs:documentation></xs:annotation></xs:attribute>
   </xs:complexType>
 
-  <xs:complexType name="Quarry">
-    <xs:annotation><xs:documentation>Something to go after. At the start event the outing offers one quarry of each risk, by weight, preferring those that fit both the grounds' culture and terrain.</xs:documentation></xs:annotation>
+  <xs:complexType name="Pursuit">
+    <xs:annotation><xs:documentation>Something to go after: the hunt's quarry, a course of study. At the start event the outing offers one pursuit of each risk, by weight, preferring those that fit both the grounds' culture and terrain.</xs:documentation></xs:annotation>
     <xs:attribute name="id" type="ContentId" use="required" />
     <xs:attribute name="mode" type="ContentMode" />
     <xs:attribute name="activity" type="ContentId" use="required" />
     <xs:attribute name="risk" type="ActivityLocalId" use="required" />
-    <xs:attribute name="name" type="xs:string" use="required"><xs:annotation><xs:documentation>Shown as {QUARRY}, with an article: "a wild boar".</xs:documentation></xs:annotation></xs:attribute>
-    <xs:attribute name="trophy" type="ContentId" use="required"><xs:annotation><xs:documentation>An artifact type; give_activity_trophy gives its &lt;trophy&gt;_&lt;rarity&gt; artifact.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="name" type="xs:string" use="required"><xs:annotation><xs:documentation>Shown as {PURSUIT}, with an article: "a wild boar".</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="trophy" type="ContentId"><xs:annotation><xs:documentation>An artifact type; give_activity_trophy gives its &lt;trophy&gt;_&lt;rarity&gt; artifact. Missing: the pursuit gives no trophy.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="cultures" type="xs:string"><xs:annotation><xs:documentation>Culture ids, space-separated, such as "vlandia empire". Any culture if missing.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="terrain" type="xs:string"><xs:annotation><xs:documentation>Terrains, space-separated, lower case. Any terrain if missing.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="weight" type="xs:positiveInteger"><xs:annotation><xs:documentation>1 to 1000; 10 by default.</xs:documentation></xs:annotation></xs:attribute>
@@ -110,7 +140,7 @@
     <xs:complexType>
       <xs:choice minOccurs="0" maxOccurs="unbounded">
         <xs:element name="Activity" type="Activity" />
-        <xs:element name="Quarry" type="Quarry" />
+        <xs:element name="Pursuit" type="Pursuit" />
       </xs:choice>
     </xs:complexType>
   </xs:element>

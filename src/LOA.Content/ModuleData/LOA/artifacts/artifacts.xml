@@ -109,34 +109,8 @@
     <Roll stat="ransom_value" min="0.05" max="0.1" />
   </ArtifactType>
 
-  <!-- Generated artifacts: each copy gets its own name and rolls. -->
-  <Artifact id="loa:helm_common" type="loa:helm" rarity="common" />
-  <Artifact id="loa:helm_masterwork" type="loa:helm" rarity="masterwork" />
-  <Artifact id="loa:helm_famed" type="loa:helm" rarity="famed" />
-  <Artifact id="loa:armour_common" type="loa:armour" rarity="common" />
-  <Artifact id="loa:armour_masterwork" type="loa:armour" rarity="masterwork" />
-  <Artifact id="loa:armour_famed" type="loa:armour" rarity="famed" />
-  <Artifact id="loa:blade_common" type="loa:blade" rarity="common" />
-  <Artifact id="loa:blade_masterwork" type="loa:blade" rarity="masterwork" />
-  <Artifact id="loa:blade_famed" type="loa:blade" rarity="famed" />
-  <Artifact id="loa:circlet_common" type="loa:circlet" rarity="common" />
-  <Artifact id="loa:circlet_masterwork" type="loa:circlet" rarity="masterwork" />
-  <Artifact id="loa:circlet_famed" type="loa:circlet" rarity="famed" />
-  <Artifact id="loa:charm_common" type="loa:charm" rarity="common" />
-  <Artifact id="loa:charm_masterwork" type="loa:charm" rarity="masterwork" />
-  <Artifact id="loa:charm_famed" type="loa:charm" rarity="famed" />
-  <Artifact id="loa:standard_common" type="loa:standard" rarity="common" />
-  <Artifact id="loa:standard_masterwork" type="loa:standard" rarity="masterwork" />
-  <Artifact id="loa:standard_famed" type="loa:standard" rarity="famed" />
-  <Artifact id="loa:war_table_common" type="loa:war_table" rarity="common" />
-  <Artifact id="loa:war_table_masterwork" type="loa:war_table" rarity="masterwork" />
-  <Artifact id="loa:war_table_famed" type="loa:war_table" rarity="famed" />
-  <Artifact id="loa:reliquary_common" type="loa:reliquary" rarity="common" />
-  <Artifact id="loa:reliquary_masterwork" type="loa:reliquary" rarity="masterwork" />
-  <Artifact id="loa:reliquary_famed" type="loa:reliquary" rarity="famed" />
-  <Artifact id="loa:trophy_rack_common" type="loa:trophy_rack" rarity="common" />
-  <Artifact id="loa:trophy_rack_masterwork" type="loa:trophy_rack" rarity="masterwork" />
-  <Artifact id="loa:trophy_rack_famed" type="loa:trophy_rack" rarity="famed" />
+  <!-- Generated artifacts: every type above that rolls bonuses has one per rarity, made at load as
+       "<type id>_<rarity>", such as loa:helm_famed or loa:charm_illustrious. Each copy gets its own name and rolls. -->
 
   <!-- Unique artifacts. -->
   <Artifact id="loa:oak_standard" art="LOA/LoaArt/artifact/unique/oak_standard" type="loa:standard" rarity="famed" culture="battania" setting="calradia"

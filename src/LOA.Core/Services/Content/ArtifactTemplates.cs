@@ -304,6 +304,9 @@ namespace LOA.Services.Content
 
         public bool IsUnique => Name != null;
 
+        /// <summary>True for a type's rarity artifact made at load ("loa:helm_famed"), not written in XML.</summary>
+        public bool IsGenerated { get; internal init; }
+
         public string? Setting { get; }
 
         public string File { get; }

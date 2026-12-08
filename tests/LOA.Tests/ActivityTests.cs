@@ -42,7 +42,8 @@ namespace LOA.Tests
             return Busy == null;
         }
 
-        public IReadOnlyList<ActivityGround> FindGrounds(float travelDays) => GroundList.Where(g => g.Days <= travelDays).ToList();
+        public IReadOnlyList<ActivityGround> FindGrounds(float travelDays, IReadOnlyCollection<string> venues) =>
+            GroundList.Where(g => g.Days <= travelDays && venues.Contains(g.Venue)).ToList();
 
         public void HoldParty() => Holds++;
 
@@ -148,8 +149,8 @@ namespace LOA.Tests
             Assert.All(hunt.Outcomes, o => Assert.NotNull(Shipped.Value.Events.Find(o.EventId)));
             Assert.All(hunt.Risks, r => Assert.Contains(hunt.Outcomes, o => o.Margin == null && (o.Risks.Count == 0 || o.Risks.Contains(r.Id))));
 
-            // Every quarry's trophy comes in the three rarities give_activity_trophy gives.
-            var quarry = Shipped.Value.Quarries.Entries.Select(e => e.Value).Where(q => q.Activity == Hunt).ToList();
+            // Every quarry's trophy comes in the rarities give_activity_trophy gives.
+            var quarry = Shipped.Value.Pursuits.Entries.Select(e => e.Value).Where(q => q.Activity == Hunt).ToList();
             Assert.Equal(12, quarry.Count);
             foreach (var q in quarry)
             {
@@ -190,8 +191,8 @@ namespace LOA.Tests
         {
             _state.MarkPlanned(Hunt, 42.5);
             var run = _service.PlaceSite(Hunt, Ground("culture:aserai", "Desert"));
-            run.QuarryOptions.AddRange(new[] { "loa:hunt_gazelle", "loa:hunt_viper" });
-            run.Quarry = "loa:hunt_viper";
+            run.PursuitOptions.AddRange(new[] { "loa:hunt_gazelle", "loa:hunt_viper" });
+            run.Pursuit = "loa:hunt_viper";
             run.Risk = "medium";
             run.Stage = ActivityStage.Dilemmas;
             run.Phase = 1;
@@ -284,14 +285,14 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void HuntTextsCapitalizeTheQuarryAndLeaveTheRollToTheFoot()
+        public void HuntTextsCapitalizeThePursuitAndLeaveTheRollToTheFoot()
         {
             var hunt = Shipped.Value.Events.Entries.Select(e => e.Value).Where(e => e.Id.StartsWith("loa:hunt", StringComparison.Ordinal)).ToList();
             Assert.NotEmpty(hunt);
-            var lowerStart = new System.Text.RegularExpressions.Regex(@"^\{=[^}]*\}\{QUARRY[A-Z_]*\}");
+            var lowerStart = new System.Text.RegularExpressions.Regex(@"^\{=[^}]*\}\{PURSUIT[A-Z_]*\}");
             Assert.All(hunt, e =>
             {
-                Assert.False(lowerStart.IsMatch(e.Text), $"{e.Id} starts with the quarry's lower-case name; write {{.^}}{{QUARRY}}");
+                Assert.False(lowerStart.IsMatch(e.Text), $"{e.Id} starts with the quarry's lower-case name; write {{.^}}{{PURSUIT}}");
                 Assert.DoesNotContain("{ROLL}", e.Text);
             });
         }
@@ -359,25 +360,25 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void QuarryFitsTheGroundsCultureAndTerrain()
+        public void PursuitFitsTheGroundsCultureAndTerrain()
         {
-            var aserai = _service.PickQuarry(HuntTemplate, "aserai", "desert");
+            var aserai = _service.PickPursuits(HuntTemplate, "aserai", "desert");
             Assert.Equal(new[] { "loa:hunt_gazelle", "loa:hunt_viper", "loa:hunt_lion" }, aserai.Select(q => q.Id));
 
             // Vlandian woods: the elk and the wolf belong to other lands, so the deer and the boar come up.
             for (var i = 0; i < 20; i++)
             {
-                var vlandia = _service.PickQuarry(HuntTemplate, "vlandia", "forest").Select(q => q.Id).ToList();
+                var vlandia = _service.PickPursuits(HuntTemplate, "vlandia", "forest").Select(q => q.Id).ToList();
                 Assert.Equal("loa:hunt_red_deer", vlandia[0]);
                 Assert.Equal("loa:hunt_boar", vlandia[1]);
                 Assert.Contains(vlandia[2], new[] { "loa:hunt_bear", "loa:hunt_aurochs" });
             }
 
             // No quarry of the culture fits the terrain: culture alone decides, then terrain alone, then anything.
-            var khuzaitDesert = _service.PickQuarry(HuntTemplate, "khuzait", "desert").Select(q => q.Id).ToList();
+            var khuzaitDesert = _service.PickPursuits(HuntTemplate, "khuzait", "desert").Select(q => q.Id).ToList();
             Assert.Equal(3, khuzaitDesert.Count);
             Assert.Contains(khuzaitDesert[0], new[] { "loa:hunt_red_deer", "loa:hunt_saiga" });
-            var nowhere = _service.PickQuarry(HuntTemplate, "nowhere", "water");
+            var nowhere = _service.PickPursuits(HuntTemplate, "nowhere", "water");
             Assert.Equal(new[] { "low", "medium", "high" }, nowhere.Select(q => q.Risk));
         }
 
@@ -424,20 +425,20 @@ namespace LOA.Tests
             Assert.False(_service.ArriveAtSite());
             var run = _service.Run!;
             Assert.Equal(1, _world.Holds);
-            Assert.Equal(ActivityStage.ChoosingQuarry, run.Stage);
-            Assert.Equal(3, run.QuarryOptions.Count);
+            Assert.Equal(ActivityStage.ChoosingPursuit, run.Stage);
+            Assert.Equal(3, run.PursuitOptions.Count);
             var start = _events.Offers.Last();
             Assert.Equal("loa:hunt_quarry", start.EventId);
             Assert.Equal("village_v1", start.Ground);
             Assert.True(start.Force);
-            Assert.Equal("{=loa_hunt_quarry_boar}a wild boar", start.Variables["QUARRY_MEDIUM"]);
+            Assert.Equal("{=loa_hunt_quarry_boar}a wild boar", start.Variables["PURSUIT_MEDIUM"]);
             Assert.True(start.Variables.ContainsKey("CHANCE_HIGH"));
 
             // The player picks the medium quarry; the start event then closes.
-            Assert.True(_service.ChooseQuarry("medium"));
+            Assert.True(_service.ChoosePursuit("medium"));
             _service.Resolved("loa:hunt_quarry");
             Assert.Equal(ActivityStage.Dilemmas, run.Stage);
-            Assert.Equal("loa:hunt_boar", run.Quarry);
+            Assert.Equal("loa:hunt_boar", run.Pursuit);
             Assert.Equal(0, run.PhaseDone);
 
             for (var i = 0; i < 5; i++)
@@ -477,7 +478,7 @@ namespace LOA.Tests
         {
             _service.PlaceSite(Hunt, Ground());
             _world.PlayerPosition = new MapPoint(10, 10);
-            _service.StartWith(_service.FindQuarry("loa:hunt_red_deer")!);
+            _service.StartWith(_service.FindPursuit("loa:hunt_red_deer")!);
             foreach (var dilemma in _events.Dilemmas("loa:hunt"))
             {
                 _events.Refuse.Add(dilemma.Id);
@@ -500,7 +501,7 @@ namespace LOA.Tests
             _service.PlaceSite(Hunt, Ground());
             _world.PlayerPosition = new MapPoint(10, 10);
             _service.ArriveAtSite();
-            Assert.Equal(ActivityStage.ChoosingQuarry, _service.Run!.Stage);
+            Assert.Equal(ActivityStage.ChoosingPursuit, _service.Run!.Stage);
             _world.PlayerPosition = new MapPoint(10 + ActivityService.LeaveRadius + 1, 10);
             _service.Tick();
             Assert.Null(_service.Run);
@@ -513,7 +514,7 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void ClosingTheStartEventWithoutAQuarryEndsTheRun()
+        public void ClosingTheStartEventWithoutAPursuitEndsTheRun()
         {
             _service.PlaceSite(Hunt, Ground());
             _world.PlayerPosition = new MapPoint(10, 10);
@@ -531,13 +532,13 @@ namespace LOA.Tests
             Assert.False(_kit.Check("<Condition type=\"activity_active\"/>", context).Passed);
 
             _service.PlaceSite(Hunt, Ground(terrain: "Forest"));
-            _service.StartWith(_service.FindQuarry("loa:hunt_bear")!);
+            _service.StartWith(_service.FindPursuit("loa:hunt_bear")!);
             _service.AddProgress(6);
             Assert.True(_kit.Check("<Condition type=\"activity_active\" value=\"loa:hunt\"/>", context).Passed);
             Assert.False(_kit.Check("<Condition type=\"activity_available\" value=\"loa:hunt\"/>", context).Passed);
             Assert.True(_kit.Check("<Condition type=\"activity_risk_is\" value=\"medium high\"/>", context).Passed);
             Assert.False(_kit.Check("<Condition type=\"activity_risk_is\" value=\"low\"/>", context).Passed);
-            Assert.True(_kit.Check("<Condition type=\"activity_quarry_is\" value=\"loa:hunt_bear\"/>", context).Passed);
+            Assert.True(_kit.Check("<Condition type=\"activity_pursuit_is\" value=\"loa:hunt_bear\"/>", context).Passed);
             Assert.True(_kit.Check("<Condition type=\"activity_phase_is\" value=\"setting_out\"/>", context).Passed);
             Assert.False(_kit.Check("<Condition type=\"activity_phase_is\" value=\"kill\"/>", context).Passed);
             Assert.True(_kit.Check("<Condition type=\"activity_terrain_is\" value=\"plain FOREST\"/>", context).Passed);
@@ -567,13 +568,13 @@ namespace LOA.Tests
 
             Assert.True(Apply("<Effect type=\"start_activity\" value=\"loa:hunt\"/>", context).Applied);
             Assert.Equal(new[] { Hunt }, opened);
-            Assert.False(Apply("<Effect type=\"choose_activity_quarry\" value=\"low\"/>", context).Applied);
+            Assert.False(Apply("<Effect type=\"choose_activity_pursuit\" value=\"low\"/>", context).Applied);
 
             _service.PlaceSite(Hunt, Ground("aserai", "desert"));
             _world.PlayerPosition = new MapPoint(10, 10);
             _service.ArriveAtSite();
-            Assert.True(Apply("<Effect type=\"choose_activity_quarry\" value=\"high\"/>", context).Applied);
-            Assert.Equal("loa:hunt_lion", _service.Run!.Quarry);
+            Assert.True(Apply("<Effect type=\"choose_activity_pursuit\" value=\"high\"/>", context).Applied);
+            Assert.Equal("loa:hunt_lion", _service.Run!.Pursuit);
             Assert.True(Apply("<Effect type=\"add_activity_progress\" value=\"-4\"/>", context).Applied);
             Assert.Equal(-4, _service.Run.Progress);
 
@@ -595,7 +596,7 @@ namespace LOA.Tests
         [Fact]
         public void BadArgumentsAreReported()
         {
-            Assert.Null(_kit.Effect("<Effect type=\"give_activity_trophy\" value=\"illustrious\"/>"));
+            Assert.Null(_kit.Effect("<Effect type=\"give_activity_trophy\" value=\"legendary\"/>"));
             Assert.Null(_kit.Effect("<Effect type=\"add_activity_progress\" value=\"0\"/>"));
             Assert.Null(_kit.Effect("<Effect type=\"add_activity_rewards\" share=\"20\"/>"));
             Assert.Equal(3, _kit.Issues.Count);

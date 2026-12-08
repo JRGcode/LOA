@@ -33,6 +33,12 @@ namespace LOA.Integration.Content
             var sources = PackSource.Select(GameModules.PackSources(), includeOthers);
             var disabled = LoaServices.Settings.CalradiaContent ? new string[0] : new[] { SettingFilter.Calradia };
             var set = new ContentLoader(LoaServices.ScriptTypes, checkTroops ? new CampaignTroops() : null).Load(sources, disabled);
+            if (checkTroops)
+            {
+                // loa.reload in a campaign: the game has its troops, so the auto bands come back with the rest.
+                AddAutoBands(set);
+            }
+
             LoaServices.UseContent(set);
             Log(set, includeOthers);
             return set;
@@ -59,7 +65,34 @@ namespace LOA.Integration.Content
                 LoaLog.Info(SystemName, $"Skipped {skipped.Count} optional band(s) whose troops this game doesn't have (a DLC or mod that isn't loaded): {string.Join(", ", skipped)}");
             }
 
+            // Bandit bands the auto bands add join the bandit troop list, so the services take the set again.
+            if (AddAutoBands(set) > 0)
+            {
+                LoaServices.UseContent(set);
+            }
+
             LoaLog.Info(SystemName, $"Checked band troops: {set.Bands.Count} band(s) usable, {issues.Count} dropped or not checked");
+        }
+
+        /// <summary>
+        /// Runs the &lt;AutoBands&gt; rules over the game's troops, so troops no &lt;Band&gt; names (an overhaul's) get one,
+        /// and logs what they did. Needs the campaign's troops: before they load it adds nothing. Returns how many it added.
+        /// </summary>
+        private static int AddAutoBands(ContentSet set)
+        {
+            var before = set.Issues.Count;
+            var added = AutoBands.Apply(set, new CampaignTroops());
+            foreach (var issue in set.Issues.Skip(before))
+            {
+                LoaLog.Warn(SystemName, issue.ToString());
+            }
+
+            if (added > 0)
+            {
+                LoaLog.Info(SystemName, $"Auto bands: added {added} band(s) for troops no <Band> names");
+            }
+
+            return added;
         }
 
         /// <summary>One line for the console and the log.</summary>

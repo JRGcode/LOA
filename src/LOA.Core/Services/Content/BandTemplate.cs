@@ -69,6 +69,9 @@ namespace LOA.Services.Content
 
         public bool Bandit { get; }
 
+        /// <summary>The &lt;AutoBands&gt; rule that made this band from the game's troop list, or null for a written &lt;Band&gt;.</summary>
+        public string? AutoRule { get; internal init; }
+
         /// <summary>True if the band is meant for heroes of this culture, given the troop's own culture.</summary>
         public bool IsForCulture(string? heroCultureId, string? troopCultureId)
         {

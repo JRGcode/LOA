@@ -66,6 +66,7 @@ namespace LOA.Services.Content
             }
 
             DropTagged(set.Bands);
+            DropTagged(set.AutoBandRules);
             DropTagged(set.CampUpgrades);
             DropTagged(set.CampPurposes);
             DropTagged(set.CampCultureNames);
@@ -84,7 +85,7 @@ namespace LOA.Services.Content
             DropTagged(set.NamedAdventurers);
             DropTagged(set.AdventurerNicknames);
             DropTagged(set.Activities);
-            DropTagged(set.Quarries);
+            DropTagged(set.Pursuits);
 
             if (gone.Count == 0)
             {
@@ -139,7 +140,7 @@ namespace LOA.Services.Content
                     || v.Dilemmas.Any(d => Gone(set.Events.TypeName, d.EventId)));
                 changed |= DropWhere(set.Activities, v => Gone(set.Events.TypeName, v.StartEvent)
                     || v.Outcomes.Any(o => Gone(set.Events.TypeName, o.EventId)));
-                changed |= DropWhere(set.Quarries, v => Gone(set.Activities.TypeName, v.Activity)
+                changed |= DropWhere(set.Pursuits, v => Gone(set.Activities.TypeName, v.Activity)
                     || Gone(set.ArtifactTypes.TypeName, v.Trophy));
             }
             while (changed);

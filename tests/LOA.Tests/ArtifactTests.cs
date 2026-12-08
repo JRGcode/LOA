@@ -147,7 +147,8 @@ namespace LOA.Tests
         public void ContentLoadsTypesArtifactsAndNames()
         {
             Assert.Equal(2, _set.ArtifactTypes.Entries.Count());
-            Assert.Equal(6, _set.Artifacts.Entries.Count());
+            // Five written, plus the standard's generated masterwork, famed and illustrious (the helm's four are written).
+            Assert.Equal(9, _set.Artifacts.Entries.Count());
             var wolf = _set.Artifacts.Find("a:wolf_helm")!;
             Assert.True(wolf.IsUnique);
             Assert.Equal(ArtifactRarity.Famed, wolf.Rarity);
@@ -195,6 +196,47 @@ namespace LOA.Tests
 
             Assert.Null(set.Artifacts.Find("a:lost"));
             Assert.Contains(set.Issues, i => i.Message.Contains("a:boots"));
+        }
+
+        [Fact]
+        public void EveryTypeThatRollsGetsAnArtifactPerRarity()
+        {
+            var set = _pack.Load(("Artifacts", Content + "<ArtifactType id=\"a:empty\" slot=\"trinket\"/>"));
+
+            Assert.Equal(0, set.ErrorCount);
+            foreach (var rarity in new[] { "common", "masterwork", "famed", "illustrious" })
+            {
+                var standard = set.Artifacts.Find("a:standard_" + rarity)!;
+                Assert.Equal("a:standard", standard.TypeId);
+                Assert.Equal(rarity, standard.Rarity.ToString().ToLowerInvariant());
+                Assert.False(standard.IsUnique);
+            }
+
+            // A type with no rolls would give nothing, so it gets none.
+            Assert.Null(set.Artifacts.Find("a:empty_common"));
+            Assert.Equal("a:helm_famed", ArtifactDefinitions.RarityArtifactId("a:helm", ArtifactRarity.Famed));
+        }
+
+        [Fact]
+        public void AWrittenArtifactWinsOverTheGeneratedOne()
+        {
+            var set = _pack.Load(("Artifacts", Content.Replace("<Artifact id=\"a:helm_famed\" type=\"a:helm\" rarity=\"famed\"/>",
+                "<Artifact id=\"a:helm_famed\" type=\"a:helm\" rarity=\"famed\" culture=\"sturgia\"/>")));
+
+            Assert.Equal("sturgia", set.Artifacts.Find("a:helm_famed")!.Culture);
+            Assert.False(set.Artifacts.Find("a:helm_famed")!.IsGenerated);
+            Assert.True(set.Artifacts.Find("a:standard_famed")!.IsGenerated);
+        }
+
+        [Fact]
+        public void ASwitchedOffTypeTakesItsGeneratedArtifactsWithIt()
+        {
+            var set = _pack.Load(("Artifacts", "<ArtifactType id=\"a:oak\" slot=\"banner\" setting=\"calradia\"><Roll stat=\"party_morale\" min=\"2\" max=\"4\" kind=\"flat\"/></ArtifactType>"));
+            Assert.NotNull(set.Artifacts.Find("a:oak_common"));
+
+            var off = _pack.Load(new[] { SettingFilter.Calradia }, ("Artifacts", "<ArtifactType id=\"a:oak\" slot=\"banner\" setting=\"calradia\"><Roll stat=\"party_morale\" min=\"2\" max=\"4\" kind=\"flat\"/></ArtifactType>"));
+            Assert.Null(off.Artifacts.Find("a:oak_common"));
+            Assert.Equal(0, off.ErrorCount);
         }
 
         [Fact]
@@ -953,7 +995,9 @@ namespace LOA.Tests
             Assert.Equal(17, set.ArtifactTypes.Entries.Count());
             Assert.Equal(8, set.ArtifactTypes.Entries.Count(e => !e.Value.RandomFinds && e.Id.StartsWith("loa:trophy_", StringComparison.Ordinal)));
             Assert.Equal(ArtifactSlots.All.OrderBy(s => s), set.ArtifactTypes.Entries.Select(e => e.Value.Slot).Distinct().OrderBy(s => s));
-            Assert.Equal(71, set.Artifacts.Entries.Count());
+            // Four generated per type (68) and the 20 written ones: uniques, the road sword and the perfumes.
+            Assert.Equal(88, set.Artifacts.Entries.Count());
+            Assert.Equal(68, set.Artifacts.Entries.Count(e => e.Value.IsGenerated));
             Assert.Equal(20, set.Artifacts.Entries.Count(e => e.Value.IsUnique));
 
             var state = new ArtifactState();

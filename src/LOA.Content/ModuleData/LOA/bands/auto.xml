@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Bands for troops no <Band> names. Once the game has loaded its troops, this rule makes a band for every regular
+  fighting troop (soldier, mercenary, bandit or caravan guard occupation) that has none yet, so an overhaul's troops
+  can be recruited and handed out without a <Band> each. Each band gets the id "loa:auto_<troop id>", the troop's
+  own culture and a size by tier. A <Band> written for the troop always wins.
+
+  The vanilla game and War Sails are covered by the other band files, so in an unmodded game this rule only meets
+  the special troops left out below: multiplayer classes, tournament contenders, story and tutorial troops, and
+  quest guards. An overhaul or pack can switch it off with <AutoBands id="loa:every_troop" mode="remove"/>, or
+  replace it with its own rule.
+-->
+<Bands>
+  <AutoBands id="loa:every_troop"
+             exclude="mp_* *_contender* conspiracy_* *_conspiracy_boss guard_* mercenary_? borrowed_troop veteran_borrowed_troop
+                      company_of_trouble_character tutorial_* storymode_* naval_storyline_* gangradirs_kin_* sea_hound_captivity poacher" />
+</Bands>

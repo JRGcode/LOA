@@ -47,6 +47,7 @@ namespace LOA.Services.Content
                 }
             }
 
+            ArtifactDefinitions.AddRarityArtifacts(set);
             DropDisabledSettings(set, disabledSettings);
             CheckReferences(set);
             ArtifactDefinitions.DropBrokenArtifacts(set);
@@ -54,6 +55,10 @@ namespace LOA.Services.Content
             if (_troops != null)
             {
                 DropMissingTroops(set, _troops);
+                if (_troops is ITroopListing listing)
+                {
+                    AutoBands.Apply(set, listing);
+                }
             }
 
             return set;

@@ -165,7 +165,7 @@ namespace LOA.UI.Activities
             Entity = null;
         }
 
-        /// <summary>What hovering over the site says: the outing, its grounds, the quarry and chance, and what to do.</summary>
+        /// <summary>What hovering over the site says: the outing, its grounds, the pursuit and chance, and what to do.</summary>
         internal static string Hint()
         {
             try
@@ -180,17 +180,26 @@ namespace LOA.UI.Activities
 
                 var text = new StringBuilder();
                 text.Append(new TextObject(template.Title));
-                var village = Settlement.Find(run.GroundId);
-                if (village != null)
+                var settlement = Settlement.Find(run.GroundId);
+                if (settlement != null)
                 {
-                    text.Append("\n").Append(new TextObject("{=loa_activity_ground_title}Grounds near {VILLAGE}").SetTextVariable("VILLAGE", village.Name));
+                    text.Append("\n").Append(new TextObject("{=loa_activity_ground_title}Grounds near {SETTLEMENT}").SetTextVariable("SETTLEMENT", settlement.Name));
                 }
 
-                if (service.RunQuarry is LOA.Services.Content.QuarryTemplate quarry)
+                if (service.RunPursuit is LOA.Services.Content.PursuitTemplate pursuit)
                 {
-                    text.Append("\n").Append(new TextObject("{=loa_activity_site_quarry}Quarry: {QUARRY}").SetTextVariable("QUARRY", new TextObject(quarry.Name)));
-                    text.Append("\n").Append(new TextObject("{=loa_activity_site_chance}Chance of success: {CHANCE}%")
-                        .SetTextVariable("CHANCE", service.ShownChance().ToString(CultureInfo.CurrentCulture)));
+                    var label = template.Texts.PursuitLabel.Length > 0 ? new TextObject(template.Texts.PursuitLabel) : new TextObject("{=loa_activity_pursuit_label}Pursuit");
+                    text.Append("\n").Append(new TextObject("{=loa_activity_site_pursuit}{LABEL}: {PURSUIT}").SetTextVariable("LABEL", label)
+                        .SetTextVariable("PURSUIT", new TextObject(pursuit.Name)));
+                    var meter = template.Result == LOA.Services.Content.ActivityResultMode.Meter;
+                    var chanceLabel = template.Texts.ChanceLabel.Length > 0 ? new TextObject(template.Texts.ChanceLabel)
+                        : meter ? new TextObject("{=loa_activity_meter_label}Progress")
+                        : new TextObject("{=loa_activity_chance_label}Chance of success");
+                    var shown = service.ShownChance().ToString(CultureInfo.CurrentCulture);
+                    text.Append("\n").Append((meter
+                            ? new TextObject("{=loa_activity_window_meter}{LABEL}: {VALUE} of 100").SetTextVariable("VALUE", shown)
+                            : new TextObject("{=loa_activity_window_chance}{LABEL}: {CHANCE}%").SetTextVariable("CHANCE", shown))
+                        .SetTextVariable("LABEL", chanceLabel));
                 }
 
                 text.Append("\n\n").Append(run.Stage == ActivityStage.Travelling

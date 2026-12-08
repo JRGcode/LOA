@@ -2,7 +2,7 @@
 <!--
   The hunt (design doc: Activities → The hunt). Planned from the camp's Activities decision: the player picks hunting
   grounds near a village on the planning map, pays the cost and rides to the site. There the start event offers three
-  quarry, one of each risk, picked by the village's culture and the site's terrain. The phases then put up the hunt's
+  quarry (each a <Pursuit>), one of each risk, picked by the village's culture and the site's terrain. The phases then put up the hunt's
   dilemmas (trigger="activity", category="loa:hunt"), each moving the chance. The final roll picks the first outcome
   whose margin (chance less roll) it reached.
 
@@ -13,6 +13,11 @@
 <Activities>
   <Activity id="loa:hunt" art="LOA/LoaArt/event/scene/woodland_hunt" cost="300" cooldownDays="30" travelDays="2" siteDays="5"
             startEvent="loa:hunt_quarry" category="loa:hunt" minChance="5" maxChance="80" minHours="2" maxHours="4"
+            venue="village"
+            choosingName="{=loa_hunt_choosing_name}Choosing the quarry"
+            choosingText="{=loa_hunt_choosing_text}Your hunters scout the grounds for game worth the chase."
+            pursuingText="{=loa_hunt_pursuing_text}You are after {PURSUIT}. Time passes while your party works the grounds."
+            pursuitLabel="{=loa_hunt_pursuit_label}Quarry"
             title="{=loa_activity_hunt_title}The Hunt"
             text="{=loa_activity_hunt_text}Ride out to the woods and fields near a village, choose your quarry, and bring home a trophy worth talking about.">
     <Phase id="setting_out" name="{=loa_hunt_phase_setting_out}Setting out" dilemmas="1" />
@@ -46,30 +51,30 @@
   </Activity>
 
   <!-- Quarry found across Calradia's woods and fields: no culture, so they fit anywhere their terrain does. -->
-  <Quarry id="loa:hunt_red_deer" activity="loa:hunt" risk="low" trophy="loa:trophy_antlers" terrain="forest plain ruralarea" weight="10"
-          name="{=loa_hunt_quarry_red_deer}a red deer stag" />
-  <Quarry id="loa:hunt_boar" activity="loa:hunt" risk="medium" trophy="loa:trophy_tusks" terrain="forest plain swamp" weight="10"
-          name="{=loa_hunt_quarry_boar}a wild boar" />
-  <Quarry id="loa:hunt_bear" activity="loa:hunt" risk="high" trophy="loa:trophy_bear_pelt" terrain="forest mountain snow" weight="8"
-          name="{=loa_hunt_quarry_bear}a brown bear" />
+  <Pursuit id="loa:hunt_red_deer" activity="loa:hunt" risk="low" trophy="loa:trophy_antlers" terrain="forest plain ruralarea" weight="10"
+           name="{=loa_hunt_quarry_red_deer}a red deer stag" />
+  <Pursuit id="loa:hunt_boar" activity="loa:hunt" risk="medium" trophy="loa:trophy_tusks" terrain="forest plain swamp" weight="10"
+           name="{=loa_hunt_quarry_boar}a wild boar" />
+  <Pursuit id="loa:hunt_bear" activity="loa:hunt" risk="high" trophy="loa:trophy_bear_pelt" terrain="forest mountain snow" weight="8"
+           name="{=loa_hunt_quarry_bear}a brown bear" />
 
   <!-- Quarry of particular lands. -->
-  <Quarry id="loa:hunt_elk" activity="loa:hunt" risk="low" trophy="loa:trophy_antlers" cultures="sturgia nord" terrain="forest snow" setting="calradia"
-          name="{=loa_hunt_quarry_elk}a bull elk" />
-  <Quarry id="loa:hunt_ibex" activity="loa:hunt" risk="low" trophy="loa:trophy_horns" cultures="empire battania" terrain="mountain canyon" setting="calradia"
-          name="{=loa_hunt_quarry_ibex}a mountain ibex" />
-  <Quarry id="loa:hunt_gazelle" activity="loa:hunt" risk="low" trophy="loa:trophy_horns" cultures="aserai" terrain="desert dune plain" setting="calradia"
-          name="{=loa_hunt_quarry_gazelle}a desert gazelle" />
-  <Quarry id="loa:hunt_saiga" activity="loa:hunt" risk="low" trophy="loa:trophy_horns" cultures="khuzait" terrain="steppe plain" setting="calradia"
-          name="{=loa_hunt_quarry_saiga}a saiga buck" />
-  <Quarry id="loa:hunt_wolf" activity="loa:hunt" risk="medium" trophy="loa:trophy_wolf_pelt" cultures="sturgia nord khuzait battania" terrain="forest snow steppe" setting="calradia"
-          name="{=loa_hunt_quarry_wolf}the grey wolf of the pack" />
-  <Quarry id="loa:hunt_viper" activity="loa:hunt" risk="medium" trophy="loa:trophy_viper_skin" cultures="aserai" terrain="desert dune canyon" setting="calradia"
-          name="{=loa_hunt_quarry_viper}a horned sand viper" />
-  <Quarry id="loa:hunt_aurochs" activity="loa:hunt" risk="high" trophy="loa:trophy_aurochs_horns" cultures="vlandia empire battania" terrain="forest plain" setting="calradia"
-          name="{=loa_hunt_quarry_aurochs}an aurochs bull" />
-  <Quarry id="loa:hunt_lion" activity="loa:hunt" risk="high" trophy="loa:trophy_great_cat" cultures="aserai" terrain="desert plain dune" setting="calradia"
-          name="{=loa_hunt_quarry_lion}a desert lion" />
-  <Quarry id="loa:hunt_snow_leopard" activity="loa:hunt" risk="high" trophy="loa:trophy_great_cat" cultures="khuzait sturgia" terrain="mountain snow steppe" setting="calradia"
-          name="{=loa_hunt_quarry_snow_leopard}a snow leopard" />
+  <Pursuit id="loa:hunt_elk" activity="loa:hunt" risk="low" trophy="loa:trophy_antlers" cultures="sturgia nord" terrain="forest snow" setting="calradia"
+           name="{=loa_hunt_quarry_elk}a bull elk" />
+  <Pursuit id="loa:hunt_ibex" activity="loa:hunt" risk="low" trophy="loa:trophy_horns" cultures="empire battania" terrain="mountain canyon" setting="calradia"
+           name="{=loa_hunt_quarry_ibex}a mountain ibex" />
+  <Pursuit id="loa:hunt_gazelle" activity="loa:hunt" risk="low" trophy="loa:trophy_horns" cultures="aserai" terrain="desert dune plain" setting="calradia"
+           name="{=loa_hunt_quarry_gazelle}a desert gazelle" />
+  <Pursuit id="loa:hunt_saiga" activity="loa:hunt" risk="low" trophy="loa:trophy_horns" cultures="khuzait" terrain="steppe plain" setting="calradia"
+           name="{=loa_hunt_quarry_saiga}a saiga buck" />
+  <Pursuit id="loa:hunt_wolf" activity="loa:hunt" risk="medium" trophy="loa:trophy_wolf_pelt" cultures="sturgia nord khuzait battania" terrain="forest snow steppe" setting="calradia"
+           name="{=loa_hunt_quarry_wolf}the grey wolf of the pack" />
+  <Pursuit id="loa:hunt_viper" activity="loa:hunt" risk="medium" trophy="loa:trophy_viper_skin" cultures="aserai" terrain="desert dune canyon" setting="calradia"
+           name="{=loa_hunt_quarry_viper}a horned sand viper" />
+  <Pursuit id="loa:hunt_aurochs" activity="loa:hunt" risk="high" trophy="loa:trophy_aurochs_horns" cultures="vlandia empire battania" terrain="forest plain" setting="calradia"
+           name="{=loa_hunt_quarry_aurochs}an aurochs bull" />
+  <Pursuit id="loa:hunt_lion" activity="loa:hunt" risk="high" trophy="loa:trophy_great_cat" cultures="aserai" terrain="desert plain dune" setting="calradia"
+           name="{=loa_hunt_quarry_lion}a desert lion" />
+  <Pursuit id="loa:hunt_snow_leopard" activity="loa:hunt" risk="high" trophy="loa:trophy_great_cat" cultures="khuzait sturgia" terrain="mountain snow steppe" setting="calradia"
+           name="{=loa_hunt_quarry_snow_leopard}a snow leopard" />
 </Activities>

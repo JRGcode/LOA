@@ -60,7 +60,7 @@ namespace LOA.UI.Activities
         /// <summary>True while the window is up.</summary>
         public static bool IsOpen => View?._layer != null;
 
-        /// <summary>True while a dilemma, or the quarry or outcome event, shows in the window.</summary>
+        /// <summary>True while a dilemma, or the pursuit or outcome event, shows in the window.</summary>
         public static bool IsShowingEvent => View?._event != null;
 
         /// <summary>The event handed to the window and not shown yet, or null.</summary>

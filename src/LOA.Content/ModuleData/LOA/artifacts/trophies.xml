@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Hunt trophies: one type per kind of quarry, all in the camp's trophy_rack slot. The hunt's outcome events give
-  <trophy>_<rarity> with give_activity_trophy (common, masterwork or famed). randomFinds="false" keeps them out of
+  <trophy>_<rarity> with give_activity_trophy (common, masterwork or famed); those artifacts are made at load from
+  each type, so none is written here. randomFinds="false" keeps them out of
   random finds and the smith's stock: they come only from the hunt. They share the trophy rack's art for now.
   Every trophy rolls prestige and a better chance on the next hunt; each kind adds one bonus of its own.
 -->
@@ -71,28 +72,6 @@
     <Roll stat="battle_gold" min="0.05" max="0.08" />
   </ArtifactType>
 
-  <Artifact id="loa:trophy_antlers_common" type="loa:trophy_antlers" rarity="common" />
-  <Artifact id="loa:trophy_antlers_masterwork" type="loa:trophy_antlers" rarity="masterwork" />
-  <Artifact id="loa:trophy_antlers_famed" type="loa:trophy_antlers" rarity="famed" />
-  <Artifact id="loa:trophy_horns_common" type="loa:trophy_horns" rarity="common" />
-  <Artifact id="loa:trophy_horns_masterwork" type="loa:trophy_horns" rarity="masterwork" />
-  <Artifact id="loa:trophy_horns_famed" type="loa:trophy_horns" rarity="famed" />
-  <Artifact id="loa:trophy_wolf_pelt_common" type="loa:trophy_wolf_pelt" rarity="common" />
-  <Artifact id="loa:trophy_wolf_pelt_masterwork" type="loa:trophy_wolf_pelt" rarity="masterwork" />
-  <Artifact id="loa:trophy_wolf_pelt_famed" type="loa:trophy_wolf_pelt" rarity="famed" />
-  <Artifact id="loa:trophy_tusks_common" type="loa:trophy_tusks" rarity="common" />
-  <Artifact id="loa:trophy_tusks_masterwork" type="loa:trophy_tusks" rarity="masterwork" />
-  <Artifact id="loa:trophy_tusks_famed" type="loa:trophy_tusks" rarity="famed" />
-  <Artifact id="loa:trophy_viper_skin_common" type="loa:trophy_viper_skin" rarity="common" />
-  <Artifact id="loa:trophy_viper_skin_masterwork" type="loa:trophy_viper_skin" rarity="masterwork" />
-  <Artifact id="loa:trophy_viper_skin_famed" type="loa:trophy_viper_skin" rarity="famed" />
-  <Artifact id="loa:trophy_bear_pelt_common" type="loa:trophy_bear_pelt" rarity="common" />
-  <Artifact id="loa:trophy_bear_pelt_masterwork" type="loa:trophy_bear_pelt" rarity="masterwork" />
-  <Artifact id="loa:trophy_bear_pelt_famed" type="loa:trophy_bear_pelt" rarity="famed" />
-  <Artifact id="loa:trophy_great_cat_common" type="loa:trophy_great_cat" rarity="common" />
-  <Artifact id="loa:trophy_great_cat_masterwork" type="loa:trophy_great_cat" rarity="masterwork" />
-  <Artifact id="loa:trophy_great_cat_famed" type="loa:trophy_great_cat" rarity="famed" />
-  <Artifact id="loa:trophy_aurochs_horns_common" type="loa:trophy_aurochs_horns" rarity="common" />
-  <Artifact id="loa:trophy_aurochs_horns_masterwork" type="loa:trophy_aurochs_horns" rarity="masterwork" />
-  <Artifact id="loa:trophy_aurochs_horns_famed" type="loa:trophy_aurochs_horns" rarity="famed" />
+  <!-- Each trophy type has one generated artifact per rarity, made at load: loa:trophy_antlers_common up to
+       loa:trophy_antlers_illustrious. A pursuit's trophy and its outcome's rarity name one. -->
 </Artifacts>

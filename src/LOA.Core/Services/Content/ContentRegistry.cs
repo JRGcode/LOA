@@ -78,6 +78,21 @@ namespace LOA.Services.Content
         internal bool Remove(string id) => _entries.Remove(id);
 
         /// <summary>
+        /// Adds a definition LOA made itself once every pack had loaded, such as a band from an &lt;AutoBands&gt; rule or
+        /// an artifact for each rarity of a type. It never replaces one a pack wrote. Returns false if the id is taken.
+        /// </summary>
+        internal bool AddGenerated(string id, T value, string packId, string file, int line)
+        {
+            if (_entries.ContainsKey(id))
+            {
+                return false;
+            }
+
+            _entries[id] = new ContentEntry<T>(id, value, packId, file, line);
+            return true;
+        }
+
+        /// <summary>
         /// Applies one definition from a pack. The value may be null only for a removal. Returns true if the
         /// registry changed. Problems go to the set's issues, and overrides to its override log.
         /// </summary>

@@ -43,7 +43,7 @@ namespace LOA.Systems.Activities
     }
 
     /// <summary>
-    /// Activities (the hunt first): planning, the site, the quarry, the dilemmas and the final roll. Plain logic over
+    /// Activities (the hunt first): planning, the site, the pursuit, the dilemmas and the final roll. Plain logic over
     /// <see cref="ActivityState"/>; the game is reached through <see cref="IActivityWorld"/> and <see cref="IActivityEvents"/>.
     /// A new service is made for each use, so it holds nothing of its own. Nothing here throws into the game.
     /// </summary>
@@ -104,14 +104,14 @@ namespace LOA.Systems.Activities
 
         public ActivityTemplate? Find(string activityId) => _content?.Activities.Find(activityId);
 
-        public QuarryTemplate? FindQuarry(string quarryId) => _content?.Quarries.Find(quarryId);
+        public PursuitTemplate? FindPursuit(string pursuitId) => _content?.Pursuits.Find(pursuitId);
 
         public bool IsOn(string activityId) => _isOn(activityId);
 
         /// <summary>The run's activity, or null when there is no run or its activity is gone.</summary>
         public ActivityTemplate? RunTemplate => Run is ActivityRun run ? Find(run.ActivityId) : null;
 
-        public QuarryTemplate? RunQuarry => Run is ActivityRun run && run.Quarry.Length > 0 ? FindQuarry(run.Quarry) : null;
+        public PursuitTemplate? RunPursuit => Run is ActivityRun run && run.Pursuit.Length > 0 ? FindPursuit(run.Pursuit) : null;
 
         /// <summary>The phase the run's dilemmas are in, or null.</summary>
         public ActivityPhase? RunPhase =>
@@ -184,7 +184,9 @@ namespace LOA.Systems.Activities
 
             try
             {
-                return _world.FindGrounds(template.TravelDays).OrderBy(g => g.Days).ToList();
+                return _world.FindGrounds(template.TravelDays, template.Venues)
+                    .Where(g => template.Venues.Contains(g.Venue) && (template.Settlements.Count == 0 || template.Settlements.Contains(g.SettlementId)))
+                    .OrderBy(g => g.Days).ToList();
             }
             catch (Exception ex)
             {
@@ -279,7 +281,7 @@ namespace LOA.Systems.Activities
         public int ShownChance() => Run is ActivityRun run && run.Stage >= ActivityStage.Outcome ? run.FinalChance : Chance().Total;
 
         /// <summary>
-        /// Lapses and, while the activity window is open, the next event: the quarry, the dilemmas and the final roll.
+        /// Lapses and, while the activity window is open, the next event: the pursuit, the dilemmas and the final roll.
         /// Hourly, and every moment the window waits.
         /// </summary>
         public void Tick()
@@ -353,7 +355,7 @@ namespace LOA.Systems.Activities
                 return;
             }
 
-            if (run.Stage == ActivityStage.ChoosingQuarry)
+            if (run.Stage == ActivityStage.ChoosingPursuit)
             {
                 run.AwaitingEvent = template.StartEvent;
                 OfferAwaited(run, template);
@@ -380,28 +382,28 @@ namespace LOA.Systems.Activities
             Roll(run, template);
         }
 
-        /// <summary>The party reached the site: hold it, pick the quarry on offer and put up the start event.</summary>
+        /// <summary>The party reached the site: hold it, pick the pursuit on offer and put up the start event.</summary>
         public void Arrive(ActivityRun run, ActivityTemplate template)
         {
             _world.HoldParty();
-            run.QuarryOptions.Clear();
-            run.QuarryOptions.AddRange(PickQuarry(template, run.Culture, run.Terrain).Select(q => q.Id));
-            run.Stage = ActivityStage.ChoosingQuarry;
+            run.PursuitOptions.Clear();
+            run.PursuitOptions.AddRange(PickPursuits(template, run.Culture, run.Terrain).Select(q => q.Id));
+            run.Stage = ActivityStage.ChoosingPursuit;
             run.AwaitingEvent = template.StartEvent;
-            LoaLog.Info(SystemName, $"Arrived at the site of {run.ActivityId}; quarry on offer: {string.Join(", ", run.QuarryOptions)}");
+            LoaLog.Info(SystemName, $"Arrived at the site of {run.ActivityId}; pursuit on offer: {string.Join(", ", run.PursuitOptions)}");
             if (_events?.IsWindowOpen == true)
             {
                 OfferAwaited(run, template);
             }
         }
 
-        /// <summary>One quarry per risk, weighted, preferring those that fit both the culture and the terrain.</summary>
-        public List<QuarryTemplate> PickQuarry(ActivityTemplate template, string culture, string terrain)
+        /// <summary>One pursuit per risk, weighted, preferring those that fit both the culture and the terrain.</summary>
+        public List<PursuitTemplate> PickPursuits(ActivityTemplate template, string culture, string terrain)
         {
-            var picked = new List<QuarryTemplate>();
-            var all = _content?.Quarries.Entries.Select(e => e.Value).Where(q => q.Activity == template.Id).ToList() ?? new List<QuarryTemplate>();
-            bool CultureFits(QuarryTemplate q) => q.Cultures.Count == 0 || q.Cultures.Any(c => StripCulture(c) == culture);
-            bool TerrainFits(QuarryTemplate q) => q.Terrains.Count == 0 || q.Terrains.Contains(terrain);
+            var picked = new List<PursuitTemplate>();
+            var all = _content?.Pursuits.Entries.Select(e => e.Value).Where(q => q.Activity == template.Id).ToList() ?? new List<PursuitTemplate>();
+            bool CultureFits(PursuitTemplate q) => q.Cultures.Count == 0 || q.Cultures.Any(c => StripCulture(c) == culture);
+            bool TerrainFits(PursuitTemplate q) => q.Terrains.Count == 0 || q.Terrains.Contains(terrain);
             foreach (var risk in template.Risks)
             {
                 var ofRisk = all.Where(q => q.Risk == risk.Id).ToList();
@@ -421,56 +423,56 @@ namespace LOA.Systems.Activities
                     pool = ofRisk;
                 }
 
-                if (Weighted(pool, q => q.Weight) is QuarryTemplate quarry)
+                if (Weighted(pool, q => q.Weight) is PursuitTemplate pursuit)
                 {
-                    picked.Add(quarry);
+                    picked.Add(pursuit);
                 }
             }
 
             return picked;
         }
 
-        /// <summary>The player picked the quarry of this risk at the start event: the dilemmas begin.</summary>
-        public bool ChooseQuarry(string risk)
+        /// <summary>The player picked the pursuit of this risk at the start event: the dilemmas begin.</summary>
+        public bool ChoosePursuit(string risk)
         {
             var run = Run;
             var template = RunTemplate;
-            if (run == null || template == null || run.Stage != ActivityStage.ChoosingQuarry)
+            if (run == null || template == null || run.Stage != ActivityStage.ChoosingPursuit)
             {
                 return false;
             }
 
-            var quarry = run.QuarryOptions.Select(FindQuarry).FirstOrDefault(q => q != null && q.Risk == risk);
-            return quarry != null && StartDilemmas(run, template, quarry);
+            var pursuit = run.PursuitOptions.Select(FindPursuit).FirstOrDefault(q => q != null && q.Risk == risk);
+            return pursuit != null && StartDilemmas(run, template, pursuit);
         }
 
-        /// <summary>Starts the dilemmas with a given quarry, at the site or not. For loa.start_hunt.</summary>
-        public bool StartWith(QuarryTemplate quarry)
+        /// <summary>Starts the dilemmas with a given pursuit, at the site or not. For loa.start_hunt.</summary>
+        public bool StartWith(PursuitTemplate pursuit)
         {
             var run = Run;
             var template = RunTemplate;
-            if (run == null || template == null || quarry.Activity != template.Id || run.Stage >= ActivityStage.Outcome)
+            if (run == null || template == null || pursuit.Activity != template.Id || run.Stage >= ActivityStage.Outcome)
             {
                 return false;
             }
 
-            if (!run.QuarryOptions.Contains(quarry.Id))
+            if (!run.PursuitOptions.Contains(pursuit.Id))
             {
-                run.QuarryOptions.Add(quarry.Id);
+                run.PursuitOptions.Add(pursuit.Id);
             }
 
-            return StartDilemmas(run, template, quarry);
+            return StartDilemmas(run, template, pursuit);
         }
 
-        private bool StartDilemmas(ActivityRun run, ActivityTemplate template, QuarryTemplate quarry)
+        private bool StartDilemmas(ActivityRun run, ActivityTemplate template, PursuitTemplate pursuit)
         {
-            if (template.Risk(quarry.Risk) == null)
+            if (template.Risk(pursuit.Risk) == null)
             {
                 return false;
             }
 
-            run.Quarry = quarry.Id;
-            run.Risk = quarry.Risk;
+            run.Pursuit = pursuit.Id;
+            run.Risk = pursuit.Risk;
             run.Stage = ActivityStage.Dilemmas;
             // The start event is done with: its close must not count as the first dilemma.
             run.AwaitingEvent = string.Empty;
@@ -481,7 +483,7 @@ namespace LOA.Systems.Activities
             run.Drawn.Clear();
             run.Progress = 0;
             run.NextDue = _clock.Now + NextGapDays(template);
-            LoaLog.Info(SystemName, $"{run.ActivityId}: chose {quarry.Id} ({quarry.Risk}); dilemmas {string.Join("/", run.PhaseCounts)}");
+            LoaLog.Info(SystemName, $"{run.ActivityId}: chose {pursuit.Id} ({pursuit.Risk}); dilemmas {string.Join("/", run.PhaseCounts)}");
             return true;
         }
 
@@ -498,7 +500,7 @@ namespace LOA.Systems.Activities
             return true;
         }
 
-        /// <summary>The run's chance now. Before a quarry is chosen, the first risk's.</summary>
+        /// <summary>The run's chance now. Before a pursuit is chosen, the first risk's.</summary>
         public ActivityChance Chance()
         {
             var run = Run;
@@ -515,7 +517,7 @@ namespace LOA.Systems.Activities
             var risk = template.Risk(riskId);
             if (risk != null)
             {
-                lines.Add(new ActivityChanceLine("{=loa_activity_chance_base}The quarry", risk.Chance));
+                lines.Add(new ActivityChanceLine(template.Texts.PursuitLabel.Length > 0 ? template.Texts.PursuitLabel : "{=loa_activity_chance_base}The pursuit", risk.Chance));
             }
 
             var hero = _game.MainHeroId;
@@ -573,12 +575,16 @@ namespace LOA.Systems.Activities
             return new ActivityChance(total, lines);
         }
 
-        /// <summary>The final roll: picks the outcome by how far the roll fell under or over the chance, and puts up its event.</summary>
+        /// <summary>
+        /// The end of the run: picks the outcome and puts up its event. With result="roll", by how far one roll fell
+        /// under or over the chance; with result="meter", by the chance itself, with no roll.
+        /// </summary>
         public ActivityOutcome? Roll(ActivityRun run, ActivityTemplate template)
         {
             var chance = ChanceFor(template, run.Risk, run.Terrain, run.Progress).Total;
-            var roll = _random.Next(100);
-            var outcome = PickOutcome(template, run.Risk, chance - roll);
+            var meter = template.Result == ActivityResultMode.Meter;
+            var roll = meter ? 0 : _random.Next(100);
+            var outcome = PickOutcome(template, run.Risk, meter ? chance : chance - roll);
             if (outcome == null)
             {
                 End("no outcome fits");
@@ -590,7 +596,7 @@ namespace LOA.Systems.Activities
             run.FinalChance = chance;
             run.FinalRoll = roll;
             run.AwaitingEvent = outcome.EventId;
-            LoaLog.Info(SystemName, $"{run.ActivityId}: chance {chance}, rolled {roll}: {outcome.Id}");
+            LoaLog.Info(SystemName, meter ? $"{run.ActivityId}: meter at {chance}: {outcome.Id}" : $"{run.ActivityId}: chance {chance}, rolled {roll}: {outcome.Id}");
             if (_events?.IsWindowOpen == true)
             {
                 OfferAwaited(run, template);
@@ -599,18 +605,21 @@ namespace LOA.Systems.Activities
             return outcome;
         }
 
-        /// <summary>The first outcome for the risk whose margin the roll reached. Margin is the chance less the roll, so above 0 is a success.</summary>
+        /// <summary>
+        /// The first outcome for the risk whose margin was reached. With result="roll" the margin is the chance less the
+        /// roll, so above 0 is a success; with result="meter" it is the meter.
+        /// </summary>
         public static ActivityOutcome? PickOutcome(ActivityTemplate template, string risk, int margin) =>
             template.Outcomes.FirstOrDefault(o => (o.Risks.Count == 0 || o.Risks.Contains(risk)) && (o.Margin == null || margin >= o.Margin.Value));
 
-        /// <summary>Gives the trophy of the run's quarry at a rarity: common, masterwork or famed.</summary>
+        /// <summary>Gives the trophy of the run's pursuit at a rarity, such as common or famed. Null with no pursuit or one with no trophy.</summary>
         public ArtifactResult? GiveTrophy(string rarity, ArtifactService artifacts, string source)
         {
-            var quarry = RunQuarry;
-            return quarry == null ? null : artifacts.Grant(quarry.Trophy + "_" + rarity, source);
+            var pursuit = RunPursuit;
+            return pursuit == null || pursuit.Trophy.Length == 0 ? null : artifacts.Grant(pursuit.Trophy + "_" + rarity, source);
         }
 
-        /// <summary>The prestige and renown of the run's risk, or null with no quarry chosen.</summary>
+        /// <summary>The prestige and renown of the run's risk, or null with no pursuit chosen.</summary>
         public ActivityRisk? RunRisk => Run is ActivityRun run ? RunTemplate?.Risk(run.Risk) : null;
 
         /// <summary>The variables an activity's events can show.</summary>
@@ -621,21 +630,27 @@ namespace LOA.Systems.Activities
                 ["CHANCE"] = (run.Stage >= ActivityStage.Outcome ? run.FinalChance : Chance().Total).ToString(CultureInfo.InvariantCulture),
                 ["ROLL"] = run.FinalRoll.ToString(CultureInfo.InvariantCulture),
             };
-            foreach (var quarry in run.QuarryOptions.Select(FindQuarry))
+            foreach (var pursuit in run.PursuitOptions.Select(FindPursuit))
             {
-                if (quarry == null)
+                if (pursuit == null)
                 {
                     continue;
                 }
 
-                var key = quarry.Risk.ToUpperInvariant();
-                variables["QUARRY_" + key] = quarry.Name;
-                variables["CHANCE_" + key] = ChanceFor(template, quarry.Risk, run.Terrain, 0).Total.ToString(CultureInfo.InvariantCulture);
+                var key = pursuit.Risk.ToUpperInvariant();
+                variables["PURSUIT_" + key] = pursuit.Name;
+                variables["CHANCE_" + key] = ChanceFor(template, pursuit.Risk, run.Terrain, 0).Total.ToString(CultureInfo.InvariantCulture);
             }
 
-            if (RunQuarry is QuarryTemplate chosen)
+            if (RunPursuit is PursuitTemplate chosen)
             {
-                variables["QUARRY"] = chosen.Name;
+                variables["PURSUIT"] = chosen.Name;
+            }
+
+            // The outcome's level, for a meter's ending events: "{=..}Distinction".
+            if (run.Outcome.Length > 0 && template.Outcomes.FirstOrDefault(o => o.Id == run.Outcome) is ActivityOutcome reached && reached.Name.Length > 0)
+            {
+                variables["LEVEL"] = reached.Name;
             }
 
             return variables;
@@ -706,9 +721,9 @@ namespace LOA.Systems.Activities
             var template = RunTemplate;
             switch (run.Stage)
             {
-                case ActivityStage.ChoosingQuarry:
-                    // The start event closed without a quarry: the player turned back.
-                    End("no quarry was chosen");
+                case ActivityStage.ChoosingPursuit:
+                    // The start event closed without a pursuit: the player turned back.
+                    End("no pursuit was chosen");
                     break;
                 case ActivityStage.Dilemmas:
                     run.PhaseDone++;
