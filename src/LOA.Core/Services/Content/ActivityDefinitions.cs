@@ -164,7 +164,23 @@ namespace LOA.Services.Content
         public const string Town = "town";
         public const string Castle = "castle";
 
-        public static readonly IReadOnlyList<string> All = new[] { Village, Town, Castle };
+        /// <summary>
+        /// A culture's capital: a town some kingdom starts from (its initial home settlement), or, when that is a castle,
+        /// the town of the kingdom's culture nearest to it. Found from the game's kingdoms, never written down.
+        /// </summary>
+        public const string Capital = "capital";
+
+        public static readonly IReadOnlyList<string> All = new[] { Village, Town, Castle, Capital };
+    }
+
+    /// <summary>How the party reaches an activity (the Activity's arrive attribute).</summary>
+    public enum ActivityArrival
+    {
+        /// <summary>It rides into a site on open ground near the settlement, as into a battle site.</summary>
+        Site,
+
+        /// <summary>It enters the settlement itself; the settlement's menu then offers to begin.</summary>
+        Settlement,
     }
 
     /// <summary>How an activity ends (the Activity's result attribute).</summary>
@@ -297,6 +313,9 @@ namespace LOA.Services.Content
         /// <summary>Roll (the default) for one roll against the chance, or meter for an outcome picked by the chance itself.</summary>
         public ActivityResultMode Result { get; internal init; }
 
+        /// <summary>Site (the default) to ride into a site near the settlement, or settlement to begin on entering it.</summary>
+        public ActivityArrival Arrive { get; internal init; }
+
         public ActivityTexts Texts { get; internal init; } = ActivityTexts.None;
 
         public ActivityRisk? Risk(string id) => Risks.FirstOrDefault(r => r.Id == id);
@@ -357,6 +376,9 @@ namespace LOA.Services.Content
         public int Weight { get; }
 
         public string? Setting { get; }
+
+        /// <summary>The skills it trains (add_activity_skill_xp), such as Charm and Steward. Empty for none.</summary>
+        public IReadOnlyList<string> Skills { get; internal init; } = Array.Empty<string>();
     }
 
     /// <summary>
@@ -365,7 +387,7 @@ namespace LOA.Services.Content
     /// &lt;Activities&gt;
     ///   &lt;Activity id="loa:hunt" title="{=..}" text="{=..}" [art=".."] cost="300" cooldownDays="30" travelDays="2" siteDays="5"
     ///             startEvent="loa:hunt_quarry" category="loa:hunt" [minChance="5"] [maxChance="80"] [minHours="2"] [maxHours="4"]
-    ///             [venue="village town castle"] [settlements="town:town_S5"] [result="roll|meter"]
+    ///             [venue="village town castle capital"] [settlements="town:town_S5"] [result="roll|meter"] [arrive="site|settlement"]
     ///             [choosingName="{=..}"] [choosingText="{=..}"] [pursuingText="{=..}"] [pursuitLabel="{=..}"] [chanceLabel="{=..}"]&gt;
     ///     &lt;Phase id="tracking" dilemmas="2" [stretch="true"]/&gt;
     ///     &lt;Risk id="low" chance="55" prestige="5" renown="3"/&gt;
@@ -373,7 +395,7 @@ namespace LOA.Services.Content
     ///     &lt;Outcome id="famed" [margin="40"] event="loa:hunt_end_famed" [risks="medium high"] [name="{=..}"]/&gt;
     ///   &lt;/Activity&gt;
     ///   &lt;Pursuit id="loa:red_deer" activity="loa:hunt" risk="low" name="{=..}" [trophy="loa:trophy_antlers"]
-    ///          [cultures="vlandia empire"] [terrain="forest plain"] [weight="10"] [setting="calradia"]/&gt;
+    ///          [cultures="vlandia empire"] [terrain="forest plain"] [weight="10"] [setting="calradia"] [skills="Charm Steward"]/&gt;
     /// &lt;/Activities&gt;
     /// </code>
     /// Neither can be merged: replace the whole element.
@@ -387,7 +409,7 @@ namespace LOA.Services.Content
         private static readonly HashSet<string> ActivityAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
             "id", "mode", "title", "text", "art", "setting", "cost", "cooldownDays", "travelDays", "siteDays", "startEvent", "category",
-            "minChance", "maxChance", "minHours", "maxHours", "venue", "settlements", "result",
+            "minChance", "maxChance", "minHours", "maxHours", "venue", "settlements", "result", "arrive",
             "choosingName", "choosingText", "pursuingText", "pursuitLabel", "chanceLabel",
         };
 
@@ -395,7 +417,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> PursuitAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "activity", "risk", "name", "trophy", "cultures", "terrain", "weight", "setting",
+            "id", "mode", "activity", "risk", "name", "trophy", "cultures", "terrain", "weight", "setting", "skills",
         };
 
         private static readonly HashSet<string> ChanceAttributes = new HashSet<string>(StringComparer.Ordinal)
@@ -652,7 +674,7 @@ namespace LOA.Services.Content
             var venues = List(element, "venue").Select(v => v.ToLowerInvariant()).Distinct().ToList();
             foreach (var venue in venues.Where(v => !ActivityVenues.All.Contains(v)))
             {
-                issues.Add(new ContentIssue(file, line, $"{where}: venue \"{venue}\" must be village, town or castle"));
+                issues.Add(new ContentIssue(file, line, $"{where}: venue \"{venue}\" must be village, town, castle or capital"));
             }
 
             if (venues.Count == 0)
@@ -675,6 +697,22 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{where}: result=\"{resultText}\" must be roll or meter"));
             }
 
+            var arriveText = EventDefinitions.Attr(element, "arrive") ?? "site";
+            var arrive = ActivityArrival.Site;
+            if (arriveText == "settlement")
+            {
+                arrive = ActivityArrival.Settlement;
+            }
+            else if (arriveText != "site")
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: arrive=\"{arriveText}\" must be site or settlement"));
+            }
+
+            if (arrive == ActivityArrival.Settlement && venues.Contains(ActivityVenues.Village))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: arrive=\"settlement\" needs a town, castle or capital venue; a village has no menu to begin from"));
+            }
+
             string Optional(string name) => EventDefinitions.OptionalText(element, name, where, file, line, issues) ?? string.Empty;
             var texts = new ActivityTexts(Optional("choosingName"), Optional("choosingText"), Optional("pursuingText"), Optional("pursuitLabel"), Optional("chanceLabel"));
 
@@ -684,6 +722,7 @@ namespace LOA.Services.Content
                 Venues = venues,
                 Settlements = settlements,
                 Result = result,
+                Arrive = arrive,
                 Texts = texts,
             };
         }
@@ -775,7 +814,10 @@ namespace LOA.Services.Content
 
             var weight = EventDefinitions.Int(element, "weight", 10, 1, 1000, where, file, line, issues);
             return new PursuitTemplate(id, activity, risk, name, trophy, List(element, "cultures"),
-                List(element, "terrain").Select(t => t.ToLowerInvariant()).ToList(), weight, EventDefinitions.Attr(element, "setting"));
+                List(element, "terrain").Select(t => t.ToLowerInvariant()).ToList(), weight, EventDefinitions.Attr(element, "setting"))
+            {
+                Skills = List(element, "skills"),
+            };
         }
 
         private static string RequireId(XElement element, string name, string where, string example, string file, int line, List<ContentIssue> issues)

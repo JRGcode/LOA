@@ -43,13 +43,21 @@ namespace LOA.Tests
         }
 
         public IReadOnlyList<ActivityGround> FindGrounds(float travelDays, IReadOnlyCollection<string> venues) =>
-            GroundList.Where(g => g.Days <= travelDays && venues.Contains(g.Venue)).ToList();
+            GroundList.Where(g => g.Days <= travelDays && g.Fits(venues)).ToList();
 
         public void HoldParty() => Holds++;
 
         public bool SendPartyTo(MapPoint point)
         {
             SentTo = point;
+            return true;
+        }
+
+        public string? SentToSettlement { get; private set; }
+
+        public bool SendPartyToSettlement(string settlementId)
+        {
+            SentToSettlement = settlementId;
             return true;
         }
 
@@ -614,6 +622,178 @@ namespace LOA.Tests
                 Assert.False(found.Artifact!.TypeId.StartsWith("loa:trophy_", StringComparison.Ordinal) && found.Artifact.TypeId != "loa:trophy_rack",
                     found.Artifact.TypeId);
             }
+        }
+
+        private const string University = "loa:university";
+
+        private ActivityTemplate UniversityTemplate => _service.Find(University)!;
+
+        private static ActivityGround Capital(bool isCapital = true) =>
+            new ActivityGround("town_v1", "Pravend", "vlandia", new MapPoint(20, 20), "plain", 3f, ActivityVenues.Town) { IsCapital = isCapital };
+
+        [Fact]
+        public void TheShippedUniversityMatchesTheDesign()
+        {
+            var university = UniversityTemplate;
+            Assert.Equal(new[] { ActivityVenues.Capital }, university.Venues);
+            Assert.Equal(ActivityArrival.Settlement, university.Arrive);
+            Assert.Equal(ActivityResultMode.Meter, university.Result);
+            Assert.Equal(new int?[] { 80, 60, 40, 20, null }, university.Outcomes.Select(o => o.Margin));
+            Assert.All(university.Outcomes, o => Assert.NotNull(Shipped.Value.Events.Find(o.EventId)));
+            Assert.All(university.Outcomes, o => Assert.NotEmpty(o.Name));
+            Assert.NotNull(Shipped.Value.Events.Find(university.StartEvent));
+
+            var courses = Shipped.Value.Pursuits.Entries.Select(e => e.Value).Where(c => c.Activity == University).ToList();
+            Assert.All(university.Risks, r => Assert.Contains(courses, c => c.Risk == r.Id));
+            foreach (var course in courses)
+            {
+                Assert.NotEmpty(course.Skills);
+                Assert.Equal("loa:book", course.Trophy);
+                foreach (var rarity in new[] { "common", "masterwork" })
+                {
+                    Assert.True(Shipped.Value.Artifacts.Find("loa:book_" + rarity) != null, "no " + rarity + " book");
+                }
+            }
+
+            Assert.Equal(25000, university.Cost);
+            Assert.Equal((12, 24), (university.MinHours, university.MaxHours));
+
+            // Every phase has enough dilemmas even when the ones that need a noble, notable or companion can't show.
+            var file = Path.Combine(RepoRoot(), "src", "LOA.Content", "ModuleData", "LOA", "events", "university.xml");
+            var dilemmas = XDocument.Load(file).Root!.Elements("Event").Where(e => (string?)e.Attribute("trigger") == "activity").ToList();
+            var counts = university.DilemmaCounts(ActivityService.MaxDilemmas);
+            for (var i = 0; i < university.Phases.Count; i++)
+            {
+                var phase = university.Phases[i].Id;
+                var have = dilemmas.Count(e => e.Descendants("Condition").Any(c => (string?)c.Attribute("type") == "activity_phase_is" && (string?)c.Attribute("value") == phase));
+                var open = dilemmas.Count(e => !e.Elements("Scope").Any()
+                    && e.Descendants("Condition").Any(c => (string?)c.Attribute("type") == "activity_phase_is" && (string?)c.Attribute("value") == phase));
+                Assert.True(have >= counts[i], $"phase {phase} needs {counts[i]} dilemmas and has {have}");
+                Assert.True(open >= 1, $"phase {phase} has no dilemma that needs no one");
+            }
+
+            Assert.All(XDocument.Load(file).Root!.Elements("Event"), e =>
+                Assert.True(e.Elements("Option").Any(o => !o.Elements("ValidIf").Any()), (string)e.Attribute("id")! + " can leave a player stuck"));
+
+            // Study success is never given outright: every option that raises it is a skill check.
+            foreach (var option in dilemmas.SelectMany(e => e.Elements("Option")))
+            {
+                var gains = option.Elements("Effects").Elements("Effect")
+                    .Any(f => (string?)f.Attribute("type") == "add_activity_progress" && (int)f.Attribute("value")! > 0);
+                Assert.False(gains && option.Element("Check") == null,
+                    $"{option.Parent!.Attribute("id")}/{option.Attribute("id")} raises study success without a check");
+            }
+        }
+
+        [Theory]
+        [InlineData(100, "honours")]
+        [InlineData(85, "honours")]
+        [InlineData(80, "honours")]
+        [InlineData(79, "distinction")]
+        [InlineData(65, "distinction")]
+        [InlineData(45, "merit")]
+        [InlineData(25, "pass")]
+        [InlineData(20, "pass")]
+        [InlineData(19, "fail")]
+        [InlineData(0, "fail")]
+        public void TheUniversityMeterPicksItsTier(int meter, string expected)
+        {
+            foreach (var risk in new[] { "low", "medium", "high" })
+            {
+                Assert.Equal(expected, ActivityService.PickOutcome(UniversityTemplate, risk, meter)!.Id);
+            }
+        }
+
+        [Fact]
+        public void OnlyCapitalsFitTheCapitalVenue()
+        {
+            var capital = new[] { ActivityVenues.Capital };
+            Assert.True(Capital().Fits(capital));
+            Assert.False(Capital(false).Fits(capital));
+            Assert.False(Ground().Fits(capital));
+            Assert.True(Capital().Fits(new[] { ActivityVenues.Town }));
+
+            _world.GroundList.Add(Capital());
+            _world.GroundList.Add(Capital(false));
+            _world.GroundList.Add(Ground());
+            Assert.Single(_service.Grounds(University));
+        }
+
+        [Fact]
+        public void AUniversityStartsWhenThePartyGoesInFromTheTown()
+        {
+            _kit.World.Gold["main_hero"] = 30000;
+            Assert.True(_service.Plan(University, Capital(), out var reason), reason);
+            Assert.Equal("town_v1", _world.SentToSettlement);
+            Assert.Null(_world.SentTo);
+            Assert.True(_service.AwaitsEntryTo("town_v1"));
+            Assert.False(_service.AwaitsEntryTo("town_v2"));
+            Assert.False(_service.ArriveAtSettlement("town_v2"));
+
+            _world.PlayerPosition = new MapPoint(500, 500);
+            Assert.True(_service.ArriveAtSettlement("town_v1"));
+            Assert.Equal(ActivityStage.ChoosingPursuit, _service.Run!.Stage);
+            Assert.Equal("loa:university_course", _events.Offers.Last().EventId);
+            Assert.False(_service.AwaitsEntryTo("town_v1"));
+
+            // A hunt still rides to its site: the town menu never starts it.
+            _service.End("test");
+            _state.ForgetCooldown(Hunt);
+            _service.Plan(Hunt, Ground(), out _);
+            Assert.False(_service.AwaitsEntryTo("village_v1"));
+        }
+
+        [Fact]
+        public void UniversityEndingsTeachTheCourseSkillsAndGiveFocus()
+        {
+            var context = Context();
+            _service.PlaceSite(University, Capital());
+            _world.PlayerPosition = new MapPoint(20, 20);
+            _service.StartWith(_service.FindPursuit("loa:course_law")!);
+            _kit.World.Skills["Steward"] = 50;
+            _kit.World.Skills["Trade"] = 20;
+
+            // The conclusion lists the XP one skill to a line.
+            var described = ScriptDescriber.Effects(new[] { _kit.Effect("<Effect type=\"add_activity_skill_xp\" value=\"1500\"/>")! }, context);
+            Assert.Equal(new[] { "@skill:Steward", "@skill:Trade" }, described.Select(l => l.Variables["SKILL"]));
+            Assert.All(described, l => Assert.Equal("+1500", l.Variables["VALUE"]));
+
+            Assert.True(Apply("<Effect type=\"add_activity_skill_xp\" value=\"1500\"/>", context).Applied);
+            Assert.Equal(1500, _kit.World.SkillXp[("main_hero", "Steward")]);
+            Assert.Equal(1500, _kit.World.SkillXp[("main_hero", "Trade")]);
+            Assert.True(Apply("<Effect type=\"add_focus_points\" value=\"1\"/>", context).Applied);
+            Assert.Equal(1, _kit.World.FocusPoints["main_hero"]);
+
+            _service.End("test");
+            Assert.False(Apply("<Effect type=\"add_activity_skill_xp\" value=\"100\"/>", context).Applied);
+            Assert.Null(_kit.Effect("<Effect type=\"add_focus_points\" value=\"0\"/>"));
+            Assert.Null(_kit.Effect("<Effect type=\"add_activity_skill_xp\" value=\"0\"/>"));
+            Assert.Equal(2, _kit.Issues.Count);
+        }
+
+        [Fact]
+        public void TheUniversityCountsDownToItsLastDilemmaAndKeepsOnlyTheEndingsResults()
+        {
+            _service.PlaceSite(University, Capital());
+            _world.PlayerPosition = new MapPoint(20, 20);
+            Assert.True(_service.StartWith(_service.FindPursuit("loa:course_law")!));
+            var run = _service.Run!;
+            var total = run.PhaseCounts.Sum();
+            var left = _service.TimeLeft()!.Value;
+            var next = (run.NextDue - _kit.Clock.Now) * 24;
+            Assert.InRange(next, 12, 24);
+            Assert.Equal(next, left.NextHours, 6);
+            Assert.Equal(next + (total - 1) * 18, left.LeftHours, 6);
+            Assert.True(left.LeftHours / 24 >= 3, "the term should take several days");
+
+            // What a dilemma gives is not kept for the conclusion page.
+            _service.Resolved("loa:university_library", new[] { new ActivityResult("-150 gold", false) });
+            Assert.Empty(run.Results);
+
+            _kit.Clock.Now = run.NextDue + 1;
+            Assert.Equal(0, _service.TimeLeft()!.Value.NextHours);
+            _service.End("test");
+            Assert.Null(_service.TimeLeft());
         }
 
         private ScriptContext Context(List<string>? opened = null)

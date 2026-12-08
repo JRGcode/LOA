@@ -44,9 +44,13 @@ namespace LOA.UI.Activities
         private bool _isConcluded;
         private HintViewModel _chanceHint = new HintViewModel();
         private MBBindingList<ActivityResultVM> _results = new MBBindingList<ActivityResultVM>();
+        private MBBindingList<ActivityMarkVM> _marks = new MBBindingList<ActivityMarkVM>();
+        private string? _marksFor;
         private int _shownResults = -1;
         private string _shownOutcome = string.Empty;
         private string _chanceHintText = string.Empty;
+        private string _timeText = string.Empty;
+        private ActivitySpeed _speed = ActivitySpeed.Play;
 
         public ActivityScreenVM(Action finish, Action abandon)
         {
@@ -56,6 +60,9 @@ namespace LOA.UI.Activities
             PlayerNameText = Hero.MainHero?.Name?.ToString() ?? string.Empty;
             ReturnText = new TextObject("{=loa_activity_return}Return to the map").ToString();
             AbandonText = new TextObject("{=loa_activity_abandon}Call off the outing").ToString();
+            PauseText = new TextObject("{=loa_activity_time_pause}Pause").ToString();
+            PlayText = new TextObject("{=loa_activity_time_play}Play").ToString();
+            FastText = new TextObject("{=loa_activity_time_fast}Fast forward").ToString();
             NoResultsText = new TextObject("{=loa_activity_results_none}Nothing of note was gained or lost.").ToString();
         }
 
@@ -75,12 +82,19 @@ namespace LOA.UI.Activities
             var settlement = Settlement.Find(run.GroundId);
             TitleText = settlement == null
                 ? title
-                : new TextObject("{=loa_activity_window_title}{ACTIVITY} near {SETTLEMENT}").SetTextVariable("ACTIVITY", title).SetTextVariable("SETTLEMENT", settlement.Name).ToString();
+                : new TextObject(settlement.IsTown || settlement.IsCastle ? "{=loa_activity_window_title_in}{ACTIVITY} in {SETTLEMENT}" : "{=loa_activity_window_title}{ACTIVITY} near {SETTLEMENT}").SetTextVariable("ACTIVITY", title).SetTextVariable("SETTLEMENT", settlement.Name).ToString();
             ArtPath = !string.IsNullOrEmpty(template.Art) && LoaArtCache.Exists(template.Art!) ? template.Art! : EventScreenVM.DefaultArt;
             IsConcluded = run.Stage == ActivityStage.Concluded;
             PhaseText = PhaseLine(run, template);
 
+            RefreshMarks(template);
             var chance = Math.Max(0, Math.Min(100, service.ShownChance()));
+            foreach (var mark in _marks)
+            {
+                mark.IsReached = chance >= mark.Margin;
+            }
+
+            TimeText = TimeLine(service.TimeLeft());
             ChanceWidth = (float)Math.Round(BarWidth * chance / 100d);
             ChanceText = ChanceLine(run, template, chance);
             var hint = ChanceBreakdown(service, run, template);
@@ -98,6 +112,55 @@ namespace LOA.UI.Activities
         }
 
         public void ExecuteReturn() => _finish();
+
+        /// <summary>How fast time runs while the window waits for the next dilemma. Read by ActivityScreenView each frame.</summary>
+        public ActivitySpeed Speed
+        {
+            get => _speed;
+            private set
+            {
+                if (value != _speed)
+                {
+                    _speed = value;
+                    OnPropertyChangedWithValue(IsPaused, nameof(IsPaused));
+                    OnPropertyChangedWithValue(IsPlaying, nameof(IsPlaying));
+                    OnPropertyChangedWithValue(IsFast, nameof(IsFast));
+                }
+            }
+        }
+
+        public void ExecutePause() => Speed = ActivitySpeed.Paused;
+
+        public void ExecutePlay() => Speed = ActivitySpeed.Play;
+
+        public void ExecuteFast() => Speed = ActivitySpeed.Fast;
+
+        /// <summary>Space: pause, or play again at the last speed.</summary>
+        public void TogglePause() => Speed = _speed == ActivitySpeed.Paused ? ActivitySpeed.Play : ActivitySpeed.Paused;
+
+        /// <summary>"Next dilemma in 7 hours, about 3 days left", while the dilemmas run.</summary>
+        private static string TimeLine((double NextHours, double LeftHours)? left)
+        {
+            if (left == null)
+            {
+                return string.Empty;
+            }
+
+            var next = (int)Math.Ceiling(left.Value.NextHours);
+            var nextText = next <= 0
+                ? new TextObject("{=loa_activity_time_now}A dilemma is coming")
+                : new TextObject("{=loa_activity_time_next}Next dilemma in {HOURS} {?PLURAL}hours{?}hour{\\?}")
+                    .SetTextVariable("HOURS", next.ToString(CultureInfo.CurrentCulture)).SetTextVariable("PLURAL", next == 1 ? 0 : 1);
+            var hours = left.Value.LeftHours;
+            var leftText = hours < 24
+                ? new TextObject("{=loa_activity_time_left_hours}about {HOURS} {?PLURAL}hours{?}hour{\\?} left")
+                    .SetTextVariable("HOURS", Math.Max(1, (int)Math.Ceiling(hours)).ToString(CultureInfo.CurrentCulture))
+                    .SetTextVariable("PLURAL", Math.Ceiling(hours) <= 1 ? 0 : 1)
+                : new TextObject("{=loa_activity_time_left_days}about {DAYS} {?PLURAL}days{?}day{\\?} left")
+                    .SetTextVariable("DAYS", Math.Round(hours / 24).ToString(CultureInfo.CurrentCulture))
+                    .SetTextVariable("PLURAL", Math.Round(hours / 24) <= 1 ? 0 : 1);
+            return new TextObject("{=loa_activity_time_line}{NEXT}, {LEFT}").SetTextVariable("NEXT", nextText).SetTextVariable("LEFT", leftText).ToString();
+        }
 
         public void ExecuteAbandon()
         {
@@ -228,6 +291,32 @@ namespace LOA.UI.Activities
             return text.ToString();
         }
 
+        /// <summary>A tick on the bar at each meter outcome's margin, so the player sees the tiers. Laid out left to right, each margin is the gap after the last.</summary>
+        private void RefreshMarks(ActivityTemplate template)
+        {
+            if (template.Id == _marksFor)
+            {
+                return;
+            }
+
+            _marksFor = template.Id;
+            var marks = new MBBindingList<ActivityMarkVM>();
+            if (template.Result == ActivityResultMode.Meter)
+            {
+                // A numbered diamond on each divide, as CK3 marks its tiers: centred on the margin, each gap after the last.
+                var end = 0f;
+                var number = 0;
+                foreach (var margin in template.Outcomes.Where(o => o.Margin > 0 && o.Margin < 100).Select(o => o.Margin!.Value).Distinct().OrderBy(m => m))
+                {
+                    var at = (float)Math.Round(BarWidth * margin / 100d) - ActivityMarkVM.Width / 2f;
+                    marks.Add(new ActivityMarkVM(at - end, margin, ++number));
+                    end = at + ActivityMarkVM.Width;
+                }
+            }
+
+            Marks = marks;
+        }
+
         private void RefreshConclusion(ActivityService service, ActivityRun run, ActivityTemplate template)
         {
             if (run.Outcome != _shownOutcome)
@@ -240,6 +329,11 @@ namespace LOA.UI.Activities
                     : IsSuccess
                     ? new TextObject("{=loa_activity_verdict_success}Success").ToString()
                     : new TextObject("{=loa_activity_verdict_failure}Failure").ToString();
+                if (string.Equals(HeadlineText, VerdictText, StringComparison.OrdinalIgnoreCase))
+                {
+                    // An ending titled after its tier ("Merit") would say it twice.
+                    HeadlineText = string.Empty;
+                }
             }
 
             if (run.Results.Count != _shownResults)
@@ -285,6 +379,21 @@ namespace LOA.UI.Activities
 
 
         [DataSourceProperty] public string NoResultsText { get; }
+
+        [DataSourceProperty] public string PauseText { get; }
+
+        [DataSourceProperty] public string PlayText { get; }
+
+        [DataSourceProperty] public string FastText { get; }
+
+        [DataSourceProperty] public bool IsPaused => _speed == ActivitySpeed.Paused;
+
+        [DataSourceProperty] public bool IsPlaying => _speed == ActivitySpeed.Play;
+
+        [DataSourceProperty] public bool IsFast => _speed == ActivitySpeed.Fast;
+
+        [DataSourceProperty]
+        public string TimeText { get => _timeText; set { if (value != _timeText) { _timeText = value; OnPropertyChangedWithValue(value, nameof(TimeText)); } } }
 
         [DataSourceProperty] public bool HasResults => _results.Count > 0;
 
@@ -376,6 +485,9 @@ namespace LOA.UI.Activities
         [DataSourceProperty] public bool ShowConclusion => !_isShowingEvent && _isConcluded;
 
         [DataSourceProperty]
+        public MBBindingList<ActivityMarkVM> Marks { get => _marks; set { if (value != _marks) { _marks = value; OnPropertyChangedWithValue(value, nameof(Marks)); } } }
+
+        [DataSourceProperty]
         public MBBindingList<ActivityResultVM> Results { get => _results; set { if (value != _results) { _results = value; OnPropertyChangedWithValue(value, nameof(Results)); } } }
     }
 
@@ -393,5 +505,58 @@ namespace LOA.UI.Activities
         [DataSourceProperty] public bool IsGood { get; }
 
         [DataSourceProperty] public bool IsBad => !IsGood;
+    }
+
+    /// <summary>How fast time runs in the activity window while it waits for the next dilemma.</summary>
+    public enum ActivitySpeed
+    {
+        Paused,
+        Play,
+        Fast,
+    }
+
+    /// <summary>One tier on the meter bar: a numbered diamond on the divide, lit once the meter reaches it.</summary>
+    public sealed class ActivityMarkVM : ViewModel
+    {
+        public const float Width = 30f;
+        public const string OffArt = "LOA/LoaArt/ui/tier_mark_off";
+        public const string OnArt = "LOA/LoaArt/ui/tier_mark_on";
+
+        private bool _isReached;
+
+        public ActivityMarkVM(float gap, int margin, int number)
+        {
+            Gap = gap;
+            Margin = margin;
+            NumberText = number.ToString(CultureInfo.CurrentCulture);
+        }
+
+        /// <summary>From the last mark's right edge, or the bar's left edge; negative when diamonds overlap.</summary>
+        [DataSourceProperty] public float Gap { get; }
+
+        public int Margin { get; }
+
+        [DataSourceProperty] public string NumberText { get; }
+
+        [DataSourceProperty] public string OffArtPath => OffArt;
+
+        [DataSourceProperty] public string OnArtPath => OnArt;
+
+        [DataSourceProperty]
+        public bool IsReached
+        {
+            get => _isReached;
+            set
+            {
+                if (value != _isReached)
+                {
+                    _isReached = value;
+                    OnPropertyChangedWithValue(value, nameof(IsReached));
+                    OnPropertyChangedWithValue(!value, nameof(IsNotReached));
+                }
+            }
+        }
+
+        [DataSourceProperty] public bool IsNotReached => !_isReached;
     }
 }

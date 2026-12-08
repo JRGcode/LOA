@@ -40,6 +40,19 @@ namespace LOA.Tests
             return Skills.TryGetValue(heroId + ":" + skillId, out value) || Skills.TryGetValue(skillId, out value);
         }
 
+        public Dictionary<string, int> FocusPoints { get; } = new Dictionary<string, int>();
+
+        public bool TryAddFocusPoints(string heroId, int points)
+        {
+            if (!HeroExists(heroId) || points <= 0)
+            {
+                return false;
+            }
+
+            FocusPoints[heroId] = (FocusPoints.TryGetValue(heroId, out var previous) ? previous : 0) + points;
+            return true;
+        }
+
         public bool TryAddSkillXp(string heroId, string skillId, int amount)
         {
             if (!HeroExists(heroId) || !TryGetSkill(heroId, skillId, out _) || amount <= 0)

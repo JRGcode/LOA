@@ -85,6 +85,12 @@ namespace LOA.Services.Scripting
         ScriptLine? Describe(ScriptContext context);
     }
 
+    /// <summary>A script that describes itself as several lines, such as XP in each of a list of skills. Checked before IDescribedScript.</summary>
+    public interface IDescribedLines
+    {
+        IEnumerable<ScriptLine> DescribeLines(ScriptContext context);
+    }
+
     public interface IDescribedNegation
     {
         ScriptLine DescribeNegation();
@@ -191,7 +197,11 @@ namespace LOA.Services.Scripting
         {
             try
             {
-                if (script is IDescribedScript described)
+                if (script is IDescribedLines many)
+                {
+                    lines.AddRange(many.DescribeLines(context));
+                }
+                else if (script is IDescribedScript described)
                 {
                     var line = described.Describe(context);
                     if (line != null)

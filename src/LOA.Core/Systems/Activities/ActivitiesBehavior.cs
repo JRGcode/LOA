@@ -2,11 +2,16 @@ using System;
 using System.Collections.Generic;
 using LOA.Adapters;
 using LOA.Services;
+using LOA.Services.Content;
 using LOA.Services.Scripting;
 using LOA.UI.Activities;
 using LOA.UI.Events;
 using TaleWorlds.CampaignSystem;
+using TaleWorlds.CampaignSystem.Encounters;
+using TaleWorlds.CampaignSystem.GameMenus;
 using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.CampaignSystem.Settlements;
+using TaleWorlds.Localization;
 using TaleWorlds.Library;
 
 namespace LOA.Systems.Activities
@@ -17,6 +22,9 @@ namespace LOA.Systems.Activities
     /// the site. Checked in refs/1.5.7: CampaignEvents.cs (OnSessionLaunchedEvent, HourlyTickEvent, OnBeforeSaveEvent,
     /// OnSaveOverEvent; SaveHandler raises OnBeforeSave just before writing and OnSaveOver once written),
     /// IDataStore.SyncData, MobileParty (DefaultBehavior, TargetPosition, Ai) and MobilePartyAi.AiBehaviorInteractable.
+    /// An activity with arrive="settlement" has no site: the town and castle menus offer to begin it, and leaving by the
+    /// gate follows PlayerTownVisitCampaignBehavior.game_menu_settlement_leave_on_consequence (GatePosition,
+    /// PlayerEncounter.LeaveSettlement and Finish, SetMoveModeHold). CampaignGameStarter.AddGameMenuOption takes an index.
     /// Saves its state as lines under one key (State/SaveIds.md). Nothing here throws into the game.
     /// </summary>
     internal sealed class ActivitiesBehavior : CampaignBehaviorBase
@@ -45,7 +53,8 @@ namespace LOA.Systems.Activities
             {
                 var run = _loaded && LoaServices.IsReady ? LoaServices.ActivityState.Run : null;
                 var service = run == null ? null : LoaServices.ActivitiesOrNull;
-                if (run == null || service == null || !service.IsOn(run.ActivityId))
+                // An outing that begins in a settlement is held there: no site to ride into or show.
+                if (run == null || service == null || !service.IsOn(run.ActivityId) || service.RunTemplate?.Arrive == ActivityArrival.Settlement)
                 {
                     _sitePoint = null;
                     return null;
@@ -135,10 +144,76 @@ namespace LOA.Systems.Activities
                 LoaLog.Info(SystemName, $"Activities {(LoaServices.Settings.ActivitiesEnabled ? "on" : "off")}"
                     + (run == null ? ", no outing under way" : $", {run.ActivityId} under way ({run.Stage})"));
                 ReattachSite();
+                AddEntryOptions(starter);
             }
             catch (Exception ex)
             {
                 LoaLog.Error(SystemName, "Failed to start activities", ex);
+            }
+        }
+
+        /// <summary>
+        /// "Go to the University": first in the town and castle menus while an outing that begins there (arrive="settlement")
+        /// is on its way. It leaves by the gate, as Leave does, and the outing begins in the activity window.
+        /// </summary>
+        private static void AddEntryOptions(CampaignGameStarter starter)
+        {
+            foreach (var menu in new[] { "town", "castle" })
+            {
+                starter.AddGameMenuOption(menu, "loa_activity_enter_" + menu, "{=loa_activity_enter}{LOA_ACTIVITY_ENTER}",
+                    args =>
+                    {
+                        try
+                        {
+                            var settlement = Settlement.CurrentSettlement;
+                            var service = LoaServices.ActivitiesOrNull;
+                            if (settlement == null || service == null || !service.AwaitsEntryTo(settlement.StringId))
+                            {
+                                return false;
+                            }
+
+                            var title = new TextObject(service.RunTemplate!.Title);
+                            MBTextManager.SetTextVariable("LOA_ACTIVITY_ENTER",
+                                new TextObject("{=loa_activity_enter_text}Go to {ACTIVITY}").SetTextVariable("ACTIVITY", title));
+                            args.optionLeaveType = GameMenuOption.LeaveType.Mission;
+                            return true;
+                        }
+                        catch (Exception ex)
+                        {
+                            LoaLog.Warn(SystemName, $"Could not offer the activity in the {menu} menu: {ex.Message}");
+                            return false;
+                        }
+                    },
+                    args => EnterFromMenu(),
+                    index: 0);
+            }
+        }
+
+        private static void EnterFromMenu()
+        {
+            try
+            {
+                var party = MobileParty.MainParty;
+                var settlement = Settlement.CurrentSettlement;
+                var service = LoaServices.ActivitiesOrNull;
+                if (party == null || settlement == null || service == null || !service.AwaitsEntryTo(settlement.StringId))
+                {
+                    return;
+                }
+
+                // As the menu's Leave: out by the gate, the encounter closed, the party held.
+                party.Position = party.IsCurrentlyAtSea ? settlement.PortPosition : settlement.GatePosition;
+                PlayerEncounter.LeaveSettlement();
+                PlayerEncounter.Finish();
+                party.SetMoveModeHold();
+                if (service.ArriveAtSettlement(settlement.StringId))
+                {
+                    ActivityScreenView.RequestOpen();
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(SystemName, "Failed to begin the activity from the settlement menu", ex);
             }
         }
 

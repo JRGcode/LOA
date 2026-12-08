@@ -53,6 +53,43 @@ namespace LOA.Services.Scripting.Builtins
     }
 
     /// <summary>
+    /// Gives the scoped hero unspent focus points.
+    /// &lt;Effect type="add_focus_points" value="1" [scope=".."]/&gt;
+    /// </summary>
+    [LoaEffect("add_focus_points")]
+    public sealed class AddFocusPointsEffect : IEffect, IDescribedScript
+    {
+        private readonly int _value;
+        private readonly string? _scope;
+
+        public AddFocusPointsEffect(ScriptArgs args)
+        {
+            _value = args.RequireInt("value");
+            _scope = args.Scope();
+            if ((_value < 1 || _value > 5) && !args.HasErrors)
+            {
+                args.Error("value must be between 1 and 5 focus points");
+            }
+        }
+
+        public EffectResult Apply(ScriptContext context)
+        {
+            if (!context.TryGetHero(_scope, out var hero, out var reason))
+            {
+                return EffectResult.Skipped(reason);
+            }
+
+            return context.World.TryAddFocusPoints(hero, _value)
+                ? EffectResult.Done($"{hero} gained {_value} focus points")
+                : EffectResult.Skipped($"{hero} could not gain focus points");
+        }
+
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine(
+            "{=loa_fx_focus_points}{HERO} gains {VALUE} focus point(s)", true,
+            ("HERO", "@scope:" + ScriptContext.NormalizeScopeName(_scope)), ("VALUE", ScriptLine.Signed(_value)));
+    }
+
+    /// <summary>
     /// Gives the scoped hero gold, or takes it with a negative value (never below zero).
     /// &lt;Effect type="add_gold" value="-500" [scope=".."]/&gt;
     /// </summary>

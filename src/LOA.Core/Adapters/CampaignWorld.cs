@@ -81,6 +81,19 @@ namespace LOA.Adapters
             return true;
         }
 
+        public bool TryAddFocusPoints(string heroId, int points)
+        {
+            // HeroDeveloper.UnspentFocusPoints has a public setter (refs/1.5.7 HeroDeveloper.cs), as CampaignRewards uses.
+            var hero = Find(heroId);
+            if (hero?.IsAlive != true || hero.HeroDeveloper == null || points <= 0)
+            {
+                return false;
+            }
+
+            hero.HeroDeveloper.UnspentFocusPoints += points;
+            return true;
+        }
+
         private static SkillObject? FindSkill(string id) =>
             Skills.All.FirstOrDefault(skill => string.Equals(skill.StringId, id, StringComparison.OrdinalIgnoreCase));
 

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Books: the university's trophy. Its outcome events give loa:book_<rarity> with give_activity_trophy; those
+  artifacts are made at load from the type, so none is written here. randomFinds="false" keeps books out of random
+  finds and the smith's stock. A book is a trinket. It uses the reliquary's art until a book picture is drawn.
+-->
+<Artifacts>
+  <ArtifactType id="loa:book" value="0.8" slot="trinket" randomFinds="false" art="LOA/LoaArt/artifact/reliquary"
+                name="{=loa_artifact_type_book}Book" noun="{=loa_artifact_noun_book}Book"
+                illustriousDescription="{=loa_artifact_illustrious_book}{ARTIFACT} is bound in boards covered with tooled leather. Three generations of scholars have written in its margins, and each one argued with the last.">
+    <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+    <Roll stat="companion_skill_xp" min="0.04" max="0.08" />
+    <Roll stat="poetry_check" min="3" max="5" kind="flat" />
+    <Roll stat="civil_engineering_check" min="3" max="5" kind="flat" />
+    <Roll stat="prestige_gain" min="0.03" max="0.06" />
+  </ArtifactType>
+</Artifacts>

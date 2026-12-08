@@ -102,6 +102,14 @@ namespace LOA.Adapters
                         ? Hero.AllAliveHeroes.Where(h => h.IsWanderer && h.Clan == null && !h.IsPrisoner && h.CurrentSettlement == settlement)
                         : Enumerable.Empty<Hero>();
                     break;
+                case HeroPicks.NobleHere:
+                    // Clan.HomeSettlement (refs/1.5.7 Clan.cs) is the clan's seat, so lords and ladies of the town count when away.
+                    heroes = settlement == null
+                        ? Enumerable.Empty<Hero>()
+                        : (Hero.AllAliveHeroes ?? Enumerable.Empty<Hero>()).Where(h => h.IsLord && !h.IsChild && !h.IsPrisoner
+                            && h.Clan != null && h.Clan != Clan.PlayerClan
+                            && (h.CurrentSettlement == settlement || h.Clan.HomeSettlement == settlement || h.Clan == settlement.OwnerClan));
+                    break;
                 case HeroPicks.RandomLord:
                     heroes = (Hero.AllAliveHeroes ?? Enumerable.Empty<Hero>()).Where(h => h.IsLord && h.Clan != Clan.PlayerClan);
                     break;

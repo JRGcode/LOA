@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using LOA.Services.Content;
@@ -246,6 +247,62 @@ namespace LOA.Systems.Activities
 
         public ScriptLine? Describe(ScriptContext context) =>
             new ScriptLine("{=loa_fx_activity_progress}{VALUE}% chance of success", _value > 0, ("VALUE", ScriptLine.Signed(_value)));
+    }
+
+    /// <summary>
+    /// Gives the player XP in every skill of the run's pursuit (its skills attribute), such as a university course.
+    /// &lt;Effect type="add_activity_skill_xp" value="800"/&gt;
+    /// </summary>
+    [LoaEffect("add_activity_skill_xp")]
+    public sealed class AddActivitySkillXpEffect : IEffect, IDescribedScript, IDescribedLines
+    {
+        private readonly int _value;
+
+        public AddActivitySkillXpEffect(ScriptArgs args)
+        {
+            _value = args.RequireInt("value");
+            if ((_value < 1 || _value > 10000) && !args.HasErrors)
+            {
+                args.Error("value must be between 1 and 10000 skill XP");
+            }
+        }
+
+        public EffectResult Apply(ScriptContext context)
+        {
+            var skills = context.Activities?.RunPursuit?.Skills;
+            var hero = context.World.MainHeroId;
+            if (skills == null || skills.Count == 0 || hero == null)
+            {
+                return EffectResult.Skipped("the outing's pursuit trains no skills");
+            }
+
+            var gained = 0;
+            foreach (var skill in skills)
+            {
+                if (context.World.TryAddSkillXp(hero, skill, _value))
+                {
+                    gained++;
+                }
+            }
+
+            return gained > 0 ? EffectResult.Done($"gained {_value} XP in {gained} skills") : EffectResult.Skipped("no pursuit skill could gain XP");
+        }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_fx_activity_skill_xp}{VALUE} XP in each skill you studied", true, ("VALUE", ScriptLine.Signed(_value)));
+
+        /// <summary>One line per skill the course trains, so the conclusion shows each; the summary line before a course is chosen.</summary>
+        public IEnumerable<ScriptLine> DescribeLines(ScriptContext context)
+        {
+            var skills = context.Activities?.RunPursuit?.Skills;
+            if (skills == null || skills.Count == 0)
+            {
+                return new[] { Describe(context)! };
+            }
+
+            return skills.Select(skill => new ScriptLine("{=loa_fx_activity_skill_xp_one}{VALUE} {SKILL} XP", true,
+                ("VALUE", ScriptLine.Signed(_value)), ("SKILL", "@skill:" + skill))).ToList();
+        }
     }
 
     /// <summary>Ends the outing at once, with no outcome. &lt;Effect type="end_activity"/&gt;</summary>

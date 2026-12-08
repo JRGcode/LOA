@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The university. Planned from the camp's Activities decision like the hunt, but only a culture's capital has one:
+  venue="capital" picks each kingdom's home town (or, where that is a castle, the nearest town of its culture),
+  found from the map at load, never listed here. arrive="settlement" sends the party into the town; there the town
+  menu offers "Go to The University", which opens the activity window. The start event offers three courses (each a
+  <Pursuit>, one of each difficulty), and the phases put up the university's dilemmas (trigger="activity",
+  category="loa:university"), each moving the study meter.
+
+  result="meter": there is no final roll. The meter itself picks the first outcome in file order whose margin it
+  reached, and the window marks those tiers on the bar (20, 40, 60 and 80). Each course's skills attribute names
+  the skills add_activity_skill_xp trains at the end.
+-->
+<Activities>
+  <Activity id="loa:university" art="LOA/LoaArt/event/scene/guild_hall" cost="25000" cooldownDays="60" travelDays="10" siteDays="25"
+            startEvent="loa:university_course" category="loa:university" minChance="0" maxChance="100" minHours="12" maxHours="24"
+            venue="capital" arrive="settlement" result="meter"
+            choosingName="{=loa_university_choosing_name}Enrolling"
+            choosingText="{=loa_university_choosing_text}The masters' clerks look over your letters and your purse, and read out the courses still taking students."
+            pursuingText="{=loa_university_pursuing_text}You are reading {PURSUIT}. The days pass in lecture halls, libraries and taverns."
+            pursuitLabel="{=loa_university_pursuit_label}Course"
+            chanceLabel="{=loa_university_chance_label}Study success"
+            title="{=loa_activity_university_title}The University"
+            text="{=loa_activity_university_text}Enrol for a term at the university of a kingdom's capital. Study hard, make friends or rivals among the students, and leave with what you learned.">
+    <Phase id="matriculation" name="{=loa_university_phase_matriculation}Matriculation" dilemmas="1" />
+    <Phase id="lectures" name="{=loa_university_phase_lectures}Lectures" dilemmas="2" stretch="true" />
+    <Phase id="student_life" name="{=loa_university_phase_student_life}Student life" dilemmas="2" />
+    <Phase id="examinations" name="{=loa_university_phase_examinations}Examinations" dilemmas="1" />
+
+    <Risk id="low" chance="30" prestige="3" renown="2" />
+    <Risk id="medium" chance="20" prestige="6" renown="4" />
+    <Risk id="high" chance="10" prestige="10" renown="6" />
+
+    <Chance type="skill" skills="Steward Engineering Medicine" per="20" max="12" label="{=loa_university_chance_learning}Your learning" />
+    <Chance type="skill" skills="Charm" per="30" max="6" label="{=loa_university_chance_charm}Your way with masters and students" />
+    <Chance type="trait" trait="calculating" value="3" label="{=loa_university_chance_calculating}Your patience" />
+    <Chance type="wounded" value="-10" label="{=loa_university_chance_wounded}You are wounded" />
+
+    <Outcome id="honours" margin="80" name="{=loa_university_level_honours}Highest honours" event="loa:university_end_honours" />
+    <Outcome id="distinction" margin="60" name="{=loa_university_level_distinction}Distinction" event="loa:university_end_distinction" />
+    <Outcome id="merit" margin="40" name="{=loa_university_level_merit}Merit" event="loa:university_end_merit" />
+    <Outcome id="pass" margin="20" name="{=loa_university_level_pass}A pass" event="loa:university_end_pass" />
+    <Outcome id="fail" name="{=loa_university_level_fail}Failed" event="loa:university_end_fail" />
+  </Activity>
+
+  <!-- Courses. Each risk needs at least one; the start event offers one of each, picked by weight. -->
+  <Pursuit id="loa:course_letters" activity="loa:university" risk="low" trophy="loa:book" skills="Charm Leadership" weight="10"
+           name="{=loa_university_course_letters}letters and rhetoric" />
+  <Pursuit id="loa:course_history" activity="loa:university" risk="low" trophy="loa:book" skills="Leadership Tactics" weight="10"
+           name="{=loa_university_course_history}the histories of the old Empire" />
+  <Pursuit id="loa:course_law" activity="loa:university" risk="medium" trophy="loa:book" skills="Steward Trade" weight="10"
+           name="{=loa_university_course_law}law and the keeping of accounts" />
+  <Pursuit id="loa:course_war" activity="loa:university" risk="medium" trophy="loa:book" skills="Tactics Leadership Scouting" weight="10"
+           name="{=loa_university_course_war}the art of war" />
+  <Pursuit id="loa:course_medicine" activity="loa:university" risk="high" trophy="loa:book" skills="Medicine Steward" weight="10"
+           name="{=loa_university_course_medicine}medicine and anatomy" />
+  <Pursuit id="loa:course_engineering" activity="loa:university" risk="high" trophy="loa:book" skills="Engineering Steward" weight="10"
+           name="{=loa_university_course_engineering}geometry and engineering" />
+</Activities>

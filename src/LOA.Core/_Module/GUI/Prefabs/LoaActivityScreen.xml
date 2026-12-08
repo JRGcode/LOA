@@ -5,8 +5,9 @@
      on the left either the waiting text and "Call off the outing", or the conclusion: Success or Failure, the outcome's
      title, what the outing brought (good lines green, bad red) and "Return to the map".
      While a dilemma shows, the page hides and LoaActivityEvent.xml draws the event in its place.
-     Foot: the phase ("Tracking (2 of 4)"), a bar filled to the chance, and the chance of success; hovering it lists
-     every line the chance is made of.
+     Foot: the phase ("Tracking (2 of 4)"), a bar filled to the chance with a numbered diamond on each meter tier,
+     the time to the next dilemma and to the end under it, and the chance of success; hovering it lists every line
+     the chance is made of. While waiting, the page has pause, play and fast forward buttons.
      Every container has a fixed size: a StretchToParent child of a ListPanel collapses to nothing. -->
 <Prefab>
   <Window>
@@ -50,6 +51,41 @@
                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="640" SuggestedHeight="680" MarginLeft="50" MarginTop="140" IsVisible="@IsWaiting">
                   <Children>
                     <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="CoverChildren" Brush="Loa.Event.Body.Text" Text="@StatusText" />
+                    <!-- Time while waiting: pause, play or fast forward (Space pauses); a gold line under the one in use -->
+                    <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="600" SuggestedHeight="56" VerticalAlignment="Bottom" MarginBottom="86" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                      <Children>
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="170" SuggestedHeight="56" MarginRight="12">
+                          <Children>
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="48" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecutePause">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Text="@PauseText" />
+                              </Children>
+                            </ButtonWidget>
+                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="4" VerticalAlignment="Bottom" MarginLeft="20" MarginRight="20" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" IsVisible="@IsPaused" />
+                          </Children>
+                        </Widget>
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="170" SuggestedHeight="56" MarginRight="12">
+                          <Children>
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="48" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecutePlay">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Text="@PlayText" />
+                              </Children>
+                            </ButtonWidget>
+                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="4" VerticalAlignment="Bottom" MarginLeft="20" MarginRight="20" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" IsVisible="@IsPlaying" />
+                          </Children>
+                        </Widget>
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="200" SuggestedHeight="56">
+                          <Children>
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="48" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteFast">
+                              <Children>
+                                <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Text="@FastText" />
+                              </Children>
+                            </ButtonWidget>
+                            <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="4" VerticalAlignment="Bottom" MarginLeft="20" MarginRight="20" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" IsVisible="@IsFast" />
+                          </Children>
+                        </Widget>
+                      </Children>
+                    </ListPanel>
                     <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="360" SuggestedHeight="56" VerticalAlignment="Bottom" MarginBottom="10">
                       <Children>
                         <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" Command.Click="ExecuteAbandon">
@@ -132,6 +168,24 @@
                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="14" HorizontalAlignment="Center" VerticalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#584128FF">
                   <Children>
                     <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="@ChanceWidth" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" />
+                  </Children>
+                </Widget>
+                <!-- The tiers: a numbered diamond on each divide, lit once the meter reaches it -->
+                <ListPanel DataSource="{Marks}" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="30" HorizontalAlignment="Center" VerticalAlignment="Center" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                  <ItemTemplate>
+                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="30" SuggestedHeight="30" MarginLeft="@Gap">
+                      <Children>
+                        <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@OffArtPath" IsVisible="@IsNotReached" />
+                        <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@OnArtPath" IsVisible="@IsReached" />
+                        <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Event.Name.Text" Brush.FontSize="16" Text="@NumberText" />
+                      </Children>
+                    </Widget>
+                  </ItemTemplate>
+                </ListPanel>
+                <!-- Under the bar: when the next dilemma comes and how long the outing has left -->
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="26" HorizontalAlignment="Center" VerticalAlignment="Bottom" MarginBottom="4">
+                  <Children>
+                    <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Loa.Event.Body.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Center" Text="@TimeText" />
                   </Children>
                 </Widget>
                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="400" SuggestedHeight="50" HorizontalAlignment="Right" MarginRight="50" VerticalAlignment="Center">

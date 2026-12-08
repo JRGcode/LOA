@@ -12,4 +12,11 @@
     <ValidIf><Condition type="activity_available" value="loa:hunt" /></ValidIf>
     <Effects><Effect type="start_activity" value="loa:hunt" /></Effects>
   </Decision>
+  <Decision id="loa:plan_university" category="{=loa_decision_cat_activities}Activities" art="LOA/LoaArt/decision/plan_university"
+            title="{=loa_decision_plan_university_title}Enrol at a University"
+            text="{=loa_decision_plan_university_text}Choose a kingdom's capital and spend a term at its university. The harder the course, the more you can learn, and the best students leave with a book worth keeping.">
+    <ShowIf><Condition type="activity_enabled" value="loa:university" /></ShowIf>
+    <ValidIf><Condition type="activity_available" value="loa:university" /></ValidIf>
+    <Effects><Effect type="start_activity" value="loa:university" /></Effects>
+  </Decision>
 </Decisions>

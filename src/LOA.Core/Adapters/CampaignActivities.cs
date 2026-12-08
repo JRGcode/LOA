@@ -22,7 +22,9 @@ namespace LOA.Adapters
     /// Army, MapEvent, SiegeEvent, BesiegerCamp, CurrentSettlement, IsCurrentlyAtSea, SetMoveModeHold,
     /// SetMoveGoToPoint(CampaignVec2, NavigationType)), Hero.cs (MainHero, IsPrisoner, IsWounded), Settlement.cs (All,
     /// IsVillage, Village, IsRaided, IsUnderRaid, Culture, Name, Position), Village.cs (VillageState),
-    /// CampaignVec2.Face and IMapScene.GetFaceTerrainType. Campaign.TickMapTime advances the clock 4320 seconds per unit
+    /// CampaignVec2.Face and IMapScene.GetFaceTerrainType, Kingdom.cs (All, Culture, InitialHomeSettlement, read from
+    /// spkingdoms.xml's initial_home_settlement), Settlement.GatePosition and MobileParty.SetMoveGoToSettlement(Settlement,
+    /// NavigationType, bool). Campaign.TickMapTime advances the clock 4320 seconds per unit
     /// of campaign dt and parties move Speed × dt, so a party covers Speed × 20 map units a day.
     /// </summary>
     internal sealed class CampaignActivities : IActivityWorld
@@ -74,25 +76,34 @@ namespace LOA.Adapters
             var perDay = Math.Max(1f, party.Speed) * UnitsPerSpeedPerDay;
             var reach = perDay * Math.Max(0.5f, travelDays);
             var grounds = new List<ActivityGround>();
+            var capitals = venues.Contains(ActivityVenues.Capital) ? Capitals() : new HashSet<Settlement>();
             foreach (var settlement in Settlement.All)
             {
                 try
                 {
                     var venue = VenueOf(settlement);
-                    if (venue == null || !venues.Contains(venue))
+                    var isCapital = venue == ActivityVenues.Town && capitals.Contains(settlement);
+                    if (venue == null || (!venues.Contains(venue) && !isCapital))
                     {
                         continue;
                     }
 
                     var place = ToPoint(settlement.Position);
                     var days = from.DistanceTo(place) * RouteFactor / perDay;
-                    if (days * perDay > reach || !(PlaceSite(place, from) is MapPoint site))
+                    if (days * perDay > reach)
+                    {
+                        continue;
+                    }
+
+                    // A town or castle crowded by the coast or its neighbours still hosts: the site is its gate.
+                    var site = PlaceSite(place, from) ?? (venue == ActivityVenues.Village ? (MapPoint?)null : ToPoint(settlement.GatePosition));
+                    if (!(site is MapPoint point))
                     {
                         continue;
                     }
 
                     grounds.Add(new ActivityGround(settlement.StringId, settlement.Name?.ToString() ?? settlement.StringId,
-                        settlement.Culture?.StringId ?? string.Empty, site, TerrainAt(site), days, venue));
+                        settlement.Culture?.StringId ?? string.Empty, point, TerrainAt(point), days, venue) { IsCapital = isCapital });
                 }
                 catch (Exception ex)
                 {
@@ -101,6 +112,42 @@ namespace LOA.Adapters
             }
 
             return grounds;
+        }
+
+        /// <summary>
+        /// Each culture's capitals: the town every kingdom starts from, or, when that is a castle (as the Nords' is), the
+        /// town of the kingdom's culture nearest to it. Kingdoms keep their starting home after losing it, so a capital
+        /// stays one whoever holds it. Mods' kingdoms count too, so an overhaul's capitals are found the same way.
+        /// </summary>
+        internal static HashSet<Settlement> Capitals()
+        {
+            var capitals = new HashSet<Settlement>();
+            foreach (var kingdom in Kingdom.All ?? Enumerable.Empty<Kingdom>())
+            {
+                var home = kingdom?.InitialHomeSettlement;
+                if (home == null)
+                {
+                    continue;
+                }
+
+                if (home.IsTown)
+                {
+                    capitals.Add(home);
+                    continue;
+                }
+
+                var at = ToPoint(home.Position);
+                var nearest = Settlement.All
+                    .Where(s => s.IsTown && s.Culture == kingdom!.Culture)
+                    .OrderBy(s => at.DistanceTo(ToPoint(s.Position)))
+                    .FirstOrDefault();
+                if (nearest != null)
+                {
+                    capitals.Add(nearest);
+                }
+            }
+
+            return capitals;
         }
 
         /// <summary>
@@ -156,6 +203,19 @@ namespace LOA.Adapters
                 party.SetMoveGoToPoint(ToVec(point), MobileParty.NavigationType.Default);
             }
 
+            return true;
+        }
+
+        public bool SendPartyToSettlement(string settlementId)
+        {
+            var party = MobileParty.MainParty;
+            var settlement = Campaign.Current == null ? null : Settlement.Find(settlementId);
+            if (settlement == null || party == null || !party.IsActive || party.MapEvent != null || party.CurrentSettlement != null)
+            {
+                return false;
+            }
+
+            party.SetMoveGoToSettlement(settlement, MobileParty.NavigationType.Default, false);
             return true;
         }
 
@@ -274,7 +334,11 @@ namespace LOA.Adapters
                     continue;
                 }
 
-                var text = ScriptLineText.Render(line, context);
+                // Gold shows as the amount and the coin, as the game's own panels show it.
+                var text = line.Resource == ScriptResource.Gold && line.ResourceDelta != 0
+                    ? new TextObject("{=loa_activity_result_gold}{VALUE} {ICON}").SetTextVariable("VALUE", ScriptLine.Signed(line.ResourceDelta))
+                        .SetTextVariable("ICON", new TextObject(LOA.Systems.Bands.BandTexts.GoldIcon)).ToString()
+                    : ScriptLineText.Render(line, context);
                 if (!string.IsNullOrWhiteSpace(text))
                 {
                     results.Add(new ActivityResult(text, line.IsGood));

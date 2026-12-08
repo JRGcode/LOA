@@ -255,6 +255,11 @@ namespace LOA.UI.Activities
                 Escape();
             }
 
+            if (_event == null && _layer.Input.IsKeyReleased(InputKey.Space))
+            {
+                _dataSource?.TogglePause();
+            }
+
             if (_event == null && _held != null && !InformationManager.IsAnyInquiryActive())
             {
                 ShowHeld(service);
@@ -323,7 +328,11 @@ namespace LOA.UI.Activities
             _eventMovie = null;
         }
 
-        /// <summary>Time stops while an event or the conclusion shows, and runs while the window waits for the next dilemma.</summary>
+        /// <summary>
+        /// Time stops while an event or the conclusion shows. While the window waits for the next dilemma it runs at the
+        /// speed picked in the window: paused, play or fast forward (Campaign.SpeedUpMultiplier, 4 by default).
+        /// Unstoppable modes, because the held party is not moving and the stoppable ones would halt.
+        /// </summary>
         private void SetTime()
         {
             var campaign = Campaign.Current;
@@ -333,7 +342,10 @@ namespace LOA.UI.Activities
             }
 
             var waiting = _event == null && _held == null && LoaServices.ActivitiesOrNull?.Run?.Stage == ActivityStage.Dilemmas;
-            var mode = waiting ? CampaignTimeControlMode.UnstoppablePlay : CampaignTimeControlMode.Stop;
+            var speed = _dataSource?.Speed ?? ActivitySpeed.Play;
+            var mode = !waiting || speed == ActivitySpeed.Paused ? CampaignTimeControlMode.Stop
+                : speed == ActivitySpeed.Fast ? CampaignTimeControlMode.UnstoppableFastForward
+                : CampaignTimeControlMode.UnstoppablePlay;
             if (campaign.TimeControlMode == mode && campaign.TimeControlModeLock)
             {
                 return;

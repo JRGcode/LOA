@@ -991,13 +991,13 @@ namespace LOA.Tests
                 .Load(new[] { new PackSource("LOA", Path.Combine(repo, "src", "LOA.Content", "ModuleData", "LOA")) });
             Assert.True(set.ErrorCount == 0, string.Join(Environment.NewLine, set.Issues));
 
-            // Nine kinds, plus eight hunting trophies that are never random finds.
-            Assert.Equal(17, set.ArtifactTypes.Entries.Count());
+            // Nine kinds, plus eight hunting trophies and the university's book, which are never random finds.
+            Assert.Equal(18, set.ArtifactTypes.Entries.Count());
             Assert.Equal(8, set.ArtifactTypes.Entries.Count(e => !e.Value.RandomFinds && e.Id.StartsWith("loa:trophy_", StringComparison.Ordinal)));
             Assert.Equal(ArtifactSlots.All.OrderBy(s => s), set.ArtifactTypes.Entries.Select(e => e.Value.Slot).Distinct().OrderBy(s => s));
-            // Four generated per type (68) and the 20 written ones: uniques, the road sword and the perfumes.
-            Assert.Equal(88, set.Artifacts.Entries.Count());
-            Assert.Equal(68, set.Artifacts.Entries.Count(e => e.Value.IsGenerated));
+            // Four generated per type (72) and the 20 written ones: uniques, the road sword and the perfumes.
+            Assert.Equal(92, set.Artifacts.Entries.Count());
+            Assert.Equal(72, set.Artifacts.Entries.Count(e => e.Value.IsGenerated));
             Assert.Equal(20, set.Artifacts.Entries.Count(e => e.Value.IsUnique));
 
             var state = new ArtifactState();

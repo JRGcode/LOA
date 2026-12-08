@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LOA.Services.Content;
 using LOA.Services.Spawning;
 using LOA.Systems.Events;
@@ -40,6 +41,13 @@ namespace LOA.Systems.Activities
 
         /// <summary>Roughly how many days the party takes to ride there.</summary>
         public float Days { get; }
+
+        /// <summary>True for a culture's capital (<see cref="ActivityVenues.Capital"/>).</summary>
+        public bool IsCapital { get; init; }
+
+        /// <summary>True when an activity of these venues can be held here: its kind is one of them, or it is a capital and they take capitals.</summary>
+        public bool Fits(IReadOnlyCollection<string> venues) =>
+            venues.Contains(Venue) || (IsCapital && venues.Contains(ActivityVenues.Capital));
     }
 
     /// <summary>The game as activities see it. CampaignActivities is the game's side; tests use a fake.</summary>
@@ -51,7 +59,7 @@ namespace LOA.Systems.Activities
         /// <summary>True when the player is free to set out: not a prisoner, in an army or a siege, and not at sea.</summary>
         bool CanSetOut(out string reason);
 
-        /// <summary>Grounds near settlements of these venues (village, town, castle) within the given number of days' ride.</summary>
+        /// <summary>Grounds near settlements of these venues (village, town, castle, capital) within the given number of days' ride.</summary>
         IReadOnlyList<ActivityGround> FindGrounds(float travelDays, IReadOnlyCollection<string> venues);
 
         /// <summary>Stops the player's party where it stands.</summary>
@@ -59,6 +67,9 @@ namespace LOA.Systems.Activities
 
         /// <summary>Sends the player's party to a point. False if it can't go there.</summary>
         bool SendPartyTo(MapPoint point);
+
+        /// <summary>Sends the player's party into a settlement, as clicking it on the map does. False if it can't go there.</summary>
+        bool SendPartyToSettlement(string settlementId);
 
         bool IsPlayerWounded { get; }
 

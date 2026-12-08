@@ -27,5 +27,8 @@ namespace LOA.Services.Scripting
 
         /// <summary>Awards XP directly to a living hero's skill. False if the hero or skill is unavailable.</summary>
         bool TryAddSkillXp(string heroId, string skillId, int amount);
+
+        /// <summary>Gives a living hero unspent focus points. False if the hero is unavailable.</summary>
+        bool TryAddFocusPoints(string heroId, int points);
     }
 }

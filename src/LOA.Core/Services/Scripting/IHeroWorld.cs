@@ -64,6 +64,9 @@ namespace LOA.Services.Scripting
         public const string PartyCompanion = "party_companion";
         public const string WandererHere = "wanderer_here";
 
+        /// <summary>A lord or lady of another clan who is in, or whose clan holds or is based at, the settlement in play.</summary>
+        public const string NobleHere = "noble_here";
+
         /// <summary>Any living adult lord who is not in the player's clan.</summary>
         public const string RandomLord = "random_lord";
 
@@ -81,7 +84,7 @@ namespace LOA.Services.Scripting
 
         public static readonly IReadOnlyList<string> All = new[]
         {
-            NotableHere, LordHere, Companion, PartyCompanion, WandererHere, RandomLord, RandomNotable,
+            NotableHere, LordHere, Companion, PartyCompanion, WandererHere, NobleHere, RandomLord, RandomNotable,
             Mother, Father, Brother, Sister, Daughter, Son, Grandson, Granddaughter,
         };
     }

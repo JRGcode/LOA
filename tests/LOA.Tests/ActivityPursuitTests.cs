@@ -122,7 +122,7 @@ namespace LOA.Tests
         }
 
         [Theory]
-        [InlineData("venue=\"town harbour\"", "venue \"harbour\" must be village, town or castle")]
+        [InlineData("venue=\"town harbour\"", "venue \"harbour\" must be village, town, castle or capital")]
         [InlineData("result=\"dice\"", "result=\"dice\" must be roll or meter")]
         public void BadActivitySettingsAreReported(string attribute, string message)
         {

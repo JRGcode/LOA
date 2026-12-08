@@ -185,7 +185,7 @@ namespace LOA.Systems.Activities
             try
             {
                 return _world.FindGrounds(template.TravelDays, template.Venues)
-                    .Where(g => template.Venues.Contains(g.Venue) && (template.Settlements.Count == 0 || template.Settlements.Contains(g.SettlementId)))
+                    .Where(g => g.Fits(template.Venues) && (template.Settlements.Count == 0 || template.Settlements.Contains(g.SettlementId)))
                     .OrderBy(g => g.Days).ToList();
             }
             catch (Exception ex)
@@ -212,7 +212,7 @@ namespace LOA.Systems.Activities
 
             _state.MarkPlanned(activityId, _clock.Now);
             PlaceSite(activityId, ground);
-            if (!_world.SendPartyTo(ground.Site))
+            if (!(template.Arrive == ActivityArrival.Settlement ? _world.SendPartyToSettlement(ground.SettlementId) : _world.SendPartyTo(ground.Site)))
             {
                 LoaLog.Warn(SystemName, $"Could not send the party to the site of {activityId}; the player can ride there");
             }
@@ -249,7 +249,31 @@ namespace LOA.Systems.Activities
         }
 
         /// <summary>Sends the party to the site of the run under way. False when there is none or it can't go.</summary>
-        public bool GoToSite() => Run is ActivityRun run && _world.SendPartyTo(run.Site);
+        public bool GoToSite() => Run is ActivityRun run
+            && (RunTemplate?.Arrive == ActivityArrival.Settlement ? _world.SendPartyToSettlement(run.GroundId) : _world.SendPartyTo(run.Site));
+
+        /// <summary>True when the run under way is travelling to this settlement and begins on entering it (arrive="settlement").</summary>
+        public bool AwaitsEntryTo(string settlementId) => Run is ActivityRun run && run.Stage == ActivityStage.Travelling
+            && run.GroundId == settlementId && RunTemplate?.Arrive == ActivityArrival.Settlement && _isOn(run.ActivityId);
+
+        /// <summary>
+        /// The party entered the settlement of a run that begins there, and left by its gate to begin: the outing is held
+        /// where it stands now, and begins. False unless <see cref="AwaitsEntryTo"/>.
+        /// </summary>
+        public bool ArriveAtSettlement(string settlementId)
+        {
+            if (!AwaitsEntryTo(settlementId))
+            {
+                return false;
+            }
+
+            if (_world.PlayerPosition is MapPoint here)
+            {
+                Run!.Site = here;
+            }
+
+            return ArriveAtSite();
+        }
 
         /// <summary>The party reached the site (it rode into the site on the map): the outing begins. False if no run is travelling.</summary>
         public bool ArriveAtSite()
@@ -276,6 +300,26 @@ namespace LOA.Systems.Activities
         public bool Abandon() =>
             Run is ActivityRun run && run.Stage != ActivityStage.Concluded
             && End("abandoned by the player", new ScriptLine("{=loa_activity_abandoned}You called off the outing.", false));
+
+        /// <summary>
+        /// While the dilemmas run: hours until the next one, and roughly how many hours until the last is done, taking
+        /// each gap still to come as the middle of minHours and maxHours. Null outside the dilemmas.
+        /// </summary>
+        public (double NextHours, double LeftHours)? TimeLeft()
+        {
+            var run = Run;
+            var template = RunTemplate;
+            if (run == null || template == null || run.Stage != ActivityStage.Dilemmas)
+            {
+                return null;
+            }
+
+            var done = run.PhaseCounts.Take(Math.Min(run.Phase, run.PhaseCounts.Count)).Sum() + run.PhaseDone;
+            var still = Math.Max(0, run.PhaseCounts.Sum() - done);
+            var next = run.AwaitingEvent.Length > 0 ? 0 : Math.Max(0, run.NextDue - _clock.Now) * 24;
+            var gap = (template.MinHours + Math.Max(template.MinHours, template.MaxHours)) / 2.0;
+            return (next, next + Math.Max(0, still - 1) * gap);
+        }
 
         /// <summary>The chance the activity window shows: the final chance once rolled, the chance now before.</summary>
         public int ShownChance() => Run is ActivityRun run && run.Stage >= ActivityStage.Outcome ? run.FinalChance : Chance().Total;
@@ -707,7 +751,8 @@ namespace LOA.Systems.Activities
         internal void Resolved(string eventId, IReadOnlyList<ActivityResult>? results = null)
         {
             var run = Run;
-            if (run != null && results != null)
+            // The conclusion page lists what the ending brought, not what each dilemma gave and took along the way.
+            if (run != null && results != null && run.Stage == ActivityStage.Outcome && run.AwaitingEvent == eventId)
             {
                 run.Results.AddRange(results.Where(r => !string.IsNullOrWhiteSpace(r.Text)));
             }

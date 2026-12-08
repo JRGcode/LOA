@@ -54,7 +54,8 @@ namespace LOA.Systems.Activities
 
         public string ActivityId { get; }
 
-        public MapPoint Site { get; }
+        /// <summary>Where the outing is held. A run that begins in a settlement moves it to where the party left the gate.</summary>
+        public MapPoint Site { get; internal set; }
 
         /// <summary>The village the grounds lie by, as a settlement id.</summary>
         public string GroundId { get; }
