@@ -54,4 +54,82 @@
     <Dilemma event="loa:commission_bargain" day="16" />
     <Dilemma event="loa:commission_cache" day="24" />
   </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_dagger" type="loa:dagger" target="masterwork" skill="Scouting" cost="40000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_ports}the ports across the sea">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_axe" type="loa:axe" target="masterwork" skill="Scouting" cost="40000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_ports}the ports across the sea">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_mace" type="loa:mace" target="masterwork" skill="Scouting" cost="40000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_ports}the ports across the sea">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_polearm" type="loa:polearm" target="masterwork" skill="Scouting" cost="40000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_ports}the ports across the sea">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_bow" type="loa:bow" target="masterwork" skill="Scouting" cost="40000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_ports}the ports across the sea">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_crossbow" type="loa:crossbow" target="masterwork" skill="Scouting" cost="40000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_ports}the ports across the sea">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_sling" type="loa:sling" target="masterwork" skill="Scouting" cost="40000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_ports}the ports across the sea">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_javelin" type="loa:javelin" target="masterwork" skill="Scouting" cost="40000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_ports}the ports across the sea">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_throwing_axe" type="loa:throwing_axe" target="masterwork" skill="Scouting" cost="40000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_ports}the ports across the sea">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_throwing_knife" type="loa:throwing_knife" target="masterwork" skill="Scouting" cost="40000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_ports}the ports across the sea">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_shoulder_mantle" type="loa:shoulder_mantle" target="masterwork" skill="Trade" cost="43000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_armour}the mail markets beyond the southern mountains">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_arm_guards" type="loa:arm_guards" target="masterwork" skill="Trade" cost="43000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_armour}the mail markets beyond the southern mountains">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
+  <ArtifactCommission id="loa:commission_leg_guards" type="loa:leg_guards" target="masterwork" skill="Trade" cost="43000" premiumPerSkill="50" days="30"
+                      destination="{=loa_commission_destination_armour}the mail markets beyond the southern mountains">
+    <Dilemma event="loa:commission_pass" day="7" />
+    <Dilemma event="loa:commission_bargain" day="16" />
+    <Dilemma event="loa:commission_cache" day="24" />
+  </ArtifactCommission>
 </Artifacts>

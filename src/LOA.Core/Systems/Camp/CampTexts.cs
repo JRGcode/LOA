@@ -13,6 +13,54 @@ namespace LOA.Systems.Camp
     {
         private static readonly Dictionary<string, string> StatNames = new Dictionary<string, string>
         {
+            [ArtifactWeapons.Stat("sword", "damage")] = "{=loa_stat_artifact_sword_damage}Sword damage",
+            [ArtifactWeapons.Stat("sword", "speed")] = "{=loa_stat_artifact_sword_speed}Sword speed",
+            [ArtifactWeapons.Stat("sword", "accuracy")] = "{=loa_stat_artifact_sword_accuracy}Sword accuracy",
+            [ArtifactWeapons.Stat("sword", "skill")] = "{=loa_stat_artifact_sword_skill}One Handed or Two Handed with swords",
+            [ArtifactWeapons.Stat("dagger", "damage")] = "{=loa_stat_artifact_dagger_damage}Dagger damage",
+            [ArtifactWeapons.Stat("dagger", "speed")] = "{=loa_stat_artifact_dagger_speed}Dagger speed",
+            [ArtifactWeapons.Stat("dagger", "accuracy")] = "{=loa_stat_artifact_dagger_accuracy}Dagger accuracy",
+            [ArtifactWeapons.Stat("dagger", "skill")] = "{=loa_stat_artifact_dagger_skill}One Handed with daggers",
+            [ArtifactWeapons.Stat("axe", "damage")] = "{=loa_stat_artifact_axe_damage}Axe damage",
+            [ArtifactWeapons.Stat("axe", "speed")] = "{=loa_stat_artifact_axe_speed}Axe speed",
+            [ArtifactWeapons.Stat("axe", "accuracy")] = "{=loa_stat_artifact_axe_accuracy}Axe accuracy",
+            [ArtifactWeapons.Stat("axe", "skill")] = "{=loa_stat_artifact_axe_skill}One Handed or Two Handed with axes",
+            [ArtifactWeapons.Stat("mace", "damage")] = "{=loa_stat_artifact_mace_damage}Mace damage",
+            [ArtifactWeapons.Stat("mace", "speed")] = "{=loa_stat_artifact_mace_speed}Mace speed",
+            [ArtifactWeapons.Stat("mace", "accuracy")] = "{=loa_stat_artifact_mace_accuracy}Mace accuracy",
+            [ArtifactWeapons.Stat("mace", "skill")] = "{=loa_stat_artifact_mace_skill}One Handed or Two Handed with maces",
+            [ArtifactWeapons.Stat("polearm", "damage")] = "{=loa_stat_artifact_polearm_damage}Spear damage",
+            [ArtifactWeapons.Stat("polearm", "speed")] = "{=loa_stat_artifact_polearm_speed}Spear speed",
+            [ArtifactWeapons.Stat("polearm", "accuracy")] = "{=loa_stat_artifact_polearm_accuracy}Spear accuracy",
+            [ArtifactWeapons.Stat("polearm", "skill")] = "{=loa_stat_artifact_polearm_skill}Polearm skill",
+            [ArtifactWeapons.Stat("bow", "damage")] = "{=loa_stat_artifact_bow_damage}Bow damage",
+            [ArtifactWeapons.Stat("bow", "speed")] = "{=loa_stat_artifact_bow_speed}Bow speed",
+            [ArtifactWeapons.Stat("bow", "accuracy")] = "{=loa_stat_artifact_bow_accuracy}Bow accuracy",
+            [ArtifactWeapons.Stat("bow", "skill")] = "{=loa_stat_artifact_bow_skill}Bow skill",
+            [ArtifactWeapons.Stat("crossbow", "damage")] = "{=loa_stat_artifact_crossbow_damage}Crossbow damage",
+            [ArtifactWeapons.Stat("crossbow", "speed")] = "{=loa_stat_artifact_crossbow_speed}Crossbow reload speed",
+            [ArtifactWeapons.Stat("crossbow", "accuracy")] = "{=loa_stat_artifact_crossbow_accuracy}Crossbow accuracy",
+            [ArtifactWeapons.Stat("crossbow", "skill")] = "{=loa_stat_artifact_crossbow_skill}Crossbow skill",
+            [ArtifactWeapons.Stat("sling", "damage")] = "{=loa_stat_artifact_sling_damage}Sling damage",
+            [ArtifactWeapons.Stat("sling", "speed")] = "{=loa_stat_artifact_sling_speed}Sling speed",
+            [ArtifactWeapons.Stat("sling", "accuracy")] = "{=loa_stat_artifact_sling_accuracy}Sling accuracy",
+            [ArtifactWeapons.Stat("sling", "skill")] = "{=loa_stat_artifact_sling_skill}Throwing with slings",
+            [ArtifactWeapons.Stat("javelin", "damage")] = "{=loa_stat_artifact_javelin_damage}Javelin damage",
+            [ArtifactWeapons.Stat("javelin", "speed")] = "{=loa_stat_artifact_javelin_speed}Javelin speed",
+            [ArtifactWeapons.Stat("javelin", "accuracy")] = "{=loa_stat_artifact_javelin_accuracy}Javelin accuracy",
+            [ArtifactWeapons.Stat("javelin", "skill")] = "{=loa_stat_artifact_javelin_skill}Throwing with javelins",
+            [ArtifactWeapons.Stat("throwing_axe", "damage")] = "{=loa_stat_artifact_throwing_axe_damage}Throwing axe damage",
+            [ArtifactWeapons.Stat("throwing_axe", "speed")] = "{=loa_stat_artifact_throwing_axe_speed}Throwing axe speed",
+            [ArtifactWeapons.Stat("throwing_axe", "accuracy")] = "{=loa_stat_artifact_throwing_axe_accuracy}Throwing axe accuracy",
+            [ArtifactWeapons.Stat("throwing_axe", "skill")] = "{=loa_stat_artifact_throwing_axe_skill}Throwing with axes",
+            [ArtifactWeapons.Stat("throwing_knife", "damage")] = "{=loa_stat_artifact_throwing_knife_damage}Throwing knife damage",
+            [ArtifactWeapons.Stat("throwing_knife", "speed")] = "{=loa_stat_artifact_throwing_knife_speed}Throwing knife speed",
+            [ArtifactWeapons.Stat("throwing_knife", "accuracy")] = "{=loa_stat_artifact_throwing_knife_accuracy}Throwing knife accuracy",
+            [ArtifactWeapons.Stat("throwing_knife", "skill")] = "{=loa_stat_artifact_throwing_knife_skill}Throwing with knives",
+            [StatKeys.ArtifactHeadArmour] = "{=loa_stat_artifact_head_armour}Head armour",
+            [StatKeys.ArtifactBodyArmour] = "{=loa_stat_artifact_body_armour}Body armour",
+            [StatKeys.ArtifactArmArmour] = "{=loa_stat_artifact_arm_armour}Arm armour",
+            [StatKeys.ArtifactLegArmour] = "{=loa_stat_artifact_leg_armour}Leg armour",
             [StatKeys.PartySpeed] = "{=loa_stat_party_speed}Map speed",
             [StatKeys.RosterCapacity] = "{=loa_stat_roster_capacity}Bands in your company",
             [StatKeys.BandUnitCap] = "{=loa_stat_band_unit_cap}Band unit cap",
@@ -164,11 +212,34 @@ namespace LOA.Systems.Camp
             }
         }
 
-        /// <summary>A stat's player-facing name, or its key when it has none.</summary>
-        /// <summary>The localization string for a stat's name, e.g. "{=loa_stat_party_speed}party speed", or the key itself.</summary>
         public static string StatNameTemplate(string stat) => StatNames.TryGetValue(stat, out var text) ? text : stat;
 
-        public static string StatName(string stat) => StatNames.TryGetValue(stat, out var text) ? new TextObject(text).ToString() : stat;
+        public static string StatName(string stat)
+        {
+            var template = StatNameTemplate(stat);
+            if (template != stat)
+            {
+                return new TextObject(template).ToString();
+            }
+
+            if (!TroopWeaponStats.TryDescribe(stat, out var scoped))
+            {
+                return stat;
+            }
+
+            var group = new TextObject(scoped.Group switch
+            {
+                "infantry" => "{=loa_stat_company_infantry}company infantry",
+                "archers" => "{=loa_stat_company_archers}company archers",
+                "cavalry" => "{=loa_stat_company_cavalry}company cavalry",
+                "horse_archers" => "{=loa_stat_company_horse_archers}company horse archers",
+                _ => "{=loa_stat_company_veterans}company veterans",
+            });
+            return scoped.Family is string family
+                ? new TextObject("{=loa_stat_company_weapon_damage}{DAMAGE} for {GROUP}")
+                    .SetTextVariable("DAMAGE", StatName(ArtifactWeapons.Stat(family, "damage"))).SetTextVariable("GROUP", group).ToString()
+                : new TextObject("{=loa_stat_company_ammunition}Ammunition for {GROUP}").SetTextVariable("GROUP", group).ToString();
+        }
 
         public static string NameOf(CampUpgradeTemplate upgrade) => upgrade.Name == null ? upgrade.Id : new TextObject(upgrade.Name).ToString();
 
@@ -351,7 +422,7 @@ namespace LOA.Systems.Camp
         {
             return string.Join(separator, modifiers.Select(m =>
             {
-                var name = StatNames.TryGetValue(m.Stat, out var text) ? new TextObject(text).ToString() : m.Stat;
+                var name = StatName(m.Stat);
                 var value = m.Kind == ModifierKind.Percent
                     ? (m.Value * 100f).ToString("+0.#;-0.#;0", CultureInfo.InvariantCulture) + "%"
                     : m.Value.ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture);

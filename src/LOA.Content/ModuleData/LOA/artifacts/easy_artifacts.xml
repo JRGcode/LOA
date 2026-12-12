@@ -6,8 +6,9 @@
   text id (loa_artifact_ferryman_lantern_name), so it can still be translated. A bonus of "+8" adds 8 to the
   stat; "+4%" raises it by 4%; "-6%" lowers it. See docs/modding-guide.md for every attribute and stat.
 
-  Slots: helmet, armour, weapon, regalia, trinket (the adventurer's own), banner, war_table, reliquary,
-  trophy_rack (the camp's).
+  Carried slots: head, shoulders, torso, arms, legs, weapon, regalia and trinket.
+  Trinket artifacts can equip in any of four positions.
+  Camp slots: banner, war_table, reliquary and trophy_rack.
   Rarity: common, masterwork, famed (the default) or illustrious.
   Give one to yourself to test it: loa.give_artifact loa:ferryman_lantern
 -->

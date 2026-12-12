@@ -89,11 +89,11 @@ namespace LOA.Integration.Console
             text.Append($"\nOwned: {service.Owned.Count}");
             foreach (var a in service.Owned)
             {
-                text.Append($"\n  {a.Id} {(a.Equipped ? "[equipped]" : "[stored]")} {service.NameOf(a)} ({a.TemplateId}, {a.Rarity}, {a.Slot}), "
+                text.Append($"\n  {a.Id} {(a.Equipped ? "[equipped]" : "[stored]")} {service.NameOf(a)} ({a.TemplateId}, {a.Rarity}, {a.EquippedSlot}), "
                     + $"durability {a.Durability:0.#}, improved {a.Improvements}, repair {service.RepairCost(a)} gold: {CampTexts.Effects(ArtifactService.BonusesOf(a))}");
             }
 
-            text.Append("\nSlots: ").Append(string.Join(", ", ArtifactSlots.All.Select(s => $"{s}={service.InSlot(s)?.Id ?? "-"}")));
+            text.Append("\nSlots: ").Append(string.Join(", ", ArtifactSlots.CarriedPositions.Concat(ArtifactSlots.Camp).Select(s => $"{s}={service.InSlot(s)?.Id ?? "-"}")));
             text.Append("\nTemplates: ").Append(string.Join(", ", service.Templates.Select(t => $"{t.Id} ({t.Rarity}{(t.IsUnique ? ", unique" : string.Empty)})")));
             return text.ToString();
         });
@@ -125,13 +125,13 @@ namespace LOA.Integration.Console
         {
             if (args == null || args.Count < 1)
             {
-                return "Usage: loa.equip_artifact <artifact id>. See loa.artifacts.";
+                return "Usage: loa.equip_artifact <artifact id> [slot key]. See loa.artifacts.";
             }
 
             var service = LoaServices.Artifacts;
-            var result = service.Equip(args[0]);
+            var result = service.Equip(args[0], args.Skip(1).FirstOrDefault());
             return result.Ok
-                ? $"Equipped {result.Artifact!.Id} in {result.Artifact.Slot}{(result.Replaced == null ? string.Empty : $"; {result.Replaced.Id} went back to storage")}."
+                ? $"Equipped {result.Artifact!.Id} in {result.Artifact.EquippedSlot}{(result.Replaced == null ? string.Empty : $"; {result.Replaced.Id} went back to storage")}."
                 : $"Not equipped: {result.Failure}.";
         });
 

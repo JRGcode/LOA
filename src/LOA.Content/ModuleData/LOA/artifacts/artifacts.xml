@@ -4,16 +4,20 @@
   roll; rarer artifacts roll more of them, bigger. Artifacts with a name are unique, with fixed bonuses.
   Rewards, spawn loot and scripts (give_artifact) hand them out. Values follow the design doc's reward
   tables: a common roll is about one camp upgrade tier, an illustrious artifact about three.
-  Personal stats: helms and armour can roll hero_hit_points (the player hero's own hit points), blades and
-  charms hero_skill_xp (the experience the player hero earns in every skill). Every other roll is a company stat.
+  Weapon types share a slot and roll bonuses for their own weapon family.
   Art: each type names one picture for every rarity, and the screen draws the rarity's ring over it
   (artifact/frame/). A pack may still supply <art>_<rarity>.png, which is tried first and gets no ring.
   A unique artifact can name its own art= and fallbackArt=.
 -->
 <Artifacts>
-  <!-- Types: one per slot. -->
+  <ArtifactEquipment id="loa:equipment_silhouette" name="{=loa_artifact_equipment_silhouette}Equipment silhouette"
+                     art="LOA/LoaArt/artifact/equipment_silhouette" />
+  <!-- Artifact types and their roll pools. -->
   <ArtifactType id="loa:helm" forgeItems="imperial_mail_coif imperial_nasal_helm empire_lord_helmet empire_guarded_lord_helmet" value="1" slot="helmet" art="LOA/LoaArt/artifact/helm" name="{=loa_artifact_type_helm}Helm" noun="{=loa_artifact_noun_helm}Helm"
                 illustriousDescription="{=loa_artifact_illustrious_helm}{ARTIFACT} still bears the shallow dent of a mace above the right eye. Three names have been scratched inside the brow, each in a different hand and each just below the dent.">
+    <Roll stat="troop_archers_ammunition" min="1" max="2" kind="flat" />
+    <Roll stat="artifact_head_armour" min="3" max="5" kind="flat" />
+    <Roll stat="artifact_bow_damage" min="0.03" max="0.06" />
     <Roll stat="party_morale" min="2" max="4" kind="flat" />
     <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
     <Roll stat="map_sight" min="0.04" max="0.08" />
@@ -26,6 +30,9 @@
   </ArtifactType>
   <ArtifactType id="loa:armour" forgeItems="imperial_mail_vest empire_horseman_armor imperial_scale_armor imperial_lamellar" value="1.5" slot="armour" art="LOA/LoaArt/artifact/armour" name="{=loa_artifact_type_armour}Armour" noun="{=loa_artifact_noun_armour}Mail"
                 illustriousDescription="{=loa_artifact_illustrious_armour}{ARTIFACT} is worked so finely that the rings at the shoulder lie flat as scales. A later smith repaired a tear across the ribs with copper rivets, leaving the old wound visible in the weave.">
+    <Roll stat="troop_infantry_sword_damage" min="0.03" max="0.06" />
+    <Roll stat="artifact_body_armour" min="3" max="5" kind="flat" />
+    <Roll stat="artifact_axe_damage" min="0.03" max="0.06" />
     <Roll stat="battle_deaths" min="-0.05" max="-0.1" />
     <Roll stat="party_healing" min="0.05" max="0.1" />
     <Roll stat="party_morale" min="1" max="3" kind="flat" />
@@ -37,31 +44,169 @@
     <Roll stat="personal_knockdown_resistance" min="0.04" max="0.08" />
     <Roll stat="personal_dismount_resistance" min="0.04" max="0.08" />
   </ArtifactType>
-  <ArtifactType id="loa:blade" forgeItems="empire_sword_1_t2 empire_sword_4_t4 empire_sword_5_t4 empire_sword_6_t5" value="1.25" slot="weapon" art="LOA/LoaArt/artifact/blade" name="{=loa_artifact_type_blade}Blade" noun="{=loa_artifact_noun_blade}Blade"
+  <ArtifactType id="loa:blade" weapon="sword" forgeItems="empire_sword_1_t2 empire_sword_4_t4 empire_sword_5_t4 empire_sword_6_t5" value="1.25" slot="weapon" art="LOA/LoaArt/artifact/blade" name="{=loa_artifact_type_sword}Sword" noun="{=loa_artifact_noun_sword}Sword"
                 illustriousDescription="{=loa_artifact_illustrious_blade}{ARTIFACT} has outlasted two hilts and at least three scabbards. Someone inlaid a slender silver line down the fuller, stopping just short of an old nick that every smith since has left untouched.">
-    <Roll stat="battle_gold" min="0.05" max="0.1" />
-    <Roll stat="battle_loot" min="0.05" max="0.1" />
-    <Roll stat="battle_deaths" min="-0.04" max="-0.08" />
-    <Roll stat="party_morale" min="2" max="4" kind="flat" />
+    <Roll stat="troop_infantry_sword_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_cavalry_sword_damage" min="0.05" max="0.08" />
+    <Roll stat="artifact_sword_damage" min="0.04" max="0.08" />
+    <Roll stat="artifact_sword_speed" min="0.04" max="0.08" />
+    <Roll stat="artifact_sword_skill" min="4" max="6" kind="flat" />
     <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
-    <Roll stat="personal_one_handed_damage" min="0.04" max="0.08" />
-    <Roll stat="personal_one_handed_speed" min="0.04" max="0.08" />
-    <Roll stat="personal_two_handed_damage" min="0.04" max="0.08" />
-    <Roll stat="personal_two_handed_speed" min="0.04" max="0.08" />
-    <Roll stat="personal_polearm_damage" min="0.04" max="0.08" />
-    <Roll stat="personal_polearm_speed" min="0.04" max="0.08" />
-    <Roll stat="personal_bow_damage" min="0.04" max="0.08" />
-    <Roll stat="personal_bow_speed" min="0.04" max="0.08" />
-    <Roll stat="personal_crossbow_damage" min="0.04" max="0.08" />
-    <Roll stat="personal_crossbow_speed" min="0.04" max="0.08" />
-    <Roll stat="personal_throwing_damage" min="0.04" max="0.08" />
-    <Roll stat="personal_throwing_speed" min="0.04" max="0.08" />
-    <Roll stat="personal_bow_accuracy" min="0.04" max="0.08" />
-    <Roll stat="personal_crossbow_accuracy" min="0.04" max="0.08" />
-    <Roll stat="personal_throwing_accuracy" min="0.04" max="0.08" />
-    <Roll stat="personal_sneak_damage" min="0.04" max="0.08" />
     <IllustriousLore adjective="loa_artifact_adjective_empire" word="loa_artifact_word_any_dawn"
                      text="{=loa_artifact_lore_imperial_dawn_blade}A pale gold sunburst opens along the fuller, its rays nearly worn away where generations of hands have drawn the sword. Under the guard, an inscription names the first legionary over the walls at dawn. The city's name was filed off long ago." />
+  </ArtifactType>
+  <ArtifactType id="loa:dagger" slot="weapon" weapon="dagger" value="1.25"
+                art="LOA/LoaArt/artifact/dagger" name="{=loa_artifact_type_dagger}Dagger" noun="{=loa_artifact_noun_dagger}Dagger"
+                forgeItems="seax celtic_dagger pugio gladius_b"
+                illustriousDescription="{=loa_artifact_illustrious_dagger}The grip bears the crest of a household long since scattered. No two surviving accounts agree on who carried it out.">
+    <Roll stat="troop_infantry_dagger_damage" min="0.05" max="0.08" />
+    <Roll stat="artifact_dagger_damage" min="0.04" max="0.08" />
+    <Roll stat="artifact_dagger_speed" min="0.04" max="0.08" />
+    <Roll stat="artifact_dagger_skill" min="4" max="6" kind="flat" />
+    <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+  </ArtifactType>
+  <ArtifactType id="loa:axe" slot="weapon" weapon="axe" value="1.25"
+                art="LOA/LoaArt/artifact/axe" name="{=loa_artifact_type_axe}Axe" noun="{=loa_artifact_noun_axe}Axe"
+                forgeItems="sturgia_axe_2_t2 sturgia_axe_3_t3 sturgia_axe_4_t4 sturgia_axe_5_t5"
+                illustriousDescription="{=loa_artifact_illustrious_axe}The iron head bears a tally and a maker's mark. The latter was struck so deeply that it survived three generations of sharpening.">
+    <Roll stat="troop_infantry_axe_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_cavalry_axe_damage" min="0.05" max="0.08" />
+    <Roll stat="artifact_axe_damage" min="0.04" max="0.08" />
+    <Roll stat="artifact_axe_speed" min="0.04" max="0.08" />
+    <Roll stat="artifact_axe_skill" min="4" max="6" kind="flat" />
+    <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+  </ArtifactType>
+  <ArtifactType id="loa:mace" slot="weapon" weapon="mace" value="1.25"
+                art="LOA/LoaArt/artifact/mace" name="{=loa_artifact_type_mace}Mace" noun="{=loa_artifact_noun_mace}Mace"
+                forgeItems="empire_mace_1_t2 sturgia_mace_1_t3 sturgia_mace_2_t4 aserai_mace_5_t4"
+                illustriousDescription="{=loa_artifact_illustrious_mace}The darkened steel shows brighter at the points where old owners had it polished for a procession.">
+    <Roll stat="troop_infantry_mace_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_cavalry_mace_damage" min="0.05" max="0.08" />
+    <Roll stat="artifact_mace_damage" min="0.04" max="0.08" />
+    <Roll stat="artifact_mace_speed" min="0.04" max="0.08" />
+    <Roll stat="artifact_mace_skill" min="4" max="6" kind="flat" />
+    <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+  </ArtifactType>
+  <ArtifactType id="loa:polearm" slot="weapon" weapon="polearm" value="1.25"
+                art="LOA/LoaArt/artifact/polearm" name="{=loa_artifact_type_polearm}Spear" noun="{=loa_artifact_noun_polearm}Spear"
+                forgeItems="western_spear_1_t2 western_spear_2_t2 vlandia_lance_2_t4 vlandia_lance_3_t5"
+                illustriousDescription="{=loa_artifact_illustrious_polearm}A faded ribbon is bound beneath the spearhead. Its colours once belonged to a company that guarded the mountain roads.">
+    <Roll stat="troop_infantry_polearm_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_cavalry_polearm_damage" min="0.05" max="0.08" />
+    <Roll stat="artifact_polearm_damage" min="0.04" max="0.08" />
+    <Roll stat="artifact_polearm_speed" min="0.04" max="0.08" />
+    <Roll stat="artifact_polearm_skill" min="4" max="6" kind="flat" />
+    <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+  </ArtifactType>
+  <ArtifactType id="loa:bow" slot="weapon" weapon="bow" value="1.25"
+                art="LOA/LoaArt/artifact/bow" name="{=loa_artifact_type_bow}Bow" noun="{=loa_artifact_noun_bow}Bow"
+                forgeItems="hunting_bow steppe_bow composite_steppe_bow noble_bow"
+                illustriousDescription="{=loa_artifact_illustrious_bow}The bow's horn carries tiny inlays between bands of dark lacquer. Each inlay records a place its first owner visited.">
+    <Roll stat="troop_archers_bow_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_horse_archers_bow_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_archers_ammunition" min="1" max="2" kind="flat" />
+    <Roll stat="troop_horse_archers_ammunition" min="1" max="2" kind="flat" />
+    <Roll stat="artifact_bow_damage" min="0.04" max="0.08" />
+    <Roll stat="artifact_bow_speed" min="0.04" max="0.08" />
+    <Roll stat="artifact_bow_accuracy" min="0.04" max="0.08" />
+    <Roll stat="artifact_bow_skill" min="4" max="6" kind="flat" />
+    <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+  </ArtifactType>
+  <ArtifactType id="loa:crossbow" slot="weapon" weapon="crossbow" value="1.25"
+                art="LOA/LoaArt/artifact/crossbow" name="{=loa_artifact_type_crossbow}Crossbow" noun="{=loa_artifact_noun_crossbow}Crossbow"
+                forgeItems="crossbow_a crossbow_b crossbow_d crossbow_f"
+                illustriousDescription="{=loa_artifact_illustrious_crossbow}Fine initials follow the edge of the stock. Several were cut over older ones as the crossbow passed from hand to hand.">
+    <Roll stat="troop_archers_crossbow_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_archers_ammunition" min="1" max="2" kind="flat" />
+    <Roll stat="artifact_crossbow_damage" min="0.04" max="0.08" />
+    <Roll stat="artifact_crossbow_speed" min="0.04" max="0.08" />
+    <Roll stat="artifact_crossbow_accuracy" min="0.04" max="0.08" />
+    <Roll stat="artifact_crossbow_skill" min="4" max="6" kind="flat" />
+    <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+  </ArtifactType>
+  <ArtifactType id="loa:sling" slot="weapon" weapon="sling" value="1.25"
+                art="LOA/LoaArt/artifact/sling" name="{=loa_artifact_type_sling}Sling" noun="{=loa_artifact_noun_sling}Sling"
+                forgeItems="sling_wool sling_braided sling_reinforced sling_reinforced"
+                illustriousDescription="{=loa_artifact_illustrious_sling}The maker braided contrasting threads into the pouch. They are still visible inside the folds where the weather never reached.">
+    <Roll stat="troop_archers_sling_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_horse_archers_sling_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_archers_ammunition" min="1" max="2" kind="flat" />
+    <Roll stat="artifact_sling_damage" min="0.04" max="0.08" />
+    <Roll stat="artifact_sling_speed" min="0.04" max="0.08" />
+    <Roll stat="artifact_sling_accuracy" min="0.04" max="0.08" />
+    <Roll stat="artifact_sling_skill" min="4" max="6" kind="flat" />
+    <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+  </ArtifactType>
+  <ArtifactType id="loa:javelin" slot="weapon" weapon="javelin" value="1.25"
+                art="LOA/LoaArt/artifact/javelin" name="{=loa_artifact_type_javelin}Javelin" noun="{=loa_artifact_noun_javelin}Javelin"
+                forgeItems="western_javelin_1_t2 western_javelin_2_t3 western_javelin_3_t4 eastern_javelin_3_t4"
+                illustriousDescription="{=loa_artifact_illustrious_javelin}A thin silver band marks the balance point. The inscription records an award given at an old summer muster.">
+    <Roll stat="troop_infantry_javelin_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_cavalry_javelin_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_infantry_ammunition" min="1" max="2" kind="flat" />
+    <Roll stat="troop_cavalry_ammunition" min="1" max="2" kind="flat" />
+    <Roll stat="artifact_javelin_damage" min="0.04" max="0.08" />
+    <Roll stat="artifact_javelin_speed" min="0.04" max="0.08" />
+    <Roll stat="artifact_javelin_accuracy" min="0.04" max="0.08" />
+    <Roll stat="artifact_javelin_skill" min="4" max="6" kind="flat" />
+    <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+  </ArtifactType>
+  <ArtifactType id="loa:throwing_axe" slot="weapon" weapon="throwing_axe" value="1.25"
+                art="LOA/LoaArt/artifact/throwing_axe" name="{=loa_artifact_type_throwing_axe}Throwing Axe" noun="{=loa_artifact_noun_throwing_axe}Throwing Axe"
+                forgeItems="northern_throwing_axe_1_t1 highland_throwing_axe_1_t2 southern_throwing_axe_1_t4 southern_throwing_axe_1_t4"
+                illustriousDescription="{=loa_artifact_illustrious_throwing_axe}Small stars are worked into the cheek of the head. An early owner filled them with black wax to make them stand out.">
+    <Roll stat="troop_infantry_throwing_axe_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_cavalry_throwing_axe_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_infantry_ammunition" min="1" max="2" kind="flat" />
+    <Roll stat="artifact_throwing_axe_damage" min="0.04" max="0.08" />
+    <Roll stat="artifact_throwing_axe_speed" min="0.04" max="0.08" />
+    <Roll stat="artifact_throwing_axe_accuracy" min="0.04" max="0.08" />
+    <Roll stat="artifact_throwing_axe_skill" min="4" max="6" kind="flat" />
+    <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+  </ArtifactType>
+  <ArtifactType id="loa:throwing_knife" slot="weapon" weapon="throwing_knife" value="1.25"
+                art="LOA/LoaArt/artifact/throwing_knife" name="{=loa_artifact_type_throwing_knife}Throwing Knife" noun="{=loa_artifact_noun_throwing_knife}Throwing Knife"
+                forgeItems="lowland_throwing_knife leafblade_throwing_knife celtic_throwing_dagger empire_throwingknife_t5"
+                illustriousDescription="{=loa_artifact_illustrious_throwing_knife}The maker's mark sits where a thumb would hide it. Several later owners left their names inside the sheath.">
+    <Roll stat="troop_infantry_throwing_knife_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_archers_throwing_knife_damage" min="0.05" max="0.08" />
+    <Roll stat="troop_infantry_ammunition" min="1" max="2" kind="flat" />
+    <Roll stat="artifact_throwing_knife_damage" min="0.04" max="0.08" />
+    <Roll stat="artifact_throwing_knife_speed" min="0.04" max="0.08" />
+    <Roll stat="artifact_throwing_knife_accuracy" min="0.04" max="0.08" />
+    <Roll stat="artifact_throwing_knife_skill" min="4" max="6" kind="flat" />
+    <Roll stat="hero_skill_xp" min="0.05" max="0.1" />
+  </ArtifactType>
+  <ArtifactType id="loa:shoulder_mantle" slot="shoulders" value="1.25"
+                art="LOA/LoaArt/artifact/shoulders" name="{=loa_artifact_type_shoulder_mantle}Mantle" noun="{=loa_artifact_noun_shoulder_mantle}Mantle"
+                forgeItems="southern_shawl battania_cloak wolf_shoulder desert_scale_shoulders"
+                illustriousDescription="{=loa_artifact_illustrious_shoulder_mantle}Faded stitching inside the collar preserves the outline of a household crest. The outer cloth was restored around it.">
+    <Roll stat="troop_archers_bow_damage" min="0.03" max="0.06" />
+    <Roll stat="troop_horse_archers_ammunition" min="1" max="2" kind="flat" />
+    <Roll stat="artifact_body_armour" min="3" max="5" kind="flat" />
+    <Roll stat="artifact_bow_damage" min="0.03" max="0.06" />
+    <Roll stat="hero_hit_points" min="3" max="5" kind="flat" />
+    <Roll stat="personal_foot_speed" min="0.02" max="0.04" />
+  </ArtifactType>
+  <ArtifactType id="loa:arm_guards" slot="arms" value="1.25"
+                art="LOA/LoaArt/artifact/arms" name="{=loa_artifact_type_arm_guards}Bracers" noun="{=loa_artifact_noun_arm_guards}Bracers"
+                forgeItems="armwraps guarded_padded_vambrace mail_mitten lordly_mail_mitten"
+                illustriousDescription="{=loa_artifact_illustrious_arm_guards}The leather was replaced around the original buckles, which still carry the marks of a faraway armoury.">
+    <Roll stat="troop_archers_crossbow_damage" min="0.03" max="0.06" />
+    <Roll stat="artifact_arm_armour" min="3" max="5" kind="flat" />
+    <Roll stat="artifact_sword_damage" min="0.03" max="0.06" />
+    <Roll stat="hero_hit_points" min="3" max="5" kind="flat" />
+    <Roll stat="personal_foot_speed" min="0.02" max="0.04" />
+  </ArtifactType>
+  <ArtifactType id="loa:leg_guards" slot="legs" value="1.25"
+                art="LOA/LoaArt/artifact/legs" name="{=loa_artifact_type_leg_guards}Greaves" noun="{=loa_artifact_noun_leg_guards}Greaves"
+                forgeItems="wrapped_shoes highland_boots mail_chausses strapped_mail_chausses"
+                illustriousDescription="{=loa_artifact_illustrious_leg_guards}A travelling armourer matched the two greaves by hand. The fittings bear the same date in two different scripts.">
+    <Roll stat="troop_cavalry_polearm_damage" min="0.03" max="0.06" />
+    <Roll stat="artifact_leg_armour" min="3" max="5" kind="flat" />
+    <Roll stat="artifact_polearm_damage" min="0.03" max="0.06" />
+    <Roll stat="hero_hit_points" min="3" max="5" kind="flat" />
+    <Roll stat="personal_foot_speed" min="0.02" max="0.04" />
   </ArtifactType>
   <ArtifactType id="loa:circlet" value="1.25" slot="regalia" art="LOA/LoaArt/artifact/circlet" name="{=loa_artifact_type_circlet}Circlet" noun="{=loa_artifact_noun_circlet}Circlet"
                 illustriousDescription="{=loa_artifact_illustrious_circlet}{ARTIFACT} shows nine empty seats beneath a canopy of beaten gold. The jeweler gave each seat a different heraldic device. One was chiseled away and filled with darker metal.">
@@ -81,6 +226,7 @@
   </ArtifactType>
   <ArtifactType id="loa:standard" value="1" slot="banner" art="LOA/LoaArt/artifact/standard" name="{=loa_artifact_type_standard}Standard" noun="{=loa_artifact_noun_standard}Standard"
                 illustriousDescription="{=loa_artifact_illustrious_standard}{ARTIFACT} carries the names of its bearers in the hem, where rain and sunlight could do the least harm. Two of the names were stitched in the same red thread used to mend a spear hole through the crest.">
+    <Roll stat="troop_veterans_sword_damage" min="0.03" max="0.06" />
     <Roll stat="party_morale" min="3" max="6" kind="flat" />
     <Roll stat="party_speed" min="0.02" max="0.04" />
     <Roll stat="roster_capacity" min="2" max="4" kind="flat" />
@@ -88,6 +234,7 @@
   </ArtifactType>
   <ArtifactType id="loa:war_table" value="1" slot="war_table" art="LOA/LoaArt/artifact/war_table" name="{=loa_artifact_type_war_table}War table" noun="{=loa_artifact_noun_war_table}Table"
                 illustriousDescription="{=loa_artifact_illustrious_war_table}{ARTIFACT} has a river of blue stone inlaid between its folding leaves. Beneath the shortest crossing, a commander cut a small notch to record the place where an army slipped past his scouts.">
+    <Roll stat="troop_veterans_ammunition" min="1" max="2" kind="flat" />
     <Roll stat="contract_gold" min="0.05" max="0.1" />
     <Roll stat="contract_prestige" min="0.05" max="0.1" />
     <Roll stat="map_sight" min="0.05" max="0.1" />
@@ -131,7 +278,7 @@
     <Modifier stat="ransom_value" value="0.1" />
     <Modifier stat="companion_limit" value="2" kind="flat" />
   </Artifact>
-  <Artifact id="loa:wolfskin_mantle" art="LOA/LoaArt/artifact/unique/wolfskin_mantle" type="loa:armour" rarity="famed" culture="sturgia" setting="calradia"
+  <Artifact id="loa:wolfskin_mantle" art="LOA/LoaArt/artifact/unique/wolfskin_mantle" type="loa:shoulder_mantle" rarity="famed" culture="sturgia" setting="calradia"
             name="{=loa_artifact_wolfskin_mantle_name}The Wolfskin Mantle"
             description="{=loa_artifact_wolfskin_mantle_description}A heavy cloak of grey pelts over riveted mail, warm through any northern winter.">
     <Modifier stat="battle_deaths" value="-0.1" />
@@ -139,22 +286,25 @@
     <Modifier stat="party_morale" value="3" kind="flat" />
     <Modifier stat="hero_hit_points" value="10" kind="flat" />
     <Modifier stat="companion_hit_points" value="25" kind="flat" />
+    <Modifier stat="artifact_body_armour" value="8" kind="flat" />
   </Artifact>
   <!-- C20: Varek's start artifact. -->
-  <Artifact id="loa:varek_axe" forgeItems="sturgia_axe_2_t2 sturgia_axe_3_t3 sturgia_axe_4_t4 sturgia_axe_5_t5" art="LOA/LoaArt/artifact/unique/varek_axe" type="loa:blade" rarity="famed" culture="sturgia" setting="calradia"
+  <Artifact id="loa:varek_axe" forgeItems="sturgia_axe_2_t2 sturgia_axe_3_t3 sturgia_axe_4_t4 sturgia_axe_5_t5" art="LOA/LoaArt/artifact/unique/varek_axe" type="loa:axe" rarity="famed" culture="sturgia" setting="calradia"
             name="{=loa_artifact_varek_axe_name}Tyal's Due"
             description="{=loa_artifact_varek_axe_description}A long-hafted Sturgian axe, the head notched by three generations of Varek's clan. His grandfather swore it would hang again in the hall at Tyal."
             story="{=loa_artifact_varek_axe_story}It left Tyal with Varek's clan when they were driven out. Every one of them has carried it hoping to bring it home.">
     <Modifier stat="party_morale" value="5" kind="flat" />
     <Modifier stat="prestige_gain" value="0.1" />
     <Modifier stat="hero_skill_xp" value="0.1" />
+    <Modifier stat="artifact_axe_damage" value="0.08" kind="percent" />
   </Artifact>
-  <Artifact id="loa:steppe_bow" forgeItems="hunting_bow steppe_bow composite_steppe_bow noble_bow" art="LOA/LoaArt/artifact/unique/steppe_bow" type="loa:blade" rarity="famed" culture="khuzait" setting="calradia"
+  <Artifact id="loa:steppe_bow" forgeItems="hunting_bow steppe_bow composite_steppe_bow noble_bow" art="LOA/LoaArt/artifact/unique/steppe_bow" type="loa:bow" rarity="famed" culture="khuzait" setting="calradia"
             name="{=loa_artifact_steppe_bow_name}The Bow of the Endless Steppe"
             description="{=loa_artifact_steppe_bow_description}A horn bow whose owners have ridden from one edge of the steppe to the other.">
     <Modifier stat="party_speed" value="0.03" />
     <Modifier stat="battle_loot" value="0.1" />
     <Modifier stat="map_sight" value="0.1" />
+    <Modifier stat="artifact_bow_skill" value="10" kind="flat" />
   </Artifact>
   <Artifact id="loa:nahasa_astrolabe" art="LOA/LoaArt/artifact/unique/nahasa_astrolabe" type="loa:charm" rarity="famed" culture="aserai" setting="calradia"
             name="{=loa_artifact_nahasa_astrolabe_name}The Nahasa Astrolabe"
@@ -182,7 +332,7 @@
     <Modifier stat="prestige_gain" value="0.05" />
   </Artifact>
 
-  <!-- Name words. A generated name is "The {adjective} {word}-{noun}", e.g. "The Battanian Oak-Standard". -->
+  <!-- Culture adjectives and dedication words, e.g. "Storied Battanian Standard of the Oak". -->
   <ArtifactNames id="loa:names_empire" culture="empire" adjective="{=loa_artifact_adjective_empire}Imperial">
     <Word text="{=loa_artifact_word_empire_eagle}Eagle" />
     <Word text="{=loa_artifact_word_empire_legion}Legion" />
@@ -233,12 +383,20 @@
     <Word text="{=loa_artifact_word_nord_tide}Tide" />
   </ArtifactNames>
   <ArtifactNames id="loa:names_any" culture="any">
+    <Quality rarity="common" text="{=loa_artifact_name_quality_common}Fine" />
+    <Quality rarity="common" text="{=loa_artifact_name_quality_honed}Honed" />
+    <Quality rarity="masterwork" text="{=loa_artifact_name_quality_masterwork}Masterforged" />
+    <Quality rarity="masterwork" text="{=loa_artifact_name_quality_inlaid}Inlaid" />
+    <Quality rarity="famed" text="{=loa_artifact_name_quality_famed}Storied" />
+    <Quality rarity="famed" text="{=loa_artifact_name_quality_renowned}Renowned" />
+    <Quality rarity="illustrious" text="{=loa_artifact_name_quality_illustrious}Peerless" />
+    <Quality rarity="illustrious" text="{=loa_artifact_name_quality_exalted}Exalted" />
     <Word text="{=loa_artifact_word_any_iron}Iron" />
     <Word text="{=loa_artifact_word_any_ember}Ember" />
     <Word text="{=loa_artifact_word_any_storm}Storm" />
     <Word text="{=loa_artifact_word_any_silver}Silver" />
     <Word text="{=loa_artifact_word_any_hawk}Hawk" />
-    <Word text="{=loa_artifact_word_any_grim}Grim" />
+    <Word text="{=loa_artifact_word_any_long_watch}Long Watch" />
     <Word text="{=loa_artifact_word_any_dawn}Dawn" />
     <Word text="{=loa_artifact_word_any_ash}Ash" />
   </ArtifactNames>

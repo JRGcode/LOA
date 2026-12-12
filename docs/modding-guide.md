@@ -79,15 +79,18 @@ Folders and file names inside `ModuleData/LOA` are up to you. LOA reads every `.
 
 ## 3. Artifacts
 
-Artifacts are items the adventurer or the camp equips for bonuses. There are nine slots:
+Artifacts are items the adventurer or the camp equips for bonuses. The table shows each equip slot and its default artifact type.
 
 | Slot | Kept by | LOA's type for it |
 | --- | --- | --- |
-| `helmet` | the adventurer | `loa:helm` |
-| `armour` | the adventurer | `loa:armour` |
-| `weapon` | the adventurer | `loa:blade` |
+| `helmet` (Head) | the adventurer | `loa:helm` |
+| `shoulders` | the adventurer | `loa:shoulder_mantle` |
+| `armour` (Torso) | the adventurer | `loa:armour` |
+| `arms` | the adventurer | `loa:arm_guards` |
+| `legs` | the adventurer | `loa:leg_guards` |
+| `weapon` | the adventurer | `loa:blade` (sword) |
 | `regalia` | the adventurer | `loa:circlet` |
-| `trinket` | the adventurer | `loa:charm` |
+| `trinket` (four equip positions) | the adventurer | `loa:charm` |
 | `banner` | the camp | `loa:standard` |
 | `war_table` | the camp | `loa:war_table` |
 | `reliquary` | the camp | `loa:reliquary` |
@@ -117,8 +120,8 @@ One element per artifact. You write a name, a slot and the bonuses. LOA makes th
 | Attribute | Needed | What it does |
 | --- | --- | --- |
 | `name` | yes | Its name. |
-| `slot` | yes, unless `type` is given | One of the nine slots above. `helm` and `armor` work too. |
-| `type` | no | An artifact type's id, in place of `slot`, for a type your pack defines in the full format. |
+| `slot` | yes, unless `type` is given | A carried slot (`head`, `shoulders`, `torso`, `arms`, `legs`, `weapon`, `regalia`, `trinket`) or camp slot (`banner`, `war_table`, `reliquary`, `trophy_rack`). `helmet` and `helm` also mean head. `armour` and `armor` also mean torso. |
+| `type` | no | An artifact type's id, in place of `slot`, for a shipped type or a type your pack defines in the full format. Use a specific type such as `loa:bow` for a named weapon. The plain `weapon` slot defaults to `loa:blade`, the sword type. |
 | `id` | no | Its id. Left out, it is your pack id and the name, lower case, without a leading "The": `mypack:silver_horn`. Set it yourself if you think you may reword the name after release, because the id must never change. |
 | `rarity` | no | `common`, `masterwork`, `famed` (the default) or `illustrious`. |
 | `culture` | no | The game's culture id (`vlandia`). Used for flavour and by content that asks for a culture. |
@@ -136,7 +139,7 @@ One element per artifact. You write a name, a slot and the bonuses. LOA makes th
 
 ### 3.2 The full format
 
-The full `<Artifacts>` format has three elements.
+The full `<Artifacts>` format supports types, artifacts, name lists, commission profiles and equipment appearance.
 
 **An artifact type** gives a slot its name and the bonuses a generated artifact can roll. A common artifact rolls one bonus, masterwork two, famed three and illustrious four, each bigger than the last.
 
@@ -151,7 +154,15 @@ The full `<Artifacts>` format has three elements.
 
 In the full format, values are fractions (`0.04` is 4%) unless `kind="flat"`.
 
-**An artifact** is a type and a rarity. Without a name, each one given out is new, with a generated name ("The Vlandian Stag-Horn") and rolled bonuses. With a name, it is unique: only one can exist, and it keeps the bonuses you list.
+For a weapon type, set `slot="weapon"` and `weapon="bow"` (or another family). All families use the same equip slot. The families are `sword`, `dagger`, `axe`, `mace`, `polearm`, `bow`, `crossbow`, `sling`, `javelin`, `throwing_axe`, and `throwing_knife`. Use `artifact_<family>_damage`, `artifact_<family>_speed`, `artifact_<family>_skill`, and, for ranged weapons, `artifact_<family>_accuracy`. Set skill bonuses to `kind="flat"` for effective skill points while wielding that weapon in battle. Bannerlord uses Throwing as the underlying skill for javelins, thrown axes, throwing knives, and slings. A typed weapon's first bonus is drawn from its family's rolls when it has them.
+
+Armour types use `helmet`, `shoulders`, `armour`, `arms`, or `legs` in the full format. They can provide weapon bonuses and flat `artifact_head_armour`, `artifact_body_armour`, `artifact_arm_armour`, and `artifact_leg_armour`. A shoulder piece can add body armour because Bannerlord uses that armour value for shoulder hits.
+
+Company bonuses use `troop_<group>_<family>_damage` as a percentage and `troop_<group>_ammunition` as a flat number. Groups are `infantry`, `archers`, `cavalry`, `horse_archers` and `veterans`. A tier 4 or higher troop can receive its own group's bonus and the veterans bonus. Weapon damage applies when the troop attacks with that weapon family in a played battle. Extra ammunition goes into the first eligible carried ammunition stack when the troop spawns. For example, `troop_archers_bow_damage` buffs archers using bows and `troop_cavalry_polearm_damage` buffs cavalry using spears or lances.
+
+To replace the silhouette in LOA Editor, open **Artifacts → Equipment silhouettes**, edit the entry, and choose a PNG. For a content pack, copy the entry into your pack and choose the replacement there. In XML, write `<ArtifactEquipment id="mypack:equipment_silhouette" art="MyPack/GUI/Art/artifact/equipment_silhouette" />` under `<Artifacts>`. Use a transparent PNG close to a 3:4 aspect ratio. A new art path can be picked up with `loa.reload`. If you overwrite a PNG at its existing path, restart the game to clear the texture cache.
+
+**An artifact** is a type and a rarity. Without a name, each one given out is new, with a generated name ("Storied Vlandian Horn of the Stag") and rolled bonuses. With a name, it is unique: only one can exist, and it keeps the bonuses you list.
 
 **One artifact per rarity comes free with each type.** Every type with at least one `<Roll>` gets an artifact of each rarity, named `<type id>_<rarity>`, so the war horn above gives `mypack:war_horn_common`, `mypack:war_horn_masterwork`, `mypack:war_horn_famed` and `mypack:war_horn_illustrious` without another line. Use those ids anywhere an artifact goes: `give_artifact`, reward tables, a spawn's loot. Write an `<Artifact>` only for a unique, named one, or to change a generated one (an `<Artifact>` with the same id wins).
 
@@ -165,11 +176,12 @@ In the full format, values are fractions (`0.04` is 4%) unless `kind="flat"`.
   </Artifact>
 ```
 
-**A name list** adds words to generated names for a culture, or for any culture with `culture="any"`. `mode="merge"` adds words to an existing list.
+**A name list** supplies a culture adjective, dedication words, and optional quality prefixes by rarity. Lists with `culture="any"` contribute words and prefixes to every culture. `mode="merge"` adds to an existing list. The generated order is quality, culture adjective, item type, then dedication.
 
 ```xml
   <ArtifactNames id="loa:names_vlandia" mode="merge" culture="vlandia">
     <Word text="{=mypack_word_stag}Stag" />
+    <Quality rarity="famed" text="{=mypack_quality_storied}Storied" />
   </ArtifactNames>
 </Artifacts>
 ```
@@ -392,7 +404,7 @@ For a reward that depends on choices across a chain, set distinct flags on the q
 
 The Invite Companions decision draws from `<CompanionArchetypes>`. Author two or more distinct `<Skill id="Medicine" min="90" max="140" />` ranges and a localized name. The selector draws three different archetypes and templates with LOA's seeded random service. All candidates become native wanderers. [Shipped companion profiles](../src/LOA.Content/ModuleData/LOA/companions/archetypes.xml)
 
-Artifact forging reads optional `forgeItems` from an `<ArtifactType>` or a template-specific `<Artifact>`. Supply four space-separated native item IDs ordered from Common to Illustrious. A template's list overrides its type, so a named bow or axe can share the Blade artifact slot while forging the correct weapon class. A type and template without a recipe do not appear in the smith's picker.
+Artifact forging reads optional `forgeItems` from an `<ArtifactType>` or a template-specific `<Artifact>`. Supply four space-separated native item IDs ordered from Common to Illustrious. A template's list overrides its type, so a named bow or axe can forge a specific native item of its own weapon family. A type and template without a recipe do not appear in the smith's picker.
 
 ### 4.5 Activities: the hunt, and your own
 
@@ -455,6 +467,8 @@ With `arrive="settlement"` (towns and castles only) there is no tent: the party 
 
 **Chance lines.** The chance starts at the risk's `chance`, and each `<Chance>` adds a line the player sees in the breakdown: `skill` (the player's best of `skills`, a point per `per`, capped at `max`), `trait` (level times `value`), `stat` (each bonus on that stat under its own source name, so it needs no label), `attachment` (`value` while the camp has it), `officer` (the camp officer's skill, like `skill`) and `wounded` (`value` while the player is wounded). `risks` and `terrain` limit a line to some pursuits or ground. The total stays between `minChance` and `maxChance`.
 
+**Pursuits that teach.** Give a `<Pursuit>` `skills="Steward Trade"` and an outcome event's `<Effect type="add_activity_skill_xp" value="800"/>` gives the player that much XP in each. `<Effect type="add_focus_points" value="1" [scope=".."]/>` gives unspent focus points (1 to 5). On a meter, the window marks each outcome's margin on the bar, so the player sees the tiers. The `noble_here` scope picks a lord or lady of another clan who is in the settlement in play, or whose clan holds it or is seated there.
+
 **Pursuits.** At the start event the run offers one pursuit of each risk, by `weight`. It prefers one that fits both the settlement's culture and the site's terrain, then culture alone, then terrain alone, then any. Leave `cultures` out for one found anywhere. Its `trophy` is optional and names an artifact type with at least one `<Roll>`: `give_activity_trophy value="famed"` gives the type's generated `<trophy>_famed` (see 3.2), so you write no `<Artifact>` for it. Put `randomFinds="false"` on the type to keep it to the activity. With no trophy, `give_activity_trophy` gives nothing, and the outcome events give their own rewards.
 
 **Testing.** `loa.activities` lists activities and the run under way. `loa.plan_activity <id>` opens the planning map. `loa.spawn_hunt_site [culture]` puts the hunt's site where you stand, free and with no cooldown, and opens the window. `loa.start_hunt <pursuit id>` skips the choice. `loa.hunt_chance [risk]` prints the chance line by line. `loa.end_activity` and `loa.reset_activity_cooldown [id]` clean up.
@@ -467,8 +481,6 @@ Camp buildings are upgrades in a `<Camp>` file. Each building has up to five tie
 <?xml version="1.0" encoding="utf-8"?>
 <Camp>
   <Upgrade id="mypack:hunting_lodge" order="60" art="MyPack/GUI/Art/hunting_lodge" setting="calradia"
-**Pursuits that teach.** Give a `<Pursuit>` `skills="Steward Trade"` and an outcome event's `<Effect type="add_activity_skill_xp" value="800"/>` gives the player that much XP in each. `<Effect type="add_focus_points" value="1" [scope=".."]/>` gives unspent focus points (1 to 5). On a meter, the window marks each outcome's margin on the bar, so the player sees the tiers. The `noble_here` scope picks a lord or lady of another clan who is in the settlement in play, or whose clan holds it or is seated there.
-
            name="{=mypack_lodge_name}Hunting lodge"
            description="{=mypack_lodge_text}Hunters who ride ahead of the company and bring back meat and news of the road.">
     <Tier gold="1200" days="3">

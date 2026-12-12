@@ -5,6 +5,7 @@ using System.Linq;
 using LOA.Services;
 using LOA.Services.Content;
 using LOA.Services.Modifiers;
+using LOA.Systems.Camp;
 using LOA.Services.Scripting;
 using LOA.Systems.Artifacts;
 using LOA.Systems.Prestige;
@@ -302,8 +303,10 @@ namespace LOA.Tests
 
             Assert.Equal("{=a_sturgian}Sturgian", helm.Adjective);
             Assert.Contains(helm.Word, new[] { "{=a_bear}Bear", "{=a_iron}Iron" });
-            Assert.StartsWith("The Sturgian ", service.NameOf(helm));
-            Assert.EndsWith("-Helm", service.NameOf(helm));
+            Assert.StartsWith("Fine Sturgian Helm of the ", service.NameOf(helm));
+            var reloaded = new ArtifactState();
+            Assert.Equal(0, reloaded.Load(_state.Save()));
+            Assert.Equal(service.NameOf(helm), service.NameOf(reloaded.Find(helm.Id)!));
         }
 
         [Fact]
@@ -618,7 +621,7 @@ namespace LOA.Tests
             Assert.Equal(0, copy.Load(lines));
             Assert.Equal(2, copy.Find(helm.Id)!.Improvements);
 
-            var old = lines.Select(l => l.StartsWith("A|", StringComparison.Ordinal) ? l.Substring(0, l.LastIndexOf('|')) : l).ToList();
+            var old = lines.Select(l => l.StartsWith("A|", StringComparison.Ordinal) ? string.Join("|", l.Split('|').Take(15)) : l).ToList();
             var fromOld = new ArtifactState();
             Assert.Equal(0, fromOld.Load(old));
             Assert.Equal(0, fromOld.Find(helm.Id)!.Improvements);
@@ -991,13 +994,14 @@ namespace LOA.Tests
                 .Load(new[] { new PackSource("LOA", Path.Combine(repo, "src", "LOA.Content", "ModuleData", "LOA")) });
             Assert.True(set.ErrorCount == 0, string.Join(Environment.NewLine, set.Issues));
 
-            // Nine kinds, plus eight hunting trophies and the university's book, which are never random finds.
-            Assert.Equal(18, set.ArtifactTypes.Entries.Count());
+            // Eleven weapon families, five armour pieces, six other types, eight hunting trophies and the university's book.
+            Assert.Equal("LOA/LoaArt/artifact/equipment_silhouette", set.ArtifactSilhouetteArt);
+            Assert.Equal(31, set.ArtifactTypes.Entries.Count());
             Assert.Equal(8, set.ArtifactTypes.Entries.Count(e => !e.Value.RandomFinds && e.Id.StartsWith("loa:trophy_", StringComparison.Ordinal)));
             Assert.Equal(ArtifactSlots.All.OrderBy(s => s), set.ArtifactTypes.Entries.Select(e => e.Value.Slot).Distinct().OrderBy(s => s));
-            // Four generated per type (72) and the 20 written ones: uniques, the road sword and the perfumes.
-            Assert.Equal(92, set.Artifacts.Entries.Count());
-            Assert.Equal(72, set.Artifacts.Entries.Count(e => e.Value.IsGenerated));
+            // Four generated per type (124) and the 20 written ones: uniques, the road sword and the perfumes.
+            Assert.Equal(144, set.Artifacts.Entries.Count());
+            Assert.Equal(124, set.Artifacts.Entries.Count(e => e.Value.IsGenerated));
             Assert.Equal(20, set.Artifacts.Entries.Count(e => e.Value.IsUnique));
 
             var state = new ArtifactState();
@@ -1010,6 +1014,121 @@ namespace LOA.Tests
                 Assert.DoesNotContain("{=", service.NameOf(result.Artifact!));
                 Assert.NotEmpty(result.Artifact!.Bonuses);
             }
+        }
+
+        [Fact]
+        public void WeaponFamiliesShareOneSlotAndOnlyPassTheirOwnWeaponBonuses()
+        {
+            var set = new ContentLoader(ScriptTypeRegistry.CreateDefault(), null)
+                .Load(new[] { new PackSource("LOA", Path.Combine(RepoRoot(), "src", "LOA.Content", "ModuleData", "LOA")) });
+            var service = new ArtifactService(_state, set.ArtifactTypes, set.Artifacts, set.ArtifactNames, _world, _artifactWorld,
+                _modifiers, _prestige, new SeededRandom(17), _clock);
+            var types = set.ArtifactTypes.Entries.Select(e => e.Value).Where(t => t.WeaponFamily != null).ToList();
+            Assert.Equal(ArtifactWeapons.Families.OrderBy(f => f), types.Select(t => t.WeaponFamily!).OrderBy(f => f));
+            ArtifactInstance? previous = null;
+            foreach (var type in types)
+            {
+                var artifact = Grant(service, type.Id + "_illustrious");
+                Assert.Equal(ArtifactSlots.Weapon, artifact.Slot);
+                Assert.Contains(artifact.Bonuses, b => ArtifactWeapons.Matches(type.WeaponFamily!, b.Stat));
+                Assert.All(artifact.Bonuses, b => Assert.True(ArtifactWeapons.Allows(type.WeaponFamily!, b.Stat)));
+                Assert.Same(previous, service.Equip(artifact.Id).Replaced);
+                previous = artifact;
+            }
+
+            var bow = Grant(service, "loa:steppe_bow");
+            Assert.True(service.Equip(bow.Id).Ok);
+            var skill = _modifiers.Calculate(ArtifactWeapons.Stat("bow", "skill"));
+            Assert.Equal(110f, skill.ApplyTo(100f));
+            Assert.Equal(service.NameOf(bow), Assert.Single(skill.Modifiers).SourceName);
+            Assert.Empty(_modifiers.Calculate(ArtifactWeapons.Stat("javelin", "skill")).Modifiers);
+            Assert.True(service.Unequip(bow.Id).Ok);
+            Assert.Empty(_modifiers.Calculate(ArtifactWeapons.Stat("bow", "skill")).Modifiers);
+            Assert.True(service.Equip(bow.Id).Ok);
+            var disabled = new ArtifactService(_state, set.ArtifactTypes, set.Artifacts, set.ArtifactNames, _world, _artifactWorld,
+                _modifiers, _prestige, new SeededRandom(17), _clock, enabled: false);
+            disabled.Refresh();
+            Assert.Empty(_modifiers.Calculate(ArtifactWeapons.Stat("bow", "skill")).Modifiers);
+            Assert.True(service.Unequip(bow.Id).Ok);
+
+            foreach (var id in new[] { "loa:helm_common", "loa:wolfskin_mantle", "loa:armour_common", "loa:arm_guards_common", "loa:leg_guards_common" })
+            {
+                Assert.Null(service.Equip(Grant(service, id).Id).Replaced);
+            }
+            Assert.Equal(5, _state.Equipped.Count());
+            var armour = _modifiers.Calculate(StatKeys.ArtifactBodyArmour);
+            Assert.Equal(8f, armour.ApplyTo(0f));
+            Assert.Equal("The Wolfskin Mantle", Assert.Single(armour.Modifiers).SourceName);
+        }
+
+        [Fact]
+        public void LegacyBladeUsesSwordBonusesAndKeepsItsName()
+        {
+            var old = new ArtifactInstance("artifact_1", "loa:blade_famed", ArtifactRarity.Famed, "loa:blade", ArtifactSlots.Weapon)
+            {
+                Adjective = "Nord", Word = "Ash", Noun = "Blade", Equipped = true,
+            };
+            old.Bonuses.Add(new CampModifier(StatKeys.ThrowingSpeed, 0.138f, ModifierKind.Percent));
+            old.Bonuses.Add(new CampModifier(StatKeys.BowSpeed, 0.145f, ModifierKind.Percent));
+            old.Bonuses.Add(new CampModifier(StatKeys.BattleLoot, 0.125f, ModifierKind.Percent));
+            var row = ArtifactState.SaveArtifact(old);
+            Assert.Equal(0, _state.Load(new[] { string.Join("|", row.Split('|').Take(16)) }));
+            var sword = _state.InSlot(ArtifactSlots.Weapon)!;
+            Assert.Equal("The Nord Ash-Blade", PlainArtifactNamer.Instance.Name(sword));
+            Assert.Equal(2, sword.Bonuses.Count);
+            Assert.Contains(sword.Bonuses, b => b.Stat == ArtifactWeapons.Stat("sword", "speed") && b.Value == 0.145f);
+            Assert.Contains(sword.Bonuses, b => b.Stat == StatKeys.BattleLoot && b.Value == 0.125f);
+        }
+
+        [Fact]
+        public void FourTrinketsApplyTogetherAndANewPickCanReplaceAnExplicitPosition()
+        {
+            var set = new ContentLoader(ScriptTypeRegistry.CreateDefault(), null)
+                .Load(new[] { new PackSource("LOA", Path.Combine(RepoRoot(), "src", "LOA.Content", "ModuleData", "LOA")) });
+            var service = new ArtifactService(_state, set.ArtifactTypes, set.Artifacts, set.ArtifactNames, _world, _artifactWorld,
+                _modifiers, _prestige, new SeededRandom(17), _clock);
+            var items = Enumerable.Range(0, 5).Select(_ => Grant(service, "loa:charm_common")).ToList();
+            for (var index = 0; index < 4; index++)
+            {
+                Assert.Null(service.Equip(items[index].Id).Replaced);
+                Assert.Same(items[index], service.InSlot(ArtifactSlots.Trinkets[index]));
+            }
+
+            Assert.Equal(ArtifactFailure.InvalidSlot, service.Equip(items[4].Id, ArtifactSlots.Weapon).Failure);
+            Assert.Same(items[2], service.Equip(items[4].Id, ArtifactSlots.ThirdTrinket).Replaced);
+            Assert.Equal(4, _state.Equipped.Count());
+            foreach (var item in _state.Equipped)
+            {
+                Assert.Contains(_modifiers.GetActive(), modifier => modifier.SourceId == ArtifactService.BonusSource(item.Id));
+            }
+
+            Assert.DoesNotContain(_modifiers.GetActive(), modifier => modifier.SourceId == ArtifactService.BonusSource(items[2].Id));
+            var reloaded = new ArtifactState();
+            Assert.Equal(0, reloaded.Load(_state.Save()));
+            Assert.Equal(items[4].Id, reloaded.InSlot(ArtifactSlots.ThirdTrinket)!.Id);
+            Assert.Equal(4, reloaded.Equipped.Count());
+            var old = string.Join("|", ArtifactState.SaveArtifact(items[0]).Split('|').Take(17));
+            Assert.Equal(0, reloaded.Load(new[] { old }));
+            Assert.Equal(items[0].Id, reloaded.InSlot(ArtifactSlots.Trinket)!.Id);
+        }
+
+        [Theory]
+        [InlineData(false, false, "infantry", "sword")]
+        [InlineData(false, true, "archers", "bow")]
+        [InlineData(true, false, "cavalry", "polearm")]
+        [InlineData(true, true, "horse_archers", "sling")]
+        public void CompanyBonusesRequireBothTheTroopClassAndTheWeapon(bool mounted, bool ranged, string group, string family)
+        {
+            _modifiers.Add(new Modifier(TroopWeaponStats.Damage(group, family), 0.15f, ModifierKind.Percent, "test_damage", "Test artifact"));
+            _modifiers.Add(new Modifier(TroopWeaponStats.Ammunition(group), 2f, ModifierKind.Flat, "test_ammo", "Test artifact"));
+            _modifiers.Add(new Modifier(TroopWeaponStats.Ammunition("veterans"), 1f, ModifierKind.Flat, "test_veterans", "Test artifact"));
+            Assert.Equal(1.15f, TroopCombat.DealtFactor(_modifiers, mounted, ranged, 3, weaponFamily: family), 3);
+            Assert.Equal(1f, TroopCombat.DealtFactor(_modifiers, mounted, ranged, 3, weaponFamily: "axe"));
+            Assert.Equal(1f, TroopCombat.DealtFactor(_modifiers, !mounted, ranged, 3, weaponFamily: family));
+            Assert.Equal(1f, TroopCombat.DealtFactor(_modifiers, mounted, ranged, 3));
+            Assert.Equal(2, TroopCombat.ExtraAmmunition(_modifiers, mounted, ranged, 3));
+            Assert.Equal(3, TroopCombat.ExtraAmmunition(_modifiers, mounted, ranged, 4));
+            Assert.Equal(0, TroopCombat.ExtraAmmunition(_modifiers, !mounted, ranged, 3));
         }
 
         [Fact]
@@ -1055,6 +1174,31 @@ namespace LOA.Tests
                 {
                     Assert.True(bonus.Value >= 1f && bonus.Value == (float)Math.Round(bonus.Value), bonus.Value.ToString());
                 }
+            }
+        }
+
+        [Fact]
+        public void ArtifactWeaponSkillLabelsUseBannerlordSkillsAndShowTheirScope()
+        {
+            var labels = new Dictionary<string, string>
+            {
+                ["sword"] = "One Handed or Two Handed with swords",
+                ["dagger"] = "One Handed with daggers",
+                ["axe"] = "One Handed or Two Handed with axes",
+                ["mace"] = "One Handed or Two Handed with maces",
+                ["polearm"] = "Polearm skill",
+                ["bow"] = "Bow skill",
+                ["crossbow"] = "Crossbow skill",
+                ["sling"] = "Throwing with slings",
+                ["javelin"] = "Throwing with javelins",
+                ["throwing_axe"] = "Throwing with axes",
+                ["throwing_knife"] = "Throwing with knives",
+            };
+            foreach (var family in ArtifactWeapons.Families)
+            {
+                var template = CampTexts.StatNameTemplate(ArtifactWeapons.Stat(family, "skill"));
+                Assert.StartsWith("{=loa_", template);
+                Assert.Equal(labels[family], PlainArtifactNamer.Strip(template));
             }
         }
 

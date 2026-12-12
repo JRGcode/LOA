@@ -71,6 +71,8 @@ namespace LOA.Systems.Artifacts
         FullyImproved,
 
         NotEnoughPrestige,
+
+        InvalidSlot,
     }
 
     /// <summary>What an artifact action did.</summary>
@@ -104,7 +106,7 @@ namespace LOA.Systems.Artifacts
 
     /// <summary>
     /// The artifact rules (C12), with no game code. Design: "Troops and rewards", Artifacts. Artifacts are
-    /// granted by content (rewards, loot, events), go in one of nine slots, give their bonuses through the
+    /// granted by content (rewards, loot, events), go in one carried or camp slot, give their bonuses through the
     /// modifier service while equipped and not broken, wear down with use and are repaired in towns for gold.
     /// Famed and illustrious ones add Prestige each day while equipped and not broken.
     /// </summary>
@@ -177,6 +179,10 @@ namespace LOA.Systems.Artifacts
         public ArtifactInstance? Find(string id) => _state.Find(id);
 
         public ArtifactInstance? InSlot(string slot) => _state.InSlot(slot);
+
+        public string EquipDestination(ArtifactInstance artifact) => artifact.Slot == ArtifactSlots.Trinket
+            ? ArtifactSlots.Trinkets.FirstOrDefault(slot => _state.InSlot(slot) == null) ?? ArtifactSlots.Trinket
+            : artifact.Slot;
 
         public string NameOf(ArtifactInstance artifact) => _namer.Name(artifact);
 
@@ -436,9 +442,10 @@ namespace LOA.Systems.Artifacts
                 var common = template.Rarity == ArtifactRarity.Common;
                 var culture = template.Culture ?? (common ? (_artifactWorld as IArtifactLocation)?.LocalCultureId
                     : _world.MainHeroId == null ? null : _world.GetCultureId(_world.MainHeroId));
-                NameParts(culture, common && template.Culture == null, out var adjective, out var word);
+                NameParts(culture, template.Rarity, common && template.Culture == null, out var adjective, out var word, out var quality);
                 artifact.Adjective = adjective;
                 artifact.Word = word;
+                artifact.NameQuality = quality;
             }
 
             artifact.Bonuses.AddRange(template.Bonuses.Count > 0 ? template.Bonuses : Roll(type, template.Rarity));
@@ -447,7 +454,7 @@ namespace LOA.Systems.Artifacts
         }
 
         /// <summary>Puts an artifact in its slot. Whatever was there goes back to storage.</summary>
-        public ArtifactResult Equip(string id)
+        public ArtifactResult Equip(string id, string? position = null)
         {
             var artifact = _state.Find(id);
             if (artifact == null)
@@ -460,12 +467,21 @@ namespace LOA.Systems.Artifacts
                 return ArtifactResult.Fail(ArtifactFailure.AlreadyEquipped, artifact);
             }
 
-            var replaced = _state.InSlot(artifact.Slot);
+            if (position != null && position != artifact.Slot
+                && (artifact.Slot != ArtifactSlots.Trinket || !ArtifactSlots.Trinkets.Contains(position)))
+            {
+                return ArtifactResult.Fail(ArtifactFailure.InvalidSlot, artifact);
+            }
+
+            var destination = position ?? EquipDestination(artifact);
+            var replaced = _state.InSlot(destination);
             if (replaced != null)
             {
                 replaced.Equipped = false;
+                replaced.EquippedTrinketSlot = null;
             }
 
+            artifact.EquippedTrinketSlot = destination == artifact.Slot ? null : destination;
             artifact.Equipped = true;
             Refresh();
             return ArtifactResult.Success(artifact, replaced);
@@ -486,6 +502,7 @@ namespace LOA.Systems.Artifacts
             }
 
             artifact.Equipped = false;
+            artifact.EquippedTrinketSlot = null;
             Refresh();
             return ArtifactResult.Success(artifact);
         }
@@ -795,7 +812,7 @@ namespace LOA.Systems.Artifacts
 
         public static string FameSource(string artifactId) => SourcePrefix + artifactId + ":fame";
 
-        private void NameParts(string? culture, bool regional, out string? adjective, out string? word)
+        private void NameParts(string? culture, ArtifactRarity rarity, bool regional, out string? adjective, out string? word, out string quality)
         {
             var lists = _names?.Entries.Select(e => e.Value).ToList() ?? new List<ArtifactNameList>();
             var cultureLists = lists.Where(l => l.Culture != ArtifactNameList.AnyCulture).ToList();
@@ -814,8 +831,17 @@ namespace LOA.Systems.Artifacts
 
             var adjectives = own.Where(l => l.Adjective != null).Select(l => l.Adjective!).ToList();
             adjective = adjectives.Count == 0 ? null : adjectives[_random.Next(adjectives.Count)];
-            var words = own.Concat(lists.Where(l => l.Culture == ArtifactNameList.AnyCulture)).SelectMany(l => l.Words).Distinct().ToList();
+            var nameLists = own.Concat(lists.Where(l => l.Culture == ArtifactNameList.AnyCulture)).ToList();
+            var words = nameLists.SelectMany(l => l.Words).Distinct().ToList();
             word = words.Count == 0 ? null : words[_random.Next(words.Count)];
+            var qualities = nameLists.SelectMany(l => l.Qualities).Where(q => q.Rarity == rarity).Select(q => q.Text).Distinct().ToList();
+            quality = qualities.Count > 0 ? qualities[_random.Next(qualities.Count)] : rarity switch
+            {
+                ArtifactRarity.Masterwork => "{=loa_artifact_name_quality_masterwork}Masterforged",
+                ArtifactRarity.Famed => "{=loa_artifact_name_quality_famed}Storied",
+                ArtifactRarity.Illustrious => "{=loa_artifact_name_quality_illustrious}Peerless",
+                _ => "{=loa_artifact_name_quality_common}Fine",
+            };
         }
 
         private List<CampModifier> Roll(ArtifactTypeTemplate type, ArtifactRarity rarity)
@@ -825,9 +851,12 @@ namespace LOA.Systems.Artifacts
             var bonuses = new List<CampModifier>();
             for (var i = 0; i < ArtifactRarities.Rolls(rarity) && pool.Count > 0; i++)
             {
-                var index = _random.Next(pool.Count);
-                var roll = pool[index];
-                pool.RemoveAt(index);
+                var matching = i == 0 && type.WeaponFamily is string family
+                    ? pool.Where(candidate => ArtifactWeapons.Matches(family, candidate.Stat)).ToList()
+                    : pool;
+                var choices = matching.Count > 0 ? matching : pool;
+                var roll = choices[_random.Next(choices.Count)];
+                pool.Remove(roll);
                 bonuses.Add(new CampModifier(roll.Stat, RollValue(roll, size, _random.NextFloat()), roll.Kind));
             }
 
@@ -873,6 +902,12 @@ namespace LOA.Systems.Artifacts
             var noun = Strip(artifact.Noun) is { Length: > 0 } n ? n : "Artifact";
             var adjective = Strip(artifact.Adjective);
             var word = Strip(artifact.Word);
+            if (artifact.NameQuality != null)
+            {
+                var title = string.Join(" ", new[] { Strip(artifact.NameQuality), adjective, noun }.Where(part => part.Length > 0));
+                return word.Length > 0 ? $"{title} of the {word}" : title;
+            }
+
             if (adjective.Length > 0 && word.Length > 0)
             {
                 return $"The {adjective} {word}-{noun}";

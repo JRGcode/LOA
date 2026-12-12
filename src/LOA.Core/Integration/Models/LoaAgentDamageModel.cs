@@ -1,6 +1,7 @@
 using System;
 using LOA.Adapters;
 using LOA.Services;
+using LOA.Services.Content;
 using LOA.Services.Modifiers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
@@ -43,7 +44,9 @@ namespace LOA.Integration.Models
                 if (!attackInformation.IsAttackerAgentMount
                     && PlayerTroop(attackInformation.AttackerAgentCharacter, attackInformation.AttackerAgentOrigin, player) is { } attacker)
                 {
-                    damage *= TroopCombat.DealtFactor(LoaServices.Modifiers, attacker.IsMounted, attacker.IsRanged, attacker.Tier, LoaServices.IsPlayerBanditTroop(attacker.StringId, attacker.Occupation == Occupation.Bandit));
+                    var weaponFamily = ArtifactWeaponUsage.Family(attackInformation.AttackerWeapon.CurrentUsageItem?.WeaponClass);
+                    damage *= TroopCombat.DealtFactor(LoaServices.Modifiers, attacker.IsMounted, attacker.IsRanged, attacker.Tier,
+                        LoaServices.IsPlayerBanditTroop(attacker.StringId, attacker.Occupation == Occupation.Bandit), weaponFamily);
                     damage *= CampaignTraitCombat.RegularDamageFactor(attacker, MobileParty.MainParty?.MapEvent);
                 }
                 else if (!attackInformation.IsAttackerAgentMount
@@ -69,6 +72,11 @@ namespace LOA.Integration.Models
                         if (artifactDamage != null)
                         {
                             damage = LoaServices.Modifiers.Calculate(artifactDamage).ApplyTo(damage);
+                        }
+
+                        if (ArtifactWeaponUsage.Family(weaponClass) is string family)
+                        {
+                            damage = LoaServices.Modifiers.Calculate(ArtifactWeapons.Stat(family, "damage")).ApplyTo(damage);
                         }
 
                         if (!collisionData.IsMissile && weaponClass is WeaponClass.OneHandedSword or WeaponClass.TwoHandedSword)

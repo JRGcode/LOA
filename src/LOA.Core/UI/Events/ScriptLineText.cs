@@ -72,7 +72,7 @@ namespace LOA.UI.Events
             switch (kind)
             {
                 case "stat":
-                    return new TextObject(CampTexts.StatNameTemplate(id)).ToString();
+                    return CampTexts.StatName(id);
                 case "skill":
                     return Skills.All.FirstOrDefault(s => string.Equals(s.StringId, id, StringComparison.OrdinalIgnoreCase))?.Name?.ToString() ?? id;
                 case "trait":

@@ -34,6 +34,7 @@ namespace LOA.Services.Content
         public const string TypeElement = "ArtifactType";
         public const string ArtifactElement = "Artifact";
         public const string NamesElement = "ArtifactNames";
+        public const string EquipmentElement = "ArtifactEquipment";
         public const string RollElement = "Roll";
         public const string WordElement = "Word";
 
@@ -43,7 +44,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownStats = new HashSet<string>(StatCatalog.Defaults.Select(s => s.Key), StringComparer.Ordinal);
 
-        private static readonly HashSet<string> TypeAttributes = new HashSet<string>(StringComparer.Ordinal) { "id", "mode", "slot", "name", "noun", "art", "setting", "value", "illustriousDescription", "forgeItems", "randomFinds" };
+        private static readonly HashSet<string> TypeAttributes = new HashSet<string>(StringComparer.Ordinal) { "id", "mode", "slot", "name", "noun", "art", "setting", "value", "illustriousDescription", "forgeItems", "randomFinds", "weapon" };
 
         private static readonly HashSet<string> ArtifactAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -51,6 +52,7 @@ namespace LOA.Services.Content
         };
 
         private static readonly HashSet<string> NamesAttributes = new HashSet<string>(StringComparer.Ordinal) { "id", "mode", "culture", "adjective" };
+        private static readonly HashSet<string> EquipmentAttributes = new HashSet<string>(StringComparer.Ordinal) { "id", "name", "art" };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set)
         {
@@ -83,6 +85,24 @@ namespace LOA.Services.Content
 
                     case ArtifactCommissionDefinitions.ElementName:
                         ArtifactCommissionDefinitions.Load(element, file, line, pack, set);
+                        break;
+
+                    case EquipmentElement:
+                        if (ReadHeader(element, EquipmentElement, EquipmentAttributes, file, line, issues, out _, out _, canMerge: false))
+                        {
+                            var silhouette = ContentArt.Read(element, "artifact equipment silhouette", file, line, issues);
+                            if (silhouette == null && issues.Count == 0)
+                            {
+                                issues.Add(new ContentIssue(file, line, "artifact equipment silhouette needs an art path"));
+                            }
+                            else if (silhouette != null && !issues.Any(issue => !issue.IsWarning))
+                            {
+                                set.ArtifactSilhouetteArt = silhouette;
+                                pack.DefinitionCount++;
+                            }
+                        }
+
+                        set.AddIssues(issues);
                         break;
 
                     default:
@@ -165,6 +185,11 @@ namespace LOA.Services.Content
                     set.Artifacts.Remove(entry.Id);
                     set.AddIssue(new ContentIssue(entry.File, entry.Line, $"artifact \"{entry.Id}\" has no <Modifier> and its type \"{type.Id}\" has no <{RollElement}>, so it would give nothing. It was skipped"));
                 }
+                else if (type.WeaponFamily is string family && entry.Value.Bonuses.Any(b => !ArtifactWeapons.Allows(family, b.Stat)))
+                {
+                    set.Artifacts.Remove(entry.Id);
+                    set.AddIssue(new ContentIssue(entry.File, entry.Line, $"artifact \"{entry.Id}\" has a weapon bonus outside its {family} family, so it was skipped"));
+                }
             }
             // A spawn's loot that names no artifact still spawns; it just drops nothing.
             foreach (var spawn in set.Spawns.Entries)
@@ -234,6 +259,13 @@ namespace LOA.Services.Content
                 return null;
             }
 
+            var weapon = Attr(element, "weapon");
+            if (weapon != null && (slot != ArtifactSlots.Weapon || !ArtifactWeapons.Families.Contains(weapon)))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: weapon=\"{weapon}\" must name a supported family and use the weapon slot"));
+                return null;
+            }
+
             var rolls = new List<ArtifactRoll>();
             var lore = new List<ArtifactLore>();
             foreach (var child in element.Elements())
@@ -265,6 +297,12 @@ namespace LOA.Services.Content
                 var roll = ReadRoll(child, where, file, childLine, issues);
                 if (roll != null)
                 {
+                    if (weapon != null && !ArtifactWeapons.Allows(weapon, roll.Stat))
+                    {
+                        issues.Add(new ContentIssue(file, childLine, $"{where}: {roll.Stat} does not match the {weapon} weapon family"));
+                        continue;
+                    }
+
                     if (rolls.Any(r => r.Stat == roll.Stat))
                     {
                         issues.Add(new ContentIssue(file, childLine, $"{where} rolls {roll.Stat} twice; the second was skipped", isWarning: true));
@@ -295,6 +333,7 @@ namespace LOA.Services.Content
             {
                 ForgeItems = ReadForgeItems(element, where, file, line, issues),
                 RandomFinds = Attr(element, "randomFinds") != "false",
+                WeaponFamily = weapon,
             };
         }
 
@@ -433,9 +472,24 @@ namespace LOA.Services.Content
             }
 
             var words = new List<string>();
+            var qualities = new List<(ArtifactRarity, string)>();
             foreach (var child in element.Elements())
             {
                 var childLine = ScriptParser.LineOf(child);
+                if (child.Name.LocalName == "Quality")
+                {
+                    if (!ArtifactRarities.TryParse(Attr(child, "rarity"), out var rarity) || Attr(child, "text") is not string quality)
+                    {
+                        issues.Add(new ContentIssue(file, childLine, $"{where}: <Quality> needs a valid rarity and text"));
+                    }
+                    else
+                    {
+                        qualities.Add((rarity, quality));
+                    }
+
+                    continue;
+                }
+
                 if (child.Name.LocalName != WordElement)
                 {
                     issues.Add(new ContentIssue(file, childLine, $"{where}: <{child.Name.LocalName}> can't go here. Use <{WordElement} text=\"..\"/>"));
@@ -452,13 +506,16 @@ namespace LOA.Services.Content
                 words.Add(text);
             }
 
-            if (words.Count == 0 && mode != ContentMode.Merge)
+            if (words.Count == 0 && qualities.Count == 0 && mode != ContentMode.Merge)
             {
-                issues.Add(new ContentIssue(file, line, $"{where} needs at least one <{WordElement} text=\"..\"/>"));
+                issues.Add(new ContentIssue(file, line, $"{where} needs at least one <{WordElement}> or <Quality>"));
                 return null;
             }
 
-            return new ArtifactNameList(id, culture, Attr(element, "adjective"), words, file, line);
+            return new ArtifactNameList(id, culture, Attr(element, "adjective"), words, file, line)
+            {
+                Qualities = qualities,
+            };
         }
 
         private static bool TryFloat(string? text, out float value)

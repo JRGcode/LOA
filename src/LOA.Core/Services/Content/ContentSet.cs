@@ -73,6 +73,8 @@ namespace LOA.Services.Content
         /// <summary>&lt;Artifact&gt;s (C12) content and the console can hand out. Artifacts can't be merged.</summary>
         public ContentRegistry<ArtifactTemplate> Artifacts { get; } = new ContentRegistry<ArtifactTemplate>("artifact", null);
 
+        public string? ArtifactSilhouetteArt { get; internal set; }
+
         public ContentRegistry<ArtifactCommissionTemplate> ArtifactCommissions { get; } =
             new ContentRegistry<ArtifactCommissionTemplate>("artifact commission", null);
 

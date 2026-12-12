@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using LOA.Services.Content;
 
 namespace LOA.Services.Modifiers
@@ -6,6 +7,10 @@ namespace LOA.Services.Modifiers
     /// <summary>The stat keys modifiers can target. New keys are added as their consumers are built.</summary>
     public static class StatKeys
     {
+        public const string ArtifactHeadArmour = "artifact_head_armour";
+        public const string ArtifactBodyArmour = "artifact_body_armour";
+        public const string ArtifactArmArmour = "artifact_arm_armour";
+        public const string ArtifactLegArmour = "artifact_leg_armour";
         /// <summary>Stats where a rise is bad for the player, such as costs and losses (C15), so tooltips colour them red.</summary>
         public static bool LowerIsBetter(string stat)
         {
@@ -326,12 +331,14 @@ namespace LOA.Services.Modifiers
         public static IEnumerable<string> TroopClassKeys(TroopStat family, bool mounted, bool ranged, int tier)
         {
             var keys = KeysOf(family);
-            yield return mounted && ranged ? keys[3] : mounted ? keys[2] : ranged ? keys[1] : keys[0];
+            yield return keys[TroopClassIndex(mounted, ranged)];
             if (tier >= VeteranTier)
             {
                 yield return keys[4];
             }
         }
+
+        internal static int TroopClassIndex(bool mounted, bool ranged) => mounted ? (ranged ? 3 : 2) : (ranged ? 1 : 0);
 
         // Infantry, archers, cavalry, horse archers, veterans.
         private static string[] KeysOf(TroopStat family) => family switch
@@ -528,6 +535,10 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.SwingDamagePolearm, 0.50f),
             new StatDefinition(StatKeys.ThrustDamagePolearm, 0.50f),
             new StatDefinition(StatKeys.CavalryMountSpeed, 0.25f),
-        };
+            new StatDefinition(StatKeys.ArtifactHeadArmour, null),
+            new StatDefinition(StatKeys.ArtifactBodyArmour, null),
+            new StatDefinition(StatKeys.ArtifactArmArmour, null),
+            new StatDefinition(StatKeys.ArtifactLegArmour, null),
+        }.Concat(ArtifactWeapons.Definitions()).Concat(TroopWeaponStats.Definitions()).ToArray();
     }
 }

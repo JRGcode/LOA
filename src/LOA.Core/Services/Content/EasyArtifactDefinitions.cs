@@ -40,8 +40,13 @@ namespace LOA.Services.Content
         {
             ["helmet"] = "loa:helm",
             ["helm"] = "loa:helm",
+            ["head"] = "loa:helm",
             ["armour"] = "loa:armour",
             ["armor"] = "loa:armour",
+            ["torso"] = "loa:armour",
+            ["shoulders"] = "loa:shoulder_mantle",
+            ["arms"] = "loa:arm_guards",
+            ["legs"] = "loa:leg_guards",
             ["weapon"] = "loa:blade",
             ["regalia"] = "loa:circlet",
             ["trinket"] = "loa:charm",

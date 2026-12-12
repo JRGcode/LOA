@@ -1,6 +1,7 @@
 using System;
 using LOA.Adapters;
 using LOA.Services;
+using LOA.Services.Content;
 using LOA.Services.Modifiers;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
@@ -93,6 +94,11 @@ namespace LOA.Integration.Models
         // use the primary weapon's current usage and adjust the respective driven properties after the base updates them.
         private static void ApplyPersonalStats(Agent agent, AgentDrivenProperties properties)
         {
+            properties.ArmorHead = PersonalStat(StatKeys.ArtifactHeadArmour, properties.ArmorHead);
+            properties.ArmorTorso = PersonalStat(StatKeys.ArtifactBodyArmour, properties.ArmorTorso);
+            properties.ArmorArms = PersonalStat(StatKeys.ArtifactArmArmour, properties.ArmorArms);
+            properties.ArmorLegs = PersonalStat(StatKeys.ArtifactLegArmour, properties.ArmorLegs);
+
             if (!agent.HasMount)
             {
                 properties.MaxSpeedMultiplier = PersonalStat(StatKeys.PersonalFootSpeed, properties.MaxSpeedMultiplier);
@@ -100,7 +106,8 @@ namespace LOA.Integration.Models
             }
 
             var index = agent.GetPrimaryWieldedItemIndex();
-            var skill = index == EquipmentIndex.None ? null : agent.Equipment[index].CurrentUsageItem?.RelevantSkill?.StringId;
+            var weapon = index == EquipmentIndex.None ? null : agent.Equipment[index].CurrentUsageItem;
+            var skill = weapon?.RelevantSkill?.StringId;
             var speed = StatKeys.WeaponSpeedOf(skill);
             if (speed == null)
             {
@@ -108,6 +115,11 @@ namespace LOA.Integration.Models
             }
 
             var factor = PersonalStat(speed, 1f);
+            if (ArtifactWeaponUsage.Family(weapon?.WeaponClass) is string family)
+            {
+                factor = PersonalStat(ArtifactWeapons.Stat(family, "speed"), factor);
+                properties.WeaponInaccuracy *= 2f - PersonalStat(ArtifactWeapons.Stat(family, "accuracy"), 1f);
+            }
             if (skill == "Crossbow")
             {
                 properties.ReloadSpeed *= factor;
@@ -148,7 +160,28 @@ namespace LOA.Integration.Models
             }
         }
 
-        public override void InitializeMissionEquipment(Agent agent) => BaseModel.InitializeMissionEquipment(agent);
+        public override void InitializeMissionEquipment(Agent agent)
+        {
+            BaseModel.InitializeMissionEquipment(agent);
+            if (!LoaServices.IsReady)
+            {
+                return;
+            }
+
+            try
+            {
+                if (agent.IsHuman && agent.Character is CharacterObject { IsHero: false } troop
+                    && agent.Origin?.BattleCombatant is PartyBase party && party == PartyBase.MainParty)
+                {
+                    var extra = TroopCombat.ExtraAmmunition(LoaServices.Modifiers, troop.IsMounted, troop.IsRanged, troop.Tier);
+                    CampaignTroopAmmunition.Add(agent, extra);
+                }
+            }
+            catch (Exception ex)
+            {
+                LogOnce("Failed to add LOA's ammunition to a troop", ex);
+            }
+        }
 
         public override void InitializeAgentStatsAfterDeploymentFinished(Agent agent) => BaseModel.InitializeAgentStatsAfterDeploymentFinished(agent);
 

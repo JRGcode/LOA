@@ -30,6 +30,20 @@ namespace LOA.Systems.Artifacts
 
             var adjective = Part(artifact.Adjective);
             var word = Part(artifact.Word);
+            if (artifact.NameQuality != null)
+            {
+                var quality = Part(artifact.NameQuality);
+                var format = (adjective.Length > 0, word.Length > 0) switch
+                {
+                    (true, true) => "{=loa_artifact_modular_full}{QUALITY} {ADJECTIVE} {NOUN} of the {WORD}",
+                    (true, false) => "{=loa_artifact_modular_culture}{QUALITY} {ADJECTIVE} {NOUN}",
+                    (false, true) => "{=loa_artifact_modular_dedication}{QUALITY} {NOUN} of the {WORD}",
+                    _ => "{=loa_artifact_modular_plain}{QUALITY} {NOUN}",
+                };
+                return new TextObject(format).SetTextVariable("QUALITY", quality).SetTextVariable("ADJECTIVE", adjective)
+                    .SetTextVariable("NOUN", noun).SetTextVariable("WORD", word).ToString();
+            }
+
             TextObject text;
             if (adjective.Length > 0 && word.Length > 0)
             {
@@ -93,9 +107,15 @@ namespace LOA.Systems.Artifacts
             switch (slot)
             {
                 case ArtifactSlots.Helmet:
-                    return new TextObject("{=loa_artifact_slot_helmet}Helmet").ToString();
+                    return new TextObject("{=loa_artifact_slot_head}Head").ToString();
                 case ArtifactSlots.Armour:
-                    return new TextObject("{=loa_artifact_slot_armour}Armour").ToString();
+                    return new TextObject("{=loa_artifact_slot_torso}Torso").ToString();
+                case ArtifactSlots.Shoulders:
+                    return new TextObject("{=loa_artifact_slot_shoulders}Shoulders").ToString();
+                case ArtifactSlots.Arms:
+                    return new TextObject("{=loa_artifact_slot_arms}Arms").ToString();
+                case ArtifactSlots.Legs:
+                    return new TextObject("{=loa_artifact_slot_legs}Legs").ToString();
                 case ArtifactSlots.Weapon:
                     return new TextObject("{=loa_artifact_slot_weapon}Weapon").ToString();
                 case ArtifactSlots.Regalia:
@@ -113,6 +133,13 @@ namespace LOA.Systems.Artifacts
                 default:
                     return slot;
             }
+        }
+
+        public static string PositionName(string slot)
+        {
+            var index = ArtifactSlots.Trinkets.ToList().IndexOf(slot);
+            return index < 0 ? SlotName(slot) : new TextObject("{=loa_artifact_trinket_position}Trinket {NUMBER}")
+                .SetTextVariable("NUMBER", index + 1).ToString();
         }
 
         /// <summary>A template's name for rewards and lists: its fixed name, or "a masterwork helm".</summary>
@@ -243,7 +270,7 @@ namespace LOA.Systems.Artifacts
 
         public static TextObject Equipped(ArtifactInstance artifact, ArtifactInstance? replaced, ArtifactService service)
         {
-            var slot = SlotName(artifact.Slot).ToLower(CultureInfo.CurrentCulture);
+            var slot = PositionName(artifact.EquippedSlot).ToLower(CultureInfo.CurrentCulture);
             return replaced == null
                 ? new TextObject("{=loa_artifact_equipped}{NAME} is now in your {SLOT} slot.")
                     .SetTextVariable("NAME", service.NameOf(artifact)).SetTextVariable("SLOT", slot)
@@ -278,6 +305,8 @@ namespace LOA.Systems.Artifacts
                     return new TextObject("{=loa_artifact_fail_content}That artifact's content is broken. The LOA log says why.");
                 case ArtifactFailure.AlreadyEquipped:
                     return new TextObject("{=loa_artifact_fail_equipped}That artifact is already equipped.");
+                case ArtifactFailure.InvalidSlot:
+                    return new TextObject("{=loa_artifact_fail_slot}That artifact does not fit this slot.");
                 case ArtifactFailure.NotEquipped:
                     return new TextObject("{=loa_artifact_fail_not_equipped}That artifact isn't equipped.");
                 case ArtifactFailure.NotDamaged:

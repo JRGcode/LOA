@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace LOA.Services.Modifiers
 {
@@ -17,12 +18,20 @@ namespace LOA.Services.Modifiers
         public const float MinTaken = 0.25f;
 
         /// <summary>The stats behind a troop's damage dealt: troop_damage, then its kind's and veterans' stats.</summary>
-        public static IEnumerable<string> DealtKeys(bool mounted, bool ranged, int tier)
+        public static IEnumerable<string> DealtKeys(bool mounted, bool ranged, int tier, string? weaponFamily = null)
         {
             yield return StatKeys.TroopDamage;
             foreach (var key in StatKeys.TroopClassKeys(TroopStat.Damage, mounted, ranged, tier))
             {
                 yield return key;
+            }
+
+            if (weaponFamily != null)
+            {
+                foreach (var group in TroopWeaponStats.GroupsOf(mounted, ranged, tier))
+                {
+                    yield return TroopWeaponStats.Damage(group, weaponFamily);
+                }
             }
         }
 
@@ -37,9 +46,16 @@ namespace LOA.Services.Modifiers
         }
 
         /// <summary>What the troop's damage is multiplied by: 1 plus the summed percent, between 0 and <see cref="MaxDealt"/>.</summary>
-        public static float DealtFactor(ModifierService modifiers, bool mounted, bool ranged, int tier, bool bandit = false) =>
-            Clamp(1f + Sum(modifiers, DealtKeys(mounted, ranged, tier))
+        public static float DealtFactor(ModifierService modifiers, bool mounted, bool ranged, int tier, bool bandit = false, string? weaponFamily = null) =>
+            Clamp(1f + Sum(modifiers, DealtKeys(mounted, ranged, tier, weaponFamily))
                 + (bandit ? modifiers.Calculate(StatKeys.BanditDamage).PercentTotal : 0f), 0f, MaxDealt);
+
+        public static int ExtraAmmunition(ModifierService modifiers, bool mounted, bool ranged, int tier)
+        {
+            var extra = TroopWeaponStats.GroupsOf(mounted, ranged, tier)
+                .Sum(group => modifiers.Calculate(TroopWeaponStats.Ammunition(group)).FlatTotal);
+            return (int)Math.Round(Clamp(extra, 0, short.MaxValue));
+        }
 
         /// <summary>What damage to the troop is multiplied by: 1 plus the summed percent, between <see cref="MinTaken"/> and 2.</summary>
         public static float TakenFactor(ModifierService modifiers, bool mounted, bool ranged, int tier, bool bandit = false) =>

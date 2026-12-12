@@ -43,6 +43,14 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string ArtifactsTabArt => CampArt.TabArtifacts;
         [DataSourceProperty] public string ArtifactsHeaderText => new TextObject("{=loa_camp_screen_artifacts_header}Artifacts").ToString();
         [DataSourceProperty] public string PersonalSlotsText => new TextObject("{=loa_camp_screen_artifacts_personal}Carried").ToString();
+        [DataSourceProperty] public string ArtifactSilhouetteArt
+        {
+            get
+            {
+                var path = LoaServices.Content?.ArtifactSilhouetteArt;
+                return path != null && LoaArtCache.Exists(path) ? path : "LOA/LoaArt/artifact/equipment_silhouette";
+            }
+        }
         [DataSourceProperty] public string CampSlotsText => new TextObject("{=loa_camp_screen_artifacts_camp}In camp").ToString();
         [DataSourceProperty] public string OwnedHeaderText => new TextObject("{=loa_camp_screen_artifacts_owned}Every artifact you own").ToString();
         [DataSourceProperty] public string NoArtifactsText => new TextObject("{=loa_camp_screen_artifacts_none}You own no artifacts yet. Rewards, contracts and the loot of bandit camps can give them.").ToString();
@@ -97,6 +105,16 @@ namespace LOA.UI.Camp
             Refresh();
         }
 
+        internal void EquipArtifact(string id, string? position = null)
+        {
+            ActPersonal(() =>
+            {
+                var service = LoaServices.Artifacts;
+                var result = service.Equip(id, position);
+                CampMenu.Message(result.Ok ? ArtifactTexts.Equipped(result.Artifact!, result.Replaced, service) : ArtifactTexts.Failure(result.Failure));
+            });
+        }
+
         internal void CloseArtifact()
         {
             _selectedArtifact = null;
@@ -140,18 +158,19 @@ namespace LOA.UI.Camp
             }
 
             ArtifactsText = text;
+            OnPropertyChanged(nameof(ArtifactSilhouetteArt));
 
             var personal = new MBBindingList<CampArtifactSlotVM>();
-            foreach (var slot in ArtifactSlots.Personal)
+            foreach (var slot in ArtifactSlots.CarriedPositions)
             {
-                personal.Add(new CampArtifactSlotVM(this, slot, service, _selectedArtifact));
+                personal.Add(new CampArtifactSlotVM(this, slot, service, _selectedArtifact, blocked == null));
             }
 
             PersonalSlots = personal;
             var camp = new MBBindingList<CampArtifactSlotVM>();
             foreach (var slot in ArtifactSlots.Camp)
             {
-                camp.Add(new CampArtifactSlotVM(this, slot, service, _selectedArtifact));
+                camp.Add(new CampArtifactSlotVM(this, slot, service, _selectedArtifact, blocked == null));
             }
 
             CampSlots = camp;
@@ -271,13 +290,37 @@ namespace LOA.UI.Camp
     {
         private readonly CampScreenVM _screen;
         private readonly string? _artifactId;
+        private readonly string _slot;
+        private readonly string? _selectedToEquip;
 
-        internal CampArtifactSlotVM(CampScreenVM screen, string slot, ArtifactService service, string? selectedId)
+        internal CampArtifactSlotVM(CampScreenVM screen, string slot, ArtifactService service, string? selectedId, bool canChangeEquipment)
         {
             _screen = screen;
-            SlotText = ArtifactTexts.SlotName(slot);
+            _slot = slot;
+            SlotText = ArtifactTexts.PositionName(slot);
+            (SlotX, SlotY) = slot switch
+            {
+                ArtifactSlots.Helmet => (208, 32),
+                ArtifactSlots.Shoulders => (106, 112),
+                ArtifactSlots.Armour => (208, 122),
+                ArtifactSlots.Regalia => (310, 112),
+                ArtifactSlots.Weapon => (54, 201),
+                ArtifactSlots.Arms => (362, 201),
+                ArtifactSlots.Legs => (208, 248),
+                ArtifactSlots.Trinket => (42, 342),
+                ArtifactSlots.SecondTrinket => (153, 342),
+                ArtifactSlots.ThirdTrinket => (265, 342),
+                ArtifactSlots.FourthTrinket => (376, 342),
+                _ => (0, 0),
+            };
             var artifact = service.InSlot(slot);
             _artifactId = artifact?.Id;
+            var selected = selectedId == null ? null : service.Find(selectedId);
+            if (selected is { Equipped: false } && service.Enabled && canChangeEquipment
+                && (selected.Slot == slot || selected.Slot == ArtifactSlots.Trinket && ArtifactSlots.Trinkets.Contains(slot)))
+            {
+                _selectedToEquip = selected.Id;
+            }
             HasArtifact = artifact != null;
             IsEmpty = artifact == null;
             IsSelected = artifact != null && artifact.Id == selectedId;
@@ -304,8 +347,19 @@ namespace LOA.UI.Camp
                 RingArt = CampArt.RingOf(artifact, service, Art);
                 ItemHint = Hint(CampArtifactVM.Summary(artifact, service));
             }
+
+            if (CanEquipSelected)
+            {
+                var action = artifact == null
+                    ? new TextObject("{=loa_artifact_slot_equip_selected}Equip {NAME} here.")
+                    : new TextObject("{=loa_artifact_slot_swap_selected}Equip {NAME} here and store {OLD}.").SetTextVariable("OLD", service.NameOf(artifact));
+                ItemHint = Hint(action.SetTextVariable("NAME", service.NameOf(selected!)).ToString());
+            }
         }
 
+        [DataSourceProperty] public float SlotX { get; }
+        [DataSourceProperty] public float SlotY { get; }
+        [DataSourceProperty] public bool CanEquipSelected => _selectedToEquip != null;
         [DataSourceProperty] public string SlotText { get; }
         [DataSourceProperty] public string NameText { get; }
         [DataSourceProperty] public string DurabilityText { get; }
@@ -324,7 +378,11 @@ namespace LOA.UI.Camp
 
         public void ExecuteSelect()
         {
-            if (_artifactId != null)
+            if (_selectedToEquip != null)
+            {
+                _screen.EquipArtifact(_selectedToEquip, _slot);
+            }
+            else if (_artifactId != null)
             {
                 _screen.SelectArtifact(_artifactId);
             }
@@ -380,7 +438,8 @@ namespace LOA.UI.Camp
         internal static string Info(ArtifactInstance artifact) =>
             new TextObject("{=loa_camp_screen_artifact_info}{RARITY} {SLOT}")
                 .SetTextVariable("RARITY", ArtifactTexts.RarityName(artifact.Rarity))
-                .SetTextVariable("SLOT", ArtifactTexts.SlotName(artifact.Slot).ToLower(CultureInfo.CurrentCulture)).ToString();
+                .SetTextVariable("SLOT", (artifact.Equipped ? ArtifactTexts.PositionName(artifact.EquippedSlot) : ArtifactTexts.SlotName(artifact.Slot))
+                    .ToLower(CultureInfo.CurrentCulture)).ToString();
 
         /// <summary>The hover text: name, rarity and slot, bonuses and durability.</summary>
         internal static string Summary(ArtifactInstance artifact, ArtifactService service)
@@ -436,8 +495,9 @@ namespace LOA.UI.Camp
                     .SetTextVariable("PRESTIGE", fame.ToString("0.##", CultureInfo.InvariantCulture)).ToString()
                 : string.Empty;
 
-            var replaced = service.InSlot(artifact.Slot);
-            var slot = ArtifactTexts.SlotName(artifact.Slot).ToLower(CultureInfo.CurrentCulture);
+            var destination = service.EquipDestination(artifact);
+            var replaced = service.InSlot(destination);
+            var slot = ArtifactTexts.PositionName(destination).ToLower(CultureInfo.CurrentCulture);
             ShowEquip = !artifact.Equipped;
             CanEquip = ShowEquip && blocked == null && service.Enabled;
             EquipText = new TextObject("{=loa_camp_screen_artifact_equip}Equip").ToString();
@@ -550,16 +610,7 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string HistoryText { get; }
         [DataSourceProperty] public HintViewModel CloseHint => Hint(new TextObject("{=loa_camp_screen_close}Close").ToString());
 
-        public void ExecuteEquip()
-        {
-            var id = _id;
-            _screen.ActPersonal(() =>
-            {
-                var service = LoaServices.Artifacts;
-                var result = service.Equip(id);
-                CampMenu.Message(result.Ok ? ArtifactTexts.Equipped(result.Artifact!, result.Replaced, service) : ArtifactTexts.Failure(result.Failure));
-            });
-        }
+        public void ExecuteEquip() => _screen.EquipArtifact(_id);
 
         public void ExecuteUnequip()
         {

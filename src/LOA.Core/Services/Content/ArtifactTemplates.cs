@@ -21,21 +21,32 @@ namespace LOA.Services.Content
         Illustrious,
     }
 
-    /// <summary>The slots artifacts go in: five on the adventurer and four in the camp. Design: "Troops and rewards", Artifacts.</summary>
+    /// <summary>The slots artifacts go in. Helmet and armour retain their original serialized keys.</summary>
     public static class ArtifactSlots
     {
         public const string Helmet = "helmet";
         public const string Armour = "armour";
+        public const string Shoulders = "shoulders";
+        public const string Arms = "arms";
+        public const string Legs = "legs";
         public const string Weapon = "weapon";
         public const string Regalia = "regalia";
         public const string Trinket = "trinket";
+        public const string SecondTrinket = "trinket_2";
+        public const string ThirdTrinket = "trinket_3";
+        public const string FourthTrinket = "trinket_4";
         public const string Banner = "banner";
         public const string WarTable = "war_table";
         public const string Reliquary = "reliquary";
         public const string TrophyRack = "trophy_rack";
 
         /// <summary>The adventurer's own slots, in the order the camp screen shows them.</summary>
-        public static IReadOnlyList<string> Personal { get; } = new[] { Helmet, Armour, Weapon, Regalia, Trinket };
+        public static IReadOnlyList<string> Personal { get; } = new[] { Helmet, Shoulders, Armour, Arms, Legs, Weapon, Regalia, Trinket };
+
+        public static IReadOnlyList<string> Trinkets { get; } = new[] { Trinket, SecondTrinket, ThirdTrinket, FourthTrinket };
+
+        public static IReadOnlyList<string> CarriedPositions { get; } =
+            Personal.Where(slot => slot != Trinket).Concat(Trinkets).ToList();
 
         /// <summary>The camp's slots, in the order the camp screen shows them.</summary>
         public static IReadOnlyList<string> Camp { get; } = new[] { Banner, WarTable, Reliquary, TrophyRack };
@@ -212,6 +223,8 @@ namespace LOA.Services.Content
         /// </summary>
         public bool RandomFinds { get; internal init; } = true;
 
+        public string? WeaponFamily { get; internal init; }
+
         public string Id { get; }
 
         /// <summary>One of <see cref="ArtifactSlots.All"/>.</summary>
@@ -220,7 +233,7 @@ namespace LOA.Services.Content
         /// <summary>"{=..}War banner": what the type is called in lists.</summary>
         public string? Name { get; }
 
-        /// <summary>"{=..}Banner": the last word of a generated name.</summary>
+        /// <summary>The item noun in a generated name, such as "{=..}Banner".</summary>
         public string? Noun { get; }
 
         /// <summary>Its icon, a PNG path under the Modules folder without .png, or null for the slot's.</summary>
@@ -314,7 +327,7 @@ namespace LOA.Services.Content
         public int Line { get; }
     }
 
-    /// <summary>Words generated names are made from for one culture: "The {ADJECTIVE} {WORD}-{NOUN}".</summary>
+    /// <summary>Culture adjectives, dedication words and quality prefixes for generated artifact names.</summary>
     public sealed class ArtifactNameList
     {
         /// <summary>The culture value for words any culture's names can use.</summary>
@@ -340,6 +353,9 @@ namespace LOA.Services.Content
 
         public IReadOnlyList<string> Words { get; }
 
+        internal IReadOnlyList<(ArtifactRarity Rarity, string Text)> Qualities { get; init; } =
+            Array.Empty<(ArtifactRarity, string)>();
+
         public string File { get; }
 
         public int Line { get; }
@@ -347,6 +363,9 @@ namespace LOA.Services.Content
         /// <summary>Merge adds the second list's words; the first keeps its culture and adjective.</summary>
         public static ArtifactNameList Merge(ArtifactNameList existing, ArtifactNameList added) =>
             new ArtifactNameList(existing.Id, existing.Culture, existing.Adjective ?? added.Adjective,
-                existing.Words.Concat(added.Words).Distinct().ToList(), existing.File, existing.Line);
+                existing.Words.Concat(added.Words).Distinct().ToList(), existing.File, existing.Line)
+            {
+                Qualities = existing.Qualities.Concat(added.Qualities).Distinct().ToList(),
+            };
     }
 }

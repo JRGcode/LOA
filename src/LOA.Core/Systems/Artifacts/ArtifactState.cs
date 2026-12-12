@@ -68,17 +68,24 @@ namespace LOA.Systems.Artifacts
         /// <summary>The slot it goes in, from its type when it was made.</summary>
         public string Slot { get; }
 
+        public string EquippedSlot => EquippedTrinketSlot ?? Slot;
+
+        internal string? EquippedTrinketSlot { get; set; }
+
         /// <summary>A unique artifact's fixed name, with its text id.</summary>
         public string? FixedName { get; set; }
 
         /// <summary>A generated name's culture word, such as "{=..}Battanian", or null.</summary>
         public string? Adjective { get; set; }
 
-        /// <summary>A generated name's middle word, such as "{=..}Wolf", or null.</summary>
+        /// <summary>A generated name's dedication word, such as "{=..}Wolf", or null.</summary>
         public string? Word { get; set; }
 
-        /// <summary>A generated name's last word, from its type, such as "{=..}Helm".</summary>
+        /// <summary>A generated name's item noun, from its type, such as "{=..}Helm".</summary>
         public string? Noun { get; set; }
+
+        /// <summary>The first part of a modular name. Legacy generated artifacts have no quality prefix.</summary>
+        public string? NameQuality { get; set; }
 
         public List<CampModifier> Bonuses { get; } = new List<CampModifier>();
 
@@ -141,7 +148,7 @@ namespace LOA.Systems.Artifacts
         public ArtifactInstance? Find(string id) => _artifacts.FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.OrdinalIgnoreCase));
 
         /// <summary>The artifact in a slot, or null.</summary>
-        public ArtifactInstance? InSlot(string slot) => _artifacts.FirstOrDefault(a => a.Equipped && a.Slot == slot);
+        public ArtifactInstance? InSlot(string slot) => _artifacts.FirstOrDefault(a => a.Equipped && a.EquippedSlot == slot);
 
         public string NewId() => "artifact_" + (_next++).ToString(CultureInfo.InvariantCulture);
 
@@ -176,7 +183,8 @@ namespace LOA.Systems.Artifacts
             return string.Join(Separator.ToString(), "A", Escape(a.Id), Escape(a.TemplateId), ArtifactRarities.Name(a.Rarity), Escape(a.TypeId), Escape(a.Slot),
                 Escape(a.FixedName), Escape(a.Adjective), Escape(a.Word), Escape(a.Noun),
                 a.PreciseDurability.ToString("R", CultureInfo.InvariantCulture), a.Equipped ? "1" : "0", a.DayGained.ToString("R", CultureInfo.InvariantCulture),
-                Escape(bonuses), Escape(history), a.Improvements.ToString(CultureInfo.InvariantCulture));
+                Escape(bonuses), Escape(history), a.Improvements.ToString(CultureInfo.InvariantCulture), Escape(a.NameQuality),
+                Escape(a.EquippedTrinketSlot));
         }
 
         /// <summary>Puts saved artifacts back. A missing list (an old save) is no artifacts. Returns lines skipped.</summary>
@@ -201,12 +209,28 @@ namespace LOA.Systems.Artifacts
                         continue;
                     }
 
-                    var artifact = new ArtifactInstance(Unescape(p[1])!, Unescape(p[2])!, rarity, Unescape(p[4])!, Unescape(p[5])!)
+                    var template = Unescape(p[2])!;
+                    var savedType = Unescape(p[4])!;
+                    var slot = Unescape(p[5])!;
+                    var type = (template, savedType) switch
+                    {
+                        ("loa:varek_axe", "loa:blade") => "loa:axe",
+                        ("loa:steppe_bow", "loa:blade") => "loa:bow",
+                        ("loa:wolfskin_mantle", "loa:armour") => "loa:shoulder_mantle",
+                        _ => savedType,
+                    };
+                    if (type == "loa:shoulder_mantle" && savedType == "loa:armour")
+                    {
+                        slot = ArtifactSlots.Shoulders;
+                    }
+
+                    var artifact = new ArtifactInstance(Unescape(p[1])!, template, rarity, type, slot)
                     {
                         FixedName = Unescape(p[6]),
                         Adjective = Unescape(p[7]),
                         Word = Unescape(p[8]),
                         Noun = Unescape(p[9]),
+                        NameQuality = p.Length > 16 ? Unescape(p[16]) : null,
                         PreciseDurability = Double(p[10]),
                         Equipped = p[11] == "1",
                         DayGained = Double(p[12]),
@@ -221,6 +245,11 @@ namespace LOA.Systems.Artifacts
                         {
                             artifact.Bonuses.Add(new CampModifier(Unescape(b[0])!, Float(b[1]), b[2] == "flat" ? ModifierKind.Flat : ModifierKind.Percent));
                         }
+                    }
+
+                    if (p.Length < 17 && savedType == "loa:blade")
+                    {
+                        MigrateBladeBonuses(artifact);
                     }
 
                     foreach (var item in Items(Unescape(p[14])))
@@ -238,10 +267,17 @@ namespace LOA.Systems.Artifacts
                         continue;
                     }
 
-                    // Two equipped in one slot (a hand-edited save): the later one goes back to storage.
-                    if (artifact.Equipped && InSlot(artifact.Slot) != null)
+                    if (artifact.Equipped && slot == ArtifactSlots.Trinket && p.Length > 17
+                        && Unescape(p[17]) is string position && ArtifactSlots.Trinkets.Contains(position))
+                    {
+                        artifact.EquippedTrinketSlot = position;
+                    }
+
+                    // A legacy trinket with no position occupies the first trinket slot.
+                    if (artifact.Equipped && InSlot(artifact.EquippedSlot) != null)
                     {
                         artifact.Equipped = false;
+                        artifact.EquippedTrinketSlot = null;
                     }
 
                     _artifacts.Add(artifact);
@@ -267,6 +303,30 @@ namespace LOA.Systems.Artifacts
             }
 
             return skipped;
+        }
+
+        private static void MigrateBladeBonuses(ArtifactInstance artifact)
+        {
+            var family = artifact.TypeId == "loa:axe" ? "axe" : artifact.TypeId == "loa:bow" ? "bow" : "sword";
+            var bonuses = artifact.Bonuses.Select(b =>
+                {
+                    var effect = ArtifactWeapons.LegacyEffect(b.Stat);
+                    // Legacy melee blades could roll ranged accuracy. Give them a handling bonus instead.
+                    if (effect == "accuracy" && family != "bow")
+                    {
+                        effect = "speed";
+                    }
+                    if (b.Stat == StatKeys.PersonalSneakDamage || b.Stat == StatKeys.PersonalRangedDamage)
+                    {
+                        effect = "damage";
+                    }
+                    return effect == null ? b : new CampModifier(ArtifactWeapons.Stat(family, effect), b.Value, b.Kind);
+                })
+                .GroupBy(b => b.Stat)
+                .Select(group => group.OrderByDescending(b => Math.Abs(b.Value)).First())
+                .ToList();
+            artifact.Bonuses.Clear();
+            artifact.Bonuses.AddRange(bonuses);
         }
 
         private static IEnumerable<string> Items(string? text) =>

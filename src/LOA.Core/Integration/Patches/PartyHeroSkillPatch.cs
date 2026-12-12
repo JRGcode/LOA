@@ -1,6 +1,8 @@
 using System;
 using HarmonyLib;
+using LOA.Adapters;
 using LOA.Services;
+using LOA.Services.Content;
 using LOA.Services.Modifiers;
 using SandBox.GameComponents;
 using TaleWorlds.CampaignSystem;
@@ -42,9 +44,19 @@ namespace LOA.Integration.Patches
 
             try
             {
-                if (agent.Character is CharacterObject { IsHero: true } && agent.Origin?.BattleCombatant is PartyBase party && party == PartyBase.MainParty)
+                if (agent.Character is CharacterObject { IsHero: true } character && agent.Origin?.BattleCombatant is PartyBase party && party == PartyBase.MainParty)
                 {
                     __result = PartyCombat.HeroSkill(LoaServices.Modifiers, skill.StringId, __result);
+                    if (character.HeroObject == Hero.MainHero)
+                    {
+                        var index = agent.GetPrimaryWieldedItemIndex();
+                        var weapon = index == EquipmentIndex.None ? null : agent.Equipment[index].CurrentUsageItem;
+                        if (weapon?.RelevantSkill == skill && ArtifactWeaponUsage.Family(weapon.WeaponClass) is string family)
+                        {
+                            var adjusted = LoaServices.Modifiers.Calculate(ArtifactWeapons.Stat(family, "skill")).ApplyTo(__result);
+                            __result = Math.Max(0, (int)Math.Round(adjusted));
+                        }
+                    }
                 }
             }
             catch (Exception ex)
