@@ -266,7 +266,7 @@ A dilemma is an event: a pop-up with art, a title, some text and options to choo
 | `category` | Events in a category share its cooldown, so the player doesn't get three roadside events in a row. |
 | `title`, `text`, `art` | What the window shows. `art` is a path without `.png`. |
 | `actor` | A scope (see below) whose character stands in the picture beside the player. |
-| `figures` | `auto` (the default), `player` or `none`. With `auto`, the player and actor stand in front of the picture only when it is the default art or the event has an actor. `player` always shows the player's character, and the actor beside them if there is one; draw the art with the left third quiet for them. `none` shows no one. |
+| `figures` | No longer changes anything: the player's character always stands in front of the picture, with the actor beside them if there is one. Draw art with the left third quiet. `auto`, `player` and `none` still load. A lineup of heroes replaces the figures. |
 
 LOA never fires an event during a battle, a siege or while the player is a prisoner. `<ShowIf>` adds your own conditions: all of them must pass.
 

@@ -168,3 +168,7 @@ dotnet build -c Release -p:DeployToGame=true
 This writes the `LOA` and `LOA_CharacterCreator` modules into the game's `Modules` folder.
 
 Contributors and coding agents: see [AGENTS.md](AGENTS.md) for the rules, repo layout and workflow.
+
+## Credits
+
+Some pictures are screenshots by members of the Mount & Blade community. See [CREDITS.md](CREDITS.md).

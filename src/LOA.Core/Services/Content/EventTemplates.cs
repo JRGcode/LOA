@@ -338,9 +338,8 @@ namespace LOA.Services.Content
     }
 
     /// <summary>
-    /// Batch 6: when the 3D figures stand in front of an event's art, from figures="..." on the event. Auto keeps the
-    /// first rule: in front of the placeholder art, or of any art when the event has an actor. Player always shows the
-    /// player, and the actor beside them when there is one. None shows no one, for art that fills the frame.
+    /// The figures="..." value on an event. The player now always shows, so it changes nothing; it is still read so
+    /// content written for the older rule, which could hide them, keeps loading.
     /// </summary>
     public enum EventFigures
     {
@@ -349,7 +348,7 @@ namespace LOA.Services.Content
         None,
     }
 
-    /// <summary>Batch 6: the rule behind <see cref="EventFigures"/>, kept out of the view model so tests can reach it.</summary>
+    /// <summary>The names figures="..." accepts.</summary>
     public static class EventFigureRule
     {
         public static readonly IReadOnlyList<string> Names = new[] { "auto", "player", "none" };
@@ -372,22 +371,6 @@ namespace LOA.Services.Content
                     figures = EventFigures.Auto;
                     return false;
             }
-        }
-
-        /// <summary>Whether the figures show. A preview picture (an artifact being made) always hides them.</summary>
-        public static bool Show(EventFigures figures, bool hasPreviewArt, bool defaultArt, bool hasActor)
-        {
-            if (hasPreviewArt)
-            {
-                return false;
-            }
-
-            return figures switch
-            {
-                EventFigures.Player => true,
-                EventFigures.None => false,
-                _ => defaultArt || hasActor,
-            };
         }
     }
 }

@@ -16,7 +16,7 @@
               <Children>
                 <LoaArtWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ImagePath="@ArtPath" />
                 <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1.Border" />
-                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="316" SuggestedHeight="316" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="@HasPreviewArt">
+                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="316" SuggestedHeight="316" HorizontalAlignment="Right" MarginRight="40" VerticalAlignment="Center" IsVisible="@HasPreviewArt">
                   <Children>
                     <BrushWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Frame1Brush" />
                     <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="256" SuggestedHeight="256" HorizontalAlignment="Center" VerticalAlignment="Center" ImagePath="@PreviewArtPath" />

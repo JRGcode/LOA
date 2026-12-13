@@ -7,7 +7,7 @@ using Xunit;
 
 namespace LOA.Tests
 {
-    /// <summary>Testing notes batch 6, item 4: figures="auto|player|none" on events, and the events that show the player.</summary>
+    /// <summary>Testing notes batch 6, item 4: figures="..." still loads, and the character moments.</summary>
     public sealed class EventFigureTests : IDisposable
     {
         private static readonly string[] CharacterMoments =
@@ -24,21 +24,6 @@ namespace LOA.Tests
 
         private static string Event(string attributes) =>
             $"<Event id=\"a:meet\" title=\"{{=a_t}}Title\" text=\"{{=a_x}}Text\" trigger=\"followup\" {attributes}><Option id=\"go\" text=\"{{=a_go}}Go\"/></Event>";
-
-        // ----- The rule -----
-
-        [Theory]
-        [InlineData(EventFigures.Auto, false, true, false, true)]
-        [InlineData(EventFigures.Auto, false, false, false, false)]
-        [InlineData(EventFigures.Auto, false, false, true, true)]
-        [InlineData(EventFigures.Player, false, false, false, true)]
-        [InlineData(EventFigures.Player, false, false, true, true)]
-        [InlineData(EventFigures.None, false, true, false, false)]
-        [InlineData(EventFigures.None, false, false, true, false)]
-        [InlineData(EventFigures.Player, true, false, false, false)]
-        [InlineData(EventFigures.Auto, true, true, true, false)]
-        public void FiguresFollowTheRule(EventFigures figures, bool previewArt, bool defaultArt, bool hasActor, bool shows) =>
-            Assert.Equal(shows, EventFigureRule.Show(figures, previewArt, defaultArt, hasActor));
 
         [Theory]
         [InlineData(null, EventFigures.Auto)]
@@ -100,19 +85,6 @@ namespace LOA.Tests
                 Assert.All(template.Options, o => Assert.Contains(o.Poses, p => p.Who == PoseTarget.Player));
                 Assert.Contains(template.Options, o => o.ShowIf == null && o.ValidIf == null);
             }
-        }
-
-        [Fact]
-        public void EveryShippedEventWithItsOwnArtShowsSomeone()
-        {
-            // Batch 6: the player asked to see their character in more events. Every LOA event either has someone on
-            // the right, or says figures="player", except the artifact commission events, which Codex owns.
-            var hidden = Shipped.Value.Events.Entries.Select(e => e.Value)
-                .Where(e => e.Id.StartsWith("loa:", StringComparison.Ordinal) && !e.Id.StartsWith("loa:commission_", StringComparison.Ordinal))
-                .Where(e => e.Actor == null && e.Figures != EventFigures.Player)
-                .Select(e => e.Id)
-                .ToList();
-            Assert.True(hidden.Count == 0, "No figures in: " + string.Join(", ", hidden));
         }
 
         private static ContentSet LoadShipped()

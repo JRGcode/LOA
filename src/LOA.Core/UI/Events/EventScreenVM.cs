@@ -170,7 +170,7 @@ namespace LOA.UI.Events
             InputText = string.Empty;
             InvalidInput = false;
             OnPropertyChangedWithValue(HasTextInput, nameof(HasTextInput));
-            if (!HasLineup && !HasPreviewArt && Hero.MainHero != null)
+            if (!HasLineup && Hero.MainHero != null)
             {
                 Player = CharacterPoses.CreateStandingFigure(Hero.MainHero);
                 PlayerNameText = Hero.MainHero.Name?.ToString() ?? string.Empty;
@@ -185,10 +185,9 @@ namespace LOA.UI.Events
                 HasActor = true;
             }
 
-            // The 3D player and actor stand in front of the placeholder art, and in front of any event's art when the
-            // event is about someone, as in CK3, or when it says figures="player" (batch 6). Art for those events should
-            // leave room on the left for them.
-            ShowFigures = !HasLineup && EventFigureRule.Show(template.Figures, HasPreviewArt, ArtPath == DefaultArt, HasActor);
+            // The player always stands in front of the art, with the actor when there is one, so art should leave room
+            // on the left. A lineup already fills the picture with its own people.
+            ShowFigures = !HasLineup;
             foreach (var pose in template.Poses)
             {
                 ApplyPose(pose);
