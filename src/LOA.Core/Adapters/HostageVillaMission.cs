@@ -81,6 +81,8 @@ namespace LOA.Adapters
                 if (_captive == null)
                 {
                     Agent.Main.TeleportToPosition(marker.GlobalPosition);
+                    // The tutorial's name markers read HeadmanAgent without checking it, so it can't stay empty.
+                    SetHeadman.Invoke(this, new object[] { Agent.Main });
                     // Opens the same doors and exit that freeing the captive does.
                     OnAfterTalkingToPrisoner();
                     _freed = true;

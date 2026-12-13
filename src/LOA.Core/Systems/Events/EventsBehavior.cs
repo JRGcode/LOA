@@ -383,6 +383,8 @@ namespace LOA.Systems.Events
         private void OnSessionLaunched(CampaignGameStarter starter)
         {
             _sessionLaunched = true;
+            // A loaded game must not inherit an escape asked for, or a village borrowed, before the load.
+            LOA.Adapters.StealthEscape.Reset();
             try
             {
                 _tickFailed = false;
