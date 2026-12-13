@@ -36,4 +36,161 @@
     </Option>
     <Option id="escort" text="{=loa_night_guard_questions_escort}Ask the patrol to walk you back to the inn." />
   </Event>
+
+  <!-- Moral dilemmas: the choice moves a personality trait and, for a few days, party morale. -->
+  <Event figures="player" id="loa:night_doorway_sleeper" trigger="town_night" weight="5" cooldownDays="80" category="loa:town_night"
+         art="LOA/LoaArt/event/night_doorway_sleeper" fallbackArt="LOA/LoaArt/event/town_night" title="{=loa_night_doorway_sleeper_title}The Doorway"
+         text="{=loa_night_doorway_sleeper_text}An old beggar sleeps in a chandler's doorway with a thin blanket and a bowl holding a few coins. The night is turning cold, and your men are watching to see what you do.">
+    <Option id="bed" text="{=loa_night_doorway_sleeper_bed}Wake them and pay for a bed and a hot meal."
+            trait="generosity mercy" traitXp="40"
+            resultText="{=loa_night_doorway_sleeper_bed_result}The innkeeper grumbles until your coin is on the counter. The beggar holds the bowl of stew a long while before eating.">
+      <ValidIf><Condition type="gold_at_least" value="100" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-100" />
+        <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_night_doorway_sleeper_bed_src}A kindness after dark" />
+      </Effects>
+    </Option>
+    <Option id="coin" text="{=loa_night_doorway_sleeper_coin}Leave a few coins in the bowl."
+            trait="generosity" traitXp="20"
+            resultText="{=loa_night_doorway_sleeper_coin_result}The coins clink. A hand draws the bowl under the blanket.">
+      <ValidIf><Condition type="gold_at_least" value="20" /></ValidIf>
+      <Effects><Effect type="add_gold" value="-20" /></Effects>
+    </Option>
+    <Option id="take" text="{=loa_night_doorway_sleeper_take}Empty the bowl into your own purse."
+            trait="-generosity -mercy" traitXp="40"
+            resultText="{=loa_night_doorway_sleeper_take_result}It is hardly worth the stooping. One of your men looks away, and the story is round the company by morning.">
+      <Effects>
+        <Effect type="add_gold" value="8" />
+        <Effect type="add_modifier" stat="party_morale" value="-5" days="5" source="{=loa_night_doorway_sleeper_take_src}Robbed a beggar" />
+      </Effects>
+    </Option>
+    <Option id="pass" text="{=loa_night_doorway_sleeper_pass}Walk on and let them sleep." />
+  </Event>
+  <Event figures="player" id="loa:night_lost_purse" trigger="town_night" weight="4" cooldownDays="90" category="loa:town_night"
+         art="LOA/LoaArt/event/night_lost_purse" fallbackArt="LOA/LoaArt/event/town_night" title="{=loa_night_lost_purse_title}A Heavy Purse"
+         text="{=loa_night_lost_purse_text}A merchant lurches out of a wine shop and drops a fat purse without noticing. The street is empty apart from you and your escort.">
+    <Option id="return" text="{=loa_night_lost_purse_return}Call after the merchant and hand it back."
+            trait="honor" traitXp="40"
+            resultText="{=loa_night_lost_purse_return_result}The merchant counts it twice, then thanks you loudly enough to wake the street.">
+      <Effects>
+        <Effect type="add_prestige" value="3" />
+        <Effect type="add_modifier" stat="party_morale" value="3" days="4" source="{=loa_night_lost_purse_return_src}An honest captain" />
+      </Effects>
+    </Option>
+    <Option id="alms" text="{=loa_night_lost_purse_alms}Take it to the almshouse door."
+            trait="generosity -honor" traitXp="20"
+            resultText="{=loa_night_lost_purse_alms_result}The keeper does not ask where it came from. There will be bread for a week.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="3" days="4" source="{=loa_night_lost_purse_alms_src}Bread for the almshouse" /></Effects>
+    </Option>
+    <Option id="keep" text="{=loa_night_lost_purse_keep}Keep it and share a round with your escort."
+            trait="-honor -generosity" traitXp="30"
+            resultText="{=loa_night_lost_purse_keep_result}The wine is good. Nobody mentions whose silver bought it.">
+      <Effects>
+        <Effect type="add_gold" value="150" />
+        <Effect type="add_modifier" stat="party_morale" value="3" days="2" source="{=loa_night_lost_purse_keep_src}Drinks on a stranger" />
+      </Effects>
+    </Option>
+    <Option id="leave" text="{=loa_night_lost_purse_leave}Leave it where it fell." />
+  </Event>
+  <Event figures="player" id="loa:night_bread_thief" trigger="town_night" weight="4" cooldownDays="85" category="loa:town_night"
+         art="LOA/LoaArt/event/night_bread_thief" fallbackArt="LOA/LoaArt/event/town_night" title="{=loa_night_bread_thief_title}The Stolen Loaf"
+         text="{=loa_night_bread_thief_text}A baker has a ragged child by the wrist and a stick raised. A crushed loaf lies between them. The baker shouts that this is the third time this month.">
+    <Option id="pay" text="{=loa_night_bread_thief_pay}Pay for the loaf, and for tomorrow's too."
+            trait="generosity mercy" traitXp="30"
+            resultText="{=loa_night_bread_thief_pay_result}The baker lowers the stick. The child runs with both arms round the bread.">
+      <ValidIf><Condition type="gold_at_least" value="40" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-40" />
+        <Effect type="add_modifier" stat="party_morale" value="3" days="4" source="{=loa_night_bread_thief_pay_src}A child fed" />
+      </Effects>
+    </Option>
+    <Option id="stop" text="{=loa_night_bread_thief_stop}Order the baker to put the stick down."
+            trait="mercy valor" traitXp="30"
+            resultText="{=loa_night_bread_thief_stop_win}The baker meets your eye and thinks better of it."
+            failText="{=loa_night_bread_thief_stop_fail}The baker tells you to mind your own purse and calls the neighbours out. You leave with less dignity than you arrived with.">
+      <Check skill="Leadership" difficulty="60" />
+      <Effects><Effect type="add_skill_xp" skill="Leadership" value="400" /></Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-2" days="3" source="{=loa_night_bread_thief_stop_src}Shouted down" /></OnFailure>
+    </Option>
+    <Option id="watch" text="{=loa_night_bread_thief_watch}Call the watch and let the law take the child."
+            trait="-mercy" traitXp="30"
+            resultText="{=loa_night_bread_thief_watch_result}The watch marches the child away. The baker nods to you; your escort does not." />
+    <Option id="leave" text="{=loa_night_bread_thief_leave}It is not your quarrel." />
+  </Event>
+
+  <!-- Other things that happen after dark. -->
+  <Event figures="player" id="loa:night_house_fire" trigger="town_night" weight="3" cooldownDays="120" category="loa:town_night"
+         art="LOA/LoaArt/event/night_house_fire" fallbackArt="LOA/LoaArt/event/town_night" title="{=loa_night_house_fire_title}Smoke over the Roofs"
+         text="{=loa_night_house_fire_text}A cooper's house is burning. Neighbours mill about with half-filled buckets, and someone is crying that the grandmother is still upstairs.">
+    <Option id="inside" text="{=loa_night_house_fire_inside}Soak your cloak and go in."
+            trait="valor" traitXp="50"
+            resultText="{=loa_night_house_fire_inside_win}You come out through the smoke with the old woman over your shoulder."
+            failText="{=loa_night_house_fire_inside_fail}The stair gives way. A cooper's apprentice brings her out by the back, and you come away burned.">
+      <Check skill="Athletics" difficulty="100" />
+      <Effects>
+        <Effect type="add_prestige" value="10" />
+        <Effect type="add_modifier" stat="party_morale" value="5" days="6" source="{=loa_night_house_fire_inside_src}Our captain went into the fire" />
+      </Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-2" days="3" source="{=loa_night_house_fire_burn_src}The captain is nursing burns" /></OnFailure>
+    </Option>
+    <Option id="line" text="{=loa_night_house_fire_line}Form the neighbours into a bucket line."
+            resultText="{=loa_night_house_fire_line_win}The line holds, and the fire stops at the cooper's wall."
+            failText="{=loa_night_house_fire_line_fail}Nobody listens until the roof has already fallen.">
+      <Check skill="Leadership" difficulty="75" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Leadership" value="600" />
+        <Effect type="add_prestige" value="4" />
+      </Effects>
+    </Option>
+    <Option id="watch" text="{=loa_night_house_fire_watch}Keep your people back from the flames." />
+  </Event>
+  <Event figures="player" id="loa:night_company_brawl" trigger="town_night" weight="4" cooldownDays="60" category="loa:town_night"
+         art="LOA/LoaArt/event/night_company_brawl" fallbackArt="LOA/LoaArt/event/town_night" title="{=loa_night_company_brawl_title}Ours, I Am Afraid"
+         text="{=loa_night_company_brawl_text}You hear the breaking furniture before you see the tavern. Two of your own are trading blows with the locals, and the landlord is counting the damage out loud.">
+    <Option id="order" text="{=loa_night_company_brawl_order}Walk in and order your people out."
+            resultText="{=loa_night_company_brawl_order_win}One word from you ends it. They file out looking sheepish."
+            failText="{=loa_night_company_brawl_order_fail}A stool catches you across the shoulder before anyone notices who is shouting.">
+      <Check skill="Leadership" difficulty="70" />
+      <Effects><Effect type="add_skill_xp" skill="Leadership" value="500" /></Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-4" days="3" source="{=loa_night_company_brawl_src}Tavern brawl" /></OnFailure>
+    </Option>
+    <Option id="pay" text="{=loa_night_company_brawl_pay}Pay the landlord and stand your people a last drink."
+            trait="generosity" traitXp="20"
+            resultText="{=loa_night_company_brawl_pay_result}The landlord's temper improves with every coin. Your people will remember who settled the bill.">
+      <ValidIf><Condition type="gold_at_least" value="120" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-120" />
+        <Effect type="add_modifier" stat="party_morale" value="4" days="4" source="{=loa_night_company_brawl_pay_src}The captain paid the bill" />
+      </Effects>
+    </Option>
+    <Option id="leave" text="{=loa_night_company_brawl_leave}Let them answer to the watch."
+            resultText="{=loa_night_company_brawl_leave_result}They come back at noon, bruised and short with you.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="-4" days="4" source="{=loa_night_company_brawl_leave_src}Left to the watch" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:night_dice_game" trigger="town_night" weight="4" cooldownDays="65" category="loa:town_night"
+         art="LOA/LoaArt/event/night_dice_game" fallbackArt="LOA/LoaArt/event/town_night" title="{=loa_night_dice_game_title}Dice by Lamplight"
+         text="{=loa_night_dice_game_text}Three porters are throwing dice on an upturned barrel. One shifts along to make room and asks whether you have silver to lose.">
+    <Option id="play" text="{=loa_night_dice_game_play}Put down silver and play them straight."
+            resultText="{=loa_night_dice_game_play_win}The dice run your way, and the porters take it in good part."
+            failText="{=loa_night_dice_game_play_fail}The dice run against you. The porters are glad of your company.">
+      <ValidIf><Condition type="gold_at_least" value="50" /></ValidIf>
+      <Check skill="Roguery" difficulty="90" />
+      <Effects><Effect type="add_gold" value="50" /></Effects>
+      <OnFailure><Effect type="add_gold" value="-50" /></OnFailure>
+    </Option>
+    <Option id="cheat" text="{=loa_night_dice_game_cheat}Slip your own weighted die into the cup."
+            trait="-honor calculating" traitXp="20"
+            resultText="{=loa_night_dice_game_cheat_win}You leave with their week's pay before anyone thinks to check the die."
+            failText="{=loa_night_dice_game_cheat_fail}The die is snatched up and split with a knife. You pay to leave with your fingers.">
+      <ValidIf><Condition type="gold_at_least" value="100" /></ValidIf>
+      <Check skill="Roguery" difficulty="80" />
+      <Effects>
+        <Effect type="add_gold" value="120" />
+        <Effect type="add_skill_xp" skill="Roguery" value="600" />
+      </Effects>
+      <OnFailure><Effect type="add_gold" value="-100" /></OnFailure>
+    </Option>
+    <Option id="leave" text="{=loa_night_dice_game_leave}Keep your silver and move on." />
+  </Event>
 </Events>
