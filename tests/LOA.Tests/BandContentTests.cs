@@ -253,7 +253,6 @@ namespace LOA.Tests
         [InlineData("imperial_recruit")]
         [InlineData("khuzait_militia_veteran_archer")]
         [InlineData("caravan_guard_aserai")]
-        [InlineData("nord_hew-bearer")]
         [InlineData("naval_caravan_guard_empire")]
         [InlineData("southern_pirates_chief")]
         public void EveryOtherGameTroopHasALockedBand(string troopId)
@@ -273,6 +272,23 @@ namespace LOA.Tests
             || troopId.Contains("_marine_")
             || troopId == "vlandian_sea_trader"
             || troopId == "vlandian_fortune_seekers";
+
+        [Theory]
+        [InlineData("battanian_raider")]
+        [InlineData("battanian_wildling")]
+        [InlineData("battanian_marine_t4")]
+        [InlineData("battanian_marine_t5")]
+        [InlineData("imperial_elite_menavliaton")]
+        [InlineData("aserai_mameluke_guard")]
+        [InlineData("sturgian_ulfhednar")]
+        [InlineData("sturgian_veteran_warrior")]
+        [InlineData("vlandian_pikeman")]
+        [InlineData("khuzait_heavy_lancer")]
+        [InlineData("nord_hew-bearer")]
+        public void RegularLineAndMarineTroopsAreRecruitable(string troopId)
+        {
+            Assert.Contains(Shipped.Bands.Entries, e => e.Value.TroopId == troopId && e.Value.Recruitable);
+        }
 
         [Fact]
         public void EliteBandsAreUnlockOnly()

@@ -8,6 +8,8 @@ Every soldier the game has can be a band. Troops that had no band, mercenaries a
 - Every missing unit gets a band, not just mercenaries and bandits.
 - All new bands are `recruitable="false"`. The camp doesn't list them and NPC adventurers don't buy them until something unlocks them. `loa.give_band` reaches them for testing.
 
+Later change: the troops of each culture's regular (non-noble) upgrade tree and the War Sails marines are recruitable from the camp. Noble lines, tier 1 recruits, militia and caravan crews stay locked.
+
 ## What was added (238 bands)
 | File | Bands |
 | --- | --- |
