@@ -193,4 +193,38 @@
     </Option>
     <Option id="leave" text="{=loa_night_dice_game_leave}Keep your silver and move on." />
   </Event>
+  <!-- A Warband-style ambush: fail to see it coming or talk past it and it is a street fight. -->
+  <Event figures="player" id="loa:night_ambush" trigger="town_night" weight="4" cooldownDays="75" category="loa:town_night"
+         art="LOA/LoaArt/event/night_ambush" fallbackArt="LOA/LoaArt/event/town_night" title="{=loa_night_ambush_title}Footsteps Behind You"
+         text="{=loa_night_ambush_text}The lane narrows. Someone has been matching your pace for three streets, and ahead a lantern goes out.">
+    <ShowIf><Condition type="ambush_available" /></ShowIf>
+    <Option id="slip" text="{=loa_night_ambush_slip}Read the street and slip away before the trap closes."
+            resultText="{=loa_night_ambush_slip_win}You cut through a tanner's yard and leave them waiting for someone else."
+            failText="{=loa_night_ambush_slip_fail}You turn into a dead end. They were counting on it.">
+      <Check skill="Scouting" difficulty="90" />
+      <Effects><Effect type="add_skill_xp" skill="Scouting" value="700" /></Effects>
+      <OnFailure><Effect type="start_ambush" success="loa:ambush_won" failure="loa:ambush_lost" /></OnFailure>
+    </Option>
+    <Option id="talk" text="{=loa_night_ambush_talk}Greet them in thieves' cant and claim friends."
+            resultText="{=loa_night_ambush_talk_win}A name you drop carries weight. They melt back into the dark."
+            failText="{=loa_night_ambush_talk_fail}You use a name that is out of favour. Out come the knives.">
+      <Check skill="Roguery" difficulty="90" />
+      <Effects><Effect type="add_skill_xp" skill="Roguery" value="700" /></Effects>
+      <OnFailure><Effect type="start_ambush" success="loa:ambush_won" failure="loa:ambush_lost" /></OnFailure>
+    </Option>
+    <Option id="fight" text="{=loa_night_ambush_fight}Draw your weapon and face them."
+            trait="valor" traitXp="30" resultText="{=loa_night_ambush_fight_result}Steel scrapes. They come on together.">
+      <Effects><Effect type="start_ambush" success="loa:ambush_won" failure="loa:ambush_lost" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:ambush_won" trigger="followup" category="loa:story"
+         art="LOA/LoaArt/event/ambush_won" fallbackArt="LOA/LoaArt/event/town_night" title="{=loa_ambush_won_title}The Lane Is Yours"
+         text="{=loa_ambush_won_text}The last of them is down or running. You help yourself to what they were carrying before the watch arrives.">
+    <Option id="done" text="{=loa_ambush_won_done}Wipe your blade and go." />
+  </Event>
+  <Event figures="player" id="loa:ambush_lost" trigger="followup" category="loa:story"
+         art="LOA/LoaArt/event/ambush_lost" fallbackArt="LOA/LoaArt/event/town_night" title="{=loa_ambush_lost_title}Left in the Gutter"
+         text="{=loa_ambush_lost_text}You come to with your head ringing and your purse much lighter. A dog is taking an interest.">
+    <Option id="done" text="{=loa_ambush_lost_done}Get up, slowly." />
+  </Event>
 </Events>

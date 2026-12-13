@@ -46,7 +46,7 @@ namespace LOA.Tests
             var kit = new ScriptTestKit();
             var state = new LeveledTraitState();
             var service = new LeveledTraitService(set.LeveledTraits, state, kit.Modifiers, "main_hero", true);
-            Assert.Equal(16, service.Templates.Count(t => t.Mystery));
+            Assert.Equal(24, service.Templates.Count(t => t.Mystery));
             Assert.Equal(9, service.Templates.Count(t => t.Commander));
             Assert.DoesNotContain(set.Decisions.Entries, d => d.Id.StartsWith("loa:command_", StringComparison.Ordinal));
 
@@ -143,7 +143,7 @@ namespace LOA.Tests
         {
             var set = Load(new PackSource("LOA", Path.Combine(LoaContent, "LOA")));
             var tracks = set.LeveledTraits.Entries.Select(entry => entry.Value).Where(t => t.Mystery).ToArray();
-            Assert.Equal(16, tracks.Select(t => t.Art).Distinct().Count());
+            Assert.Equal(24, tracks.Select(t => t.Art).Distinct().Count());
             foreach (var track in tracks)
             {
                 var art = Assert.IsType<string>(track.Art);
@@ -371,7 +371,7 @@ namespace LOA.Tests
         [Theory]
         [InlineData(EventTriggers.ProvisionsLow, 5)]
         [InlineData(EventTriggers.BattleLost, 5)]
-        [InlineData(EventTriggers.BattleWon, 6)]
+        [InlineData(EventTriggers.BattleWon, 14)]
         public void EachHardshipAndBattleTriggerHasItsDilemmas(string trigger, int count)
         {
             var set = Load(new PackSource("LOA", Path.Combine(LoaContent, "LOA")));

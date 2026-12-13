@@ -73,6 +73,8 @@ namespace LOA.Integration.Settings
 
         public int NpcAdventurerCap => Current.NpcAdventurerCap;
 
+        public float ContractStrength => Current.ContractStrength;
+
         public int ContractVisitDays => Current.ContractVisitDays;
 
         public bool ActivitiesEnabled => Current.ActivitiesEnabled;

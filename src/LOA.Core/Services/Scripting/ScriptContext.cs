@@ -167,6 +167,18 @@ namespace LOA.Services.Scripting
         /// <summary>Whether the escape mission can run now. Null or false hides the option that starts it.</summary>
         public Func<bool>? EscapeAvailable { get; set; }
 
+        /// <summary>Starts an arena duel; the ids are the follow-ups for winning and losing, the last the script's owner.</summary>
+        public Func<string, string, string?, bool>? StartDuel { get; set; }
+
+        /// <summary>Whether a duel can be fought here and now.</summary>
+        public Func<bool>? DuelAvailable { get; set; }
+
+        /// <summary>Starts a street ambush; the ids are the follow-ups for winning and losing.</summary>
+        public Func<string, string, bool>? StartAmbush { get; set; }
+
+        /// <summary>Whether an ambush can happen here and now.</summary>
+        public Func<bool>? AmbushAvailable { get; set; }
+
         /// <summary>Removes a hero scope. True if it was set.</summary>
         public bool ClearScope(string name) => _scopes.Remove(NormalizeScopeName(name));
 

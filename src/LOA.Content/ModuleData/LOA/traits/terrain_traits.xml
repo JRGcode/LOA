@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Traits>
+  <!-- One leveled trait per kind of ground, earned from the dilemmas in events/terrain_dilemmas.xml. -->
+  <LeveledTrait id="loa:terrain_plains" mystery="true" art="LOA/LoaArt/trait/terrain_plains" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_terrain_plains_name}Lord of the Open Field" text="{=loa_leveled_terrain_plains_text}Victories on open ground teach you where a line should stand and when a charge will tell.">
+    <Level xp="30">
+      <Modifier stat="terrain_damage_plains" value="0.03" kind="percent" />
+      <Modifier stat="terrain_damage_taken_plains" value="-0.02" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="terrain_damage_plains" value="0.06" kind="percent" />
+      <Modifier stat="terrain_damage_taken_plains" value="-0.04" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="terrain_damage_plains" value="0.09" kind="percent" />
+      <Modifier stat="terrain_damage_taken_plains" value="-0.06" kind="percent" />
+    </Level>
+  </LeveledTrait>
+  <LeveledTrait id="loa:terrain_forest" mystery="true" art="LOA/LoaArt/trait/terrain_forest" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_terrain_forest_name}Woodland Captain" text="{=loa_leveled_terrain_forest_text}Victories among the trees teach you to hold a company together where no one can see the next man.">
+    <Level xp="30">
+      <Modifier stat="terrain_damage_forest" value="0.03" kind="percent" />
+      <Modifier stat="terrain_damage_taken_forest" value="-0.02" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="terrain_damage_forest" value="0.06" kind="percent" />
+      <Modifier stat="terrain_damage_taken_forest" value="-0.04" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="terrain_damage_forest" value="0.09" kind="percent" />
+      <Modifier stat="terrain_damage_taken_forest" value="-0.06" kind="percent" />
+    </Level>
+  </LeveledTrait>
+  <LeveledTrait id="loa:terrain_hills" mystery="true" art="LOA/LoaArt/trait/terrain_hills" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_terrain_hills_name}Hill Fighter" text="{=loa_leveled_terrain_hills_text}Victories in the mountains teach you the worth of height, and the cost of climbing for it.">
+    <Level xp="30">
+      <Modifier stat="terrain_damage_hills" value="0.03" kind="percent" />
+      <Modifier stat="terrain_damage_taken_hills" value="-0.02" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="terrain_damage_hills" value="0.06" kind="percent" />
+      <Modifier stat="terrain_damage_taken_hills" value="-0.04" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="terrain_damage_hills" value="0.09" kind="percent" />
+      <Modifier stat="terrain_damage_taken_hills" value="-0.06" kind="percent" />
+    </Level>
+  </LeveledTrait>
+  <LeveledTrait id="loa:terrain_snow" mystery="true" art="LOA/LoaArt/trait/terrain_snow" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_terrain_snow_name}Winter Soldier" text="{=loa_leveled_terrain_snow_text}Victories in the snow teach you to keep fingers, bowstrings and tempers from freezing.">
+    <Level xp="30">
+      <Modifier stat="terrain_damage_snow" value="0.03" kind="percent" />
+      <Modifier stat="terrain_damage_taken_snow" value="-0.02" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="terrain_damage_snow" value="0.06" kind="percent" />
+      <Modifier stat="terrain_damage_taken_snow" value="-0.04" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="terrain_damage_snow" value="0.09" kind="percent" />
+      <Modifier stat="terrain_damage_taken_snow" value="-0.06" kind="percent" />
+    </Level>
+  </LeveledTrait>
+  <LeveledTrait id="loa:terrain_desert" mystery="true" art="LOA/LoaArt/trait/terrain_desert" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_terrain_desert_name}Sand Captain" text="{=loa_leveled_terrain_desert_text}Victories in the desert teach you to fight with the sun at your back and water near at hand.">
+    <Level xp="30">
+      <Modifier stat="terrain_damage_desert" value="0.03" kind="percent" />
+      <Modifier stat="terrain_damage_taken_desert" value="-0.02" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="terrain_damage_desert" value="0.06" kind="percent" />
+      <Modifier stat="terrain_damage_taken_desert" value="-0.04" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="terrain_damage_desert" value="0.09" kind="percent" />
+      <Modifier stat="terrain_damage_taken_desert" value="-0.06" kind="percent" />
+    </Level>
+  </LeveledTrait>
+  <LeveledTrait id="loa:terrain_steppe" mystery="true" art="LOA/LoaArt/trait/terrain_steppe" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_terrain_steppe_name}Steppe Rider" text="{=loa_leveled_terrain_steppe_text}Victories on the steppe teach you to judge distance where there is nothing to judge it by.">
+    <Level xp="30">
+      <Modifier stat="terrain_damage_steppe" value="0.03" kind="percent" />
+      <Modifier stat="terrain_damage_taken_steppe" value="-0.02" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="terrain_damage_steppe" value="0.06" kind="percent" />
+      <Modifier stat="terrain_damage_taken_steppe" value="-0.04" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="terrain_damage_steppe" value="0.09" kind="percent" />
+      <Modifier stat="terrain_damage_taken_steppe" value="-0.06" kind="percent" />
+    </Level>
+  </LeveledTrait>
+  <LeveledTrait id="loa:terrain_swamp" mystery="true" art="LOA/LoaArt/trait/terrain_swamp" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_terrain_swamp_name}Marsh Warden" text="{=loa_leveled_terrain_swamp_text}Victories in the marsh teach you which ground will bear a man in harness.">
+    <Level xp="30">
+      <Modifier stat="terrain_damage_swamp" value="0.03" kind="percent" />
+      <Modifier stat="terrain_damage_taken_swamp" value="-0.02" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="terrain_damage_swamp" value="0.06" kind="percent" />
+      <Modifier stat="terrain_damage_taken_swamp" value="-0.04" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="terrain_damage_swamp" value="0.09" kind="percent" />
+      <Modifier stat="terrain_damage_taken_swamp" value="-0.06" kind="percent" />
+    </Level>
+  </LeveledTrait>
+  <LeveledTrait id="loa:terrain_river" mystery="true" art="LOA/LoaArt/trait/terrain_river" fallbackArt="LOA/LoaArt/ui/tab_bands"
+                name="{=loa_leveled_terrain_river_name}River Captain" text="{=loa_leveled_terrain_river_text}Victories at the water teach you how to meet an enemy who must come to you wet and slow.">
+    <Level xp="30">
+      <Modifier stat="terrain_damage_river" value="0.03" kind="percent" />
+      <Modifier stat="terrain_damage_taken_river" value="-0.02" kind="percent" />
+    </Level>
+    <Level xp="90">
+      <Modifier stat="terrain_damage_river" value="0.06" kind="percent" />
+      <Modifier stat="terrain_damage_taken_river" value="-0.04" kind="percent" />
+    </Level>
+    <Level xp="180">
+      <Modifier stat="terrain_damage_river" value="0.09" kind="percent" />
+      <Modifier stat="terrain_damage_taken_river" value="-0.06" kind="percent" />
+    </Level>
+  </LeveledTrait>
+</Traits>

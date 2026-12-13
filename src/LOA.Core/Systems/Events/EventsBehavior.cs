@@ -240,7 +240,8 @@ namespace LOA.Systems.Events
                 return;
             }
 
-            if (LOA.Adapters.StealthEscape.TryLaunch())
+            if (LOA.Adapters.StealthEscape.TryLaunch() || LOA.Adapters.DuelChallenge.TryLaunch()
+                || LOA.Adapters.TownAmbush.TryLaunch())
             {
                 return;
             }

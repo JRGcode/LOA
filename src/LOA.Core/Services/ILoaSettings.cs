@@ -94,6 +94,9 @@ namespace LOA.Services
         /// <summary>C25: the most NPC adventurer companies on the map at once.</summary>
         int NpcAdventurerCap { get; }
 
+        /// <summary>How many times more men contract enemies bring. 1 is the content's own numbers.</summary>
+        float ContractStrength { get; }
+
         /// <summary>Days away from a town before entering it posts new contracts there and nearby. 0 posts on every visit.</summary>
         int ContractVisitDays { get; }
 
@@ -168,6 +171,8 @@ namespace LOA.Services
         public bool NpcAdventurersEnabled { get; set; } = true;
 
         public int NpcAdventurerCap { get; set; } = 15;
+
+        public float ContractStrength { get; set; } = 1.75f;
 
         public int ContractVisitDays { get; set; } = 15;
 

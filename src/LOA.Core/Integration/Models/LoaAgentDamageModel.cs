@@ -3,6 +3,7 @@ using LOA.Adapters;
 using LOA.Services;
 using LOA.Services.Content;
 using LOA.Services.Modifiers;
+using LOA.Systems.Traits;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Core;
@@ -99,6 +100,20 @@ namespace LOA.Integration.Models
                     && (collisionData.StrikeType == (int)StrikeType.Swing || collisionData.StrikeType == (int)StrikeType.Thrust))
                 {
                     damage *= PartyCombat.MeleeFactor(LoaServices.Modifiers, weaponSkill.StringId, collisionData.StrikeType == (int)StrikeType.Swing);
+                }
+
+                if (MobileParty.MainParty?.MapEvent?.IsFieldBattle == true)
+                {
+                    var terrain = CampaignTraitCombat.Terrain;
+                    if (!attackInformation.IsAttackerAgentMount && attackInformation.AttackerAgentOrigin?.BattleCombatant == player)
+                    {
+                        damage *= TerrainCombat.DealtFactor(LoaServices.Modifiers, terrain);
+                    }
+
+                    if (!attackInformation.IsVictimAgentMount && attackInformation.VictimAgentOrigin?.BattleCombatant == player)
+                    {
+                        damage *= TerrainCombat.TakenFactor(LoaServices.Modifiers, terrain);
+                    }
                 }
 
                 if (!attackInformation.IsVictimAgentMount

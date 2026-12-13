@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <!-- After a victory, a chance to learn the ground it was won on. Only the matching terrain's event is eligible. -->
+  <Category id="loa:terrain_lessons" name="{=loa_event_cat_terrain}Lessons of the field" cooldownDays="8" />
+  <Event figures="player" id="loa:terrain_plains" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
+         art="LOA/LoaArt/event/terrain_plains" fallbackArt="LOA/LoaArt/event/scene/battlefield_after"
+         title="{=loa_terrain_plains_title}The Lie of the Field"
+         text="{=loa_terrain_plains_text}Walking the field afterwards, you see how a low fold in the ground decided the fight.">
+    <ShowIf>
+      <Condition type="terrain_is" value="plain ruralarea" />
+    </ShowIf>
+    <Option id="learn" text="{=loa_terrain_plains_learn}Pace out the field while it is fresh in your mind."
+            resultText="{=loa_terrain_plains_learned}You mark where the ground helped you, and where it nearly did not.">
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_plains" value="30" /></Effects>
+    </Option>
+    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+            resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:terrain_forest" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
+         art="LOA/LoaArt/event/terrain_forest" fallbackArt="LOA/LoaArt/event/scene/battlefield_after"
+         title="{=loa_terrain_forest_title}Under the Branches"
+         text="{=loa_terrain_forest_text}Your people drift back through the trees one knot at a time. Some were never where you thought they were.">
+    <ShowIf>
+      <Condition type="terrain_is" value="forest" />
+    </ShowIf>
+    <Option id="learn" text="{=loa_terrain_forest_learn}Walk the woods with your scouts and learn how the fight moved."
+            resultText="{=loa_terrain_forest_learned}By dusk you know which calls carried and which the trees swallowed.">
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_forest" value="30" /></Effects>
+    </Option>
+    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+            resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:terrain_hills" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
+         art="LOA/LoaArt/event/terrain_hills" fallbackArt="LOA/LoaArt/event/scene/mountain_pass"
+         title="{=loa_terrain_hills_title}The High Ground"
+         text="{=loa_terrain_hills_text}From the ridge the whole fight is laid out below. The slope did half your work.">
+    <ShowIf>
+      <Condition type="terrain_is" value="mountain canyon cliff" />
+    </ShowIf>
+    <Option id="learn" text="{=loa_terrain_hills_learn}Climb back over the slope and study each approach."
+            resultText="{=loa_terrain_hills_learned}You learn which paths a tired man can take and which he cannot.">
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_hills" value="30" /></Effects>
+    </Option>
+    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+            resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:terrain_snow" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
+         art="LOA/LoaArt/event/terrain_snow" fallbackArt="LOA/LoaArt/event/scene/battlefield_after"
+         title="{=loa_terrain_snow_title}Tracks in the Snow"
+         text="{=loa_terrain_snow_text}The snow still shows every step of the fight: where men slid, where they sank, where they held.">
+    <ShowIf>
+      <Condition type="terrain_is" value="snow" />
+    </ShowIf>
+    <Option id="learn" text="{=loa_terrain_snow_learn}Read the tracks before the next fall covers them."
+            resultText="{=loa_terrain_snow_learned}The snow tells you what no sergeant would.">
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_snow" value="30" /></Effects>
+    </Option>
+    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+            resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:terrain_desert" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
+         art="LOA/LoaArt/event/terrain_desert" fallbackArt="LOA/LoaArt/event/scene/desert"
+         title="{=loa_terrain_desert_title}Heat off the Sand"
+         text="{=loa_terrain_desert_text}Your people sit in what shade there is. Heat beat more of them than steel did.">
+    <ShowIf>
+      <Condition type="terrain_is" value="desert dune" />
+    </ShowIf>
+    <Option id="learn" text="{=loa_terrain_desert_learn}Question your veterans about water, shade and footing."
+            resultText="{=loa_terrain_desert_learned}You settle on when to drink, when to march and when to stand still.">
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_desert" value="30" /></Effects>
+    </Option>
+    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+            resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:terrain_steppe" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
+         art="LOA/LoaArt/event/terrain_steppe" fallbackArt="LOA/LoaArt/event/scene/battlefield_after"
+         title="{=loa_terrain_steppe_title}Far Horizons"
+         text="{=loa_terrain_steppe_text}On the grass the enemy seemed an hour away until they were upon you.">
+    <ShowIf>
+      <Condition type="terrain_is" value="steppe" />
+    </ShowIf>
+    <Option id="learn" text="{=loa_terrain_steppe_learn}Ride the ground again and count the paces."
+            resultText="{=loa_terrain_steppe_learned}Distance on the steppe lies less to you now.">
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_steppe" value="30" /></Effects>
+    </Option>
+    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+            resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:terrain_swamp" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
+         art="LOA/LoaArt/event/terrain_swamp" fallbackArt="LOA/LoaArt/event/scene/battlefield_after"
+         title="{=loa_terrain_swamp_title}Mud to the Knees"
+         text="{=loa_terrain_swamp_text}Half the enemy never reached your line. The mire took them first.">
+    <ShowIf>
+      <Condition type="terrain_is" value="swamp" />
+    </ShowIf>
+    <Option id="learn" text="{=loa_terrain_swamp_learn}Sound the marsh with spear butts and remember the firm paths."
+            resultText="{=loa_terrain_swamp_learned}You learn the colour of ground that will hold.">
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_swamp" value="30" /></Effects>
+    </Option>
+    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+            resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:terrain_river" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
+         art="LOA/LoaArt/event/terrain_river" fallbackArt="LOA/LoaArt/event/scene/river_ford"
+         title="{=loa_terrain_river_title}Water Still Running"
+         text="{=loa_terrain_river_text}The crossing is quiet again. Where the current was strongest, the enemy broke.">
+    <ShowIf>
+      <Condition type="terrain_is" value="river fording bridge" />
+    </ShowIf>
+    <Option id="learn" text="{=loa_terrain_river_learn}Wade the crossing and learn its depths."
+            resultText="{=loa_terrain_river_learned}You know now where a man keeps his feet.">
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_river" value="30" /></Effects>
+    </Option>
+    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+            resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
+    </Option>
+  </Event>
+</Events>

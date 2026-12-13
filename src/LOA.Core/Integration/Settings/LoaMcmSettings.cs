@@ -180,6 +180,11 @@ namespace LOA.Integration.Settings
         [SettingPropertyGroup("{=loa_settings_group_npc_adventurers}Other adventurers", GroupOrder = 11)]
         public int NpcAdventurerCap { get; set; } = 15;
 
+        [SettingPropertyFloatingInteger("{=loa_settings_contract_strength}Contract enemy strength", 1f, 3f, "0.00", Order = 9, RequireRestart = false,
+            HintText = "{=loa_settings_contract_strength_hint}Multiplies the men in the parties contracts send against you, and above 1 makes them better trained. Affects parties spawned from now on.")]
+        [SettingPropertyGroup("{=loa_settings_group_contracts}Contracts", GroupOrder = 6)]
+        public float ContractStrength { get; set; } = 1.75f;
+
         [SettingPropertyBool("{=loa_settings_activities}Activities", Order = 0, RequireRestart = false,
             HintText = "{=loa_settings_activities_hint}Outings you plan from the camp's Decisions tab, such as a hunt: pick a place on the map, ride there, and make the choices that decide how it goes. Off hides them and ends one under way.")]
         [SettingPropertyGroup("{=loa_settings_group_activities}Activities", GroupOrder = 12)]

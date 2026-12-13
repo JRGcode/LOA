@@ -154,6 +154,22 @@ namespace LOA.Services.Modifiers
         public const string RoughMixedDamage = "rough_mixed_damage";
         public const string FordSpeed = "ford_speed";
         public const string FordDamage = "ford_damage";
+        public const string TerrainPlainsDamage = "terrain_damage_plains";
+        public const string TerrainPlainsTaken = "terrain_damage_taken_plains";
+        public const string TerrainForestDamage = "terrain_damage_forest";
+        public const string TerrainForestTaken = "terrain_damage_taken_forest";
+        public const string TerrainHillsDamage = "terrain_damage_hills";
+        public const string TerrainHillsTaken = "terrain_damage_taken_hills";
+        public const string TerrainSnowDamage = "terrain_damage_snow";
+        public const string TerrainSnowTaken = "terrain_damage_taken_snow";
+        public const string TerrainDesertDamage = "terrain_damage_desert";
+        public const string TerrainDesertTaken = "terrain_damage_taken_desert";
+        public const string TerrainSteppeDamage = "terrain_damage_steppe";
+        public const string TerrainSteppeTaken = "terrain_damage_taken_steppe";
+        public const string TerrainSwampDamage = "terrain_damage_swamp";
+        public const string TerrainSwampTaken = "terrain_damage_taken_swamp";
+        public const string TerrainRiverDamage = "terrain_damage_river";
+        public const string TerrainRiverTaken = "terrain_damage_taken_river";
         public const string SiegeProgress = "siege_progress";
         public const string RaidProgress = "raid_progress";
         public const string RaidLoot = "raid_loot";
@@ -491,6 +507,22 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.RoughMixedDamage, null),
             new StatDefinition(StatKeys.FordSpeed, null),
             new StatDefinition(StatKeys.FordDamage, null),
+            new StatDefinition(StatKeys.TerrainPlainsDamage, null),
+            new StatDefinition(StatKeys.TerrainPlainsTaken, null),
+            new StatDefinition(StatKeys.TerrainForestDamage, null),
+            new StatDefinition(StatKeys.TerrainForestTaken, null),
+            new StatDefinition(StatKeys.TerrainHillsDamage, null),
+            new StatDefinition(StatKeys.TerrainHillsTaken, null),
+            new StatDefinition(StatKeys.TerrainSnowDamage, null),
+            new StatDefinition(StatKeys.TerrainSnowTaken, null),
+            new StatDefinition(StatKeys.TerrainDesertDamage, null),
+            new StatDefinition(StatKeys.TerrainDesertTaken, null),
+            new StatDefinition(StatKeys.TerrainSteppeDamage, null),
+            new StatDefinition(StatKeys.TerrainSteppeTaken, null),
+            new StatDefinition(StatKeys.TerrainSwampDamage, null),
+            new StatDefinition(StatKeys.TerrainSwampTaken, null),
+            new StatDefinition(StatKeys.TerrainRiverDamage, null),
+            new StatDefinition(StatKeys.TerrainRiverTaken, null),
             new StatDefinition(StatKeys.SiegeProgress, null),
             new StatDefinition(StatKeys.RaidProgress, null),
             new StatDefinition(StatKeys.RaidLoot, null),

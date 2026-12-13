@@ -130,6 +130,10 @@ namespace LOA.Services
                 BandsEnabled = _settings.BandsEnabled,
                 Recruitment = _bandLedger == null || _troops == null ? (Func<LOA.Systems.Bands.CampRecruitment>?)null : () => Recruitment,
                 StartEscape = LOA.Adapters.StealthEscape.Request,
+                StartDuel = LOA.Adapters.DuelChallenge.Request,
+                StartAmbush = LOA.Adapters.TownAmbush.Request,
+                AmbushAvailable = LOA.Adapters.TownAmbush.IsAvailable,
+                DuelAvailable = LOA.Adapters.DuelChallenge.IsAvailable,
                 EscapeAvailable = LOA.Adapters.StealthEscape.IsAvailable,
                 Prestige = _prestige,
                 Settlements = _settlements,
@@ -241,7 +245,10 @@ namespace LOA.Services
         public static IPartyWorld Parties => _parties ?? throw new InvalidOperationException("LoaServices has no party world.");
 
         /// <summary>Spawning, driving and removing template parties. A new, stateless service each time.</summary>
-        public static PartySpawner Spawner => new PartySpawner(SpawnRegistry, _content?.Spawns, Parties, Random, Clock);
+        public static PartySpawner Spawner => new PartySpawner(SpawnRegistry, _content?.Spawns, Parties, Random, Clock)
+        {
+            ContractStrength = _settings.ContractStrength,
+        };
 
         /// <summary>The player's Prestige. Saved by PrestigeBehavior.</summary>
         public static PrestigeStore Prestige => _prestige ?? throw new InvalidOperationException("LoaServices has no Prestige store.");

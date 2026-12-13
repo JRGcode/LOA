@@ -2,6 +2,7 @@ using System;
 using LOA.Adapters;
 using LOA.Services;
 using LOA.Services.Modifiers;
+using LOA.Systems.Traits;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.MapEvents;
@@ -47,6 +48,26 @@ namespace LOA.Integration.Models
                     if (factor != 1f)
                     {
                         result.AddFactor(factor - 1f, new TextObject("{=loa_stat_troop_damage}Troop damage"));
+                    }
+                }
+
+                if (battle?.IsFieldBattle == true)
+                {
+                    var terrain = CampaignTraitCombat.Terrain;
+                    var ground = 1f;
+                    if (strikerParty == player)
+                    {
+                        ground *= TerrainCombat.DealtFactor(LoaServices.Modifiers, terrain);
+                    }
+
+                    if (struckParty == player)
+                    {
+                        ground *= TerrainCombat.TakenFactor(LoaServices.Modifiers, terrain);
+                    }
+
+                    if (ground != 1f)
+                    {
+                        result.AddFactor(ground - 1f, new TextObject("{=loa_stat_terrain_mastery}Terrain mastery"));
                     }
                 }
 

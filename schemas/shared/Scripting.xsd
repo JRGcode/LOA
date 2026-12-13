@@ -79,6 +79,8 @@
       <xs:enumeration value="event_available" />
       <xs:enumeration value="can_recruit_wanderer" />
       <xs:enumeration value="can_recruit_picked_band"><xs:annotation><xs:documentation>The band a recruitable_band scope picked has room and can be paid for. Attributes: scope.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="ambush_available"><xs:annotation><xs:documentation>In a town where the player can be set upon.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="duel_available"><xs:annotation><xs:documentation>In a town with an arena, and fit to fight.</xs:documentation></xs:annotation></xs:enumeration>
       <xs:enumeration value="escape_available"><xs:annotation><xs:documentation>The stealth escape mission can run now.</xs:documentation></xs:annotation></xs:enumeration>
       <xs:enumeration value="artifacts_available" />
       <xs:enumeration value="artifact_forge" />
@@ -255,6 +257,8 @@
       <xs:enumeration value="shift_trait_level"><xs:annotation><xs:documentation>Moves a Bannerlord personality trait one level. Attributes: trait and value (-1 or 1).</xs:documentation></xs:annotation></xs:enumeration>
       <xs:enumeration value="recruit_wanderer" />
       <xs:enumeration value="recruit_picked_band"><xs:annotation><xs:documentation>Recruits the band a recruitable_band scope picked, at the camp price. Attributes: scope.</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="start_ambush"><xs:annotation><xs:documentation>Starts a street fight with bandits, settles the gold and queues a follow-up. Attributes: success, failure (event ids).</xs:documentation></xs:annotation></xs:enumeration>
+      <xs:enumeration value="start_duel"><xs:annotation><xs:documentation>Starts an arena duel and queues a follow-up for how it ends. Attributes: success, failure (event ids).</xs:documentation></xs:annotation></xs:enumeration>
       <xs:enumeration value="start_escape"><xs:annotation><xs:documentation>Starts a stealth escape mission and queues a follow-up for how it ends. Attributes: success, failure (event ids).</xs:documentation></xs:annotation></xs:enumeration>
       <xs:enumeration value="wound_companion" />
       <xs:enumeration value="give_artifact_by_flags">

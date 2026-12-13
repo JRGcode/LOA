@@ -116,6 +116,9 @@ namespace LOA.Services.Spawning
         private readonly IRandom _random;
         private readonly IGameClock _clock;
 
+        /// <summary>Multiplies the men in parties spawned as contract opponents. 1 leaves the templates as written.</summary>
+        public float ContractStrength { get; set; } = 1f;
+
         public PartySpawner(SpawnRegistry registry, ContentRegistry<SpawnTemplate>? templates, IPartyWorld world, IRandom random, IGameClock clock)
         {
             _registry = registry ?? throw new ArgumentNullException(nameof(registry));
@@ -260,9 +263,12 @@ namespace LOA.Services.Spawning
             }
             else
             {
-                var size = request.Headcount ?? SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, request.Tier, request.ContractOpponent);
-                troops = request.ContractOpponent && request.Tier > 1
-                    ? RollContractTroops(pool, size, request.Tier, factionTown)
+                var size = request.Headcount ?? SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, request.Tier, request.ContractOpponent, ContractStrength);
+                // Contract enemies are trained a step above the contract's tier. Where a game has no such troops,
+                // a tier 1 contract still gets the template's own.
+                troops = request.ContractOpponent
+                    ? RollContractTroops(pool, size, request.Tier + (ContractStrength > 1f ? 1 : 0), factionTown)
+                        ?? (request.Tier == 1 ? SpawnMath.RollTroops(pool, size, _random) : null)
                     : SpawnMath.RollTroops(pool, size, _random);
             }
             if (troops == null)
@@ -360,7 +366,7 @@ namespace LOA.Services.Spawning
             var template = _templates?.Find(templateId);
             return template == null
                 ? (int?)null
-                : SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, tier, contractOpponent);
+                : SpawnMath.Size(template.Strength, template.MinSize, template.MaxSize, _world.PlayerPartySize, tier, contractOpponent, ContractStrength);
         }
 
         /// <summary>
