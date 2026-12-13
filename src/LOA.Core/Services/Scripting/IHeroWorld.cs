@@ -82,9 +82,12 @@ namespace LOA.Services.Scripting
         public const string Grandson = "grandson";
         public const string Granddaughter = "granddaughter";
 
+        /// <summary>Not a hero: a random band the camp would offer now. Read it with can_recruit_picked_band and recruit_picked_band.</summary>
+        public const string RecruitableBand = "recruitable_band";
+
         public static readonly IReadOnlyList<string> All = new[]
         {
-            NotableHere, LordHere, Companion, PartyCompanion, WandererHere, NobleHere, RandomLord, RandomNotable,
+            RecruitableBand, NotableHere, LordHere, Companion, PartyCompanion, WandererHere, NobleHere, RandomLord, RandomNotable,
             Mother, Father, Brother, Sister, Daughter, Son, Grandson, Granddaughter,
         };
     }

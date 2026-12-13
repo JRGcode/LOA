@@ -240,6 +240,11 @@ namespace LOA.Systems.Events
                 return;
             }
 
+            if (LOA.Adapters.StealthEscape.TryLaunch())
+            {
+                return;
+            }
+
             if (_pending == null)
             {
                 // Queued events (follow-ups and chain steps) are due on the campaign clock.
@@ -463,7 +468,8 @@ namespace LOA.Systems.Events
             {
                 var now = CampaignTime.Now;
                 var town = MobileParty.MainParty?.CurrentSettlement;
-                if (!RandomOn || !now.IsNightTime || town?.IsTown != true || town.IsUnderSiege || !CanShow(out _))
+                var onRoad = town == null && MobileParty.MainParty?.IsCurrentlyAtSea == false && MobileParty.MainParty.Army == null;
+                if (!RandomOn || !now.IsNightTime || !(onRoad || (town?.IsTown == true && !town.IsUnderSiege)) || !CanShow(out _))
                 {
                     return;
                 }
@@ -476,6 +482,13 @@ namespace LOA.Systems.Events
                 }
 
                 _lastNightDay = night;
+                if (town == null)
+                {
+                    Roll(EventTriggers.RoadNight, null, () => RandomOn && CampaignTime.Now.IsNightTime
+                        && MobileParty.MainParty?.CurrentSettlement == null);
+                    return;
+                }
+
                 Roll(EventTriggers.TownNight, town.StringId, () => RandomOn && CampaignTime.Now.IsNightTime
                     && MobileParty.MainParty?.CurrentSettlement == town && !town.IsUnderSiege);
             }

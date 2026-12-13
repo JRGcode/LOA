@@ -244,6 +244,17 @@ namespace LOA.UI.Events
                     }
                 }
 
+                foreach (var pair in pending.Context.BandPicks)
+                {
+                    if (LOA.Systems.Bands.BandPick.Choice(pending.Context, pair.Key) is { } choice)
+                    {
+                        var name = pair.Key.ToUpperInvariant();
+                        text.SetTextVariable(name, ScriptLineText.BandName(pair.Value) ?? pair.Value);
+                        text.SetTextVariable(name + "_MEN", choice.Template.Size);
+                        text.SetTextVariable(name + "_PRICE", choice.Quote.Total);
+                    }
+                }
+
                 if (pending.TextVariables != null)
                 {
                     foreach (var pair in pending.TextVariables)

@@ -17,7 +17,8 @@ using TaleWorlds.ObjectSystem;
 
 namespace LOA.Adapters
 {
-    /// <summary>Runs the installed StoryMode villa scene with a contract outcome in place of its campaign tutorial quest.</summary>
+    /// <summary>Runs the installed StoryMode villa scene with a contract outcome in place of its campaign tutorial quest.
+    /// With no captive it is an escape: the player starts where the captive would be and only has to reach the exit.</summary>
     internal sealed class HostageVillaMission : SneakIntoTheVillaMissionController
     {
         private const string Scene = "villa_singular_c";
@@ -29,12 +30,12 @@ namespace LOA.Adapters
         private static readonly MethodInfo SetHeadman = AccessTools.PropertySetter(typeof(SneakIntoTheVillaMissionController), nameof(HeadmanAgent));
 
         private readonly Action<bool> _finish;
-        private readonly CharacterObject _captive;
+        private readonly CharacterObject? _captive;
         private bool _freed;
         private bool _escaped;
         private bool _failed;
 
-        private HostageVillaMission(CharacterObject captive, Action<bool> finish)
+        private HostageVillaMission(CharacterObject? captive, Action<bool> finish)
         {
             _captive = captive;
             _finish = finish;
@@ -44,7 +45,7 @@ namespace LOA.Adapters
 
         internal static void Open() => StoryModeMissions.OpenSneakIntoTheVillaMission(Scene, CampaignTime.Now);
 
-        internal static bool Attach(Mission mission, CharacterObject villageCaptive, Action<bool> finish)
+        internal static bool Attach(Mission mission, CharacterObject? villageCaptive, Action<bool> finish)
         {
             var tutorial = mission.GetMissionBehavior<SneakIntoTheVillaMissionController>();
             if (tutorial == null)
@@ -59,7 +60,7 @@ namespace LOA.Adapters
             }
 
             // The StoryMode tutorial NPC is only registered in campaigns that load the tutorial objects.
-            var captive = MBObjectManager.Instance.GetObject<CharacterObject>(CaptiveId) ?? villageCaptive;
+            var captive = villageCaptive == null ? null : MBObjectManager.Instance.GetObject<CharacterObject>(CaptiveId) ?? villageCaptive;
             mission.AddMissionBehavior(new HostageVillaMission(captive, finish));
             return true;
         }
@@ -77,6 +78,18 @@ namespace LOA.Adapters
                 SpawnGuards.Invoke(this, null);
                 InitializeTriggers.Invoke(this, null);
                 var marker = Mission.Scene.FindEntityWithTag("sp_captive");
+                if (_captive == null)
+                {
+                    Agent.Main.TeleportToPosition(marker.GlobalPosition);
+                    // Opens the same doors and exit that freeing the captive does.
+                    OnAfterTalkingToPrisoner();
+                    _freed = true;
+                    Mission.GetMissionBehavior<StealthFailCounterMissionLogic>().SetFailTexts(null,
+                        new TextObject("{=loa_escape_detected}A shout goes up, and they are on you before you reach the fence."));
+                    MBInformationManager.AddQuickInformation(new TextObject("{=loa_escape_start}Slip past your captors and reach the way out."));
+                    return;
+                }
+
                 var agent = (Agent)SpawnCharacter.Invoke(this, new object[] { _captive, marker, Team.Invalid });
                 SetHeadman.Invoke(this, new object[] { agent });
                 Mission.GetMissionBehavior<StealthFailCounterMissionLogic>().SetFailTexts(null,
@@ -125,7 +138,7 @@ namespace LOA.Adapters
         {
             if (userAgent.IsMainAgent && usedObject is PassageUsePoint { IsMissionExit: true })
             {
-                _escaped = _freed && HeadmanAgent?.IsActive() == true;
+                _escaped = _freed && (_captive == null || HeadmanAgent?.IsActive() == true);
             }
         }
 

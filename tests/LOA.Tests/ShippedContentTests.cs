@@ -369,15 +369,15 @@ namespace LOA.Tests
         }
 
         [Theory]
-        [InlineData(EventTriggers.ProvisionsLow)]
-        [InlineData(EventTriggers.BattleLost)]
-        [InlineData(EventTriggers.BattleWon)]
-        public void EachHardshipAndBattleTriggerHasFiveDilemmas(string trigger)
+        [InlineData(EventTriggers.ProvisionsLow, 5)]
+        [InlineData(EventTriggers.BattleLost, 5)]
+        [InlineData(EventTriggers.BattleWon, 6)]
+        public void EachHardshipAndBattleTriggerHasItsDilemmas(string trigger, int count)
         {
             var set = Load(new PackSource("LOA", Path.Combine(LoaContent, "LOA")));
             var pool = set.Events.Entries.Select(e => e.Value).Where(e => e.Trigger == trigger).ToArray();
 
-            Assert.Equal(5, pool.Length);
+            Assert.Equal(count, pool.Length);
             Assert.All(pool, e =>
             {
                 Assert.True(e.Weight > 0 && e.CooldownDays > 0, e.Id);

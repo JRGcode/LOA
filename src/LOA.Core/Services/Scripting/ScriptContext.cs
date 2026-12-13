@@ -155,6 +155,18 @@ namespace LOA.Services.Scripting
             return trimmed.StartsWith("scope:", StringComparison.Ordinal) ? trimmed.Substring("scope:".Length) : trimmed;
         }
 
+        /// <summary>Camp recruitment, for the recruitable_band scope. Null when bands are not set up.</summary>
+        public Func<LOA.Systems.Bands.CampRecruitment>? Recruitment { get; set; }
+
+        /// <summary>The band id each recruitable_band scope picked, by scope name.</summary>
+        public Dictionary<string, string> BandPicks { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>Starts the stealth escape mission; the ids are the follow-ups for getting out and being caught.</summary>
+        public Func<string, string, bool>? StartEscape { get; set; }
+
+        /// <summary>Whether the escape mission can run now. Null or false hides the option that starts it.</summary>
+        public Func<bool>? EscapeAvailable { get; set; }
+
         /// <summary>Removes a hero scope. True if it was set.</summary>
         public bool ClearScope(string name) => _scopes.Remove(NormalizeScopeName(name));
 

@@ -37,6 +37,7 @@ namespace LOA
             if (Campaign.Current != null && LoaServices.IsReady)
             {
                 Campaign.Current.GetCampaignBehavior<ContractsBehavior>()?.ConfigureVillaMission(mission);
+                LOA.Adapters.StealthEscape.Configure(mission);
                 mission.AddMissionBehavior(new LOA.Systems.Traits.TraitMissionBehavior());
             }
         }

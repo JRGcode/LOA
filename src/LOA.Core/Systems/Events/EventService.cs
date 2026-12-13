@@ -285,6 +285,7 @@ namespace LOA.Systems.Events
             [EventTriggers.TownWait] = 0.25f,
             [EventTriggers.SeaTravel] = 0.22f,
             [EventTriggers.TownNight] = 0.16f,
+            [EventTriggers.RoadNight] = 0.05f,
             [EventTriggers.PetDaily] = 0.06f,
             [EventTriggers.BattleWon] = 0.35f,
             [EventTriggers.BattleLost] = 0.35f,
@@ -759,6 +760,22 @@ namespace LOA.Systems.Events
 
             foreach (var scope in template.Scopes)
             {
+                if (scope.Pick == HeroPicks.RecruitableBand)
+                {
+                    var band = PickBand(context);
+                    if (band != null)
+                    {
+                        context.BandPicks[ScriptContext.NormalizeScopeName(scope.Name)] = band;
+                    }
+                    else if (!scope.Optional)
+                    {
+                        reason = $"no band can be offered for scope \"{scope.Name}\"";
+                        return null;
+                    }
+
+                    continue;
+                }
+
                 if (context.HeroScopes.ContainsKey(ScriptContext.NormalizeScopeName(scope.Name)))
                 {
                     continue;
@@ -797,6 +814,20 @@ namespace LOA.Systems.Events
 
             reason = string.Empty;
             return new PendingEvent(template, context, owner, random);
+        }
+
+        /// <summary>A random band the camp would take now. One the player can't afford still counts; a full company doesn't.</summary>
+        private string? PickBand(ScriptContext context)
+        {
+            if (!context.BandsEnabled || context.Recruitment == null)
+            {
+                return null;
+            }
+
+            var offers = context.Recruitment().Choices()
+                .Where(c => c.Failure == LOA.Systems.Bands.BandFailure.None || c.Failure == LOA.Systems.Bands.BandFailure.NotEnoughGold)
+                .ToList();
+            return offers.Count == 0 ? null : offers[_random.Next(offers.Count)].Template.Id;
         }
 
         private string? PickHero(EventScopeTemplate scope, ScriptContext context, string? settlementId)
