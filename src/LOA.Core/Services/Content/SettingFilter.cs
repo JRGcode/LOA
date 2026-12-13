@@ -72,6 +72,7 @@ namespace LOA.Services.Content
             DropTagged(set.CampCultureNames);
             DropTagged(set.CampOfficers);
             DropTagged(set.Spawns);
+            DropTagged(set.Locations);
             DropTagged(set.Contracts);
             DropTagged(set.RewardTables);
             DropTagged(set.ArtifactTypes);

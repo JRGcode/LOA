@@ -533,12 +533,51 @@ namespace LOA.Systems.Events
             return Offer(pending, out _);
         }
 
+        /// <summary>Shows the acknowledgement for a place this hero hasn't seen. A missed one waits for the next visit.</summary>
+        private bool TryVisit(MobileParty party, Settlement settlement)
+        {
+            var hero = Hero.MainHero?.StringId;
+            var content = LoaServices.Content;
+            if (!RandomOn || _pending != null || _showing || hero == null || content == null)
+            {
+                return false;
+            }
+
+            var location = LocationVisits.Next(content.Locations.Entries.Select(e => e.Value), settlement.StringId, hero,
+                LoaServices.Flags, LoaServices.Clock.Now, LoaServices.Settings.TraitBonusesEnabled);
+            if (location == null)
+            {
+                return false;
+            }
+
+            var pending = LoaServices.Events.PrepareById(location.EventId, settlement.StringId, null, null, null, force: true, out var reason);
+            if (pending == null)
+            {
+                LoaLog.Warn(SystemName, $"Could not show {location.Id}: {reason}");
+                return false;
+            }
+
+            pending.Context.Location = location;
+            pending.TextVariables = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["LOCATION"] = new TextObject(location.Name).ToString(),
+                ["LOCATION_TEXT"] = new TextObject(location.Text).ToString(),
+            };
+            pending.StillAvailable = () => RandomOn && party.CurrentSettlement == settlement;
+            return Offer(pending, out _);
+        }
+
         private void OnSettlementEntered(MobileParty party, Settlement settlement, Hero hero)
         {
             try
             {
                 if (party != null && party == MobileParty.MainParty && settlement != null && !settlement.IsUnderSiege)
                 {
+                    if (TryVisit(party, settlement))
+                    {
+                        return;
+                    }
+
                     Roll(EventTriggers.SettlementEntered, settlement.StringId,
                         () => RandomOn && party.CurrentSettlement == settlement && !settlement.IsUnderSiege);
                 }

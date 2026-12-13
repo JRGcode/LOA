@@ -21,6 +21,15 @@ namespace LOA.Integration.Console
         private const string SystemName = EventService.SystemName;
 
         /// <summary>loa.fire_event &lt;id&gt; shows an event as soon as the console closes, skipping its conditions and cooldown.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("locations", "loa")]
+        public static string Locations(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var hero = TaleWorlds.CampaignSystem.Hero.MainHero?.StringId ?? string.Empty;
+            return string.Join("\n", (LoaServices.Content?.Locations.Entries.Select(e => e.Value) ?? Enumerable.Empty<LOA.Services.Content.LocationTemplate>())
+                .Select(l => $"{l.Id}: {l.SettlementId}, {l.Trait} +{l.Xp}, "
+                    + (LoaServices.Flags.Has(LocationVisits.Flag(l.Id, hero), LoaServices.Clock.Now) ? "visited" : "not visited")));
+        });
+
         [CommandLineFunctionality.CommandLineArgumentFunction("fire_event", "loa")]
         public static string FireEvent(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {

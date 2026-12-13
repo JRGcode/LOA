@@ -179,6 +179,9 @@ namespace LOA.Services.Scripting
         /// <summary>Whether an ambush can happen here and now.</summary>
         public Func<bool>? AmbushAvailable { get; set; }
 
+        /// <summary>The place an acknowledgement event is about, for claim_location.</summary>
+        public LOA.Services.Content.LocationTemplate? Location { get; set; }
+
         /// <summary>Removes a hero scope. True if it was set.</summary>
         public bool ClearScope(string name) => _scopes.Remove(NormalizeScopeName(name));
 

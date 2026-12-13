@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <!-- The acknowledgement every location uses unless it names its own event. -->
+  <Event figures="player" id="loa:location_visit" trigger="followup" category="loa:story"
+         art="LOA/LoaArt/event/location_visit" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
+         title="{=loa_location_title}{LOCATION}" text="{=loa_location_text}{LOCATION_TEXT}">
+    <Option id="remember" text="{=loa_location_remember}Take it all in.">
+      <Effects><Effect type="claim_location" /></Effects>
+    </Option>
+  </Event>
+</Events>

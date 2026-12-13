@@ -256,6 +256,7 @@
       <xs:enumeration value="renounce_leveled_trait" />
       <xs:enumeration value="shift_trait_level"><xs:annotation><xs:documentation>Moves a Bannerlord personality trait one level. Attributes: trait and value (-1 or 1).</xs:documentation></xs:annotation></xs:enumeration>
       <xs:enumeration value="recruit_wanderer" />
+      <xs:enumeration value="claim_location"><xs:annotation><xs:documentation>In a location's acknowledgement event: gives its trait XP and marks it seen for this hero.</xs:documentation></xs:annotation></xs:enumeration>
       <xs:enumeration value="recruit_picked_band"><xs:annotation><xs:documentation>Recruits the band a recruitable_band scope picked, at the camp price. Attributes: scope.</xs:documentation></xs:annotation></xs:enumeration>
       <xs:enumeration value="start_ambush"><xs:annotation><xs:documentation>Starts a street fight with bandits, settles the gold and queues a follow-up. Attributes: success, failure (event ids).</xs:documentation></xs:annotation></xs:enumeration>
       <xs:enumeration value="start_duel"><xs:annotation><xs:documentation>Starts an arena duel and queues a follow-up for how it ends. Attributes: success, failure (event ids).</xs:documentation></xs:annotation></xs:enumeration>

@@ -195,6 +195,9 @@ namespace LOA.Services.Content
                 case AdventurerDefinitions.RootElement:
                     AdventurerDefinitions.Load(root, file, pack, set);
                     break;
+                case LocationDefinitions.RootElement:
+                    LocationDefinitions.Load(root, file, pack, set, parser);
+                    break;
                 case ActivityDefinitions.RootElement:
                     ActivityDefinitions.Load(root, file, pack, set);
                     break;

@@ -61,6 +61,9 @@ namespace LOA.Services.Content
         /// <summary>&lt;Spawn&gt; templates: parties the PartySpawner puts on the map. Spawns can't be merged.</summary>
         public ContentRegistry<SpawnTemplate> Spawns { get; } = new ContentRegistry<SpawnTemplate>("spawn", null);
 
+        /// <summary>&lt;Location&gt; templates: places that give trait XP on a hero's first visit.</summary>
+        public ContentRegistry<LocationTemplate> Locations { get; } = new ContentRegistry<LocationTemplate>("location", null);
+
         /// <summary>&lt;Contract&gt; templates: work the town notables offer on the contract board. Contracts can't be merged.</summary>
         public ContentRegistry<ContractTemplate> Contracts { get; } = new ContentRegistry<ContractTemplate>("contract", null);
 
