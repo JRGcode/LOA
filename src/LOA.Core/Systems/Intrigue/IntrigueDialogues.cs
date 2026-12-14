@@ -90,6 +90,7 @@ namespace LOA.Systems.Intrigue
                     DialogueEntries.Lord => hero.IsLord,
                     DialogueEntries.Notable => hero.IsNotable,
                     DialogueEntries.Any => hero.IsLord || hero.IsNotable,
+                    DialogueEntries.Companion => hero.IsPlayerCompanion,
                     _ => false,
                 };
                 return kindOk && (dialogue.EntryIf == null || EffectRunner.Check(dialogue.EntryIf, NewContext(dialogue, hero.StringId), SystemName).Passed);

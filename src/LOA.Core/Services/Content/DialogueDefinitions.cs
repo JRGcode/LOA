@@ -63,8 +63,9 @@ namespace LOA.Services.Content
         public const string Lord = "lord";
         public const string Notable = "notable";
         public const string Any = "any";
+        public const string Companion = "companion";
 
-        public static readonly IReadOnlyList<string> All = new[] { None, Lord, Notable, Any };
+        public static readonly IReadOnlyList<string> All = new[] { None, Lord, Notable, Any, Companion };
     }
 
     /// <summary>

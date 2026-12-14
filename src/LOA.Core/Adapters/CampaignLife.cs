@@ -75,36 +75,85 @@ namespace LOA.Adapters
 
         public bool CanCourt => Hero.MainHero != null && Hero.MainHero.Spouse == null && Hero.MainHero.CanMarry();
 
-        public bool MarryCommoner(string townId)
+        // Opposite sexes, as the game's couples are; a companion riding with you, or a noble who is nobody's clan head.
+        public string? SuitorKind(string heroId)
         {
-            var town = Settlement.Find(townId);
             var player = Hero.MainHero;
-            var culture = town?.Culture;
-            if (culture == null || !CanCourt || MobileParty.MainParty == null || Clan.PlayerClan == null)
+            var hero = Hero.Find(heroId);
+            if (player == null || hero == null || hero == player || !hero.IsAlive || hero.IsPrisoner || hero.Spouse != null
+                || hero.IsFemale == player.IsFemale || hero.Age < 18)
+            {
+                return null;
+            }
+
+            if (hero.IsPlayerCompanion)
+            {
+                return hero.PartyBelongedTo == MobileParty.MainParty ? "companion" : null;
+            }
+
+            return hero.IsLord && hero.Clan != null && hero.Clan != Clan.PlayerClan && hero.Clan.Leader != hero
+                && !hero.IsMinorFactionHero && Campaign.Current.Models.MarriageModel.IsCoupleSuitableForMarriage(player, hero)
+                ? "noble" : null;
+        }
+
+        public int BridePrice(string heroId)
+        {
+            var hero = Hero.Find(heroId);
+            return SuitorKind(heroId) == "noble" && hero?.Clan is { } clan
+                ? NobleDowry.For(clan.Tier, clan.Kingdom?.RulingClan == clan)
+                : 0;
+        }
+
+        public bool Marry(string heroId, bool elope)
+        {
+            var player = Hero.MainHero;
+            var hero = Hero.Find(heroId);
+            var kind = SuitorKind(heroId);
+            if (kind == null || !CanCourt || hero == null || MobileParty.MainParty == null || Clan.PlayerClan == null)
             {
                 return false;
             }
 
-            // The game's couples are a man and a woman.
-            var template = (player.IsFemale ? culture.Townsman : culture.Townswoman);
-            if (template == null)
+            var family = hero.Clan;
+            var price = BridePrice(heroId);
+            if (player.Gold < price)
             {
                 return false;
             }
 
-            var age = MBMath.ClampInt((int)player.Age + MBRandom.RandomInt(-5, 4), 20, 45);
-            var spouse = HeroCreator.CreateSpecialHero(template, town, null, null, age);
-            spouse.SetNewOccupation(Occupation.Lord);
-            spouse.Clan = Clan.PlayerClan;
-            spouse.ChangeState(Hero.CharacterStates.Active);
-            if (!Campaign.Current.Models.MarriageModel.IsCoupleSuitableForMarriage(player, spouse))
+            if (kind == "companion")
             {
-                KillCharacterAction.ApplyByRemove(spouse);
+                // A companion becomes family: they stay in the party but stop counting as a hired hand.
+                RemoveCompanionAction.ApplyByByTurningToLord(Clan.PlayerClan, hero);
+                hero.SetNewOccupation(Occupation.Lord);
+                hero.Clan = Clan.PlayerClan;
+            }
+
+            MarriageAction.Apply(player, hero);
+            if (player.Spouse != hero)
+            {
                 return false;
             }
 
-            AddHeroToPartyAction.Apply(spouse, MobileParty.MainParty);
-            MarriageAction.Apply(player, spouse);
+            if (hero.PartyBelongedTo != MobileParty.MainParty)
+            {
+                // The marriage takes a lady out of any party of her own and leaves her a fugitive.
+                hero.ChangeState(Hero.CharacterStates.Active);
+                TeleportHeroAction.ApplyImmediateTeleportToParty(hero, MobileParty.MainParty);
+            }
+
+            if (kind == "noble" && family?.Leader is { } head)
+            {
+                if (elope)
+                {
+                    ChangeRelationAction.ApplyPlayerRelation(head, NobleDowry.ElopementRelation);
+                }
+                else
+                {
+                    GiveGoldAction.ApplyBetweenCharacters(player, head, price);
+                }
+            }
+
             return true;
         }
 
@@ -132,7 +181,7 @@ namespace LOA.Adapters
         private static Hero? Leader() => MobileParty.MainParty?.MemberRoster.GetTroopRoster()
             .Select(element => element.Character.HeroObject)
             .Where(hero => hero != null && hero != Hero.MainHero && hero.Clan == Clan.PlayerClan && hero.GovernorOf == null
-                && hero != Hero.MainHero.Spouse && hero.CanLeadParty())
+                && hero.CanLeadParty())
             .OrderByDescending(hero => hero.GetSkillValue(DefaultSkills.Trade))
             .FirstOrDefault();
     }

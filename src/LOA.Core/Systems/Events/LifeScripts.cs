@@ -21,8 +21,14 @@ namespace LOA.Systems.Events
         /// <summary>The player is grown and unmarried.</summary>
         bool CanCourt { get; }
 
-        /// <summary>Makes a townsperson of the town's culture and marries them to the player.</summary>
-        bool MarryCommoner(string townId);
+        /// <summary>"companion" or "noble" if the hero is someone the player could marry, else null.</summary>
+        string? SuitorKind(string heroId);
+
+        /// <summary>The gold a noble's family expects to see, or 0 for a companion.</summary>
+        int BridePrice(string heroId);
+
+        /// <summary>Marries the player to the hero. A noble is paid for with the dowry, or eloped with at their clan's cost.</summary>
+        bool Marry(string heroId, bool elope);
 
         /// <summary>War Sails is active and the town has a port.</summary>
         bool CanReceiveShip(string townId);
@@ -121,30 +127,122 @@ namespace LOA.Systems.Events
                 : null;
     }
 
-    /// <summary>The player is grown and unmarried. &lt;Condition type="can_court"/&gt;</summary>
+    /// <summary>What a noble family's blessing costs: 50,000 to 90,000 by clan tier, 100,000 for a ruling clan.</summary>
+    public static class NobleDowry
+    {
+        /// <summary>What an elopement costs with the clan.</summary>
+        public const int ElopementRelation = -80;
+
+        public static int For(int clanTier, bool rulingClan) =>
+            rulingClan ? 100000 : 50000 + (Math.Max(2, Math.Min(6, clanTier)) - 2) * 10000;
+    }
+
+    /// <summary>
+    /// The player is free to marry, and with a scope, that hero is someone they could marry.
+    /// &lt;Condition type="can_court" [scope="target"] [kind="companion|noble"]/&gt;
+    /// </summary>
     [LoaCondition("can_court")]
     public sealed class CanCourtCondition : ICondition, IDescribedScript
     {
-        public CanCourtCondition(ScriptArgs args) { }
+        private readonly string? _scope;
+        private readonly string? _kind;
 
-        public ConditionResult Evaluate(ScriptContext context) =>
-            ConditionResult.Of(context.Life?.CanCourt == true, "you are not free to marry");
+        public CanCourtCondition(ScriptArgs args)
+        {
+            _scope = args.Scope();
+            _kind = args.Optional("kind");
+            if (_kind != null && _kind != "companion" && _kind != "noble")
+            {
+                args.Error($"kind=\"{_kind}\" must be companion or noble");
+            }
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (context.Life?.CanCourt != true)
+            {
+                return ConditionResult.Fail("you are not free to marry");
+            }
+
+            if (_scope == null)
+            {
+                return ConditionResult.Pass;
+            }
+
+            if (!context.TryGetHero(_scope, out var hero, out var reason))
+            {
+                return ConditionResult.Fail(reason);
+            }
+
+            var kind = context.Life.SuitorKind(hero);
+            return ConditionResult.Of(kind != null && (_kind == null || _kind == kind), "they are not someone you can marry");
+        }
 
         public ScriptLine? Describe(ScriptContext context) => null;
     }
 
-    /// <summary>Marries the player to a commoner of the town in scope. &lt;Effect type="marry_commoner"/&gt;</summary>
-    [LoaEffect("marry_commoner")]
-    public sealed class MarryCommonerEffect : IEffect, IDescribedScript
+    /// <summary>The player could show the scoped noble's family their dowry. &lt;Condition type="can_afford_bride" scope="target"/&gt;</summary>
+    [LoaCondition("can_afford_bride")]
+    public sealed class CanAffordBrideCondition : ICondition, IDescribedScript
     {
-        public MarryCommonerEffect(ScriptArgs args) { }
+        private readonly string? _scope;
+
+        public CanAffordBrideCondition(ScriptArgs args)
+        {
+            _scope = args.Scope();
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (context.Life == null || !context.TryGetHero(_scope, out var hero, out var reason))
+            {
+                return ConditionResult.Fail("there is no one to marry");
+            }
+
+            return ConditionResult.Of(context.World.MainHeroId is { } player && context.World.GetGold(player) >= context.Life.BridePrice(hero),
+                "you can't show enough gold");
+        }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            context.Life != null && context.TryGetHero(_scope, out var hero, out _) && context.Life.BridePrice(hero) is var price && price > 0
+                ? new ScriptLine("{=loa_cond_bride_price}Needs {PRICE} denars to be taken seriously", false,
+                    ("PRICE", price.ToString(CultureInfo.InvariantCulture)))
+                : null;
+    }
+
+    /// <summary>
+    /// Marries the player to the scoped hero. A noble is paid the dowry, or with elope="true" their clan is wronged
+    /// instead. &lt;Effect type="marry_hero" scope="target" [elope="true"]/&gt;
+    /// </summary>
+    [LoaEffect("marry_hero")]
+    public sealed class MarryHeroEffect : IEffect, IDescribedScript
+    {
+        private readonly string? _scope;
+        private readonly bool _elope;
+
+        public MarryHeroEffect(ScriptArgs args)
+        {
+            _scope = args.Scope();
+            _elope = args.Optional("elope") == "true";
+        }
 
         public EffectResult Apply(ScriptContext context) =>
-            LifeArgs.Town(context) is { } town && context.Life?.MarryCommoner(town) == true
-                ? EffectResult.Done($"married a commoner of {town}")
+            context.TryGetHero(_scope, out var hero, out _) && context.Life?.Marry(hero, _elope) == true
+                ? EffectResult.Done($"married {hero}")
                 : EffectResult.Skipped("the wedding can't happen");
 
-        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_fx_marry_commoner}Marry, and welcome a new member of your family", true);
+        public ScriptLine? Describe(ScriptContext context)
+        {
+            if (_elope)
+            {
+                return new ScriptLine("{=loa_fx_elope}Marry without consent. Their clan will not forgive it", false);
+            }
+
+            var price = context.Life != null && context.TryGetHero(_scope, out var hero, out _) ? context.Life.BridePrice(hero) : 0;
+            return price > 0
+                ? new ScriptLine("{=loa_fx_marry_dowry}Pay a dowry of {PRICE} denars and marry", true, ("PRICE", price.ToString(CultureInfo.InvariantCulture)))
+                : new ScriptLine("{=loa_fx_marry}Marry", true);
+        }
     }
 
     /// <summary>War Sails is active and the town in scope has a port. &lt;Condition type="can_receive_ship"/&gt;</summary>

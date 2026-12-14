@@ -553,10 +553,6 @@ New events use a shared scene painting until their own is drawn.
 | 236 | The Guild Table (`loa:caravaneer_guild`) | `LoaArt/event/caravaneer_guild.png` | 760 × 760 | `scene/guild_hall` | As the event text |
 | 237 | Friends' Rates (`loa:caravaneer_cheap`) | `LoaArt/event/caravaneer_cheap.png` | 760 × 760 | `scene/payment` | As the event text |
 | 238 | The Full Price (`loa:caravaneer_full`) | `LoaArt/event/caravaneer_full.png` | 760 × 760 | `scene/payment` | As the event text |
-| 239 | Across the Stall (`loa:courtship_meeting`) | `LoaArt/event/courtship_meeting.png` | 760 × 760 | `scene/market` | As the event text |
-| 240 | The Long Way Round (`loa:courtship_walk`) | `LoaArt/event/courtship_walk.png` | 760 × 760 | `scene/village` | As the event text |
-| 241 | The Family Table (`loa:courtship_family`) | `LoaArt/event/courtship_family.png` | 760 × 760 | `scene/tavern` | As the event text |
-| 242 | A Small Wedding (`loa:courtship_wedding`) | `LoaArt/event/courtship_wedding.png` | 760 × 760 | `scene/tavern` | As the event text |
 | 243 | A Hull on the Shingle (`loa:hull_rumour`) | `LoaArt/event/hull_rumour.png` | 760 × 760 | `scene/at_sea` | As the event text |
 | 244 | The Survey (`loa:hull_survey`) | `LoaArt/event/hull_survey.png` | 760 × 760 | `scene/workbench` | As the event text |
 | 245 | The Refit (`loa:hull_refit`) | `LoaArt/event/hull_refit.png` | 760 × 760 | `scene/workbench` | As the event text |
@@ -570,3 +566,6 @@ New events use a shared scene painting until their own is drawn.
 | 253 | The Fishing Boat (`loa:becalmed_fishers`) | `LoaArt/event/becalmed_fishers.png` | 760 × 760 | `scene/at_sea` | As the event text |
 | 254 | Ice in the Rigging (`loa:ice_on_rigging`) | `LoaArt/event/ice_on_rigging.png` | 760 × 760 | `scene/at_sea` | As the event text |
 | 255 | The Grey Gull (`loa:figurehead_grey_gull`) | `LoaArt/artifact/unique/figurehead_grey_gull.png` | 512 × 512 | `artifact/standard` | A weathered gull figurehead with outstretched wings |
+| 260 | A Small Wedding (`loa:wedding_companion`) | `LoaArt/event/wedding_companion.png` | 760 × 760 | `scene/tavern` | As the event text |
+| 261 | The Contract Is Drawn (`loa:wedding_dowry`) | `LoaArt/event/wedding_dowry.png` | 760 × 760 | `scene/tavern` | As the event text |
+| 262 | Before Dawn (`loa:wedding_elope`) | `LoaArt/event/wedding_elope.png` | 760 × 760 | `scene/tavern` | As the event text |

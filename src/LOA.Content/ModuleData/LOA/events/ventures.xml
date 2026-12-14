@@ -39,40 +39,6 @@
     </Option>
     <Option id="walk" text="{=loa_caravaneer_full_walk}Not today." />
   </Event>
-  <Event figures="player" id="loa:courtship_meeting" trigger="settlement_entered" category="loa:opportunity" weight="3" cooldownDays="90" art="LOA/LoaArt/event/courtship_meeting" fallbackArt="LOA/LoaArt/event/scene/market"
-         title="{=loa_courtship_meeting_title}Across the Stall" text="{=loa_courtship_meeting_text}Haggling over nothing much, you find yourself still talking long after the price was agreed. They are no noble, only quick, kind and entirely unimpressed by your banner.">
-    <ShowIf><Condition type="in_settlement" kind="town" /><Condition type="can_court" /><Condition type="chain_available" chain="loa:courtship" /></ShowIf>
-    <Option id="call" text="{=loa_courtship_meeting_call}Ask if you may call on them." resultText="{=loa_courtship_meeting_call_win}&quot;If you come back,&quot; they say. Check back in at {TOWN} in a few days." />
-    <Option id="walk" text="{=loa_courtship_meeting_walk}Wish them well and go." />
-  </Event>
-  <Event figures="player" id="loa:courtship_walk" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/courtship_walk" fallbackArt="LOA/LoaArt/event/scene/village"
-         title="{=loa_courtship_walk_title}The Long Way Round" text="{=loa_courtship_walk_text}They suggest a walk outside the walls and ask what you do when nobody is paying you to do it.">
-    <Option id="try" text="{=loa_courtship_walk_try}Answer honestly." resultText="{=loa_courtship_walk_try_win}They laugh at the right places and go quiet at the right ones." failText="{=loa_courtship_walk_try_fail}You talk about yourself until the gate comes into sight.">
-      <Check skill="Charm" difficulty="60" />
-      <Effects><Effect type="add_skill_xp" skill="Charm" value="600" /></Effects>
-    </Option>
-    <Option id="walk" text="{=loa_courtship_walk_walk}Make your excuses." />
-  </Event>
-  <Event figures="player" id="loa:courtship_family" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/courtship_family" fallbackArt="LOA/LoaArt/event/scene/tavern"
-         title="{=loa_courtship_family_title}The Family Table" text="{=loa_courtship_family_text}Their family has questions. A sellsword brings home wounds, debts and long absences. What else do you bring?">
-    <Option id="try" text="{=loa_courtship_family_try}Promise them a share in what your company is building." resultText="{=loa_courtship_family_try_win}The eldest at the table fills your cup, which settles it." failText="{=loa_courtship_family_try_fail}They thank you for coming. Nobody fills your cup.">
-      <Check skill="Leadership" difficulty="60" />
-      <Effects><Effect type="add_skill_xp" skill="Leadership" value="600" /></Effects>
-    </Option>
-    <Option id="gift" text="{=loa_courtship_family_gift}Settle a generous gift on the household." resultText="{=loa_courtship_family_gift_win}Silver does not win hearts, but it quiets worried parents.">
-      <ValidIf><Condition type="gold_at_least" value="2000" /></ValidIf>
-      <Effects><Effect type="add_gold" value="-2000" /></Effects>
-    </Option>
-    <Option id="walk" text="{=loa_courtship_family_walk}This was a mistake." />
-  </Event>
-  <Event figures="player" id="loa:courtship_wedding" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/courtship_wedding" fallbackArt="LOA/LoaArt/event/scene/tavern"
-         title="{=loa_courtship_wedding_title}A Small Wedding" text="{=loa_courtship_wedding_text}No heralds and no alliances: a borrowed table, a fiddler and everyone who will come. They are waiting for your answer.">
-    <Option id="wed" text="{=loa_courtship_wedding_wed}Marry them." resultText="{=loa_courtship_wedding_wed_win}When your company marches, one more rides with it, and they are family.">
-      <ValidIf><Condition type="can_court" /></ValidIf>
-      <Effects><Effect type="marry_commoner" /></Effects>
-    </Option>
-    <Option id="walk" text="{=loa_courtship_wedding_walk}Ride away." />
-  </Event>
   <Event figures="player" id="loa:hull_rumour" trigger="settlement_entered" category="loa:opportunity" weight="4" cooldownDays="120" art="LOA/LoaArt/event/hull_rumour" fallbackArt="LOA/LoaArt/event/scene/at_sea"
          title="{=loa_hull_rumour_title}A Hull on the Shingle" text="{=loa_hull_rumour_text}Down past the harbour lies a ship nobody has claimed since the spring storms. The harbour master would be glad to see the back of it.">
     <ShowIf><Condition type="in_settlement" kind="town" /><Condition type="can_receive_ship" /><Condition type="chain_available" chain="loa:beached_hull" /></ShowIf>
@@ -112,5 +78,41 @@
       <Effects><Effect type="give_ship" hull="northern_light_ship" /><Effect type="give_artifact" artifact="loa:figurehead_grey_gull" /></Effects>
     </Option>
     <Option id="later" text="{=loa_hull_launch_later}Leave her at the quay and sell her to the yard." />
+  </Event>
+  <Event figures="player" id="loa:wedding_companion" trigger="followup" waitForSettlement="town" category="loa:story"
+         art="LOA/LoaArt/event/wedding_companion" fallbackArt="LOA/LoaArt/event/scene/tavern"
+         title="{=loa_wedding_companion_title}A Small Wedding" text="{=loa_wedding_companion_text}No heralds and no alliances: a borrowed table, a fiddler and the whole company. The one who has ridden beside you is waiting for your answer.">
+    <Option id="wed" text="{=loa_wedding_companion_wed}Marry them.">
+      <ValidIf><Condition type="can_court" scope="target" kind="companion" /></ValidIf>
+      <Effects><Effect type="marry_hero" scope="target" /></Effects>
+    </Option>
+    <Option id="wait" text="{=loa_wedding_companion_wait}Not yet. Ask for a few more days.">
+      <Effects><Effect type="start_event" event="loa:wedding_companion" days="7" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_wedding_companion_walk}Call it off." />
+  </Event>
+  <Event figures="player" id="loa:wedding_dowry" trigger="followup" waitForSettlement="town" category="loa:story"
+         art="LOA/LoaArt/event/wedding_dowry" fallbackArt="LOA/LoaArt/event/scene/tavern"
+         title="{=loa_wedding_dowry_title}The Contract Is Drawn" text="{=loa_wedding_dowry_text}Their family has counted the silver twice and found nothing wrong with it. The hall is dressed and the clan is watching.">
+    <Option id="wed" text="{=loa_wedding_dowry_wed}Pay the dowry and marry.">
+      <ValidIf><Condition type="can_court" scope="target" kind="noble" /><Condition type="can_afford_bride" scope="target" /></ValidIf>
+      <Effects><Effect type="marry_hero" scope="target" /></Effects>
+    </Option>
+    <Option id="wait" text="{=loa_wedding_dowry_wait}Not yet. Ask for a few more days.">
+      <Effects><Effect type="start_event" event="loa:wedding_dowry" days="7" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_wedding_dowry_walk}Call it off." />
+  </Event>
+  <Event figures="player" id="loa:wedding_elope" trigger="followup" waitForSettlement="town" category="loa:story"
+         art="LOA/LoaArt/event/wedding_elope" fallbackArt="LOA/LoaArt/event/scene/tavern"
+         title="{=loa_wedding_elope_title}Before Dawn" text="{=loa_wedding_elope_text}Horses wait by the postern and a priest who asks no questions waits further on. Their family will hear of it by noon.">
+    <Option id="wed" text="{=loa_wedding_elope_wed}Ride, and marry them.">
+      <ValidIf><Condition type="can_court" scope="target" kind="noble" /></ValidIf>
+      <Effects><Effect type="marry_hero" scope="target" elope="true" /></Effects>
+    </Option>
+    <Option id="wait" text="{=loa_wedding_elope_wait}Not yet. Ask for a few more days.">
+      <Effects><Effect type="start_event" event="loa:wedding_elope" days="7" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_wedding_elope_walk}Call it off." />
   </Event>
 </Events>

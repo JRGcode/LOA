@@ -16,6 +16,7 @@ namespace LOA.Tests
             public int Paid { get; private set; }
             public bool CanCourt { get; set; }
             public string? Married { get; private set; }
+            public string? Kind { get; set; }
 
             public int? CaravanPrice(string townId) => Price;
             public bool FormCaravan(string townId, int price)
@@ -24,9 +25,12 @@ namespace LOA.Tests
                 return true;
             }
 
-            public bool MarryCommoner(string townId)
+            public string? SuitorKind(string heroId) => Kind;
+            public int BridePrice(string heroId) => Kind == "noble" ? 50000 : 0;
+
+            public bool Marry(string heroId, bool elope)
             {
-                Married = townId;
+                Married = heroId + (elope ? " eloped" : "");
                 return true;
             }
 
@@ -53,7 +57,7 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void ACaravanCostsTheGivenShareAndAWeddingHappensInTheScopedTown()
+        public void ACaravanCostsTheGivenShare()
         {
             var kit = new ScriptTestKit();
             var life = new FakeLife { Price = 15000, CanCourt = true };
@@ -62,11 +66,33 @@ namespace LOA.Tests
             context.SetSettlementScope("town", "town_a");
 
             kit.Effect("<Effect type=\"form_caravan\" percent=\"50\"/>")!.Apply(context);
-            kit.Effect("<Effect type=\"marry_commoner\"/>")!.Apply(context);
 
             Assert.Equal(7500, life.Paid);
-            Assert.Equal("town_a", life.Married);
         }
+
+        [Fact]
+        public void CourtingTakesTheRightKindOfSuitorAndElopingPaysNothing()
+        {
+            var kit = new ScriptTestKit();
+            var life = new FakeLife { CanCourt = true, Kind = "noble" };
+            var context = kit.Context();
+            context.Life = life;
+            kit.World.Heroes.Add("lady");
+            context.SetScope("target", "lady");
+
+            Assert.True(kit.Condition("<Condition type=\"can_court\" scope=\"target\" kind=\"noble\"/>")!.Evaluate(context).Passed);
+            Assert.False(kit.Condition("<Condition type=\"can_court\" scope=\"target\" kind=\"companion\"/>")!.Evaluate(context).Passed);
+            kit.Effect("<Effect type=\"marry_hero\" scope=\"target\" elope=\"true\"/>")!.Apply(context);
+
+            Assert.Equal("lady eloped", life.Married);
+        }
+
+        [Theory]
+        [InlineData(1, false, 50000)]
+        [InlineData(4, false, 70000)]
+        [InlineData(6, false, 90000)]
+        [InlineData(3, true, 100000)]
+        public void TheDowryRisesWithTheClansStanding(int tier, bool ruling, int dowry) => Assert.Equal(dowry, NobleDowry.For(tier, ruling));
 
         [Theory]
         [InlineData(1, 2)]

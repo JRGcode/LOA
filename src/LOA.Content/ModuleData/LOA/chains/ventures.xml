@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The caravan master, a commoner courtship and the beached hull. -->
+<!-- The caravan master and the beached hull. -->
 <Chains>
   <Chain id="loa:caravaneer" repeatable="true" journalTitle="{=loa_caravaneer_journal_title}The Caravan Master"
          journalText="{=loa_caravaneer_journal_text}Someone in your company wants to lead a caravan from {TOWN}.">
@@ -32,33 +32,6 @@
     </Stage>
     <Stage id="away" text="{=loa_caravaneer_away}A caravan set out from {TOWN} in your name." />
     <Stage id="lost" text="{=loa_caravaneer_lost}The caravan was never outfitted." />
-  </Chain>
-  <Chain id="loa:courtship" repeatable="true" journalTitle="{=loa_courtship_journal_title}Someone in {TOWN}"
-         journalText="{=loa_courtship_journal_text}You have met someone in {TOWN} worth coming back for.">
-    <Entry type="event_option" event="loa:courtship_meeting" option="call" />
-    <Stage id="walk" days="30" text="{=loa_courtship_stage_walk}Call on them in {TOWN}.">
-      <Objective type="event" event="loa:courtship_walk" days="4" text="{=loa_courtship_objective_walk}Call on them in {TOWN}." />
-      <Branch option="try" result="success" next="family" />
-      <Branch option="try" result="failure" next="lost" />
-      <Branch option="walk" next="lost" />
-      <OnExpire next="lost" />
-    </Stage>
-    <Stage id="family" days="30" text="{=loa_courtship_stage_family}Meet their family in {TOWN}.">
-      <Objective type="event" event="loa:courtship_family" days="4" text="{=loa_courtship_objective_family}Meet their family in {TOWN}." />
-      <Branch option="try" result="success" next="wedding" />
-      <Branch option="try" result="failure" next="lost" />
-      <Branch option="gift" next="wedding" />
-      <Branch option="walk" next="lost" />
-      <OnExpire next="lost" />
-    </Stage>
-    <Stage id="wedding" days="30" text="{=loa_courtship_stage_wedding}Come back to {TOWN} to be married.">
-      <Objective type="event" event="loa:courtship_wedding" days="3" text="{=loa_courtship_objective_wedding}Come back to {TOWN} to be married." />
-      <Branch option="wed" next="wed" />
-      <Branch option="walk" next="lost" />
-      <OnExpire next="lost" />
-    </Stage>
-    <Stage id="wed" text="{=loa_courtship_wed}You married in {TOWN}." />
-    <Stage id="lost" text="{=loa_courtship_lost}What might have been stayed in {TOWN}." />
   </Chain>
   <Chain id="loa:beached_hull" repeatable="true" journalTitle="{=loa_beached_hull_journal_title}The Beached Hull"
          journalText="{=loa_beached_hull_journal_text}An unclaimed ship lies at {TOWN}, and could be yours.">
