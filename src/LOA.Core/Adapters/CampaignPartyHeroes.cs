@@ -19,6 +19,10 @@ namespace LOA.Adapters
     /// </summary>
     internal sealed class CampaignPartyHeroes : IPartyHeroes
     {
+        // A story can take a hero out of the world (the sibling who leaves is removed with ApplyByRemove), after
+        // which there is no one to name. Officers are checked every tick, so their names are kept from then.
+        private readonly Dictionary<string, string> _names = new Dictionary<string, string>(StringComparer.Ordinal);
+
         public IReadOnlyList<string> HeroIds()
         {
             var roster = Campaign.Current == null ? null : MobileParty.MainParty?.MemberRoster;
@@ -43,10 +47,23 @@ namespace LOA.Adapters
         public bool IsAvailable(string heroId)
         {
             var hero = Find(heroId);
+            Remember(hero);
             return Serves(hero) && hero!.PartyBelongedTo == MobileParty.MainParty;
         }
 
-        public string NameOf(string heroId) => Find(heroId)?.Name?.ToString() ?? heroId;
+        public string NameOf(string heroId)
+        {
+            Remember(Find(heroId));
+            return _names.TryGetValue(heroId, out var name) ? name : new TextObject("{=loa_camp_officer_someone}A companion").ToString();
+        }
+
+        private void Remember(Hero? hero)
+        {
+            if (hero?.Name?.ToString() is { Length: > 0 } name)
+            {
+                _names[hero.StringId] = name;
+            }
+        }
 
         public int SkillOf(string heroId, string skillId)
         {

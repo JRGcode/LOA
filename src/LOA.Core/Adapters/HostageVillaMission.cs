@@ -3,6 +3,7 @@ using System.Reflection;
 using HarmonyLib;
 using LOA.Services;
 using SandBox;
+using SandBox.Conversation.MissionLogics;
 using SandBox.Missions;
 using SandBox.Missions.AgentBehaviors;
 using SandBox.Objects;
@@ -72,6 +73,9 @@ namespace LOA.Adapters
                 Mission.SetMissionMode(MissionMode.Stealth, atStart: true);
                 Mission.IsInventoryAccessible = false;
                 Mission.IsQuestScreenAccessible = false;
+                // There is no dialogue for anyone here. Left on, "Talk" on the captive also opens an ordinary
+                // village chat beside the rescue and crashes the game (MissionConversationLogic, refs/1.5.7).
+                Mission.GetMissionBehavior<MissionConversationLogic>()?.DisableStartConversation(true);
                 SandBoxHelpers.MissionHelper.SpawnPlayer(civilianEquipment: false, noHorses: true);
                 var outfit = MBObjectManager.Instance.GetObject<MBEquipmentRoster>("stealth_tutorial_set_player");
                 Agent.Main.UpdateSpawnEquipmentAndRefreshVisuals(outfit?.DefaultEquipment ?? Hero.MainHero.StealthEquipment);
@@ -121,7 +125,12 @@ namespace LOA.Adapters
 
         public override void OnAgentInteraction(Agent userAgent, Agent agent, sbyte agentBoneIndex)
         {
-            if (IsThereAgentAction(userAgent, agent))
+            if (!IsThereAgentAction(userAgent, agent))
+            {
+                return;
+            }
+
+            try
             {
                 OnAfterTalkingToPrisoner();
                 _freed = true;
@@ -133,6 +142,11 @@ namespace LOA.Adapters
                 behavior.SetScriptedBehavior<FollowAgentBehavior>();
                 agent.SetTeam(Mission.PlayerTeam, sync: true);
                 MBInformationManager.AddQuickInformation(new TextObject("{=loa_hostage_freed}The hostage is free. Reach the exit before the guards raise the alarm."));
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error("Contracts", "Could not free the hostage", ex);
+                _failed = true;
             }
         }
 

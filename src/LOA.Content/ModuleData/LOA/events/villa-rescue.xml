@@ -5,7 +5,7 @@
          title="{=loa_villa_hostage_clue_title}A Door Left Unbarred"
          text="{=loa_villa_hostage_clue_text}A villager in {STOP} shows you a low wall leading to the villa. The thugs are holding their hostage inside. Get past the guards, speak to the captive and use the far exit.">
     <Option id="ready" text="{=loa_villa_hostage_clue_ready}I can make it from here."
-            tooltip="{=loa_villa_hostage_clue_tip}Open the stealth mission from the village menu when ready.">
+            tooltip="{=loa_villa_hostage_clue_tip}Open the stealth mission from the village menu after dark.">
       <Effects><Effect type="contract_action" value="learn_villa_entrance" /></Effects>
     </Option>
   </Event>

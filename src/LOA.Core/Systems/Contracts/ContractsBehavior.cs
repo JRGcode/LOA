@@ -206,6 +206,12 @@ namespace LOA.Systems.Contracts
             }
 
             args.optionLeaveType = GameMenuOption.LeaveType.Mission;
+            if (!CampaignTime.Now.IsNightTime)
+            {
+                args.IsEnabled = false;
+                args.Tooltip = new TextObject("{=loa_villa_night_only}You can only slip in after dark. Wait in the village until night.");
+            }
+
             return true;
         }
 
@@ -216,7 +222,7 @@ namespace LOA.Systems.Contracts
                 var village = Settlement.CurrentSettlement;
                 var contract = village == null ? null : LoaServices.Contracts.VillageRescueAt(village.StringId);
                 var captive = village?.Culture?.Villager ?? village?.Culture?.BasicTroop;
-                if (contract != null && captive != null && HostageVillaMission.Available)
+                if (contract != null && captive != null && HostageVillaMission.Available && CampaignTime.Now.IsNightTime)
                 {
                     _villaLaunchContract = contract.Id;
                     _villaCaptive = captive;

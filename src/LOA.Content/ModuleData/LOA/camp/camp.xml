@@ -103,21 +103,21 @@
            name="{=loa_camp_barracks_tents_name}Barracks tents"
            description="{=loa_camp_barracks_tents_text}Sturdier tents improve every troop’s health. At levels four and five, the barracks also support more bands and let them grow larger.">
     <Tier gold="1500" days="4">
-      <Modifier stat="troop_hit_points" value="0.02" kind="percent" />
+      <Modifier stat="troop_hit_points" value="0.05" kind="percent" />
     </Tier>
     <Tier gold="4000" days="6">
-      <Modifier stat="troop_hit_points" value="0.04" kind="percent" />
+      <Modifier stat="troop_hit_points" value="0.10" kind="percent" />
     </Tier>
     <Tier gold="8000" days="8">
-      <Modifier stat="troop_hit_points" value="0.06" kind="percent" />
+      <Modifier stat="troop_hit_points" value="0.15" kind="percent" />
     </Tier>
     <Tier gold="14400" days="10">
-      <Modifier stat="troop_hit_points" value="0.10" kind="percent" />
+      <Modifier stat="troop_hit_points" value="0.20" kind="percent" />
       <Modifier stat="roster_capacity" value="1" kind="flat" />
       <Modifier stat="band_unit_cap" value="1" kind="flat" />
     </Tier>
     <Tier gold="25600" days="12">
-      <Modifier stat="troop_hit_points" value="0.15" kind="percent" />
+      <Modifier stat="troop_hit_points" value="0.25" kind="percent" />
       <Modifier stat="roster_capacity" value="2" kind="flat" />
       <Modifier stat="band_unit_cap" value="2" kind="flat" />
     </Tier>
@@ -135,25 +135,25 @@
     <Attachment id="loa:shield_wall_yard" gold="1200" days="3" art="LOA/LoaArt/attachment/shield_wall_yard" officer="loa:shield_sergeant"
                 name="{=loa_camp_att_shield_wall_yard_name}Shield-wall yard"
                 description="{=loa_camp_att_shield_wall_yard_text}A beaten-earth yard where the foot practise locking shields and holding a line.">
-      <Modifier stat="troop_damage_taken_infantry" value="-0.08" />
+      <Modifier stat="troop_damage_taken_infantry" value="-0.25" />
       <Modifier stat="battle_deaths_infantry" value="-0.05" />
     </Attachment>
     <Attachment id="loa:archery_butts" gold="1200" days="3" art="LOA/LoaArt/attachment/archery_butts" officer="loa:master_bowman"
                 name="{=loa_camp_att_archery_butts_name}Archery butts"
                 description="{=loa_camp_att_archery_butts_text}Straw butts at sixty, a hundred and a hundred and fifty paces. Archers who shoot every day shoot well.">
-      <Modifier stat="troop_damage_archers" value="0.08" />
+      <Modifier stat="troop_damage_archers" value="0.25" />
       <Modifier stat="battle_deaths_archers" value="-0.05" />
     </Attachment>
     <Attachment id="loa:horse_lines" gold="1400" days="3" art="LOA/LoaArt/attachment/horse_lines" officer="loa:master_of_horse"
                 name="{=loa_camp_att_horse_lines_name}Horse lines"
                 description="{=loa_camp_att_horse_lines_text}Picket lines, grooms and a riding ground, so the horsemen drill as often as the foot.">
-      <Modifier stat="troop_damage_cavalry" value="0.08" />
+      <Modifier stat="troop_damage_cavalry" value="0.25" />
       <Modifier stat="battle_deaths_cavalry" value="-0.05" />
     </Attachment>
     <Attachment id="loa:riding_range" gold="1400" days="3" art="LOA/LoaArt/attachment/riding_range"
                 name="{=loa_camp_att_riding_range_name}Riding range"
                 description="{=loa_camp_att_riding_range_text}Targets set along a galloping track, for men who loose arrows from the saddle.">
-      <Modifier stat="troop_damage_horse_archers" value="0.08" />
+      <Modifier stat="troop_damage_horse_archers" value="0.25" />
       <Modifier stat="battle_deaths_horse_archers" value="-0.05" />
     </Attachment>
     <Attachment id="loa:veterans_mess" gold="1800" days="4" art="LOA/LoaArt/attachment/veterans_mess" officer="loa:champion"
@@ -264,8 +264,8 @@
     <Attachment id="loa:outriders_tents" gold="1200" days="3" art="LOA/LoaArt/attachment/outriders_tents"
                 name="{=loa_camp_att_outriders_tents_name}Outriders' tents"
                 description="{=loa_camp_att_outriders_tents_text}Light horsemen who ride ahead and around, and learn to strike and be gone before the enemy closes.">
-      <Modifier stat="troop_damage_taken_horse_archers" value="-0.06" />
-      <Modifier stat="troop_damage_taken_cavalry" value="-0.03" />
+      <Modifier stat="troop_damage_taken_horse_archers" value="-0.25" />
+      <Modifier stat="troop_damage_taken_cavalry" value="-0.25" />
     </Attachment>
     <Attachment id="loa:hunters_camp" gold="900" days="2" art="LOA/LoaArt/attachment/hunters_camp"
                 name="{=loa_camp_att_hunters_camp_name}Hunters' camp"
@@ -281,7 +281,7 @@
     <Attachment id="loa:skirmish_range" gold="1100" days="3" art="LOA/LoaArt/attachment/skirmish_range"
                 name="{=loa_camp_att_skirmish_range_name}Skirmish range"
                 description="{=loa_camp_att_skirmish_range_text}A broken field of stumps and ditches where archers practise shooting from cover.">
-      <Modifier stat="troop_damage_taken_archers" value="-0.08" />
+      <Modifier stat="troop_damage_taken_archers" value="-0.25" />
     </Attachment>
   </Upgrade>
 
@@ -337,7 +337,7 @@
     <Attachment id="loa:prowess_bounty" gold="1600" days="4" art="LOA/LoaArt/attachment/prowess_bounty"
                 name="{=loa_camp_att_prowess_bounty_name}Bounty for prowess"
                 description="{=loa_camp_att_prowess_bounty_text}A purse for the man who does the most in each battle. The old hands compete hardest for it.">
-      <Modifier stat="troop_damage_veterans" value="0.06" />
+      <Modifier stat="troop_damage_veterans" value="0.25" />
     </Attachment>
     <Attachment id="loa:repair_fund" gold="1200" days="3" art="LOA/LoaArt/attachment/repair_fund"
                 name="{=loa_camp_att_repair_fund_name}Repair fund"
