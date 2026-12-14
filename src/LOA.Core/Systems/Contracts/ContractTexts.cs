@@ -113,6 +113,9 @@ namespace LOA.Systems.Contracts
                 case ContractType.Task: return new TextObject("{=loa_contract_quest_task_name_task}Matter settled");
                 case ContractType.ScholarTour: return new TextObject("{=loa_contract_quest_task_name_scholar}Keepsakes collected");
                 case ContractType.Tournament: return new TextObject("{=loa_contract_quest_task_name_tournament}Tournament won");
+                case ContractType.BoardGame: return new TextObject("{=loa_contract_quest_task_name_board}Game won");
+                case ContractType.TakeAlley: return new TextObject("{=loa_contract_quest_task_name_alley}Alley taken");
+                case ContractType.Smith: return new TextObject("{=loa_contract_quest_task_name_smith}Weapon handed over");
                 default: return new TextObject("{=loa_contract_quest_task}Parties beaten");
             }
         }
@@ -178,6 +181,18 @@ namespace LOA.Systems.Contracts
                 ? new TextObject("{=loa_contract_quest_task_tournament}Join the tournament in {TARGET} and win it for {GIVER}.")
                     .SetTextVariable("GIVER", HeroName(contract.GiverId))
                     .SetTextVariable("TARGET", SettlementName(contract.TargetId))
+            : template?.Type == ContractType.BoardGame
+                ? new TextObject("{=loa_contract_quest_task_board}Play a game in the tavern or keep of {TARGET} and win it for {GIVER}.")
+                    .SetTextVariable("GIVER", HeroName(contract.GiverId))
+                    .SetTextVariable("TARGET", SettlementName(contract.TargetId))
+            : template?.Type == ContractType.TakeAlley
+                ? new TextObject("{=loa_contract_quest_task_alley}Clear the gang from an alley in {TARGET} and hold it.")
+                    .SetTextVariable("TARGET", SettlementName(contract.TargetId))
+            : template?.Type == ContractType.Smith
+                ? new TextObject("{=loa_contract_quest_task_smith}Forge {WEAPON} of tier {TIER} or better and hand it over in {TOWN} from the town menu.")
+                    .SetTextVariable("WEAPON", WeaponName(contract.Parties))
+                    .SetTextVariable("TIER", SmithOrder.MinTier(contract.Tier))
+                    .SetTextVariable("TOWN", SettlementName(contract.TownId))
             : template?.Type == ContractType.Task
                 ? new TextObject("{=loa_contract_quest_task_task}Visit {TARGET} and settle the matter for {GIVER}.")
                     .SetTextVariable("GIVER", HeroName(contract.GiverId))
@@ -191,6 +206,14 @@ namespace LOA.Systems.Contracts
                 : new TextObject("{=loa_contract_quest_task_beat}Beat the {PARTIES} hostile parties near {TARGET}.")
                     .SetTextVariable("PARTIES", contract.Parties)
                     .SetTextVariable("TARGET", SettlementName(contract.TargetId));
+
+        private static TextObject WeaponName(int parties) => SmithOrder.Kind(parties) switch
+        {
+            "sword" => new TextObject("{=loa_smith_kind_sword}a one-handed sword"),
+            "great_sword" => new TextObject("{=loa_smith_kind_great_sword}a two-handed sword"),
+            "axe" => new TextObject("{=loa_smith_kind_axe}an axe"),
+            _ => new TextObject("{=loa_smith_kind_polearm}a polearm"),
+        };
 
         private static TextObject CargoName(string itemId) =>
             TaleWorlds.ObjectSystem.MBObjectManager.Instance?.GetObject<TaleWorlds.Core.ItemObject>(itemId)?.Name ?? new TextObject(itemId);
@@ -305,6 +328,9 @@ namespace LOA.Systems.Contracts
                 case ContractType.Vip: return new TextObject("{=loa_contract_type_vip}Personal escort");
                 case ContractType.Task: return new TextObject("{=loa_contract_type_task}Settlement dilemma");
                 case ContractType.Tournament: return new TextObject("{=loa_contract_type_tournament}Tournament");
+                case ContractType.BoardGame: return new TextObject("{=loa_contract_type_board}Board game");
+                case ContractType.TakeAlley: return new TextObject("{=loa_contract_type_alley}Alley");
+                case ContractType.Smith: return new TextObject("{=loa_contract_type_smith}Smithing order");
                 default: return new TextObject("{=loa_contract_type_beat}Hunt");
             }
         }
@@ -438,6 +464,10 @@ namespace LOA.Systems.Contracts
                     return new TextObject("{=loa_contract_offer_cargo_rule}You carry their goods. Arrive with fewer than you were given and the contract fails, with crime rating for theft.");
                 case ContractType.Tournament:
                     return new TextObject("{=loa_contract_offer_tournament_rule}Fails if anyone else wins the tournament.");
+                case ContractType.BoardGame:
+                    return new TextObject("{=loa_contract_offer_board_rule}The first game you finish with a result there settles it.");
+                case ContractType.TakeAlley:
+                    return new TextObject("{=loa_contract_offer_alley_rule}You need a companion free to run the alley, as the game requires.");
                 case ContractType.Task:
                     return new TextObject("{=loa_contract_offer_task_rule}An unsuccessful check fails the job. Declining at the meeting ends it without penalty.");
                 default:
@@ -471,6 +501,23 @@ namespace LOA.Systems.Contracts
             if (template.Type == ContractType.Tournament)
             {
                 return new TextObject("{=loa_contract_offer_danger_tournament}The best fighters in town will be in the lists.");
+            }
+
+            if (template.Type == ContractType.BoardGame)
+            {
+                return new TextObject("{=loa_contract_offer_danger_board}A contest of wits. No blades.");
+            }
+
+            if (template.Type == ContractType.TakeAlley)
+            {
+                return new TextObject("{=loa_contract_offer_danger_alley}A street fight against the gang that holds it.");
+            }
+
+            if (template.Type == ContractType.Smith)
+            {
+                return new TextObject("{=loa_contract_offer_danger_smith}Asked for: {WEAPON} of tier {TIER} or better, forged by you.")
+                    .SetTextVariable("WEAPON", WeaponName(offer.Parties))
+                    .SetTextVariable("TIER", SmithOrder.MinTier(offer.Tier));
             }
 
             if (template.Type == ContractType.Task)

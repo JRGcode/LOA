@@ -291,7 +291,7 @@ namespace LOA.Systems.Artifacts
                 return ArtifactResult.Fail(ArtifactFailure.Disabled);
             }
 
-            var types = _types?.Entries.Select(entry => entry.Value).Where(type => type.Rolls.Count > 0 && type.RandomFinds)
+            var types = _types?.Entries.Select(entry => entry.Value).Where(Findable)
                 .OrderBy(type => type.Id, StringComparer.Ordinal).ToList();
             if (types == null || types.Count == 0)
             {
@@ -307,6 +307,11 @@ namespace LOA.Systems.Artifacts
             return Grant(template, source);
         }
 
+        /// <summary>Which slots' artifacts can turn up: figureheads need War Sails.</summary>
+        public Func<string, bool> SlotAvailable { get; set; } = _ => true;
+
+        private bool Findable(ArtifactTypeTemplate type) => type.Rolls.Count > 0 && type.RandomFinds && SlotAvailable(type.Slot);
+
         internal string? SmithTown => _enabled && _artifactWorld is IArtifactSmithWorld smith ? smith.AvailableSmithTown : null;
 
         internal bool HasSmithStock => _types?.Entries.Any(entry => entry.Value.Rolls.Count > 0 && entry.Value.RandomFinds) == true;
@@ -318,7 +323,7 @@ namespace LOA.Systems.Artifacts
                 return Array.Empty<ArtifactInstance>();
             }
 
-            var types = _types!.Entries.Select(entry => entry.Value).Where(type => type.Rolls.Count > 0 && type.RandomFinds).ToList();
+            var types = _types!.Entries.Select(entry => entry.Value).Where(Findable).ToList();
             var available = new List<ArtifactTypeTemplate>(types);
             var offers = new List<ArtifactInstance>(3);
             for (var index = 0; index < 3; index++)

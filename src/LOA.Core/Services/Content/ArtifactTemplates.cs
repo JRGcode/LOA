@@ -40,6 +40,9 @@ namespace LOA.Services.Content
         public const string Reliquary = "reliquary";
         public const string TrophyRack = "trophy_rack";
 
+        /// <summary>War Sails: the carving at the company's prow.</summary>
+        public const string Figurehead = "figurehead";
+
         /// <summary>The adventurer's own slots, in the order the camp screen shows them.</summary>
         public static IReadOnlyList<string> Personal { get; } = new[] { Helmet, Shoulders, Armour, Arms, Legs, Weapon, Regalia, Trinket };
 
@@ -49,7 +52,7 @@ namespace LOA.Services.Content
             Personal.Where(slot => slot != Trinket).Concat(Trinkets).ToList();
 
         /// <summary>The camp's slots, in the order the camp screen shows them.</summary>
-        public static IReadOnlyList<string> Camp { get; } = new[] { Banner, WarTable, Reliquary, TrophyRack };
+        public static IReadOnlyList<string> Camp { get; } = new[] { Banner, WarTable, Reliquary, TrophyRack, Figurehead };
 
         public static IReadOnlyList<string> All { get; } = Personal.Concat(Camp).ToList();
 

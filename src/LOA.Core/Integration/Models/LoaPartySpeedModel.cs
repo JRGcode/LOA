@@ -60,6 +60,11 @@ namespace LOA.Integration.Models
                     LoaExplained.AddTo(ref result, LoaServices.Modifiers.Calculate(StatKeys.FordSpeed));
                 }
 
+                if (mobileParty.IsCurrentlyAtSea)
+                {
+                    LoaExplained.AddTo(ref result, LoaServices.Modifiers.Calculate(StatKeys.SeaSpeed));
+                }
+
                 if (mobileParty.MemberRoster.TotalManCount >= 20)
                 {
                     LoaExplained.AddTo(ref result, LoaServices.Modifiers.Calculate(StatKeys.OrganizedMarchSpeed));

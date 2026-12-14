@@ -137,6 +137,7 @@ namespace LOA.Services
                 DismissCompanion = LOA.Adapters.CampaignCompanions.Dismiss,
                 AddTownCrime = _contractWorld == null ? null : (Func<string, float, bool>)_contractWorld.AddCrimeAtTown,
                 LeaveHideout = LOA.Adapters.HideoutBribe.Leave,
+                Life = new LOA.Adapters.CampaignLife(),
                 Workshop = LOA.Adapters.CampaignWorkshops.Offer,
                 BuyWorkshop = LOA.Adapters.CampaignWorkshops.Buy,
                 StartDuel = LOA.Adapters.DuelChallenge.Request,
@@ -295,7 +296,10 @@ namespace LOA.Services
 
         /// <summary>Artifact rules over the state and the content. A new, stateless service each time.</summary>
         public static ArtifactService Artifacts => new ArtifactService(ArtifactState, _content?.ArtifactTypes, _content?.Artifacts, _content?.ArtifactNames,
-            World, _artifactWorld, Modifiers, _prestige, Random, Clock, _artifactNamer, _settings.ArtifactsEnabled, _daysInYear);
+            World, _artifactWorld, Modifiers, _prestige, Random, Clock, _artifactNamer, _settings.ArtifactsEnabled, _daysInYear)
+        {
+            SlotAvailable = slot => slot != ArtifactSlots.Figurehead || LOA.Adapters.WarSails.Active,
+        };
 
         /// <summary><see cref="Artifacts"/>, or null before the services and the world are set.</summary>
         public static ArtifactService? ArtifactsOrNull => _artifactState == null || _world == null || _modifiers == null ? null : Artifacts;

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dilemmas behind the village contracts (contracts/ventures.xml). -->
+<Events>
+  <Event figures="player" id="loa:village_task_strayed_flock" trigger="followup" waitForSettlement="target" art="LOA/LoaArt/event/village_task_strayed_flock" fallbackArt="LOA/LoaArt/event/scene/village"
+         title="{=loa_village_task_strayed_flock_title}The Strayed Flock" text="{=loa_village_task_strayed_flock_text}The pens stand open and the herd boy will not meet your eye. Tracks lead three ways into the hills.">
+    <Option id="track" text="{=loa_village_task_strayed_flock_track}Read the tracks and follow the largest group." resultText="{=loa_village_task_strayed_flock_track_win}By dusk you are walking the flock home, one ewe short and nobody minding." failText="{=loa_village_task_strayed_flock_track_fail}You follow the wrong tracks until the light goes.">
+      <Check skill="Scouting" difficulty="60" />
+      <Effects><Effect type="add_skill_xp" skill="Scouting" value="600" /><Effect type="end_contract" outcome="success" /></Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="drive" text="{=loa_village_task_strayed_flock_drive}Put your company in a line and sweep the hillside." resultText="{=loa_village_task_strayed_flock_drive_win}The line holds its spacing and the sheep come down ahead of it." failText="{=loa_village_task_strayed_flock_drive_fail}The line breaks up and the sheep scatter further.">
+      <Check skill="Leadership" difficulty="70" />
+      <Effects><Effect type="add_skill_xp" skill="Leadership" value="600" /><Effect type="end_contract" outcome="success" /></Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="decline" text="{=loa_village_task_strayed_flock_decline}Decline the job." resultText="{=loa_village_task_strayed_flock_decline_win}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:village_task_village_well" trigger="followup" waitForSettlement="target" art="LOA/LoaArt/event/village_task_village_well" fallbackArt="LOA/LoaArt/event/scene/village"
+         title="{=loa_village_task_village_well_title}The Fouled Well" text="{=loa_village_task_village_well_text}The water smells of iron and rot. The headman wants an answer, and the widow next door wants somebody blamed.">
+    <Option id="dig" text="{=loa_village_task_village_well_dig}Have the shaft cleared and shored." resultText="{=loa_village_task_village_well_dig_win}A collapsed drain had been seeping in. With it stopped, the water runs clear by morning." failText="{=loa_village_task_village_well_dig_fail}The shoring slips and the shaft silts up worse than before.">
+      <Check skill="Engineering" difficulty="65" />
+      <Effects><Effect type="add_skill_xp" skill="Engineering" value="600" /><Effect type="end_contract" outcome="success" /></Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="nurse" text="{=loa_village_task_village_well_nurse}Tend the sick and trace who drank what." resultText="{=loa_village_task_village_well_nurse_win}The sick all drew after the rain. You mark the runoff, and the village digs a ditch to turn it." failText="{=loa_village_task_village_well_nurse_fail}You cannot tell one fever from another, and the well stays in use.">
+      <Check skill="Medicine" difficulty="60" />
+      <Effects><Effect type="add_skill_xp" skill="Medicine" value="600" /><Effect type="end_contract" outcome="success" /></Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="decline" text="{=loa_village_task_village_well_decline}Decline the job." resultText="{=loa_village_task_village_well_decline_win}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:village_task_millers_quarrel" trigger="followup" waitForSettlement="target" art="LOA/LoaArt/event/village_task_millers_quarrel" fallbackArt="LOA/LoaArt/event/scene/village"
+         title="{=loa_village_task_millers_quarrel_title}The Miller and the Harvest" text="{=loa_village_task_millers_quarrel_text}Sacks of grain are piled against the mill wall. The miller will not turn the stone, and the farmers will not pay the new toll.">
+    <Option id="talk" text="{=loa_village_task_millers_quarrel_talk}Sit them both down and find a price." resultText="{=loa_village_task_millers_quarrel_talk_win}It takes the whole afternoon and a shared jug, but the stone is turning by nightfall." failText="{=loa_village_task_millers_quarrel_talk_fail}Each side decides you belong to the other.">
+      <Check skill="Charm" difficulty="70" />
+      <Effects><Effect type="add_skill_xp" skill="Charm" value="600" /><Effect type="end_contract" outcome="success" /></Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="tally" text="{=loa_village_task_millers_quarrel_tally}Weigh the sacks and check the miller's reckoning." resultText="{=loa_village_task_millers_quarrel_tally_win}The toll was counted twice on wet grain. The miller, red to the ears, puts it right." failText="{=loa_village_task_millers_quarrel_tally_fail}Your figures do not survive the miller's explanation.">
+      <Check skill="Trade" difficulty="60" />
+      <Effects><Effect type="add_skill_xp" skill="Trade" value="600" /><Effect type="end_contract" outcome="success" /></Effects>
+      <OnFailure><Effect type="end_contract" outcome="failure" /></OnFailure>
+    </Option>
+    <Option id="decline" text="{=loa_village_task_millers_quarrel_decline}Decline the job." resultText="{=loa_village_task_millers_quarrel_decline_win}You leave the matter with the person who posted the contract.">
+      <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
+    </Option>
+  </Event>
+</Events>

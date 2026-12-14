@@ -36,7 +36,7 @@ namespace LOA.Systems.Contracts
                 : template?.Type == ContractType.PirateBounty ? (ITrackableCampaignObject?)CampaignContracts.FindFieldParty(contract.TargetId)
                 : CampaignContracts.FindSettlement(TrackedSettlement(contract));
             quest.Begin(ContractTexts.Description(template, contract), ContractTexts.Task(contract, template), ContractTexts.ProgressName(template),
-                contract.Parties, tracked);
+                template?.Type == ContractType.Smith ? 1 : contract.Parties, tracked);
             quest.SetProgress(contract.Defeated);
         }
 

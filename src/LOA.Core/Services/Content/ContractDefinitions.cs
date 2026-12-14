@@ -100,7 +100,7 @@ namespace LOA.Services.Content
             }
         }
 
-        private const string TypeNames = "beat_parties, deliver, escort, missive, clear_hideout, war, transport, escort_person, task, defend_raid, scholar_tour, prison_break, village_rescue or pirate_bounty";
+        private const string TypeNames = "beat_parties, deliver, escort, missive, clear_hideout, war, transport, escort_person, task, defend_raid, scholar_tour, prison_break, village_rescue, pirate_bounty, win_tournament, win_board_game, take_alley or smith_weapon";
 
         /// <summary>The target a type always has, or null if content can choose it.</summary>
         public static ContractTarget? ImpliedTarget(ContractType type)
@@ -120,6 +120,9 @@ namespace LOA.Services.Content
                 case ContractType.Vip:
                     return ContractTarget.FactionTown;
                 case ContractType.Tournament: return ContractTarget.TournamentTown;
+                case ContractType.BoardGame:
+                case ContractType.TakeAlley:
+                case ContractType.Smith: return ContractTarget.Town;
                 default: return null;
             }
         }
@@ -171,6 +174,15 @@ namespace LOA.Services.Content
                     return true;
                 case "task":
                     type = ContractType.Task;
+                    return true;
+                case "win_board_game":
+                    type = ContractType.BoardGame;
+                    return true;
+                case "take_alley":
+                    type = ContractType.TakeAlley;
+                    return true;
+                case "smith_weapon":
+                    type = ContractType.Smith;
                     return true;
                 case "win_tournament":
                     type = ContractType.Tournament;

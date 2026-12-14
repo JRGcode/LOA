@@ -936,7 +936,8 @@ namespace LOA.Tests
                 {
                     Assert.Equal(new[] { 3, 4, 5 }, c.Tiers.Select(t => t.Level));
                 }
-                else if (c.Type != ContractType.War && c.Type != ContractType.Task)
+                // Holding an alley is deliberately late work.
+                else if (c.Type != ContractType.War && c.Type != ContractType.Task && c.Type != ContractType.TakeAlley)
                 {
                     Assert.Contains(c.Tiers, t => t.Renown <= 50);
                 }

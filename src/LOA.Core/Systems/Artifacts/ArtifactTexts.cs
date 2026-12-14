@@ -128,6 +128,8 @@ namespace LOA.Systems.Artifacts
                     return new TextObject("{=loa_artifact_slot_war_table}War table").ToString();
                 case ArtifactSlots.Reliquary:
                     return new TextObject("{=loa_artifact_slot_reliquary}Reliquary").ToString();
+                case ArtifactSlots.Figurehead:
+                    return new TextObject("{=loa_artifact_slot_figurehead}Figurehead").ToString();
                 case ArtifactSlots.TrophyRack:
                     return new TextObject("{=loa_artifact_slot_trophy_rack}Trophy rack").ToString();
                 default:

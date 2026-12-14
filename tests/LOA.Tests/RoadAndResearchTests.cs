@@ -288,9 +288,9 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void SeaTravelHasSevenDilemmas()
+        public void SeaTravelHasFifteenDilemmas()
         {
-            Assert.Equal(7, Shipped.Value.Events.Entries.Count(e => e.Value.Trigger == EventTriggers.SeaTravel));
+            Assert.Equal(15, Shipped.Value.Events.Entries.Count(e => e.Value.Trigger == EventTriggers.SeaTravel));
         }
 
         [Fact]

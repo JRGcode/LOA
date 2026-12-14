@@ -182,6 +182,9 @@ namespace LOA.Services.Scripting
         /// <summary>The place an acknowledgement event is about, for claim_location.</summary>
         public LOA.Services.Content.LocationTemplate? Location { get; set; }
 
+        /// <summary>Weather, caravans, marriage and ships.</summary>
+        public LOA.Systems.Events.ILifeWorld? Life { get; set; }
+
         /// <summary>The workshop a town would sell the player, by town id.</summary>
         public Func<string, LOA.Systems.Events.WorkshopOffer?>? Workshop { get; set; }
 

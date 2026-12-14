@@ -170,6 +170,11 @@ namespace LOA.UI.Camp
             var camp = new MBBindingList<CampArtifactSlotVM>();
             foreach (var slot in ArtifactSlots.Camp)
             {
+                if (slot == ArtifactSlots.Figurehead && !LOA.Adapters.WarSails.Active && service.InSlot(slot) == null)
+                {
+                    continue;
+                }
+
                 camp.Add(new CampArtifactSlotVM(this, slot, service, _selectedArtifact, blocked == null));
             }
 

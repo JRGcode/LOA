@@ -51,6 +51,8 @@ namespace LOA.Systems.Contracts
             CampaignEvents.MapEventEnded.AddNonSerializedListener(this, OnMapEventEnded);
             CampaignEvents.OnMissionEndedEvent.AddNonSerializedListener(this, OnMissionEnded);
             CampaignEvents.TournamentFinished.AddNonSerializedListener(this, OnTournamentFinished);
+            CampaignEvents.OnPlayerBoardGameOverEvent.AddNonSerializedListener(this, OnBoardGameOver);
+            CampaignEvents.AlleyOccupiedByPlayer.AddNonSerializedListener(this, OnAlleyTaken);
             CampaignEvents.HeroPrisonerReleased.AddNonSerializedListener(this, OnPrisonerReleased);
             CampaignEvents.MobilePartyDestroyed.AddNonSerializedListener(this, OnNativePartyDestroyed);
             CampaignEvents.HeroPrisonerTaken.AddNonSerializedListener(this, OnHeroPrisonerTaken);
@@ -129,6 +131,37 @@ namespace LOA.Systems.Contracts
             catch (Exception ex)
             {
                 LoaLog.Error(ContractService.SystemName, "Failed to settle a tournament contract", ex);
+            }
+        }
+
+        private void OnBoardGameOver(Hero opponent, Helpers.BoardGameHelper.BoardGameState state)
+        {
+            try
+            {
+                if (Running && Settlement.CurrentSettlement is { } town
+                    && (state == Helpers.BoardGameHelper.BoardGameState.Win || state == Helpers.BoardGameHelper.BoardGameState.Loss))
+                {
+                    LoaServices.Contracts.OnBoardGameOver(town.StringId, state == Helpers.BoardGameHelper.BoardGameState.Win);
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to settle a board game contract", ex);
+            }
+        }
+
+        private void OnAlleyTaken(Alley alley, TaleWorlds.CampaignSystem.Roster.TroopRoster troops)
+        {
+            try
+            {
+                if (Running && alley?.Settlement != null)
+                {
+                    LoaServices.Contracts.OnAlleyTaken(alley.Settlement.StringId);
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to settle an alley contract", ex);
             }
         }
 

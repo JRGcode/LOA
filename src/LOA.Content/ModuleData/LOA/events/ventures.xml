@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The events of chains/ventures.xml. -->
+<Events>
+  <Event figures="player" id="loa:caravaneer_ask" trigger="settlement_entered" category="loa:opportunity" weight="3" cooldownDays="120" art="LOA/LoaArt/event/caravaneer_ask" fallbackArt="LOA/LoaArt/event/scene/market"
+         title="{=loa_caravaneer_ask_title}A Road of Their Own" text="{=loa_caravaneer_ask_text}One of your company has been watching the merchants come and go. Over a cold supper they make their case: give them mules, guards and a purse, and they will trade in your name.">
+    <ShowIf><Condition type="in_settlement" kind="town" /><Condition type="can_form_caravan" /><Condition type="chain_available" chain="loa:caravaneer" /></ShowIf>
+    <Option id="look" text="{=loa_caravaneer_ask_look}Hear the plan out." resultText="{=loa_caravaneer_ask_look_win}They will sound out the market first. Check back in at {TOWN} in a few days." />
+    <Option id="walk" text="{=loa_caravaneer_ask_walk}You need them here." />
+  </Event>
+  <Event figures="player" id="loa:caravaneer_route" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/caravaneer_route" fallbackArt="LOA/LoaArt/event/scene/market"
+         title="{=loa_caravaneer_route_title}The Route" text="{=loa_caravaneer_route_text}Your would-be caravan master spreads a greasy map on the table. The route looks profitable. It also looks like someone else has already claimed it.">
+    <Option id="try" text="{=loa_caravaneer_route_try}Work through the prices and find a better road." resultText="{=loa_caravaneer_route_try_win}You find a loop that skips the worst tolls. The margins are honest and good." failText="{=loa_caravaneer_route_try_fail}The sums will not come right. They will have to pay the usual way for the usual road.">
+      <Check skill="Trade" difficulty="75" />
+      <Effects><Effect type="add_skill_xp" skill="Trade" value="800" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_caravaneer_route_walk}Call it off." />
+  </Event>
+  <Event figures="player" id="loa:caravaneer_guild" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/caravaneer_guild" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
+         title="{=loa_caravaneer_guild_title}The Guild Table" text="{=loa_caravaneer_guild_text}The merchants who sell pack animals and hire guards meet over wine. Win them round and they will treat your caravan as one of their own.">
+    <Option id="try" text="{=loa_caravaneer_guild_try}Buy the first round and talk." resultText="{=loa_caravaneer_guild_try_win}By the third jug they are arguing over who gets to give you the better price." failText="{=loa_caravaneer_guild_try_fail}They drink your wine and quote you the full rate.">
+      <Check skill="Charm" difficulty="85" />
+      <Effects><Effect type="add_skill_xp" skill="Charm" value="900" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_caravaneer_guild_walk}Call it off." />
+  </Event>
+  <Event figures="player" id="loa:caravaneer_cheap" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/caravaneer_cheap" fallbackArt="LOA/LoaArt/event/scene/payment"
+         title="{=loa_caravaneer_cheap_title}Friends' Rates" text="{=loa_caravaneer_cheap_text}Animals, packs and guards, at half what a stranger pays. Your companion is already choosing a mule.">
+    <Option id="pay" text="{=loa_caravaneer_cheap_pay}Pay and see them off." resultText="{=loa_caravaneer_cheap_pay_win}The bells on the lead mule are still audible from the gate.">
+      <ValidIf><Condition type="can_form_caravan" percent="50" /></ValidIf>
+      <Effects><Effect type="form_caravan" percent="50" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_caravaneer_cheap_walk}Not today." />
+  </Event>
+  <Event figures="player" id="loa:caravaneer_full" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/caravaneer_full" fallbackArt="LOA/LoaArt/event/scene/payment"
+         title="{=loa_caravaneer_full_title}The Full Price" text="{=loa_caravaneer_full_text}There are no favours to be had, but the offer stands. It will cost what it costs.">
+    <Option id="pay" text="{=loa_caravaneer_full_pay}Pay and see them off." resultText="{=loa_caravaneer_full_pay_win}The bells on the lead mule are still audible from the gate.">
+      <ValidIf><Condition type="can_form_caravan" percent="100" /></ValidIf>
+      <Effects><Effect type="form_caravan" percent="100" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_caravaneer_full_walk}Not today." />
+  </Event>
+  <Event figures="player" id="loa:courtship_meeting" trigger="settlement_entered" category="loa:opportunity" weight="3" cooldownDays="90" art="LOA/LoaArt/event/courtship_meeting" fallbackArt="LOA/LoaArt/event/scene/market"
+         title="{=loa_courtship_meeting_title}Across the Stall" text="{=loa_courtship_meeting_text}Haggling over nothing much, you find yourself still talking long after the price was agreed. They are no noble, only quick, kind and entirely unimpressed by your banner.">
+    <ShowIf><Condition type="in_settlement" kind="town" /><Condition type="can_court" /><Condition type="chain_available" chain="loa:courtship" /></ShowIf>
+    <Option id="call" text="{=loa_courtship_meeting_call}Ask if you may call on them." resultText="{=loa_courtship_meeting_call_win}&quot;If you come back,&quot; they say. Check back in at {TOWN} in a few days." />
+    <Option id="walk" text="{=loa_courtship_meeting_walk}Wish them well and go." />
+  </Event>
+  <Event figures="player" id="loa:courtship_walk" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/courtship_walk" fallbackArt="LOA/LoaArt/event/scene/village"
+         title="{=loa_courtship_walk_title}The Long Way Round" text="{=loa_courtship_walk_text}They suggest a walk outside the walls and ask what you do when nobody is paying you to do it.">
+    <Option id="try" text="{=loa_courtship_walk_try}Answer honestly." resultText="{=loa_courtship_walk_try_win}They laugh at the right places and go quiet at the right ones." failText="{=loa_courtship_walk_try_fail}You talk about yourself until the gate comes into sight.">
+      <Check skill="Charm" difficulty="60" />
+      <Effects><Effect type="add_skill_xp" skill="Charm" value="600" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_courtship_walk_walk}Make your excuses." />
+  </Event>
+  <Event figures="player" id="loa:courtship_family" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/courtship_family" fallbackArt="LOA/LoaArt/event/scene/tavern"
+         title="{=loa_courtship_family_title}The Family Table" text="{=loa_courtship_family_text}Their family has questions. A sellsword brings home wounds, debts and long absences. What else do you bring?">
+    <Option id="try" text="{=loa_courtship_family_try}Promise them a share in what your company is building." resultText="{=loa_courtship_family_try_win}The eldest at the table fills your cup, which settles it." failText="{=loa_courtship_family_try_fail}They thank you for coming. Nobody fills your cup.">
+      <Check skill="Leadership" difficulty="60" />
+      <Effects><Effect type="add_skill_xp" skill="Leadership" value="600" /></Effects>
+    </Option>
+    <Option id="gift" text="{=loa_courtship_family_gift}Settle a generous gift on the household." resultText="{=loa_courtship_family_gift_win}Silver does not win hearts, but it quiets worried parents.">
+      <ValidIf><Condition type="gold_at_least" value="2000" /></ValidIf>
+      <Effects><Effect type="add_gold" value="-2000" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_courtship_family_walk}This was a mistake." />
+  </Event>
+  <Event figures="player" id="loa:courtship_wedding" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/courtship_wedding" fallbackArt="LOA/LoaArt/event/scene/tavern"
+         title="{=loa_courtship_wedding_title}A Small Wedding" text="{=loa_courtship_wedding_text}No heralds and no alliances: a borrowed table, a fiddler and everyone who will come. They are waiting for your answer.">
+    <Option id="wed" text="{=loa_courtship_wedding_wed}Marry them." resultText="{=loa_courtship_wedding_wed_win}When your company marches, one more rides with it, and they are family.">
+      <ValidIf><Condition type="can_court" /></ValidIf>
+      <Effects><Effect type="marry_commoner" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_courtship_wedding_walk}Ride away." />
+  </Event>
+  <Event figures="player" id="loa:hull_rumour" trigger="settlement_entered" category="loa:opportunity" weight="4" cooldownDays="120" art="LOA/LoaArt/event/hull_rumour" fallbackArt="LOA/LoaArt/event/scene/at_sea"
+         title="{=loa_hull_rumour_title}A Hull on the Shingle" text="{=loa_hull_rumour_text}Down past the harbour lies a ship nobody has claimed since the spring storms. The harbour master would be glad to see the back of it.">
+    <ShowIf><Condition type="in_settlement" kind="town" /><Condition type="can_receive_ship" /><Condition type="chain_available" chain="loa:beached_hull" /></ShowIf>
+    <Option id="look" text="{=loa_hull_rumour_look}Go and look her over." resultText="{=loa_hull_rumour_look_win}She wants a proper survey. Check back in at {TOWN} in a few days." />
+    <Option id="walk" text="{=loa_hull_rumour_walk}Leave her to rot." />
+  </Event>
+  <Event figures="player" id="loa:hull_survey" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/hull_survey" fallbackArt="LOA/LoaArt/event/scene/workbench"
+         title="{=loa_hull_survey_title}The Survey" text="{=loa_hull_survey_text}Weed to the waterline and a stove-in plank. The question is what you cannot see.">
+    <Option id="try" text="{=loa_hull_survey_try}Crawl the length of the keel." resultText="{=loa_hull_survey_try_win}The keel is sound. Everything else can be bought." failText="{=loa_hull_survey_try_fail}You miss the rot in the stem, and find it with your boot.">
+      <Check skill="Shipmaster" difficulty="50" />
+      <Effects><Effect type="add_skill_xp" skill="Shipmaster" value="800" /></Effects>
+    </Option>
+    <Option id="hire" text="{=loa_hull_survey_hire}Pay a shipwright to survey her." resultText="{=loa_hull_survey_hire_win}The shipwright grunts, which is apparently a good sign.">
+      <ValidIf><Condition type="gold_at_least" value="600" /></ValidIf>
+      <Effects><Effect type="add_gold" value="-600" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_hull_survey_walk}Give it up." />
+  </Event>
+  <Event figures="player" id="loa:hull_refit" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/hull_refit" fallbackArt="LOA/LoaArt/event/scene/workbench"
+         title="{=loa_hull_refit_title}The Refit" text="{=loa_hull_refit_text}Planks, pitch, rope and sailcloth, and a great many days of work. Your company looks at the hull, then at you.">
+    <Option id="try" text="{=loa_hull_refit_try}Set the company to work beside the shipwrights." resultText="{=loa_hull_refit_try_win}They grumble for a day and sing for the rest. She floats on the first tide." failText="{=loa_hull_refit_try_fail}The work drags and the pitch boils over. You will have to pay others to finish.">
+      <ValidIf><Condition type="gold_at_least" value="2500" /></ValidIf>
+      <Check skill="Leadership" difficulty="75" />
+      <Effects><Effect type="add_gold" value="-2500" /><Effect type="add_skill_xp" skill="Leadership" value="900" /></Effects>
+      <OnFailure><Effect type="add_gold" value="-2500" /></OnFailure>
+    </Option>
+    <Option id="pay" text="{=loa_hull_refit_pay}Pay the yard to do all of it." resultText="{=loa_hull_refit_pay_win}The yard is quick when the silver is.">
+      <ValidIf><Condition type="gold_at_least" value="6000" /></ValidIf>
+      <Effects><Effect type="add_gold" value="-6000" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_hull_refit_walk}Sell the timber and go." />
+  </Event>
+  <Event figures="player" id="loa:hull_launch" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/hull_launch" fallbackArt="LOA/LoaArt/event/scene/at_sea"
+         title="{=loa_hull_launch_title}Launched" text="{=loa_hull_launch_text}She sits easy at the quay with fresh pitch on her seams. Someone has found an old carved head in her hold and is asking where it goes.">
+    <Option id="take" text="{=loa_hull_launch_take}Take command of her." resultText="{=loa_hull_launch_take_win}She answers the helm as if she had been waiting for it.">
+      <ValidIf><Condition type="can_receive_ship" /></ValidIf>
+      <Effects><Effect type="give_ship" hull="northern_light_ship" /><Effect type="give_artifact" artifact="loa:figurehead_grey_gull" /></Effects>
+    </Option>
+    <Option id="later" text="{=loa_hull_launch_later}Leave her at the quay and sell her to the yard." />
+  </Event>
+</Events>

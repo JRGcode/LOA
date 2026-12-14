@@ -78,6 +78,9 @@ namespace LOA.Services.Modifiers
         /// <summary>How far the party sees on the map. Flat (map units, 12 by day); read by LoaMapVisibilityModel.</summary>
         public const string MapSight = "map_sight";
 
+        /// <summary>Party speed while at sea. Percent; read by LoaPartySpeedModel.</summary>
+        public const string SeaSpeed = "sea_speed";
+
         /// <summary>The party's share of gold plundered from beaten parties. Percent; read by LoaBattleRewardModel.</summary>
         public const string BattleGold = "battle_gold";
 
@@ -431,6 +434,7 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.PartyHealing, null),
             new StatDefinition(StatKeys.BattleDeaths, null),
             new StatDefinition(StatKeys.MapSight, null),
+            new StatDefinition(StatKeys.SeaSpeed, null),
             new StatDefinition(StatKeys.BattleGold, null),
             new StatDefinition(StatKeys.BattleLoot, null),
             new StatDefinition(StatKeys.ContractGold, null),

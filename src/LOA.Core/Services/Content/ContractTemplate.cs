@@ -53,6 +53,15 @@ namespace LOA.Services.Content
 
         /// <summary>Win the tournament running in the giver's town or one nearby. Content writes win_tournament.</summary>
         Tournament,
+
+        /// <summary>Win a board game in the town's tavern or keep. Content writes win_board_game.</summary>
+        BoardGame,
+
+        /// <summary>Take a town alley from its gang, the game's own way. Content writes take_alley.</summary>
+        TakeAlley,
+
+        /// <summary>Forge a weapon to order and hand it over in town. Content writes smith_weapon.</summary>
+        Smith,
     }
 
     /// <summary>What a war contract counts.</summary>
@@ -180,6 +189,7 @@ namespace LOA.Services.Content
         internal int Size(ContractType type, IRandom random) =>
             type == ContractType.Deliver ? Amount
             : type == ContractType.ScholarTour ? 3
+            : type == ContractType.Smith ? random.Next(1, LOA.Systems.Contracts.SmithOrder.Kinds.Count + 1)
             : type == ContractType.VillageRescue ? 2
             : ContractTemplate.IsSingleJob(type) ? 1
             : random.Next(MinParties, MaxParties + 1);
@@ -285,7 +295,9 @@ namespace LOA.Services.Content
                 case ContractType.ScholarTour: return "LOA/LoaArt/contracts/missive";
                 case ContractType.Transport: return "LOA/LoaArt/contracts/delivery";
                 case ContractType.Vip: return "LOA/LoaArt/contracts/escort";
-                case ContractType.Task: return "LOA/LoaArt/contracts/task";
+                case ContractType.Task:
+                case ContractType.BoardGame:
+                case ContractType.Smith: return "LOA/LoaArt/contracts/task";
                 default: return "LOA/LoaArt/contracts/fight";
             }
         }
@@ -294,13 +306,15 @@ namespace LOA.Services.Content
         public static bool IsSingleJob(ContractType type) =>
             type == ContractType.Escort || type == ContractType.Missive || type == ContractType.Hideout
             || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour || type == ContractType.DefendRaid
-            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.Tournament;
+            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.Tournament
+            || type == ContractType.BoardGame || type == ContractType.TakeAlley || type == ContractType.Smith;
 
         /// <summary>True for types that take no spawn: their foes are the game's own, or there are none.</summary>
         public static bool TakesNoSpawn(ContractType type) =>
             type == ContractType.Deliver || type == ContractType.Missive || type == ContractType.Hideout
             || type == ContractType.War || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour
-            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.Tournament;
+            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.Tournament
+            || type == ContractType.BoardGame || type == ContractType.TakeAlley || type == ContractType.Smith;
 
         /// <summary>A transport's trade goods, without the "item:" prefix. One is picked and put in the player's inventory.</summary>
         public IReadOnlyList<string> Cargo { get; internal set; } = System.Array.Empty<string>();

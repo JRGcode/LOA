@@ -538,3 +538,35 @@ The row of attachment places under a building now shows one place per level. No 
 
 - **Empty place**: drawn as a gold "+" in text. A 46 x 46 icon of an empty socket would look better.
 - **Locked place**: reuses the locked slot icon (`CampArt.SlotLocked`) at 34 x 34. A small padlock icon made for this size would be clearer.
+
+## Ventures, courtship and War Sails
+
+New events use a shared scene painting until their own is drawn.
+
+| # | Piece | File | Size | Fallback | Subject |
+| --- | --- | --- | --- | --- | --- |
+| 231 | The Strayed Flock (`loa:village_task_strayed_flock`) | `LoaArt/event/village_task_strayed_flock.png` | 760 × 760 | `scene/village` | As the event text |
+| 232 | The Fouled Well (`loa:village_task_village_well`) | `LoaArt/event/village_task_village_well.png` | 760 × 760 | `scene/village` | As the event text |
+| 233 | The Miller and the Harvest (`loa:village_task_millers_quarrel`) | `LoaArt/event/village_task_millers_quarrel.png` | 760 × 760 | `scene/village` | As the event text |
+| 234 | A Road of Their Own (`loa:caravaneer_ask`) | `LoaArt/event/caravaneer_ask.png` | 760 × 760 | `scene/market` | As the event text |
+| 235 | The Route (`loa:caravaneer_route`) | `LoaArt/event/caravaneer_route.png` | 760 × 760 | `scene/market` | As the event text |
+| 236 | The Guild Table (`loa:caravaneer_guild`) | `LoaArt/event/caravaneer_guild.png` | 760 × 760 | `scene/guild_hall` | As the event text |
+| 237 | Friends' Rates (`loa:caravaneer_cheap`) | `LoaArt/event/caravaneer_cheap.png` | 760 × 760 | `scene/payment` | As the event text |
+| 238 | The Full Price (`loa:caravaneer_full`) | `LoaArt/event/caravaneer_full.png` | 760 × 760 | `scene/payment` | As the event text |
+| 239 | Across the Stall (`loa:courtship_meeting`) | `LoaArt/event/courtship_meeting.png` | 760 × 760 | `scene/market` | As the event text |
+| 240 | The Long Way Round (`loa:courtship_walk`) | `LoaArt/event/courtship_walk.png` | 760 × 760 | `scene/village` | As the event text |
+| 241 | The Family Table (`loa:courtship_family`) | `LoaArt/event/courtship_family.png` | 760 × 760 | `scene/tavern` | As the event text |
+| 242 | A Small Wedding (`loa:courtship_wedding`) | `LoaArt/event/courtship_wedding.png` | 760 × 760 | `scene/tavern` | As the event text |
+| 243 | A Hull on the Shingle (`loa:hull_rumour`) | `LoaArt/event/hull_rumour.png` | 760 × 760 | `scene/at_sea` | As the event text |
+| 244 | The Survey (`loa:hull_survey`) | `LoaArt/event/hull_survey.png` | 760 × 760 | `scene/workbench` | As the event text |
+| 245 | The Refit (`loa:hull_refit`) | `LoaArt/event/hull_refit.png` | 760 × 760 | `scene/workbench` | As the event text |
+| 246 | Launched (`loa:hull_launch`) | `LoaArt/event/hull_launch.png` | 760 × 760 | `scene/at_sea` | As the event text |
+| 247 | The Black Line (`loa:squall_line`) | `LoaArt/event/squall_line.png` | 760 × 760 | `scene/at_sea` | As the event text |
+| 248 | Fire on the Mast (`loa:lightning_mast`) | `LoaArt/event/lightning_mast.png` | 760 × 760 | `scene/at_sea` | As the event text |
+| 249 | Three Days of Rain (`loa:cold_rain`) | `LoaArt/event/cold_rain.png` | 760 × 760 | `scene/at_sea` | As the event text |
+| 250 | Silver in the Water (`loa:shoal_water`) | `LoaArt/event/shoal_water.png` | 760 × 760 | `scene/at_sea` | As the event text |
+| 251 | The One on the Line (`loa:big_fish`) | `LoaArt/event/big_fish.png` | 760 × 760 | `scene/at_sea` | As the event text |
+| 252 | Something in the Net (`loa:strange_catch`) | `LoaArt/event/strange_catch.png` | 760 × 760 | `scene/at_sea` | As the event text |
+| 253 | The Fishing Boat (`loa:becalmed_fishers`) | `LoaArt/event/becalmed_fishers.png` | 760 × 760 | `scene/at_sea` | As the event text |
+| 254 | Ice in the Rigging (`loa:ice_on_rigging`) | `LoaArt/event/ice_on_rigging.png` | 760 × 760 | `scene/at_sea` | As the event text |
+| 255 | The Grey Gull (`loa:figurehead_grey_gull`) | `LoaArt/artifact/unique/figurehead_grey_gull.png` | 512 × 512 | `artifact/standard` | A weathered gull figurehead with outstretched wings |

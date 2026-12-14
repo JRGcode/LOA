@@ -772,6 +772,13 @@ namespace LOA.Systems.Contracts
                     _world.IsLord(offer.GiverId), addsCrime: criminal, days: days);
             }
 
+            if (template.Type == ContractType.BoardGame || template.Type == ContractType.Smith || template.Type == ContractType.TakeAlley)
+            {
+                return new ContractQuote(template, tier, gold, prestige, 0, player,
+                    template.Type == ContractType.TakeAlley ? ContractDanger.High : ContractDanger.Low, factor, _world.IsLord(offer.GiverId),
+                    addsCrime: criminal, days: days);
+            }
+
             // A war or a hideout has no party to size up beforehand: a hideout is a fair fight, a war a hard one.
             if (template.Type == ContractType.War || template.Type == ContractType.Hideout)
             {
@@ -1948,7 +1955,8 @@ namespace LOA.Systems.Contracts
                 case ContractTarget.TournamentTown:
                     return TournamentAt(offer.TargetId);
                 case ContractTarget.Town:
-                    return offer.TargetId == offer.TownId;
+                    return offer.TargetId == offer.TownId
+                        && (template.Type != ContractType.TakeAlley || Ventures?.AlleyForTaking(offer.TownId) == true);
                 case ContractTarget.OtherTown:
                     return offer.TargetId != offer.TownId && _world.IsTown(offer.TargetId)
                         && !_world.HostileToPlayer(offer.TownId) && !_world.HostileToPlayer(offer.TargetId);
@@ -2009,7 +2017,8 @@ namespace LOA.Systems.Contracts
                 candidates.Remove(template);
 
                 var givers = Givers(template, townId);
-                var tier = exactLevel > 0 ? template.Tiers.FirstOrDefault(t => t.Level == exactLevel) : PickTier(template, minTier);
+                var tier = exactLevel > 0 ? template.Tiers.FirstOrDefault(t => t.Level == exactLevel)
+                    : template.Type == ContractType.Smith ? RandomOpenTier(template, minTier) : PickTier(template, minTier);
                 if (givers.Count == 0 || tier == null)
                 {
                     continue;
@@ -2029,6 +2038,13 @@ namespace LOA.Systems.Contracts
             }
 
             return null;
+        }
+
+        // A smithing order's difficulty is rolled: any tier the player's renown has opened.
+        private ContractTier? RandomOpenTier(ContractTemplate template, int minTier)
+        {
+            var open = template.Tiers.Where(t => t.Renown <= _world.PlayerRenown && t.Level >= minTier).ToList();
+            return open.Count == 0 ? null : open[_random.Next(open.Count)];
         }
 
         /// <summary>Null if the town needs the contract now (its post condition passes, or it has none), else why not.</summary>
@@ -2105,6 +2121,11 @@ namespace LOA.Systems.Contracts
                         && _state.Active.All(c => c.TargetId != id || Template(c.TemplateId)?.Type != ContractType.Tournament))
                     .Distinct().ToList();
                 return held.Count == 0 ? null : held[_random.Next(held.Count)];
+            }
+
+            if (template.Type == ContractType.TakeAlley && Ventures?.AlleyForTaking(townId) != true)
+            {
+                return null;
             }
 
             if (template.Target == ContractTarget.Town)

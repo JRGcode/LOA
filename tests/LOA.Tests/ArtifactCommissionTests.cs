@@ -254,7 +254,7 @@ namespace LOA.Tests
             var content = new ContentLoader(ScriptTypeRegistry.CreateDefault()).Load(new[] { source });
             Assert.True(content.ErrorCount == 0, string.Join(Environment.NewLine, content.Issues));
             // Every type that can turn up by chance can be commissioned; hunting trophies (randomFinds="false") are only won.
-            Assert.Equal(content.ArtifactTypes.Entries.Where(e => e.Value.RandomFinds).Select(e => e.Id).OrderBy(id => id),
+            Assert.Equal(content.ArtifactTypes.Entries.Where(e => e.Value.RandomFinds && e.Value.Slot != ArtifactSlots.Figurehead).Select(e => e.Id).OrderBy(id => id),
                 content.ArtifactCommissions.Entries.Select(e => e.Value.Type).Distinct().OrderBy(id => id));
             return content;
         }

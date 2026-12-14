@@ -278,13 +278,14 @@ namespace LOA.Systems.Contracts
 
             var service = LoaServices.Contracts;
             var deliveries = service.DeliveriesIn(town.StringId);
-            if (deliveries.Count == 0)
+            var orders = service.SmithOrdersIn(town.StringId);
+            if (deliveries.Count + orders.Count == 0)
             {
                 return false;
             }
 
             args.optionLeaveType = GameMenuOption.LeaveType.Trade;
-            MBTextManager.SetTextVariable("LOA_CONTRACT_DELIVER", ContractTexts.DeliverOption(deliveries.Count));
+            MBTextManager.SetTextVariable("LOA_CONTRACT_DELIVER", ContractTexts.DeliverOption(deliveries.Count + orders.Count));
             var hint = new StringBuilder();
             var ready = false;
             foreach (var contract in deliveries)
@@ -292,6 +293,12 @@ namespace LOA.Systems.Contracts
                 var have = service.Carried(contract);
                 ready |= have >= contract.Parties;
                 hint.Append(hint.Length > 0 ? "\n" : string.Empty).Append(ContractTexts.DeliverNeed(contract, service.Template(contract.TemplateId), have));
+            }
+
+            foreach (var contract in orders)
+            {
+                ready |= service.CanHandOverSmithOrder(contract);
+                hint.Append(hint.Length > 0 ? "\n" : string.Empty).Append(ContractTexts.Task(contract, service.Template(contract.TemplateId)).ToString());
             }
 
             args.IsEnabled = ready;
@@ -314,6 +321,11 @@ namespace LOA.Systems.Contracts
                 {
                     LoaLog.Info(ContractService.SystemName, $"Could not hand over {contract.Id}: {error}");
                 }
+            }
+
+            foreach (var contract in service.SmithOrdersIn(town.StringId))
+            {
+                service.HandOverSmithOrder(contract.Id);
             }
 
             if (Campaign.Current?.CurrentMenuContext?.GameMenu?.StringId == TownMenuId)

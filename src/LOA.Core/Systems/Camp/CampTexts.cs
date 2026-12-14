@@ -73,6 +73,7 @@ namespace LOA.Systems.Camp
             [StatKeys.PartyHealing] = "{=loa_stat_party_healing}Daily healing",
             [StatKeys.BattleDeaths] = "{=loa_stat_battle_deaths}Deaths among the struck down",
             [StatKeys.MapSight] = "{=loa_stat_map_sight}Map sight",
+            [StatKeys.SeaSpeed] = "{=loa_stat_sea_speed}Speed at sea",
             [StatKeys.BattleGold] = "{=loa_stat_battle_gold}Share of plundered gold",
             [StatKeys.BattleLoot] = "{=loa_stat_battle_loot}Value of battle loot",
             [StatKeys.ContractGold] = "{=loa_stat_contract_gold}Contract pay",

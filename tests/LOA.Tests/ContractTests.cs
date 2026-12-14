@@ -50,8 +50,20 @@ namespace LOA.Tests
     }
 
     /// <summary>Towns, their notables and villages, and what the contracts did to the player.</summary>
-    internal sealed class FakeContractWorld : IContractWorld, IContractVillageRaids, IContractCultureRoutes, IContractFieldTargets, IContractTournaments
+    internal sealed class FakeContractWorld : IContractWorld, IContractVillageRaids, IContractCultureRoutes, IContractFieldTargets, IContractTournaments, IContractVentures
     {
+        public bool Forged { get; set; }
+        public bool Alley { get; set; }
+        public bool HasForgedWeapon(string kind, int minTier) => Forged;
+        public bool TakeForgedWeapon(string kind, int minTier)
+        {
+            var had = Forged;
+            Forged = false;
+            return had;
+        }
+
+        public bool AlleyForTaking(string townId) => Alley;
+
         public HashSet<string> Tournaments { get; } = new HashSet<string>();
         public bool HasTournament(string townId) => Tournaments.Contains(townId);
 
@@ -632,6 +644,52 @@ namespace LOA.Tests
             Assert.Equal(expected, Assert.Single(_ends).Outcome);
             Assert.Equal(expected == ContractOutcome.Succeeded ? 0 : carried, _world.PlayerItemCount("wool"));
             Assert.Equal(expected == ContractOutcome.Failed, _world.CrimeChanges.Count > 0);
+        }
+
+        private ActiveContract TakeVenture(string type)
+        {
+            Use("<Contract id=\"a:venture\" type=\"" + type + "\" title=\"{=t}T\" description=\"{=d}D\"><Post chance=\"1\"/>"
+                + "<Tier level=\"1\" gold=\"100\" prestige=\"10\" relation=\"1\" failRelation=\"-1\"/></Contract>");
+            _world.Notables["town_a"] = new List<string> { "boss" };
+            var result = Service().Accept(Post().Id);
+            Assert.True(result.Ok, result.Error);
+            return result.Contract!;
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ABoardGameContractIsSettledByTheGame(bool playerWon)
+        {
+            var contract = TakeVenture("win_board_game");
+
+            Service().OnBoardGameOver(contract.TargetId, playerWon);
+
+            Assert.Equal(playerWon ? ContractOutcome.Succeeded : ContractOutcome.Failed, Assert.Single(_ends).Outcome);
+        }
+
+        [Fact]
+        public void AnAlleyContractNeedsAnAlleyToTakeAndSucceedsWhenItIsTaken()
+        {
+            _world.Alley = true;
+            var contract = TakeVenture("take_alley");
+
+            Service().OnAlleyTaken(contract.TargetId);
+
+            Assert.Equal(ContractOutcome.Succeeded, Assert.Single(_ends).Outcome);
+        }
+
+        [Fact]
+        public void ASmithingOrderIsPaidOnlyForAForgedWeapon()
+        {
+            var contract = TakeVenture("smith_weapon");
+            Assert.NotNull(Service().HandOverSmithOrder(contract.Id));
+            Assert.Empty(_ends);
+
+            _world.Forged = true;
+
+            Assert.Null(Service().HandOverSmithOrder(contract.Id));
+            Assert.Equal(ContractOutcome.Succeeded, Assert.Single(_ends).Outcome);
         }
 
         private ActiveContract TakeTournament()

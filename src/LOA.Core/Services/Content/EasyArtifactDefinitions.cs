@@ -54,6 +54,7 @@ namespace LOA.Services.Content
             ["war_table"] = "loa:war_table",
             ["reliquary"] = "loa:reliquary",
             ["trophy_rack"] = "loa:trophy_rack",
+            ["figurehead"] = "loa:figurehead",
         };
 
         private static readonly HashSet<string> KnownStats = new HashSet<string>(StatCatalog.Defaults.Select(s => s.Key), StringComparer.Ordinal);

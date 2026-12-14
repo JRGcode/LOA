@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The caravan master, a commoner courtship and the beached hull. -->
+<Chains>
+  <Chain id="loa:caravaneer" repeatable="true" journalTitle="{=loa_caravaneer_journal_title}The Caravan Master"
+         journalText="{=loa_caravaneer_journal_text}Someone in your company wants to lead a caravan from {TOWN}.">
+    <Entry type="event_option" event="loa:caravaneer_ask" option="look" />
+    <Stage id="route" days="30" text="{=loa_caravaneer_stage_route}Plan the route in {TOWN}.">
+      <Objective type="event" event="loa:caravaneer_route" days="2" text="{=loa_caravaneer_objective_route}Plan the route in {TOWN}." />
+      <Branch option="try" result="success" next="guild" />
+      <Branch option="try" result="failure" next="full" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+    <Stage id="guild" days="30" text="{=loa_caravaneer_stage_guild}Meet the merchants of {TOWN}.">
+      <Objective type="event" event="loa:caravaneer_guild" days="2" text="{=loa_caravaneer_objective_guild}Meet the merchants of {TOWN}." />
+      <Branch option="try" result="success" next="cheap" />
+      <Branch option="try" result="failure" next="full" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+    <Stage id="cheap" days="30" text="{=loa_caravaneer_stage_cheap}Outfit the caravan in {TOWN}.">
+      <Objective type="event" event="loa:caravaneer_cheap" days="1" text="{=loa_caravaneer_objective_cheap}Outfit the caravan in {TOWN}." />
+      <Branch option="pay" next="away" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+    <Stage id="full" days="30" text="{=loa_caravaneer_stage_full}Outfit the caravan in {TOWN}.">
+      <Objective type="event" event="loa:caravaneer_full" days="1" text="{=loa_caravaneer_objective_full}Outfit the caravan in {TOWN}." />
+      <Branch option="pay" next="away" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+    <Stage id="away" text="{=loa_caravaneer_away}A caravan set out from {TOWN} in your name." />
+    <Stage id="lost" text="{=loa_caravaneer_lost}The caravan was never outfitted." />
+  </Chain>
+  <Chain id="loa:courtship" repeatable="true" journalTitle="{=loa_courtship_journal_title}Someone in {TOWN}"
+         journalText="{=loa_courtship_journal_text}You have met someone in {TOWN} worth coming back for.">
+    <Entry type="event_option" event="loa:courtship_meeting" option="call" />
+    <Stage id="walk" days="30" text="{=loa_courtship_stage_walk}Call on them in {TOWN}.">
+      <Objective type="event" event="loa:courtship_walk" days="4" text="{=loa_courtship_objective_walk}Call on them in {TOWN}." />
+      <Branch option="try" result="success" next="family" />
+      <Branch option="try" result="failure" next="lost" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+    <Stage id="family" days="30" text="{=loa_courtship_stage_family}Meet their family in {TOWN}.">
+      <Objective type="event" event="loa:courtship_family" days="4" text="{=loa_courtship_objective_family}Meet their family in {TOWN}." />
+      <Branch option="try" result="success" next="wedding" />
+      <Branch option="try" result="failure" next="lost" />
+      <Branch option="gift" next="wedding" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+    <Stage id="wedding" days="30" text="{=loa_courtship_stage_wedding}Come back to {TOWN} to be married.">
+      <Objective type="event" event="loa:courtship_wedding" days="3" text="{=loa_courtship_objective_wedding}Come back to {TOWN} to be married." />
+      <Branch option="wed" next="wed" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+    <Stage id="wed" text="{=loa_courtship_wed}You married in {TOWN}." />
+    <Stage id="lost" text="{=loa_courtship_lost}What might have been stayed in {TOWN}." />
+  </Chain>
+  <Chain id="loa:beached_hull" repeatable="true" journalTitle="{=loa_beached_hull_journal_title}The Beached Hull"
+         journalText="{=loa_beached_hull_journal_text}An unclaimed ship lies at {TOWN}, and could be yours.">
+    <Entry type="event_option" event="loa:hull_rumour" option="look" />
+    <Stage id="survey" days="30" text="{=loa_beached_hull_stage_survey}Survey the hull at {TOWN}.">
+      <Objective type="event" event="loa:hull_survey" days="2" text="{=loa_beached_hull_objective_survey}Survey the hull at {TOWN}." />
+      <Branch option="try" result="success" next="refit" />
+      <Branch option="try" result="failure" next="lost" />
+      <Branch option="hire" next="refit" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+    <Stage id="refit" days="30" text="{=loa_beached_hull_stage_refit}Refit the hull at {TOWN}.">
+      <Objective type="event" event="loa:hull_refit" days="3" text="{=loa_beached_hull_objective_refit}Refit the hull at {TOWN}." />
+      <Branch option="try" result="success" next="launch" />
+      <Branch option="try" result="failure" next="refit" />
+      <Branch option="pay" next="launch" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+    <Stage id="launch" days="30" text="{=loa_beached_hull_stage_launch}Return to {TOWN} for the launch.">
+      <Objective type="event" event="loa:hull_launch" days="3" text="{=loa_beached_hull_objective_launch}Return to {TOWN} for the launch." />
+      <Branch option="take" next="sailed" />
+      <Branch option="later" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+    <Stage id="sailed" text="{=loa_beached_hull_sailed}The ship from {TOWN} sails with you." />
+    <Stage id="lost" text="{=loa_beached_hull_lost}The hull at {TOWN} was broken up for timber." />
+  </Chain>
+</Chains>
