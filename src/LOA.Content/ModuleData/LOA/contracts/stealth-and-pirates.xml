@@ -8,8 +8,6 @@
     <Post chance="0.015" />
     <Scene event="loa:villa_hostage_clue" />
     <Tier level="3" renown="150" gold="1900" prestige="155" relation="8" failRelation="-8" artifactChance="0.25" famedChance="0.12" masterworkChance="0.03" gearTier="4" />
-    <Tier level="4" renown="350" gold="2950" prestige="250" relation="10" failRelation="-10" artifactChance="0.40" famedChance="0.23" masterworkChance="0.07" gearTier="5" />
-    <Tier level="5" renown="650" gold="4200" prestige="365" relation="13" failRelation="-13" artifactChance="0.55" famedChance="0.38" masterworkChance="0.17" gearTier="6" />
   </Contract>
   <Contract id="loa:keep_prison_break" type="prison_break" givers="criminal" days="10" weight="8"
             art="LOA/LoaArt/contracts/restore_order" purposes="loa:freebooter loa:brigand"

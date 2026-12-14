@@ -283,7 +283,6 @@ namespace LOA.Tests
         }
 
         [Theory]
-        [InlineData("loa:village_hostage")]
         [InlineData("loa:keep_prison_break")]
         [InlineData("loa:pirate_bounty")]
         public void NewContractTiersRaiseArtifactAndRarityOdds(string id)

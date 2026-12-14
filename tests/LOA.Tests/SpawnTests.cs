@@ -932,7 +932,12 @@ namespace LOA.Tests
                 Assert.StartsWith("{=loa_contract_", c.Title);
                 Assert.StartsWith("{=loa_contract_", c.Description);
                 Assert.StartsWith("{=loa_contract_", c.Outcome);
-                if (c.Type is ContractType.PrisonBreak or ContractType.VillageRescue or ContractType.PirateBounty)
+                // The villa rescue is a short, easy job, so it is only ever three stars.
+                if (c.Type == ContractType.VillageRescue)
+                {
+                    Assert.Equal(new[] { 3 }, c.Tiers.Select(t => t.Level));
+                }
+                else if (c.Type is ContractType.PrisonBreak or ContractType.PirateBounty)
                 {
                     Assert.Equal(new[] { 3, 4, 5 }, c.Tiers.Select(t => t.Level));
                 }
