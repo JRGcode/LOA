@@ -14,13 +14,13 @@ Your company grows through decisions and rewards, not by grinding villages for r
 
 - **Your own company.** A mobile camp with buildings, officers and a purpose. It travels with you and grows with you.
 - **Soldiers who matter.** Vanilla recruitment is off. Troops come in small bands of your own culture, recruited from the camp or won through events, so every loss hurts.
-- **Contracts to take.** Town notables, lords and gang leaders post work on contract boards: escorts, bounties, hideouts, missives, war and transport jobs. Each one spawns its own parties on the map.
+- **Contracts to take.** Town notables, lords and gang leaders post work on contract boards: escorts, bounties, hideouts, missives, war and transport jobs, smithing, board games and village troubles. Each one spawns its own parties on the map.
 - **Choices with consequences.** Pop-up dilemmas, camp decisions and multi-step story chains, with skill checks, trait-based options and risks.
 - **Artifacts with a history.** Helms, blades, charms, standards and more, each with a rarity and its own story of where it was found. They wear down, can be repaired and improved, and can be commissioned from a smith.
 - **One visible bonus stack.** Every bonus, from the camp, officers, artifacts, traits or a passing effect, shows by name in the game's own tooltips.
 - **Rivals on the road.** NPC adventurer companies roam Calradia. You can meet them and hire them.
 - **From the road to a throne, and back.** Found a realm from a fief you hold, or give it all up and take to the road again.
-- **Built to be modded.** All content is XML in content packs, so other modders can add events, contracts, bands, artifacts and story chains without writing code.
+- **Built to be modded.** All content is XML in content packs, so other modders can add events, contracts, bands, artifacts and story chains without writing code, with [LOAEditor](#loaeditor) to help.
 
 ---
 
@@ -47,7 +47,7 @@ Press **X** on the map, or use the **Camp** button on the map bar, to open the c
 | **Bands** | Recruit, grow, shrink and refill your bands, with every bonus that applies listed by its source |
 | **Purpose** | Choose what your company is: mercenary, explorer, freebooter, scholar, legitimist or brigand. Each has its own bonuses, favoured contracts and company name |
 | **Officers** | Appoint companions to 17 posts by aptitude, from camp roles to combat officers who raise hero skills, troop health, weapon damage and horse speed in battle |
-| **Artifacts** | Equip, store, repair, improve and sell artifacts, in five carried slots and four camp slots |
+| **Artifacts** | Equip, store, repair, improve and sell artifacts, in carried slots and camp slots |
 | **Decisions** | Actions the company can take, each with a cost, requirements and cooldown, including hidden one-time Legacy decisions |
 | **Stories** | The journal of running story chains, with objectives, days left and where to find the people you need |
 | **Intrigue** | The secrets you know and the favours owed to you |
@@ -60,8 +60,9 @@ Press **X** on the map, or use the **Camp** button on the map bar, to open the c
 
 Contracts are posted on town boards and shown as icons over towns on the campaign map. Each icon has a badge for the kind of work and a star for each tier. Hovering over an icon shows the offer.
 
-- **Kinds of work:** escort a caravan or a person, hunt a bounty, clear a hideout, deliver a missive, run supplies, defend villages, fight in a lord's war, and criminal jobs from gang leaders and notables of bad character.
+- **Kinds of work:** escort a caravan or a person, hunt a bounty, clear a hideout, deliver a missive, run supplies, defend villages, stop a raid, fight in a lord's war, smith a weapon to order, win a board game, take a town alley, break a prisoner out, and criminal jobs from gang leaders and notables of bad character.
 - **Pay:** gold, Prestige, the giver's favour and a reward pick, all shown up front. An exceptional success pays half again.
+- **Gear:** contracts against bandits and pirates let you pick one of three pieces of equipment, of a higher tier the harder the job.
 - **Scale:** spend Prestige to take on harder contracts. A clan leader at war may post a score contract on their town's board.
 - **Mercenary offers:** after 50 finished contracts or 10,000 Prestige, the realms start to take notice.
 
@@ -69,14 +70,21 @@ Contracts are posted on town boards and shown as icons over towns on the campaig
 
 ## Events, decisions and stories
 
-More than 80 events, almost 50 decisions and four story chains ship with LOA.
+More than 200 events, more than 50 decisions and nine story chains ship with LOA.
 
 - **Dilemmas** open in a window with art, the characters as posed 3D figures, and your own character in front of the scene. Every option shows its effects in a tooltip before you choose.
 - **Traits matter.** Valor, Mercy, Honor, Generosity and Calculating each give bonuses at every level, and some options are only open to a character with the right trait.
 - **Road encounters, camp life, the sea, skills and culture** each have their own dilemmas.
-- **Story chains** run over weeks of play: *The Oathbreaker's Debt*, *A Captain's Perfume*, and Varek's two chains.
+- **Story chains** run over weeks of play: such as *The Oathbreaker's Debt*, *A Captain's Perfume* and Varek's two chains.
 - **Culture restoration.** Fourteen decisions (two of them for the Nords of War Sails) let you take up a wiped-out realm's cause and crown a native clan.
+- **Courtship.** Win the heart of a companion, or of a noble you have earned the trust of, by dowry or elopement.
 - **Succession.** Name an heir, a family member or a sworn companion. They join the company and inherit the camp as it stands.
+
+---
+
+## War Sails
+
+With the War Sails expansion, LOA also adds sea dilemmas about weather and fishing, a story that can win you a ship, figurehead artifacts and pirate bounties.
 
 ---
 
@@ -90,7 +98,7 @@ You earn **favours**, minor or major, by finishing vanilla quests or by holding 
 
 ## Artifacts
 
-There are nine artifact types: helm, armour, blade, circlet, charm, standard, war table, reliquary and trophy rack. Each comes in common, masterwork and famed rarities, and each type has its own art for every rarity.
+There are nine artifact types: helm, armour, blade, circlet, charm, standard, war table, reliquary and trophy rack, plus figureheads with War Sails. Each comes in common, masterwork and famed rarities, and each type has its own art for every rarity.
 
 - Artifacts give bonuses only while equipped, and earn you fame (daily Prestige) while they are.
 - They wear with use and in battle, break at zero, and can be repaired.
@@ -144,6 +152,18 @@ Every system can be switched on or off in **Mod Options**. Switching a system of
 Everything LOA adds is XML content: events, decisions, chains, contracts, bands, artifacts, starts, secrets, companions and NPC adventurers. A content pack uses the same format as LOA's own content, checked against the schemas in [`schemas/`](schemas).
 
 Start with the [modding guide](docs/modding-guide.md). It covers the content files, the conditions and effects they can use, and worked examples. Varek's story was written as a showcase for modders, using nearly every chain feature.
+
+---
+
+## LOAEditor
+
+[LOAEditor](https://github.com/JRGcode/LOAEditor) is a companion tool for making LOA content without hand-writing XML. It runs on your own computer, in your browser.
+
+- Browse everything LOA ships, and copy any entry into your own pack as a starting point.
+- Edit with forms that only offer fields and values LOA accepts, and build story chains on a map of their stages.
+- Check your pack for broken references and other problems, then package it as a mod that loads after LOA.
+
+Downloads for Windows and Mac are on its [Releases](https://github.com/JRGcode/LOAEditor/releases) page.
 
 ---
 
