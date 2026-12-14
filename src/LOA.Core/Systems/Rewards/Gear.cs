@@ -52,6 +52,27 @@ namespace LOA.Systems.Rewards
             return found.Count == 0 ? null : found[random.Next(found.Count)];
         }
 
+        // How often each slot comes up, so the many helmets and tunics in the game don't crowd everything else out.
+        private static readonly (string Slot, int Weight)[] Odds =
+        {
+            ("helm", 3), ("body", 3), ("gloves", 2), ("legs", 2), ("cape", 2), ("one_handed", 2), ("two_handed", 1),
+            ("polearm", 2), ("bow", 1), ("crossbow", 1), ("shield", 2), ("horse", 2), ("harness", 1),
+        };
+
+        /// <summary>One item of the tier from a slot picked by weight, among the slots that have any. Null if none do.</summary>
+        public static string? RollAny(IGearWorld world, IRandom random, int tier)
+        {
+            var stocked = Odds.Select(o => (o.Weight, Items: world.GearIds(o.Slot, tier))).Where(o => o.Items.Count > 0).ToList();
+            if (stocked.Count == 0)
+            {
+                return null;
+            }
+
+            var roll = random.Next(stocked.Sum(o => o.Weight));
+            var picked = stocked.First(o => (roll -= o.Weight) < 0).Items;
+            return picked[random.Next(picked.Count)];
+        }
+
         public static TextObject Name(string slot)
         {
             switch (slot)

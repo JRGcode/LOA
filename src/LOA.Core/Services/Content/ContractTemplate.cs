@@ -182,6 +182,9 @@ namespace LOA.Services.Content
 
         public string? RewardTableId { get; internal set; }
 
+        /// <summary>The tier of the random piece of equipment given on success, 1 to 6, or 0 for none.</summary>
+        public int GearTier { get; internal set; }
+
         /// <summary>
         /// A roll for the contract's size: the party count (deeds for a war contract), the amount for a delivery, or 1 for
         /// a single job such as an escort or missive.

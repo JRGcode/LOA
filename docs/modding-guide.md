@@ -362,7 +362,7 @@ Put a `spawn_party` effect in an option's `<OnFailure>` and set `matchPlayer="tr
 
 Add `attack="true"` to make the spawned party start the battle at once, so the player can't dodge it on the map. If the player can't be attacked right then (in a settlement or already in an encounter), the attack waits up to two days for open ground. After that the party just hunts the player.
 
-Reward tables can hand out equipment: `<Reward kind="gear" gear="helm" min="3" />` draws a random tier 3 helmet, and `<Reward kind="item" item="item:grain" min="5" max="10" />` gives a named item. In events, `<Effect type="give_gear" gear="weapon" tier="3" />` does the same for a single piece. LOA's `loa:gear_1` to `loa:gear_5` tables offer tier 2 to 6 gear.
+Reward tables can hand out equipment: `<Reward kind="gear" gear="helm" min="3" />` draws a random tier 3 helmet, and `<Reward kind="item" item="item:grain" min="5" max="10" />` gives a named item. In events, `<Effect type="give_gear" gear="weapon" tier="3" />` does the same for a single piece. On a contract, `gearTier="3"` on a `<Tier>` gives one random tier 3 piece on success, with no pick.
 
 Set `ownKills="true"` on a `beat_parties` contract to count only the bands the player beats, alone or beside allies. If anyone else beats one, the contract is cancelled with no reward or penalty.
 

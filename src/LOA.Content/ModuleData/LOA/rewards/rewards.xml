@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   C11 reward tables. A contract tier can name one (rewards="..." on its <Tier>), and the player chooses one of
-  three different rewards drawn from it by weight. LOA's bandit fights name the gear tables (loa:gear_1 to _5),
-  which the board states; the other tables stay for packs and the give_reward effect. Design: "Troops and rewards", Reward picks.
+  three different rewards drawn from it by weight. LOA's own contracts name none, so they pay only what the
+  board shows (testing notes batch 2); the tables stay for packs and the give_reward effect. Design: "Troops and rewards", Reward picks.
   Ranges follow the design's reward table: gold 500 to 3,000, Prestige 50 to 300, a band, a timed bonus,
   a skill gain, attribute and focus points or an artifact (C12). Higher tiers name better tables.
   Packs can add rewards to these tables with mode="merge".
@@ -73,90 +73,5 @@
     <Reward kind="artifact" artifact="loa:steppe_bow" weight="1" />
     <Reward kind="artifact" artifact="loa:nahasa_astrolabe" weight="1" />
     <Reward kind="artifact" artifact="loa:hundred_lists_lance" weight="1" />
-  </RewardTable>
-
-  <!-- Contract tier 1: tier 2 gear. -->
-  <RewardTable id="loa:gear_1">
-    <Reward kind="gear" gear="helm" min="2" weight="3" />
-    <Reward kind="gear" gear="body" min="2" weight="3" />
-    <Reward kind="gear" gear="gloves" min="2" weight="2" />
-    <Reward kind="gear" gear="legs" min="2" weight="2" />
-    <Reward kind="gear" gear="cape" min="2" weight="2" />
-    <Reward kind="gear" gear="one_handed" min="2" weight="2" />
-    <Reward kind="gear" gear="two_handed" min="2" weight="1" />
-    <Reward kind="gear" gear="polearm" min="2" weight="2" />
-    <Reward kind="gear" gear="bow" min="2" weight="1" />
-    <Reward kind="gear" gear="crossbow" min="2" weight="1" />
-    <Reward kind="gear" gear="shield" min="2" weight="2" />
-    <Reward kind="gear" gear="horse" min="2" weight="2" />
-    <Reward kind="gear" gear="harness" min="2" weight="1" />
-  </RewardTable>
-
-  <!-- Contract tier 2: tier 3 gear. -->
-  <RewardTable id="loa:gear_2">
-    <Reward kind="gear" gear="helm" min="3" weight="3" />
-    <Reward kind="gear" gear="body" min="3" weight="3" />
-    <Reward kind="gear" gear="gloves" min="3" weight="2" />
-    <Reward kind="gear" gear="legs" min="3" weight="2" />
-    <Reward kind="gear" gear="cape" min="3" weight="2" />
-    <Reward kind="gear" gear="one_handed" min="3" weight="2" />
-    <Reward kind="gear" gear="two_handed" min="3" weight="1" />
-    <Reward kind="gear" gear="polearm" min="3" weight="2" />
-    <Reward kind="gear" gear="bow" min="3" weight="1" />
-    <Reward kind="gear" gear="crossbow" min="3" weight="1" />
-    <Reward kind="gear" gear="shield" min="3" weight="2" />
-    <Reward kind="gear" gear="horse" min="3" weight="2" />
-    <Reward kind="gear" gear="harness" min="3" weight="1" />
-  </RewardTable>
-
-  <!-- Contract tier 3: tier 4 gear. -->
-  <RewardTable id="loa:gear_3">
-    <Reward kind="gear" gear="helm" min="4" weight="3" />
-    <Reward kind="gear" gear="body" min="4" weight="3" />
-    <Reward kind="gear" gear="gloves" min="4" weight="2" />
-    <Reward kind="gear" gear="legs" min="4" weight="2" />
-    <Reward kind="gear" gear="cape" min="4" weight="2" />
-    <Reward kind="gear" gear="one_handed" min="4" weight="2" />
-    <Reward kind="gear" gear="two_handed" min="4" weight="1" />
-    <Reward kind="gear" gear="polearm" min="4" weight="2" />
-    <Reward kind="gear" gear="bow" min="4" weight="1" />
-    <Reward kind="gear" gear="crossbow" min="4" weight="1" />
-    <Reward kind="gear" gear="shield" min="4" weight="2" />
-    <Reward kind="gear" gear="horse" min="4" weight="2" />
-    <Reward kind="gear" gear="harness" min="4" weight="1" />
-  </RewardTable>
-
-  <!-- Contract tier 4: tier 5 gear. -->
-  <RewardTable id="loa:gear_4">
-    <Reward kind="gear" gear="helm" min="5" weight="3" />
-    <Reward kind="gear" gear="body" min="5" weight="3" />
-    <Reward kind="gear" gear="gloves" min="5" weight="2" />
-    <Reward kind="gear" gear="legs" min="5" weight="2" />
-    <Reward kind="gear" gear="cape" min="5" weight="2" />
-    <Reward kind="gear" gear="one_handed" min="5" weight="2" />
-    <Reward kind="gear" gear="two_handed" min="5" weight="1" />
-    <Reward kind="gear" gear="polearm" min="5" weight="2" />
-    <Reward kind="gear" gear="bow" min="5" weight="1" />
-    <Reward kind="gear" gear="crossbow" min="5" weight="1" />
-    <Reward kind="gear" gear="shield" min="5" weight="2" />
-    <Reward kind="gear" gear="horse" min="5" weight="2" />
-    <Reward kind="gear" gear="harness" min="5" weight="1" />
-  </RewardTable>
-
-  <!-- Contract tier 5: tier 6 gear. -->
-  <RewardTable id="loa:gear_5">
-    <Reward kind="gear" gear="helm" min="6" weight="3" />
-    <Reward kind="gear" gear="body" min="6" weight="3" />
-    <Reward kind="gear" gear="gloves" min="6" weight="2" />
-    <Reward kind="gear" gear="legs" min="6" weight="2" />
-    <Reward kind="gear" gear="cape" min="6" weight="2" />
-    <Reward kind="gear" gear="one_handed" min="6" weight="2" />
-    <Reward kind="gear" gear="two_handed" min="6" weight="1" />
-    <Reward kind="gear" gear="polearm" min="6" weight="2" />
-    <Reward kind="gear" gear="bow" min="6" weight="1" />
-    <Reward kind="gear" gear="crossbow" min="6" weight="1" />
-    <Reward kind="gear" gear="shield" min="6" weight="2" />
-    <Reward kind="gear" gear="horse" min="6" weight="2" />
-    <Reward kind="gear" gear="harness" min="6" weight="1" />
   </RewardTable>
 </Rewards>

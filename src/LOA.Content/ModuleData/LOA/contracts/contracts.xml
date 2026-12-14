@@ -15,9 +15,9 @@
             title="{=loa_contract_clear_the_road_title}Clear the road to {VILLAGE}"
             description="{=loa_contract_clear_the_road_text}Raiders rob everyone on the road to {VILLAGE}. Beat the {PARTIES} bands."
             outcome="{=loa_contract_clear_the_road_outcome}Success: {VILLAGE} grows and {GIVER} gains power. Failure: {VILLAGE} suffers.">
-    <Tier level="1" renown="0" gold="600" prestige="50" relation="5" failRelation="-5" parties="2" rewards="loa:gear_1" />
-    <Tier level="2" renown="150" gold="1400" prestige="120" relation="8" failRelation="-8" parties="2-3" rewards="loa:gear_2" />
-    <Tier level="3" renown="350" gold="2600" prestige="250" relation="12" failRelation="-12" parties="3" rewards="loa:gear_3" />
+    <Tier level="1" renown="0" gold="600" prestige="50" relation="5" failRelation="-5" parties="2" gearTier="2" />
+    <Tier level="2" renown="150" gold="1400" prestige="120" relation="8" failRelation="-8" parties="2-3" gearTier="3" />
+    <Tier level="3" renown="350" gold="2600" prestige="250" relation="12" failRelation="-12" parties="3" gearTier="4" />
     <OnAccept><Effect type="start_event" event="loa:contract_challenge_battle" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="hearth" value="20" settlement="target" />
@@ -37,8 +37,8 @@
     <Post chance="0.15">
       <Condition type="settlement_stat" stat="security" below="35" />
     </Post>
-    <Tier level="1" renown="0" gold="700" prestige="60" relation="5" failRelation="-5" parties="2" rewards="loa:gear_1" />
-    <Tier level="2" renown="150" gold="1500" prestige="130" relation="8" failRelation="-8" parties="3" rewards="loa:gear_2" />
+    <Tier level="1" renown="0" gold="700" prestige="60" relation="5" failRelation="-5" parties="2" gearTier="2" />
+    <Tier level="2" renown="150" gold="1500" prestige="130" relation="8" failRelation="-8" parties="3" gearTier="3" />
     <OnAccept><Effect type="start_event" event="loa:contract_challenge_battle" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="security" value="15" />
@@ -80,8 +80,8 @@
     <Post chance="0.15">
       <Condition type="villages_raided" at_least="1" />
     </Post>
-    <Tier level="1" renown="50" gold="900" prestige="80" relation="6" failRelation="-6" parties="2" rewards="loa:gear_1" />
-    <Tier level="2" renown="200" gold="1900" prestige="160" relation="10" failRelation="-10" parties="3" rewards="loa:gear_2" />
+    <Tier level="1" renown="50" gold="900" prestige="80" relation="6" failRelation="-6" parties="2" gearTier="2" />
+    <Tier level="2" renown="200" gold="1900" prestige="160" relation="10" failRelation="-10" parties="3" gearTier="3" />
     <OnAccept><Effect type="start_event" event="loa:contract_challenge_battle" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="hearth" value="30" settlement="target" />
@@ -102,8 +102,8 @@
     <Post chance="0.1">
       <Condition type="bandits_near" at_least="2" distance="8" />
     </Post>
-    <Tier level="1" renown="50" gold="800" prestige="70" relation="6" failRelation="-6" parties="2" rewards="loa:gear_1" />
-    <Tier level="2" renown="200" gold="1700" prestige="150" relation="10" failRelation="-10" parties="3" rewards="loa:gear_2" />
+    <Tier level="1" renown="50" gold="800" prestige="70" relation="6" failRelation="-6" parties="2" gearTier="2" />
+    <Tier level="2" renown="200" gold="1700" prestige="150" relation="10" failRelation="-10" parties="3" gearTier="3" />
     <OnAccept><Effect type="start_event" event="loa:contract_challenge_hunt" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="security" value="10" />
@@ -134,8 +134,8 @@
             title="{=loa_contract_bounty_hunt_title}A bounty on outlaws near {TOWN}"
             description="{=loa_contract_bounty_hunt_text}Outlaws have plagued {TOWN} for months. Scouts will report where they are seen. Break them."
             outcome="{=loa_contract_bounty_hunt_outcome}Success: security in {TOWN} rises and your name spreads. Failure: the outlaws grow bolder.">
-    <Tier level="1" renown="50" gold="1200" prestige="120" relation="6" failRelation="-4" parties="1" rewards="loa:gear_1" />
-    <Tier level="2" renown="300" gold="2500" prestige="240" relation="10" failRelation="-6" parties="1" rewards="loa:gear_2" />
+    <Tier level="1" renown="50" gold="1200" prestige="120" relation="6" failRelation="-4" parties="1" gearTier="2" />
+    <Tier level="2" renown="300" gold="2500" prestige="240" relation="10" failRelation="-6" parties="1" gearTier="3" />
     <OnAccept><Effect type="start_event" event="loa:contract_challenge_hunt" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="security" value="15" />
@@ -163,9 +163,9 @@
             title="{=loa_contract_clear_hideout_title}Destroy the bandit den near {TARGET}"
             description="{=loa_contract_clear_hideout_text}Bandits raid the roads around {TOWN} from a den near {TARGET}. Clear it."
             outcome="{=loa_contract_clear_hideout_outcome}Success: {TOWN} is safer and {GIVER} gains power. Failure: the bandits grow bolder.">
-    <Tier level="1" renown="0" gold="900" prestige="90" relation="6" failRelation="-4" rewards="loa:gear_1" />
-    <Tier level="2" renown="150" gold="1800" prestige="180" relation="9" failRelation="-6" rewards="loa:gear_2" />
-    <Tier level="3" renown="350" gold="3000" prestige="300" relation="12" failRelation="-8" rewards="loa:gear_3" />
+    <Tier level="1" renown="0" gold="900" prestige="90" relation="6" failRelation="-4" gearTier="2" />
+    <Tier level="2" renown="150" gold="1800" prestige="180" relation="9" failRelation="-6" gearTier="3" />
+    <Tier level="3" renown="350" gold="3000" prestige="300" relation="12" failRelation="-8" gearTier="4" />
     <OnAccept><Effect type="start_event" event="loa:contract_challenge_hunt" /></OnAccept>
     <OnSuccess>
       <Effect type="change_settlement" stat="security" value="20" />
@@ -279,9 +279,9 @@
             title="{=loa_contract_gang_war_title}Break a rival gang near {TOWN}"
             description="{=loa_contract_gang_war_text}A rival crew is cutting into {GIVER}'s business. Beat their thugs outside {TOWN}."
             outcome="{=loa_contract_gang_war_outcome}Success: {GIVER} rules {TOWN}'s back streets.">
-    <Tier level="1" renown="0" gold="600" prestige="30" relation="6" failRelation="-6" parties="2" rewards="loa:gear_1" />
-    <Tier level="2" renown="150" gold="1300" prestige="70" relation="9" failRelation="-9" parties="2-3" rewards="loa:gear_2" />
-    <Tier level="3" renown="350" gold="2300" prestige="130" relation="12" failRelation="-12" parties="3" rewards="loa:gear_3" />
+    <Tier level="1" renown="0" gold="600" prestige="30" relation="6" failRelation="-6" parties="2" gearTier="2" />
+    <Tier level="2" renown="150" gold="1300" prestige="70" relation="9" failRelation="-9" parties="2-3" gearTier="3" />
+    <Tier level="3" renown="350" gold="2300" prestige="130" relation="12" failRelation="-12" parties="3" gearTier="4" />
     <OnAccept><Effect type="start_event" event="loa:contract_challenge_criminal" chance="0.25" /></OnAccept>
     <OnSuccess>
       <Effect type="change_power" value="10" scope="giver" />

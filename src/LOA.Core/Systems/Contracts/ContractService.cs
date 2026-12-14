@@ -1716,6 +1716,7 @@ namespace LOA.Systems.Contracts
             CleanUp(contract);
             RunSuccessEffects(contract, exceptional);
             GrantTierArtifact(contract);
+            GrantTierGear(contract);
             var tableId = Template(contract.TemplateId)?.Tier(contract.Tier)?.RewardTableId;
             var pick = tableId == null || _rewards == null ? null : _rewards.Offer(tableId, contract.TemplateId, _journal.Title(contract));
             _journal.Close(contract, ContractOutcome.Succeeded);

@@ -140,6 +140,18 @@ namespace LOA.Systems.Contracts
             Succeed(contract, outcome);
         }
 
+        /// <summary>The game's items, for tiers with gear. Null without the game.</summary>
+        public LOA.Systems.Rewards.IGearWorld? Gear { get; set; }
+
+        private void GrantTierGear(ActiveContract contract)
+        {
+            var tier = Template(contract.TemplateId)?.Tier(contract.Tier)?.GearTier ?? 0;
+            if (tier > 0 && Gear != null && LOA.Systems.Rewards.GearSlots.RollAny(Gear, _random, tier) is string item)
+            {
+                Gear.GiveItem(item, 1);
+            }
+        }
+
         private void GrantTierArtifact(ActiveContract contract)
         {
             var tier = Template(contract.TemplateId)?.Tier(contract.Tier);

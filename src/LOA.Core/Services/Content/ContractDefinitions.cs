@@ -58,7 +58,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownTierAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "level", "renown", "gold", "prestige", "relation", "failRelation", "parties", "amount", "rewards", "artifactChance", "famedChance", "masterworkChance",
+            "level", "renown", "gold", "prestige", "relation", "failRelation", "parties", "amount", "rewards", "gearTier", "artifactChance", "famedChance", "masterworkChance",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set, ScriptParser parser)
@@ -691,6 +691,7 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{tierWhere}: rewards=\"{rewards}\" must be a reward table id, e.g. \"loa:contract_small\""));
             }
 
+            var gearTier = ReadInt(element, "gearTier", 0, 0, LOA.Systems.Rewards.GearSlots.MaxTier, where, file, line, issues);
             var artifactChance = ReadFloat(element, "artifactChance", 0f, 0f, 1f, where, file, line, issues);
             var famedChance = ReadFloat(element, "famedChance", 0f, 0f, 1f, where, file, line, issues);
             var masterworkChance = ReadFloat(element, "masterworkChance", 0f, 0f, 1f, where, file, line, issues);
@@ -703,7 +704,7 @@ namespace LOA.Services.Content
                 ? null
                 : new ContractTier(level, renown, gold, prestige, relation, failRelation, minParties, maxParties, amount)
                 {
-                    RewardTableId = rewards, ArtifactChance = artifactChance, FamedChance = famedChance, MasterworkChance = masterworkChance,
+                    RewardTableId = rewards, GearTier = gearTier, ArtifactChance = artifactChance, FamedChance = famedChance, MasterworkChance = masterworkChance,
                 };
         }
 

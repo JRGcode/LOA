@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Linq;
 using System.Text;
 using LOA.Adapters;
 using LOA.Services.Content;
@@ -409,15 +408,16 @@ namespace LOA.Systems.Contracts
                     .SetTextVariable("GIVER", HeroName(offer.GiverId)));
             }
 
+            if (quote.Tier.GearTier > 0)
+            {
+                text.Append('\n').Append(new TextObject("{=loa_contract_board_reward_gear}A random piece of tier {TIER} gear")
+                    .SetTextVariable("TIER", quote.Tier.GearTier));
+            }
+
             if (quote.Tier.RewardTableId != null)
             {
-                var entries = LOA.Services.LoaServices.IsReady
-                    ? LOA.Services.LoaServices.Content?.RewardTables.Find(quote.Tier.RewardTableId)?.Entries : null;
-                text.Append('\n').Append(entries != null && entries.Count > 0 && entries.All(e => e.Kind == RewardKind.Gear)
-                    ? new TextObject("{=loa_contract_board_reward_gear}Your choice of one of three pieces of tier {TIER} gear")
-                        .SetTextVariable("TIER", entries.Max(e => e.Max))
-                    : new TextObject("{=loa_contract_board_reward_pick}A reward of your choosing from {GIVER}")
-                        .SetTextVariable("GIVER", HeroName(offer.GiverId)));
+                text.Append('\n').Append(new TextObject("{=loa_contract_board_reward_pick}A reward of your choosing from {GIVER}")
+                    .SetTextVariable("GIVER", HeroName(offer.GiverId)));
             }
 
             // IntrigueService.QuestDone: a finished quest leaves a lord or notable owing a minor favour, unless they owe one

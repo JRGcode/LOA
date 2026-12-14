@@ -278,6 +278,7 @@ namespace LOA.Services
             Prestige, Modifiers, Random, Clock, _campState?.PurposeId, NewScriptContext, _settings.RewardPicksEnabled ? RewardsOrNull : null)
             {
                 VisitDays = Math.Max(0, _settings.ContractVisitDays),
+                Gear = GearWorld,
             };
 
         /// <summary>The reward picks waiting for the player (C11). Saved by RewardsBehavior.</summary>
