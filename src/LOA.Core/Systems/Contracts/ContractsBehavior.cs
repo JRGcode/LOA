@@ -421,6 +421,7 @@ namespace LOA.Systems.Contracts
                 LoaServices.SpawnRegistry.Ended += OnSpawnEnded;
                 ContractBoardMenu.Add(starter);
                 AddMissiveDialogue(starter);
+                HostageVillaMission.AddDialogue(starter);
                 starter.AddGameMenuOption("village", "loa_rescue_hostage_villa", "{=loa_enter_villa}Sneak into the villa",
                     VillaOption, _ => StartVilla(), false, 4);
             }

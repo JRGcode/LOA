@@ -3,9 +3,7 @@ using System.Reflection;
 using HarmonyLib;
 using LOA.Services;
 using SandBox;
-using SandBox.Conversation.MissionLogics;
 using SandBox.Missions;
-using SandBox.Missions.AgentBehaviors;
 using SandBox.Objects;
 using Storymode.Missions;
 using StoryMode.Missions;
@@ -73,9 +71,6 @@ namespace LOA.Adapters
                 Mission.SetMissionMode(MissionMode.Stealth, atStart: true);
                 Mission.IsInventoryAccessible = false;
                 Mission.IsQuestScreenAccessible = false;
-                // There is no dialogue for anyone here. Left on, "Talk" on the captive also opens an ordinary
-                // village chat beside the rescue and crashes the game (MissionConversationLogic, refs/1.5.7).
-                Mission.GetMissionBehavior<MissionConversationLogic>()?.DisableStartConversation(true);
                 SandBoxHelpers.MissionHelper.SpawnPlayer(civilianEquipment: false, noHorses: true);
                 var outfit = MBObjectManager.Instance.GetObject<MBEquipmentRoster>("stealth_tutorial_set_player");
                 Agent.Main.UpdateSpawnEquipmentAndRefreshVisuals(outfit?.DefaultEquipment ?? Hero.MainHero.StealthEquipment);
@@ -120,28 +115,35 @@ namespace LOA.Adapters
             base.OnMissionTick(dt);
         }
 
-        public override bool IsThereAgentAction(Agent userAgent, Agent otherAgent) =>
-            !_freed && userAgent.IsMainAgent && otherAgent == HeadmanAgent && otherAgent.IsActive();
+        /// <summary>The running rescue whose captive is the one being spoken to, or null.</summary>
+        private static HostageVillaMission? Talking =>
+            Mission.Current?.GetMissionBehavior<HostageVillaMission>() is { _captive: not null } rescue
+            && Campaign.Current?.ConversationManager.OneToOneConversationAgent == rescue.HeadmanAgent ? rescue : null;
 
-        public override void OnAgentInteraction(Agent userAgent, Agent agent, sbyte agentBoneIndex)
+        // As VillagersInNeed talks to the headman (refs/1.5.7): the captive stays put, and the talk's consequence
+        // calls OnAfterTalkingToPrisoner, which opens the last stretch of the villa and the way over the wall.
+        // Making them follow instead fails here: the scene has no location for companion AI (WalkingBehavior).
+        internal static void AddDialogue(CampaignGameStarter starter)
         {
-            if (!IsThereAgentAction(userAgent, agent))
-            {
-                return;
-            }
+            starter.AddDialogLine("loa_hostage_start", "start", "loa_hostage_answer",
+                "{=loa_hostage_talk}You're not one of them! Have you come to get me out?",
+                () => Talking is { _freed: false }, null, 1000010);
+            starter.AddPlayerLine("loa_hostage_follow", "loa_hostage_answer", "close_window",
+                "{=loa_hostage_talk_follow}I'll clear a way out. Follow when it's safe.", null, () => Talking?.Free());
+            starter.AddPlayerLine("loa_hostage_wait", "loa_hostage_answer", "close_window",
+                "{=loa_hostage_talk_wait}Quiet. Stay where you are a moment.", null, null);
+            starter.AddDialogLine("loa_hostage_again", "start", "close_window",
+                "{=loa_hostage_talk_again}Go on! I'll be right behind you.",
+                () => Talking is { _freed: true }, null, 1000010);
+        }
 
+        private void Free()
+        {
             try
             {
                 OnAfterTalkingToPrisoner();
                 _freed = true;
-                var navigator = agent.GetComponent<CampaignAgentComponent>().CreateAgentNavigator();
-                SandBoxManager.Instance.AgentBehaviorManager.AddCompanionBehaviors(agent);
-                var behavior = navigator.GetBehaviorGroup<DailyBehaviorGroup>();
-                behavior.RemoveBehavior<WalkingBehavior>();
-                behavior.AddBehavior<FollowAgentBehavior>().SetTargetAgent(userAgent);
-                behavior.SetScriptedBehavior<FollowAgentBehavior>();
-                agent.SetTeam(Mission.PlayerTeam, sync: true);
-                MBInformationManager.AddQuickInformation(new TextObject("{=loa_hostage_freed}The hostage is free. Reach the exit before the guards raise the alarm."));
+                MBInformationManager.AddQuickInformation(new TextObject("{=loa_hostage_freed}The way out is open. Reach it before the guards raise the alarm."));
             }
             catch (Exception ex)
             {
