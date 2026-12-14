@@ -228,7 +228,7 @@ namespace LOA.Services
         public static CampState CampState => _campState ?? throw new InvalidOperationException("LoaServices has no camp state.");
 
         /// <summary>Camp rules over the state and the content. A new, stateless service each time.</summary>
-        public static CampService Camp => new CampService(CampState, _content?.CampUpgrades, _content?.CampPurposes, World, Modifiers, Clock, _daysInYear,
+        public static CampService Camp => new CampService(CampState, _content?.CampUpgrades, _content?.CampPurposes, World, Modifiers, Clock, CampService.PurposeChangeDays,
             _content?.CampOfficers, _partyHeroes, Settings.OfficersEnabled);
 
         private static LOA.Systems.Camp.IPartyHeroes? _partyHeroes;

@@ -667,6 +667,27 @@ namespace LOA.Tests
         }
 
         [Theory]
+        [InlineData(true, 4)]
+        [InlineData(false, -3)]
+        public void AVillageContractMovesAVillageNotablesStandingToo(bool won, int change)
+        {
+            Use("<Contract id=\"a:village\" type=\"beat_parties\" spawn=\"a:raiders\" title=\"{=a_t}T\" description=\"{=a_d}D\">"
+                + "<Tier level=\"1\" gold=\"500\" parties=\"1\" relation=\"4\" failRelation=\"-3\"/></Contract>");
+            _world.Notables["village_1"] = new List<string> { "headman_1" };
+            _world.Notables["village_2"] = new List<string> { "headman_2" };
+            var service = Service();
+            var result = service.StartDirect("a:village", 1, "town_a");
+            Assert.True(result.Ok, result.Error);
+            var contract = result.Contract!;
+            var headman = contract.TargetId == "village_1" ? "headman_1" : "headman_2";
+
+            _registry.End(contract.PartyIds[0], won ? SpawnEndReason.Defeated : SpawnEndReason.Expired);
+
+            Assert.Equal(change, _world.Relations[headman]);
+            Assert.Equal(change, _world.Relations[contract.GiverId]);
+        }
+
+        [Theory]
         [InlineData(10, ContractOutcome.Succeeded)]
         [InlineData(9, ContractOutcome.Failed)]
         public void CargoMustAllArrive(int carried, ContractOutcome expected)

@@ -1713,6 +1713,8 @@ namespace LOA.Systems.Contracts
                 _world.ChangeRelationWithPlayer(contract.GiverId, contract.Relation);
             }
 
+            ChangeVillageRelation(contract, contract.Relation);
+
             CleanUp(contract);
             RunSuccessEffects(contract, exceptional);
             GrantTierArtifact(contract);
@@ -1722,6 +1724,22 @@ namespace LOA.Systems.Contracts
             _journal.Close(contract, ContractOutcome.Succeeded);
             _state.RecordSuccess(IsCriminalWork(contract), (_world as IContractPatronCulture)?.LordCulture(contract.GiverId));
             _state.RaiseEnded(new ContractEnd(contract, ContractOutcome.Succeeded, gold, prestige, contract.Relation, reason) { Pick = pick, Exceptional = exceptional });
+        }
+
+        /// <summary>
+        /// The notable who speaks for the village a contract is about, or null if it isn't about a village. Not saved:
+        /// the first living one by id, so the board and the payout name the same person.
+        /// </summary>
+        public string? VillageNotable(ContractTemplate? template, string targetId, string giverId) =>
+            template?.Target != ContractTarget.Village ? null
+                : _world.TownNotables(targetId).FirstOrDefault(id => id != giverId && _world.HeroAlive(id));
+
+        private void ChangeVillageRelation(ActiveContract contract, int change)
+        {
+            if (change != 0 && VillageNotable(Template(contract.TemplateId), contract.TargetId, contract.GiverId) is string notable)
+            {
+                _world.ChangeRelationWithPlayer(notable, change);
+            }
         }
 
         private void Fail(ActiveContract contract, string reason)
@@ -1742,6 +1760,7 @@ namespace LOA.Systems.Contracts
                 _world.ChangeRelationWithPlayer(contract.GiverId, contract.FailRelation);
             }
 
+            ChangeVillageRelation(contract, contract.FailRelation);
             CleanUp(contract);
             RunEffects(contract, t => t.OnFail);
             _journal.Close(contract, ContractOutcome.Failed);

@@ -139,6 +139,9 @@ namespace LOA.Systems.Camp
         /// <summary>The gold price of changing purpose after the first, free, choice. Prestige replaces it later.</summary>
         public const int PurposeChangeGold = 2000;
 
+        /// <summary>Days the company keeps a purpose before it can change again.</summary>
+        public const int PurposeChangeDays = 45;
+
         /// <summary>Building slots a camp has before its central building gives more (camp_slots).</summary>
         public const int BaseSlots = 1;
 
@@ -171,7 +174,7 @@ namespace LOA.Systems.Camp
 
         public CampState State => _state;
 
-        /// <summary>The cooldown between purpose changes, in days (a campaign year in game).</summary>
+        /// <summary>The cooldown between purpose changes, in days.</summary>
         public double PurposeCooldownDays => _purposeCooldownDays;
 
         /// <summary>Every loaded upgrade, in camp order.</summary>

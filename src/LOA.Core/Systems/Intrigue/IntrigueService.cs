@@ -19,7 +19,7 @@ namespace LOA.Systems.Intrigue
         public const string TargetScope = "target";
         public const int SecretChance = 50;
         public const double StrongFavourRestDays = 84;
-        public const int MinorFavourDays = 60;
+        public const int MinorFavourDays = 45;
         public const int RevealTries = 10;
 
         private readonly ContentSet? _content;

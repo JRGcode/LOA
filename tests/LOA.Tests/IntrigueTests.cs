@@ -121,7 +121,7 @@ namespace LOA.Tests
             _state.AddFavour(Notable, false, 50);
 
             var lines = _state.Save();
-            Assert.Equal(new[] { "X|lord_a|a:debts|1|0", "X|notable_b||0|0", "F|lord_a|strong|42.5|-1", "F|notable_b|weak|-1|110" }, lines);
+            Assert.Equal(new[] { "X|lord_a|a:debts|1|0", "X|notable_b||0|0", "F|lord_a|strong|42.5|-1", "F|notable_b|weak|-1|95" }, lines);
 
             var loaded = new IntrigueState();
             Assert.Equal(0, loaded.Load(lines, 90));
@@ -131,7 +131,7 @@ namespace LOA.Tests
             Assert.True(loaded.FavourOf(Lord)!.Strong);
             Assert.Equal(42.5, loaded.FavourOf(Lord)!.LastUsedDay);
             Assert.False(loaded.FavourOf(Notable)!.Strong);
-            Assert.Equal(110, loaded.FavourOf(Notable)!.ExpiresOn);
+            Assert.Equal(95, loaded.FavourOf(Notable)!.ExpiresOn);
         }
 
         [Fact]
@@ -141,7 +141,7 @@ namespace LOA.Tests
             Assert.Equal(6, skipped);
             Assert.Empty(_state.Secrets);
             Assert.Single(_state.Favours);
-            Assert.Equal(160, _state.FavourOf(Notable)!.ExpiresOn);
+            Assert.Equal(145, _state.FavourOf(Notable)!.ExpiresOn);
         }
 
         [Fact]
@@ -165,7 +165,7 @@ namespace LOA.Tests
             Assert.True(intrigue.QuestDone(Notable));
             var notices = _notes.Where(n => n.Template.StartsWith("{=loa_intrigue_favour_minor_expires}", StringComparison.Ordinal)).ToList();
             Assert.Equal(2, notices.Count);
-            Assert.All(notices, notice => Assert.Equal("60", notice.Variables["DAYS"]));
+            Assert.All(notices, notice => Assert.Equal("45", notice.Variables["DAYS"]));
         }
 
         [Fact]
@@ -205,9 +205,9 @@ namespace LOA.Tests
             Assert.True(intrigue.QuestDone(Notable));
             var minor = _state.FavourOf(Notable)!;
             intrigue.AddFavour(Lord, true);
-            Assert.Equal(60, intrigue.DaysUntilExpiry(minor));
+            Assert.Equal(45, intrigue.DaysUntilExpiry(minor));
 
-            _kit.Clock.Now += 59.9;
+            _kit.Clock.Now += 44.9;
             Assert.Equal(1, intrigue.DaysUntilExpiry(minor));
             Assert.True(intrigue.HasFavour(Notable, false));
 

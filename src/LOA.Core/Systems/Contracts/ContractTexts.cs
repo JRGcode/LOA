@@ -276,6 +276,11 @@ namespace LOA.Systems.Contracts
                 .SetTextVariable("PRESTIGE", quote.Prestige)
                 .SetTextVariable("RELATION", quote.Tier.Relation)
                 .SetTextVariable("GIVER", HeroName(offer.GiverId)));
+            if (VillageRelationLine(offer, quote, quote.Tier.Relation) is { } village)
+            {
+                text.Append('\n').Append(village);
+            }
+
             text.Append('\n').Append((quote.LordGiver
                     ? new TextObject("{=loa_contract_offer_pay_lord}The wealth of {GIVER}'s clan sets the pay at {PERCENT}% of the usual.")
                     : new TextObject("{=loa_contract_offer_pay_notable}{GIVER}'s power in town sets the pay at {PERCENT}% of the usual."))
@@ -398,6 +403,18 @@ namespace LOA.Systems.Contracts
             (exceptional ? ContractService.ExceptionalAmount(quote.Prestige) : quote.Prestige).ToString(CultureInfo.InvariantCulture);
 
         /// <summary>What else a success brings, one reward a line, under the gold and Prestige row.</summary>
+        private static string? VillageNotable(ContractOffer offer, ContractQuote quote) => LOA.Services.LoaServices.IsReady
+            ? LOA.Services.LoaServices.Contracts.VillageNotable(quote.Template, offer.TargetId, offer.GiverId) : null;
+
+        /// <summary>A line for the village's notable, whose standing moves with the giver's. Null without one.</summary>
+        private static TextObject? VillageRelationLine(ContractOffer offer, ContractQuote quote, int relation) =>
+            relation != 0 && VillageNotable(offer, quote) is string notable
+                ? new TextObject("{=loa_contract_board_village_relation}{RELATION} relation with {NOTABLE} of {VILLAGE}")
+                    .SetTextVariable("RELATION", relation.ToString("+0;-0", CultureInfo.InvariantCulture))
+                    .SetTextVariable("NOTABLE", HeroName(notable))
+                    .SetTextVariable("VILLAGE", SettlementName(offer.TargetId))
+                : null;
+
         public static string BoardRewards(ContractOffer offer, ContractQuote quote, bool exceptional)
         {
             var text = new StringBuilder();
@@ -406,6 +423,11 @@ namespace LOA.Systems.Contracts
                 text.Append('\n').Append(new TextObject("{=loa_contract_board_reward_relation}+{RELATION} relation with {GIVER}")
                     .SetTextVariable("RELATION", quote.Tier.Relation)
                     .SetTextVariable("GIVER", HeroName(offer.GiverId)));
+            }
+
+            if (VillageRelationLine(offer, quote, quote.Tier.Relation) is { } village)
+            {
+                text.Append('\n').Append(village);
             }
 
             if (quote.Tier.GearTier > 0)
@@ -447,6 +469,11 @@ namespace LOA.Systems.Contracts
                     .SetTextVariable("RELATION", quote.Tier.FailRelation.ToString(CultureInfo.InvariantCulture))
                     .SetTextVariable("GIVER", HeroName(offer.GiverId))
                 : new TextObject("{=loa_contract_board_fail_nothing}No pay, and no harm done"));
+            if (VillageRelationLine(offer, quote, quote.Tier.FailRelation) is { } village)
+            {
+                text.Append('\n').Append(village);
+            }
+
             var rule = RuleLine(offer, quote);
             if (rule != null)
             {
