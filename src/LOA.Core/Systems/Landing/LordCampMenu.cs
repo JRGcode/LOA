@@ -30,7 +30,16 @@ namespace LOA.Systems.Landing
 
         public static void Add(CampaignGameStarter starter)
         {
-            starter.AddGameMenu(MenuId, "{=loa_lord_camp_menu}{LOA_LORD_CAMP_TEXT}", args => Guard(SetText));
+            starter.AddGameMenu(MenuId, "{=loa_lord_camp_menu}{LOA_LORD_CAMP_TEXT}", args => Guard(() =>
+            {
+                SetText();
+                // Without a mesh the game shows its "temp" placeholder. SettlementComponent.WaitMeshName and
+                // MenuContext.SetBackgroundMeshName, as PrisonBreakCampaignBehavior uses them (refs/1.5.7).
+                if (HomeMesh() is string mesh)
+                {
+                    args.MenuContext.SetBackgroundMeshName(mesh);
+                }
+            }));
 
             starter.AddGameMenuOption(MenuId, "loa_lord_camp_abandon", "{=loa_lord_camp_abandon}Give up your holdings and take to the road again",
                 args => Guard(() => AbandonCondition(args)),
@@ -89,6 +98,10 @@ namespace LOA.Systems.Landing
             GameMenu.ActivateGameMenu(MenuId);
             return null;
         }
+
+        /// <summary>The picture of the clan's seat: a town or castle it holds, else its home settlement.</summary>
+        private static string? HomeMesh() =>
+            (Clan.PlayerClan?.Fiefs.FirstOrDefault()?.Settlement ?? Clan.PlayerClan?.HomeSettlement)?.SettlementComponent?.WaitMeshName;
 
         private static void SetText()
         {
