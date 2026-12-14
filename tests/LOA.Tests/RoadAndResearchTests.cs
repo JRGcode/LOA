@@ -175,6 +175,20 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void RaidersAreAsNumerousAsTheVillagesDefenders()
+        {
+            foreach (var village in _world.Villages["town_a"])
+            {
+                _world.Defenders[village] = 137;
+            }
+
+            var result = _contracts.StartDirect("loa:stop_village_raid", 1, "town_a");
+
+            Assert.True(result.Ok, result.Error);
+            Assert.Equal(137, _parties.Created.Last().Troops.Sum(t => t.Value));
+        }
+
+        [Fact]
         public void HigherRaidTiersSpawnMoreTroopsAndLootingEndsTheContractEarly()
         {
             var sizes = new List<int>();

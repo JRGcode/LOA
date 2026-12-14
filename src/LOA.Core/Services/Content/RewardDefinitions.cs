@@ -37,7 +37,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownRewardAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "kind", "weight", "min", "max", "band", "skill", "stat", "value", "days", "artifact",
+            "kind", "weight", "min", "max", "band", "skill", "stat", "value", "days", "artifact", "gear", "item",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set)
@@ -205,6 +205,25 @@ namespace LOA.Services.Content
                     }
 
                     break;
+                case RewardKind.Gear:
+                    id = Require(element, "gear", where, file, line, issues);
+                    if (id != null && !LOA.Systems.Rewards.GearSlots.All.Contains(id))
+                    {
+                        issues.Add(new ContentIssue(file, line, $"{where}: gear=\"{id}\" must be one of {string.Join(", ", LOA.Systems.Rewards.GearSlots.All)}"));
+                    }
+
+                    ReadAmount(element, 1, LOA.Systems.Rewards.GearSlots.MaxTier, where, file, line, issues, out min, out max);
+                    break;
+                case RewardKind.Item:
+                    id = Require(element, "item", where, file, line, issues);
+                    if (id != null && !id.StartsWith("item:", StringComparison.Ordinal))
+                    {
+                        issues.Add(new ContentIssue(file, line, $"{where}: item=\"{id}\" must be a game item, e.g. \"item:grain\""));
+                    }
+
+                    id = id?.Substring(Math.Min(id.Length, "item:".Length));
+                    ReadAmount(element, 1, 1000, where, file, line, issues, out min, out max);
+                    break;
                 case RewardKind.Bonus:
                     id = Require(element, "stat", where, file, line, issues);
                     ReadBonusValue(element, where, file, line, issues, out value, out percent);
@@ -220,6 +239,8 @@ namespace LOA.Services.Content
             if (kind != RewardKind.Skill && Attr(element, "skill") != null
                 || kind != RewardKind.Band && Attr(element, "band") != null
                 || kind != RewardKind.Artifact && Attr(element, "artifact") != null
+                || kind != RewardKind.Gear && Attr(element, "gear") != null
+                || kind != RewardKind.Item && Attr(element, "item") != null
                 || kind != RewardKind.Bonus && (Attr(element, "stat") != null || Attr(element, "value") != null || Attr(element, "days") != null)
                 || (kind == RewardKind.Band || kind == RewardKind.Bonus || kind == RewardKind.Artifact) && (Attr(element, "min") != null || Attr(element, "max") != null))
             {
@@ -243,6 +264,8 @@ namespace LOA.Services.Content
                 case "attribute": kind = RewardKind.Attribute; return true;
                 case "focus": kind = RewardKind.Focus; return true;
                 case "artifact": kind = RewardKind.Artifact; return true;
+                case "gear": kind = RewardKind.Gear; return true;
+                case "item": kind = RewardKind.Item; return true;
                 default: kind = RewardKind.Gold; return false;
             }
         }

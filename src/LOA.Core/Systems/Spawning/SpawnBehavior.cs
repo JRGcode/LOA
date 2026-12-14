@@ -134,7 +134,7 @@ namespace LOA.Systems.Spawning
                     }
 
                     var creditPlayer = destroyer == PartyBase.MainParty && LOA.Systems.Contracts.ContractsBehavior.Running
-                        && LoaServices.Contracts.IsVillageRaider(party.StringId);
+                        && LoaServices.Contracts.TracksPlayerKill(party.StringId);
                     LoaServices.Spawner.OnPartyDestroyed(party.StringId, creditPlayer);
                 }
             }

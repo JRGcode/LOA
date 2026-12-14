@@ -289,6 +289,9 @@
             <xs:attribute name="purposes" type="xs:string">
               <xs:annotation><xs:documentation>Company purposes that see it three times as often, space separated, e.g. "loa:mercenary loa:freebooter".</xs:documentation></xs:annotation>
             </xs:attribute>
+            <xs:attribute name="ownKills" type="xs:boolean">
+              <xs:annotation><xs:documentation>For beat_parties: only bands the player beats count. A band beaten by anyone else cancels the contract.</xs:documentation></xs:annotation>
+            </xs:attribute>
             <xs:attribute name="longRoutes" type="xs:boolean">
               <xs:annotation><xs:documentation>Allow longer land routes to towns across peaceful borders, for escort, transport and escort_person.</xs:documentation></xs:annotation>
             </xs:attribute>

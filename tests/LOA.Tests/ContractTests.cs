@@ -84,6 +84,9 @@ namespace LOA.Tests
         public string? TownCulture(string townId) => Cultures.TryGetValue(townId, out var culture) ? culture : null;
         public List<(string Village, bool? Looted)> RaidChanges { get; } = new List<(string, bool?)>();
 
+        public Dictionary<string, int> Defenders { get; } = new Dictionary<string, int>();
+        public int VillageDefenders(string villageId) => Defenders.TryGetValue(villageId, out var men) ? men : 0;
+
         public bool BeginRaid(string villageId, string partyId)
         {
             RaidChanges.Add((villageId, null));
@@ -438,6 +441,22 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void ContentTextHasNoMisreadCharacters()
+        {
+            var root = new DirectoryInfo(AppContext.BaseDirectory);
+            while (root != null && !File.Exists(Path.Combine(root.FullName, "LOA.sln")))
+            {
+                root = root.Parent;
+            }
+
+            // UTF-8 punctuation read as Windows-1252 starts with one of these.
+            var bad = Directory.EnumerateFiles(Path.Combine(root!.FullName, "src", "LOA.Content", "ModuleData"), "*.xml", SearchOption.AllDirectories)
+                .Where(file => File.ReadAllText(file) is var text && (text.Contains("\u00C3") || text.Contains("\u00E2\u20AC") || text.Contains("\uFFFD")))
+                .ToList();
+            Assert.Empty(bad);
+        }
+
+        [Fact]
         public void AContractsMapIconLoadsAndFallsBackToItsTypesIcon()
         {
             var set = _pack.Load(
@@ -622,6 +641,30 @@ namespace LOA.Tests
         private void Beat(string partyId) => Spawner().OnPartyDestroyed(partyId);
 
         private ContractOffer Post(string town = "town_a") => Assert.Single(Service().Refresh(town));
+
+        [Theory]
+        [InlineData(false, false, false)]
+        [InlineData(true, false, true)]
+        [InlineData(false, true, true)]
+        public void AnOwnKillsContractCountsOnlyThePlayersBands(bool byPlayer, bool besideAllies, bool counts)
+        {
+            Use("<Contract id=\"a:own\" type=\"beat_parties\" spawn=\"a:raiders\" ownKills=\"true\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"500\" parties=\"1\"/></Contract>");
+            var service = Service();
+            var result = service.StartDirect("a:own", 1, "town_a");
+            Assert.True(result.Ok, result.Error);
+            var band = Assert.Single(result.Contract!.PartyIds);
+            Assert.True(service.TracksPlayerKill(band));
+
+            if (besideAllies)
+            {
+                service.OnBattleResult(new[] { band }, true);
+            }
+
+            _registry.End(band, byPlayer ? SpawnEndReason.DefeatedByPlayer : SpawnEndReason.Defeated);
+
+            Assert.Empty(_state.Active);
+            Assert.Equal(counts, _world.Gold > 0);
+        }
 
         [Theory]
         [InlineData(10, ContractOutcome.Succeeded)]

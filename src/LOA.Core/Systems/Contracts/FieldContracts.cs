@@ -49,14 +49,19 @@ namespace LOA.Systems.Contracts
             }
         }
 
+        /// <summary>
+        /// The captive a breakout from this keep is for. Not rolled, so the board names the one the contract takes.
+        /// </summary>
+        public string? PrisonerFor(string townId, string keepId) =>
+            FieldWorld?.CaptivesNear(townId).Where(c => c.Keep == keepId && CaptiveAvailable(c.Prisoner))
+                .Select(c => c.Prisoner).OrderBy(id => id, System.StringComparer.Ordinal).FirstOrDefault();
+
         private string? PrepareFieldObjective(ContractTemplate template, string townId, string target)
         {
             switch (template.Type)
             {
                 case ContractType.PrisonBreak:
-                    var captives = FieldWorld?.CaptivesNear(townId).Where(c => c.Keep == target && CaptiveAvailable(c.Prisoner))
-                        .Select(c => c.Prisoner).ToList();
-                    return captives?.Count > 0 ? captives[_random.Next(captives.Count)] : null;
+                    return PrisonerFor(townId, target);
                 case ContractType.VillageRescue:
                     return FieldWorld?.VillaTutorialAvailable == true && _state.Active.All(c => c.FieldObjective != target) ? target : null;
                 case ContractType.PirateBounty:

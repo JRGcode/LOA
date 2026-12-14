@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using LOA.Adapters;
 using LOA.Services.Content;
@@ -72,10 +73,11 @@ namespace LOA.Systems.Contracts
 
         /// <summary>
         /// A content text with the contract's variables filled in: {GIVER}, {TOWN}, {TARGET} and {VILLAGE} (both the
-        /// target), {LORD} (a missive's lord), {PARTIES} and {AMOUNT} (both the size), and {ITEM} for a delivery.
+        /// target), {LORD} (a missive's lord), {PARTIES} and {AMOUNT} (both the size), {ITEM} for a delivery, and {PRISONER} for a prison break.
         /// </summary>
-        public static TextObject Fill(string text, ContractTemplate? template, string giverId, string townId, string targetId, int size) =>
+        public static TextObject Fill(string text, ContractTemplate? template, string giverId, string townId, string targetId, int size, string? prisonerId = null) =>
             new TextObject(text)
+                .SetTextVariable("PRISONER", HeroName(prisonerId ?? string.Empty))
                 .SetTextVariable("GIVER", HeroName(giverId))
                 .SetTextVariable("TOWN", SettlementName(townId))
                 .SetTextVariable("VILLAGE", TargetName(template, targetId))
@@ -96,7 +98,12 @@ namespace LOA.Systems.Contracts
         public static TextObject Description(ContractTemplate? template, ActiveContract contract) =>
             template == null
                 ? new TextObject("{=loa_contract_quest_no_text}This contract's content is no longer loaded.")
-                : Fill(template.Description, template, contract.GiverId, contract.TownId, contract.TargetId, contract.Parties);
+                : Fill(template.Description, template, contract.GiverId, contract.TownId, contract.TargetId, contract.Parties, contract.FieldObjective);
+
+        private static TextObject Description(ContractTemplate template, ContractOffer offer) =>
+            Fill(template.Description, template, offer.GiverId, offer.TownId, offer.TargetId, offer.Parties,
+                template.Type == ContractType.PrisonBreak && LOA.Services.LoaServices.IsReady
+                    ? LOA.Services.LoaServices.Contracts.PrisonerFor(offer.TownId, offer.TargetId) : null);
 
         /// <summary>The name of the quest log's progress bar.</summary>
         public static TextObject ProgressName(ContractTemplate? template)
@@ -258,7 +265,7 @@ namespace LOA.Systems.Contracts
         {
             var template = quote.Template;
             var text = new StringBuilder();
-            text.Append(Fill(template.Description, template, offer.GiverId, offer.TownId, offer.TargetId, offer.Parties));
+            text.Append(Description(template, offer));
             if (template.Outcome != null)
             {
                 text.Append("\n\n").Append(Fill(template.Outcome, template, offer.GiverId, offer.TownId, offer.TargetId, offer.Parties));
@@ -354,7 +361,7 @@ namespace LOA.Systems.Contracts
         {
             var template = quote.Template;
             var text = new StringBuilder();
-            text.Append(Fill(template.Description, template, offer.GiverId, offer.TownId, offer.TargetId, offer.Parties));
+            text.Append(Description(template, offer));
             if (template.Outcome != null)
             {
                 text.Append("\n\n").Append(Fill(template.Outcome, template, offer.GiverId, offer.TownId, offer.TargetId, offer.Parties));
@@ -404,8 +411,13 @@ namespace LOA.Systems.Contracts
 
             if (quote.Tier.RewardTableId != null)
             {
-                text.Append('\n').Append(new TextObject("{=loa_contract_board_reward_pick}A reward of your choosing from {GIVER}")
-                    .SetTextVariable("GIVER", HeroName(offer.GiverId)));
+                var entries = LOA.Services.LoaServices.IsReady
+                    ? LOA.Services.LoaServices.Content?.RewardTables.Find(quote.Tier.RewardTableId)?.Entries : null;
+                text.Append('\n').Append(entries != null && entries.Count > 0 && entries.All(e => e.Kind == RewardKind.Gear)
+                    ? new TextObject("{=loa_contract_board_reward_gear}Your choice of one of three pieces of tier {TIER} gear")
+                        .SetTextVariable("TIER", entries.Max(e => e.Max))
+                    : new TextObject("{=loa_contract_board_reward_pick}A reward of your choosing from {GIVER}")
+                        .SetTextVariable("GIVER", HeroName(offer.GiverId)));
             }
 
             // IntrigueService.QuestDone: a finished quest leaves a lord or notable owing a minor favour, unless they owe one

@@ -362,6 +362,10 @@ Put a `spawn_party` effect in an option's `<OnFailure>` and set `matchPlayer="tr
 
 Add `attack="true"` to make the spawned party start the battle at once, so the player can't dodge it on the map. If the player can't be attacked right then (in a settlement or already in an encounter), the attack waits up to two days for open ground. After that the party just hunts the player.
 
+Reward tables can hand out equipment: `<Reward kind="gear" gear="helm" min="3" />` draws a random tier 3 helmet, and `<Reward kind="item" item="item:grain" min="5" max="10" />` gives a named item. In events, `<Effect type="give_gear" gear="weapon" tier="3" />` does the same for a single piece. LOA's `loa:gear_1` to `loa:gear_5` tables offer tier 2 to 6 gear.
+
+Set `ownKills="true"` on a `beat_parties` contract to count only the bands the player beats, alone or beside allies. If anyone else beats one, the contract is cancelled with no reward or penalty.
+
 Set `longRoutes="true"` on an `escort`, `transport` or `escort_person` contract to allow farther towns over safe land routes, including across peaceful borders. Higher tiers draw from farther destinations and roll for ambushes more frequently. The deadline also scales with the route and tier.
 
 An `escort` with a faction spawn and no explicit troop pool uses its origin town's land caravan troops. Its `<Ambush>` spawns near that caravan and pursues it. Other contract types keep their ambush behaviour.

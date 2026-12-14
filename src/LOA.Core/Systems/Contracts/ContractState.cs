@@ -172,6 +172,9 @@ namespace LOA.Systems.Contracts
     /// </summary>
     public sealed class ContractState
     {
+        // Parties the player has just beaten, held from the battle result until the game destroys them. Not saved.
+        internal HashSet<string> BeatenByPlayer { get; } = new HashSet<string>(StringComparer.Ordinal);
+
         private const char Separator = '|';
         private const char ListSeparator = ',';
 

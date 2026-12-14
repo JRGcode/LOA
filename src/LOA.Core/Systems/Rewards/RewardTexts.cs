@@ -51,10 +51,19 @@ namespace LOA.Systems.Rewards
                     return new TextObject("{=loa_reward_focus}{AMOUNT} focus point(s)").SetTextVariable("AMOUNT", option.Amount);
                 case RewardKind.Artifact:
                     return new TextObject("{=loa_reward_artifact}An artifact: {NAME}").SetTextVariable("NAME", ArtifactName(option));
+                case RewardKind.Gear:
+                    return new TextObject("{=loa_reward_gear}{ITEM} (tier {TIER})")
+                        .SetTextVariable("ITEM", ItemName(option)).SetTextVariable("TIER", option.Amount);
+                case RewardKind.Item:
+                    return new TextObject("{=loa_reward_item}{AMOUNT} {ITEM}")
+                        .SetTextVariable("AMOUNT", option.Amount).SetTextVariable("ITEM", ItemName(option));
                 default:
                     return new TextObject("{=loa_reward_unknown}A reward");
             }
         }
+
+        private static TextObject ItemName(RewardOption option) =>
+            new TextObject((option.Id == null ? null : LoaServices.GearWorld?.ItemName(option.Id)) ?? option.Id ?? string.Empty);
 
         /// <summary>The tooltip: what taking it does.</summary>
         public static TextObject Hint(RewardOption option, PendingPick pick)
@@ -89,6 +98,9 @@ namespace LOA.Systems.Rewards
                         : new TextObject("{=loa_reward_skill_hint_plain}Your {SKILL} skill rises by {AMOUNT}.")
                             .SetTextVariable("SKILL", SkillName(option.Id))
                             .SetTextVariable("AMOUNT", option.Amount);
+                case RewardKind.Gear:
+                case RewardKind.Item:
+                    return new TextObject("{=loa_reward_item_hint}{ITEM} goes to your inventory.").SetTextVariable("ITEM", ItemName(option));
                 case RewardKind.Attribute:
                     return new TextObject("{=loa_reward_attribute_hint}{AMOUNT} unspent attribute point(s) to spend on the character screen.").SetTextVariable("AMOUNT", option.Amount);
                 case RewardKind.Focus:

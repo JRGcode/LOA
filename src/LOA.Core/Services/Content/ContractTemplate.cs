@@ -266,6 +266,9 @@ namespace LOA.Services.Content
         /// <summary>Lets caravan, escort and transport work choose longer land routes across friendly borders.</summary>
         public bool LongRoutes { get; internal set; }
 
+        /// <summary>For beat_parties: only bands the player beats count. One beaten by anyone else ends the contract.</summary>
+        public bool OwnKills { get; internal set; }
+
         /// <summary>For a delivery, the game item id to bring, without the "item:" prefix.</summary>
         public string? ItemId { get; internal set; }
 

@@ -202,6 +202,11 @@ namespace LOA.Systems.Rewards
                 case RewardKind.Artifact:
                     var artifact = entry.Id == null ? null : _artifacts?.FindTemplate(entry.Id);
                     return _artifacts != null && _artifacts.Enabled && artifact != null && !(artifact.IsUnique && _artifacts.OwnsTemplate(artifact.Id));
+                case RewardKind.Gear:
+                    return _world is IGearWorld gear && entry.Id != null
+                        && Enumerable.Range(entry.Min, entry.Max - entry.Min + 1).Any(t => gear.GearIds(entry.Id, t).Count > 0);
+                case RewardKind.Item:
+                    return _world is IGearWorld items && entry.Id != null && items.ItemName(entry.Id) != null;
                 default:
                     return true;
             }
@@ -234,6 +239,12 @@ namespace LOA.Systems.Rewards
                 case RewardKind.Band:
                 case RewardKind.Artifact:
                     return new RewardOption(entry.Kind, entry.Id, 0);
+                case RewardKind.Gear:
+                    var rolled = GearSlots.Roll((IGearWorld)_world, _random, entry.Id!, entry.Min, entry.Max,
+                        item => taken.Any(o => o.Kind == RewardKind.Gear && o.Id == item));
+                    return rolled is { } piece ? new RewardOption(entry.Kind, piece.Item, piece.Tier) : null;
+                case RewardKind.Item:
+                    return new RewardOption(entry.Kind, entry.Id, amount);
                 case RewardKind.Bonus:
                     return new RewardOption(entry.Kind, entry.Id, 0, entry.Value, entry.Percent, entry.Days);
                 case RewardKind.Skill:
@@ -247,7 +258,8 @@ namespace LOA.Systems.Rewards
 
         /// <summary>Two options the player couldn't tell apart, such as two "any skill" entries that rolled the same skill.</summary>
         private static bool Same(RewardOption a, RewardOption b) =>
-            a.Kind == b.Kind && a.Id == b.Id && (a.Kind == RewardKind.Skill || a.Kind == RewardKind.Band || a.Kind == RewardKind.Bonus || a.Kind == RewardKind.Artifact);
+            a.Kind == b.Kind && a.Id == b.Id && (a.Kind == RewardKind.Skill || a.Kind == RewardKind.Band || a.Kind == RewardKind.Bonus || a.Kind == RewardKind.Artifact
+                || a.Kind == RewardKind.Gear || a.Kind == RewardKind.Item);
 
         private string? SkillId(string id) => _world.SkillIds().FirstOrDefault(s => string.Equals(s, id, StringComparison.OrdinalIgnoreCase));
 
@@ -316,6 +328,12 @@ namespace LOA.Systems.Rewards
                     var granted = _artifacts.Grant(option.Id, pick.SourceName.Length > 0 ? pick.SourceName : pick.SourceId);
                     message = granted.Ok ? $"gave artifact {granted.Artifact!.Id} ({_artifacts.NameOf(granted.Artifact)})" : $"artifact {option.Id}: {granted.Failure}";
                     return granted.Ok;
+                case RewardKind.Gear:
+                case RewardKind.Item:
+                    var count = option.Kind == RewardKind.Gear ? 1 : option.Amount;
+                    var taken = option.Id != null && _world is IGearWorld world && world.GiveItem(option.Id, count);
+                    message = taken ? $"gave {count} {option.Id}" : $"could not give item {option.Id}";
+                    return taken;
                 default:
                     message = $"unknown reward kind {option.Kind}";
                     return false;

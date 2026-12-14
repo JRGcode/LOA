@@ -138,6 +138,7 @@ namespace LOA.Services
                 AddTownCrime = _contractWorld == null ? null : (Func<string, float, bool>)_contractWorld.AddCrimeAtTown,
                 LeaveHideout = LOA.Adapters.HideoutBribe.Leave,
                 Life = new LOA.Adapters.CampaignLife(),
+                Gear = _rewardWorld as LOA.Systems.Rewards.IGearWorld,
                 Workshop = LOA.Adapters.CampaignWorkshops.Offer,
                 BuyWorkshop = LOA.Adapters.CampaignWorkshops.Buy,
                 StartDuel = LOA.Adapters.DuelChallenge.Request,
@@ -289,6 +290,9 @@ namespace LOA.Services
             ArtifactsOrNull);
 
         /// <summary><see cref="Rewards"/>, or null when the reward world isn't set (tests that don't use rewards).</summary>
+        /// <summary>The game's items, for gear rewards. Null without the game.</summary>
+        public static LOA.Systems.Rewards.IGearWorld? GearWorld => _rewardWorld as LOA.Systems.Rewards.IGearWorld;
+
         public static RewardService? RewardsOrNull => _rewardWorld == null || _world == null ? null : Rewards;
 
         /// <summary>The player's artifacts. Saved by ArtifactsBehavior.</summary>

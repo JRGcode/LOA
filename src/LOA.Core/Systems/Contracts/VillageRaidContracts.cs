@@ -22,6 +22,21 @@ namespace LOA.Systems.Contracts
                         Fail(contract, "the company was defeated by the raiders");
                     }
                 }
+                else if (template?.OwnKills == true)
+                {
+                    // The game destroys beaten parties after this, sometimes naming an ally as the destroyer.
+                    foreach (var id in contract.PartyIds.Where(opponents.Contains))
+                    {
+                        if (won)
+                        {
+                            _state.BeatenByPlayer.Add(id);
+                        }
+                        else
+                        {
+                            _state.BeatenByPlayer.Remove(id);
+                        }
+                    }
+                }
                 else if (template?.PursuitSpawnId != null && Pursuer(contract, template) is { } hunter
                     && opponents.Contains(hunter.PartyId))
                 {
@@ -54,14 +69,22 @@ namespace LOA.Systems.Contracts
             }
         }
 
-        private int? PreviewContractPartySize(ContractTemplate template, int tier)
+        private int? PreviewContractPartySize(ContractTemplate template, int tier, string? targetId)
         {
             var ordinary = _spawner.PreviewSize(template.SpawnId, tier);
-            return template.Type == ContractType.DefendRaid && ordinary is int count ? RaidHeadcount(count, tier) : ordinary;
+            if (template.Type != ContractType.DefendRaid || !(ordinary is int count))
+            {
+                return ordinary;
+            }
+
+            // Raiders at least match the village's defenders, so the village can't see them off on its own.
+            var defenders = targetId != null && _world is IContractVillageRaids raids ? raids.VillageDefenders(targetId) : 0;
+            return System.Math.Max(RaidHeadcount(count, tier), defenders);
         }
 
-        public bool IsVillageRaider(string partyId) => _state.Active.Any(c => c.PartyIds.Contains(partyId)
-            && Template(c.TemplateId)?.Type == ContractType.DefendRaid);
+        /// <summary>True if the party's contract needs to know whether the player destroyed it.</summary>
+        public bool TracksPlayerKill(string partyId) => _state.Active.Any(c => c.PartyIds.Contains(partyId)
+            && Template(c.TemplateId) is { } template && (template.Type == ContractType.DefendRaid || template.OwnKills));
 
         private void WinRaid(ActiveContract contract)
         {

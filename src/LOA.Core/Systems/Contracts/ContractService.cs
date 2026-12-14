@@ -788,7 +788,7 @@ namespace LOA.Systems.Contracts
 
             // An escort's caravan and a missive's letter are the player's charge, so their danger is the ambushers.
             var enemy = template.BeatsParties
-                ? (PreviewContractPartySize(template, tier.Level) ?? 0) * offer.Parties
+                ? (PreviewContractPartySize(template, tier.Level, offer.TargetId) ?? 0) * offer.Parties
                 : (template.AmbushSpawnId ?? template.PursuitSpawnId) is string threat ? _spawner.PreviewSize(threat, tier.Level) ?? 0 : 0;
             return new ContractQuote(template, tier, gold, prestige, enemy, player, DangerOf(enemy, player),
                 factor, _world.IsLord(offer.GiverId), addsCrime: criminal, days: days);
@@ -814,7 +814,7 @@ namespace LOA.Systems.Contracts
             }
 
             var enemy = template.Type == ContractType.Deliver ? 0
-                : template.BeatsParties ? (PreviewContractPartySize(template, tier.Level) ?? 0) * offer.Parties
+                : template.BeatsParties ? (PreviewContractPartySize(template, tier.Level, offer.TargetId) ?? 0) * offer.Parties
                 : (template.AmbushSpawnId ?? template.PursuitSpawnId) is string threat ? _spawner.PreviewSize(threat, tier.Level) ?? 0 : 0;
             return ((int)Math.Round(tier.Gold * PayFactor(offer.GiverId)), tier.Prestige, enemy);
         }
@@ -966,8 +966,16 @@ namespace LOA.Systems.Contracts
                 return;
             }
 
+            var beatenByPlayer = _state.BeatenByPlayer.Remove(record.PartyId) || reason == SpawnEndReason.DefeatedByPlayer;
+            if (template?.OwnKills == true && reason == SpawnEndReason.Defeated && !beatenByPlayer)
+            {
+                Cancel(contract, "someone else beat one of the bands");
+                return;
+            }
+
             switch (reason)
             {
+                case SpawnEndReason.DefeatedByPlayer:
                 case SpawnEndReason.Defeated:
                     contract.Defeated = Math.Min(contract.Parties, contract.Defeated + 1);
                     if (contract.Defeated >= contract.Parties)
@@ -1480,7 +1488,7 @@ namespace LOA.Systems.Contracts
                 {
                     Tier = tier.Level,
                     ContractOpponent = template.BeatsParties,
-                    Headcount = template.Type == ContractType.DefendRaid ? PreviewContractPartySize(template, tier.Level) : null,
+                    Headcount = template.Type == ContractType.DefendRaid ? PreviewContractPartySize(template, tier.Level, targetId) : null,
                     Near = near,
                     LifetimeDays = deadlineDays + PartyExtraDays,
                     FactionSettlementId = townId,

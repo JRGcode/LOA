@@ -69,6 +69,20 @@ namespace LOA.Adapters
             return true;
         }
 
+        // RaidEventComponent.CreateRaidEvent in refs/1.5.7 puts MilitiaPartyComponent's party on the defending side
+        // beside the settlement's own party. Settlement.Militia covers a village with no militia party yet.
+        public int VillageDefenders(string villageId)
+        {
+            var settlement = FindSettlement(villageId);
+            if (settlement?.Village == null)
+            {
+                return 0;
+            }
+
+            var militia = settlement.MilitiaPartyComponent?.MobileParty?.MemberRoster.TotalHealthyCount ?? (int)settlement.Militia;
+            return militia + settlement.Party.MemberRoster.TotalHealthyCount;
+        }
+
         public void EndRaid(string villageId, string? partyId, bool looted)
         {
             var settlement = FindSettlement(villageId);

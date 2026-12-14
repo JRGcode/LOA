@@ -23,6 +23,8 @@ namespace LOA.Systems.Contracts
     {
         bool BeginRaid(string villageId, string partyId);
         void EndRaid(string villageId, string? partyId, bool looted);
+        /// <summary>The healthy militia and garrison that would stand against a raid on the village.</summary>
+        int VillageDefenders(string villageId);
     }
 
     public interface IContractFieldTargets

@@ -28,6 +28,12 @@ namespace LOA.Services.Content
 
         /// <summary>An artifact (C12), from its content id. Saved by name, so new kinds go at the end.</summary>
         Artifact,
+
+        /// <summary>A random piece of equipment of a slot, between the min and max tier.</summary>
+        Gear,
+
+        /// <summary>A named game item, min to max of it.</summary>
+        Item,
     }
 
     /// <summary>One line of a reward table. Which fields matter depends on <see cref="Kind"/>.</summary>

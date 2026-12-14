@@ -185,6 +185,9 @@ namespace LOA.Services.Scripting
         /// <summary>Weather, caravans, marriage and ships.</summary>
         public LOA.Systems.Events.ILifeWorld? Life { get; set; }
 
+        /// <summary>The game's items, for gear rewards. Null without the game.</summary>
+        public LOA.Systems.Rewards.IGearWorld? Gear { get; set; }
+
         /// <summary>The workshop a town would sell the player, by town id.</summary>
         public Func<string, LOA.Systems.Events.WorkshopOffer?>? Workshop { get; set; }
 

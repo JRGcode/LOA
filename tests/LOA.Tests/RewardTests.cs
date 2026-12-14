@@ -135,6 +135,13 @@ namespace LOA.Tests
         private RewardService Service(int? seed = null) => new RewardService(_state, _set.RewardTables, _kit.Content.Bands, _world, _kit.World,
             _bands ? _kit.Bands : null, _prestige, _kit.Modifiers, new SeededRandom(seed ?? _seed++), _kit.Clock);
 
+        private RewardService GearService(IRewardWorld world)
+        {
+            var shipped = new ContentLoader(ScriptTypeRegistry.CreateDefault(), null).Load(new[] { new PackSource("LOA", ShippedContent.LoaPack) });
+            return new RewardService(_state, shipped.RewardTables, _kit.Content.Bands, world, _kit.World, null, _prestige, _kit.Modifiers,
+                new SeededRandom(5), _kit.Clock);
+        }
+
         /// <summary>Offers a pick from a table holding only this entry, and chooses it.</summary>
         private RewardGrant Take(string entry)
         {
@@ -529,21 +536,40 @@ namespace LOA.Tests
             Assert.Null(Assert.Single(offEnds).Pick);
         }
 
+        // Gear
+
+        [Fact]
+        public void AGearPickNamesThreeDifferentPiecesAndGivesTheChosenOne()
+        {
+            var world = new FakeGearWorld();
+            var rewards = GearService(world);
+
+            var pick = rewards.Offer("loa:gear_2", "loa:clear_the_road", "Clear the road")!;
+
+            Assert.Equal(3, pick.Options.Select(o => o.Id).Distinct().Count());
+            Assert.All(pick.Options, o => Assert.True(o.Kind == RewardKind.Gear && o.Amount == 3, o.ToString()));
+            Assert.True(rewards.Choose(pick.Id, 0)!.Given);
+            Assert.Equal(pick.Options[0].Id, Assert.Single(world.Given));
+        }
+
         // Shipped content
 
         [Fact]
-        public void ShippedContractsPayOnlyWhatTheBoardShowsAndTheTablesOnlyNameRealThings()
+        public void ShippedContractsOnlyNameGearTablesAndTheTablesOnlyNameRealThings()
         {
             var set = new ContentLoader(ScriptTypeRegistry.CreateDefault(), null).Load(new[] { new PackSource("LOA", ShippedContent.LoaPack) });
             Assert.True(set.Issues.Count == 0, string.Join(Environment.NewLine, set.Issues));
 
             var tables = set.RewardTables.Entries.Select(e => e.Value).ToList();
-            Assert.Equal(new[] { "loa:contract_large", "loa:contract_medium", "loa:contract_small" }, tables.Select(t => t.Id));
+            Assert.Equal(new[] { "loa:contract_large", "loa:contract_medium", "loa:contract_small", "loa:gear_1", "loa:gear_2", "loa:gear_3", "loa:gear_4", "loa:gear_5" },
+                tables.Select(t => t.Id).OrderBy(id => id, StringComparer.Ordinal));
 
             foreach (var contract in set.Contracts.Entries.Select(e => e.Value))
             {
-                // Batch 2 note 10: a contract pays only what its board shows, so LOA's own contracts name no reward table.
-                Assert.All(contract.Tiers, tier => Assert.True(tier.RewardTableId == null, $"{contract.Id} tier {tier.Level}"));
+                // Batch 2 note 10: a contract pays only what its board shows. The board states a gear pick and its tier,
+                // so those are the only tables LOA's own contracts name.
+                Assert.All(contract.Tiers, tier => Assert.True(tier.RewardTableId == null || tier.RewardTableId.StartsWith("loa:gear_", StringComparison.Ordinal),
+                    $"{contract.Id} tier {tier.Level}"));
             }
 
             var modifiers = new ModifierService(new FakeClock());
@@ -563,6 +589,29 @@ namespace LOA.Tests
             // Each shipped table can always fill a pick of three, even with bands off.
             Assert.All(tables, t => Assert.True(t.Entries.Count(e => e.Kind != RewardKind.Band) >= RewardService.OptionCount, t.Id));
         }
+    }
+
+    /// <summary>Game items in memory: one of every slot at every tier.</summary>
+    internal sealed class FakeGearWorld : IRewardWorld, IGearWorld
+    {
+        public List<string> Given { get; } = new List<string>();
+
+        public IReadOnlyList<string> GearIds(string slot, int tier) =>
+            GearSlots.All.Where(own => own != "any" && own != "armour" && own != "weapon" && GearSlots.Fits(slot, own))
+                .Select(own => own + "_" + tier).ToList();
+
+        public string? ItemName(string itemId) => itemId;
+
+        public bool GiveItem(string itemId, int count)
+        {
+            Given.Add(itemId);
+            return true;
+        }
+
+        public IReadOnlyList<string> SkillIds() => new string[0];
+        public bool RaiseSkill(string skillId, int levels) => false;
+        public bool AddAttributePoints(int points) => false;
+        public bool AddFocusPoints(int points) => false;
     }
 
     internal static class ShippedContent

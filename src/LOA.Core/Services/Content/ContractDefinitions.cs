@@ -53,7 +53,7 @@ namespace LOA.Services.Content
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
             "id", "mode", "type", "spawn", "title", "description", "weight", "days", "purposes", "setting", "givers", "target", "item", "outcome", "icon",
-            "reportDays", "art", "goal", "longRoutes", "cargo", "cargoAmount",
+            "reportDays", "art", "goal", "longRoutes", "cargo", "cargoAmount", "ownKills",
         };
 
         private static readonly HashSet<string> KnownTierAttributes = new HashSet<string>(StringComparer.Ordinal)
@@ -380,6 +380,13 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{where}: longRoutes must be true or false on an escort, transport or escort_person contract"));
             }
 
+            var ownKillsText = Attr(element, "ownKills");
+            var ownKills = false;
+            if (ownKillsText != null && (!bool.TryParse(ownKillsText, out ownKills) || type != ContractType.BeatParties))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: ownKills must be true or false on a beat_parties contract"));
+            }
+
             var title = Text(element, "title", where, file, line, issues);
             var description = Text(element, "description", where, file, line, issues);
             var outcome = Attr(element, "outcome") == null ? null : Text(element, "outcome", where, file, line, issues);
@@ -565,6 +572,7 @@ namespace LOA.Services.Content
                 AmbushChance = ambushChance,
                 ReportDays = reportDays,
                 LongRoutes = longRoutes,
+                OwnKills = ownKills,
             };
         }
 
