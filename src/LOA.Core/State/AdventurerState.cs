@@ -18,6 +18,14 @@ namespace LOA.State
 
         public int Count => _clanIds.Count;
 
+        /// <summary>
+        /// Whether a campaign meeting LOA for the first time makes the player an adventurer. A new game does only when
+        /// it was begun from LOA's main menu button; a save that gains LOA does. With starts switched off there is no
+        /// button, so every campaign does.
+        /// </summary>
+        public static bool StartsAsAdventurer(bool newGame, bool fromLoaMenu, bool startsEnabled) =>
+            !newGame || fromLoaMenu || !startsEnabled;
+
         public bool IsAdventurer(string? clanId) => clanId != null && _clanIds.Contains(clanId);
 
         /// <summary>Flags or unflags a clan. Returns true if that changed anything.</summary>

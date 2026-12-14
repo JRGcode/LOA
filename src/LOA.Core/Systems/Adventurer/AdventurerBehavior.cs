@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using LOA.Services;
+using LOA.State;
 using TaleWorlds.CampaignSystem;
 
 namespace LOA.Systems.Adventurer
 {
     /// <summary>
-    /// Saves which clans are adventurers and flags the player clan the first time a campaign runs with LOA.
+    /// Saves which clans are adventurers and flags the player clan the first time a campaign runs with LOA: a new
+    /// game only if it was begun from LOA's main menu button. That start is still queued here, because a new game
+    /// raises OnNewGameCreated and then launches its session before character creation (Campaign.cs, refs/1.5.7).
     /// Older saves have no LOA data: the keys are missing, SyncData leaves the fields alone, and the player
     /// clan is flagged on launch (CampaignBehaviorDataStore in refs/1.5.7). List&lt;string&gt; and bool are base
     /// game save types, so no LOA save ids are needed. Keys are recorded in State/SaveIds.md.
@@ -18,9 +21,11 @@ namespace LOA.Systems.Adventurer
 
         private List<string>? _clanIds;
         private bool _initialized;
+        private bool _newGame;
 
         public override void RegisterEvents()
         {
+            CampaignEvents.OnNewGameCreatedEvent.AddNonSerializedListener(this, _ => _newGame = true);
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
         }
 
@@ -54,9 +59,13 @@ namespace LOA.Systems.Adventurer
 
                 if (!_initialized)
                 {
-                    state.Set(Clan.PlayerClan.StringId, true);
+                    var adventurer = AdventurerState.StartsAsAdventurer(_newGame, LoaServices.PendingStart != null,
+                        LoaServices.Settings.StartsEnabled);
+                    state.Set(Clan.PlayerClan.StringId, adventurer);
                     _initialized = true;
-                    LoaLog.Info("Adventurer", $"Flagged the player clan ({Clan.PlayerClan.StringId}) as an adventurer");
+                    LoaLog.Info("Adventurer", adventurer
+                        ? $"Flagged the player clan ({Clan.PlayerClan.StringId}) as an adventurer"
+                        : "A new game from outside LOA's menu: the player clan is not an adventurer");
                 }
 
                 LoaLog.Info("Adventurer", $"Adventurer clans: {string.Join(", ", state.ToList())}");

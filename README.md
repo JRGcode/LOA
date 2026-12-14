@@ -26,7 +26,7 @@ Your company grows through decisions and rewards, not by grinding villages for r
 
 ## Starting out
 
-LOA adds a **Life of Adventure** button to the main menu.
+LOA adds a **Life of Adventure** button to the main menu. Only campaigns begun from it start as an adventurer company; vanilla's Sandbox and Story Mode start as usual.
 
 <img src="src/LOA.Core/_Module/LoaArt/start/varek.png" alt="Varek the Exile" width="190" align="right" />
 
