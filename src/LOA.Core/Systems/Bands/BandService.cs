@@ -75,7 +75,7 @@ namespace LOA.Systems.Bands
     /// <summary>
     /// Band rules over the ledger and the roster: capacity, the company factor, giving, dismissing and
     /// refilling for gold or provisions. Holds no state of its own, so LoaServices makes one on demand. Design: "Troops and rewards",
-    /// Unit acquisition. Decisions are in docs/tasks/C01-bands.md and C03-camp-recruitment.md.
+    /// Unit acquisition.
     /// </summary>
     public sealed class BandService
     {

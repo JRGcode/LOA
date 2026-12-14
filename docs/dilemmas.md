@@ -1128,19 +1128,19 @@ A bell sounds to leeward, then again much closer. You have no sight of its boat 
 
 ## Culture town dilemmas
 
-Every town culture has three arrival dilemmas and three waiting dilemmas. See the [catalogue](tasks/culture-town-dilemmas.md#catalogue) for titles by culture and the [game XML](../src/LOA.Content/ModuleData/LOA/events/culture_towns.xml) for dialogue, options and outcomes.
+Every town culture has three arrival dilemmas and three waiting dilemmas. See the [game XML](../src/LOA.Content/ModuleData/LOA/events/culture_towns.xml) for titles by culture, dialogue, options and outcomes.
 
 ## Provisions and battle aftermath
 
-Low provisions, defeat and victory each have five possible dilemmas. The [dilemma pools](tasks/provisions-and-battle-dilemmas.md#pools) describe what each choice can cost or earn, and the [game XML](../src/LOA.Content/ModuleData/LOA/events/provisions_and_battle.xml) has the full dialogue and effects for the new options.
+Low provisions, defeat and victory each have five possible dilemmas. The [game XML](../src/LOA.Content/ModuleData/LOA/events/provisions_and_battle.xml) has each choice\'s costs and rewards and the full dialogue and effects for the new options.
 
 ## Family, remembrance, and age
 
-Two dilemmas for each of eight living relatives and each decade from the teens through the eighties. The remembrance pool includes two ordinary death scenes and six execution memories with choices that move personality traits. [Dilemma list and triggers](tasks/family-and-life-dilemmas.md)
+Two dilemmas for each of eight living relatives and each decade from the teens through the eighties. The remembrance pool includes two ordinary death scenes and six execution memories with choices that move personality traits.
 
 ## A Sword for the Road
 
-A merchant seeks a sword for his son from a smith with skill 150 or higher. Choose four parts, then hear his appraisal and decide whether to sell or keep the work. The [story brief](tasks/road-sword.md) lists the part prices, checks, grades and sale outcomes.
+A merchant seeks a sword for his son from a smith with skill 150 or higher. Choose four parts, then hear his appraisal and decide whether to sell or keep the work.
 
 ## New dilemma drafts
 

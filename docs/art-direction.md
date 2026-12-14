@@ -2,7 +2,7 @@
 
 [Art needed](art-needed.md) is the asset checklist. Start with the relevant row for the subject, path, dimensions, and any pending UI integration. Use this guide to make new artwork fit the painted assets already in the game.
 
-**Use shared art first.** Before generating an image for a new event or decision, check the shared scenes in `event/scene/` and the shared icons in `decision/shared/`. An event names its scene in `fallbackArt=`, and a decision names its icon in `icon=`. Generate a new image only when no shared one fits the moment. The [art sharing audit](art-sharing-audit.md) lists what each shared image covers.
+**Use shared art first.** Before generating an image for a new event or decision, check the shared scenes in `event/scene/` and the shared icons in `decision/shared/`. An event names its scene in `fallbackArt=`, and a decision names its icon in `icon=`. Generate a new image only when no shared one fits the moment.
 
 ## Visual style
 

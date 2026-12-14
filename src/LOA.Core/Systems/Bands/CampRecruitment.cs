@@ -42,8 +42,7 @@ namespace LOA.Systems.Bands
     /// Recruiting bands from the camp, CK3 men-at-arms style. The hero's own culture's recruitable bands of
     /// tiers 2 to 5 are always open, and unlock_band opens any other. The price is the game's recruit price
     /// per man × men × the company factor with the new band counted, then band_recruit_cost. Holds no state,
-    /// so LoaServices makes one on demand. Design: "Troops and rewards", Recruiting from the camp. Decisions
-    /// are in docs/tasks/C03-camp-recruitment.md.
+    /// so LoaServices makes one on demand. Design: "Troops and rewards", Recruiting from the camp.
     /// </summary>
     public sealed class CampRecruitment
     {

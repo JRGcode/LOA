@@ -10,7 +10,7 @@ namespace LOA.Systems.Provisions
     /// <summary>
     /// Provision rules over the store and the party: capacity, the cost of marching, buying, starving and
     /// converting vanilla food. Holds no state of its own, so LoaServices makes one on demand.
-    /// Design: "Troops and rewards", Provisions. Decisions are in docs/tasks/C04-provisions.md.
+    /// Design: "Troops and rewards", Provisions.
     /// </summary>
     public sealed class ProvisionService
     {

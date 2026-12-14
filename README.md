@@ -54,6 +54,8 @@ Press **X** on the map, or use the **Camp** button on the map bar, to open the c
 
 **Provisions** replace food and troop wages for an adventurer company, so keeping the company fed and paid is one clear resource.
 
+![The camp screen, with the quartermaster's wagons open at level 2 and its attachment slots](docs/screenshots/campbuildingswithattachmentslevels.png)
+
 ---
 
 ## Contracts
@@ -79,6 +81,12 @@ More than 200 events, more than 50 decisions and nine story chains ship with LOA
 - **Culture restoration.** Fourteen decisions (two of them for the Nords of War Sails) let you take up a wiped-out realm's cause and crown a native clan.
 - **Courtship.** Win the heart of a companion, or of a noble you have earned the trust of, by dowry or elopement.
 - **Succession.** Name an heir, a family member or a sworn companion. They join the company and inherit the camp as it stands.
+
+A dilemma shows the odds and what is at stake before you choose, then what you got.
+
+![A dilemma with the chance of success and its effects in a tooltip](docs/screenshots/dilemmaskillcheck.png)
+
+![The same dilemma after a successful skill check](docs/screenshots/dilemmaskillchecksuccess.png)
 
 ---
 
@@ -129,6 +137,10 @@ A lord will warn you before you swear the vassal oath, because it ends the adven
 LOA ships with **LOA Character Creator**, a separate module with no LOA code in it, so it can also be used on its own. It replaces vanilla's creation menus with one screen. Your choices and points are on the left, your hero is in the middle, and the stats are on the right. There are dice for the name, the clan name and the banner. In a custom start, the "+" by Traits opens a list of LOA's leveled traits, at 1 point each.
 
 LOA works without it: it falls back to vanilla's creation and then asks for its points in pop-ups. Other mods can add their own picks through its [API](src/CharacterCreator/README.md).
+
+![Character creation: identity and company on the left, attributes and skills on the right](docs/screenshots/charactercreator1.png)
+
+![Character creation: starting bands, artifacts and traits](docs/screenshots/charactercreator2.png)
 
 ---
 

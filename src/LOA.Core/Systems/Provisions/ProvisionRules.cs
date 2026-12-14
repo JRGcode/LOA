@@ -16,7 +16,7 @@ namespace LOA.Systems.Provisions
 
     /// <summary>
     /// The numbers behind provisions. Design: "Troops and rewards", Provisions. Kept in C# for this slice;
-    /// they can move to XML when a content pack needs to change them. Decisions are in docs/tasks/C04-provisions.md.
+    /// they can move to XML when a content pack needs to change them.
     /// </summary>
     public static class ProvisionRules
     {

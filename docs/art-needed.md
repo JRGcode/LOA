@@ -2,7 +2,7 @@
 
 See [LOA art direction and image generation](art-direction.md) for visual references, reusable prompts, and export checks.
 
-Before adding a row for a new event or decision, check whether an existing image fits it. Most events can reuse a shared scene such as a campfire, a road, a guild hall table or a letter. The [art sharing audit](art-sharing-audit.md) lists the shared scenes and which events use them.
+Before adding a row for a new event or decision, check whether an existing image fits it. Most events can reuse a shared scene such as a campfire, a road, a guild hall table or a letter.
 
 Struck-through entries have finished artwork. Integration work is listed where the screen or map still needs to use the new files.
 
@@ -198,7 +198,7 @@ The picture on the right of the start screen (`LoaStartScreen.xml`). Falls back 
 
 The big picture in the event window (`LoaEventScreen.xml`), in the style of CK3's event art. Falls back to `event/default` when the named file is absent.
 
-The seven shared [culture town paintings](tasks/culture-town-dilemmas.md#art) are 760 × 760 PNGs. Each culture's arrival and waiting dilemmas use the same painting.
+The seven shared culture town paintings are 760 × 760 PNGs. Each culture's arrival and waiting dilemmas use the same painting.
 
 Batch 3: an event with an actor shows the player and the actor as 3D figures in front of its art, as CK3 does: each stands in a 380 x 700 strip along the bottom-left and bottom-right of the picture. Art for those events works best as a scene with no one in the foreground and quiet lower corners. Words Around the Fire (73), A Favour Asked (77) and A Claim on Your Gear (79) now have actors, and their current paintings put people where the figures stand, so they may want repainting as backgrounds. The figures need no art.
 
@@ -436,7 +436,7 @@ Rows 117 to 120 are in `LOA_Art_Pass_117-120.zip`. Extract it at the repository 
 
 ## Artifact commission expeditions
 
-See the [artifact commission brief](tasks/artifact-commissions.md#campaign-hud). The tracker is an 80 × 80 circular badge on the right edge of the campaign HUD, inside the HUD safe area. The badge, countdown ring, and 44 × 44 artifact symbol share one center. Keep the left side clear for the tooltip to open inward. Match the dark backing and antique brass of the contract map markers.
+The tracker is an 80 × 80 circular badge on the right edge of the campaign HUD, inside the HUD safe area. The badge, countdown ring, and 44 × 44 artifact symbol share one center. Keep the left side clear for the tooltip to open inward. Match the dark backing and antique brass of the contract map markers.
 
 | # | Piece | File | Size | Notes |
 | --- | --- | --- | --- | --- |
@@ -476,7 +476,7 @@ Varek's chain now runs through six more scenes and a camp decision. Each event n
 
 ## Nord culture equivalents
 
-These five PNGs are in `LOA_Nord_Art.zip`. Extract it into `src/LOA.Core/_Module/`. See the [Nord equivalents brief](tasks/nord-equivalents.md#artwork) for the existing fallbacks.
+These five PNGs are in `LOA_Nord_Art.zip`. Extract it into `src/LOA.Core/_Module/`.
 
 | # | Piece | File | Size | Notes |
 | --- | --- | --- | --- | --- |
