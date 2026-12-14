@@ -36,6 +36,12 @@ namespace LOA.Systems.Contracts
         bool CaptiveHeld(string keepId, string prisonerId);
     }
 
+    /// <summary>Which towns are holding a tournament.</summary>
+    public interface IContractTournaments
+    {
+        bool HasTournament(string townId);
+    }
+
     public interface IContractWorld
     {
         bool IsTown(string settlementId);
@@ -103,6 +109,9 @@ namespace LOA.Systems.Contracts
 
         /// <summary>How many of the item the player's party carries.</summary>
         int PlayerItemCount(string itemId);
+
+        /// <summary>Puts that many of an item in the player's inventory. False if the game has no such item.</summary>
+        bool GivePlayerItems(string itemId, int amount);
 
         /// <summary>Takes the items from the player's party. False, taking nothing, if they don't have that many.</summary>
         bool TakePlayerItems(string itemId, int amount);

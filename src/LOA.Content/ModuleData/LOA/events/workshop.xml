@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <!-- The rare rumour that starts the story "The Shuttered Workshop" (chains/workshop.xml). -->
+  <Event figures="player" id="loa:workshop_rumour" trigger="settlement_entered" category="loa:opportunity" weight="3" cooldownDays="150"
+         art="LOA/LoaArt/event/workshop_rumour" fallbackArt="LOA/LoaArt/event/scene/market" title="{=loa_workshop_rumour_title}Shutters in the Middle of the Day"
+         text="{=loa_workshop_rumour_text}A busy workshop in {TOWN} has its shutters down. The talk at the gate is that the owner is deep in debt and would sell cheaply to the right person, if someone could untangle the mess first.">
+    <ShowIf>
+      <Condition type="in_settlement" kind="town" />
+      <Condition type="can_buy_workshop" />
+      <Condition type="chain_available" chain="loa:shuttered_workshop" />
+    </ShowIf>
+    <Option id="look" text="{=loa_workshop_rumour_look}Ask to see the books."
+            resultText="{=loa_workshop_rumour_look_result}The owner agrees to lay them out. Check back in at {TOWN} in a few days." />
+    <Option id="leave" text="{=loa_workshop_rumour_leave}It is not your trouble." />
+  </Event>
+  <Event figures="player" id="loa:workshop_books" trigger="followup" waitForSettlement="town" category="loa:story"
+         art="LOA/LoaArt/event/workshop_books" fallbackArt="LOA/LoaArt/event/scene/stores" title="{=loa_workshop_books_title}The Books"
+         text="{=loa_workshop_books_text}Three ledgers, and no two agree. Somewhere in them is the reason a sound business is failing.">
+    <Option id="try" text="{=loa_workshop_books_try}Go through the accounts line by line."
+            resultText="{=loa_workshop_books_win}You find a supplier who has been billing twice for the same loads. The debt is half what everyone believed."
+            failText="{=loa_workshop_books_fail}The figures swim. The owner takes the books back and says a buyer who can read them is coming next week.">
+      <Check skill="Trade" difficulty="75" />
+      <Effects><Effect type="add_skill_xp" skill="Trade" value="800" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_workshop_books_walk}Close the books and leave it." />
+  </Event>
+  <Event figures="player" id="loa:workshop_creditor" trigger="followup" waitForSettlement="town" category="loa:story"
+         art="LOA/LoaArt/event/workshop_creditor" fallbackArt="LOA/LoaArt/event/scene/guild_hall" title="{=loa_workshop_creditor_title}The Creditor"
+         text="{=loa_workshop_creditor_text}The merchant who holds the note could call it in tomorrow. She has heard your name and is not yet impressed.">
+    <Option id="try" text="{=loa_workshop_creditor_try}Talk her into giving the sale time."
+            resultText="{=loa_workshop_creditor_win}She laughs despite herself, strikes out the penalty and gives you the week you asked for."
+            failText="{=loa_workshop_creditor_fail}She hears you out politely and sends her bailiff to seal the doors.">
+      <Check skill="Charm" difficulty="90" />
+      <Effects><Effect type="add_skill_xp" skill="Charm" value="1000" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_workshop_creditor_walk}Tell the owner you cannot help." />
+  </Event>
+  <Event figures="player" id="loa:workshop_hands" trigger="followup" waitForSettlement="town" category="loa:story"
+         art="LOA/LoaArt/event/workshop_hands" fallbackArt="LOA/LoaArt/event/scene/workbench" title="{=loa_workshop_hands_title}The Hands"
+         text="{=loa_workshop_hands_text}The workers have not been paid in a month. Without them there is nothing to buy but a cold room.">
+    <Option id="try" text="{=loa_workshop_hands_try}Stand on a crate and ask them to stay."
+            resultText="{=loa_workshop_hands_win}One by one they take up their tools again. The oldest asks when you want the fires lit."
+            failText="{=loa_workshop_hands_fail}They have heard promises before. By evening they have found places elsewhere.">
+      <Check skill="Leadership" difficulty="90" />
+      <Effects><Effect type="add_skill_xp" skill="Leadership" value="1000" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_workshop_hands_walk}Leave the workers to the owner." />
+  </Event>
+  <Event figures="player" id="loa:workshop_deed" trigger="followup" waitForSettlement="town" category="loa:story"
+         art="LOA/LoaArt/event/workshop_deed" fallbackArt="LOA/LoaArt/event/scene/payment" title="{=loa_workshop_deed_title}The Deed"
+         text="{=loa_workshop_deed_text}The books are straight, the creditor is patient and the fires are lit. The owner wants out, and names a price no stranger in {TOWN} would ever be offered.">
+    <Option id="sign" text="{=loa_workshop_deed_sign}Pay and sign."
+            resultText="{=loa_workshop_deed_sign_result}The keys are heavy in your hand. The workshop is yours.">
+      <ValidIf><Condition type="can_buy_workshop" percent="25" /></ValidIf>
+      <Effects><Effect type="buy_workshop" percent="25" /></Effects>
+    </Option>
+    <Option id="walk" text="{=loa_workshop_deed_walk}Shake hands and walk away." />
+  </Event>
+</Events>

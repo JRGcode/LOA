@@ -53,7 +53,7 @@ namespace LOA.Services.Content
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
             "id", "mode", "type", "spawn", "title", "description", "weight", "days", "purposes", "setting", "givers", "target", "item", "outcome", "icon",
-            "reportDays", "art", "goal", "longRoutes",
+            "reportDays", "art", "goal", "longRoutes", "cargo", "cargoAmount",
         };
 
         private static readonly HashSet<string> KnownTierAttributes = new HashSet<string>(StringComparer.Ordinal)
@@ -119,6 +119,7 @@ namespace LOA.Services.Content
                 case ContractType.Transport:
                 case ContractType.Vip:
                     return ContractTarget.FactionTown;
+                case ContractType.Tournament: return ContractTarget.TournamentTown;
                 default: return null;
             }
         }
@@ -170,6 +171,9 @@ namespace LOA.Services.Content
                     return true;
                 case "task":
                     type = ContractType.Task;
+                    return true;
+                case "win_tournament":
+                    type = ContractType.Tournament;
                     return true;
                 default:
                     type = ContractType.BeatParties;
@@ -326,6 +330,14 @@ namespace LOA.Services.Content
 
             var goal = WarGoal.WinBattles;
             var goalText = Attr(element, "goal");
+            var cargo = (Attr(element, "cargo") ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries)
+                .Select(item => item.StartsWith("item:", StringComparison.Ordinal) ? item.Substring(5) : item).ToList();
+            var cargoAmount = EventDefinitions.Int(element, "cargoAmount", 10, 1, 1000, where, file, line, issues);
+            if (cargo.Count > 0 && type != ContractType.Transport)
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: only a transport contract takes cargo"));
+            }
+
             if (type == ContractType.War)
             {
                 switch (goalText)
@@ -522,6 +534,8 @@ namespace LOA.Services.Content
                 Givers = givers,
                 Target = target,
                 Goal = goal,
+                Cargo = cargo,
+                CargoAmount = cargoAmount,
                 Outcome = outcome,
                 Icon = icon,
                 Art = art,

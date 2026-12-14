@@ -765,6 +765,13 @@ namespace LOA.Systems.Contracts
                 return new ContractQuote(template, tier, gold, prestige, 0, player, ContractDanger.Low, factor, _world.IsLord(offer.GiverId), addsCrime: criminal, days: days);
             }
 
+            // A tournament has no party either: the field is the game's own, and a hard one.
+            if (template.Type == ContractType.Tournament)
+            {
+                return new ContractQuote(template, tier, gold, prestige, 0, player, ContractDanger.High, factor,
+                    _world.IsLord(offer.GiverId), addsCrime: criminal, days: days);
+            }
+
             // A war or a hideout has no party to size up beforehand: a hideout is a fair fight, a war a hard one.
             if (template.Type == ContractType.War || template.Type == ContractType.Hideout)
             {
@@ -1072,6 +1079,37 @@ namespace LOA.Systems.Contracts
             return template != null && record.TemplateId != template.SpawnId;
         }
 
+        /// <summary>The player agreed to leave a hideout alone: any contract to clear it is failed.</summary>
+        public int FailHideout(string hideoutId)
+        {
+            var held = _state.Active.Where(c => c.TargetId == hideoutId && Template(c.TemplateId)?.Type == ContractType.Hideout).ToList();
+            foreach (var contract in held)
+            {
+                Fail(contract, "the bandits were paid to be left alone");
+            }
+
+            return held.Count;
+        }
+
+        /// <summary>A tournament ended: its contracts succeed if the player won it and fail if anyone else did.</summary>
+        public void OnTournamentFinished(string townId, bool playerWon)
+        {
+            foreach (var contract in _state.Active.Where(c => c.TargetId == townId && Template(c.TemplateId)?.Type == ContractType.Tournament).ToList())
+            {
+                if (playerWon)
+                {
+                    Succeed(contract, "the player won the tournament");
+                }
+                else
+                {
+                    Fail(contract, "someone else won the tournament");
+                }
+            }
+        }
+
+        private bool TournamentAt(string townId) =>
+            _world is IContractTournaments tournaments && tournaments.HasTournament(townId) && !_world.HostileToPlayer(townId);
+
         /// <summary>Run every day: fails contracts past their due day and cancels those whose giver died.</summary>
         public void DailyTick()
         {
@@ -1090,6 +1128,10 @@ namespace LOA.Systems.Contracts
                 else if (template != null && IsFieldWork(template.Type) && !FieldObjectiveAvailable(contract, template))
                 {
                     Cancel(contract, "the contract target is no longer available");
+                }
+                else if (template?.Type == ContractType.Tournament && _world is IContractTournaments held && !held.HasTournament(contract.TargetId))
+                {
+                    Cancel(contract, "the tournament was called off");
                 }
                 else if (now >= contract.DueDay)
                 {
@@ -1326,6 +1368,11 @@ namespace LOA.Systems.Contracts
                 return AcceptResult.Fail("the giver, town or target has an id LOA can't save");
             }
 
+            if (template.Type == ContractType.Tournament && !TournamentAt(targetId))
+            {
+                return AcceptResult.Fail("the tournament is no longer being held");
+            }
+
             var fieldObjective = PrepareFieldObjective(template, townId, targetId);
             if (NeedsBoat(template))
             {
@@ -1488,6 +1535,7 @@ namespace LOA.Systems.Contracts
                 _world.RevealHideout(targetId);
             }
 
+            LoadCargo(contract, template, tier.Level);
             _state.Add(contract);
             if (offerId != null)
             {
@@ -1669,6 +1717,10 @@ namespace LOA.Systems.Contracts
 
             CloseRaid(contract, looted: true);
             _spawner.Release(contract.SpawnOwner);
+            if (CargoOf(contract) != null)
+            {
+                _world.AddCrimeAtTown(contract.TownId, StolenGoodsCrime);
+            }
             if (contract.FailRelation != 0 && _world.HeroAlive(contract.GiverId))
             {
                 _world.ChangeRelationWithPlayer(contract.GiverId, contract.FailRelation);
@@ -1689,6 +1741,12 @@ namespace LOA.Systems.Contracts
 
             CloseRaid(contract, looted: false);
             _spawner.Release(contract.SpawnOwner);
+            // A job called off through no fault of the player's: the goods go back.
+            if (CargoOf(contract) is { } cargo)
+            {
+                _world.TakePlayerItems(cargo.Item, Math.Min(cargo.Amount, _world.PlayerItemCount(cargo.Item)));
+            }
+
             CleanUp(contract);
             _journal.Close(contract, ContractOutcome.Cancelled);
             _state.RaiseEnded(new ContractEnd(contract, ContractOutcome.Cancelled, 0, 0f, 0, reason));
@@ -1791,6 +1849,15 @@ namespace LOA.Systems.Contracts
                     continue;
                 }
 
+                if (CargoOf(contract) is { } cargo)
+                {
+                    if (_world.PlayerItemCount(cargo.Item) < cargo.Amount || !_world.TakePlayerItems(cargo.Item, cargo.Amount))
+                    {
+                        Fail(contract, "the goods did not all arrive");
+                        continue;
+                    }
+                }
+
                 contract.Defeated = contract.Parties;
                 _journal.Progress(contract);
                 Succeed(contract, type == ContractType.Vip ? "the person arrived safely" : "the goods arrived");
@@ -1798,6 +1865,35 @@ namespace LOA.Systems.Contracts
             }
 
             return done;
+        }
+
+        /// <summary>Crime rating for losing or keeping a client's goods.</summary>
+        public const float StolenGoodsCrime = 20f;
+
+        /// <summary>A transport's cargo, kept in the contract's field objective as "item*amount". Null without one.</summary>
+        public (string Item, int Amount)? CargoOf(ActiveContract contract) => CargoOf(contract, Template(contract.TemplateId));
+
+        public static (string Item, int Amount)? CargoOf(ActiveContract contract, ContractTemplate? template)
+        {
+            var parts = contract.FieldObjective?.Split('*');
+            return parts?.Length == 2 && int.TryParse(parts[1], out var amount) && amount > 0
+                && template?.Type == ContractType.Transport ? (parts[0], amount) : ((string, int)?)null;
+        }
+
+        private void LoadCargo(ActiveContract contract, ContractTemplate template, int tier)
+        {
+            var goods = template.Cargo.Where(_world.ItemExists).ToList();
+            if (template.Type != ContractType.Transport || goods.Count == 0)
+            {
+                return;
+            }
+
+            var item = goods[_random.Next(goods.Count)];
+            var amount = template.CargoAmount * Math.Max(1, tier);
+            if (_world.GivePlayerItems(item, amount))
+            {
+                contract.FieldObjective = item + "*" + amount.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            }
         }
 
         /// <summary>The hero ids of everyone the player is escorting now.</summary>
@@ -1849,6 +1945,8 @@ namespace LOA.Systems.Contracts
 
             switch (template.Target)
             {
+                case ContractTarget.TournamentTown:
+                    return TournamentAt(offer.TargetId);
                 case ContractTarget.Town:
                     return offer.TargetId == offer.TownId;
                 case ContractTarget.OtherTown:
@@ -1997,6 +2095,16 @@ namespace LOA.Systems.Contracts
             if (template.Type == ContractType.PrisonBreak)
             {
                 return PickBreakoutKeep(townId, tier);
+            }
+
+            if (template.Target == ContractTarget.TournamentTown)
+            {
+                // One contract per tournament, so a single win can't be paid twice.
+                var held = new[] { townId }.Concat(NearbyTowns(townId))
+                    .Where(id => TournamentAt(id) && ContractState.IsSaveableId(id)
+                        && _state.Active.All(c => c.TargetId != id || Template(c.TemplateId)?.Type != ContractType.Tournament))
+                    .Distinct().ToList();
+                return held.Count == 0 ? null : held[_random.Next(held.Count)];
             }
 
             if (template.Target == ContractTarget.Town)

@@ -50,6 +50,9 @@ namespace LOA.Services.Content
         PrisonBreak,
         VillageRescue,
         PirateBounty,
+
+        /// <summary>Win the tournament running in the giver's town or one nearby. Content writes win_tournament.</summary>
+        Tournament,
     }
 
     /// <summary>What a war contract counts.</summary>
@@ -117,6 +120,9 @@ namespace LOA.Services.Content
         /// <summary>A nearby friendly castle that can be visited.</summary>
         Castle,
         PirateParty,
+
+        /// <summary>The giver's town or one nearby that is holding a tournament.</summary>
+        TournamentTown,
     }
 
     /// <summary>One tier of a contract: who can take it, how hard it is and what it pays.</summary>
@@ -288,13 +294,19 @@ namespace LOA.Services.Content
         public static bool IsSingleJob(ContractType type) =>
             type == ContractType.Escort || type == ContractType.Missive || type == ContractType.Hideout
             || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour || type == ContractType.DefendRaid
-            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty;
+            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.Tournament;
 
         /// <summary>True for types that take no spawn: their foes are the game's own, or there are none.</summary>
         public static bool TakesNoSpawn(ContractType type) =>
             type == ContractType.Deliver || type == ContractType.Missive || type == ContractType.Hideout
             || type == ContractType.War || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour
-            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty;
+            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.Tournament;
+
+        /// <summary>A transport's trade goods, without the "item:" prefix. One is picked and put in the player's inventory.</summary>
+        public IReadOnlyList<string> Cargo { get; internal set; } = System.Array.Empty<string>();
+
+        /// <summary>Units of the cargo for each tier level.</summary>
+        public int CargoAmount { get; internal set; }
 
         /// <summary>For a war contract, what it counts.</summary>
         public WarGoal Goal { get; internal set; }

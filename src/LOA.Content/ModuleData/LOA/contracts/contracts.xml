@@ -228,6 +228,7 @@
 
   <!-- Transport: carry the giver's goods to another town of the faction, anywhere in its lands. -->
   <Contract id="loa:transport_goods" type="transport" givers="notable" longRoutes="true" days="20" weight="12"
+            cargo="item:wool item:flax item:linen item:pottery item:leather item:tools item:velvet item:hides" cargoAmount="10"
             purposes="loa:explorer"
             title="{=loa_contract_transport_goods_title}Carry goods to {TARGET}"
             description="{=loa_contract_transport_goods_text}Carry {GIVER}'s sealed load from {TOWN} to {TARGET}."
@@ -257,6 +258,7 @@
 
   <!-- Batch 3: criminal work. Offered by gang leaders and by notables with Honor or Mercy below 0 (givers="criminal"). -->
   <Contract id="loa:smuggle_goods" type="transport" givers="criminal" longRoutes="true" days="18" weight="10"
+            cargo="item:wool item:flax item:linen item:pottery item:leather item:tools item:velvet item:hides" cargoAmount="10"
             purposes="loa:brigand loa:freebooter"
             title="{=loa_contract_smuggle_goods_title}Smuggle goods to {TARGET}"
             description="{=loa_contract_smuggle_goods_text}Run {GIVER}'s untaxed load from {TOWN} to {TARGET}. The guards must not see it."

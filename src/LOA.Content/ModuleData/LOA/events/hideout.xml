@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <!-- Sometimes the bandits would rather pay than fight. Common artifacts mostly, a famed one now and then. -->
+  <Event figures="player" id="loa:hideout_offer" trigger="hideout_approach" weight="10" cooldownDays="15" category="loa:opportunity"
+         art="LOA/LoaArt/event/hideout_offer" fallbackArt="LOA/LoaArt/event/scene/road_danger" title="{=loa_hideout_offer_title}A Voice from the Rocks"
+         text="{=loa_hideout_offer_text}A bandit steps out with empty hands before you get close. Their chief has something fine that was never theirs, and will give it to you if your company turns round and forgets this place.">
+    <Option id="take" text="{=loa_hideout_offer_take}Take it and leave them be."
+            trait="-honor" traitXp="30" resultText="{=loa_hideout_offer_take_result}A bundle is left on a flat stone. Word of the bargain will travel.">
+      <Effects>
+        <Effect type="give_random_artifact" famedChance="0.25" />
+        <Effect type="add_town_crime" value="15" />
+        <Effect type="leave_hideout" />
+      </Effects>
+    </Option>
+    <Option id="refuse" text="{=loa_hideout_offer_refuse}Send the bandit running."
+            resultText="{=loa_hideout_offer_refuse_result}The bandit is gone before you finish speaking." />
+  </Event>
+</Events>

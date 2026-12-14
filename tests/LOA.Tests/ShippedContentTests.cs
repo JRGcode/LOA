@@ -172,7 +172,7 @@ namespace LOA.Tests
             }
 
             var track = service.Progress.Single(p => p.Template.Id == "loa:blademaster");
-            Assert.Equal(179, track.Xp);
+            Assert.Equal(55, track.Xp);
             Assert.Equal(2, track.Level);
             service.RecordDeed("sword_hero", "enemy_b", 5);
             service.RecordDeed("sword_hero", "enemy_c", 6);

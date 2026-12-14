@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <!-- A stranger claims to be family. Starts the story "Blood, or So They Say" (chains/sibling.xml). -->
+  <Event figures="player" id="loa:sibling_arrives" trigger="settlement_entered" category="loa:opportunity" weight="3" cooldownDays="200"
+         art="LOA/LoaArt/event/sibling_arrives" fallbackArt="LOA/LoaArt/event/scene/tavern" title="{=loa_sibling_arrives_title}A Voice in the Crowd"
+         text="{=loa_sibling_arrives_text}Someone calls you by a name you have not heard since you were small. Across the street a hooded stranger is pushing toward you.">
+    <ShowIf>
+      <Condition type="chain_available" chain="loa:lost_sibling" />
+      <Condition type="can_summon_sibling" />
+    </ShowIf>
+    <Option id="wait" text="{=loa_sibling_arrives_wait}Wait and hear them out.">
+      <Effects>
+        <Effect type="summon_sibling" scope="sibling" />
+        <Effect type="start_event" event="loa:sibling_claim" />
+      </Effects>
+    </Option>
+    <Option id="leave" text="{=loa_sibling_arrives_leave}Lose yourself in the crowd." />
+  </Event>
+  <Event figures="player" id="loa:sibling_claim" trigger="followup" category="loa:story" actor="sibling"
+         art="LOA/LoaArt/event/sibling_claim" fallbackArt="LOA/LoaArt/event/scene/tavern" title="{=loa_sibling_claim_title}You Have Our Mother’s Look"
+         text="{=loa_sibling_claim_text}{SIBLING} pushes back the hood, and for a moment it is like looking into still water. They hold up half of a broken copper token. You were separated as children, they say, and they have been looking for you for years.">
+    <Scope name="sibling" pick="companion" />
+    <Option id="accept" text="{=loa_sibling_arrives_accept}Embrace them and bring them into the company."
+            resultText="{=loa_sibling_arrives_accept_result}{SIBLING} weeps openly. Your people make room at the fire.">
+      <ValidIf><Condition type="can_recruit_wanderer" scope="sibling" /></ValidIf>
+      <Effects><Effect type="recruit_wanderer" scope="sibling" value="free" /></Effects>
+    </Option>
+    <Option id="refuse" text="{=loa_sibling_arrives_refuse}You have no such sibling."
+            resultText="{=loa_sibling_arrives_refuse_result}They look at the token for a long moment, then put it away and go.">
+      <Effects><Effect type="remove_stranger" scope="sibling" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:sibling_memory" trigger="followup" category="loa:story" actor="sibling"
+         art="LOA/LoaArt/event/sibling_memory" fallbackArt="LOA/LoaArt/event/scene/campfire_night" title="{=loa_sibling_memory_title}A Memory That Is Not Yours"
+         text="{=loa_sibling_memory_text}By the fire {SIBLING} tells a warm story about your childhood home: the blue door, the goat, the pear tree. You do not remember a pear tree.">
+    <ShowIf><Condition type="is_companion" scope="sibling" /></ShowIf>
+    <Scope name="sibling" pick="companion" />
+    <Option id="test" text="{=loa_sibling_memory_test}Ask after something only family would know."
+            resultText="{=loa_sibling_memory_test_result}They answer quickly and nearly right. Nearly."
+            failText="{=loa_sibling_memory_test_fail}They laugh and turn the question round so smoothly that you end up telling them the answer.">
+      <Check skill="Charm" difficulty="75" />
+      <Effects><Effect type="add_skill_xp" skill="Charm" value="600" /></Effects>
+    </Option>
+    <Option id="let" text="{=loa_sibling_memory_let}Let it pass. Memory plays tricks."
+            resultText="{=loa_sibling_memory_let_result}It is a good story, true or not. You sleep well.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="3" days="4" source="{=loa_sibling_memory_src}A family reunion" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:sibling_purse" trigger="followup" category="loa:story" actor="sibling"
+         art="LOA/LoaArt/event/sibling_purse" fallbackArt="LOA/LoaArt/event/scene/stores" title="{=loa_sibling_purse_title}Fingers Near the Strongbox"
+         text="{=loa_sibling_purse_text}You find {SIBLING} kneeling by the company strongbox late at night. They say the lid was loose.">
+    <ShowIf><Condition type="is_companion" scope="sibling" /></ShowIf>
+    <Scope name="sibling" pick="companion" />
+    <Option id="check" text="{=loa_sibling_purse_check}Count the coin in front of them."
+            resultText="{=loa_sibling_purse_check_result}Every denar is there. They watch you count and say nothing at all."
+            failText="{=loa_sibling_purse_check_fail}You lose your place twice, and they offer to help. You are no wiser.">
+      <Check skill="Steward" difficulty="70" />
+      <Effects><Effect type="add_skill_xp" skill="Steward" value="600" /></Effects>
+    </Option>
+    <Option id="trust" text="{=loa_sibling_purse_trust}Take their word for it."
+            resultText="{=loa_sibling_purse_trust_result}Their shoulders drop. They thank you more than the moment calls for.">
+      <Effects><Effect type="add_trait_xp" trait="generosity" value="20" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:sibling_stranger" trigger="followup" category="loa:story" actor="sibling"
+         art="LOA/LoaArt/event/sibling_stranger" fallbackArt="LOA/LoaArt/event/scene/road" title="{=loa_sibling_stranger_title}Someone Who Knows Them"
+         text="{=loa_sibling_stranger_text}A pedlar on the road hails {SIBLING} by another name. {SIBLING} says the man is mistaken and walks on very fast.">
+    <ShowIf><Condition type="is_companion" scope="sibling" /></ShowIf>
+    <Scope name="sibling" pick="companion" />
+    <Option id="gently" text="{=loa_sibling_stranger_gently}Sit with them that evening and ask for the truth."
+            resultText="{=loa_sibling_stranger_gently_result}Something in them gives way."
+            failText="{=loa_sibling_stranger_gently_fail}They close up completely, and go to their blankets early.">
+      <Check skill="Charm" difficulty="80" />
+      <Effects><Effect type="add_skill_xp" skill="Charm" value="600" /></Effects>
+    </Option>
+    <Option id="press" text="{=loa_sibling_stranger_press}Confront them before the whole company."
+            resultText="{=loa_sibling_stranger_press_result}Faced with every eye in camp, they cannot keep it up."
+            failText="{=loa_sibling_stranger_press_fail}They swear on your mother that the pedlar lied. Nobody sleeps easily.">
+      <Check skill="Leadership" difficulty="85" />
+      <Effects><Effect type="add_skill_xp" skill="Leadership" value="600" /></Effects>
+    </Option>
+    <Option id="ignore" text="{=loa_sibling_stranger_ignore}Say nothing about it."
+            resultText="{=loa_sibling_stranger_ignore_result}They seem grateful, and then thoughtful.">
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:sibling_truth" trigger="followup" category="loa:story" actor="sibling"
+         art="LOA/LoaArt/event/sibling_truth" fallbackArt="LOA/LoaArt/event/scene/campfire_night" title="{=loa_sibling_truth_title}The Truth of the Token"
+         text="{=loa_sibling_truth_text}{SIBLING} sits down across from you and lays the copper token between you. “Your sibling gave me this in a fever house,” they say. “They asked me to find you. They died before I learned where to look. I had nobody, and I thought you might take a sibling where you would not take a stranger.”">
+    <ShowIf><Condition type="is_companion" scope="sibling" /></ShowIf>
+    <Scope name="sibling" pick="companion" />
+    <Option id="stay" text="{=loa_sibling_truth_stay}“Then stay. You kept your promise.”" trait="mercy generosity" traitXp="30"
+            resultText="{=loa_sibling_truth_stay_result}They cannot speak for some while. They stay.">
+      <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_sibling_truth_src}A promise kept" /></Effects>
+    </Option>
+    <Option id="go" text="{=loa_sibling_truth_go}“You lied to me. Go.”"
+            resultText="{=loa_sibling_truth_go_result}They leave the token on the log and walk out of the firelight.">
+      <Effects><Effect type="dismiss_companion" scope="sibling" /><Effect type="remove_stranger" scope="sibling" /></Effects>
+    </Option>
+  </Event>
+  <Event figures="player" id="loa:sibling_gone" trigger="followup" category="loa:story" actor="sibling"
+         art="LOA/LoaArt/event/sibling_gone" fallbackArt="LOA/LoaArt/event/scene/road_danger" title="{=loa_sibling_gone_title}An Empty Bedroll"
+         text="{=loa_sibling_gone_text}{SIBLING} is gone before dawn, and the strongbox is lighter. They left the half token on top of what remained. It is brass, not copper.">
+    <ShowIf><Condition type="is_companion" scope="sibling" /></ShowIf>
+    <Scope name="sibling" pick="companion" />
+    <Option id="accept" text="{=loa_sibling_gone_accept}Count what is left."
+            resultText="{=loa_sibling_gone_accept_result}So much for family.">
+      <Effects><Effect type="lose_gold_percent" value="10" /><Effect type="dismiss_companion" scope="sibling" /><Effect type="remove_stranger" scope="sibling" /></Effects>
+    </Option>
+  </Event>
+</Events>

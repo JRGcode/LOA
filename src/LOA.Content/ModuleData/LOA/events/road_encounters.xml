@@ -17,7 +17,7 @@
       <Effects>
         <Effect type="recruit_wanderer" scope="challenger" value="free" />
         <Effect type="add_prestige" value="6" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="3" />
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="4" source="{=loa_wanderer_duel_loss_source}Lost the tavern contest" /></OnFailure>
     </Option>
@@ -85,7 +85,7 @@
             resultText="{=loa_mountain_missing_companion_tracks_ok}Above the fallen shale, {MISSING} is sheltering with their horse. You lead both down along the old path."
             failText="{=loa_mountain_missing_companion_tracks_fail}The trail ends at a drop. When you circle back, you find {MISSING} limping below it.">
       <Check skill="Scouting" difficulty="80" />
-      <Effects><Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="10" /></Effects>
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="4" /></Effects>
       <OnFailure><Effect type="wound_companion" scope="missing" /></OnFailure>
     </Option>
     <Option id="lines" text="{=loa_mountain_missing_companion_lines}Lead a roped party across the scree."

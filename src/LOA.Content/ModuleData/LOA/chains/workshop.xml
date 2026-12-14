@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "The Shuttered Workshop": three checks (Trade, Charm, Leadership) in one town, then the deed at a quarter of the
+  game's price. A failed check, walking away or a month without returning ends it. It can come round again.
+-->
+<Chains>
+  <Chain id="loa:shuttered_workshop" journalTitle="{=loa_workshop_journal_title}The Shuttered Workshop" repeatable="true"
+         journalText="{=loa_workshop_journal_text}A failing workshop in {TOWN} could be yours for little, if you can set it right.">
+    <Entry type="event_option" event="loa:workshop_rumour" option="look" />
+
+    <Stage id="books" days="30" text="{=loa_workshop_stage_books}Go through the books at the shuttered workshop in {TOWN}. Check back in at {TOWN} in a few days.">
+      <Objective type="event" event="loa:workshop_books" days="2" text="{=loa_workshop_objective_books}Go through the books at the shuttered workshop in {TOWN}." />
+      <Branch option="try" result="success" next="creditor" />
+      <Branch option="try" result="failure" next="lost" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+
+    <Stage id="creditor" days="30" text="{=loa_workshop_stage_creditor}Win over the creditor in {TOWN}. Check back in at {TOWN} in a few days.">
+      <Objective type="event" event="loa:workshop_creditor" days="2" text="{=loa_workshop_objective_creditor}Win over the creditor in {TOWN}." />
+      <Branch option="try" result="success" next="hands" />
+      <Branch option="try" result="failure" next="lost" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+
+    <Stage id="hands" days="30" text="{=loa_workshop_stage_hands}Persuade the workers in {TOWN} to stay. Check back in at {TOWN} in a few days.">
+      <Objective type="event" event="loa:workshop_hands" days="2" text="{=loa_workshop_objective_hands}Persuade the workers in {TOWN} to stay." />
+      <Branch option="try" result="success" next="deed" />
+      <Branch option="try" result="failure" next="lost" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+
+    <Stage id="deed" days="30" text="{=loa_workshop_stage_deed}Return to {TOWN} and settle the price. Check back in at {TOWN} in a few days.">
+      <Objective type="event" event="loa:workshop_deed" days="1" text="{=loa_workshop_objective_deed}Settle the price in {TOWN}." />
+      <Branch option="sign" next="owned" />
+      <Branch option="walk" next="lost" />
+      <OnExpire next="lost" />
+    </Stage>
+
+    <Stage id="owned" text="{=loa_workshop_owned}You bought the workshop in {TOWN} for a quarter of what it was worth." />
+    <Stage id="lost" text="{=loa_workshop_lost}The workshop in {TOWN} passed out of your reach." />
+  </Chain>
+</Chains>

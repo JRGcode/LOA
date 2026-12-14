@@ -53,7 +53,7 @@ namespace LOA.Adapters
                 }
 
                 SandBoxMissions.OpenArenaDuelMission(arena.GetSceneName(town.Town.GetWallLevel()), arena, champion,
-                    false, false, winner => Finish(winner == CharacterObject.PlayerCharacter ? request.Success : request.Failure, request.Owner),
+                    false, false, winner => Finish(winner == CharacterObject.PlayerCharacter, request.Success, request.Failure, request.Owner),
                     Hero.MainHero!.CharacterObject.MaxHitPoints());
             }
             catch (Exception ex)
@@ -76,10 +76,17 @@ namespace LOA.Adapters
             return troop;
         }
 
-        private static void Finish(string eventId, string? owner)
+        private static void Finish(bool won, string successEvent, string failureEvent, string? owner)
         {
+            var eventId = won ? successEvent : failureEvent;
             try
             {
+                if (!won && Hero.MainHero is { } hero)
+                {
+                    // Beaten on the sand: they come to badly hurt.
+                    hero.HitPoints = Math.Min(hero.HitPoints, Math.Max(1, hero.MaxHitPoints / 10));
+                }
+
                 if (!LoaServices.Events.Schedule(eventId, 0, owner, null, null, out var reason))
                 {
                     LoaLog.Warn(SystemName, $"Could not queue {eventId}: {reason}");

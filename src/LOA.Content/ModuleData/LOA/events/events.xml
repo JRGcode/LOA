@@ -31,7 +31,7 @@
       <Check skill="Athletics" difficulty="60" />
       <Effects>
         <Effect type="add_modifier" stat="party_speed" value="5%" days="3" source="{=loa_washed_out_ford_src}Crossed the flood" />
-        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="3" />
       </Effects>
       <OnFailure>
         <Effect type="add_provisions" value="-3" />
@@ -328,7 +328,7 @@
       <Effects>
         <Effect type="add_prestige" value="5" />
         <Effect type="add_modifier" stat="party_morale" value="10" days="7" source="{=loa_camp_wrestling_src}Won in the ring" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="3" />
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_camp_wrestling_fail_src}A good sport" /></OnFailure>
     </Option>

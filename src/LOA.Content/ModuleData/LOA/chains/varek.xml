@@ -114,7 +114,7 @@
                  text="{=loa_varek_rival_company_objective}Defeat the Grey Wolves" />
       <OnSuccess next="final_choice">
         <Effect type="add_renown" value="15" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="10" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="4" />
         <Effect type="spawn_npc_adventurer" adventurer="loa:ragna_grey_pelt" settlement="varcheg" />
       </OnSuccess>
       <OnExpire next="rival_claims" />

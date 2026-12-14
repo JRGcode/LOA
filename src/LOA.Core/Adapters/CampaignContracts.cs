@@ -35,8 +35,12 @@ namespace LOA.Adapters
     /// Hero.SetNewOccupation, ChangeState, AddCompanionAction.Apply, AddHeroToPartyAction.Apply, EndCaptivityAction.ApplyByEscape,
     /// RemoveCompanionAction.ApplyAfterQuest and KillCharacterAction.ApplyByRemove.
     /// </summary>
-    internal sealed partial class CampaignContracts : IContractWorld, IContractPatronCulture, IContractCultureRoutes, IContractVillageRaids
+    internal sealed partial class CampaignContracts : IContractWorld, IContractPatronCulture, IContractCultureRoutes, IContractVillageRaids, IContractTournaments
     {
+        // TournamentManager.GetTournamentGame in refs/1.5.7 returns the town's running tournament, or null.
+        public bool HasTournament(string townId) =>
+            FindSettlement(townId)?.Town is { } town && Campaign.Current?.TournamentManager?.GetTournamentGame(town) != null;
+
         public string? TownCulture(string townId) => FindSettlement(townId)?.Culture?.StringId;
 
         public string? PlayerSettlementId => MobileParty.MainParty?.CurrentSettlement?.StringId;
@@ -257,6 +261,19 @@ namespace LOA.Adapters
             var item = FindItem(itemId);
             var roster = MobileParty.MainParty?.ItemRoster;
             return item == null || roster == null ? 0 : roster.GetItemNumber(item);
+        }
+
+        public bool GivePlayerItems(string itemId, int amount)
+        {
+            var item = FindItem(itemId);
+            var roster = MobileParty.MainParty?.ItemRoster;
+            if (item == null || roster == null || amount <= 0)
+            {
+                return false;
+            }
+
+            roster.AddToCounts(item, amount);
+            return true;
         }
 
         public bool TakePlayerItems(string itemId, int amount)

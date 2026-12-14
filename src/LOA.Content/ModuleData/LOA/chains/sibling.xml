@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "Blood, or So They Say": a stranger joins as your sibling, three suspicious moments follow, and the third decides
+  how it ends. Getting the truth out of them leads to a confession; failing, or saying nothing, and they vanish with a
+  tenth of your gold. Runs once.
+-->
+<Chains>
+  <Chain id="loa:lost_sibling" journalTitle="{=loa_sibling_journal_title}Blood, or So They Say"
+         journalText="{=loa_sibling_journal_text}{SIBLING} says they are your lost sibling. They ride with you now.">
+    <Entry type="event_option" event="loa:sibling_claim" option="accept" />
+
+    <Stage id="memory" days="30" text="{=loa_sibling_stage_memory}Get to know {SIBLING}.">
+      <Objective type="event" event="loa:sibling_memory" days="5" text="{=loa_sibling_objective}Get to know your sibling." />
+      <Branch option="test" next="purse" />
+      <Branch option="let" next="purse" />
+      <OnExpire next="kept" />
+    </Stage>
+
+    <Stage id="purse" days="30" text="{=loa_sibling_stage_purse}Something about {SIBLING} sits uneasily.">
+      <Objective type="event" event="loa:sibling_purse" days="7" text="{=loa_sibling_objective}Get to know your sibling." />
+      <Branch option="check" next="stranger" />
+      <Branch option="trust" next="stranger" />
+      <OnExpire next="kept" />
+    </Stage>
+
+    <Stage id="stranger" days="30" text="{=loa_sibling_stage_stranger}Your doubts about {SIBLING} are growing.">
+      <Objective type="event" event="loa:sibling_stranger" days="7" text="{=loa_sibling_objective}Get to know your sibling." />
+      <Branch option="gently" result="success" next="truth" />
+      <Branch option="gently" result="failure" next="gone" />
+      <Branch option="press" result="success" next="truth" />
+      <Branch option="press" result="failure" next="gone" />
+      <Branch option="ignore" next="gone" />
+      <OnExpire next="kept" />
+    </Stage>
+
+    <Stage id="truth" days="30" text="{=loa_sibling_stage_truth}{SIBLING} has something to tell you.">
+      <Objective type="event" event="loa:sibling_truth" days="2" text="{=loa_sibling_objective_truth}Hear them out." />
+      <Branch option="stay" next="kept_truly" />
+      <Branch option="go" next="sent_away" />
+      <OnExpire next="kept" />
+    </Stage>
+
+    <Stage id="gone" days="30" text="{=loa_sibling_stage_gone}{SIBLING} has been very quiet.">
+      <Objective type="event" event="loa:sibling_gone" days="3" text="{=loa_sibling_objective_gone}Keep an eye on them." />
+      <Branch option="accept" next="robbed" />
+      <OnExpire next="kept" />
+    </Stage>
+
+    <Stage id="kept_truly" text="{=loa_sibling_end_stay}{SIBLING} was never your blood, and stayed anyway." />
+    <Stage id="sent_away" text="{=loa_sibling_end_sent}You sent {SIBLING} away once the lie was out." />
+    <Stage id="robbed" text="{=loa_sibling_end_robbed}{SIBLING} was no kin of yours, and left with your gold." />
+    <Stage id="kept" text="{=loa_sibling_end_kept}Whoever {SIBLING} is, the question stopped mattering." />
+  </Chain>
+</Chains>

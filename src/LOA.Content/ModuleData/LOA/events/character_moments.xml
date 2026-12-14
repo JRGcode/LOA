@@ -80,7 +80,7 @@
       <Pose who="player" pose="demure" face="convo_confused_normal" reaction="negative" when="failure" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="10" days="7" source="{=loa_fireside_tale_tell_src}The captain's tale" />
-        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="3" />
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="3" days="5" source="{=loa_fireside_tale_tell_fail_src}A tale half told" /></OnFailure>
     </Option>

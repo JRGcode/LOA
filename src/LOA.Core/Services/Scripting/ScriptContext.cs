@@ -182,6 +182,33 @@ namespace LOA.Services.Scripting
         /// <summary>The place an acknowledgement event is about, for claim_location.</summary>
         public LOA.Services.Content.LocationTemplate? Location { get; set; }
 
+        /// <summary>The workshop a town would sell the player, by town id.</summary>
+        public Func<string, LOA.Systems.Events.WorkshopOffer?>? Workshop { get; set; }
+
+        /// <summary>Takes over that town's workshop for this much gold.</summary>
+        public Func<string, int, bool>? BuyWorkshop { get; set; }
+
+        /// <summary>Adds crime rating with the faction that governs a town.</summary>
+        public Func<string, float, bool>? AddTownCrime { get; set; }
+
+        /// <summary>Lets the hideout the player is at be: fails its contracts and turns away from it.</summary>
+        public Func<bool>? LeaveHideout { get; set; }
+
+        /// <summary>Whether a hero is one of the player's companions.</summary>
+        public Func<string, bool>? IsCompanion { get; set; }
+
+        /// <summary>Sends a companion away.</summary>
+        public Func<string, bool>? DismissCompanion { get; set; }
+
+        /// <summary>Whether a look-alike sibling can turn up here.</summary>
+        public Func<bool>? CanSummonSibling { get; set; }
+
+        /// <summary>Creates a look-alike sibling and returns their hero id.</summary>
+        public Func<string?>? SummonSibling { get; set; }
+
+        /// <summary>Removes a hero who belongs to no company.</summary>
+        public Func<string, bool>? RemoveStranger { get; set; }
+
         /// <summary>Removes a hero scope. True if it was set.</summary>
         public bool ClearScope(string name) => _scopes.Remove(NormalizeScopeName(name));
 

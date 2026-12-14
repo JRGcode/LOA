@@ -50,8 +50,11 @@ namespace LOA.Tests
     }
 
     /// <summary>Towns, their notables and villages, and what the contracts did to the player.</summary>
-    internal sealed class FakeContractWorld : IContractWorld, IContractVillageRaids, IContractCultureRoutes, IContractFieldTargets
+    internal sealed class FakeContractWorld : IContractWorld, IContractVillageRaids, IContractCultureRoutes, IContractFieldTargets, IContractTournaments
     {
+        public HashSet<string> Tournaments { get; } = new HashSet<string>();
+        public bool HasTournament(string townId) => Tournaments.Contains(townId);
+
         public bool VillaTutorialAvailable { get; set; }
         public bool NavalContractsAvailable { get; set; }
         public bool HasBoat { get; set; }
@@ -245,6 +248,12 @@ namespace LOA.Tests
         public bool ItemExists(string itemId) => KnownItems.Contains(itemId);
 
         public int PlayerItemCount(string itemId) => Items.TryGetValue(itemId, out var n) ? n : 0;
+
+        public bool GivePlayerItems(string itemId, int amount)
+        {
+            Items[itemId] = PlayerItemCount(itemId) + amount;
+            return true;
+        }
 
         public bool TakePlayerItems(string itemId, int amount)
         {
@@ -601,6 +610,66 @@ namespace LOA.Tests
         private void Beat(string partyId) => Spawner().OnPartyDestroyed(partyId);
 
         private ContractOffer Post(string town = "town_a") => Assert.Single(Service().Refresh(town));
+
+        [Theory]
+        [InlineData(10, ContractOutcome.Succeeded)]
+        [InlineData(9, ContractOutcome.Failed)]
+        public void CargoMustAllArrive(int carried, ContractOutcome expected)
+        {
+            Use("<Contract id=\"a:haul\" type=\"transport\" cargo=\"item:wool\" cargoAmount=\"10\" title=\"{=t}T\" description=\"{=d}D\">"
+                + "<Tier level=\"1\" gold=\"100\" prestige=\"10\" relation=\"1\" failRelation=\"-1\"/></Contract>");
+            TownsInARow(3);
+            _world.KnownItems.Add("wool");
+            _world.Kin["town_0"] = new List<string> { "town_0", "town_1", "town_2" };
+            var started = Service().StartDirect("a:haul", 1, "town_0");
+            Assert.True(started.Ok, started.Error);
+            var contract = started.Contract!;
+            Assert.Equal(10, _world.PlayerItemCount("wool"));
+
+            _world.Items["wool"] = carried;
+            Service().OnArrived(contract.TargetId);
+
+            Assert.Equal(expected, Assert.Single(_ends).Outcome);
+            Assert.Equal(expected == ContractOutcome.Succeeded ? 0 : carried, _world.PlayerItemCount("wool"));
+            Assert.Equal(expected == ContractOutcome.Failed, _world.CrimeChanges.Count > 0);
+        }
+
+        private ActiveContract TakeTournament()
+        {
+            Use("<Contract id=\"a:tourney\" type=\"win_tournament\" title=\"{=t}T\" description=\"{=d}D\"><Post chance=\"1\"/>"
+                + "<Tier level=\"3\" gold=\"100\" prestige=\"10\" relation=\"1\" failRelation=\"-1\"/></Contract>");
+            _world.Notables["town_a"] = new List<string> { "boss" };
+            Assert.Empty(Service().Refresh("town_a"));
+            _world.Tournaments.Add("town_a");
+            var offer = Post();
+            var result = Service().Accept(offer.Id);
+            Assert.True(result.Ok, result.Error);
+            return result.Contract!;
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void ATournamentContractIsSettledByWhoWinsIt(bool playerWon)
+        {
+            var contract = TakeTournament();
+
+            Service().OnTournamentFinished(contract.TargetId, playerWon);
+
+            Assert.Empty(_state.Active);
+            Assert.Equal(playerWon ? ContractOutcome.Succeeded : ContractOutcome.Failed, Assert.Single(_ends).Outcome);
+        }
+
+        [Fact]
+        public void ATournamentCalledOffCancelsItsContract()
+        {
+            var contract = TakeTournament();
+            _world.Tournaments.Clear();
+
+            Service().DailyTick();
+
+            Assert.Equal(ContractOutcome.Cancelled, Assert.Single(_ends).Outcome);
+        }
 
         [Fact]
         public void ATownHoldsOneOfferFromANotable()

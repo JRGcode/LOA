@@ -11,7 +11,7 @@
     </ShowIf>
     <Option id="learn" text="{=loa_terrain_plains_learn}Pace out the field while it is fresh in your mind."
             resultText="{=loa_terrain_plains_learned}You mark where the ground helped you, and where it nearly did not.">
-      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_plains" value="30" /></Effects>
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_plains" value="6" /></Effects>
     </Option>
     <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
@@ -27,7 +27,7 @@
     </ShowIf>
     <Option id="learn" text="{=loa_terrain_forest_learn}Walk the woods with your scouts and learn how the fight moved."
             resultText="{=loa_terrain_forest_learned}By dusk you know which calls carried and which the trees swallowed.">
-      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_forest" value="30" /></Effects>
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_forest" value="6" /></Effects>
     </Option>
     <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
@@ -43,7 +43,7 @@
     </ShowIf>
     <Option id="learn" text="{=loa_terrain_hills_learn}Climb back over the slope and study each approach."
             resultText="{=loa_terrain_hills_learned}You learn which paths a tired man can take and which he cannot.">
-      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_hills" value="30" /></Effects>
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_hills" value="6" /></Effects>
     </Option>
     <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
@@ -59,7 +59,7 @@
     </ShowIf>
     <Option id="learn" text="{=loa_terrain_snow_learn}Read the tracks before the next fall covers them."
             resultText="{=loa_terrain_snow_learned}The snow tells you what no sergeant would.">
-      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_snow" value="30" /></Effects>
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_snow" value="6" /></Effects>
     </Option>
     <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
@@ -75,7 +75,7 @@
     </ShowIf>
     <Option id="learn" text="{=loa_terrain_desert_learn}Question your veterans about water, shade and footing."
             resultText="{=loa_terrain_desert_learned}You settle on when to drink, when to march and when to stand still.">
-      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_desert" value="30" /></Effects>
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_desert" value="6" /></Effects>
     </Option>
     <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
@@ -91,7 +91,7 @@
     </ShowIf>
     <Option id="learn" text="{=loa_terrain_steppe_learn}Ride the ground again and count the paces."
             resultText="{=loa_terrain_steppe_learned}Distance on the steppe lies less to you now.">
-      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_steppe" value="30" /></Effects>
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_steppe" value="6" /></Effects>
     </Option>
     <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
@@ -107,7 +107,7 @@
     </ShowIf>
     <Option id="learn" text="{=loa_terrain_swamp_learn}Sound the marsh with spear butts and remember the firm paths."
             resultText="{=loa_terrain_swamp_learned}You learn the colour of ground that will hold.">
-      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_swamp" value="30" /></Effects>
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_swamp" value="6" /></Effects>
     </Option>
     <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
@@ -123,7 +123,7 @@
     </ShowIf>
     <Option id="learn" text="{=loa_terrain_river_learn}Wade the crossing and learn its depths."
             resultText="{=loa_terrain_river_learned}You know now where a man keeps his feet.">
-      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_river" value="30" /></Effects>
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_river" value="6" /></Effects>
     </Option>
     <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">

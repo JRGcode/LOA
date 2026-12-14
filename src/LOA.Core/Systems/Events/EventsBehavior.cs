@@ -19,6 +19,7 @@ using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
 using TaleWorlds.Library;
 using TaleWorlds.Localization;
+using TaleWorlds.CampaignSystem.GameMenus;
 using TaleWorlds.MountAndBlade;
 using TaleWorlds.ScreenSystem;
 
@@ -79,6 +80,7 @@ namespace LOA.Systems.Events
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
             CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, OnNightHour);
+            CampaignEvents.GameMenuOpened.AddNonSerializedListener(this, OnGameMenu);
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
             CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
             CampaignEvents.BeforeHeroKilledEvent.AddNonSerializedListener(this, OnBeforeHeroKilled);
@@ -207,6 +209,12 @@ namespace LOA.Systems.Events
             // In a menu only inside a settlement (its town or village menu), never an encounter or a wait over open ground.
             if (map.IsInMenu)
             {
+                // The hideout's approach menu is an encounter, not a visit, and it has its own dilemma.
+                if (LOA.Adapters.HideoutBribe.AtHideout)
+                {
+                    return null;
+                }
+
                 return party.CurrentSettlement != null && PlayerEncounterFree() ? null : "a menu is open";
             }
 
@@ -240,7 +248,7 @@ namespace LOA.Systems.Events
                 return;
             }
 
-            if (LOA.Adapters.StealthEscape.TryLaunch() || LOA.Adapters.DuelChallenge.TryLaunch()
+            if (LOA.Adapters.HideoutBribe.TryLeave() || LOA.Adapters.StealthEscape.TryLaunch() || LOA.Adapters.DuelChallenge.TryLaunch()
                 || LOA.Adapters.TownAmbush.TryLaunch())
             {
                 return;
@@ -385,6 +393,7 @@ namespace LOA.Systems.Events
             _sessionLaunched = true;
             // A loaded game must not inherit an escape asked for, or a village borrowed, before the load.
             LOA.Adapters.StealthEscape.Reset();
+            LOA.Adapters.HideoutBribe.Reset();
             try
             {
                 _tickFailed = false;
@@ -533,6 +542,36 @@ namespace LOA.Systems.Events
 
             pending.StillAvailable = () => RandomOn && CurrentSettlementId() == null && companies.CanConfrontPlayer(rival);
             return Offer(pending, out _);
+        }
+
+        private string? _lastHideoutRoll;
+
+        // One roll per hideout per day, however often its menu is reopened.
+        private void OnGameMenu(MenuCallbackArgs args)
+        {
+            try
+            {
+                if (!LOA.Adapters.HideoutBribe.AtHideout || Settlement.CurrentSettlement is not { } hideout)
+                {
+                    return;
+                }
+
+                var key = hideout.StringId + "@" + (int)CampaignTime.Now.ToDays;
+                if (key == _lastHideoutRoll)
+                {
+                    return;
+                }
+
+                _lastHideoutRoll = key;
+                var here = hideout.Position.ToVec2();
+                var town = Settlement.All.Where(s => s.IsTown).OrderBy(s => s.Position.ToVec2().DistanceSquared(here)).FirstOrDefault();
+                Roll(EventTriggers.HideoutApproach, town?.StringId, () => RandomOn && LOA.Adapters.HideoutBribe.AtHideout
+                    && Settlement.CurrentSettlement == hideout);
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(SystemName, "Failed to roll a hideout event", ex);
+            }
         }
 
         /// <summary>Shows the acknowledgement for a place this hero hasn't seen. A missed one waits for the next visit.</summary>

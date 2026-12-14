@@ -26,7 +26,7 @@
       <Check skill="Scouting" difficulty="75" />
       <Effects>
         <Effect type="add_skill_xp" skill="Scouting" value="450" />
-        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="3" />
         <Effect type="change_settlement" stat="loyalty" value="1" settlement="town" />
         <Effect type="end_contract" outcome="success" />
       </Effects>
@@ -107,7 +107,7 @@
       <Check skill="Roguery" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="450" />
-        <Effect type="add_leveled_trait_xp" trait="loa:gallowsbait" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:gallowsbait" value="3" />
         <Effect type="add_gold" value="120" />
         <Effect type="end_contract" outcome="success" />
       </Effects>
@@ -133,7 +133,7 @@
       <Check skill="Charm" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Charm" value="450" />
-        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="3" />
         <Effect type="add_trait_xp" trait="honor" value="12" />
         <Effect type="change_settlement" stat="food" value="12" settlement="town" />
         <Effect type="end_contract" outcome="success" />
@@ -148,7 +148,7 @@
       <Check skill="Charm" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="Charm" value="450" />
-        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="2" />
         <Effect type="change_settlement" stat="food" value="9" settlement="town" />
         <Effect type="change_settlement" stat="loyalty" value="-1" settlement="town" />
         <Effect type="end_contract" outcome="success" />
@@ -232,7 +232,7 @@
       <Effects>
         <Effect type="add_skill_xp" skill="Trade" value="450" />
         <Effect type="add_trait_xp" trait="calculating" value="15" />
-        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="2" />
         <Effect type="change_settlement" stat="prosperity" value="3" settlement="town" />
         <Effect type="end_contract" outcome="success" />
       </Effects>

@@ -2,7 +2,7 @@
 
 Eight leveled traits (`traits/terrain_traits.xml`), one per kind of ground, each with three ranks: +3/6/9% damage dealt
 and -2/4/6% damage taken by everyone in the party, in field battles on that ground. They are hidden until earned, from
-the after-victory dilemmas in `events/terrain_dilemmas.xml` (30 XP each: ranks at 30, 90 and 180).
+the after-victory dilemmas in `events/terrain_dilemmas.xml` (6 XP each: ranks at 30, 90 and 180).
 Character Creator offers them like the other hidden traits. No save changes.
 
 ## Trait icons

@@ -112,6 +112,7 @@ namespace LOA.Systems.Contracts
                 case ContractType.Vip: return new TextObject("{=loa_contract_quest_task_name_vip}Arrived safely");
                 case ContractType.Task: return new TextObject("{=loa_contract_quest_task_name_task}Matter settled");
                 case ContractType.ScholarTour: return new TextObject("{=loa_contract_quest_task_name_scholar}Keepsakes collected");
+                case ContractType.Tournament: return new TextObject("{=loa_contract_quest_task_name_tournament}Tournament won");
                 default: return new TextObject("{=loa_contract_quest_task}Parties beaten");
             }
         }
@@ -148,6 +149,12 @@ namespace LOA.Systems.Contracts
                         : new TextObject("{=loa_contract_quest_task_battles}Win {PARTIES} field battle(s) against {TARGET}."))
                     .SetTextVariable("PARTIES", contract.Parties)
                     .SetTextVariable("TARGET", TargetName(template, contract.TargetId))
+            : template?.Type == ContractType.Transport && ContractService.CargoOf(contract, template) is { } cargo
+                ? new TextObject("{=loa_contract_quest_task_cargo}Take {AMOUNT} {ITEM} from {TOWN} to {TARGET}. They are in your inventory: arrive with fewer and you are marked a thief.")
+                    .SetTextVariable("AMOUNT", cargo.Amount)
+                    .SetTextVariable("ITEM", CargoName(cargo.Item))
+                    .SetTextVariable("TOWN", SettlementName(contract.TownId))
+                    .SetTextVariable("TARGET", SettlementName(contract.TargetId))
             : template?.Type == ContractType.Transport
                 ? new TextObject("{=loa_contract_quest_task_transport}Carry {GIVER}'s goods from {TOWN} to {TARGET}.")
                     .SetTextVariable("GIVER", HeroName(contract.GiverId))
@@ -167,6 +174,10 @@ namespace LOA.Systems.Contracts
                 ? new TextObject("{=loa_contract_quest_task_missive}Find {LORD} and hand over {GIVER}'s missive in person.")
                     .SetTextVariable("LORD", HeroName(contract.TargetId))
                     .SetTextVariable("GIVER", HeroName(contract.GiverId))
+            : template?.Type == ContractType.Tournament
+                ? new TextObject("{=loa_contract_quest_task_tournament}Join the tournament in {TARGET} and win it for {GIVER}.")
+                    .SetTextVariable("GIVER", HeroName(contract.GiverId))
+                    .SetTextVariable("TARGET", SettlementName(contract.TargetId))
             : template?.Type == ContractType.Task
                 ? new TextObject("{=loa_contract_quest_task_task}Visit {TARGET} and settle the matter for {GIVER}.")
                     .SetTextVariable("GIVER", HeroName(contract.GiverId))
@@ -180,6 +191,9 @@ namespace LOA.Systems.Contracts
                 : new TextObject("{=loa_contract_quest_task_beat}Beat the {PARTIES} hostile parties near {TARGET}.")
                     .SetTextVariable("PARTIES", contract.Parties)
                     .SetTextVariable("TARGET", SettlementName(contract.TargetId));
+
+        private static TextObject CargoName(string itemId) =>
+            TaleWorlds.ObjectSystem.MBObjectManager.Instance?.GetObject<TaleWorlds.Core.ItemObject>(itemId)?.Name ?? new TextObject(itemId);
 
         public static TextObject Danger(ContractDanger danger)
         {
@@ -290,6 +304,7 @@ namespace LOA.Systems.Contracts
                 case ContractType.Transport: return new TextObject("{=loa_contract_type_transport}Transport");
                 case ContractType.Vip: return new TextObject("{=loa_contract_type_vip}Personal escort");
                 case ContractType.Task: return new TextObject("{=loa_contract_type_task}Settlement dilemma");
+                case ContractType.Tournament: return new TextObject("{=loa_contract_type_tournament}Tournament");
                 default: return new TextObject("{=loa_contract_type_beat}Hunt");
             }
         }
@@ -419,6 +434,10 @@ namespace LOA.Systems.Contracts
                     return new TextObject("{=loa_contract_offer_escort_rule}Fails if the caravan is lost or arrives without you.");
                 case ContractType.Vip:
                     return new TextObject("{=loa_contract_offer_vip_rule}Fails if your charge is captured or leaves your party.");
+                case ContractType.Transport when template.Cargo.Count > 0:
+                    return new TextObject("{=loa_contract_offer_cargo_rule}You carry their goods. Arrive with fewer than you were given and the contract fails, with crime rating for theft.");
+                case ContractType.Tournament:
+                    return new TextObject("{=loa_contract_offer_tournament_rule}Fails if anyone else wins the tournament.");
                 case ContractType.Task:
                     return new TextObject("{=loa_contract_offer_task_rule}An unsuccessful check fails the job. Declining at the meeting ends it without penalty.");
                 default:
@@ -447,6 +466,11 @@ namespace LOA.Systems.Contracts
             {
                 return new TextObject("{=loa_contract_offer_danger_war}{TARGET}'s lords ride with armies.")
                     .SetTextVariable("TARGET", TargetName(template, offer.TargetId));
+            }
+
+            if (template.Type == ContractType.Tournament)
+            {
+                return new TextObject("{=loa_contract_offer_danger_tournament}The best fighters in town will be in the lists.");
             }
 
             if (template.Type == ContractType.Task)
@@ -515,7 +539,7 @@ namespace LOA.Systems.Contracts
 
         public static TextObject ContractLine(ActiveContract contract, ContractTemplate? template, double now) =>
             (template?.Type == ContractType.Escort || template?.Type == ContractType.Missive || template?.Type == ContractType.Hideout
-                || template?.Type == ContractType.Transport || template?.Type == ContractType.Vip || template?.Type == ContractType.Task
+                || template?.Type == ContractType.Transport || template?.Type == ContractType.Vip || template?.Type == ContractType.Task || template?.Type == ContractType.Tournament
                 ? new TextObject("{=loa_contract_camp_entry_travel}{TITLE}: to {TARGET}, {DAYS} day(s) left.")
                     .SetTextVariable("TARGET", TargetName(template, contract.TargetId))
             : template?.Type == ContractType.Deliver

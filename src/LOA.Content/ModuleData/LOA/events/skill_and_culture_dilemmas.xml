@@ -61,7 +61,7 @@
       <Check skill="TwoHanded" difficulty="75" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_battanian_ash_branch_morale}A sound example" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="2" />
       </Effects>
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
@@ -93,7 +93,7 @@
       <Check skill="TwoHanded" difficulty="65" />
       <Effects>
         <Effect type="add_modifier" stat="party_speed" value="3%" days="5" source="{=loa_sturgian_river_doors_pace}Better pace on the road" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="2" />
       </Effects>
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
@@ -132,7 +132,7 @@
       <Check skill="Riding" difficulty="65" />
       <Effects>
         <Effect type="add_modifier" stat="party_speed" value="3%" days="5" source="{=loa_khuzait_remount_line_pace}Better pace on the road" />
-        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="2" />
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_khuzait_remount_line_mood}Trouble on the road" /></OnFailure>
     </Option>
@@ -151,7 +151,7 @@
       <Check skill="Tactics" difficulty="85" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_khuzait_remount_line_morale}A sound example" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="2" />
       </Effects>
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
@@ -221,7 +221,7 @@
       <Check skill="Polearm" difficulty="75" />
       <Effects>
         <Effect type="add_skill_xp" skill="Polearm" value="700" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="2" />
       </Effects>
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
@@ -231,7 +231,7 @@
       <Check skill="Tactics" difficulty="85" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_imperial_watch_morale}A sound example" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="2" />
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_imperial_watch_mood}Trouble on the road" /></OnFailure>
     </Option>
@@ -252,7 +252,7 @@
       <Check skill="TwoHanded" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="TwoHanded" value="700" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="2" />
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_nord_shield_wall_mood}Laughed at by a skald" /></OnFailure>
     </Option>
@@ -310,7 +310,7 @@
       <Check skill="TwoHanded" difficulty="85" />
       <Effects>
         <Effect type="add_skill_xp" skill="TwoHanded" value="700" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="2" />
       </Effects>
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
@@ -387,7 +387,7 @@
       <Check skill="Charm" difficulty="85" />
       <Effects>
         <Effect type="add_prestige" value="10" />
-        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="2" />
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_quarantine_house_mood}Trouble on the road" /></OnFailure>
     </Option>
@@ -407,7 +407,7 @@
       <Check skill="Riding" difficulty="65" />
       <Effects>
         <Effect type="add_modifier" stat="party_speed" value="3%" days="5" source="{=loa_wounded_team_pace}Better pace on the road" />
-        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="2" />
       </Effects>
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
@@ -426,7 +426,7 @@
       <Check skill="Polearm" difficulty="85" />
       <Effects>
         <Effect type="add_skill_xp" skill="Polearm" value="700" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="2" />
       </Effects>
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
@@ -446,7 +446,7 @@
       <Check skill="Polearm" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="Polearm" value="700" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="2" />
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_shield_files_mood}Trouble on the road" /></OnFailure>
     </Option>
@@ -456,7 +456,7 @@
       <Check skill="Tactics" difficulty="75" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_shield_files_morale}A sound example" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="2" />
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_shield_files_mood}Trouble on the road" /></OnFailure>
     </Option>
@@ -496,7 +496,7 @@
       <Check skill="Riding" difficulty="75" />
       <Effects>
         <Effect type="add_modifier" stat="party_speed" value="3%" days="5" source="{=loa_stone_in_harness_pace}Better pace on the road" />
-        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="2" />
       </Effects>
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>

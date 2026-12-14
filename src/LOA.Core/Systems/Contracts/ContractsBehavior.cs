@@ -50,6 +50,7 @@ namespace LOA.Systems.Contracts
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
             CampaignEvents.MapEventEnded.AddNonSerializedListener(this, OnMapEventEnded);
             CampaignEvents.OnMissionEndedEvent.AddNonSerializedListener(this, OnMissionEnded);
+            CampaignEvents.TournamentFinished.AddNonSerializedListener(this, OnTournamentFinished);
             CampaignEvents.HeroPrisonerReleased.AddNonSerializedListener(this, OnPrisonerReleased);
             CampaignEvents.MobilePartyDestroyed.AddNonSerializedListener(this, OnNativePartyDestroyed);
             CampaignEvents.HeroPrisonerTaken.AddNonSerializedListener(this, OnHeroPrisonerTaken);
@@ -113,6 +114,21 @@ namespace LOA.Systems.Contracts
             catch (Exception ex)
             {
                 LoaLog.Error(ContractService.SystemName, "Failed to count a battle for contracts", ex);
+            }
+        }
+
+        private void OnTournamentFinished(CharacterObject winner, TaleWorlds.Library.MBReadOnlyList<CharacterObject> participants, Town town, ItemObject prize)
+        {
+            try
+            {
+                if (Running && town?.Settlement != null)
+                {
+                    LoaServices.Contracts.OnTournamentFinished(town.Settlement.StringId, winner?.HeroObject == Hero.MainHero);
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to settle a tournament contract", ex);
             }
         }
 

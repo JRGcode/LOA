@@ -20,6 +20,27 @@ namespace LOA.Systems.Traits
         private readonly Dictionary<string, (int Days, float X, float Y)> _expeditions =
             new Dictionary<string, (int, float, float)>(StringComparer.Ordinal);
 
+        /// <summary>Marks saves written since battle deeds were rescaled.</summary>
+        private const string ScaleLine = "V|2";
+
+        /// <summary>True after loading a save from before the rescale, until the service has converted it.</summary>
+        internal bool NeedsRescale { get; private set; }
+
+        /// <summary>
+        /// Converts deed-earned XP from ranks at 30, 90 and 180 to ranks at 6, 26 and 56, so each hero keeps their
+        /// rank and their way to the next one.
+        /// </summary>
+        internal void Rescale(Func<string, bool> earnedByDeeds)
+        {
+            foreach (var key in _progress.Keys.Where(k => earnedByDeeds(k.Trait)).ToList())
+            {
+                var (xp, contracts) = _progress[key];
+                _progress[key] = (xp < 30 ? xp / 5 : 6 + ((xp - 30) / 3), contracts);
+            }
+
+            NeedsRescale = false;
+        }
+
         public (int Xp, int Contracts) Get(string hero, string trait) =>
             _progress.TryGetValue((hero, trait), out var progress) ? progress : default;
 
@@ -79,7 +100,13 @@ namespace LOA.Systems.Traits
             var lines = _progress.Select(p => FormattableString.Invariant($"{p.Key.Hero}|{p.Key.Trait}|{p.Value.Xp}|{p.Value.Contracts}"));
             var proofs = _proofs.Select(p => $"P|{p.Hero}|{p.Trait}|{p.Deed}|{p.Target}");
             var expeditions = _expeditions.Select(p => FormattableString.Invariant($"J|{p.Key}|{p.Value.Days}|{p.Value.X:R}|{p.Value.Y:R}"));
-            return lines.Concat(proofs).Concat(expeditions).OrderBy(line => line, StringComparer.Ordinal).ToList();
+            var all = lines.Concat(proofs).Concat(expeditions).ToList();
+            if (all.Count > 0 && !NeedsRescale)
+            {
+                all.Add(ScaleLine);
+            }
+
+            return all.OrderBy(line => line, StringComparer.Ordinal).ToList();
         }
 
         public int Load(IEnumerable<string>? lines)
@@ -88,8 +115,15 @@ namespace LOA.Systems.Traits
             _proofs.Clear();
             _expeditions.Clear();
             var skipped = 0;
-            foreach (var line in lines ?? Enumerable.Empty<string>())
+            var saved = (lines ?? Enumerable.Empty<string>()).ToList();
+            NeedsRescale = saved.Count > 0 && !saved.Contains(ScaleLine);
+            foreach (var line in saved)
             {
+                if (line == ScaleLine)
+                {
+                    continue;
+                }
+
                 var parts = (line ?? string.Empty).Split('|');
                 if (parts.Length == 5 && parts[0] == "P" && parts.All(p => p.Length > 0))
                 {
@@ -166,6 +200,14 @@ namespace LOA.Systems.Traits
         }
 
         public bool Enabled { get; }
+
+        private void Rescale()
+        {
+            if (_state.NeedsRescale && Templates.Any())
+            {
+                _state.Rescale(id => Find(id)?.Proofs.Count > 0);
+            }
+        }
         public LeveledTraitTemplate? Find(string id) => _templates.Find(id);
 
         /// <summary>Every loaded track, owned or not, in load order.</summary>
@@ -205,7 +247,7 @@ namespace LOA.Systems.Traits
                 recorded = true;
                 if (progress.Level > 0)
                 {
-                    var xp = 15;
+                    var xp = 5;
                     if (template.MasteryDeed != null && DeedCount(template.Id, template.MasteryDeed) < template.MasteryCount)
                     {
                         xp = Math.Min(xp, template.Levels[template.Levels.Count - 1].Xp - 1 - progress.Xp);
@@ -251,6 +293,7 @@ namespace LOA.Systems.Traits
         /// <summary>Adds XP to a trait, giving it to the hero first if they lack it. Returns the XP added.</summary>
         public int AwardXp(string id, int amount)
         {
+            Rescale();
             var template = Find(id);
             if (!Enabled || _hero == null || template == null || amount <= 0)
             {
@@ -293,6 +336,7 @@ namespace LOA.Systems.Traits
         public int Apply()
         {
             _modifiers.RemoveSourcesStartingWith(SourcePrefix);
+            Rescale();
             if (!Enabled)
             {
                 return 0;
@@ -318,6 +362,7 @@ namespace LOA.Systems.Traits
 
         private LeveledTraitProgress ProgressOf(LeveledTraitTemplate template)
         {
+            Rescale();
             var (xp, contracts) = _hero == null ? default : _state.Get(_hero, template.Id);
             return new LeveledTraitProgress(template, Math.Min(XpLimit, xp), contracts);
         }

@@ -9,7 +9,7 @@
             failText="{=loa_decision_practice_at_arms_spar_failure}You spend more time fishing your sword out of the mud than holding it.">
       <Check skill="OneHanded" difficulty="65" />
       <Effects>
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="12" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="5" />
         <Effect type="add_skill_xp" skill="OneHanded TwoHanded Polearm Bow Crossbow Throwing" value="350" />
       </Effects>
     </Option>
@@ -17,7 +17,7 @@
             resultText="{=loa_decision_practice_at_arms_teach_result}You find a flaw all three share, and fix your own footwork while you show them theirs.">
       <ShowIf><Condition type="leveled_trait_at_least" trait="loa:arms_veteran" value="1" /></ShowIf>
       <Effects>
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="3" />
         <Effect type="add_skill_xp" skill="Leadership" value="250" />
       </Effects>
     </Option>
@@ -35,7 +35,7 @@
             failText="{=loa_decision_survey_old_roads_ridge_failure}The stonework leads to a quarry. You spend the rest of the morning retracing your steps.">
       <Check skill="Scouting" difficulty="70" />
       <Effects>
-        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="12" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="5" />
         <Effect type="add_skill_xp" skill="Scouting" value="350" />
       </Effects>
     </Option>
@@ -43,7 +43,7 @@
             resultText="{=loa_decision_survey_old_roads_water_result}The drains give the road away where the paving is gone. You sketch the safest approach for the drivers.">
       <ShowIf><Condition type="leveled_trait_at_least" trait="loa:roadwise" value="1" /></ShowIf>
       <Effects>
-        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="3" />
         <Effect type="add_modifier" stat="party_speed" value="3%" days="5" source="{=loa_decision_survey_old_roads_source}The Last Milestone" />
       </Effects>
     </Option>
@@ -61,7 +61,7 @@
             failText="{=loa_decision_settle_market_dispute_hear_failure}The cooper walks out. The watch takes the crate until a magistrate can hear the case.">
       <Check skill="Charm" difficulty="70" />
       <Effects>
-        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="12" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="5" />
         <Effect type="add_skill_xp" skill="Charm" value="350" />
       </Effects>
     </Option>
@@ -69,7 +69,7 @@
             resultText="{=loa_decision_settle_market_dispute_bargain_result}The dyer takes the goods, the cooper takes his money, and the watchman sits back down.">
       <ShowIf><Condition type="leveled_trait_at_least" trait="loa:silver_tongue" value="1" /></ShowIf>
       <Effects>
-        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="3" />
         <Effect type="add_prestige" value="8" />
       </Effects>
     </Option>

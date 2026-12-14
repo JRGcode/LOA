@@ -174,7 +174,7 @@
       <Pose who="actor" pose="weary" face="convo_grave" reaction="negative" when="failure" />
       <Effects>
         <Effect type="add_skill_xp" scope="sworn" skill="Scouting" value="800" />
-        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="3" />
       </Effects>
       <OnFailure><Effect type="wound_companion" scope="sworn" /></OnFailure>
     </Option>
@@ -220,7 +220,7 @@
       <Effects>
         <Effect type="change_relation" value="10" scope="jarl" />
         <Effect type="add_favour" scope="jarl" strength="weak" />
-        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:silver_tongue" value="3" />
         <Effect type="set_flag" flag="loa:varek_jarl_backs" />
       </Effects>
       <OnFailure><Effect type="change_relation" value="-5" scope="jarl" /></OnFailure>
@@ -234,7 +234,7 @@
       <Pose who="player" pose="weary" face="convo_grave" reaction="negative" when="failure" />
       <Effects>
         <Effect type="add_renown" value="20" />
-        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="8" />
+        <Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="3" />
         <Effect type="set_flag" flag="loa:varek_jarl_backs" />
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-8" days="5" source="{=loa_varek_jarl_audience_duel_src}Lost the bout" /></OnFailure>
@@ -286,7 +286,7 @@
             resultText="{=loa_varek_wolf_sign_read_ok}{SWORN} watches you work and nods, once. 'You haven't forgotten everything, then.'">
       <ShowIf><Condition type="leveled_trait_at_least" trait="loa:roadwise" value="1" /></ShowIf>
       <Effects>
-        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="6" />
+        <Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="2" />
         <Effect type="set_flag" flag="loa:varek_wolves_found" days="30" />
       </Effects>
     </Option>
@@ -376,7 +376,7 @@
             resultText="{=loa_decision_varek_rally_drill_ok}Sore, sweating and proud of it. Some of them might be worth taking to Tyal."
             failText="{=loa_decision_varek_rally_drill_fail}The drill turns into a brawl. Some of your own men come away limping.">
       <Check skill="Leadership" difficulty="40" />
-      <Effects><Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="6" /></Effects>
+      <Effects><Effect type="add_leveled_trait_xp" trait="loa:arms_veteran" value="2" /></Effects>
       <OnFailure><Effect type="wound_troops" share="0.05" /></OnFailure>
     </Option>
   </Event>

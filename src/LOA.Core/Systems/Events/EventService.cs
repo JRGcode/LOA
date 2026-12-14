@@ -286,6 +286,7 @@ namespace LOA.Systems.Events
             [EventTriggers.SeaTravel] = 0.22f,
             [EventTriggers.TownNight] = 0.16f,
             [EventTriggers.RoadNight] = 0.05f,
+            [EventTriggers.HideoutApproach] = 0.3f,
             [EventTriggers.PetDaily] = 0.06f,
             [EventTriggers.BattleWon] = 0.35f,
             [EventTriggers.BattleLost] = 0.35f,
