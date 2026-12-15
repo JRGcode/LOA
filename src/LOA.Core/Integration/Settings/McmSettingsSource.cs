@@ -53,6 +53,8 @@ namespace LOA.Integration.Settings
 
         public bool EventsEnabled => Current.EventsEnabled;
 
+        public bool VanillaIncidentsInLoa => Current.VanillaIncidentsInLoa;
+
         public float EventFrequency => Current.EventFrequency;
 
         public bool DecisionsEnabled => Current.DecisionsEnabled;

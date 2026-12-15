@@ -64,6 +64,9 @@ namespace LOA.Services
         /// <summary>C15: random events on the map. Off stops new random events; chain events and follow-ups still come.</summary>
         bool EventsEnabled { get; }
 
+        /// <summary>Show the game's own map incidents (the popups on leaving a town, after a battle, at sea) in LOA's event window instead. Off leaves the game's popup.</summary>
+        bool VanillaIncidentsInLoa { get; }
+
         /// <summary>C15: how often random events try to fire, 0 to 3 times the normal rate.</summary>
         float EventFrequency { get; }
 
@@ -151,6 +154,8 @@ namespace LOA.Services
         public bool TraitBonusesEnabled { get; set; } = true;
 
         public bool EventsEnabled { get; set; } = true;
+
+        public bool VanillaIncidentsInLoa { get; set; }
 
         public float EventFrequency { get; set; } = 1f;
 

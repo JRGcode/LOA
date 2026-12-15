@@ -39,6 +39,7 @@ namespace LOA.Integration.Patches
             ApplyOne("NpcSettlementRecruitmentPatch", () => NpcSettlementRecruitmentPatch.Apply(harmony));
             ApplyOne("PartyHeroSkillPatch", () => PartyHeroSkillPatch.Apply(harmony));
             ApplyOne("IncidentTroopEffectsPatch", () => IncidentTroopEffectsPatch.Apply(harmony));
+            ApplyOne("MapIncidentWindowPatch", () => MapIncidentWindowPatch.Apply(harmony));
         }
 
         // Runs while the game loads, so one failing patch is logged and skipped, never thrown.
@@ -51,6 +52,28 @@ namespace LOA.Integration.Patches
             catch (Exception ex)
             {
                 LoaLog.Error("Core", $"Failed to apply {name}; that feature is off", ex);
+            }
+        }
+
+        /// <summary>Patches one method with a prefix, or logs why not. True if the patch is in.</summary>
+        internal static bool TryPrefix(Harmony harmony, string system, System.Reflection.MethodBase? target, string targetName, Type patchType, string prefixName)
+        {
+            if (target == null)
+            {
+                LoaLog.Warn(system, $"Patch target {targetName} not found in this game version; that part of {system} is off");
+                return false;
+            }
+
+            try
+            {
+                harmony.Patch(target, prefix: new HarmonyMethod(AccessTools.Method(patchType, prefixName)));
+                LoaLog.Info(system, $"Patched {targetName}");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(system, $"Failed to patch {targetName}; that part of {system} is off", ex);
+                return false;
             }
         }
 

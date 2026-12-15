@@ -64,3 +64,4 @@ Bands decide an adventurer's troops, so two vanilla party rules step aside while
 | --- | --- | --- | --- | --- |
 | `MapFoodInfoPatch` | `MapInfoVM.UpdatePlayerInfo` | postfix | The map bar reads `MobileParty.Food` straight into a private field | The map bar shows food (0) instead of provisions |
 | `PartyFoodTooltipPatch` | `CampaignUIHelper.GetPartyFoodTooltip` | postfix | A static UI helper builds the tooltip from food items | The vanilla food tooltip shows |
+| `MapIncidentWindowPatch` | `MapState.StartIncident` | prefix (skips the original only when LOA's window took the incident) | Campaign.Tick hands a checked incident straight to the map screen; no event or model sits between | The game's own incident popup shows instead of LOA's window |

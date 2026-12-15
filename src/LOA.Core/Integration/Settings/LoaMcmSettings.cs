@@ -135,6 +135,11 @@ namespace LOA.Integration.Settings
         [SettingPropertyGroup("{=loa_settings_group_events}Events and stories", GroupOrder = 8)]
         public float EventFrequency { get; set; } = 1f;
 
+        [SettingPropertyBool("{=loa_settings_vanilla_incidents}Game incidents in LOA's window", Order = 5, RequireRestart = false,
+            HintText = "{=loa_settings_vanilla_incidents_hint}The game's own popups when you leave a town or village, finish a battle, make camp or sail show in LOA's event window, with LOA's art and effect lists, instead of the game's. The text, options and results are still the game's. Off keeps the game's popups.")]
+        [SettingPropertyGroup("{=loa_settings_group_events}Events and stories", GroupOrder = 8)]
+        public bool VanillaIncidentsInLoa { get; set; }
+
         [SettingPropertyBool("{=loa_settings_decisions}Decisions", Order = 2, RequireRestart = false,
             HintText = "{=loa_settings_decisions_hint}The Decisions tab in the camp screen: feasts, commissions and other actions you choose to take, each with its cost and outcome shown first. Off hides the tab.")]
         [SettingPropertyGroup("{=loa_settings_group_events}Events and stories", GroupOrder = 8)]
