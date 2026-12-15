@@ -623,7 +623,7 @@
     <Option id="leave" text="{=loa_town_vlandia_guild_spring_leave}Leave them to it." />
   </Event>
 
-  <Event id="loa:town_vlandia_list_cords" art="LOA/LoaArt/event/town_vlandia" figures="player" setting="calradia"
+  <Event id="loa:town_vlandia_list_cords" art="LOA/LoaArt/event/town_vlandia_list_cords" fallbackArt="LOA/LoaArt/event/town_vlandia" figures="player" setting="calradia"
          trigger="town_wait" category="loa:town_life" weight="9" cooldownDays="72"
          title="{=loa_town_vlandia_list_cords_title}The Empty Rail at the Lists"
          text="{=loa_town_vlandia_list_cords_text}A Vlandian tournament steward has one rail of good seats and two groups claiming it. A cloth merchant paid a deposit. The families of entrants say they were promised the rail when the lists were built.">

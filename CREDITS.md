@@ -21,7 +21,7 @@ If one of these is yours and you want the credit changed or the picture removed,
 | rando-ks | Remembrance: the empty road | `event/death_the_empty_road.png` |
 | rustyducktape | Forest lesson after a victory | `event/terrain_forest.png` |
 | Smart_Impression_680 | Empire town dilemmas | `event/town_empire.png` |
-| serdontos97 | Vlandian town dilemmas (the lists) | `event/town_vlandia.png` |
+| serdontos97 | The List Cords (Vlandian tournament) | `event/town_vlandia_list_cords.png` |
 | serdontos97 | Shared village scene | `event/scene/village.png` |
 | stormruler387 | Open ground lesson | `event/terrain_plains.png` |
 | thatphotomodeguy | Swords for Hire, on the road | `event/road_band_offer.png` |

@@ -437,7 +437,8 @@ namespace LOA.Tests
 
             Assert.True(eligible.Count(t => t.Trigger == EventTriggers.SettlementEntered) >= 3);
             Assert.True(eligible.Count(t => t.Trigger == EventTriggers.TownWait) >= 3);
-            Assert.All(eligible, t => Assert.Equal(art, t.Art));
+            // A dilemma set somewhere particular, such as a tournament, may have its own picture if the culture's shared one is its fallback.
+            Assert.All(eligible, t => Assert.Equal(art, t.Art == art ? t.Art : t.FallbackArt));
             Assert.All(townEvents, t =>
                 Assert.Null(service.PrepareById(t.Id, "village_1", null, null, null, force: false, out _)));
             Assert.Equal(art, service.TryTrigger(EventTriggers.TownWait, "town_a", skipRoll: true)?.Template.Art);
