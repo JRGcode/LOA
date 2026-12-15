@@ -170,6 +170,8 @@ Attachments are square tiles and officer posts are round medallions, set by `art
 | 171 | ~~Pike master (batch 5)~~ | `LoaArt/officer/pike_master.png` | 96 x 96 | Two crossed pikes. Mercenaries only. Opens with the barracks' third tier. |
 | 172 | ~~Master of horse (batch 5)~~ | `LoaArt/officer/master_of_horse.png` | 96 x 96 | A horse's head and a horseshoe. Explorers and legitimists only. Opened by the horse lines. |
 | 173 | ~~Master bowman (batch 5)~~ | `LoaArt/officer/master_bowman.png` | 96 x 96 | A drawn longbow over a target. Explorers and brigands only. Opened by the archery butts. |
+| | Marine captain | `LoaArt/officer/marine_captain.png` | 96 x 96 | A boarding grapnel crossed with a short sword. War Sails. Opened by barracks tents tier 2. |
+| | Sailing master | `LoaArt/officer/sailing_master.png` | 96 x 96 | A ship's wheel over a sail. War Sails. Opened by the quartermaster's wagons tier 2. |
 | 174 | ~~Camp button on the map bar (batch 5)~~ | `LoaArt/ui/mapbar_camp.png` | 64 x 64 RGBA, fitted into the bar's icon space | A tent in the style of vanilla's bar icons: a pale, flat silhouette on a transparent canvas, no frame (the bar draws the clan button's frame around it). Until it exists the bar shows `LoaArt/ui/tab_camp.png`; `Integration/CampMapButton.cs` names the file to use. |
 | 60 | ~~Officer default~~ | `LoaArt/officer/default.png` | 96 x 96 | For pack posts with no art. A plain figure |
 

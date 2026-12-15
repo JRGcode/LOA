@@ -90,6 +90,7 @@ namespace LOA.Services.Content
         {
             "OneHanded", "TwoHanded", "Polearm", "Bow", "Crossbow", "Throwing", "Riding", "Athletics", "Crafting",
             "Tactics", "Scouting", "Roguery", "Charm", "Trade", "Leadership", "Steward", "Medicine", "Engineering",
+            "Mariner", "Boatswain", "Shipmaster", // War Sails (NavalDLC NavalSkills); a game without it counts them as 0
         };
 
         /// <summary>The game's personality trait ids in 1.5.7 (DefaultTraits: Mercy, Valor, Honor, Generosity, Calculating).</summary>

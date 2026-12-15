@@ -76,6 +76,23 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void TheNavalOfficerPostsGiveSeaStatsAndCutDamageTaken()
+        {
+            var set = Load(new PackSource("LOA", Path.Combine(LoaContent, "LOA")));
+            var marine = set.CampOfficers.Find("loa:marine_captain")!;
+            var master = set.CampOfficers.Find("loa:sailing_master")!;
+
+            Assert.Equal("Boatswain", marine.Skill);
+            Assert.Equal("Shipmaster", master.Skill);
+            Assert.Equal(new[] { "naval_troop_damage", "naval_troop_damage_taken" }, marine.Modifiers.Select(m => m.Stat).ToArray());
+            Assert.Equal(new[] { "sea_speed", "ship_damage_taken" }, master.Modifiers.Select(m => m.Stat).ToArray());
+            Assert.All(new[] { marine, master }.SelectMany(p => p.Modifiers).Where(m => m.Stat.EndsWith("taken")), m => Assert.True(m.Max < m.Min && m.Max < 0f));
+            Assert.All(marine.Modifiers.Take(1).Concat(master.Modifiers.Take(1)), m => Assert.True(m.Max > m.Min && m.Min > 0f));
+            Assert.All(StatCatalog.Defaults.Where(s => s.Key is "naval_troop_damage" or "naval_troop_damage_taken" or "ship_damage_taken"), s => Assert.Null(s.PercentCap));
+            Assert.Equal(3, StatCatalog.Defaults.Count(s => s.Key is "naval_troop_damage" or "naval_troop_damage_taken" or "ship_damage_taken"));
+        }
+
+        [Fact]
         public void GallowsbaitRequiresEightSuccessfulCriminalContractsPerRank()
         {
             var set = Load(new PackSource("LOA", Path.Combine(LoaContent, "LOA")));

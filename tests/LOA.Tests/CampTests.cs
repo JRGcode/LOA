@@ -749,7 +749,7 @@ namespace LOA.Tests
 
             var officers = set.CampOfficers.Entries.Select(e => e.Value).ToList();
             // 10 posts, then the 7 combat posts of batch 5.
-            Assert.Equal(17, officers.Count);
+            Assert.Equal(19, officers.Count);
             Assert.All(officers.SelectMany(o => o.Purposes), p => Assert.NotNull(set.CampPurposes.Find(p)));
             var messenger = Assert.Single(officers, officer => officer.SendsMessages);
             Assert.Equal("loa:messenger", messenger.Id);

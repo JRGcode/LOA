@@ -885,6 +885,7 @@ Bonuses in artifacts, buildings, attachments and `add_modifier` effects use thes
 | Area | Stats |
 | --- | --- |
 | Travel | `party_speed`, `map_sight`, `sea_speed` (War Sails) |
+| Ships and naval battle (War Sails) | `ship_damage_taken` (your ships, from rams and open-sea wear), `naval_troop_damage`, `naval_troop_damage_taken` (your troops, not heroes, in naval battles). Percent; `-0.10` on a `_taken` stat is 10% less. |
 | Provisions | `provisions_use`, `provisions_capacity`, `provisions_terrain_cost`, `provisions_price` |
 | The company | `party_morale`, `party_healing`, `roster_capacity` |
 | Bands | `band_unit_cap`, `band_recruit_cost`, `band_refill_cost`, `band_grow_cost` |

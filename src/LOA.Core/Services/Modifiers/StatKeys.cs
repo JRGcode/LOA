@@ -81,6 +81,15 @@ namespace LOA.Services.Modifiers
         /// <summary>Party speed while at sea. Percent; read by LoaPartySpeedModel.</summary>
         public const string SeaSpeed = "sea_speed";
 
+        /// <summary>Damage the player's troops (not heroes) deal in naval battles. Percent; read by LoaAgentDamageModel.</summary>
+        public const string NavalTroopDamage = "naval_troop_damage";
+
+        /// <summary>Damage the player's troops (not heroes) take in naval battles. Percent (-0.10 = 10% less); read by LoaAgentDamageModel.</summary>
+        public const string NavalTroopDamageTaken = "naval_troop_damage_taken";
+
+        /// <summary>Damage the player's ships take, from rams and from hours on the open sea. Percent (-0.10 = 10% less); read by LoaCampaignShipDamageModel.</summary>
+        public const string ShipDamageTaken = "ship_damage_taken";
+
         /// <summary>The party's share of gold plundered from beaten parties. Percent; read by LoaBattleRewardModel.</summary>
         public const string BattleGold = "battle_gold";
 
@@ -444,6 +453,9 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.BattleDeaths, null),
             new StatDefinition(StatKeys.MapSight, null),
             new StatDefinition(StatKeys.SeaSpeed, null),
+            new StatDefinition(StatKeys.NavalTroopDamage, null),
+            new StatDefinition(StatKeys.NavalTroopDamageTaken, null),
+            new StatDefinition(StatKeys.ShipDamageTaken, null),
             new StatDefinition(StatKeys.BattleGold, null),
             new StatDefinition(StatKeys.BattleLoot, null),
             new StatDefinition(StatKeys.ContractGold, null),

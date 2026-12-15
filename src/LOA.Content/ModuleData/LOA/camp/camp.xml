@@ -552,6 +552,18 @@
     <Modifier stat="party_hero_skill_bow" min="0.02" max="0.20" />
     <Modifier stat="troop_damage_archers" min="0.02" max="0.10" />
   </Officer>
+  <Officer id="loa:marine_captain" upgrade="loa:barracks_tents" tier="2" order="180" skill="Boatswain" second_skill="OneHanded" traits="Valor" art="LOA/LoaArt/officer/marine_captain"
+           name="{=loa_officer_marine_captain_name}Marine captain"
+           description="{=loa_officer_marine_captain_text}Drills the company to fight on a pitching deck, with grapnels, boarding planks and a shield wall that holds on wet planks: the men hit harder and take less when the battle is at sea. Needs War Sails.">
+    <Modifier stat="naval_troop_damage" min="0.02" max="0.15" />
+    <Modifier stat="naval_troop_damage_taken" min="-0.02" max="-0.15" />
+  </Officer>
+  <Officer id="loa:sailing_master" upgrade="loa:quartermasters_wagons" tier="2" order="190" skill="Shipmaster" second_skill="Mariner" traits="Calculating" art="LOA/LoaArt/officer/sailing_master"
+           name="{=loa_officer_sailing_master_name}Sailing master"
+           description="{=loa_officer_sailing_master_text}Trims the sails, watches the hull and has the carpenters patch every leak: the ships sail faster and take less damage from rams and the open sea. Needs War Sails.">
+    <Modifier stat="sea_speed" min="0.01" max="0.10" />
+    <Modifier stat="ship_damage_taken" min="-0.02" max="-0.20" />
+  </Officer>
   <!-- First names by culture (notes batch after C25): a company with no name yet takes "The {first} {second}"
        from its leader's culture, or from "any" if the culture has none. A purpose's themed name replaces it later
        unless the player names the company. -->

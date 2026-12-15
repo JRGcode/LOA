@@ -116,6 +116,21 @@ namespace LOA.Integration.Models
                     }
                 }
 
+                if (MobileParty.MainParty?.MapEvent?.IsNavalMapEvent == true)
+                {
+                    if (!attackInformation.IsAttackerAgentMount
+                        && PlayerTroop(attackInformation.AttackerAgentCharacter, attackInformation.AttackerAgentOrigin, player) != null)
+                    {
+                        damage = LoaServices.Modifiers.Calculate(StatKeys.NavalTroopDamage).ApplyTo(damage);
+                    }
+
+                    if (!attackInformation.IsVictimAgentMount
+                        && PlayerTroop(attackInformation.VictimAgentCharacter, attackInformation.VictimAgentOrigin, player) != null)
+                    {
+                        damage = LoaServices.Modifiers.Calculate(StatKeys.NavalTroopDamageTaken).ApplyTo(damage);
+                    }
+                }
+
                 if (!attackInformation.IsVictimAgentMount
                     && PlayerTroop(attackInformation.VictimAgentCharacter, attackInformation.VictimAgentOrigin, player) is { } victim)
                 {

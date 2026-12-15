@@ -180,6 +180,7 @@ namespace LOA
             starter.AddModel<CharacterStatsModel>(new LoaCharacterStatsModel());
             starter.AddModel<GenericXpModel>(new LoaGenericXpModel());
             starter.AddModel<PersuasionModel>(new LoaPersuasionModel());
+            starter.AddModel<CampaignShipDamageModel>(new LoaCampaignShipDamageModel());
             starter.AddModel<DiplomacyModel>(new LoaDiplomacyModel());
             // Batch 4: mercenary offers wait for 50 contracts or 10,000 Prestige.
             starter.AddModel<ClanTierModel>(new LoaClanTierModel());
