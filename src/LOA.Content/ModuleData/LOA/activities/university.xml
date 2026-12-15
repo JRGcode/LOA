@@ -12,7 +12,7 @@
   the skills add_activity_skill_xp trains at the end.
 -->
 <Activities>
-  <Activity id="loa:university" art="LOA/LoaArt/event/scene/guild_hall" cost="25000" cooldownDays="60" travelDays="10" siteDays="25"
+  <Activity id="loa:university" art="LOA/LoaArt/event/scene/study" cost="25000" cooldownDays="60" travelDays="10" siteDays="25"
             startEvent="loa:university_course" category="loa:university" minChance="0" maxChance="100" minHours="12" maxHours="24"
             venue="capital" arrive="settlement" result="meter"
             choosingName="{=loa_university_choosing_name}Enrolling"

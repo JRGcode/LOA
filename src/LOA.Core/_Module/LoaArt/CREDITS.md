@@ -13,12 +13,16 @@ If one of these is yours and you want the credit changed or the picture removed,
 | edmur | Custom adventurer start portrait | `start/custom.png` |
 | elfamosoalek | Shared tavern scene | `event/scene/tavern.png` |
 | jessento | Steppe lesson | `event/terrain_steppe.png` |
+| killerwenzheng7788 | The university activity | `event/scene/study.png` |
+| rickard767 | Still Water | `event/still_water.png` |
 | mikeumm | Shared sea scene | `event/scene/at_sea.png` |
 | mikeumm | Snow lesson | `event/terrain_snow.png` |
 | opskoo | After a lost battle | `event/hard_lesson.png` |
 | rando-ks | Remembrance: the empty road | `event/death_the_empty_road.png` |
 | rustyducktape | Forest lesson after a victory | `event/terrain_forest.png` |
 | Smart_Impression_680 | Empire town dilemmas | `event/town_empire.png` |
+| serdontos97 | Vlandian town dilemmas (the lists) | `event/town_vlandia.png` |
+| serdontos97 | Shared village scene | `event/scene/village.png` |
 | stormruler387 | Open ground lesson | `event/terrain_plains.png` |
 | thatphotomodeguy | Swords for Hire, on the road | `event/road_band_offer.png` |
 | thatphotomodeguy | Taken in the Night | `event/road_kidnapping.png` |
