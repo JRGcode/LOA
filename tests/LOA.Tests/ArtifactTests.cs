@@ -1182,17 +1182,17 @@ namespace LOA.Tests
         {
             var labels = new Dictionary<string, string>
             {
-                ["sword"] = "One Handed or Two Handed with swords",
-                ["dagger"] = "One Handed with daggers",
-                ["axe"] = "One Handed or Two Handed with axes",
-                ["mace"] = "One Handed or Two Handed with maces",
+                ["sword"] = "One Handed and Two Handed skill with swords",
+                ["dagger"] = "One Handed skill with daggers",
+                ["axe"] = "One Handed and Two Handed skill with axes",
+                ["mace"] = "One Handed and Two Handed skill with maces",
                 ["polearm"] = "Polearm skill",
                 ["bow"] = "Bow skill",
                 ["crossbow"] = "Crossbow skill",
-                ["sling"] = "Throwing with slings",
-                ["javelin"] = "Throwing with javelins",
-                ["throwing_axe"] = "Throwing with axes",
-                ["throwing_knife"] = "Throwing with knives",
+                ["sling"] = "Throwing skill with slings",
+                ["javelin"] = "Throwing skill with javelins",
+                ["throwing_axe"] = "Throwing skill with axes",
+                ["throwing_knife"] = "Throwing skill with knives",
             };
             foreach (var family in ArtifactWeapons.Families)
             {
@@ -1240,6 +1240,25 @@ namespace LOA.Tests
             Assert.Equal(expected, bonuses[1].Value);
             // Other stats keep their fractions: 2 x 1.45 = 2.9.
             Assert.Equal(2f * (1f + 0.15f * improvements), bonuses[2].Value, 3);
+        }
+    }
+}
+
+namespace LOA.Tests
+{
+    public sealed class WeaponSkillBonusTests
+    {
+        [Fact]
+        public void WeaponSkillBonusesStayWholeWhenImproved()
+        {
+            var sword = new LOA.Systems.Artifacts.ArtifactInstance("artifact_1", "a:sword", LOA.Services.Content.ArtifactRarity.Masterwork, "a:sword", "weapon") { Improvements = 3 };
+            sword.Bonuses.Add(new LOA.Services.Content.CampModifier("artifact_sword_skill", 7f, LOA.Services.Modifiers.ModifierKind.Flat));
+            sword.Bonuses.Add(new LOA.Services.Content.CampModifier("artifact_sword_damage", 0.1f, LOA.Services.Modifiers.ModifierKind.Percent));
+
+            var bonuses = LOA.Systems.Artifacts.ArtifactService.BonusesOf(sword);
+
+            Assert.Equal(10f, bonuses[0].Value); // 7 x 1.45 = 10.15
+            Assert.Equal(0.145f, bonuses[1].Value, 3);
         }
     }
 }

@@ -49,7 +49,8 @@ namespace LOA.Services.Modifiers
         public const string RosterCapacity = "roster_capacity";
 
         /// <summary>Stats that count whole things (bands, men), so their flat bonuses are always whole numbers.</summary>
-        public static bool IsWholeNumber(string stat) => stat == RosterCapacity || stat == BandUnitCap;
+        public static bool IsWholeNumber(string stat) => stat == RosterCapacity || stat == BandUnitCap
+            || (stat.StartsWith("artifact_", System.StringComparison.Ordinal) && stat.EndsWith("_skill", System.StringComparison.Ordinal));
 
         /// <summary>How many times its base size a band can grow to, on top of the base 2. Flat; read by BandService.</summary>
         public const string BandUnitCap = "band_unit_cap";
