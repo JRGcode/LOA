@@ -76,6 +76,9 @@ namespace LOA.Tests
         public string? PirateNear(string townId, IReadOnlyCollection<string> excluded) =>
             NavalContractsAvailable ? Pirates.FirstOrDefault(p => !excluded.Contains(p)) : null;
         public bool CanHuntPirate(string partyId) => NavalContractsAvailable && Pirates.Contains(partyId);
+        public List<string> BountyParties { get; } = new List<string>();
+        public string? BountyPartyNear(string townId, int tier, IReadOnlyCollection<string> excluded) => BountyParties.FirstOrDefault(p => !excluded.Contains(p));
+        public bool CanHuntParty(string partyId) => BountyParties.Contains(partyId);
         public IReadOnlyList<(string Keep, string Prisoner)> CaptivesNear(string originId) => Captives;
         public bool CaptiveHeld(string keepId, string prisonerId) => Captives.Contains((keepId, prisonerId));
 
@@ -1023,7 +1026,7 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void ATownBoardHoldsUpToThreeOffers()
+        public void ATownBoardNeverHoldsMoreThanTwoOffersOfOneType()
         {
             Use(Always);
             Towns(1);
@@ -1033,7 +1036,53 @@ namespace LOA.Tests
                 Service().PostDaily();
             }
 
-            Assert.Equal(ContractService.MaxOffersPerTown, _state.OffersIn("town_0").Count);
+            Assert.Equal(ContractService.MaxSameTypePerTown, _state.OffersIn("town_0").Count);
+            Assert.Equal(2, ContractService.MaxSameTypePerTown);
+        }
+
+        [Fact]
+        public void ATownBoardNeverHoldsMoreThanThreeOffersOfOneLevel()
+        {
+            Use(Always);
+            Towns(1);
+            Service().PostDaily();
+            var first = _state.OffersIn("town_0")[0];
+            _state.RemoveOffer(first.Id);
+            for (var i = 0; i < ContractService.MaxSameLevelPerTown; i++)
+            {
+                _state.AddOffer(new ContractOffer("loa_offer_lvl" + i, "town_0", first.TemplateId, 1, first.GiverId, first.TargetId, first.Parties, first.CreatedDay));
+            }
+
+            for (var day = 0; day < 10; day++)
+            {
+                Service().PostDaily();
+            }
+
+            Assert.Equal(3, ContractService.MaxSameLevelPerTown);
+            Assert.Equal(ContractService.MaxSameLevelPerTown, _state.OffersIn("town_0").Count(o => o.Tier == 1));
+        }
+
+        [Fact]
+        public void ATownBoardHoldsUpToFiveOffers()
+        {
+            Use(Always);
+            Towns(1);
+            Assert.Equal(5, ContractService.MaxOffersPerTown);
+
+            // A full board of five (filled directly, as the content here has one type) takes no more offers, even forced.
+            Service().PostDaily();
+            var first = _state.OffersIn("town_0")[0];
+            for (var i = 0; _state.OffersIn("town_0").Count < ContractService.MaxOffersPerTown; i++)
+            {
+                _state.AddOffer(new ContractOffer("loa_offer_fill" + i, "town_0", first.TemplateId, first.Tier, first.GiverId, first.TargetId, first.Parties, first.CreatedDay));
+            }
+
+            for (var day = 0; day < 10; day++)
+            {
+                Service().PostDaily();
+            }
+
+            Assert.Equal(5, _state.OffersIn("town_0").Count);
         }
 
         [Fact]
@@ -1494,10 +1543,18 @@ namespace LOA.Tests
         {
             Use();
             _prestige.Load(5000f);
-            for (var i = 0; i < ContractService.MaxOffersPerTown; i++)
+            for (var i = 0; i < ContractService.MaxSameTypePerTown; i++)
             {
                 Assert.NotNull(Service().AskHarderWork("town_a", out _));
                 _state.LastHarderDay = null; // past the cooldown, without the offers lapsing
+            }
+
+            // The test content has one contract type, so fill the rest of the board directly.
+            while (_state.OffersIn("town_a").Count < ContractService.MaxOffersPerTown)
+            {
+                var first = _state.OffersIn("town_a")[0];
+                _state.AddOffer(new ContractOffer("loa_offer_fill" + _state.OffersIn("town_a").Count, "town_a", first.TemplateId, first.Tier,
+                    first.GiverId, first.TargetId, first.Parties, first.CreatedDay));
             }
 
             Assert.Null(Service().AskHarderWork("town_a", out var block));
@@ -1507,11 +1564,11 @@ namespace LOA.Tests
         [Fact]
         public void HarderWorkCostsThreeTimesAndRestsFifteenDaysAcrossTheMap()
         {
-            // Batch 3: 120 Prestige a level, then 15 days before the player can call on their name in any town.
+            // Batch 3, doubled: 240 Prestige a level, then 15 days before the player can call on their name in any town.
             Use();
             _world.Notables["town_b"] = new List<string> { "notable_b" };
             _prestige.Load(5000f);
-            Assert.Equal(120, ContractService.HarderWorkPrestigePerLevel);
+            Assert.Equal(240, ContractService.HarderWorkPrestigePerLevel);
             Assert.NotNull(Service().AskHarderWork("town_a", out _));
 
             _clock.Now += ContractService.HarderWorkCooldownDays - 1;
@@ -1715,7 +1772,11 @@ namespace LOA.Tests
 
             Assert.True(result.Ok, result.Error);
             var contract = result.Contract!;
-            Assert.Equal(2, contract.PartyIds.Count);
+            // Two parties' worth of men come as one group, so the player can't take them one at a time.
+            Assert.Single(contract.PartyIds);
+            Assert.Equal(1, contract.Parties);
+            var group = Assert.Single(_parties.Created);
+            Assert.Equal(Spawner().PreviewSize("a:raiders", 1) * 2, group.Troops.Sum(t => t.Value));
             Assert.All(_registry.OwnedBy(contract.SpawnOwner), r => Assert.Equal(_clock.Now + 10 + ContractService.PartyExtraDays, r.ExpiresDay, 3));
             Assert.All(_parties.Created, o => Assert.True(o.Position.DistanceTo(_world.Positions[offer.TargetId]) < 10));
             Assert.Equal(_clock.Now + 10, contract.DueDay);
@@ -1764,10 +1825,6 @@ namespace LOA.Tests
             // A bonus that ends after accepting doesn't change the pay.
             _modifiers.RemoveSource("test:prestige");
 
-            Beat(contract.PartyIds[0]);
-            Assert.Contains($"progress:{contract.Id}:1", _journal.Calls);
-            Assert.Empty(_ends);
-
             // Past the first quarter of the 10 days, so a plain success: the quoted pay.
             _clock.Now += 6;
             Beat(contract.PartyIds[0]);
@@ -1787,7 +1844,6 @@ namespace LOA.Tests
         {
             Use();
             var contract = StartOk();
-            Beat(contract.PartyIds[0]);
             _clock.Now += 2.5;
             Beat(contract.PartyIds[0]);
 
@@ -1839,7 +1895,6 @@ namespace LOA.Tests
         {
             Use();
             var contract = StartOk();
-            Beat(contract.PartyIds[0]);
 
             _clock.Now += 9.9;
             Service().DailyTick();
@@ -1983,7 +2038,6 @@ namespace LOA.Tests
             Use();
             Post();
             var contract = StartOk(1);
-            Beat(contract.PartyIds[0]);
 
             var lines = _state.Save();
             var loaded = new ContractState();
@@ -2051,7 +2105,7 @@ namespace LOA.Tests
         {
             var store = new PrestigeStore();
             store.Load(-5);
-            Assert.Equal(0, store.Whole);
+            Assert.Equal(-5, store.Whole); // a debt is kept
             store.Load(float.NaN);
             Assert.Equal(0, store.Whole);
             store.Load(12.5f);
@@ -2071,7 +2125,9 @@ namespace LOA.Tests
             Assert.True(kit.Effect("<Effect type=\"add_prestige\" value=\"30\"/>")!.Apply(context).Applied);
             Assert.True(kit.Check("<Condition type=\"prestige_at_least\" value=\"30\"/>", context).Passed);
             kit.Effect("<Effect type=\"add_prestige\" value=\"-100\"/>")!.Apply(context);
-            Assert.Equal(0, context.Prestige.Whole);
+            Assert.Equal(-70, context.Prestige.Whole); // a loss can take Prestige below zero
+            Assert.False(kit.Check("<Condition type=\"prestige_at_least\" value=\"0\"/>", context).Passed);
+            Assert.False(context.Prestige.TrySpend(10));
             Assert.Null(kit.Effect("<Effect type=\"add_prestige\" value=\"0\"/>"));
             Assert.False(kit.Effect("<Effect type=\"add_prestige\" value=\"5\"/>")!.Apply(kit.Context()).Applied);
         }

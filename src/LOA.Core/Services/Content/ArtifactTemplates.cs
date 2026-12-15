@@ -123,10 +123,10 @@ namespace LOA.Services.Content
         {
             switch (rarity)
             {
-                case ArtifactRarity.Masterwork: return 40;
-                case ArtifactRarity.Famed: return 80;
-                case ArtifactRarity.Illustrious: return 150;
-                default: return 20;
+                case ArtifactRarity.Masterwork: return 80;
+                case ArtifactRarity.Famed: return 160;
+                case ArtifactRarity.Illustrious: return 300;
+                default: return 40;
             }
         }
 

@@ -45,7 +45,7 @@ namespace LOA.Systems.Contracts
         public static TextObject TargetName(ContractTemplate? template, string targetId) =>
             template?.Target == ContractTarget.Lord ? HeroName(targetId)
             : template?.Target == ContractTarget.Faction ? CampaignContracts.FactionName(targetId) ?? new TextObject("{=loa_contract_some_kingdom}an enemy kingdom")
-            : template?.Target == ContractTarget.PirateParty ? CampaignContracts.FindFieldParty(targetId)?.Name ?? new TextObject("{=loa_pirate_crew}the pirate crew")
+            : template?.Target == ContractTarget.PirateParty ? CampaignContracts.FindFieldParty(targetId)?.Name ?? new TextObject(template.Type == ContractType.PartyBounty ? "{=loa_bounty_outlaws}the outlaws" : "{=loa_pirate_crew}the pirate crew")
             : template?.Type == ContractType.Hideout ? HideoutPlace(targetId)
             : SettlementName(targetId);
 
@@ -136,6 +136,9 @@ namespace LOA.Systems.Contracts
             : template?.Type == ContractType.VillageRescue
                 ? new TextObject("{=loa_contract_task_hostage}Speak to the villagers at {VILLAGE}, then enter the villa from the village menu. Free the hostage and reach the exit.")
                     .SetTextVariable("VILLAGE", SettlementName(contract.TargetId))
+            : template?.Type == ContractType.PartyBounty
+                ? new TextObject("{=loa_contract_task_bounty}Find and defeat {OUTLAWS}. Follow the tracked party on the campaign map; it keeps moving.")
+                    .SetTextVariable("OUTLAWS", TargetName(template, contract.TargetId))
             : template?.Type == ContractType.PirateBounty
                 ? new TextObject("{=loa_contract_task_pirate}Find and defeat {PIRATES}. Follow the tracked fleet on the campaign map.")
                     .SetTextVariable("PIRATES", TargetName(template, contract.TargetId))
@@ -330,6 +333,7 @@ namespace LOA.Systems.Contracts
                 case ContractType.PrisonBreak: return new TextObject("{=loa_contract_type_breakout}Prison break");
                 case ContractType.VillageRescue: return new TextObject("{=loa_contract_type_hostage}Hostage rescue");
                 case ContractType.PirateBounty: return new TextObject("{=loa_contract_type_pirate}Pirate bounty");
+                case ContractType.PartyBounty: return new TextObject("{=loa_contract_type_bounty}Bounty");
                 case ContractType.Deliver: return new TextObject("{=loa_contract_type_deliver}Delivery");
                 case ContractType.Escort: return new TextObject("{=loa_contract_type_escort}Caravan escort");
                 case ContractType.Missive: return new TextObject("{=loa_contract_type_missive}Missive");

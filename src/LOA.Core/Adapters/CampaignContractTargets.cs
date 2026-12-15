@@ -52,6 +52,36 @@ namespace LOA.Adapters
 
         public bool CanHuntPirate(string partyId) => WarSails.Active && MobileParty.All.Any(p => p.StringId == partyId && IsPirate(p));
 
+        // A bounty names a party that is already on the map: a bandit or deserter party out on the road, not one holed up in
+        // a hideout or at sea. The party has to be big enough for the contract's tier and not far larger than the player's own,
+        // and deserters come first because the game spawns many of them and their men are a mix of cultures and tiers.
+        private const float BountyRange = 100f;
+
+        public string? BountyPartyNear(string townId, int tier, IReadOnlyCollection<string> excluded)
+        {
+            var town = FindSettlement(townId);
+            if (town == null)
+            {
+                return null;
+            }
+
+            var origin = ToPoint(town.GatePosition);
+            var smallest = 5 * Math.Max(1, tier);
+            var largest = Math.Max(30, (MobileParty.MainParty?.MemberRoster?.TotalManCount ?? 0) * 2);
+            return MobileParty.All.Where(IsBountyParty)
+                .Where(p => p.MapEvent == null && !excluded.Contains(p.StringId)
+                    && p.MemberRoster.TotalManCount >= smallest && p.MemberRoster.TotalManCount <= largest)
+                .Select(p => (Party: p, Distance: ToPoint(p.Position).DistanceTo(origin)))
+                .Where(p => p.Distance <= BountyRange)
+                .OrderBy(p => p.Party.ActualClan?.StringId == "deserters" ? 0 : 1)
+                .ThenBy(p => p.Distance).ThenBy(p => p.Party.StringId, StringComparer.Ordinal).FirstOrDefault().Party?.StringId;
+        }
+
+        public bool CanHuntParty(string partyId) => MobileParty.All.Any(p => p.StringId == partyId && IsBountyParty(p));
+
+        private static bool IsBountyParty(MobileParty p) => p.IsActive && p.IsBandit && !p.IsBanditBossParty
+            && p.Ships.Count == 0 && p.CurrentSettlement == null && p.MemberRoster.TotalManCount > 0;
+
         internal static MobileParty? FindFieldParty(string id) => MobileParty.All.FirstOrDefault(p => p.StringId == id);
 
         private static bool IsPirate(MobileParty p) => p.IsActive && p.IsBandit && p.Ships.Count > 0;

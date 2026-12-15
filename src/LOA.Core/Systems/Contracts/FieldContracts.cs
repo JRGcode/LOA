@@ -10,16 +10,18 @@ namespace LOA.Systems.Contracts
         private IContractFieldTargets? FieldWorld => _world as IContractFieldTargets;
 
         private static bool IsFieldWork(ContractType type) =>
-            type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty;
+            type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.PartyBounty;
+
+        private static bool IsBounty(ContractType? type) => type == ContractType.PirateBounty || type == ContractType.PartyBounty;
 
         public bool NeedsBoat(ContractTemplate template) =>
             template.Type == ContractType.PirateBounty && FieldWorld?.HasBoat != true;
 
-        private string? PickPirate(string townId)
+        private string? PickPirate(string townId, ContractType type = ContractType.PirateBounty, int tier = 1)
         {
-            var excluded = _state.Active.Where(c => Template(c.TemplateId)?.Type == ContractType.PirateBounty).Select(c => c.TargetId)
-                .Concat(_state.Offers.Where(o => Template(o.TemplateId)?.Type == ContractType.PirateBounty).Select(o => o.TargetId)).ToList();
-            return FieldWorld?.PirateNear(townId, excluded);
+            var excluded = _state.Active.Where(c => IsBounty(Template(c.TemplateId)?.Type)).Select(c => c.TargetId)
+                .Concat(_state.Offers.Where(o => IsBounty(Template(o.TemplateId)?.Type)).Select(o => o.TargetId)).ToList();
+            return type == ContractType.PartyBounty ? FieldWorld?.BountyPartyNear(townId, tier, excluded) : FieldWorld?.PirateNear(townId, excluded);
         }
 
         private string? PickBreakoutKeep(string townId, int tier)
@@ -66,6 +68,8 @@ namespace LOA.Systems.Contracts
                     return FieldWorld?.VillaTutorialAvailable == true && _state.Active.All(c => c.FieldObjective != target) ? target : null;
                 case ContractType.PirateBounty:
                     return FieldWorld?.CanHuntPirate(target) == true && _state.Active.All(c => c.TargetId != target) ? target : null;
+                case ContractType.PartyBounty:
+                    return FieldWorld?.CanHuntParty(target) == true && _state.Active.All(c => c.TargetId != target) ? target : null;
                 default:
                     return null;
             }
@@ -76,6 +80,7 @@ namespace LOA.Systems.Contracts
             ContractType.PrisonBreak => contract.FieldObjective != null && FieldWorld?.CaptiveHeld(contract.TargetId, contract.FieldObjective) == true,
             ContractType.VillageRescue => FieldWorld?.VillaTutorialAvailable == true,
             ContractType.PirateBounty => FieldWorld?.CanHuntPirate(contract.TargetId) == true,
+            ContractType.PartyBounty => FieldWorld?.CanHuntParty(contract.TargetId) == true,
             _ => true,
         };
 
@@ -119,11 +124,10 @@ namespace LOA.Systems.Contracts
 
         public void OnPirateDefeated(string partyId)
         {
-            var contract = _state.Active.FirstOrDefault(c => c.TargetId == partyId
-                && Template(c.TemplateId)?.Type == ContractType.PirateBounty);
+            var contract = _state.Active.FirstOrDefault(c => c.TargetId == partyId && IsBounty(Template(c.TemplateId)?.Type));
             if (contract != null)
             {
-                FinishFieldObjective(contract, "defeated the pirate crew");
+                FinishFieldObjective(contract, Template(contract.TemplateId)?.Type == ContractType.PartyBounty ? "defeated the outlaw party" : "defeated the pirate crew");
             }
         }
 

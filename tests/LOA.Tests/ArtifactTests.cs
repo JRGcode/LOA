@@ -566,7 +566,7 @@ namespace LOA.Tests
             var service = Service();
             var helm = Grant(service, "a:helm_common");
             var first = helm.Bonuses[0].Value;
-            Assert.Equal(20, ArtifactService.ImproveCost(helm));
+            Assert.Equal(40, ArtifactService.ImproveCost(helm));
 
             _artifactWorld.Town = false;
             _prestige.Load(1000f);
@@ -579,20 +579,20 @@ namespace LOA.Tests
             _prestige.Load(1000f);
             var done = service.Improve(helm.Id);
             Assert.True(done.Ok);
-            Assert.Equal(20, done.Gold);
-            Assert.Equal(980f, _prestige.Amount, 3);
+            Assert.Equal(40, done.Gold);
+            Assert.Equal(960f, _prestige.Amount, 3);
             Assert.Equal(1, helm.Improvements);
             Assert.DoesNotContain(helm.History, h => h.Kind == ArtifactEvents.Improved);
             Assert.Equal(first * 1.15f, ArtifactService.BonusesOf(helm)[0].Value, 4);
             Assert.Equal(first, helm.Bonuses[0].Value, 4);
-            Assert.Equal(40, ArtifactService.ImproveCost(helm));
+            Assert.Equal(80, ArtifactService.ImproveCost(helm));
 
             Assert.True(service.Improve(helm.Id).Ok);
             Assert.True(service.Improve(helm.Id).Ok);
             Assert.Equal(ArtifactService.MaxImprovements, helm.Improvements);
             Assert.Equal(0, ArtifactService.ImproveCost(helm));
             Assert.Equal(ArtifactFailure.FullyImproved, service.Improve(helm.Id).Failure);
-            Assert.Equal(1000f - 20f - 40f - 60f, _prestige.Amount, 3);
+            Assert.Equal(1000f - 40f - 80f - 120f, _prestige.Amount, 3);
         }
 
         [Fact]

@@ -107,7 +107,7 @@
         <Effect type="add_trait_xp" trait="honor" value="30" />
       </Effects>
       <OnFailure>
-        <Effect type="add_prestige" value="-3" />
+        <Effect type="add_prestige" value="-6" />
       </OnFailure>
     </Option>
     <Option id="second" text="{=loa_age_two_appointments_second}Keep the old appointment and pay to replace your evening at camp."
@@ -288,7 +288,7 @@
         <Effect type="add_prestige" value="4" />
       </Effects>
       <OnFailure>
-        <Effect type="add_prestige" value="-2" />
+        <Effect type="add_prestige" value="-4" />
       </OnFailure>
     </Option>
     <Option id="second" text="{=loa_age_the_nearest_gate_second}Send the captain to a carter who still travels there."

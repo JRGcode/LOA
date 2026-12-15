@@ -402,7 +402,7 @@
       </Effects>
       <OnFailure>
         <Effect type="add_activity_progress" value="-8" />
-        <Effect type="add_prestige" value="-3" />
+        <Effect type="add_prestige" value="-6" />
       </OnFailure>
     </Option>
     <Option id="son" text="{=loa_hunt_watchers_son}Let the boy carry a spear beside you." trait="generosity" traitXp="20">

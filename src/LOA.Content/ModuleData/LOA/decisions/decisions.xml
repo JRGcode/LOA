@@ -21,12 +21,12 @@
     </ShowIf>
     <ValidIf>
       <Condition type="clan_tier_at_least" value="3" />
-      <Condition type="prestige_at_least" value="300" />
+      <Condition type="prestige_at_least" value="600" />
       <Condition type="gold_at_least" value="6500" />
     </ValidIf>
     <Effects>
       <Effect type="add_gold" value="-6500" />
-      <Effect type="add_prestige" value="-300" />
+      <Effect type="add_prestige" value="-600" />
       <Effect type="unlock_band" band="loa:sword_sisters" />
       <Effect type="unlock_band" band="loa:veteran_sword_sisters" />
     </Effects>
@@ -44,12 +44,12 @@
     </ShowIf>
     <ValidIf>
       <Condition type="clan_tier_at_least" value="4" />
-      <Condition type="prestige_at_least" value="900" />
+      <Condition type="prestige_at_least" value="1800" />
       <Condition type="gold_at_least" value="12000" />
     </ValidIf>
     <Effects>
       <Effect type="add_gold" value="-12000" />
-      <Effect type="add_prestige" value="-900" />
+      <Effect type="add_prestige" value="-1800" />
       <Effect type="unlock_band" band="loa:mounted_sword_sisters" />
       <Effect type="unlock_band" band="loa:foot_sword_sisters" />
     </Effects>
@@ -131,13 +131,13 @@
       <Condition type="can_found_realm" />
       <Condition type="fiefs_at_least" value="1" />
       <Condition type="clan_tier_at_least" value="3" />
-      <Condition type="prestige_at_least" value="400" />
+      <Condition type="prestige_at_least" value="800" />
       <Condition type="gold_at_least" value="15000" />
     </ValidIf>
     <Effects>
       <Effect type="found_realm" />
       <Effect type="add_gold" value="-15000" />
-      <Effect type="add_prestige" value="-400" />
+      <Effect type="add_prestige" value="-800" />
     </Effects>
   </Decision>
 

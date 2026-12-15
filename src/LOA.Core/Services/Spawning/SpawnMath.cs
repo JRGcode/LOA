@@ -11,6 +11,24 @@ namespace LOA.Services.Spawning
         /// <summary>Each owner tier above 1 adds this share of the base size.</summary>
         public const float TierStep = 0.25f;
 
+        /// <summary>The player's Prestige for each troop tier their renown adds to contract enemies.</summary>
+        public const int PrestigePerTier = 500;
+
+        /// <summary>The player levels for each troop tier their level adds to contract enemies.</summary>
+        public const int LevelsPerTier = 10;
+
+        /// <summary>The most troop tiers Prestige and level add together.</summary>
+        public const int MaxTierBonus = 3;
+
+        /// <summary>
+        /// How many troop tiers above the contract's own its enemies are trained: one for every
+        /// <see cref="PrestigePerTier"/> Prestige and one for every <see cref="LevelsPerTier"/> levels the player has
+        /// gained after level 1, up to <see cref="MaxTierBonus"/> together. Bandits get stronger as the player's name
+        /// and level grow, not only as their party does.
+        /// </summary>
+        public static int TierBonus(int prestige, int playerLevel) =>
+            Math.Max(0, Math.Min(MaxTierBonus, Math.Max(0, prestige) / PrestigePerTier + Math.Max(0, playerLevel - 1) / LevelsPerTier));
+
         /// <summary>
         /// Men in the party: the player's party size x strength, raised by the tier, kept between min and max.
         /// Design: "strength scales with the player's party strength x contract tier, between a min and a max".

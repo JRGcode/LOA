@@ -240,6 +240,25 @@ namespace LOA.Tests
             Assert.True(_world.Gold > 0);
         }
 
+        [Fact]
+        public void APartyBountyNamesAPartyAlreadyOnTheMapAndPaysWhenItIsDefeated()
+        {
+            _world.Lords["town_a"] = "lord_1";
+            Assert.False(_contracts.StartDirect("loa:party_bounty", 1, "town_a").Ok);
+
+            _world.BountyParties.Add("deserters_1");
+            var result = _contracts.StartDirect("loa:party_bounty", 1, "town_a");
+            Assert.True(result.Ok, result.Error);
+            Assert.Equal("deserters_1", result.Contract!.TargetId);
+            Assert.Empty(result.Contract.PartyIds); // nothing is spawned: the party was already on the map
+
+            _contracts.OnPirateDefeated("someone_else");
+            Assert.Single(_state.Active);
+            _contracts.OnPirateDefeated("deserters_1");
+            Assert.Empty(_state.Active);
+            Assert.True(_world.Gold > 0);
+        }
+
         [Theory]
         [InlineData(true)]
         [InlineData(false)]

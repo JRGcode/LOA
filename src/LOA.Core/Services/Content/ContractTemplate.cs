@@ -51,6 +51,12 @@ namespace LOA.Services.Content
         VillageRescue,
         PirateBounty,
 
+        /// <summary>
+        /// A bounty on a bandit or deserter party that is already on the map near the town, found and defeated in the field.
+        /// No party is spawned. Content writes party_bounty.
+        /// </summary>
+        PartyBounty,
+
         /// <summary>Win the tournament running in the giver's town or one nearby. Content writes win_tournament.</summary>
         Tournament,
 
@@ -312,14 +318,14 @@ namespace LOA.Services.Content
         public static bool IsSingleJob(ContractType type) =>
             type == ContractType.Escort || type == ContractType.Missive || type == ContractType.Hideout
             || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour || type == ContractType.DefendRaid
-            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.Tournament
+            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.PartyBounty || type == ContractType.Tournament
             || type == ContractType.BoardGame || type == ContractType.TakeAlley || type == ContractType.Smith;
 
         /// <summary>True for types that take no spawn: their foes are the game's own, or there are none.</summary>
         public static bool TakesNoSpawn(ContractType type) =>
             type == ContractType.Deliver || type == ContractType.Missive || type == ContractType.Hideout
             || type == ContractType.War || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour
-            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.Tournament
+            || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.PartyBounty || type == ContractType.Tournament
             || type == ContractType.BoardGame || type == ContractType.TakeAlley || type == ContractType.Smith;
 
         /// <summary>A transport's trade goods, without the "item:" prefix. One is picked and put in the player's inventory.</summary>

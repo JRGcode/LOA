@@ -78,7 +78,7 @@
       <Objective type="talk_to" scope="jarl" event="loa:varek_jarl_audience"
                  text="{=loa_varek_jarl_audience_objective}Speak to {JARL}" />
       <Branch option="duel" result="failure" next="wolf_trail">
-        <Effect type="add_prestige" value="-5" />
+        <Effect type="add_prestige" value="-10" />
       </Branch>
       <OnSuccess next="wolf_trail" />
       <OnExpire next="wolf_trail">
@@ -141,7 +141,7 @@
       </OnSuccess>
       <OnExpire next="claim_forgotten" />
       <OnFail next="march_on_tyal">
-        <Effect type="add_prestige" value="-5" />
+        <Effect type="add_prestige" value="-10" />
       </OnFail>
     </Stage>
 
@@ -181,7 +181,7 @@
            text="{=loa_varek_claim_sold_text}The merchants of Varcheg paid in full. Varek's company has never been so rich, and Tyal has never been so far away.">
       <OnStart>
         <Effect type="add_gold" value="5000" />
-        <Effect type="add_prestige" value="-10" />
+        <Effect type="add_prestige" value="-20" />
         <Effect type="set_flag" flag="loa:varek_claim_sold" />
         <Effect type="clear_flag" flag="loa:varek_has_allies" />
       </OnStart>
@@ -196,7 +196,7 @@
         <Effect type="spawn_npc_adventurer" adventurer="loa:ragna_grey_pelt" settlement="tyal" />
         <Effect type="change_settlement_owner" settlement="tyal" adventurer="loa:ragna_grey_pelt" />
         <Effect type="set_npc_adventurer_hostile" adventurer="loa:ragna_grey_pelt" />
-        <Effect type="add_prestige" value="-15" />
+        <Effect type="add_prestige" value="-30" />
         <Effect type="set_flag" flag="loa:varek_claim_lost" />
         <Effect type="clear_flag" flag="loa:varek_has_allies" />
       </OnStart>

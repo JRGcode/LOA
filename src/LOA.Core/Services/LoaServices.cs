@@ -259,6 +259,7 @@ namespace LOA.Services
         public static PartySpawner Spawner => new PartySpawner(SpawnRegistry, _content?.Spawns, Parties, Random, Clock)
         {
             ContractStrength = _settings.ContractStrength,
+            PlayerPrestige = _prestige?.Whole ?? 0,
         };
 
         /// <summary>The player's Prestige. Saved by PrestigeBehavior.</summary>

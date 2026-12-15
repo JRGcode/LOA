@@ -59,7 +59,7 @@
             resultText="{=loa_execution_what_we_owe_the_living_first_result}That evening the names spoken at the hearth are those of people who still need help.">
       <Effects>
         <Effect type="shift_trait_level" trait="mercy" value="1" />
-        <Effect type="add_prestige" value="-3" />
+        <Effect type="add_prestige" value="-6" />
       </Effects>
     </Option>
     <Option id="second" text="{=loa_execution_what_we_owe_the_living_second}Tell them to remember who gave the order."
@@ -88,7 +88,7 @@
             resultText="{=loa_execution_the_witnesses_account_second_result}You take custody of the papers and tell the witness to speak freely when they are safe.">
       <Effects>
         <Effect type="shift_trait_level" trait="calculating" value="1" />
-        <Effect type="add_prestige" value="-2" />
+        <Effect type="add_prestige" value="-4" />
       </Effects>
     </Option>
   </Event>

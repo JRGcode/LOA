@@ -119,6 +119,9 @@ namespace LOA.Services.Spawning
         /// <summary>Multiplies the men in parties spawned as contract opponents. 1 leaves the templates as written.</summary>
         public float ContractStrength { get; set; } = 1f;
 
+        /// <summary>The player's Prestige. With their level it trains contract opponents a few tiers higher (<see cref="SpawnMath.TierBonus"/>).</summary>
+        public int PlayerPrestige { get; set; }
+
         public PartySpawner(SpawnRegistry registry, ContentRegistry<SpawnTemplate>? templates, IPartyWorld world, IRandom random, IGameClock clock)
         {
             _registry = registry ?? throw new ArgumentNullException(nameof(registry));
@@ -267,7 +270,7 @@ namespace LOA.Services.Spawning
                 // Contract enemies are trained a step above the contract's tier. Where a game has no such troops,
                 // a tier 1 contract still gets the template's own.
                 troops = request.ContractOpponent
-                    ? RollContractTroops(pool, size, request.Tier + (ContractStrength > 1f ? 1 : 0), factionTown)
+                    ? RollStrongestContractTroops(pool, size, request.Tier + (ContractStrength > 1f ? 1 : 0), factionTown)
                         ?? (request.Tier == 1 ? SpawnMath.RollTroops(pool, size, _random) : null)
                     : SpawnMath.RollTroops(pool, size, _random);
             }
@@ -295,6 +298,22 @@ namespace LOA.Services.Spawning
             _registry.Add(record);
             Drive(record);
             return SpawnResult.Success(record, troops.Sum(t => t.Value), warnings);
+        }
+
+        // The player's Prestige and level raise the tier the enemies are trained to. A troop tree that has no troops that
+        // high (bandits top out lower than soldiers) falls back a tier at a time to the contract's own.
+        private IReadOnlyList<KeyValuePair<string, int>>? RollStrongestContractTroops(IReadOnlyList<SpawnTroop> pool, int size, int tier, string? townId)
+        {
+            for (var wanted = tier + SpawnMath.TierBonus(PlayerPrestige, _world.PlayerLevel); wanted >= tier; wanted--)
+            {
+                var troops = RollContractTroops(pool, size, wanted, townId);
+                if (troops != null)
+                {
+                    return troops;
+                }
+            }
+
+            return null;
         }
 
         private IReadOnlyList<KeyValuePair<string, int>>? RollContractTroops(IReadOnlyList<SpawnTroop> pool, int size, int tier, string? townId)

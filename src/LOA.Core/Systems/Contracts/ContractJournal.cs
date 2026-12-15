@@ -33,7 +33,7 @@ namespace LOA.Systems.Contracts
             var quest = new LoaContractQuest(contract.Id, giver, ContractTexts.Title(template, contract), due);
             ITrackableCampaignObject? tracked = template?.Target == ContractTarget.Lord
                 ? (ITrackableCampaignObject?)CampaignContracts.FindHero(contract.TargetId)
-                : template?.Type == ContractType.PirateBounty ? (ITrackableCampaignObject?)CampaignContracts.FindFieldParty(contract.TargetId)
+                : template?.Target == ContractTarget.PirateParty ? (ITrackableCampaignObject?)CampaignContracts.FindFieldParty(contract.TargetId)
                 : CampaignContracts.FindSettlement(TrackedSettlement(contract));
             quest.Begin(ContractTexts.Description(template, contract), ContractTexts.Task(contract, template), ContractTexts.ProgressName(template),
                 template?.Type == ContractType.Smith ? 1 : contract.Parties, tracked);

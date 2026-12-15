@@ -951,7 +951,7 @@ Use the `town_night` trigger for events rolled once per night while the player's
 
 ### Stealth contracts and pirate bounties
 
-Use `village_rescue` with `<Scene event="pack:clue" />`. The clue uses `waitForSettlement="stop"` and the `learn_villa_entrance` contract action. It unlocks the installed StoryMode villa mission from the target village menu. `prison_break` selects a prisoner held in a native dungeon. `pirate_bounty` tracks a native pirate crew from a port and requires War Sails and a ship at acceptance.
+Use `village_rescue` with `<Scene event="pack:clue" />`. The clue uses `waitForSettlement="stop"` and the `learn_villa_entrance` contract action. It unlocks the installed StoryMode villa mission from the target village menu. `prison_break` selects a prisoner held in a native dungeon. `pirate_bounty` tracks a native pirate crew from a port and requires War Sails and a ship at acceptance. `party_bounty` names a bandit or deserter party that is already on the map near the town, spawns nothing, and is won by defeating that party; the board picks the nearest party big enough for the tier (5 men a tier), deserters first.
 
 On any contract tier, `artifactChance` gives the chance of an additional random artifact on success. `famedChance` and `masterworkChance` are conditional rarity weights after the first roll succeeds. The remainder is the common weight. Use `sea_travel` with `at_sea` for War Sails events rolled while under sail.
 

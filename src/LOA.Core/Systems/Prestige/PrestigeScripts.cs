@@ -4,8 +4,8 @@ using LOA.Services.Scripting;
 namespace LOA.Systems.Prestige
 {
     /// <summary>
-    /// Gives the player Prestige, raised by the prestige_gain bonus, or takes it with a negative value (never
-    /// below zero). Prestige is the player's, so there is no scope.
+    /// Gives the player Prestige, raised by the prestige_gain bonus, or takes it with a negative value (which can
+    /// take it below zero). Prestige is the player's, so there is no scope.
     /// &lt;Effect type="add_prestige" value="50"/&gt;
     /// </summary>
     [LoaEffect("add_prestige")]

@@ -38,7 +38,7 @@
     <Option id="refuse" text="{=loa_wanderer_duel_refuse}Refuse both offers."
             resultText="{=loa_wanderer_duel_refuse_result}Someone at the back asks what a captain is afraid to lose. By supper your company has heard about it.">
       <Effects>
-        <Effect type="add_prestige" value="-6" />
+        <Effect type="add_prestige" value="-12" />
         <Effect type="add_modifier" stat="party_morale" value="-5" days="4" source="{=loa_wanderer_duel_refuse_source}Passed on the challenge" />
       </Effects>
     </Option>

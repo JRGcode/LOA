@@ -569,7 +569,7 @@ namespace LOA.Tests
             Assert.Equal(gold, run.Gold);
             Assert.Empty(run.Npcs.State.Companies);
             Assert.Empty(run.Flags.Active(run.Kit.Clock.Now));
-            Assert.Equal(option == "keep" ? 5 : 20, run.Prestige.Whole);
+            Assert.Equal(option == "keep" ? -10 : 20, run.Prestige.Whole); // keeping the sword costs 30, taking Prestige below zero
             Assert.Equal(option == "keep", run.Kit.Modifiers.GetActive().Any(m => m.Stat == "party_morale"));
         }
 

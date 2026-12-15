@@ -186,7 +186,7 @@
             resultText="{=loa_road_sword_keep_result}You slide the blade into its scabbard. The merchant says he will remember what your word was worth, and he makes sure the people in the shop hear it.">
       <Effects>
         <Effect type="scripted" id="loa:road_sword_grant" />
-        <Effect type="add_prestige" value="-15" />
+        <Effect type="add_prestige" value="-30" />
         <Effect type="add_modifier" stat="party_morale" value="-6" days="5" source="{=loa_road_sword_keep_source}An angry patron" />
       </Effects>
     </Option>

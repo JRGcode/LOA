@@ -82,6 +82,9 @@ namespace LOA.Services.Spawning
         /// <summary>Everyone in the player's party, heroes and wounded included.</summary>
         int PlayerPartySize { get; }
 
+        /// <summary>The player hero's character level, 0 outside a campaign.</summary>
+        int PlayerLevel { get; }
+
         (int Ready, int TypicalTier) PlayerFightingForce { get; }
 
         string? NearestHostileTown(MapPoint point);

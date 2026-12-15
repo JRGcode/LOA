@@ -130,7 +130,7 @@ namespace LOA.Systems.Contracts
     /// <para>
     /// Offers are rare (C08), so the player has to travel to find work. Each day, towns without an offer may post
     /// one: each contract whose &lt;Post&gt; condition the town meets rolls its chance, and one that hits is
-    /// picked by weight. A town holds one offer at a time, the whole map at most <see cref="MapCap"/>, and an
+    /// picked by weight. A town holds up to <see cref="MaxOffersPerTown"/> offers, no more than <see cref="MaxSameTypePerTown"/> of one type, the whole map at most <see cref="MapCap"/>, and an
     /// offer lapses after <see cref="OfferDays"/>.
     /// </para>
     /// <para>
@@ -164,7 +164,13 @@ namespace LOA.Systems.Contracts
         public const int TownsPerOffer = 2;
 
         /// <summary>The most offers one town's board holds.</summary>
-        public const int MaxOffersPerTown = 3;
+        public const int MaxOffersPerTown = 5;
+
+        /// <summary>The most offers of one level (tier) a town's board holds at once, whatever their types.</summary>
+        public const int MaxSameLevelPerTown = 3;
+
+        /// <summary>The most offers of one contract type (escort, deliver, hideout and so on) a town's board holds at once.</summary>
+        public const int MaxSameTypePerTown = 2;
 
         /// <summary>A visit posts work in the town and up to this many of its nearest towns.</summary>
         public const int VisitAreaTowns = 3;
@@ -265,7 +271,7 @@ namespace LOA.Systems.Contracts
         /// Prestige per tier level that calling on your name for harder work costs (batch 2 note 9). Batch 3 tripled it,
         /// from 40.
         /// </summary>
-        public const int HarderWorkPrestigePerLevel = 120;
+        public const int HarderWorkPrestigePerLevel = 240;
 
         /// <summary>Batch 3: days after calling on your name before you can again, in any town.</summary>
         public const int HarderWorkCooldownDays = 15;
@@ -417,7 +423,14 @@ namespace LOA.Systems.Contracts
                     continue;
                 }
 
-                var template = templates[_random.Next(templates.Count)];
+                // Naming a giver (the console) skips the board limits, as it skips the full-board check above.
+                var open = templates.Where(t => giverId != null || !TypeFull(townId, t)).ToList();
+                if (open.Count == 0)
+                {
+                    continue;
+                }
+
+                var template = open[_random.Next(open.Count)];
                 var target = PickTarget(template, townId);
                 if (target == null || _state.Active.Any(c => c.TargetId == target && Template(c.TemplateId)?.Type == ContractType.War))
                 {
@@ -427,6 +440,11 @@ namespace LOA.Systems.Contracts
                 var renown = _world.PlayerRenown;
                 var tier = template.Tiers.Where(t => t.Renown <= renown).OrderByDescending(t => t.Level).FirstOrDefault()
                     ?? template.Tiers.OrderBy(t => t.Level).First();
+                if (giverId == null && LevelFull(townId, tier.Level))
+                {
+                    continue;
+                }
+
                 candidates.Add(new ContractOffer(PatronOfferId, townId, template.Id, tier.Level, lord, target, tier.Size(template.Type, _random), _clock.Now));
             }
 
@@ -1471,6 +1489,20 @@ namespace LOA.Systems.Contracts
                 return AcceptResult.Fail("the village is no longer available for a defence");
             }
 
+            // A contract that sends hostile parties against the player sends them as one large group with the men of all of
+            // them, which is harder than several small groups the player can take one at a time.
+            var offerParties = parties;
+            var merged = template.Type == ContractType.BeatParties && parties > 1;
+            var singleSize = merged ? PreviewContractPartySize(template, tier.Level, targetId) : null;
+            if (singleSize is int each)
+            {
+                parties = 1;
+            }
+            else
+            {
+                merged = false;
+            }
+
             var deadlineDays = DeadlineDays(template, tier.Level, distance);
             var criminal = IsCriminalWork(template, giverId);
             var contract = new ActiveContract(id, template.Id, tier.Level, giverId, townId, targetId, parties, now, now + deadlineDays,
@@ -1488,7 +1520,7 @@ namespace LOA.Systems.Contracts
                 {
                     Tier = tier.Level,
                     ContractOpponent = template.BeatsParties,
-                    Headcount = template.Type == ContractType.DefendRaid ? PreviewContractPartySize(template, tier.Level, targetId) : null,
+                    Headcount = merged ? singleSize * offerParties : template.Type == ContractType.DefendRaid ? PreviewContractPartySize(template, tier.Level, targetId) : null,
                     Near = near,
                     LifetimeDays = deadlineDays + PartyExtraDays,
                     FactionSettlementId = townId,
@@ -1993,7 +2025,7 @@ namespace LOA.Systems.Contracts
                         ? FieldWorld?.CaptivesNear(offer.TownId).Any(c => c.Keep == offer.TargetId && CaptiveAvailable(c.Prisoner)) == true
                         : _world.TownCastles(offer.TownId).Contains(offer.TargetId);
                 case ContractTarget.PirateParty:
-                    return FieldWorld?.CanHuntPirate(offer.TargetId) == true
+                    return (template.Type == ContractType.PartyBounty ? FieldWorld?.CanHuntParty(offer.TargetId) : FieldWorld?.CanHuntPirate(offer.TargetId)) == true
                         && _state.Active.All(c => c.TargetId != offer.TargetId);
                 case ContractTarget.Lord:
                     return _world.HeroAlive(offer.TargetId) && _world.IsLord(offer.TargetId);
@@ -2019,7 +2051,8 @@ namespace LOA.Systems.Contracts
         /// </summary>
         private ContractOffer? TryPost(string townId, bool force, int minTier = 1, int exactLevel = 0)
         {
-            var offerable = Templates.Where(Postable).ToList();
+            // A board never holds more than MaxSameTypePerTown offers of one type, even when the post is forced.
+            var offerable = Templates.Where(Postable).Where(t => !TypeFull(townId, t)).ToList();
             var candidates = offerable.Where(t => NeedReason(t, townId) == null).ToList();
             if (force && candidates.Count == 0)
             {
@@ -2047,7 +2080,7 @@ namespace LOA.Systems.Contracts
                 var givers = Givers(template, townId);
                 var tier = exactLevel > 0 ? template.Tiers.FirstOrDefault(t => t.Level == exactLevel)
                     : template.Type == ContractType.Smith ? RandomOpenTier(template, minTier) : PickTier(template, minTier);
-                if (givers.Count == 0 || tier == null)
+                if (givers.Count == 0 || tier == null || LevelFull(townId, tier.Level))
                 {
                     continue;
                 }
@@ -2067,6 +2100,14 @@ namespace LOA.Systems.Contracts
 
             return null;
         }
+
+        /// <summary>Whether the town's board already holds <see cref="MaxSameTypePerTown"/> offers of the template's type.</summary>
+        private bool TypeFull(string townId, ContractTemplate template) =>
+            _state.OffersIn(townId).Count(o => Template(o.TemplateId)?.Type == template.Type) >= MaxSameTypePerTown;
+
+        /// <summary>Whether the town's board already holds <see cref="MaxSameLevelPerTown"/> offers of the level.</summary>
+        private bool LevelFull(string townId, int level) =>
+            _state.OffersIn(townId).Count(o => o.Tier == level) >= MaxSameLevelPerTown;
 
         // A smithing order's difficulty is rolled: any tier the player's renown has opened.
         private ContractTier? RandomOpenTier(ContractTemplate template, int minTier)
@@ -2131,9 +2172,9 @@ namespace LOA.Systems.Contracts
                 return PickLandRoute(template.Target, townId, tier);
             }
 
-            if (template.Type == ContractType.PirateBounty)
+            if (IsBounty(template.Type))
             {
-                return PickPirate(townId);
+                return PickPirate(townId, template.Type, tier);
             }
 
             if (template.Type == ContractType.PrisonBreak)

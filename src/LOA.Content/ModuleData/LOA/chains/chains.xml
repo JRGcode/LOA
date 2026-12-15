@@ -81,7 +81,7 @@
            text="{=loa_ob_squeezed_dry_text}You took the gold and asked for more. {OATHBREAKER} will pay again, perhaps, but word of your greed has started to spread, and lords whisper about the adventurer who sells silence.">
       <OnStart>
         <Effect type="add_gold" value="4000" />
-        <Effect type="add_prestige" value="-25" />
+        <Effect type="add_prestige" value="-50" />
         <Effect type="change_relation" value="-40" scope="oathbreaker" />
         <Effect type="set_flag" flag="loa:oathbreaker_paid" />
       </OnStart>
@@ -100,7 +100,7 @@
     <Stage id="blades_escaped"
            text="{=loa_ob_blades_escaped_text}The hired blades slipped away. {OATHBREAKER} sleeps easy, and you are left with a story nobody believes.">
       <OnStart>
-        <Effect type="add_prestige" value="-10" />
+        <Effect type="add_prestige" value="-20" />
         <Effect type="set_flag" flag="loa:oathbreaker_lost" />
       </OnStart>
     </Stage>

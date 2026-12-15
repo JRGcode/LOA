@@ -435,7 +435,7 @@
         <Effect type="add_prestige" value="10" />
         <Effect type="change_relation" value="-10" scope="claimant" />
       </Effects>
-      <OnFailure><Effect type="add_prestige" value="-10" /></OnFailure>
+      <OnFailure><Effect type="add_prestige" value="-20" /></OnFailure>
     </Option>
     <Option id="pay" text="{=loa_artifact_rival_claim_pay}Offer them gold for their trouble." trait="generosity">
       <ValidIf><Condition type="gold_at_least" value="500" /></ValidIf>
@@ -502,7 +502,7 @@
       <Pose who="player" pose="aggressive" face="convo_evil_smile" reaction="negative" action="act_conversation_threat_point" />
       <Effects>
         <Effect type="add_gold" value="600" />
-        <Effect type="add_prestige" value="-15" />
+        <Effect type="add_prestige" value="-30" />
       </Effects>
     </Option>
     <Option id="pass" text="{=loa_merchant_in_need_pass}You have your own road. Ride on."

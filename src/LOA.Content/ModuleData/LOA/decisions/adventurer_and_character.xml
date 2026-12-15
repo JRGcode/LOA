@@ -56,11 +56,11 @@
       <Condition type="men_at_least" value="20" />
       <Condition type="clan_tier_at_least" value="3" />
       <Condition type="gold_at_least" value="3000" />
-      <Condition type="prestige_at_least" value="100" />
+      <Condition type="prestige_at_least" value="200" />
     </ValidIf>
     <Effects>
       <Effect type="add_gold" value="-3000" />
-      <Effect type="add_prestige" value="-100" />
+      <Effect type="add_prestige" value="-200" />
       <Effect type="start_event" event="loa:decision_lead_vanguard" />
     </Effects>
   </Decision>
@@ -75,11 +75,11 @@
       <Condition type="event_available" event="loa:decision_publish_company_chronicle" />
       <Condition type="clan_tier_at_least" value="3" />
       <Condition type="gold_at_least" value="10000" />
-      <Condition type="prestige_at_least" value="300" />
+      <Condition type="prestige_at_least" value="600" />
     </ValidIf>
     <Effects>
       <Effect type="add_gold" value="-10000" />
-      <Effect type="add_prestige" value="-300" />
+      <Effect type="add_prestige" value="-600" />
       <Effect type="start_event" event="loa:decision_publish_company_chronicle" />
     </Effects>
   </Decision>
@@ -95,11 +95,11 @@
       <Condition type="in_settlement" kind="town" />
       <Condition type="clan_tier_at_least" value="3" />
       <Condition type="gold_at_least" value="8000" />
-      <Condition type="prestige_at_least" value="250" />
+      <Condition type="prestige_at_least" value="500" />
     </ValidIf>
     <Effects>
       <Effect type="add_gold" value="-8000" />
-      <Effect type="add_prestige" value="-250" />
+      <Effect type="add_prestige" value="-500" />
       <Effect type="start_event" event="loa:decision_convene_patron_council" />
     </Effects>
   </Decision>
@@ -156,11 +156,11 @@
       <Condition type="in_settlement" kind="town" />
       <Condition type="clan_tier_at_least" value="4" />
       <Condition type="gold_at_least" value="25000" />
-      <Condition type="prestige_at_least" value="600" />
+      <Condition type="prestige_at_least" value="1200" />
     </ValidIf>
     <Effects>
       <Effect type="add_gold" value="-25000" />
-      <Effect type="add_prestige" value="-600" />
+      <Effect type="add_prestige" value="-1200" />
       <Effect type="add_modifier" stat="companion_limit" value="1" source="{=loa_decision_salon_source}The company salon" />
       <Effect type="add_modifier" stat="contract_prestige" value="8%" source="{=loa_decision_salon_source}The company salon" />
     </Effects>
@@ -176,11 +176,11 @@
       <Condition type="skill_at_least" skill="Roguery" value="100" />
       <Condition type="bands_enabled" />
       <Condition type="gold_at_least" value="15000" />
-      <Condition type="prestige_at_least" value="400" />
+      <Condition type="prestige_at_least" value="800" />
     </ValidIf>
     <Effects>
       <Effect type="add_gold" value="-15000" />
-      <Effect type="add_prestige" value="-400" />
+      <Effect type="add_prestige" value="-800" />
       <Effect type="add_modifier" stat="roster_capacity" value="2" source="{=loa_decision_outcast_source}The recruits' charter" />
       <Effect type="add_modifier" stat="band_refill_cost" value="-8%" source="{=loa_decision_outcast_source}The recruits' charter" />
       <Effect type="add_modifier" stat="provisions_use" value="8%" source="{=loa_decision_outcast_source}The recruits' charter" />

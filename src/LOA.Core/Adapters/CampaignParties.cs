@@ -38,6 +38,8 @@ namespace LOA.Adapters
 
         public MapPoint? PlayerPosition => Campaign.Current == null || MobileParty.MainParty == null ? null : ToPoint(MobileParty.MainParty.Position);
 
+        public int PlayerLevel => Campaign.Current == null ? 0 : Hero.MainHero?.Level ?? 0;
+
         public int PlayerPartySize => Campaign.Current == null ? 0 : MobileParty.MainParty?.MemberRoster?.TotalManCount ?? 0;
 
         public (int Ready, int TypicalTier) PlayerFightingForce

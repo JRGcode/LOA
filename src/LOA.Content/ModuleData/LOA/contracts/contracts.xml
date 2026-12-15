@@ -299,4 +299,19 @@
     <Tier level="3" renown="350" gold="2700" prestige="170" relation="13" failRelation="-13" />
     <OnAccept><Effect type="start_event" event="loa:contract_challenge_criminal" chance="0.25" /><Effect type="start_event" event="loa:contract_road_watchers loa:contract_road_toll loa:contract_road_breakdown" days="1.5" chance="0.75" /></OnAccept>
   </Contract>
+
+  <!-- A bounty on a bandit or deserter party that is already out on the map near the town (no party is spawned). The
+       board names the nearest suitable party, deserters first: the game spawns many of them and their men are a mix of
+       cultures and tiers, so each fight is different. Follow the tracked party on the map; it keeps moving. -->
+  <Contract id="loa:party_bounty" art="LOA/LoaArt/contracts/bounty_hunt" type="party_bounty" givers="notable lord" days="12" weight="12"
+            title="{=loa_contract_party_bounty_title}Bounty on {TARGET} near {TOWN}"
+            description="{=loa_contract_party_bounty_text}The roads near {TOWN} are not safe while {TARGET} is loose. {GIVER} has posted a bounty on the band. Find them, defeat them, and bring word back."
+            outcome="{=loa_contract_party_bounty_outcome}Success: {GIVER} pays the bounty.">
+    <Tier level="1" renown="0" gold="650" prestige="35" relation="6" failRelation="-6" gearTier="2" />
+    <Tier level="2" renown="150" gold="1400" prestige="75" relation="9" failRelation="-9" gearTier="3" />
+    <Tier level="3" renown="350" gold="2400" prestige="135" relation="12" failRelation="-12" artifactChance="0.15" famedChance="0.08" masterworkChance="0.02" gearTier="4" />
+    <OnSuccess>
+      <Effect type="change_settlement" stat="security" value="3" />
+    </OnSuccess>
+  </Contract>
 </Contracts>

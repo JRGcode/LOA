@@ -45,6 +45,7 @@ namespace LOA.Tests
         public MapPoint? PlayerPosition { get; set; } = new MapPoint(0, 0);
 
         public int PlayerPartySize { get; set; } = 20;
+        public int PlayerLevel { get; set; } = 1;
         public (int Ready, int TypicalTier) PlayerFightingForce { get; set; } = (20, 2);
         public string? HostileTown { get; set; }
 
@@ -957,5 +958,23 @@ namespace LOA.Tests
             Assert.Contains(contracts, c => c.ReportDays > 0);
             Assert.Contains(contracts, c => c.OnSuccess.Count > 0);
         }
+    }
+}
+
+namespace LOA.Tests
+{
+    public sealed class ContractTroopScalingTests
+    {
+        [Theory]
+        [InlineData(0, 1, 0)]
+        [InlineData(499, 10, 0)]
+        [InlineData(500, 1, 1)]
+        [InlineData(0, 11, 1)]
+        [InlineData(500, 11, 2)]
+        [InlineData(1000, 21, 3)]
+        [InlineData(9000, 60, 3)]
+        [InlineData(-50, 0, 0)]
+        public void PrestigeAndLevelAddTroopTiersUpToAThreeTierCap(int prestige, int level, int expected) =>
+            Assert.Equal(expected, LOA.Services.Spawning.SpawnMath.TierBonus(prestige, level));
     }
 }

@@ -23,14 +23,14 @@
       <Condition type="serves_no_liege" />
       <Condition type="clan_tier_at_least" value="4" />
       <Condition type="men_at_least" value="100" />
-      <Condition type="prestige_at_least" value="600" />
+      <Condition type="prestige_at_least" value="1200" />
       <Condition type="gold_at_least" value="25000" />
     </ValidIf>
     <Effects>
       <Effect type="declare_war_on_culture_holders" culture="battania" />
       <Effect type="set_flag" flag="loa:cause_battania" />
       <Effect type="add_gold" value="-25000" />
-      <Effect type="add_prestige" value="-300" />
+      <Effect type="add_prestige" value="-600" />
       <Effect type="add_renown" value="50" />
       <Effect type="add_modifier" stat="party_morale" value="10" days="120" source="{=loa_restore_battania_cause_src}The forest rulers' cause" />
     </Effects>
@@ -77,14 +77,14 @@
       <Condition type="serves_no_liege" />
       <Condition type="clan_tier_at_least" value="4" />
       <Condition type="men_at_least" value="100" />
-      <Condition type="prestige_at_least" value="600" />
+      <Condition type="prestige_at_least" value="1200" />
       <Condition type="gold_at_least" value="25000" />
     </ValidIf>
     <Effects>
       <Effect type="declare_war_on_culture_holders" culture="vlandia" />
       <Effect type="set_flag" flag="loa:cause_vlandia" />
       <Effect type="add_gold" value="-25000" />
-      <Effect type="add_prestige" value="-300" />
+      <Effect type="add_prestige" value="-600" />
       <Effect type="add_renown" value="50" />
       <Effect type="add_modifier" stat="party_morale" value="10" days="120" source="{=loa_restore_vlandia_cause_src}The barons' muster" />
     </Effects>
@@ -131,14 +131,14 @@
       <Condition type="serves_no_liege" />
       <Condition type="clan_tier_at_least" value="4" />
       <Condition type="men_at_least" value="100" />
-      <Condition type="prestige_at_least" value="600" />
+      <Condition type="prestige_at_least" value="1200" />
       <Condition type="gold_at_least" value="25000" />
     </ValidIf>
     <Effects>
       <Effect type="declare_war_on_culture_holders" culture="sturgia" />
       <Effect type="set_flag" flag="loa:cause_sturgia" />
       <Effect type="add_gold" value="-25000" />
-      <Effect type="add_prestige" value="-300" />
+      <Effect type="add_prestige" value="-600" />
       <Effect type="add_renown" value="50" />
       <Effect type="add_modifier" stat="party_morale" value="10" days="120" source="{=loa_restore_sturgia_cause_src}The northern war-host" />
     </Effects>
@@ -185,14 +185,14 @@
       <Condition type="serves_no_liege" />
       <Condition type="clan_tier_at_least" value="4" />
       <Condition type="men_at_least" value="100" />
-      <Condition type="prestige_at_least" value="600" />
+      <Condition type="prestige_at_least" value="1200" />
       <Condition type="gold_at_least" value="25000" />
     </ValidIf>
     <Effects>
       <Effect type="declare_war_on_culture_holders" culture="khuzait" />
       <Effect type="set_flag" flag="loa:cause_khuzait" />
       <Effect type="add_gold" value="-25000" />
-      <Effect type="add_prestige" value="-300" />
+      <Effect type="add_prestige" value="-600" />
       <Effect type="add_renown" value="50" />
       <Effect type="add_modifier" stat="party_morale" value="10" days="120" source="{=loa_restore_khuzait_cause_src}The horsetail standard" />
     </Effects>
@@ -239,14 +239,14 @@
       <Condition type="serves_no_liege" />
       <Condition type="clan_tier_at_least" value="4" />
       <Condition type="men_at_least" value="100" />
-      <Condition type="prestige_at_least" value="600" />
+      <Condition type="prestige_at_least" value="1200" />
       <Condition type="gold_at_least" value="25000" />
     </ValidIf>
     <Effects>
       <Effect type="declare_war_on_culture_holders" culture="aserai" />
       <Effect type="set_flag" flag="loa:cause_aserai" />
       <Effect type="add_gold" value="-25000" />
-      <Effect type="add_prestige" value="-300" />
+      <Effect type="add_prestige" value="-600" />
       <Effect type="add_renown" value="50" />
       <Effect type="add_modifier" stat="party_morale" value="10" days="120" source="{=loa_restore_aserai_cause_src}The Banu's call" />
     </Effects>
@@ -293,14 +293,14 @@
       <Condition type="serves_no_liege" />
       <Condition type="clan_tier_at_least" value="5" />
       <Condition type="men_at_least" value="150" />
-      <Condition type="prestige_at_least" value="1000" />
+      <Condition type="prestige_at_least" value="2000" />
       <Condition type="gold_at_least" value="40000" />
     </ValidIf>
     <Effects>
       <Effect type="declare_war_on_culture_holders" culture="empire" />
       <Effect type="set_flag" flag="loa:cause_empire" />
       <Effect type="add_gold" value="-40000" />
-      <Effect type="add_prestige" value="-500" />
+      <Effect type="add_prestige" value="-1000" />
       <Effect type="add_renown" value="50" />
       <Effect type="add_modifier" stat="party_morale" value="10" days="120" source="{=loa_restore_empire_cause_src}The imperial cause" />
     </Effects>
@@ -347,14 +347,14 @@
       <Condition type="serves_no_liege" />
       <Condition type="clan_tier_at_least" value="4" />
       <Condition type="men_at_least" value="100" />
-      <Condition type="prestige_at_least" value="600" />
+      <Condition type="prestige_at_least" value="1200" />
       <Condition type="gold_at_least" value="25000" />
     </ValidIf>
     <Effects>
       <Effect type="declare_war_on_culture_holders" culture="nord" />
       <Effect type="set_flag" flag="loa:cause_nord" />
       <Effect type="add_gold" value="-25000" />
-      <Effect type="add_prestige" value="-300" />
+      <Effect type="add_prestige" value="-600" />
       <Effect type="add_renown" value="50" />
       <Effect type="add_modifier" stat="party_morale" value="10" days="120" source="{=loa_restore_nord_cause_src}The jarls' cause" />
     </Effects>

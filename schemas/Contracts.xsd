@@ -61,6 +61,7 @@
       <xs:enumeration value="prison_break" />
       <xs:enumeration value="village_rescue" />
       <xs:enumeration value="pirate_bounty" />
+      <xs:enumeration value="party_bounty" />
       <xs:enumeration value="win_board_game">
         <xs:annotation><xs:documentation>Win a board game in the giver's town tavern or keep; a loss fails it. Takes no spawn, item, target, parties or amount.</xs:documentation></xs:annotation>
       </xs:enumeration>

@@ -34,6 +34,12 @@ namespace LOA.Systems.Contracts
         bool HasBoat { get; }
         string? PirateNear(string townId, IReadOnlyCollection<string> excluded);
         bool CanHuntPirate(string partyId);
+
+        /// <summary>A bandit or deserter party on the map near the town for a bounty, big enough for the tier, or null. Skips the excluded ids.</summary>
+        string? BountyPartyNear(string townId, int tier, IReadOnlyCollection<string> excluded);
+
+        /// <summary>Whether the party is still on the map and still a bandit or deserter party a bounty can name.</summary>
+        bool CanHuntParty(string partyId);
         IReadOnlyList<(string Keep, string Prisoner)> CaptivesNear(string originId);
         bool CaptiveHeld(string keepId, string prisonerId);
     }
