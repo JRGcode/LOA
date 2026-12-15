@@ -499,6 +499,11 @@ namespace LOA.Systems.Events
             if (context.TryGetHero(check.Subject, out var subject, out _) && context.World.TryGetSkill(subject, skillId, out var value))
             {
                 skill = value;
+                if (subject == context.World.MainHeroId && skillId.Equals("Charm", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Artifacts that raise the player's Charm (hero_skill_charm) count in every Charm check.
+                    skill += (int)Math.Round(context.Modifiers.Calculate(StatKeys.HeroSkillCharm).FlatTotal);
+                }
             }
 
             var chance = Chance(skill, difficulty);
@@ -525,6 +530,22 @@ namespace LOA.Systems.Events
                 }
 
                 final = Clamp(final, MinChance, MaxChance);
+            }
+
+            if (subject == context.World.MainHeroId && skillId.Equals("Charm", StringComparison.OrdinalIgnoreCase))
+            {
+                // A Charm check is persuasion: persuasion_chance (percent) makes it more likely, as it does in the game's own persuasion.
+                var persuasion = context.Modifiers.Calculate(StatKeys.PersuasionChance);
+                if (!persuasion.IsEmpty && persuasion.PercentTotal != 0f)
+                {
+                    var raised = Clamp((int)Math.Round(final * (1f + persuasion.PercentTotal)), MinChance, MaxChance);
+                    var change = raised - final;
+                    if (change != 0)
+                    {
+                        final = raised;
+                        breakdown.Add(new ScriptLine("{=loa_odds_persuasion}Persuasion {VALUE}%", change >= 0, ("VALUE", ScriptLine.Signed(change))));
+                    }
+                }
             }
 
             return new EventOdds(skillId, skill, difficulty, final, breakdown);

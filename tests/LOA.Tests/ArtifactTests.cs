@@ -1000,9 +1000,9 @@ namespace LOA.Tests
             Assert.Equal(8, set.ArtifactTypes.Entries.Count(e => !e.Value.RandomFinds && e.Id.StartsWith("loa:trophy_", StringComparison.Ordinal)));
             Assert.Equal(ArtifactSlots.All.OrderBy(s => s), set.ArtifactTypes.Entries.Select(e => e.Value.Slot).Distinct().OrderBy(s => s));
             // Four generated per type (124) and the 20 written ones: uniques, the road sword and the perfumes.
-            Assert.Equal(149, set.Artifacts.Entries.Count());
+            Assert.Equal(150, set.Artifacts.Entries.Count());
             Assert.Equal(128, set.Artifacts.Entries.Count(e => e.Value.IsGenerated));
-            Assert.Equal(21, set.Artifacts.Entries.Count(e => e.Value.IsUnique));
+            Assert.Equal(22, set.Artifacts.Entries.Count(e => e.Value.IsUnique));
 
             var state = new ArtifactState();
             var service = new ArtifactService(state, set.ArtifactTypes, set.Artifacts, set.ArtifactNames, _world, _artifactWorld, _modifiers, _prestige,

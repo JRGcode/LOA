@@ -43,6 +43,25 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void CharmCheckCountsCharmAndPersuasionBonusesButOtherSkillsDoNot()
+        {
+            var context = _kit.Context();
+            _kit.World.Skills["main_hero:Charm"] = 100;
+            _kit.World.Skills["main_hero:Roguery"] = 100;
+            _kit.Modifiers.Add(new LOA.Services.Modifiers.Modifier(LOA.Services.Modifiers.StatKeys.HeroSkillCharm, 30, LOA.Services.Modifiers.ModifierKind.Flat, "artifact_1", "Ring"));
+            _kit.Modifiers.Add(new LOA.Services.Modifiers.Modifier(LOA.Services.Modifiers.StatKeys.PersuasionChance, 0.25f, LOA.Services.Modifiers.ModifierKind.Percent, "artifact_1", "Ring"));
+
+            var charm = EventService.CheckOdds(new EventCheckTemplate("Charm", 100, null, 0), Array.Empty<TraitTag>(), context)!;
+            Assert.Equal(130, charm.SkillValue);
+            // 50% plus half of the 30 points is 65%, then a quarter more of that is 81%.
+            Assert.Equal(81, charm.Chance);
+
+            var roguery = EventService.CheckOdds(new EventCheckTemplate("Roguery", 100, null, 0), Array.Empty<TraitTag>(), context)!;
+            Assert.Equal(100, roguery.SkillValue);
+            Assert.Equal(50, roguery.Chance);
+        }
+
+        [Fact]
         public void ArtifactFlagsSelectRewardByCountAndIgnoreExpiredIngredients()
         {
             var context = _kit.Context();

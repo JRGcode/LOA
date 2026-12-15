@@ -33,4 +33,11 @@
     <Bonus stat="contract_gold" value="+8%" />
     <Bonus stat="ransom_value" value="+10%" />
   </Artifact>
+  <Artifact id="loa:one_ring_of_many" art="LOA/LoaArt/artifact/unique/one_ring_of_many" name="The One Ring of Many" slot="trinket" rarity="illustrious"
+            description="A plain golden ring with some scratched text around the ring, unreadable due to its many years of wear, but you feel more confident with it on.">
+    <Bonus stat="hero_skill_charm" value="+30" />
+    <Bonus stat="persuasion_chance" value="+25%" />
+    <Bonus stat="persuasion_critical_failure" value="-15%" />
+  </Artifact>
+
 </EasyArtifacts>

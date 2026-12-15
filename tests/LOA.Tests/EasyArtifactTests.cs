@@ -154,6 +154,9 @@ namespace LOA.Tests
             Assert.Equal("loa:charm", lantern.TypeId);
             Assert.StartsWith("{=loa_artifact_ferryman_lantern_name}", lantern.Name);
             Assert.StartsWith("{=loa_artifact_ferryman_lantern_story}", lantern.Story);
+            var ring = set.Artifacts.Find("loa:one_ring_of_many")!;
+            Assert.Equal("loa:charm", ring.TypeId);
+            Assert.Equal(3, ring.Bonuses.Count);
             Assert.NotNull(set.Artifacts.Find("loa:shield_wall_drum"));
             Assert.NotNull(set.Artifacts.Find("loa:moneylender_ledger"));
         }

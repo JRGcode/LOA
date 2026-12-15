@@ -892,7 +892,8 @@ Bonuses in artifacts, buildings, attachments and `add_modifier` effects use thes
 | Troop damage | `troop_damage`, `troop_damage_taken`, each also per kind with `_infantry`, `_archers`, `_cavalry`, `_horse_archers` or `_veterans` (for example `troop_damage_archers`). Also `battle_deaths_infantry` and the rest |
 | Contracts | `contract_gold`, `contract_prestige`, each also per contract type with `_beat_parties`, `_deliver`, `_escort` or `_missive` |
 | Prestige | `prestige_gain`, `prestige_daily` |
-| The adventurer | `hero_hit_points`, `hero_skill_xp` |
+| The adventurer | `hero_hit_points`, `hero_skill_xp`, `hero_skill_charm` (flat Charm, in Charm checks and the game's persuasion) |
+| Persuasion | `persuasion_chance` and `persuasion_critical_failure` (percentages; the game's persuasion arguments and LOA's Charm checks use the first, only the game's persuasion uses the second) |
 | Party heroes in battle | `party_hero_hit_points` (flat, you and the heroes riding with you), and percentages of a skill with `party_hero_skill_one_handed`, `_two_handed`, `_polearm`, `_bow`, `_crossbow`, `_throwing`, `_riding` or `_athletics` |
 | Personal combat | `personal_<weapon>_damage` and `personal_<weapon>_speed` with `one_handed`, `two_handed`, `polearm`, `bow`, `crossbow` or `throwing`. `personal_<weapon>_accuracy` is available for bows, crossbows and throwing. Crossbow speed affects reload time. Other percentage stats are `personal_foot_speed`, `personal_mount_speed`, `personal_mount_maneuver`, `personal_knockback_resistance`, `personal_knockdown_resistance`, `personal_dismount_resistance` and `personal_sneak_damage`. |
 | Troops and weapons in battle | `troop_hit_points` (flat), also per kind like the troop damage stats (for example `troop_hit_points_infantry`). Percentages: `swing_damage_one_handed`, `swing_damage_two_handed`, `swing_damage_polearm`, `thrust_damage_polearm` and `cavalry_mount_speed` |

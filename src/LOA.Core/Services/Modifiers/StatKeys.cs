@@ -206,6 +206,15 @@ namespace LOA.Services.Modifiers
         /// <summary>The skill experience the player hero earns, in every skill. Percent; read by LoaGenericXpModel.</summary>
         public const string HeroSkillXp = "hero_skill_xp";
 
+        /// <summary>Flat points on the player hero's Charm, in LOA's Charm checks and in the game's persuasion (LoaPersuasionModel).</summary>
+        public const string HeroSkillCharm = "hero_skill_charm";
+
+        /// <summary>The chance of winning a persuasion argument. Percent (0.25 = 25% more likely); read by LoaPersuasionModel and LOA's Charm checks.</summary>
+        public const string PersuasionChance = "persuasion_chance";
+
+        /// <summary>The chance a persuasion argument goes critically wrong. Percent (-0.15 = 15% less likely); read by LoaPersuasionModel.</summary>
+        public const string PersuasionCriticalFailure = "persuasion_critical_failure";
+
         public const string CompanionLimit = "companion_limit";
         public const string CompanionHitPoints = "companion_hit_points";
         public const string CompanionSkillXp = "companion_skill_xp";
@@ -546,6 +555,9 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.PrestigeDaily, null),
             new StatDefinition(StatKeys.HeroHitPoints, null),
             new StatDefinition(StatKeys.HeroSkillXp, null),
+            new StatDefinition(StatKeys.HeroSkillCharm, null),
+            new StatDefinition(StatKeys.PersuasionChance, null),
+            new StatDefinition(StatKeys.PersuasionCriticalFailure, null),
             new StatDefinition(StatKeys.CompanionLimit, null),
             new StatDefinition(StatKeys.CompanionHitPoints, null),
             new StatDefinition(StatKeys.CompanionSkillXp, null),

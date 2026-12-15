@@ -386,6 +386,7 @@ A portrait for each named artifact, on the Artifacts tab (60 x 60 in the list, 9
 | --- | --- | --- | --- | --- |
 | 98 | ~~The Oak Standard (`loa:oak_standard`)~~ | `LoaArt/artifact/unique/oak_standard.png` | 96 x 96 | A green banner sewn with an oak |
 | 99 | ~~The Seal of the Old Senate (`loa:senate_seal`)~~ | `LoaArt/artifact/unique/senate_seal.png` | 96 x 96 | A gold imperial signet ring |
+| - | The One Ring of Many (`loa:one_ring_of_many`) | `LoaArt/artifact/unique/one_ring_of_many.png` | 96 x 96 | A plain gold band, worn smooth, with faint scratched script around it. Not drawn yet: it shows the trinket art with the illustrious ring until the file exists, and the artifact already names it |
 | 100 | ~~The Wolfskin Mantle (`loa:wolfskin_mantle`)~~ | `LoaArt/artifact/unique/wolfskin_mantle.png` | 96 x 96 | A grey wolf-pelt cloak over mail |
 | 101 | ~~Tyal's Due (`loa:varek_axe`)~~ | `LoaArt/artifact/unique/varek_axe.png` | 96 x 96 | A long-hafted Sturgian axe, the head notched |
 | 102 | ~~The Bow of the Endless Steppe (`loa:steppe_bow`)~~ | `LoaArt/artifact/unique/steppe_bow.png` | 96 x 96 | A Khuzait horn bow |

@@ -44,6 +44,7 @@ These apply to the main party only, and only carry a value while the camp's modi
 
 - `LoaCharacterStatsModel`: adds `hero_hit_points` to the player hero's maximum hit points, one tooltip line per artifact in the character screen's hit point tooltip. Battles read the same number, so the hero has the extra hit points in the field.
 - `LoaGenericXpModel`: multiplies the skill experience the player hero earns, in every skill, by `hero_skill_xp`. The game shows no tooltip for this multiplier, so the bonus shows on the camp screen's Artifacts tab and in `loa.bonuses`.
+- `LoaPersuasionModel`: adds `hero_skill_charm` (flat Charm), `persuasion_chance` and `persuasion_critical_failure` (percent) to the game's persuasion arguments. The game shows no tooltip for these, so the bonuses show on the camp screen's Artifacts tab and in `loa.bonuses`.
 
 Both apply to the player hero only and wrap BaseModel. They carry a value only while an equipped artifact gives the stat.
 
