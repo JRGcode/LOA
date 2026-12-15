@@ -583,7 +583,9 @@ namespace LOA.Systems.Artifacts
         public static List<CampModifier> BonusesOf(ArtifactInstance artifact)
         {
             var factor = 1f + ImprovementStep * Math.Max(0, Math.Min(MaxImprovements, artifact.Improvements));
-            return artifact.Bonuses.Select(b => new CampModifier(b.Stat, b.Value * factor, b.Kind)).ToList();
+            // Bands and unit caps are whole numbers however much an improvement raises them (2 x 1.45 is 3, not 2.9).
+            return artifact.Bonuses.Select(b => new CampModifier(b.Stat,
+                StatKeys.IsWholeNumber(b.Stat) ? (float)Math.Round(b.Value * factor, MidpointRounding.AwayFromZero) : b.Value * factor, b.Kind)).ToList();
         }
 
         /// <summary>
@@ -851,7 +853,8 @@ namespace LOA.Systems.Artifacts
 
         private List<CampModifier> Roll(ArtifactTypeTemplate type, ArtifactRarity rarity)
         {
-            var pool = type.Rolls.ToList();
+            // An extra band is too strong for a common artifact to carry.
+            var pool = type.Rolls.Where(r => rarity != ArtifactRarity.Common || r.Stat != StatKeys.RosterCapacity).ToList();
             var size = ArtifactRarities.Size(rarity);
             var bonuses = new List<CampModifier>();
             for (var i = 0; i < ArtifactRarities.Rolls(rarity) && pool.Count > 0; i++)

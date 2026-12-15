@@ -48,6 +48,9 @@ namespace LOA.Services.Modifiers
         /// <summary>Extra bands the party can hold, on top of the base 3. Flat; read by BandService.</summary>
         public const string RosterCapacity = "roster_capacity";
 
+        /// <summary>Stats that count whole things (bands, men), so their flat bonuses are always whole numbers.</summary>
+        public static bool IsWholeNumber(string stat) => stat == RosterCapacity || stat == BandUnitCap;
+
         /// <summary>How many times its base size a band can grow to, on top of the base 2. Flat; read by BandService.</summary>
         public const string BandUnitCap = "band_unit_cap";
 

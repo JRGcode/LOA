@@ -495,6 +495,9 @@ namespace LOA.Systems.Events
                 difficulty = Math.Max(difficulty, best);
             }
 
+            var contractShift = ContractDifficultyShift(context);
+            difficulty = Math.Max(0, difficulty + contractShift);
+
             var skill = 0;
             if (context.TryGetHero(check.Subject, out var subject, out _) && context.World.TryGetSkill(subject, skillId, out var value))
             {
@@ -515,6 +518,11 @@ namespace LOA.Systems.Events
                         ("HERO", "@scope:" + check.Subject), ("SKILL", "@skill:" + skillId), ("VALUE", Number(skill)),
                         ("DIFFICULTY", Number(difficulty)), ("CHANCE", Number(chance))),
             };
+
+            if (contractShift != 0)
+            {
+                breakdown.Add(new ScriptLine("{=loa_odds_contract_level}Contract level {VALUE} to the difficulty", contractShift < 0, ("VALUE", ScriptLine.Signed(contractShift))));
+            }
 
             var final = ShiftByTraits(chance, traits, check.Target, check.TraitStep, context, breakdown);
             var bonusStat = check.BonusStat ?? (skillId.Equals("Roguery", StringComparison.OrdinalIgnoreCase) ? StatKeys.RogueryCheck : null);
@@ -549,6 +557,26 @@ namespace LOA.Systems.Events
             }
 
             return new EventOdds(skillId, skill, difficulty, final, breakdown);
+        }
+
+        /// <summary>The difficulty an event's checks gain for each contract level above the middle one (3), or lose below it.</summary>
+        public const int ContractDifficultyPerLevel = 10;
+
+        /// <summary>
+        /// How much harder or easier a skill check is because the event belongs to a contract: a 1-star contract's checks are
+        /// 20 easier than written, a 3-star's as written, a 5-star's 20 harder. 0 for events that no contract owns.
+        /// </summary>
+        public static int ContractDifficultyShift(ScriptContext context)
+        {
+            var owner = context.SpawnOwner;
+            if (owner == null || context.ContractProgress == null
+                || !owner.StartsWith(LOA.Systems.Contracts.ContractService.SpawnOwnerPrefix, StringComparison.Ordinal))
+            {
+                return 0;
+            }
+
+            var contract = context.ContractProgress.Find(owner.Substring(LOA.Systems.Contracts.ContractService.SpawnOwnerPrefix.Length));
+            return contract == null ? 0 : (contract.Tier - 3) * ContractDifficultyPerLevel;
         }
 
         /// <summary>50% plus half the gap between the value and the difficulty, held to 5-95%.</summary>

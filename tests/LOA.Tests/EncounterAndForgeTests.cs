@@ -199,3 +199,41 @@ namespace LOA.Tests
         }
     }
 }
+
+namespace LOA.Tests
+{
+    public sealed class ContractCheckScalingTests
+    {
+        [Theory]
+        [InlineData(1, 60)]
+        [InlineData(3, 50)]
+        [InlineData(5, 40)]
+        public void AContractEventsChecksGetHarderWithTheContractsLevel(int tier, int expectedChance)
+        {
+            var kit = new ScriptTestKit();
+            var context = kit.Context();
+            kit.World.Skills["main_hero:Scouting"] = 70;
+            var state = new LOA.Systems.Contracts.ContractState();
+            state.Add(new LOA.Systems.Contracts.ActiveContract("loa_contract_7", "a:c", tier, "lord", "town", "target", 1, 0, 10, 0, 0, 0, 0));
+            context.ContractProgress = state;
+            context.SpawnOwner = LOA.Systems.Contracts.ContractService.SpawnOwnerPrefix + "loa_contract_7";
+
+            // Scouting 70 against a written difficulty of 70 is 50%; the difficulty moves 20 points (the chance 10) at one star and at five.
+            var odds = EventService.CheckOdds(new EventCheckTemplate("Scouting", 70, null, 0), Array.Empty<TraitTag>(), context)!;
+            Assert.Equal(expectedChance, odds.Chance);
+        }
+
+        [Fact]
+        public void EventsNoContractOwnsKeepTheirWrittenDifficulty()
+        {
+            var kit = new ScriptTestKit();
+            var context = kit.Context();
+            kit.World.Skills["main_hero:Scouting"] = 70;
+            context.ContractProgress = new LOA.Systems.Contracts.ContractState();
+            context.SpawnOwner = "event:loa:something";
+
+            Assert.Equal(0, EventService.ContractDifficultyShift(context));
+            Assert.Equal(50, EventService.CheckOdds(new EventCheckTemplate("Scouting", 70, null, 0), Array.Empty<TraitTag>(), context)!.Chance);
+        }
+    }
+}

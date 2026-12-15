@@ -1214,3 +1214,32 @@ namespace LOA.Tests
         }
     }
 }
+
+namespace LOA.Tests
+{
+    public sealed class WholeNumberArtifactBonusTests
+    {
+        [Theory]
+        [InlineData(0, 2f)]
+        [InlineData(1, 2f)]
+        [InlineData(2, 3f)]
+        [InlineData(3, 3f)]
+        public void BandAndUnitCapBonusesStayWholeNumbersWhenImproved(int improvements, float expected)
+        {
+            var artifact = new LOA.Systems.Artifacts.ArtifactInstance("artifact_1", "a:standard", LOA.Services.Content.ArtifactRarity.Common, "a:standard", "banner")
+            {
+                Improvements = improvements,
+            };
+            artifact.Bonuses.Add(new LOA.Services.Content.CampModifier("roster_capacity", 2f, LOA.Services.Modifiers.ModifierKind.Flat));
+            artifact.Bonuses.Add(new LOA.Services.Content.CampModifier("band_unit_cap", 2f, LOA.Services.Modifiers.ModifierKind.Flat));
+            artifact.Bonuses.Add(new LOA.Services.Content.CampModifier("party_morale", 2f, LOA.Services.Modifiers.ModifierKind.Flat));
+
+            var bonuses = LOA.Systems.Artifacts.ArtifactService.BonusesOf(artifact);
+
+            Assert.Equal(expected, bonuses[0].Value);
+            Assert.Equal(expected, bonuses[1].Value);
+            // Other stats keep their fractions: 2 x 1.45 = 2.9.
+            Assert.Equal(2f * (1f + 0.15f * improvements), bonuses[2].Value, 3);
+        }
+    }
+}
