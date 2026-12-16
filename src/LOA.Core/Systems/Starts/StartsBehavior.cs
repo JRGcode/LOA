@@ -206,7 +206,7 @@ namespace LOA.Systems.Starts
             _step = Step.Town;
         }
 
-        private static StartService Service => new StartService(LoaServices.Content, LoaServices.TroopCulture);
+        private static StartService Service => new StartService(LoaServices.Content, LoaServices.TroopCulture, LoaServices.SkillExists);
 
         private void Apply(StartChoice choice)
         {

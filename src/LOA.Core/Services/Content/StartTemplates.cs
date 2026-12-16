@@ -204,6 +204,7 @@ namespace LOA.Services.Content
         {
             "OneHanded", "TwoHanded", "Polearm", "Bow", "Crossbow", "Throwing", "Riding", "Athletics", "Crafting",
             "Scouting", "Tactics", "Roguery", "Charm", "Leadership", "Trade", "Steward", "Medicine", "Engineering",
+            "Mariner", "Boatswain", "Shipmaster", // War Sails; a game without it leaves them out of rolls
         };
 
         /// <summary>The game's personality traits, for rolls that don't list their own.</summary>

@@ -36,7 +36,7 @@ namespace LOA.Integration.Creator
             var traits = LoaServices.Settings.TraitBonusesEnabled
                 ? content.LeveledTraits.Entries.Select(e => e.Value).ToList()
                 : null;
-            return new LoaCreatorPanel(new CustomStartPicks(new StartService(content, LoaServices.TroopCulture), pending.Template, hero.CultureId, traits));
+            return new LoaCreatorPanel(new CustomStartPicks(new StartService(content, LoaServices.TroopCulture, LoaServices.SkillExists), pending.Template, hero.CultureId, traits));
         }
     }
 }

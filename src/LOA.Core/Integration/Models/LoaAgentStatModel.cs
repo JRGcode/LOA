@@ -35,6 +35,13 @@ namespace LOA.Integration.Models
 
             try
             {
+                // The horse is built before its rider (Mission.SpawnAgent), so the hero's mount is here to toughen.
+                if (IsMainHero(agent) && agent.MountAgent is Agent mount)
+                {
+                    mount.HealthLimit = PersonalStat(StatKeys.PersonalMountHitPoints, mount.HealthLimit);
+                    mount.Health = mount.HealthLimit;
+                }
+
                 var player = PartyBase.MainParty;
                 if (player != null && agent.IsHuman && agent.Character is CharacterObject troop && !troop.IsHero
                     && agentBuildData?.AgentOrigin?.BattleCombatant == player)
@@ -82,6 +89,7 @@ namespace LOA.Integration.Models
                 {
                     agentDrivenProperties.MountSpeed = PersonalStat(StatKeys.PersonalMountSpeed, agentDrivenProperties.MountSpeed);
                     agentDrivenProperties.MountManeuver = PersonalStat(StatKeys.PersonalMountManeuver, agentDrivenProperties.MountManeuver);
+                    agentDrivenProperties.MountChargeDamage = PersonalStat(StatKeys.PersonalMountCharge, agentDrivenProperties.MountChargeDamage);
                 }
             }
             catch (Exception ex)
@@ -94,6 +102,15 @@ namespace LOA.Integration.Models
         // use the primary weapon's current usage and adjust the respective driven properties after the base updates them.
         private static void ApplyPersonalStats(Agent agent, AgentDrivenProperties properties)
         {
+            properties.HandlingMultiplier = PersonalStat(StatKeys.PersonalHandling, properties.HandlingMultiplier);
+            properties.MissileSpeedMultiplier = PersonalStat(StatKeys.PersonalMissileSpeed, properties.MissileSpeedMultiplier);
+
+            // The base model has already slowed the hero for the weapons' weight, so undo the share LOA takes off.
+            var weight = PersonalGear.WeightFactor(PersonalStat(StatKeys.PersonalWeaponWeight, 1f));
+            var faster = PersonalGear.SpeedForWeaponWeight(agent.Monster.Weight, properties.ArmorEncumbrance, properties.WeaponsEncumbrance, weight);
+            properties.WeaponsEncumbrance *= weight;
+            properties.MaxSpeedMultiplier *= faster;
+
             properties.ArmorHead = PersonalStat(StatKeys.ArtifactHeadArmour, properties.ArmorHead);
             properties.ArmorTorso = PersonalStat(StatKeys.ArtifactBodyArmour, properties.ArmorTorso);
             properties.ArmorArms = PersonalStat(StatKeys.ArtifactArmArmour, properties.ArmorArms);
@@ -130,6 +147,27 @@ namespace LOA.Integration.Models
             if (skill is "OneHanded" or "TwoHanded" or "Polearm")
             {
                 properties.SwingSpeedMultiplier *= factor;
+            }
+        }
+
+        // SandboxAgentStatCalculateModel.InitializeMissionEquipment (refs/1.5.7) sets perk bonuses the same way.
+        private static void ApplyPersonalEquipment(Agent agent)
+        {
+            CampaignTroopAmmunition.Add(agent, (int)Math.Round(LoaServices.Modifiers.Calculate(StatKeys.PersonalAmmunition).FlatTotal));
+
+            var equipment = agent.Equipment;
+            for (var index = 0; index < (int)EquipmentIndex.NumAllWeaponSlots; index++)
+            {
+                var slot = (EquipmentIndex)index;
+                var weapon = equipment[slot];
+                if (!weapon.IsEmpty && weapon.CurrentUsageItem is { IsShield: true })
+                {
+                    var points = (short)Math.Min(short.MaxValue, PersonalStat(StatKeys.PersonalShieldHitPoints, weapon.HitPoints));
+                    if (points > 0 && points != weapon.HitPoints)
+                    {
+                        equipment.SetHitPointsOfSlot(slot, points, addOverflowToMaxHitPoints: true);
+                    }
+                }
             }
         }
 
@@ -170,6 +208,11 @@ namespace LOA.Integration.Models
 
             try
             {
+                if (IsMainHero(agent))
+                {
+                    ApplyPersonalEquipment(agent);
+                }
+
                 if (agent.IsHuman && agent.Character is CharacterObject { IsHero: false } troop
                     && agent.Origin?.BattleCombatant is PartyBase party && party == PartyBase.MainParty)
                 {

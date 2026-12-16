@@ -605,6 +605,12 @@ namespace LOA.Tests
             return true;
         }
 
+        public bool GiveModifiedItem(string itemId, string modifierId, int count)
+        {
+            Given.Add(itemId + "+" + modifierId);
+            return true;
+        }
+
         public IReadOnlyList<string> SkillIds() => new string[0];
         public bool RaiseSkill(string skillId, int levels) => false;
         public bool AddAttributePoints(int points) => false;

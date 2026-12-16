@@ -75,6 +75,8 @@ namespace LOA.UI.Events
                     return CampTexts.StatName(id);
                 case "skill":
                     return Skills.All.FirstOrDefault(s => string.Equals(s.StringId, id, StringComparison.OrdinalIgnoreCase))?.Name?.ToString() ?? id;
+                case "attribute":
+                    return Attributes.All.FirstOrDefault(a => string.Equals(a.StringId, id, StringComparison.OrdinalIgnoreCase))?.Name?.ToString() ?? id;
                 case "trait":
                     return TraitName(id);
                 case "traitlevel":

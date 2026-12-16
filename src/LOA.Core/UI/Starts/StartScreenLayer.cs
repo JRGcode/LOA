@@ -48,7 +48,7 @@ namespace LOA.UI.Starts
             try
             {
                 var content = ContentStartup.Reload(checkTroops: false);
-                ScreenManager.AddGlobalLayer(new StartScreenLayer(new StartService(content, LoaServices.TroopCulture)), isFocusable: true);
+                ScreenManager.AddGlobalLayer(new StartScreenLayer(new StartService(content, LoaServices.TroopCulture, LoaServices.SkillExists)), isFocusable: true);
             }
             catch (Exception ex)
             {

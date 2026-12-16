@@ -49,6 +49,18 @@
       <xs:enumeration value="skill_at_least">
         <xs:annotation><xs:documentation>The scoped hero's skill is at least value. Attributes: skill (the game's id, e.g. Leadership), value, [scope].</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="attribute_at_least">
+        <xs:annotation><xs:documentation>The scoped hero's attribute is at least value. Attributes: attribute (vigor, control, endurance, cunning, social or intelligence), value, [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="focus_at_least">
+        <xs:annotation><xs:documentation>The scoped hero has at least value focus points in a skill. Attributes: skill, value, [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="at_artifact_smith">
+        <xs:annotation><xs:documentation>True in a town where the player can enter the smithy.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="can_buy_smith_artifact">
+        <xs:annotation><xs:documentation>The player has the gold for the smith's offered artifact. Attributes: value (the offer, 1 to 3).</xs:documentation></xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="rare_window">
         <xs:annotation><xs:documentation>True for days out of every "every" days, on days that differ per decision or event (a hash of its id). Attributes: every, days.</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -322,6 +334,30 @@
       <xs:enumeration value="add_skill_xp">
         <xs:annotation><xs:documentation>Gives the scoped hero a direct skill XP award. Attributes: skill, value (1 to 10000), [scope].</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="add_attribute">
+        <xs:annotation><xs:documentation>Raises an attribute, up to the game's maximum of 10. Attributes: attribute, value (1 to 10), [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="add_focus">
+        <xs:annotation><xs:documentation>Adds focus to a skill, up to the game's maximum of 5. Attributes: skill, value (1 to 5), [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="add_attribute_points">
+        <xs:annotation><xs:documentation>Gives unspent attribute points. Attributes: value (1 to 5), [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="add_focus_points">
+        <xs:annotation><xs:documentation>Gives unspent focus points. Attributes: value (1 to 5), [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="give_item">
+        <xs:annotation><xs:documentation>Puts a chosen game item in the player's inventory. Attributes: item (the game's item id), [modifier] (one of the game's item modifier ids, such as masterwork_sword), [count] (1 to 100).</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="add_activity_skill_xp">
+        <xs:annotation><xs:documentation>Gives the player XP in every skill of the activity's pursuit. Attributes: value (1 to 10000).</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="offer_smith_artifacts">
+        <xs:annotation><xs:documentation>Draws the smith's three artifacts and opens an event to show them. Attributes: event, [famedChance], [masterworkChance].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="buy_smith_artifact">
+        <xs:annotation><xs:documentation>Buys one of the smith's offered artifacts. Attributes: value (1 to 3).</xs:documentation></xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="change_relation">
         <xs:annotation><xs:documentation>Changes the player's relation with the scoped hero (C15). Attributes: value, scope.</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -439,6 +475,10 @@
       <xs:annotation><xs:documentation>The hero it applies to: a named scope such as "giver" or "scope:giver". Leave out for the player.</xs:documentation></xs:annotation>
     </xs:attribute>
     <xs:attribute name="skill" type="xs:string" />
+    <xs:attribute name="attribute" type="xs:string"><xs:annotation><xs:documentation>vigor, control, endurance, cunning, social or intelligence.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="item" type="xs:string"><xs:annotation><xs:documentation>The game's item id, for give_item.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="modifier" type="xs:string"><xs:annotation><xs:documentation>One of the game's item modifier ids, for give_item.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="count" type="xs:positiveInteger"><xs:annotation><xs:documentation>How many, for give_item.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="stat" type="xs:string" />
     <xs:attribute name="days" type="xs:decimal" />
     <xs:attribute name="chance" type="xs:decimal" />

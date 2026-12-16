@@ -35,6 +35,9 @@ namespace LOA.Systems.Starts
             ["Steward"] = "{=loa_start_skill_steward}Steward",
             ["Medicine"] = "{=loa_start_skill_medicine}Medicine",
             ["Engineering"] = "{=loa_start_skill_engineering}Engineering",
+            ["Mariner"] = "{=loa_start_skill_mariner}Mariner",
+            ["Boatswain"] = "{=loa_start_skill_boatswain}Boatswain",
+            ["Shipmaster"] = "{=loa_start_skill_shipmaster}Shipmaster",
         };
 
         private static readonly Dictionary<string, string> TraitNames = new Dictionary<string, string>

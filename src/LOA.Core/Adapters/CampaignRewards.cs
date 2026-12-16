@@ -45,6 +45,24 @@ namespace LOA.Adapters
             return true;
         }
 
+        // ItemModifier is an MBObjectBase loaded from the game's item_modifiers XML, and EquipmentElement takes one
+        // (refs/1.5.7 TaleWorlds.Core ItemModifier.cs, EquipmentElement.cs).
+        public bool GiveModifiedItem(string itemId, string modifierId, int count)
+        {
+            var item = MBObjectManager.Instance.GetObject<ItemObject>(itemId);
+            var modifier = MBObjectManager.Instance.GetObject<ItemModifier>(modifierId);
+            if (item == null || modifier == null || count <= 0 || MobileParty.MainParty == null)
+            {
+                return false;
+            }
+
+            var element = new EquipmentElement(item, modifier);
+            MobileParty.MainParty.ItemRoster.AddToCounts(element, count);
+            InformationManager.DisplayMessage(new InformationMessage(new TextObject("{=loa_gear_received}{ITEM} added to your inventory.")
+                .SetTextVariable("ITEM", element.GetModifiedItemName()).ToString()));
+            return true;
+        }
+
         private static string? SlotOf(ItemObject item)
         {
             switch (item.ItemType)

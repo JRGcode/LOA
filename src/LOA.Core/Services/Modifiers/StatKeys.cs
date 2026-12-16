@@ -36,6 +36,7 @@ namespace LOA.Services.Modifiers
                 case ProvisionsPrice:
                 case ArtifactWear:
                 case ArtifactRepairCost:
+                case PersonalWeaponWeight:
                     return true;
                 default:
                     return false;
@@ -50,6 +51,7 @@ namespace LOA.Services.Modifiers
 
         /// <summary>Stats that count whole things (bands, men), so their flat bonuses are always whole numbers.</summary>
         public static bool IsWholeNumber(string stat) => stat == RosterCapacity || stat == BandUnitCap
+            || stat == PersonalAmmunition
             || (stat.StartsWith("artifact_", System.StringComparison.Ordinal) && stat.EndsWith("_skill", System.StringComparison.Ordinal));
 
         /// <summary>How many times its base size a band can grow to, on top of the base 2. Flat; read by BandService.</summary>
@@ -146,6 +148,15 @@ namespace LOA.Services.Modifiers
         public const string PersonalFootSpeed = "personal_foot_speed";
         public const string PersonalMountSpeed = "personal_mount_speed";
         public const string PersonalMountManeuver = "personal_mount_maneuver";
+        // The rest of what the game's item modifiers and driven properties change, for the main hero (PersonalGear).
+        public const string PersonalMissileSpeed = "personal_missile_speed";
+        public const string PersonalHandling = "personal_handling";
+        public const string PersonalWeaponWeight = "personal_weapon_weight";
+        /// <summary>Flat: extra arrows, bolts or throwing weapons in the hero's first stack at the start of a battle.</summary>
+        public const string PersonalAmmunition = "personal_ammunition";
+        public const string PersonalShieldHitPoints = "personal_shield_hit_points";
+        public const string PersonalMountCharge = "personal_mount_charge";
+        public const string PersonalMountHitPoints = "personal_mount_hit_points";
         public const string PersonalKnockBackResistance = "personal_knockback_resistance";
         public const string PersonalKnockDownResistance = "personal_knockdown_resistance";
         public const string PersonalDismountResistance = "personal_dismount_resistance";
@@ -515,6 +526,13 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.PersonalFootSpeed, 0.25f),
             new StatDefinition(StatKeys.PersonalMountSpeed, 0.25f),
             new StatDefinition(StatKeys.PersonalMountManeuver, 0.30f),
+            new StatDefinition(StatKeys.PersonalMissileSpeed, 0.30f),
+            new StatDefinition(StatKeys.PersonalHandling, 0.50f),
+            new StatDefinition(StatKeys.PersonalWeaponWeight, 0.50f),
+            new StatDefinition(StatKeys.PersonalAmmunition, null),
+            new StatDefinition(StatKeys.PersonalShieldHitPoints, 0.50f),
+            new StatDefinition(StatKeys.PersonalMountCharge, 0.50f),
+            new StatDefinition(StatKeys.PersonalMountHitPoints, 0.50f),
             new StatDefinition(StatKeys.PersonalKnockBackResistance, 0.50f),
             new StatDefinition(StatKeys.PersonalKnockDownResistance, 0.50f),
             new StatDefinition(StatKeys.PersonalDismountResistance, 0.50f),

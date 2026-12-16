@@ -30,5 +30,20 @@ namespace LOA.Services.Scripting
 
         /// <summary>Gives a living hero unspent focus points. False if the hero is unavailable.</summary>
         bool TryAddFocusPoints(string heroId, int points);
+
+        /// <summary>Gives a living hero unspent attribute points. False if the hero is unavailable.</summary>
+        bool TryAddAttributePoints(string heroId, int points);
+
+        /// <summary>The hero's level in an attribute, e.g. "vigor". False when no attribute has that id.</summary>
+        bool TryGetAttribute(string heroId, string attributeId, out int value);
+
+        /// <summary>Raises a living hero's attribute, no higher than the game's maximum. False if it can't rise.</summary>
+        bool TryAddAttribute(string heroId, string attributeId, int amount);
+
+        /// <summary>The focus points the hero has in a skill. False when no skill has that id.</summary>
+        bool TryGetFocus(string heroId, string skillId, out int value);
+
+        /// <summary>Adds focus to a living hero's skill, no higher than the game's maximum. False if it can't rise.</summary>
+        bool TryAddFocus(string heroId, string skillId, int amount);
     }
 }

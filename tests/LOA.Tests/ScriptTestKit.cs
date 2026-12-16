@@ -53,6 +53,41 @@ namespace LOA.Tests
             return true;
         }
 
+        public Dictionary<string, int> AttributePoints { get; } = new Dictionary<string, int>();
+        public Dictionary<string, int> Attributes { get; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, int> Focus { get; } = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+
+        public bool TryAddAttributePoints(string heroId, int points)
+        {
+            if (!HeroExists(heroId) || points <= 0)
+            {
+                return false;
+            }
+
+            AttributePoints[heroId] = (AttributePoints.TryGetValue(heroId, out var previous) ? previous : 0) + points;
+            return true;
+        }
+
+        // The fake knows only the attributes and skills a test lists, with the game's caps of 10 and 5.
+        public bool TryGetAttribute(string heroId, string attributeId, out int value) => Attributes.TryGetValue(attributeId, out value);
+
+        public bool TryAddAttribute(string heroId, string attributeId, int amount) => Raise(Attributes, heroId, attributeId, amount, 10);
+
+        public bool TryGetFocus(string heroId, string skillId, out int value) => Focus.TryGetValue(skillId, out value);
+
+        public bool TryAddFocus(string heroId, string skillId, int amount) => Raise(Focus, heroId, skillId, amount, 5);
+
+        private bool Raise(Dictionary<string, int> values, string heroId, string id, int amount, int max)
+        {
+            if (!HeroExists(heroId) || amount <= 0 || !values.TryGetValue(id, out var value) || value >= max)
+            {
+                return false;
+            }
+
+            values[id] = Math.Min(max, value + amount);
+            return true;
+        }
+
         public bool TryAddSkillXp(string heroId, string skillId, int amount)
         {
             if (!HeroExists(heroId) || !TryGetSkill(heroId, skillId, out _) || amount <= 0)

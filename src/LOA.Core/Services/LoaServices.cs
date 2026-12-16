@@ -194,6 +194,10 @@ namespace LOA.Services
         public static Func<string, string?>? TroopCulture =>
             _troops is ITroopWorld troops ? id => troops.GetTroop(id)?.CultureId : (Func<string, string?>?)null;
 
+        /// <summary>Whether the game has a skill, for start rolls. Null when there is no game world or hero yet.</summary>
+        public static Func<string, bool>? SkillExists =>
+            _world is IGameWorld world && world.MainHeroId is string hero ? id => world.TryGetSkill(hero, id, out _) : (Func<string, bool>?)null;
+
         /// <summary>The player's bands. Saved by BandsBehavior.</summary>
         public static BandLedger BandLedger => _bandLedger ?? throw new InvalidOperationException("LoaServices has no band ledger.");
 

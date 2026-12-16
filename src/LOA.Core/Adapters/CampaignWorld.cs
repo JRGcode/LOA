@@ -94,6 +94,89 @@ namespace LOA.Adapters
             return true;
         }
 
+        // Hero.GetAttributeValue, HeroDeveloper.AddAttribute/AddFocus/GetFocus and CharacterDevelopmentModel's
+        // MaxAttribute (10) and MaxFocusPerSkill (5) in refs/1.5.7.
+        public bool TryAddAttributePoints(string heroId, int points)
+        {
+            var hero = Find(heroId);
+            if (hero?.IsAlive != true || hero.HeroDeveloper == null || points <= 0)
+            {
+                return false;
+            }
+
+            hero.HeroDeveloper.UnspentAttributePoints += points;
+            return true;
+        }
+
+        public bool TryGetAttribute(string heroId, string attributeId, out int value)
+        {
+            var hero = Find(heroId);
+            var attribute = FindAttribute(attributeId);
+            if (hero == null || attribute == null)
+            {
+                value = 0;
+                return false;
+            }
+
+            value = hero.GetAttributeValue(attribute);
+            return true;
+        }
+
+        public bool TryAddAttribute(string heroId, string attributeId, int amount)
+        {
+            var hero = Find(heroId);
+            var attribute = FindAttribute(attributeId);
+            if (hero?.IsAlive != true || hero.HeroDeveloper == null || attribute == null || amount <= 0)
+            {
+                return false;
+            }
+
+            var room = Campaign.Current.Models.CharacterDevelopmentModel.MaxAttribute - hero.GetAttributeValue(attribute);
+            if (room <= 0)
+            {
+                return false;
+            }
+
+            hero.HeroDeveloper.AddAttribute(attribute, Math.Min(amount, room), checkUnspentPoints: false);
+            return true;
+        }
+
+        public bool TryGetFocus(string heroId, string skillId, out int value)
+        {
+            var hero = Find(heroId);
+            var skill = FindSkill(skillId);
+            if (hero?.HeroDeveloper == null || skill == null)
+            {
+                value = 0;
+                return false;
+            }
+
+            value = hero.HeroDeveloper.GetFocus(skill);
+            return true;
+        }
+
+        public bool TryAddFocus(string heroId, string skillId, int amount)
+        {
+            var hero = Find(heroId);
+            var skill = FindSkill(skillId);
+            if (hero?.IsAlive != true || hero.HeroDeveloper == null || skill == null || amount <= 0)
+            {
+                return false;
+            }
+
+            var room = Campaign.Current.Models.CharacterDevelopmentModel.MaxFocusPerSkill - hero.HeroDeveloper.GetFocus(skill);
+            if (room <= 0)
+            {
+                return false;
+            }
+
+            hero.HeroDeveloper.AddFocus(skill, Math.Min(amount, room), checkUnspentFocusPoints: false);
+            return true;
+        }
+
+        private static CharacterAttribute? FindAttribute(string id) =>
+            Attributes.All.FirstOrDefault(a => string.Equals(a.StringId, id, StringComparison.OrdinalIgnoreCase));
+
         private static SkillObject? FindSkill(string id) =>
             Skills.All.FirstOrDefault(skill => string.Equals(skill.StringId, id, StringComparison.OrdinalIgnoreCase));
 

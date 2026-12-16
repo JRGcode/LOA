@@ -19,7 +19,7 @@ namespace LOA.Integration.Console
         [CommandLineFunctionality.CommandLineArgumentFunction("starts", "loa")]
         public static string Starts(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {
-            var service = new StartService(LoaServices.Content, LoaServices.TroopCulture);
+            var service = new StartService(LoaServices.Content, LoaServices.TroopCulture, LoaServices.SkillExists);
             var text = new StringBuilder($"Starts {(LoaServices.Settings.StartsEnabled ? "on" : "off")}. This game began with: {StartsBehavior.Current?.StartId ?? "none"}.");
             var all = service.All();
             text.Append($"\nStarts: {all.Count}");
@@ -40,7 +40,7 @@ namespace LOA.Integration.Console
         [CommandLineFunctionality.CommandLineArgumentFunction("apply_start", "loa")]
         public static string ApplyStart(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {
-            var service = new StartService(LoaServices.Content, LoaServices.TroopCulture);
+            var service = new StartService(LoaServices.Content, LoaServices.TroopCulture, LoaServices.SkillExists);
             if (args == null || args.Count < 1)
             {
                 return "Usage: loa.apply_start <start id>. Starts: " + string.Join(", ", service.All().Select(s => s.Id));

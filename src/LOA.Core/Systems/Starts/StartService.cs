@@ -164,21 +164,27 @@ namespace LOA.Systems.Starts
         private readonly ContentRegistry<ArtifactTemplate>? _artifacts;
         private readonly ContentRegistry<CampPurposeTemplate>? _purposes;
         private readonly Func<string, string?>? _troopCulture;
+        private readonly Func<string, bool>? _skillExists;
 
         /// <param name="content">The loaded content.</param>
         /// <param name="troopCulture">
         /// A troop's culture id from its troop id, or null when the game isn't there. A band with no cultures of its own
         /// is offered only to its troop's culture, as the camp recruits it; with no lookup it is offered to every culture.
         /// </param>
-        public StartService(ContentSet? content, Func<string, string?>? troopCulture = null)
-            : this(content?.Starts, content?.Bands, content?.Artifacts, content?.CampPurposes, troopCulture)
+        /// <param name="skillExists">
+        /// Whether the game has a skill, so a roll never picks one of War Sails' skills without War Sails; with no
+        /// lookup every listed skill can come up.
+        /// </param>
+        public StartService(ContentSet? content, Func<string, string?>? troopCulture = null, Func<string, bool>? skillExists = null)
+            : this(content?.Starts, content?.Bands, content?.Artifacts, content?.CampPurposes, troopCulture, skillExists)
         {
         }
 
         public StartService(ContentRegistry<StartTemplate>? starts, ContentRegistry<BandTemplate>? bands,
             ContentRegistry<ArtifactTemplate>? artifacts, ContentRegistry<CampPurposeTemplate>? purposes,
-            Func<string, string?>? troopCulture = null)
+            Func<string, string?>? troopCulture = null, Func<string, bool>? skillExists = null)
         {
+            _skillExists = skillExists;
             _starts = starts;
             _bands = bands;
             _artifacts = artifacts;
@@ -254,7 +260,8 @@ namespace LOA.Systems.Starts
                 }
             }
 
-            var skills = Pick(roll.Skills, roll.SkillCount, random)
+            var rollable = _skillExists == null ? roll.Skills : roll.Skills.Where(_skillExists).ToList();
+            var skills = Pick(rollable, roll.SkillCount, random)
                 .Select(s => new StartSkill(s, random.Next(roll.SkillMin, roll.SkillMax + 1), roll.Focus))
                 .ToList();
             var traits = Pick(roll.Traits, roll.TraitCount, random)

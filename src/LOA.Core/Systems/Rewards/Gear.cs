@@ -18,6 +18,10 @@ namespace LOA.Systems.Rewards
 
         /// <summary>Puts the item in the player's inventory and says so. False if it can't.</summary>
         bool GiveItem(string itemId, int count);
+
+        /// <summary>Like <see cref="GiveItem(string, int)"/>, with one of the game's item modifiers such as "masterwork_sword".
+        /// False if the game has no such item or modifier.</summary>
+        bool GiveModifiedItem(string itemId, string modifierId, int count);
     }
 
     /// <summary>The gear slots content can name, and the roll for one piece.</summary>
@@ -138,5 +142,46 @@ namespace LOA.Systems.Rewards
 
         public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_fx_give_gear}Gain a tier {TIER} {GEAR}", true,
             ("TIER", _tier.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("GEAR", GearSlots.Name(_slot).ToString()));
+    }
+
+    /// <summary>
+    /// Puts a chosen game item in the player's inventory, optionally with one of the game's item modifiers (the ones
+    /// behind "Fine", "Legendary", "Rusty" and so on, which change damage, speed, armour and more).
+    /// &lt;Effect type="give_item" item="vlandia_sword_1_t2" [modifier="masterwork_sword"] [count="1"]/&gt;
+    /// </summary>
+    [LoaEffect("give_item")]
+    public sealed class GiveItemEffect : IEffect, IDescribedScript
+    {
+        private readonly string _item;
+        private readonly string? _modifier;
+        private readonly int _count = 1;
+
+        public GiveItemEffect(ScriptArgs args)
+        {
+            _item = args.Require("item");
+            var modifier = args.Optional("modifier");
+            _modifier = string.IsNullOrEmpty(modifier) ? null : modifier;
+            var count = args.Optional("count");
+            if (!string.IsNullOrEmpty(count) && (!int.TryParse(count, out _count) || _count < 1 || _count > 100))
+            {
+                args.Error($"count=\"{count}\" must be 1 to 100");
+            }
+        }
+
+        public EffectResult Apply(ScriptContext context)
+        {
+            var world = context.Gear;
+            var given = world != null && (_modifier == null ? world.GiveItem(_item, _count) : world.GiveModifiedItem(_item, _modifier, _count));
+            return given
+                ? EffectResult.Done($"gave {_count} {_item} {_modifier}".TrimEnd())
+                : EffectResult.Skipped($"could not give {_item} {_modifier}".TrimEnd());
+        }
+
+        public ScriptLine? Describe(ScriptContext context)
+        {
+            var name = context.Gear?.ItemName(_item);
+            return name == null ? null : new ScriptLine("{=loa_fx_give_item}Gain {VALUE} {ITEM}", true,
+                ("VALUE", _count.ToString(System.Globalization.CultureInfo.InvariantCulture)), ("ITEM", name));
+        }
     }
 }
