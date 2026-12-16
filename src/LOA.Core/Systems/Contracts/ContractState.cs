@@ -164,6 +164,9 @@ namespace LOA.Systems.Contracts
 
         /// <summary>True for a success done within the first half of the time, which paid half again.</summary>
         public bool Exceptional { get; internal set; }
+
+        /// <summary>Clan renown gained on success, 0 for none.</summary>
+        public int Renown { get; internal set; }
     }
 
     /// <summary>
@@ -289,7 +292,7 @@ namespace LOA.Systems.Contracts
 
         /// <summary>
         /// Batch 4: how many contracts the player has finished with a success, counted from this build on. Mercenary
-        /// offers wait for 50 of them (or 10,000 Prestige). Saved as a <c>D|count</c> line, which older builds skip;
+        /// offers wait for 50 of them (or 2,500 Prestige). Saved as a <c>D|count</c> line, which older builds skip;
         /// an older save starts at 0.
         /// </summary>
         public int Succeeded { get; set; }

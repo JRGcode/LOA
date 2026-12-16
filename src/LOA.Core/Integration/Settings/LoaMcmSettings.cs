@@ -161,7 +161,7 @@ namespace LOA.Integration.Settings
         public bool StartsEnabled { get; set; } = true;
 
         [SettingPropertyBool("{=loa_settings_landing}Landing", Order = 0, RequireRestart = false,
-            HintText = "{=loa_settings_landing_hint}Found a realm of your own from the camp's Decisions tab once you hold a town or castle, or become landed when a liege grants you one. Landed, towns and villages raise men for you again and the adventurer's camp bonuses end. Abandon your realm to take to the road again. Off hides the realm decisions and leaves your clan as it is.")]
+            HintText = "{=loa_settings_landing_hint}Found a realm of your own from the camp's Decisions tab once you hold a town or castle, or become landed when a liege grants you one. Landed, towns and villages raise men for you again, and the camp is kept while its bonuses fade over a month. Abandon your realm to take to the road again and the camp's bonuses come back whole. Off hides the realm decisions and leaves your clan as it is.")]
         [SettingPropertyGroup("{=loa_settings_group_landing}Lands and realms", GroupOrder = 10)]
         public bool LandingEnabled { get; set; } = true;
 

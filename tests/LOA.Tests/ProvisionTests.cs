@@ -246,6 +246,32 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void EndingProvisionsReturnsWholeProvisionsAsFoodAndPoolsAgainLater()
+        {
+            var kit = Kit();
+            kit.Provisions.ConvertFood(40);
+            kit.Store.Amount = 37.8f;
+
+            Assert.Equal(37, kit.Provisions.ReturnAsFood());
+            Assert.True(kit.Store.IsEmpty);
+            Assert.False(kit.Store.Converted);
+
+            // Taking to the road again pools the food again.
+            Assert.Equal(37, kit.Provisions.ConvertFood(37));
+            Assert.True(kit.Store.Converted);
+        }
+
+        [Fact]
+        public void EndingAnEmptyStockpileReturnsNothing()
+        {
+            var kit = Kit();
+            kit.Provisions.ConvertFood(0);
+
+            Assert.Equal(0, kit.Provisions.ReturnAsFood());
+            Assert.False(kit.Store.Converted);
+        }
+
+        [Fact]
         public void AnOldSaveLoadsAsEmptyAndNotConverted()
         {
             var store = new ProvisionStore();

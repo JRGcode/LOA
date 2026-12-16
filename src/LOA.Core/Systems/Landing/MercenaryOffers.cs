@@ -5,7 +5,7 @@ namespace LOA.Systems.Landing
     /// <summary>
     /// Batch 4 note 5: when an adventurer company may be offered mercenary service. Vanilla offers it as soon as the clan
     /// reaches the mercenary tier (tier 1), which comes far too early for an adventurer. LOA holds the offers back until
-    /// the company has finished 50 contracts or holds more than 10,000 Prestige. Plain C#; LoaClanTierModel applies it.
+    /// the company has finished 50 contracts or holds more than 2,500 Prestige. Plain C#; LoaClanTierModel applies it.
     /// </summary>
     public static class MercenaryOffers
     {
@@ -13,7 +13,7 @@ namespace LOA.Systems.Landing
         public const int ContractsNeeded = 50;
 
         /// <summary>Prestige the company must hold more than before kingdoms take notice.</summary>
-        public const float PrestigeNeeded = 10000f;
+        public const float PrestigeNeeded = 2500f;
 
         /// <summary>A tier no clan reaches, so vanilla's "tier == eligible tier" check never passes.</summary>
         public const int NeverTier = 99;

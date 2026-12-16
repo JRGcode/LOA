@@ -99,8 +99,52 @@ namespace LOA.Systems.NpcAdventurers
     /// The game, as NPC companies see it. The campaign version is Adapters/CampaignNpcAdventurers; tests use a fake map.
     /// Party creation and orders change between game versions, so they stay behind this interface.
     /// </summary>
+    /// <summary>A companion or grown family member riding with the player, who could lead a sponsored company (batch 7 note 5).</summary>
+    public sealed class SponsorCandidate
+    {
+        public SponsorCandidate(string heroId, string name, bool isCompanion, string? cultureId = null)
+        {
+            HeroId = heroId;
+            Name = name;
+            IsCompanion = isCompanion;
+            CultureId = cultureId;
+        }
+
+        public string? CultureId { get; }
+
+        public string HeroId { get; }
+
+        public string Name { get; }
+
+        public bool IsCompanion { get; }
+    }
+
     public interface INpcWorld
     {
+        /// <summary>
+        /// Batch 7 note 5: the companions and grown family members in the player's party, free to lead a party of the
+        /// player's clan.
+        /// </summary>
+        IReadOnlyList<SponsorCandidate> SponsorCandidates();
+
+        /// <summary>True when the player's clan may field another party (the game's commander limit).</summary>
+        bool ClanHasPartyRoom { get; }
+
+        /// <summary>
+        /// Puts this hero at the head of a new party of the player's clan with the spec's troops and gold, run by LOA's
+        /// planner like any company. Null, with a reason, if it can't.
+        /// </summary>
+        NpcCreated? CreateSponsored(string heroId, NpcSpawnSpec spec, out string reason);
+
+        /// <summary>Lets the game's own AI run the party again: an ended sponsored company becomes an ordinary clan party.</summary>
+        void Unlock(string partyId);
+
+        /// <summary>The party's name, for a sponsored company, whose clan is the player's.</summary>
+        string PartyName(string partyId);
+
+        /// <summary>Asks the player to pick who leads the sponsored company; <paramref name="chosen"/> gets the hero id.</summary>
+        void AskSponsor(IReadOnlyList<SponsorCandidate> candidates, int gold, int prestige, System.Action<string> chosen);
+
         /// <summary>Makes the hero, clan and party. Null, with a reason, if it can't.</summary>
         NpcCreated? Create(NpcSpawnSpec spec, out string reason);
 

@@ -182,7 +182,7 @@ namespace LOA
             starter.AddModel<PersuasionModel>(new LoaPersuasionModel());
             starter.AddModel<CampaignShipDamageModel>(new LoaCampaignShipDamageModel());
             starter.AddModel<DiplomacyModel>(new LoaDiplomacyModel());
-            // Batch 4: mercenary offers wait for 50 contracts or 10,000 Prestige.
+            // Batch 4: mercenary offers wait for 50 contracts or 2,500 Prestige.
             starter.AddModel<ClanTierModel>(new LoaClanTierModel());
             // Batch 6: the named heir heads the game's heir choice.
             starter.AddModel<HeirSelectionCalculationModel>(new LoaHeirSelectionModel());

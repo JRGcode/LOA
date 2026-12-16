@@ -132,6 +132,37 @@ namespace LOA.Integration.Console
             return hired != null && service.Dismiss(hired, notify: true) ? $"{hired.Id} goes its own way." : "No company is hired.";
         });
 
+        /// <summary>
+        /// loa.sponsor_company opens the sponsor picker, paying as the decision does; loa.sponsor_company &lt;hero id&gt;
+        /// sends that companion or family member out at once, free. With "list" it names who could lead one.
+        /// </summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("sponsor_company", "loa")]
+        public static string SponsorCompany(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var service = LoaServices.NpcAdventurersOrNull;
+            if (service == null)
+            {
+                return NotSetUp;
+            }
+
+            if (args == null || args.Count == 0)
+            {
+                var asked = service.AskToSponsor(LoaServices.Prestige);
+                return asked.Applied ? "Pick who leads the company." : $"Can't sponsor a company: {asked.Message}.";
+            }
+
+            if (args[0] == "list")
+            {
+                var candidates = service.SponsorCandidates();
+                return candidates.Count == 0
+                    ? "No companion or grown family member in your party can lead a company."
+                    : string.Join("\n", candidates.Select(c => $"{c.HeroId}: {c.Name}{(c.IsCompanion ? " (companion)" : " (family)")}"));
+            }
+
+            var result = service.Sponsor(args[0], charge: false);
+            return result.Ok ? $"Sponsored {result.Company!.Id}: {service.Describe(result.Company)}." : $"Not sponsored: {result.Reason}.";
+        });
+
         /// <summary>loa.remove_adventurer &lt;company&gt; takes the company out of the game now.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("remove_adventurer", "loa")]
         public static string RemoveAdventurer(List<string> args) => WithCompany(args, "loa.remove_adventurer <company>", (service, company) =>

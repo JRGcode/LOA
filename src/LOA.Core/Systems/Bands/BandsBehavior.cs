@@ -114,12 +114,48 @@ namespace LOA.Systems.Bands
                 LoaLog.Error(SystemName, "Failed to close tavern mercenaries", ex);
             }
 
+            _clanTierApplied = -1;
+            ApplyClanTierCap();
             RefreshPartySize("on load");
         }
 
         private static void OnHourlyTick()
         {
+            ApplyClanTierCap();
             RefreshPartySize("hourly");
+        }
+
+        private static int _clanTierApplied = -1;
+
+        /// <summary>
+        /// The band unit cap the player's clan tier gives (+1 from tier 3, one more each tier after), as a modifier named
+        /// for the tier so the unit cap tooltip shows it. Checked at load and every hour; nothing with Bands off.
+        /// </summary>
+        private static void ApplyClanTierCap()
+        {
+            try
+            {
+                if (!LoaServices.IsReady || Clan.PlayerClan == null)
+                {
+                    return;
+                }
+
+                var tier = LoaServices.Settings.BandsEnabled ? Clan.PlayerClan.Tier : 0;
+                if (tier == _clanTierApplied && LoaServices.Modifiers.GetActive().Any(m => m.SourceId == BandService.ClanTierSourceId)
+                    == (BandService.ClanTierUnitCap(tier) > 0))
+                {
+                    return;
+                }
+
+                _clanTierApplied = tier;
+                var name = new TaleWorlds.Localization.TextObject("{=loa_bands_clan_tier_source}Clan tier {TIER}").SetTextVariable("TIER", tier).ToString();
+                var bonus = LoaServices.Bands.ApplyClanTier(tier, name);
+                LoaLog.Info(SystemName, $"Clan tier {tier}: band unit cap +{bonus}");
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(SystemName, "Failed to apply the clan tier's band unit cap", ex);
+            }
         }
 
         /// <summary>

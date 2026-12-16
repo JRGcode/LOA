@@ -134,7 +134,7 @@ namespace LOA.Tests
 
         public bool HeroAlive(string heroId) =>
             !Dead.Contains(heroId) && (Notables.Values.Any(n => n.Contains(heroId)) || Lords.ContainsValue(heroId) || Recipients.Contains(heroId)
-                || HomeLords.Values.Any(l => l.Contains(heroId)));
+                || HomeLords.Values.Any(l => l.Contains(heroId)) || ClanLords.Values.Any(l => l.Contains(heroId)));
 
         /// <summary>Lords who can take a missive (C10), with their places in <see cref="HeroPositions"/>.</summary>
         public List<string> Recipients { get; } = new List<string>();
@@ -245,6 +245,10 @@ namespace LOA.Tests
 
         public IReadOnlyList<string> TownHomeLords(string townId) => HomeLords.TryGetValue(townId, out var lords) ? lords : new List<string>();
 
+        public Dictionary<string, List<string>> ClanLords { get; } = new Dictionary<string, List<string>>();
+
+        public IReadOnlyList<string> TownOwnerClanLords(string townId) => ClanLords.TryGetValue(townId, out var lords) ? lords : new List<string>();
+
         public bool IsLord(string heroId) => Lords.ContainsValue(heroId) || Recipients.Contains(heroId);
 
         public float HeroPower(string heroId) => Power.TryGetValue(heroId, out var p) ? p : 100;
@@ -293,6 +297,8 @@ namespace LOA.Tests
         public int PlayerPartySize { get; set; } = 20;
 
         public void GivePlayerGold(int amount) => Gold += amount;
+
+        public void GivePlayerRenown(int amount) => Renown += Math.Max(0, amount);
 
         public MapPoint? SettlementPosition(string settlementId) => Positions.TryGetValue(settlementId, out var p) ? p : (MapPoint?)null;
     }
@@ -895,7 +901,8 @@ namespace LOA.Tests
             _world.Villages.Clear();
             for (var i = 0; i < count; i++)
             {
-                _world.Notables["town_" + i] = new List<string> { "notable_" + i };
+                // Enough notables that one offer per giver never limits a board.
+                _world.Notables["town_" + i] = Enumerable.Range(0, ContractService.MaxOffersPerTown).Select(n => $"notable_{i}_{n}").ToList();
                 _world.Villages["town_" + i] = new List<string> { "village_1" };
             }
         }
@@ -1388,6 +1395,29 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void EachGiverPostsAtMostOneOfferOnATownsBoard()
+        {
+            Use();
+            _world.Notables["town_a"] = new List<string> { "boss" };
+
+            var board = Service().FillBoards("town_a");
+
+            Assert.Equal("boss", Assert.Single(board).GiverId);
+        }
+
+        [Fact]
+        public void TheOwningClansOtherLordsAndLadiesGiveWorkToo()
+        {
+            Use("<Contract id=\"a:lord\" type=\"beat_parties\" spawn=\"a:raiders\" givers=\"lord\" target=\"town\" title=\"{=a_t}T\" description=\"{=a_d}D\"><Tier level=\"1\" gold=\"500\" parties=\"2\"/></Contract>");
+            _world.Lords["town_a"] = "lord_1";
+            _world.ClanLords["town_a"] = new List<string> { "lady_1" };
+
+            var givers = Service().FillBoards("town_a").Select(o => o.GiverId).OrderBy(g => g, StringComparer.Ordinal).ToList();
+
+            Assert.Equal(new[] { "lady_1", "lord_1" }, givers);
+        }
+
+        [Fact]
         public void APowerfulNotablePaysMore()
         {
             Use();
@@ -1837,6 +1867,39 @@ namespace LOA.Tests
             Assert.Equal(5, _world.RelationWithPlayer(contract.GiverId));
             Assert.Empty(_state.Active);
             Assert.Contains($"close:{contract.Id}:Succeeded", _journal.Calls);
+        }
+
+        [Theory]
+        [InlineData(1, 0)]
+        [InlineData(2, 0)]
+        [InlineData(3, 5)]
+        [InlineData(4, 10)]
+        [InlineData(5, 15)]
+        public void ThreeStarContractsAndUpAddClanRenownOnSuccess(int level, int renown)
+        {
+            var tiers = string.Concat(Enumerable.Range(1, 5).Select(l =>
+                $"  <Tier level=\"{l}\" gold=\"500\" prestige=\"40\" relation=\"5\" failRelation=\"-6\" parties=\"1\"/>\n"));
+            Use("<Contract id=\"a:clear\" type=\"clear_the_road\" spawn=\"a:raiders\" days=\"10\" title=\"{=a_t}Clear\" description=\"{=a_d}Go\">\n" + tiers + "</Contract>");
+            var contract = StartOk(level);
+            _clock.Now += 6;
+            Beat(contract.PartyIds[0]);
+
+            Assert.Equal(renown, Assert.Single(_ends).Renown);
+            Assert.Equal(renown, _world.Renown, 3);
+        }
+
+        [Fact]
+        public void ContentCanSetATiersRenownGain()
+        {
+            Use(Clear.Replace("<Tier level=\"1\" gold", "<Tier level=\"1\" renownGain=\"7\" gold"));
+            var contract = StartOk();
+            _clock.Now += 6;
+            foreach (var party in contract.PartyIds.ToList())
+            {
+                Beat(party);
+            }
+
+            Assert.Equal(7, _world.Renown, 3);
         }
 
         [Fact]

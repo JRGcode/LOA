@@ -572,3 +572,10 @@ New events use a shared scene painting until their own is drawn.
 | 260 | A Small Wedding (`loa:wedding_companion`) | `LoaArt/event/wedding_companion.png` | 760 × 760 | `scene/tavern` | As the event text |
 | 261 | The Contract Is Drawn (`loa:wedding_dowry`) | `LoaArt/event/wedding_dowry.png` | 760 × 760 | `scene/tavern` | As the event text |
 | 262 | Before Dawn (`loa:wedding_elope`) | `LoaArt/event/wedding_elope.png` | 760 × 760 | `scene/tavern` | As the event text |
+
+## Batch 7: progression to vassal
+
+| # | Piece | File | Size | Shown until then | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 263 | A Ruler's Offer (`loa:vassal_offer`) | `LoaArt/event/vassal_offer.png` | 760 × 760 | `scene/campfire_night` | A royal herald handing a sealed offer of fealty to the captain at the company's camp |
+| 264 | Sponsor a company (`loa:sponsor_company`) | `LoaArt/decision/sponsor_company.png` | 128 × 128 | `decision/default` | A captain handing a purse and a banner to a companion, a small band mustered behind them |

@@ -134,6 +134,25 @@ namespace LOA.Tests
             return kit;
         }
 
+        [Theory]
+        [InlineData(0, 0)]
+        [InlineData(2, 0)]
+        [InlineData(3, 1)]
+        [InlineData(4, 2)]
+        [InlineData(6, 4)]
+        public void ClanTierThreeAndUpRaisesTheBandUnitCap(int tier, int bonus)
+        {
+            var kit = Kit();
+            Assert.Equal(bonus, kit.Bands.ApplyClanTier(tier, "Clan tier"));
+            Assert.Equal(bonus, kit.Modifiers.Calculate(StatKeys.BandUnitCap).FlatTotal, 3);
+
+            // Applying again replaces the bonus rather than stacking it.
+            kit.Bands.ApplyClanTier(tier, "Clan tier");
+            Assert.Equal(bonus, kit.Modifiers.Calculate(StatKeys.BandUnitCap).FlatTotal, 3);
+            kit.Bands.ApplyClanTier(0, "Clan tier");
+            Assert.DoesNotContain(kit.Modifiers.GetActive(), m => m.SourceId == BandService.ClanTierSourceId);
+        }
+
         [Fact]
         public void CapacityIsTwoPlusRosterCapacityAndNeverNegative()
         {

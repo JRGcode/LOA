@@ -629,7 +629,7 @@ namespace LOA.Systems.Contracts
             {
                 LoaServices.EventState.RemoveOwnedBy(end.Contract.SpawnOwner);
                 LoaLog.Info(ContractService.SystemName,
-                    $"{end.Contract.Id} ({end.Contract.TemplateId} tier {end.Contract.Tier}) {end.Outcome}: {end.Reason}; gold {end.Gold}, Prestige {end.Prestige:0.#}, relation {end.Relation}");
+                    $"{end.Contract.Id} ({end.Contract.TemplateId} tier {end.Contract.Tier}) {end.Outcome}: {end.Reason}; gold {end.Gold}, Prestige {end.Prestige:0.#}, renown {end.Renown}, relation {end.Relation}");
                 var color = end.Outcome == ContractOutcome.Succeeded ? Colors.Green : end.Outcome == ContractOutcome.Failed ? Colors.Red : Colors.White;
                 var template = LoaServices.Contracts.Template(end.Contract.TemplateId);
                 InformationManager.DisplayMessage(new InformationMessage(ContractTexts.Ended(end, template).ToString(), color));

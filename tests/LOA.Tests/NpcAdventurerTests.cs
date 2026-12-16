@@ -43,6 +43,53 @@ namespace LOA.Tests
 
         public int PlayerGold { get; set; } = 5000;
 
+        // ---- Sponsored companies ----
+        public readonly List<SponsorCandidate> Candidates = new List<SponsorCandidate>();
+        public readonly List<string> Unlocked = new List<string>();
+        public bool PartyRoom { get; set; } = true;
+        public string? Picks;
+        public int Asked;
+
+        public IReadOnlyList<SponsorCandidate> SponsorCandidates() => Candidates.ToList();
+
+        public bool ClanHasPartyRoom => PartyRoom;
+
+        public NpcCreated? CreateSponsored(string heroId, NpcSpawnSpec spec, out string reason)
+        {
+            LastSpec = spec;
+            if (CreateFails != null)
+            {
+                reason = CreateFails;
+                return null;
+            }
+
+            var party = "party_s_" + heroId;
+            Parties[party] = new Party { Town = "town_a", Men = spec.Troops.Count > 0 ? spec.Troops.Sum(t => t.Count) : spec.DefaultMen };
+            foreach (var troop in spec.Troops)
+            {
+                Parties[party].Troops[troop.TroopId] = troop.Count;
+            }
+
+            HeroParty[heroId] = party;
+            HeroGold[heroId] = Gold(heroId) + spec.Gold;
+            Candidates.RemoveAll(c => c.HeroId == heroId);
+            reason = string.Empty;
+            return new NpcCreated(heroId, "player_clan", party, spec.CultureId ?? "empire");
+        }
+
+        public void Unlock(string partyId) => Unlocked.Add(partyId);
+
+        public string PartyName(string partyId) => "Party " + partyId;
+
+        public void AskSponsor(IReadOnlyList<SponsorCandidate> candidates, int gold, int prestige, Action<string> chosen)
+        {
+            Asked++;
+            if (Picks != null)
+            {
+                chosen(Picks);
+            }
+        }
+
         public NpcCreated? Create(NpcSpawnSpec spec, out string reason)
         {
             LastSpec = spec;
@@ -1141,5 +1188,157 @@ namespace LOA.Tests
             Assert.False(effect.Apply(ScriptContextFor(kit, service)).Applied);
             Assert.Null(service.Hired);
         }
-    }
+            // ---- Sponsored companies (batch 7 note 5) ----
+
+        private void AddCandidate(string heroId = "comp_1", string culture = "empire") =>
+            _world.Candidates.Add(new SponsorCandidate(heroId, "Name of " + heroId, true, culture));
+
+        [Fact]
+        public void SponsoringSendsTheHeroOutAsAClanCompanyWithBandsAndAPurse()
+        {
+            AddCandidate();
+            var service = Service();
+
+            var result = service.Sponsor("comp_1");
+
+            Assert.True(result.Ok, result.Reason);
+            var company = result.Company!;
+            Assert.True(company.Sponsored);
+            Assert.Equal("comp_1", company.HeroId);
+            Assert.Equal("player_clan", company.ClanId);
+            Assert.Equal("a:hunter", company.GoalId);
+            Assert.Contains("a:imperial_infantryman", company.Bands);
+            Assert.Equal(5000 - NpcAdventurerService.SponsorGold, _world.PlayerGold);
+            Assert.Equal(NpcAdventurerService.SponsorGold, _world.Gold("comp_1"));
+            Assert.Equal("Party party_s_comp_1", service.NameOf(company));
+            Assert.False(_world.Profiles.ContainsKey("comp_1"));
+        }
+
+        [Fact]
+        public void SponsoringNeedsRoomACandidateGoldAndPrestige()
+        {
+            var service = Service();
+            Assert.False(service.CanSponsor(1000f, out var reason));
+            Assert.Contains("companion", reason);
+
+            AddCandidate();
+            Assert.True(service.CanSponsor(NpcAdventurerService.SponsorPrestige, out reason), reason);
+            Assert.False(service.CanSponsor(NpcAdventurerService.SponsorPrestige - 1, out reason));
+            Assert.Contains("Prestige", reason);
+
+            _world.PlayerGold = NpcAdventurerService.SponsorGold - 1;
+            Assert.False(service.CanSponsor(1000f, out reason));
+            Assert.False(service.Sponsor("comp_1").Ok);
+            Assert.True(service.Sponsor("comp_1", charge: false).Ok);
+
+            AddCandidate("comp_2");
+            _world.PartyRoom = false;
+            Assert.False(service.CanSponsor(1000f, out reason));
+            Assert.Contains("another party", reason);
+            Assert.False(Service(enabled: false).CanSponsor(out _));
+        }
+
+        [Fact]
+        public void ASponsoredCompanyIsNeverCountedHiredTurnedHostileOrARival()
+        {
+            AddCandidate();
+            var service = Service(cap: 6);
+            var company = service.Sponsor("comp_1").Company!;
+
+            service.MaintainPopulation();
+
+            Assert.Equal(NpcAdventurerService.PopulationFloor, service.RovingCount);
+            Assert.Equal(NpcAdventurerService.PopulationFloor + 1, service.Companies.Count);
+            Assert.False(service.CanHire(company, out _));
+            Assert.False(service.SetHostileToPlayer(company, true, out _));
+            Assert.False(company.HostileToPlayer);
+            Assert.False(service.CanConfrontPlayer(company));
+
+            _board.Posted.Add(Offer("o1", "town_a", seen: true));
+            Assert.True(service.TakeOffer(company, "o1", out var reason), reason);
+            Assert.Equal(0, company.Rivalry);
+            Assert.Empty(_rivalEvents);
+        }
+
+        [Fact]
+        public void AnEndedSponsoredCompanyGoesBackToTheGameAndIsNeverRemoved()
+        {
+            AddCandidate();
+            AddCandidate("comp_2");
+            var service = Service();
+            var first = service.Sponsor("comp_1").Company!;
+            var second = service.Sponsor("comp_2", charge: false).Company!;
+
+            Assert.True(service.End(first, "test", remove: true));
+            service.OnPartyDisbandStarted(second.PartyId);
+            service.FlushRemovals();
+
+            Assert.Empty(service.Companies);
+            Assert.Empty(_world.Removed);
+            Assert.Equal(new[] { first.PartyId, second.PartyId }, _world.Unlocked);
+        }
+
+        [Fact]
+        public void TheAskSpendsPrestigeOnlyOnceTheCompanyIsOut()
+        {
+            AddCandidate();
+            var service = Service();
+            var prestige = new LOA.Systems.Prestige.PrestigeStore { Amount = 600f };
+            _world.Picks = "comp_1";
+            _world.CreateFails = "no room on the map";
+
+            Assert.True(service.AskToSponsor(prestige).Applied);
+            Assert.Equal(600f, prestige.Amount);
+            Assert.Empty(service.Companies);
+            Assert.Equal(5000, _world.PlayerGold);
+
+            _world.CreateFails = null;
+            Assert.True(service.AskToSponsor(prestige).Applied);
+            Assert.Equal(600f - NpcAdventurerService.SponsorPrestige, prestige.Amount);
+            Assert.Single(service.Companies);
+
+            prestige.Amount = 10f;
+            Assert.False(service.AskToSponsor(prestige).Applied);
+            Assert.Equal(2, _world.Asked);
+        }
+
+        [Fact]
+        public void TheSponsoredFlagSavesAndLoadsAndOldSavesHaveNone()
+        {
+            AddCandidate();
+            var service = Service();
+            var sponsored = service.Sponsor("comp_1").Company!;
+            var roving = SpawnHunter(service);
+            var lines = _state.Save();
+
+            var loaded = new NpcAdventurerState();
+            Assert.Equal(0, loaded.Load(lines));
+            Assert.True(loaded.Find(sponsored.Id)!.Sponsored);
+            Assert.False(loaded.Find(roving.Id)!.Sponsored);
+
+            var old = new NpcAdventurerState();
+            Assert.Equal(0, old.Load(lines.Where(l => !l.StartsWith("S|", StringComparison.Ordinal))));
+            Assert.False(old.Find(sponsored.Id)!.Sponsored);
+        }
+
+        [Fact]
+        public void TheSponsorScriptsAreRegisteredAndCheckTheCosts()
+        {
+            var kit = new ScriptTestKit();
+            AddCandidate();
+            var service = Service();
+            var context = ScriptContextFor(kit, service);
+            context.Prestige = new LOA.Systems.Prestige.PrestigeStore { Amount = 100f };
+            const string Can = "<Condition type=\"can_sponsor_company\"/>";
+
+            Assert.False(kit.Check(Can, context).Passed);
+            context.Prestige.Amount = 1000f;
+            Assert.True(kit.Check(Can, context).Passed);
+
+            _world.Picks = "comp_1";
+            Assert.True(kit.Effect("<Effect type=\"sponsor_company\"/>")!.Apply(context).Applied);
+            Assert.Single(service.Companies);
+            Assert.Equal(1000f - NpcAdventurerService.SponsorPrestige, context.Prestige.Amount);
+        }
+}
 }

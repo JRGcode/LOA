@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using LOA.Adapters;
 using LOA.Integration;
 using LOA.Services;
@@ -44,6 +45,7 @@ namespace LOA.Systems.Landing
             CampaignEvents.ConversationEnded.AddNonSerializedListener(this, _ => _oathWarned = false);
             CampaignEvents.KingdomCreatedEvent.AddNonSerializedListener(this, OnKingdomCreated);
             CampaignEvents.OnSettlementOwnerChangedEvent.AddNonSerializedListener(this, OnSettlementOwnerChanged);
+            CampaignEvents.DailyTickEvent.AddNonSerializedListener(this, OnDailyTick);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -77,8 +79,100 @@ namespace LOA.Systems.Landing
             return events.Schedule(LandingService.RealmLostEventId, 0, LoaServices.NewScriptContext(LandingService.RealmLostEventId), out reason);
         }
 
-        /// <summary>The vanilla lord lines that offer mercenary service, hidden from an adventurer (batch 4 note 1).</summary>
-        internal static readonly string[] MercenaryLines = { "player_is_offering_mercenary", "lord_request_mission_ask" };
+        /// <summary>
+        /// The vanilla lord lines that offer mercenary service (batch 4 note 1) or vassalage (batch 7 note 3), hidden from
+        /// an adventurer. Checked in refs/1.5.7 LordConversationsCampaignBehavior.AddLordLines: player_is_offering_vassalage
+        /// and player_is_offering_vassalage_while_mercenary both lead to lord_ask_enter_service_vassalage.
+        /// </summary>
+        internal static readonly string[] MercenaryLines =
+        {
+            "player_is_offering_mercenary", "lord_request_mission_ask", "player_is_offering_vassalage", "player_is_offering_vassalage_while_mercenary",
+        };
+
+        /// <summary>
+        /// Batch 7 note 3: a ruler sends a qualified adventurer company the loa:vassal_offer dilemma, at
+        /// <see cref="VassalOffers.DailyChance"/> a day. With <paramref name="force"/> (the console) the requirements,
+        /// the roll and the cooldown are skipped. False, with a reason, when no offer is sent.
+        /// </summary>
+        public static bool OfferVassalage(bool force, out string reason)
+        {
+            var landing = LoaServices.LandingOrNull;
+            var events = LoaServices.EventsOrNull;
+            if (landing == null || events == null)
+            {
+                reason = "landing or events are not set up";
+                return false;
+            }
+
+            var block = landing.CanFound();
+            if (block != LandingBlock.None)
+            {
+                reason = LandingService.Explain(block);
+                return false;
+            }
+
+            if (LoaServices.EventState.Queue.Any(q => q.EventId == VassalOffers.EventId))
+            {
+                reason = "an offer is already on its way";
+                return false;
+            }
+
+            if (!force)
+            {
+                var template = events.Find(VassalOffers.EventId);
+                if (template == null || !events.IsOffCooldown(template, LoaServices.Clock.Now))
+                {
+                    reason = "the offer is on its cooldown";
+                    return false;
+                }
+
+                if (!VassalOffers.Qualified(landing.Realm.ClanTier, LoaServices.ContractState.Succeeded, LoaServices.Prestige.Amount))
+                {
+                    reason = "the company doesn't qualify yet";
+                    return false;
+                }
+
+                if (LoaServices.Random.NextFloat() >= VassalOffers.DailyChance)
+                {
+                    reason = "no offer today";
+                    return false;
+                }
+            }
+
+            var employer = landing.Realm.Standing == RealmStanding.Mercenary ? landing.Realm.KingdomId : null;
+            var kingdom = VassalOffers.Pick(landing.Realm.Kingdoms, employer, LoaServices.Random);
+            if (kingdom == null)
+            {
+                reason = "no kingdom at peace with the player has a ruler who would take the oath";
+                return false;
+            }
+
+            var context = LoaServices.NewScriptContext(VassalOffers.EventId);
+            context.SetScope(VassalOffers.RulerScope, kingdom.RulerId);
+            if (!events.Schedule(VassalOffers.EventId, 0, context, out reason))
+            {
+                return false;
+            }
+
+            LoaLog.Info(SystemName, $"{kingdom.KingdomId} ({kingdom.RulerId}) offers vassalage");
+            reason = $"{kingdom.KingdomId} offers vassalage";
+            return true;
+        }
+
+        private void OnDailyTick()
+        {
+            try
+            {
+                if (AdventurerAndLandingOn)
+                {
+                    OfferVassalage(false, out _);
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(SystemName, "The daily vassal offer check failed", ex);
+            }
+        }
 
         // Set once the player has heard the oath warning in this conversation, so the vanilla oath line runs next.
         private bool _oathWarned;
@@ -105,7 +199,7 @@ namespace LOA.Systems.Landing
         private static bool OathAcceptHint(out TextObject explanation)
         {
             explanation = new TextObject(
-                "{=loa_landing_oath_accept_hint}Swearing fealty ends the adventure company. The camp's adventurer bonuses, the contract board's adventurer work and the recruitment rules end, and you play as a vassal lord the vanilla way. You keep your bands, companions, artifacts and gold. To take to the road again, give up your holdings from the camp menu (the camp key).");
+                "{=loa_landing_oath_accept_hint}Swearing fealty ends the adventure company. The contract board's adventurer work and the recruitment rules end, the camp is kept while its bonuses fade over a month, and you play as a vassal lord the vanilla way. You keep your bands, companions, artifacts and gold. To take to the road again, give up your holdings from the camp menu (the camp key).");
             return true;
         }
 
@@ -127,7 +221,7 @@ namespace LOA.Systems.Landing
             try
             {
                 var hidden = ConversationLines.HideWhile(new HashSet<string>(MercenaryLines, StringComparer.Ordinal), () => AdventurerAndLandingOn);
-                LoaLog.Info(SystemName, $"Hid {hidden} vanilla mercenary line(s) from adventurers");
+                LoaLog.Info(SystemName, $"Hid {hidden} vanilla mercenary and vassalage line(s) from adventurers");
             }
             catch (Exception ex)
             {

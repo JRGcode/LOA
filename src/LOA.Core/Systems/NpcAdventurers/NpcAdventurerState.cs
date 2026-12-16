@@ -106,6 +106,13 @@ namespace LOA.Systems.NpcAdventurers
         /// </summary>
         public bool HostileToPlayer { get; set; }
 
+        /// <summary>
+        /// Batch 7 note 5: a company the player sponsored. Its leader is a companion or family member and its party
+        /// belongs to the player's clan, so it is never removed from the game, hired, made hostile or counted towards the
+        /// adventurer population; ended, its party becomes an ordinary clan party.
+        /// </summary>
+        public bool Sponsored { get; set; }
+
         /// <summary>Drops whatever job it had and waits for its next planning day.</summary>
         internal void ClearJob()
         {
@@ -190,6 +197,7 @@ namespace LOA.Systems.NpcAdventurers
         /// <summary>
         /// One line per entry: N|next id; C|id|definition|hero|clan|party|goal|culture|created|prestige|plan|town|offer|template|due|gold|
         /// workPrestige|enemy|seen|nextPlan|hiredUntil|rivalry|done|failed|met; H|id for a company at war with the player;
+        /// S|id for a company the player sponsored (batch 7; older saves have none);
         /// R|definition for a retired unique adventurer. Game and content ids don't hold '|'.
         /// </summary>
         public List<string> Save()
@@ -200,6 +208,7 @@ namespace LOA.Systems.NpcAdventurers
                 I(c.WorkEnemyMen), B(c.WorkWasSeen), D(c.NextPlanDay), D(c.HiredUntilDay), I(c.Rivalry), I(c.ContractsDone), I(c.ContractsFailed), B(c.Met))));
             lines.AddRange(_companies.SelectMany(c => c.Bands.Select(b => Join("B", c.Id, b))));
             lines.AddRange(_companies.Where(c => c.HostileToPlayer).Select(c => Join("H", c.Id)));
+            lines.AddRange(_companies.Where(c => c.Sponsored).Select(c => Join("S", c.Id)));
             lines.AddRange(_retired.OrderBy(r => r, StringComparer.Ordinal).Select(r => Join("R", r)));
             return lines;
         }
@@ -247,6 +256,12 @@ namespace LOA.Systems.NpcAdventurers
             if (p[0] == "H" && p.Length == 2 && Find(p[1]) is NpcCompany hostile)
             {
                 hostile.HostileToPlayer = true;
+                return true;
+            }
+
+            if (p[0] == "S" && p.Length == 2 && Find(p[1]) is NpcCompany sponsored)
+            {
+                sponsored.Sponsored = true;
                 return true;
             }
 

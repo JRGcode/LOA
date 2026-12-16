@@ -187,6 +187,15 @@ namespace LOA.Adapters
             }
         }
 
+        // Checked against refs/1.5.7: Actions/GainRenownAction.Apply(Hero, float, bool doNotNotify).
+        public void GivePlayerRenown(int amount)
+        {
+            if (amount > 0 && Hero.MainHero != null)
+            {
+                GainRenownAction.Apply(Hero.MainHero, amount);
+            }
+        }
+
         public MapPoint? SettlementPosition(string settlementId)
         {
             var settlement = FindSettlement(settlementId);
@@ -215,6 +224,22 @@ namespace LOA.Adapters
             }
 
             return lord.StringId;
+        }
+
+        // Checked against refs/1.5.7: Clan.AliveLords, Hero.IsChild, Hero.IsPrisoner.
+        public IReadOnlyList<string> TownOwnerClanLords(string townId)
+        {
+            var leader = TownLord(townId);
+            var clan = FindSettlement(townId)?.OwnerClan;
+            if (leader == null || clan?.AliveLords == null)
+            {
+                return Array.Empty<string>();
+            }
+
+            return clan.AliveLords
+                .Where(h => h != null && h.StringId != leader && h != Hero.MainHero && !h.IsChild && !h.IsPrisoner && h.IsLord)
+                .Select(h => h.StringId)
+                .ToList();
         }
 
         public IReadOnlyList<string> TownHomeLords(string townId)

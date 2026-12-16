@@ -76,6 +76,9 @@ namespace LOA.Systems.Contracts
 
         void GivePlayerGold(int amount);
 
+        /// <summary>Adds clan renown to the player, with the game's own notification. Nothing for 0 or less.</summary>
+        void GivePlayerRenown(int amount);
+
         /// <summary>The settlement's gate, or null if there is no such settlement.</summary>
         MapPoint? SettlementPosition(string settlementId);
 
@@ -93,6 +96,12 @@ namespace LOA.Systems.Contracts
         /// alive, not the player, not a prisoner, in a kingdom and not at war with the player. Not the town's owner.
         /// </summary>
         IReadOnlyList<string> TownHomeLords(string townId);
+
+        /// <summary>
+        /// The other lords and ladies of the clan that owns the town, besides its leader (<see cref="TownLord"/>): alive,
+        /// grown, free, not the player, and not at war with the player. Empty when the leader can't give work there.
+        /// </summary>
+        IReadOnlyList<string> TownOwnerClanLords(string townId);
 
         /// <summary>True if the hero is a lord (a clan member), not a notable.</summary>
         bool IsLord(string heroId);

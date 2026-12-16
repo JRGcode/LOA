@@ -34,6 +34,9 @@ namespace LOA.Systems.Landing
 
         /// <summary>A ruler must settle the kingdom's votes before giving up the throne, as vanilla asks.</summary>
         PendingDecisions,
+
+        /// <summary>The ruler who made a vassal offer can't take the oath now: gone, at war with the player, or estranged.</summary>
+        OfferClosed,
     }
 
     /// <summary>What the game should do after a change landing heard about.</summary>
@@ -168,7 +171,7 @@ namespace LOA.Systems.Landing
 
             LoaLog.Info(SystemName, $"Founded {name}; {clan} is landed");
             _notify?.Invoke(new ScriptLine(
-                "{=loa_landing_founded}{REALM} is founded and your company is landed. Towns and villages will raise men for you again, and the adventurer's camp bonuses end.",
+                "{=loa_landing_founded}{REALM} is founded and your company is landed. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses fading over a month.",
                 true, ("REALM", name)));
             _realm.AskRealmName();
             return EffectResult.Done($"Founded {name}; the clan is landed");
@@ -203,6 +206,43 @@ namespace LOA.Systems.Landing
             return EffectResult.Done($"Abandoned {realm ?? "the clan's lands"}; {left} unbanded men left; the clan is an adventurer");
         }
 
+        /// <summary>
+        /// Whether the player can swear fealty to the kingdom this hero rules now (batch 7 note 3): Landing is on, the clan
+        /// is an adventurer company sworn to no one (a mercenary contract is fine), the player is free, and the ruler's
+        /// kingdom could still make the offer.
+        /// </summary>
+        public LandingBlock CanSwearFealty(string? rulerId)
+        {
+            var block = CanFound();
+            if (block != LandingBlock.None)
+            {
+                return block;
+            }
+
+            var kingdom = rulerId == null ? null : _realm.Kingdoms.FirstOrDefault(k => k.RulerId == rulerId);
+            return kingdom != null && VassalOffers.CanOffer(kingdom) ? LandingBlock.None : LandingBlock.OfferClosed;
+        }
+
+        /// <summary>Swears the company to the kingdom this hero rules, as a vassal. The clan is landed.</summary>
+        public EffectResult SwearFealty(string? rulerId)
+        {
+            var block = CanSwearFealty(rulerId);
+            if (block != LandingBlock.None)
+            {
+                return EffectResult.Skipped(Explain(block));
+            }
+
+            if (!_realm.SwearFealty(rulerId!, out var realmName, out var reason))
+            {
+                return EffectResult.Skipped(reason);
+            }
+
+            // Joining a kingdom lands the clan through OnSworeFealty; a mercenary sworn to its own employer joins no new
+            // kingdom, so land it here as well. OnSworeFealty does nothing the second time.
+            OnSworeFealty(realmName);
+            return EffectResult.Done($"Swore fealty to {realmName}; the clan is landed");
+        }
+
         /// <summary>A kingdom was created. When the player rules it and is still an adventurer (vanilla's own way, through a governor), the clan becomes landed at no LOA cost.</summary>
         public LandingReaction OnKingdomCreated(bool playerRules, string realmName)
         {
@@ -214,7 +254,7 @@ namespace LOA.Systems.Landing
             _adventurers.Set(_realm.PlayerClanId, false);
             LoaLog.Info(SystemName, $"The game founded {realmName} for the player; {_realm.PlayerClanId} is landed");
             _notify?.Invoke(new ScriptLine(
-                "{=loa_landing_founded}{REALM} is founded and your company is landed. Towns and villages will raise men for you again, and the adventurer's camp bonuses end.",
+                "{=loa_landing_founded}{REALM} is founded and your company is landed. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses fading over a month.",
                 true, ("REALM", realmName)));
             return LandingReaction.Landed;
         }
@@ -237,7 +277,7 @@ namespace LOA.Systems.Landing
                     _adventurers.Set(_realm.PlayerClanId, false);
                     LoaLog.Info(SystemName, $"{_realm.PlayerClanId} holds {settlementName} as a vassal; landed");
                     _notify?.Invoke(new ScriptLine(
-                        "{=loa_landing_granted}With {SETTLEMENT} in your hands you are a landed lord. Towns and villages will raise men for you again, and the adventurer's camp bonuses end.",
+                        "{=loa_landing_granted}With {SETTLEMENT} in your hands you are a landed lord. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses fading over a month.",
                         true, ("SETTLEMENT", settlementName)));
                     return LandingReaction.Landed;
                 case RealmStanding.Independent:
@@ -267,7 +307,7 @@ namespace LOA.Systems.Landing
             _adventurers.Set(_realm.PlayerClanId, false);
             LoaLog.Info(SystemName, $"{_realm.PlayerClanId} swore fealty to {realmName}; landed");
             _notify?.Invoke(new ScriptLine(
-                "{=loa_landing_sworn}You are sworn to {REALM}. Your free company is now a lord's household: towns and villages raise men for you again, and the adventurer's camp bonuses end. To take to the road again, give up your holdings from the camp menu.",
+                "{=loa_landing_sworn}You are sworn to {REALM}. Your free company is now a lord's household: towns and villages raise men for you again, and the adventurer's camp is kept, its bonuses fading over a month. To take to the road again, give up your holdings from the camp menu.",
                 true, ("REALM", realmName)));
             return LandingReaction.Landed;
         }
@@ -365,6 +405,7 @@ namespace LOA.Systems.Landing
                 case LandingBlock.InEncounter: return "the player is in a battle or a siege";
                 case LandingBlock.Prisoner: return "the player is a prisoner";
                 case LandingBlock.PendingDecisions: return "the player's kingdom has votes waiting";
+                case LandingBlock.OfferClosed: return "that ruler can no longer take the player's oath";
                 default: return block.ToString();
             }
         }
@@ -381,6 +422,7 @@ namespace LOA.Systems.Landing
                 case LandingBlock.InEncounter: return new ScriptLine("{=loa_cond_landing_encounter}Not during a battle or a siege", false);
                 case LandingBlock.Prisoner: return new ScriptLine("{=loa_cond_landing_prisoner}Not while a prisoner", false);
                 case LandingBlock.PendingDecisions: return new ScriptLine("{=loa_cond_landing_votes}Your kingdom's votes must be settled first", false);
+                case LandingBlock.OfferClosed: return new ScriptLine("{=loa_cond_landing_offer_closed}The offer no longer stands: the ruler is gone, at war with you, or no longer trusts you", false);
                 default: return new ScriptLine("{=loa_cond_landing_no_game}Only in a campaign", false);
             }
         }

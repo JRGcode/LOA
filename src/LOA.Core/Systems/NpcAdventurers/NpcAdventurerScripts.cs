@@ -288,4 +288,53 @@ namespace LOA.Systems.NpcAdventurers
                 : new ScriptLine("{=loa_fx_npc_hostile_scope_ended}{HERO}'s company makes peace with you", true, ("HERO", "@scope:" + _scope));
         }
     }
+    /// <summary>
+    /// Batch 7 note 5: true if the player can sponsor an adventurer company now: NPC adventurers are on, the clan can field
+    /// another party, a companion or grown family member rides with them, and they can pay its gold and Prestige.
+    /// &lt;Condition type="can_sponsor_company"/&gt;
+    /// </summary>
+    [LoaCondition("can_sponsor_company")]
+    public sealed class CanSponsorCompanyCondition : ICondition, IDescribedScript
+    {
+        public CanSponsorCompanyCondition(ScriptArgs args)
+        {
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (context.NpcAdventurers == null)
+            {
+                return ConditionResult.Fail("NPC adventurers are not set up in this context");
+            }
+
+            var ok = context.NpcAdventurers.CanSponsor(context.Prestige?.Amount ?? 0f, out var reason);
+            return ConditionResult.Of(ok, reason);
+        }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_cond_can_sponsor}Needs room in your clan for another party, a companion or grown family member with you, {GOLD} gold and {PRESTIGE} Prestige", false,
+                ("GOLD", NpcAdventurerService.SponsorGold.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                ("PRESTIGE", NpcAdventurerService.SponsorPrestige.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+    }
+
+    /// <summary>
+    /// Batch 7 note 5: asks the player which companion or family member leads a new adventurer company of their clan, then
+    /// sends them out with a purse and starting bands. It works contracts on its own and its renown goes to the clan.
+    /// &lt;Effect type="sponsor_company"/&gt;
+    /// </summary>
+    [LoaEffect("sponsor_company")]
+    public sealed class SponsorCompanyEffect : IEffect, IDescribedScript
+    {
+        public SponsorCompanyEffect(ScriptArgs args)
+        {
+        }
+
+        public EffectResult Apply(ScriptContext context) =>
+            context.NpcAdventurers?.AskToSponsor(context.Prestige) ?? EffectResult.Skipped("NPC adventurers are not set up in this context");
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_fx_sponsor_company}Choose a companion or family member to lead a company of your clan. It costs {GOLD} gold, which becomes its purse, and {PRESTIGE} Prestige; it works contracts on its own and earns renown for your clan", true,
+                ("GOLD", NpcAdventurerService.SponsorGold.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                ("PRESTIGE", NpcAdventurerService.SponsorPrestige.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+    }
 }

@@ -31,6 +31,15 @@ namespace LOA.Integration
         /// <summary>True while provisions replace food for the player's party.</summary>
         public static bool ProvisionsApplyToPlayer() => ProvisionsApply(Campaign.Current == null ? null : MobileParty.MainParty);
 
+        /// <summary>
+        /// True only when it is certain provisions no longer apply to this party: the player's party, LOA ready, and
+        /// either the switch off or the clan landed. Unlike the other checks this fails to false, so an error never
+        /// empties the stockpile.
+        /// </summary>
+        public static bool ProvisionsEnded(MobileParty? party) =>
+            Safe(() => party != null && party.IsMainParty && LoaServices.IsReady && Clan.PlayerClan != null
+                && (!LoaServices.Settings.ProvisionsEnabled || !GameClans.IsAdventurer(Clan.PlayerClan)));
+
         /// <summary>True while this party pays no troop wages.</summary>
         public static bool WagesOff(MobileParty? party) =>
             Safe(() => party != null && party.IsMainParty && LoaServices.Settings.AdventurerWagesOff && IsAdventurerPlayer());

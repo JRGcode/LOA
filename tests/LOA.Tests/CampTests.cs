@@ -483,10 +483,54 @@ namespace LOA.Tests
             Assert.Equal(0.1f, Percent(StatKeys.PartySpeed), 3);
             Assert.Equal(0f, Percent(StatKeys.ProvisionsCapacity));
         }
+
+        [Fact]
+        public void ALandedCompanysCampGivesAShareOfItsBonusesUnderAFadingName()
+        {
+            _camp.SetTier("a:wagons", 1);
+            _camp.SetTier("a:lodge", 1);
+            _camp.ChoosePurpose("a:explorer");
+
+            _camp.ApplyModifiers(0.5f, name => name + " (fading)");
+
+            Assert.Equal(0.125f, Percent(StatKeys.ProvisionsCapacity), 3);
+            Assert.Equal(0.025f, Percent(StatKeys.PartySpeed), 3);
+            Assert.Equal(0.5f, _kit.Modifiers.Calculate(StatKeys.MapSight).FlatTotal, 3);
+            Assert.All(_kit.Modifiers.GetActive(), m => Assert.EndsWith(" (fading)", m.SourceName));
+
+            // Back on the road the bonuses are whole again under their own names.
+            _camp.ApplyModifiers();
+            Assert.Equal(0.25f, Percent(StatKeys.ProvisionsCapacity), 3);
+            Assert.DoesNotContain(_kit.Modifiers.GetActive(), m => m.SourceName.EndsWith(" (fading)"));
+        }
+
+        [Fact]
+        public void AFadedCampGivesNothingButKeepsWhatWasBuilt()
+        {
+            _camp.SetTier("a:wagons", 1);
+            _camp.ApplyModifiers();
+
+            _camp.ApplyModifiers(0f, name => name);
+
+            Assert.Empty(_kit.Modifiers.GetActive());
+            Assert.Equal(1, _camp.TierOf("a:wagons"));
+        }
     }
 
     public class CampMathTests
     {
+        [Theory]
+        [InlineData(10, 10, 1f)]
+        [InlineData(10, 25, 0.5f)]
+        [InlineData(10, 37, 0.1f)]
+        [InlineData(10, 40, 0f)]
+        [InlineData(10, 400, 0f)]
+        [InlineData(10, 5, 1f)]
+        public void ALandedCampFadesEvenlyOverThirtyDays(double landed, double now, float expected)
+        {
+            Assert.Equal(expected, CampService.FadeShare(landed, now), 3);
+        }
+
         [Theory]
         [InlineData(0.9f, 0f, 0.9f)]
         [InlineData(0.9f, -0.5f, 0.95f)]

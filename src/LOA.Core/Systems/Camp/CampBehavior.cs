@@ -29,6 +29,7 @@ namespace LOA.Systems.Camp
         private const string OfficersKey = "loa_camp_officers";
         private const string GivenNameKey = "loa_camp_name_given";
         private const string LayoutKey = "loa_camp_layout";
+        private const string LandedDayKey = "loa_camp_landed_day";
 
         /// <summary>1 since the notes batch after C25: the central building starts at level 1. Missing (0) in older saves.</summary>
         private const int CurrentLayout = 1;
@@ -44,6 +45,7 @@ namespace LOA.Systems.Camp
         private string _savedBuildAttachment = string.Empty;
         private List<string> _savedOfficers = new List<string>();
         private string _savedGivenName = string.Empty;
+        private double _savedLandedDay = -1;
 
         /// <summary>Not saved: the culture name is tried on the first hourly tick of each session.</summary>
         private bool _cultureNameTried;
@@ -79,6 +81,7 @@ namespace LOA.Systems.Camp
                     _savedOfficers = state.SaveOfficers();
                     _savedGivenName = state.GivenName ?? string.Empty;
                     _savedLayout = CurrentLayout;
+                    _savedLandedDay = state.LandedDay ?? -1;
                 }
 
                 // A save from before C05 has none of these keys, so the camp starts empty with no purpose.
@@ -102,6 +105,10 @@ namespace LOA.Systems.Camp
                 // The notes batch after C25: the camp layout. An older save has none (0), so its command tent levels move
                 // up one when it loads (CampService.SetUpCentral).
                 dataStore.SyncData(LayoutKey, ref _savedLayout);
+
+                // Batch 7 note 4: the day the company was landed, while its camp fades. An older save has none (-1), so a
+                // clan landed then has no fading bonuses.
+                dataStore.SyncData(LandedDayKey, ref _savedLandedDay);
             }
             catch (Exception ex)
             {
@@ -128,6 +135,9 @@ namespace LOA.Systems.Camp
 
                 _savedLayout = CurrentLayout;
                 var state = LoaServices.CampState;
+                state.LandedDay = _savedLandedDay >= 0 ? _savedLandedDay : (double?)null;
+                // The adventurer state is new for each campaign (LoaServices.Initialize), so this never stacks.
+                LoaServices.Adventurers.Changed += OnAdventurersChanged;
                 LoaLog.Info(SystemName, $"Loaded the camp: {state.Tiers.Count} upgrade(s) and {state.Attachments.Count} attachment(s) built, building "
                     + $"{state.Build?.AttachmentId ?? state.Build?.UpgradeId ?? "nothing"}, purpose {state.PurposeId ?? "none"}, {state.Officers.Count} officer(s)");
                 Sync(force: true);
@@ -183,7 +193,8 @@ namespace LOA.Systems.Camp
             {
                 if (!CampUpgradeMenu.Applies())
                 {
-                    Sync(force: false);
+                    // A landed company's camp fades a little more each day (batch 7 note 4).
+                    Sync(force: true);
                     return;
                 }
 
@@ -222,10 +233,41 @@ namespace LOA.Systems.Camp
             }
         }
 
-        /// <summary>Puts the camp's bonuses in, or takes them out, when whether the camp applies has changed.</summary>
+        /// <summary>Landing or taking to the road updates the camp's bonuses at once, not on the next hour.</summary>
+        private void OnAdventurersChanged()
+        {
+            try
+            {
+                Sync(force: false);
+            }
+            catch (Exception ex)
+            {
+                LogTickFailure(ex);
+            }
+        }
+
+        /// <summary>
+        /// Puts the camp's bonuses in, or takes them out, when whether the camp applies has changed. Batch 7 note 4: a
+        /// company that is landed keeps its camp, whose bonuses fade to nothing over <see cref="CampService.FadeDays"/>
+        /// days from the day it landed, and come back whole if it takes to the road again.
+        /// </summary>
         private void Sync(bool force)
         {
             var applies = CampUpgradeMenu.Applies();
+            var fades = !applies && CampUpgradeMenu.Fades();
+            var state = LoaServices.CampState;
+            if (applies)
+            {
+                state.LandedDay = null;
+            }
+            else if (fades && state.LandedDay == null && _applied == true)
+            {
+                // Seen to land this session: the fade starts now. A clan already landed when the save loaded has no day,
+                // so its camp gives nothing.
+                state.LandedDay = LoaServices.Clock.Now;
+                LoaLog.Info(SystemName, $"The company is landed; the camp's bonuses fade over {CampService.FadeDays} days");
+            }
+
             if (!force && _applied == applies)
             {
                 return;
@@ -237,11 +279,18 @@ namespace LOA.Systems.Camp
             {
                 camp.ApplyModifiers();
             }
+            else if (fades && state.LandedDay is double landed)
+            {
+                camp.ApplyModifiers(CampService.FadeShare(landed, LoaServices.Clock.Now), FadingName);
+            }
             else
             {
                 camp.ClearModifiers();
             }
         }
+
+        private static string FadingName(string name) =>
+            new TextObject("{=loa_camp_fading_source}{NAME} (camp fading)").SetTextVariable("NAME", name).ToString();
 
         private void LogTickFailure(Exception ex)
         {

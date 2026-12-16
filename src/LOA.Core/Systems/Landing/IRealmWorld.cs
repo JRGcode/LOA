@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace LOA.Systems.Landing
 {
     /// <summary>Where the player's clan stands with the kingdoms (C24).</summary>
@@ -69,5 +71,18 @@ namespace LOA.Systems.Landing
         /// <paramref name="fiefsGiven"/> counts the towns and castles given away after leaving. False, with a reason, if it can't.
         /// </summary>
         bool LeaveRealm(out int fiefsGiven, out string reason);
+
+        /// <summary>The kingdom the player's clan is in (as a mercenary, a vassal or a ruler), or null.</summary>
+        string? KingdomId { get; }
+
+        /// <summary>Every kingdom that still stands and isn't the player's own realm, with its ruler.</summary>
+        IReadOnlyList<KingdomOption> Kingdoms { get; }
+
+        /// <summary>
+        /// Swears the player's clan to the kingdom this hero rules, as a vassal: ends any mercenary service, leaves any
+        /// other kingdom, and gives the game's vassal rewards (influence, relation with the ruler, troops and equipment).
+        /// <paramref name="realmName"/> is the kingdom's name. False, with a reason, if it can't.
+        /// </summary>
+        bool SwearFealty(string rulerId, out string realmName, out string reason);
     }
 }

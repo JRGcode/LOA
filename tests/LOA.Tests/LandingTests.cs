@@ -55,6 +55,31 @@ namespace LOA.Tests
 
         public void AskRealmName() => NameAsked++;
 
+        public string? KingdomId { get; set; }
+
+        public List<KingdomOption> KingdomList { get; } = new List<KingdomOption>();
+
+        public IReadOnlyList<KingdomOption> Kingdoms => KingdomList;
+
+        public string? SwornTo { get; private set; }
+
+        public bool SwearFealty(string rulerId, out string realmName, out string reason)
+        {
+            realmName = string.Empty;
+            if (FailWith != null)
+            {
+                reason = FailWith;
+                return false;
+            }
+
+            var kingdom = KingdomList.First(k => k.RulerId == rulerId);
+            SwornTo = KingdomId = kingdom.KingdomId;
+            Standing = RealmStanding.Vassal;
+            RealmName = realmName = "Kingdom " + kingdom.KingdomId;
+            reason = string.Empty;
+            return true;
+        }
+
         public bool LeaveRealm(out int fiefsGiven, out string reason)
         {
             fiefsGiven = 0;
@@ -346,6 +371,70 @@ namespace LOA.Tests
             var said = _notes.Count;
             Assert.Equal(LandingReaction.None, Service().OnSworeFealty("Vlandia"));
             Assert.Equal(said, _notes.Count);
+        }
+
+        // --- Vassal offer (batch 7 note 3) ---------------------------------------------------------------------------
+
+        [Fact]
+        public void AcceptingTheVassalOfferSwearsAndLandsTheClan()
+        {
+            Adventurer();
+            _realm.Standing = RealmStanding.Mercenary;
+            _realm.KingdomList.Add(new KingdomOption("vlandia", "derthert", false, 0f));
+
+            Assert.Equal(LandingBlock.None, Service().CanSwearFealty("derthert"));
+            var result = Service().SwearFealty("derthert");
+
+            Assert.True(result.Applied);
+            Assert.Equal("vlandia", _realm.SwornTo);
+            Assert.Equal(RealmStanding.Vassal, _realm.Standing);
+            Assert.False(_kit.Adventurers.IsAdventurer("player_clan"));
+            Assert.Contains(_notes, n => n.Template.Contains("loa_landing_sworn"));
+        }
+
+        [Fact]
+        public void TheOfferIsClosedOnceTheRulerTurnsHostile()
+        {
+            Adventurer();
+            _realm.KingdomList.Add(new KingdomOption("vlandia", "derthert", true, 0f));
+            _realm.KingdomList.Add(new KingdomOption("sturgia", "raganvad", false, -30f));
+
+            Assert.Equal(LandingBlock.OfferClosed, Service().CanSwearFealty("derthert"));
+            Assert.Equal(LandingBlock.OfferClosed, Service().CanSwearFealty("raganvad"));
+            Assert.Equal(LandingBlock.OfferClosed, Service().CanSwearFealty("nobody"));
+            Assert.Equal(LandingBlock.OfferClosed, Service().CanSwearFealty(null));
+
+            Assert.False(Service().SwearFealty("derthert").Applied);
+            Assert.Null(_realm.SwornTo);
+            Assert.True(_kit.Adventurers.IsAdventurer("player_clan"));
+        }
+
+        [Fact]
+        public void TheOfferFollowsTheFoundingBlocks()
+        {
+            _realm.KingdomList.Add(new KingdomOption("vlandia", "derthert", false, 0f));
+
+            Assert.Equal(LandingBlock.AlreadyLanded, Service().CanSwearFealty("derthert"));
+
+            Adventurer();
+            Assert.Equal(LandingBlock.Off, Service(enabled: false).CanSwearFealty("derthert"));
+
+            _realm.IsPrisoner = true;
+            Assert.Equal(LandingBlock.Prisoner, Service().CanSwearFealty("derthert"));
+            Assert.False(Service().SwearFealty("derthert").Applied);
+        }
+
+        [Fact]
+        public void AFailedOathKeepsTheClanAnAdventurer()
+        {
+            Adventurer();
+            _realm.KingdomList.Add(new KingdomOption("vlandia", "derthert", false, 0f));
+            _realm.FailWith = "the hall burned down";
+
+            var result = Service().SwearFealty("derthert");
+
+            Assert.False(result.Applied);
+            Assert.True(_kit.Adventurers.IsAdventurer("player_clan"));
         }
 
         [Fact]

@@ -51,6 +51,9 @@ namespace LOA.Systems.Provisions
         public static TextObject Converted(int provisions) =>
             new TextObject("{=loa_provisions_converted}Your company's food is pooled into provisions: {AMOUNT} provisions.").SetTextVariable("AMOUNT", provisions);
 
+        public static TextObject ReturnedAsFood(int grain) =>
+            new TextObject("{=loa_provisions_returned}Your company no longer lives on provisions. What was left is stored as food again: {AMOUNT} grain.").SetTextVariable("AMOUNT", grain);
+
         /// <summary>U01: the price lines for the buy tooltip, one per provisions_price source.</summary>
         public static string PriceLines(StatBreakdown price) => string.Join("\n", Sources(price));
 

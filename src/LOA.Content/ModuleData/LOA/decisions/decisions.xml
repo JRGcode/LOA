@@ -165,6 +165,18 @@
       <Effect type="name_heir" />
     </Effects>
   </Decision>
+  <!-- Batch 7 note 5: sponsor a company. A companion or grown family member leads a party of the player's clan that
+       works contracts on its own, LOA's planner running it like any adventurer company; its renown goes to the clan. -->
+  <Decision id="loa:sponsor_company" major="true" art="LOA/LoaArt/decision/sponsor_company" icon="LOA/LoaArt/decision/shared/crown" cooldownDays="30"
+            category="{=loa_decision_cat_realm}Realm"
+            title="{=loa_sponsor_company_title}Sponsor a company"
+            text="{=loa_sponsor_company_text}One of your own has learned the trade at your side. Stake them a purse and a few bands, lend them your name, and let them carve out a company of their own. What they win on the road, your house wins too.">
+    <ShowIf><Condition type="npc_adventurers_enabled" /></ShowIf>
+    <ValidIf><Condition type="can_sponsor_company" /></ValidIf>
+    <Effects>
+      <Effect type="sponsor_company" />
+    </Effects>
+  </Decision>
   <!-- Batch 2 note 5: customs of the player's own culture. Each shows only to a character of that culture, and costs
        gold or provisions for a month's bonus to the troops that culture fields best. -->
   <Decision id="loa:legion_drill" art="LOA/LoaArt/decision/legion_drill" icon="LOA/LoaArt/decision/shared/drill" cooldownDays="60" setting="calradia"

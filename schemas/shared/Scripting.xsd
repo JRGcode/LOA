@@ -170,6 +170,9 @@
       <xs:enumeration value="can_abandon_realm">
         <xs:annotation><xs:documentation>The player could abandon their realm now: Landing is on, the clan is landed, the player is free and not in a battle or siege, and a ruler's kingdom has no votes waiting (C24). No attributes.</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="can_swear_fealty">
+        <xs:annotation><xs:documentation>The player could swear fealty now to the kingdom the scoped hero rules: Landing is on, the clan is an adventurer company sworn to no kingdom as a vassal (a mercenary contract is fine), the player is free, and the ruler is alive, at peace with the player and at -10 relation or better (batch 7). Attributes: scope (the ruler).</xs:documentation></xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="heirs_enabled">
         <xs:annotation><xs:documentation>The Heirs switch is on in Mod Options (batch 6). For a ShowIf, so heir content hides when it is off. No attributes.</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -196,6 +199,9 @@
       </xs:enumeration>
       <xs:enumeration value="is_npc_adventurer">
         <xs:annotation><xs:documentation>The scoped hero leads an NPC adventurer company (C25). Attributes: [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="can_sponsor_company">
+        <xs:annotation><xs:documentation>The player can sponsor an adventurer company now: NPC adventurers are on, the clan can field another party, a companion or grown family member rides with them, and they have the gold and Prestige it costs. No attributes.</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="has_hired_adventurer">
         <xs:annotation><xs:documentation>The player has hired an NPC adventurer company that still rides with them (C25). No attributes.</xs:documentation></xs:annotation>
@@ -358,6 +364,9 @@
       <xs:enumeration value="abandon_realm">
         <xs:annotation><xs:documentation>Gives up the player's throne, kingdom and every town and castle; regular men not in a band leave, and the clan is an adventurer company again (C24). No attributes.</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="swear_fealty">
+        <xs:annotation><xs:documentation>Swears the player's clan to the kingdom the scoped hero rules, as a vassal, with the game's vassal gifts of influence, men and gear; the company is landed (batch 7). Guard it with can_swear_fealty. Attributes: scope (the ruler).</xs:documentation></xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="name_heir">
         <xs:annotation><xs:documentation>Opens a picker of the family's grown members and the companions; the chosen one is named heir, and a companion swears into the family. Should the player die, the heir joins the party first and inherits the camp as it stands (batch 6). No attributes.</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -372,6 +381,9 @@
       </xs:enumeration>
       <xs:enumeration value="hire_npc_adventurer">
         <xs:annotation><xs:documentation>Hires the company the scoped hero leads: it follows the player until their next contract ends (C25). Attributes: [scope], [free] (true skips the price).</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="sponsor_company">
+        <xs:annotation><xs:documentation>Asks the player which companion or grown family member leads a new adventurer company of their clan, then sends them out with the gold as their purse and starting bands. Costs gold and Prestige; the company works contracts on its own and its renown goes to the clan. No attributes.</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="set_npc_adventurer_hostile">
         <xs:annotation><xs:documentation>Puts an NPC adventurer company at war with the player's faction, or ends that war; a hostile company can't be hired (C25). Attributes: one of adventurer (a named adventurer id) or scope (the hero leading it), [hostile] (false ends the war; true if missing).</xs:documentation></xs:annotation>

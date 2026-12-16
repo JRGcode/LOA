@@ -37,6 +37,7 @@ namespace LOA.Systems.NpcAdventurers
             CampaignEvents.SettlementEntered.AddNonSerializedListener(this, OnSettlementEntered);
             CampaignEvents.MobilePartyDestroyed.AddNonSerializedListener(this, OnPartyDestroyed);
             CampaignEvents.HeroKilledEvent.AddNonSerializedListener(this, OnHeroKilled);
+            CampaignEvents.OnPartyDisbandStartedEvent.AddNonSerializedListener(this, OnPartyDisbandStarted);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -129,6 +130,14 @@ namespace LOA.Systems.NpcAdventurers
             if (party != null)
             {
                 Safely("handle a destroyed party", s => s.OnPartyDestroyed(party.StringId));
+            }
+        }
+
+        private void OnPartyDisbandStarted(MobileParty party)
+        {
+            if (party != null)
+            {
+                Safely("hand back a disbanded sponsored company", s => s.OnPartyDisbandStarted(party.StringId));
             }
         }
 

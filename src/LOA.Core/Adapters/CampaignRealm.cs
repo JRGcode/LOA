@@ -151,6 +151,81 @@ namespace LOA.Adapters
             }
         }
 
+        public string? KingdomId => Campaign.Current == null ? null : Clan.PlayerClan?.Kingdom?.StringId;
+
+        public IReadOnlyList<KingdomOption> Kingdoms
+        {
+            get
+            {
+                var clan = Campaign.Current == null ? null : Clan.PlayerClan;
+                if (clan == null || Kingdom.All == null)
+                {
+                    return Array.Empty<KingdomOption>();
+                }
+
+                return Kingdom.All
+                    .Where(k => k != null && !k.IsEliminated && k.RulingClan != clan && k.Leader != null && k.Leader.IsAlive && k.Leader != Hero.MainHero)
+                    .Select(k => new KingdomOption(k.StringId, k.Leader.StringId, FactionManager.IsAtWarAgainstFaction(clan, k), k.Leader.GetRelationWithPlayer()))
+                    .ToList();
+            }
+        }
+
+        // Checked against refs/1.5.7: LordConversationsCampaignBehavior's oath consequence (EndMercenaryServiceAction.
+        // EndByBecomingVassal for the employer's own kingdom, else EndByLeavingKingdom and ChangeKingdomAction.
+        // ApplyByJoinToKingdom), its ReceiveVassalRewards (VassalRewardsModel troops, equipment and relation with the
+        // leader, there through the receive screens, here straight into the party) and GainKingdomInfluenceAction.
+        // ApplyForJoiningFaction with VassalRewardsModel.InfluenceReward.
+        public bool SwearFealty(string rulerId, out string realmName, out string reason)
+        {
+            realmName = string.Empty;
+            try
+            {
+                var clan = Campaign.Current == null ? null : Clan.PlayerClan;
+                var ruler = CampaignContracts.FindHero(rulerId);
+                var kingdom = ruler?.Clan?.Kingdom;
+                if (clan == null || kingdom == null || kingdom.Leader != ruler)
+                {
+                    reason = "that hero rules no kingdom";
+                    return false;
+                }
+
+                realmName = kingdom.Name?.ToString() ?? kingdom.StringId;
+                if (clan.Kingdom == kingdom && clan.IsUnderMercenaryService)
+                {
+                    EndMercenaryServiceAction.EndByBecomingVassal(clan);
+                }
+                else
+                {
+                    if (clan.IsUnderMercenaryService)
+                    {
+                        EndMercenaryServiceAction.EndByLeavingKingdom(clan);
+                    }
+
+                    ChangeKingdomAction.ApplyByJoinToKingdom(clan, kingdom);
+                }
+
+                var rewards = Campaign.Current!.Models.VassalRewardsModel;
+                var party = MobileParty.MainParty;
+                if (party != null)
+                {
+                    party.MemberRoster.Add(rewards.GetTroopRewardsForJoiningKingdom(kingdom));
+                    party.ItemRoster.Add(rewards.GetEquipmentRewardsForJoiningKingdom(kingdom));
+                }
+
+                ChangeRelationAction.ApplyPlayerRelation(ruler, rewards.RelationRewardWithLeader);
+                GainKingdomInfluenceAction.ApplyForJoiningFaction(Hero.MainHero, rewards.InfluenceReward);
+                reason = string.Empty;
+                LoaLog.Info(SystemName, $"Swore fealty to {kingdom.StringId} ({ruler!.StringId})");
+                return clan.Kingdom == kingdom;
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(SystemName, "Could not swear the player's clan to a kingdom", ex);
+                reason = ex.Message;
+                return false;
+            }
+        }
+
         public bool LeaveRealm(out int fiefsGiven, out string reason)
         {
             fiefsGiven = 0;

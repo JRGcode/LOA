@@ -27,6 +27,13 @@ namespace LOA.Systems.Camp
         public static bool Applies() =>
             LoaServices.Settings.CampEnabled && LoaServices.IsReady && Clan.PlayerClan != null && GameClans.IsAdventurer(Clan.PlayerClan);
 
+        /// <summary>
+        /// Batch 7 note 4: the camp is on but the clan is landed, so the camp is kept and its bonuses fade
+        /// (CampService.FadeDays).
+        /// </summary>
+        public static bool Fades() =>
+            LoaServices.Settings.CampEnabled && LoaServices.IsReady && Clan.PlayerClan != null && !GameClans.IsAdventurer(Clan.PlayerClan);
+
         /// <summary>The camp's lines for the menu header, or null when the camp doesn't apply.</summary>
         public static string? HeaderLines() => Applies() ? CampTexts.HeaderLines(LoaServices.Camp) : null;
 

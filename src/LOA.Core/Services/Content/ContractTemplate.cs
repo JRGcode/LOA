@@ -191,6 +191,12 @@ namespace LOA.Services.Content
         /// <summary>The tier of the random piece of equipment given on success, 1 to 6, or 0 for none.</summary>
         public int GearTier { get; internal set; }
 
+        /// <summary>Clan renown on success. Content sets it with renownGain; left out, <see cref="DefaultRenownGain"/>.</summary>
+        public int RenownGain { get; internal set; }
+
+        /// <summary>Renown a tier pays when its content doesn't say: nothing below 3 stars, then 5, 10 and 15.</summary>
+        public static int DefaultRenownGain(int level) => level >= 3 ? 5 * (level - 2) : 0;
+
         /// <summary>
         /// A roll for the contract's size: the party count (deeds for a war contract), the amount for a delivery, or 1 for
         /// a single job such as an escort or missive.

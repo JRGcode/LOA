@@ -85,6 +85,15 @@ namespace LOA.Systems.Bands
         /// <summary>How many times its base size a band can grow to before camp upgrades and Paths add to band_unit_cap.</summary>
         public const int BaseUnitCap = 1;
 
+        /// <summary>The modifier source for the band unit cap the clan's tier gives.</summary>
+        public const string ClanTierSourceId = "loa_clan_tier";
+
+        /// <summary>The first clan tier that raises the band unit cap; each tier from it adds one more.</summary>
+        public const int ClanTierCapFrom = 3;
+
+        /// <summary>The band_unit_cap a clan tier gives: nothing up to tier 2, +1 at tier 3, +2 at tier 4, and so on.</summary>
+        public static int ClanTierUnitCap(int tier) => Math.Max(0, tier - ClanTierCapFrom + 1);
+
         /// <summary>The growth fee per man already in the band at full size, as a share of his recruit price.</summary>
         public const float GrowFeeShare = 0.5f;
 
@@ -143,6 +152,22 @@ namespace LOA.Systems.Bands
 
         /// <summary>The band_unit_cap modifiers, for the unit cap tooltip.</summary>
         public StatBreakdown UnitCapBreakdown => _modifiers.Calculate(StatKeys.BandUnitCap);
+
+        /// <summary>
+        /// Puts in the band unit cap the clan's tier gives (<see cref="ClanTierUnitCap"/>), under one source named
+        /// sourceName, replacing what was there. Returns the bonus, 0 when the tier gives none.
+        /// </summary>
+        public int ApplyClanTier(int tier, string sourceName)
+        {
+            _modifiers.RemoveSource(ClanTierSourceId);
+            var bonus = ClanTierUnitCap(tier);
+            if (bonus > 0)
+            {
+                _modifiers.Add(new Modifier(StatKeys.BandUnitCap, bonus, ModifierKind.Flat, ClanTierSourceId, sourceName));
+            }
+
+            return bonus;
+        }
 
         /// <summary>The most men a band can hold when full: its base size × the unit cap.</summary>
         public int MaxSizeOf(Band band) => (band ?? throw new ArgumentNullException(nameof(band))).BaseSize * UnitCap;

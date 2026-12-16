@@ -17,7 +17,7 @@ namespace LOA.Systems.Provisions
 {
     /// <summary>
     /// The Provisions system in game (C04): saves the stockpile, charges travel every hour by distance, ground
-    /// and party size, starves men at zero every day, pools the party's food into provisions once, and adds
+    /// and party size, starves men at zero every day, pools the party's food into provisions once, turns them back into grain when provisions end, and adds
     /// "Buy provisions" to the town menu. Only the adventurer's own party, and only with the switch on
     /// (Integration/Upkeep). Follows refs/1.5.7 FoodConsumptionBehavior (daily party tick) and
     /// PlayerTownVisitCampaignBehavior (the "town" menu). Keys are in State/SaveIds.md.
@@ -53,7 +53,7 @@ namespace LOA.Systems.Provisions
             {
                 if (dataStore.IsSaving)
                 {
-                    // Always saved, even with the switch off, so switching provisions back on finds the stockpile.
+                    // Always saved. Once provisions end (switch off, clan landed) the stockpile is already grain again.
                     _savedAmount = LoaServices.ProvisionStore.Amount;
                     _savedConverted = LoaServices.ProvisionStore.Converted;
                 }
@@ -74,6 +74,8 @@ namespace LOA.Systems.Provisions
             {
                 LoaServices.ProvisionStore.Load(_savedAmount, _savedConverted);
                 LoaLog.Info(SystemName, $"Loaded {LoaServices.ProvisionStore.Amount:0.#} provisions (food pooled: {_savedConverted})");
+                // The adventurer state is new for each campaign (LoaServices.Initialize), so this never stacks.
+                LoaServices.Adventurers.Changed += ReturnFoodIfEnded;
                 AddTownMenu(starter);
             }
             catch (Exception ex)
@@ -92,6 +94,7 @@ namespace LOA.Systems.Provisions
                 if (party == null || !Upkeep.ProvisionsApply(party))
                 {
                     _lastPosition = null;
+                    ReturnFoodIfEnded();
                     return;
                 }
 
@@ -169,6 +172,40 @@ namespace LOA.Systems.Provisions
             catch (Exception ex)
             {
                 LoaLog.Error(SystemName, "The daily provisions tick failed", ex);
+            }
+        }
+
+        // The clan landed (oath, grant, founding, load) or provisions were switched off: vanilla food is back, so the
+        // stockpile becomes grain again. Runs when the adventurer flag changes and every hour, which also catches the
+        // switch and a flag cleared before the store loaded.
+        private static void ReturnFoodIfEnded()
+        {
+            try
+            {
+                var party = MobileParty.MainParty;
+                var service = LoaServices.Provisions;
+                if (!Upkeep.ProvisionsEnded(party) || (!service.Store.Converted && service.Store.IsEmpty))
+                {
+                    return;
+                }
+
+                var grain = service.Store.Whole / ProvisionRules.ProvisionsPerFoodItem;
+                if (!CampaignProvisions.AddGrain(party, grain))
+                {
+                    LoaLog.Warn(SystemName, "No grain item to turn provisions back into; the stockpile is kept");
+                    return;
+                }
+
+                service.ReturnAsFood();
+                LoaLog.Info(SystemName, $"Provisions ended: returned {grain} grain to the party");
+                if (grain > 0)
+                {
+                    Message(ProvisionTexts.ReturnedAsFood(grain), Colors.White);
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(SystemName, "Failed to turn provisions back into food", ex);
             }
         }
 

@@ -17,7 +17,7 @@ namespace LOA.Systems.Provisions
             set => _amount = float.IsNaN(value) || float.IsInfinity(value) ? 0f : Math.Max(0f, value);
         }
 
-        /// <summary>True once the party's food items were converted. Conversion happens once per campaign.</summary>
+        /// <summary>True once the party's food items were converted. Cleared when provisions end and the stockpile goes back to grain, so a company that takes to the road again pools its food again.</summary>
         public bool Converted { get; set; }
 
         /// <summary>Provisions as the menus and map bar show them: whole provisions, rounded down.</summary>

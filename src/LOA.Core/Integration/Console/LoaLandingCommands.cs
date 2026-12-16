@@ -94,5 +94,15 @@ namespace LOA.Integration.Console
             LandingBehavior.OfferRealmLost(out var reason)
                 ? $"{LandingService.RealmLostEventId} is queued. Close the console."
                 : $"Could not queue {LandingService.RealmLostEventId}: {reason}.");
+
+        /// <summary>
+        /// loa.vassal_offer sends the vassal offer dilemma now, skipping the tier, contract and Prestige requirements, the
+        /// daily roll and the cooldown. The kingdom is picked as in play: the employer first, else one at peace.
+        /// </summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("vassal_offer", "loa")]
+        public static string VassalOffer(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+            LandingBehavior.OfferVassalage(true, out var reason)
+                ? $"{VassalOffers.EventId} is queued: {reason}. Close the console."
+                : $"Could not queue {VassalOffers.EventId}: {reason}.");
     }
 }

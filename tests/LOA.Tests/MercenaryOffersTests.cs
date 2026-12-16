@@ -3,16 +3,16 @@ using Xunit;
 
 namespace LOA.Tests
 {
-    /// <summary>Batch 4 note 5: kingdoms offer an adventurer mercenary service only after 50 contracts or 10,000 Prestige.</summary>
+    /// <summary>Batch 4 note 5: kingdoms offer an adventurer mercenary service only after 50 contracts or 2,500 Prestige.</summary>
     public sealed class MercenaryOffersTests
     {
         [Theory]
         [InlineData(0, 0f, false)]
-        [InlineData(49, 9999f, false)]
+        [InlineData(49, 2499f, false)]
         [InlineData(50, 0f, true)]
         [InlineData(120, 0f, true)]
-        [InlineData(0, 10000f, false)]
-        [InlineData(0, 10000.5f, true)]
+        [InlineData(0, 2500f, false)]
+        [InlineData(0, 2500.5f, true)]
         [InlineData(10, 25000f, true)]
         public void AnAdventurerQualifiesByContractsOrPrestige(int contracts, float prestige, bool qualified)
         {

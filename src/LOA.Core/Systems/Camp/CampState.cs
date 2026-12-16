@@ -66,6 +66,12 @@ namespace LOA.Systems.Camp
         /// </summary>
         public string? GivenName { get; set; }
 
+        /// <summary>
+        /// Batch 7 note 4: the campaign day the company was landed, while its camp's bonuses fade; null while it is an
+        /// adventurer company, and in saves from before the fade (so a clan landed then has no fading bonuses).
+        /// </summary>
+        public double? LandedDay { get; set; }
+
         public int TierOf(string upgradeId) => _tiers.TryGetValue(upgradeId, out var tier) ? tier : 0;
 
         /// <summary>The ids of the attachments built (U01).</summary>
@@ -126,6 +132,7 @@ namespace LOA.Systems.Camp
             PurposeId = null;
             PurposeDay = null;
             GivenName = null;
+            LandedDay = null;
         }
 
         // ---- Save form ----

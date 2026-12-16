@@ -279,6 +279,12 @@ namespace LOA.Systems.Contracts
                 .SetTextVariable("PRESTIGE", quote.Prestige)
                 .SetTextVariable("RELATION", quote.Tier.Relation)
                 .SetTextVariable("GIVER", HeroName(offer.GiverId)));
+            if (quote.Tier.RenownGain > 0)
+            {
+                text.Append('\n').Append(new TextObject("{=loa_contract_offer_renown}Work of this standing adds {RENOWN} renown to your clan's name.")
+                    .SetTextVariable("RENOWN", quote.Tier.RenownGain));
+            }
+
             if (VillageRelationLine(offer, quote, quote.Tier.Relation) is { } village)
             {
                 text.Append('\n').Append(village);

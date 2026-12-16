@@ -10,7 +10,7 @@ namespace LOA.Integration.Models
 {
     /// <summary>
     /// Batch 4 note 5: holds back kingdoms' mercenary offers to an adventurer company until it has finished 50 contracts
-    /// or holds more than 10,000 Prestige (<see cref="MercenaryOffers"/>). A game model, not a patch: the only thing that
+    /// or holds more than 2,500 Prestige (<see cref="MercenaryOffers"/>). A game model, not a patch: the only thing that
     /// gates the offer is ClanTierModel.MercenaryEligibleTier. Checked against refs/1.5.7: it is read only for the player's
     /// clan, in VassalAndMercenaryOfferCampaignBehavior.CanPlayerClanReceiveMercenaryOffer (tier == eligible tier),
     /// FactionHelper.CanPlayerOfferMercenaryService (tier &gt;= eligible tier, the lord dialogue), the lord dialogue's
@@ -21,10 +21,41 @@ namespace LOA.Integration.Models
     {
         private bool _loggedFailure;
         private bool _loggedCompanionFailure;
+        private bool _loggedVassalFailure;
 
         public override int MinClanTier => BaseModel.MinClanTier;
         public override int MaxClanTier => BaseModel.MaxClanTier;
-        public override int VassalEligibleTier => BaseModel.VassalEligibleTier;
+        /// <summary>
+        /// Batch 7 note 3: held back for an adventurer company, which is offered vassalage in LOA's own dilemma
+        /// (<see cref="VassalOffers"/>) rather than the courier's notice. Checked against refs/1.5.7: read for the
+        /// player's clan in VassalAndMercenaryOfferCampaignBehavior.CanPlayerClanReceiveVassalOffer (the notice),
+        /// FactionHelper.CanPlayerOfferVassalage and the lord dialogue (whose vassalage lines LandingBehavior hides from
+        /// an adventurer anyway), and DefaultClanTierModel's tier tooltip.
+        /// </summary>
+        public override int VassalEligibleTier
+        {
+            get
+            {
+                var baseTier = BaseModel.VassalEligibleTier;
+                try
+                {
+                    var clan = Clan.PlayerClan;
+                    return clan != null && LoaServices.IsReady && LoaServices.Settings.LandingEnabled && GameClans.IsAdventurer(clan)
+                        ? MercenaryOffers.NeverTier
+                        : baseTier;
+                }
+                catch (Exception ex)
+                {
+                    if (!_loggedVassalFailure)
+                    {
+                        _loggedVassalFailure = true;
+                        LoaLog.Error(LandingService.SystemName, "Vassal offer gate failed; vanilla's vassal tier applies", ex);
+                    }
+
+                    return baseTier;
+                }
+            }
+        }
         public override int BannerEligibleTier => BaseModel.BannerEligibleTier;
         public override int RebelClanStartingTier => BaseModel.RebelClanStartingTier;
         public override int CompanionToLordClanStartingTier => BaseModel.CompanionToLordClanStartingTier;

@@ -144,7 +144,7 @@ namespace LOA.Systems.Landing
             context.Landing?.Found() ?? EffectResult.Skipped("landing is not set up in this context");
 
         public ScriptLine? Describe(ScriptContext context) =>
-            new ScriptLine("{=loa_fx_found_realm}Found a kingdom of your own. Your company is landed: towns and villages raise men for you again, and the adventurer's camp bonuses end", true);
+            new ScriptLine("{=loa_fx_found_realm}Found a kingdom of your own. Your company is landed: towns and villages raise men for you again, and the camp's bonuses fade over a month", true);
     }
 
     /// <summary>
@@ -164,6 +164,78 @@ namespace LOA.Systems.Landing
 
         public ScriptLine? Describe(ScriptContext context) =>
             new ScriptLine("{=loa_fx_abandon_realm}Give up your lands and titles and take to the road. Men not in a band leave; artifacts, bands and companions stay", false);
+    }
+
+    /// <summary>
+    /// Holds when the player could swear fealty now to the kingdom the scoped hero rules (batch 7 note 3): Landing is on,
+    /// the clan is an adventurer sworn to no one (a mercenary contract is fine), the player is free, and the ruler is
+    /// alive, at peace with the player and at -10 relation or better.
+    /// &lt;Condition type="can_swear_fealty" scope="ruler"/&gt;
+    /// </summary>
+    [LoaCondition("can_swear_fealty")]
+    public sealed class CanSwearFealtyCondition : ICondition, IDescribedScript
+    {
+        private readonly string _scope;
+
+        public CanSwearFealtyCondition(ScriptArgs args)
+        {
+            _scope = args.Scope() ?? string.Empty;
+            if (_scope.Length == 0)
+            {
+                args.Error("needs the ruler's scope, e.g. scope=\"ruler\"");
+            }
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (!context.TryGetHero(_scope, out var ruler, out var reason))
+            {
+                return ConditionResult.Fail(reason);
+            }
+
+            var block = context.Landing?.CanSwearFealty(ruler) ?? LandingBlock.NoGame;
+            return ConditionResult.Of(block == LandingBlock.None, LandingService.Explain(block));
+        }
+
+        public ScriptLine? Describe(ScriptContext context)
+        {
+            var ruler = context.TryGetHero(_scope, out var hero, out _) ? hero : null;
+            var block = context.Landing?.CanSwearFealty(ruler) ?? LandingBlock.NoGame;
+            return block == LandingBlock.None ? null : LandingService.Line(block);
+        }
+    }
+
+    /// <summary>
+    /// Swears the player's clan to the kingdom the scoped hero rules, as a vassal, with the game's vassal rewards. The
+    /// company is landed (batch 7 note 3). Guard it with can_swear_fealty.
+    /// &lt;Effect type="swear_fealty" scope="ruler"/&gt;
+    /// </summary>
+    [LoaEffect("swear_fealty")]
+    public sealed class SwearFealtyEffect : IEffect, IDescribedScript
+    {
+        private readonly string _scope;
+
+        public SwearFealtyEffect(ScriptArgs args)
+        {
+            _scope = args.Scope() ?? string.Empty;
+            if (_scope.Length == 0)
+            {
+                args.Error("needs the ruler's scope, e.g. scope=\"ruler\"");
+            }
+        }
+
+        public EffectResult Apply(ScriptContext context)
+        {
+            if (!context.TryGetHero(_scope, out var ruler, out var reason))
+            {
+                return EffectResult.Skipped(reason);
+            }
+
+            return context.Landing?.SwearFealty(ruler) ?? EffectResult.Skipped("landing is not set up in this context");
+        }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_fx_swear_fealty}Swear fealty as a vassal. Your company is landed: towns and villages raise men for you again, and the camp's bonuses fade over a month. You receive the realm's vassal gifts of influence, men and gear", true);
     }
 
     /// <summary>

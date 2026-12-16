@@ -200,6 +200,20 @@ namespace LOA.Systems.Provisions
             return added;
         }
 
+        /// <summary>
+        /// Turns the stockpile back into food items once provisions stop applying (the clan lands, or the switch
+        /// goes off), so the party has food to eat again. Empties the store and clears the pooled flag, so the
+        /// food is pooled again if the clan takes to the road. Returns the food items the caller adds; whole
+        /// provisions only, a part-provision left over is dropped.
+        /// </summary>
+        public int ReturnAsFood()
+        {
+            var items = _store.Whole / ProvisionRules.ProvisionsPerFoodItem;
+            _store.Amount = 0f;
+            _store.Converted = false;
+            return Math.Max(0, items);
+        }
+
         private float Cost(float distance, Ground ground, int men)
         {
             if (men <= 0)

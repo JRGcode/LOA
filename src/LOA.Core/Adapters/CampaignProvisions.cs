@@ -73,6 +73,19 @@ namespace LOA.Adapters
             return total;
         }
 
+        /// <summary>Adds grain to the party's inventory, for provisions turned back into food. Returns false if there is no grain item.</summary>
+        public static bool AddGrain(MobileParty party, int amount)
+        {
+            var grain = DefaultItems.Grain;
+            if (grain == null || amount <= 0)
+            {
+                return grain != null;
+            }
+
+            party.ItemRoster.AddToCounts(grain, amount);
+            return true;
+        }
+
         /// <summary>The price of one provision in a town: the town's grain price, at least ProvisionRules.MinTownPrice.</summary>
         public static int PricePerProvision(Town town)
         {

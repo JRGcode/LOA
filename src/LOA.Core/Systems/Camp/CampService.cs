@@ -834,14 +834,37 @@ namespace LOA.Systems.Camp
 
         public static string OfficerSource(string postId) => SourcePrefix + "officer:" + postId;
 
+        /// <summary>Batch 7 note 4: once the company is landed, the camp's bonuses fade to nothing over this many days.</summary>
+        public const int FadeDays = 30;
+
+        /// <summary>
+        /// How much of the camp's bonuses still applies <paramref name="now"/>, for a company landed on
+        /// <paramref name="landedDay"/>: 1 on the day it landed, falling evenly to 0 after <see cref="FadeDays"/> days.
+        /// </summary>
+        public static float FadeShare(double landedDay, double now)
+        {
+            var share = 1.0 - ((now - landedDay) / FadeDays);
+            return (float)Math.Max(0.0, Math.Min(1.0, share));
+        }
+
         /// <summary>
         /// Puts the camp's bonuses in the modifier service to match the state: each built upgrade's tier, each
         /// active attachment, the purpose unless it is upcoming, and each open post's officer by their aptitude.
-        /// Clears the old ones first, so calling it again is safe.
+        /// Clears the old ones first, so calling it again is safe. With a <paramref name="share"/> below 1 (a landed
+        /// company's fading camp, batch 7 note 4) every value is scaled by it and each source is renamed through
+        /// <paramref name="fadingName"/>; at 0 or below the camp gives nothing.
         /// </summary>
-        public void ApplyModifiers()
+        public void ApplyModifiers(float share = 1f, Func<string, string>? fadingName = null)
         {
             ClearModifiers();
+            if (share <= 0f)
+            {
+                return;
+            }
+
+            void Add(string stat, float value, ModifierKind kind, string source, string name) =>
+                _modifiers.Add(new Modifier(stat, share >= 1f ? value : value * share, kind, source, share < 1f && fadingName != null ? fadingName(name) : name));
+
             foreach (var upgrade in Upgrades)
             {
                 var tier = upgrade.Tier(TierOf(upgrade.Id));
@@ -854,7 +877,7 @@ namespace LOA.Systems.Camp
                 var name = upgrade.Name ?? upgrade.Id;
                 foreach (var m in tier.Modifiers)
                 {
-                    _modifiers.Add(new Modifier(m.Stat, m.Value, m.Kind, source, name));
+                    Add(m.Stat, m.Value, m.Kind, source, name);
                 }
             }
 
@@ -865,7 +888,7 @@ namespace LOA.Systems.Camp
                 var name = purpose.Name ?? purpose.Id;
                 foreach (var m in purpose.Modifiers)
                 {
-                    _modifiers.Add(new Modifier(m.Stat, m.Value, m.Kind, source, name));
+                    Add(m.Stat, m.Value, m.Kind, source, name);
                 }
             }
 
@@ -880,7 +903,7 @@ namespace LOA.Systems.Camp
                 var name = attachment.Name ?? attachment.Id;
                 foreach (var m in attachment.Modifiers)
                 {
-                    _modifiers.Add(new Modifier(m.Stat, m.Value, m.Kind, source, name));
+                    Add(m.Stat, m.Value, m.Kind, source, name);
                 }
             }
 
@@ -902,7 +925,7 @@ namespace LOA.Systems.Camp
                 var name = _heroes.SourceName(post.Name ?? post.Id, hero);
                 foreach (var m in post.Modifiers)
                 {
-                    _modifiers.Add(new Modifier(m.Stat, m.At(aptitude), m.Kind, source, name));
+                    Add(m.Stat, m.At(aptitude), m.Kind, source, name);
                 }
             }
         }

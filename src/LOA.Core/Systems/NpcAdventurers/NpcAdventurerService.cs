@@ -56,6 +56,15 @@ namespace LOA.Systems.NpcAdventurers
         public const float FailLoss = 0.3f;
         public const int PopulationFloor = 4;
 
+        /// <summary>Batch 7 note 5: sponsoring a company costs this much gold, which becomes its leader's purse.</summary>
+        public const int SponsorGold = 5000;
+
+        /// <summary>And this much Prestige, for vouching for the new company.</summary>
+        public const int SponsorPrestige = 500;
+
+        /// <summary>A sponsored company starts with this many men when it can't be given bands.</summary>
+        public const int SponsorMen = 15;
+
         private readonly NpcAdventurerState _state;
         private readonly ContentSet? _content;
         private readonly INpcWorld _world;
@@ -98,6 +107,184 @@ namespace LOA.Systems.NpcAdventurers
 
         /// <summary>The company the player has hired, or null.</summary>
         public NpcCompany? Hired => _state.Hired;
+
+        /// <summary>The companies roaming on their own: every one but those the player sponsored, which don't count to the cap.</summary>
+        public int RovingCount => _state.Companies.Count(c => !c.Sponsored);
+
+        /// <summary>A company's name: its clan's, or for a sponsored company (whose clan is the player's) its party's.</summary>
+        public string NameOf(NpcCompany company) => company.Sponsored ? _world.PartyName(company.PartyId) : _world.CompanyName(company.ClanId);
+
+        /// <summary>The companions and grown family who could lead a sponsored company now.</summary>
+        public IReadOnlyList<SponsorCandidate> SponsorCandidates() =>
+            _world.SponsorCandidates().Where(c => _state.FindByHero(c.HeroId) == null).ToList();
+
+        /// <summary>
+        /// Batch 7 note 5: true if the player can sponsor a company now (gold and Prestige aside, which the caller checks),
+        /// else a reason.
+        /// </summary>
+        public bool CanSponsor(out string reason)
+        {
+            if (!_enabled)
+            {
+                reason = "NPC adventurers are switched off";
+                return false;
+            }
+
+            if (!_world.ClanHasPartyRoom)
+            {
+                reason = "your clan can't field another party";
+                return false;
+            }
+
+            if (SponsorCandidates().Count == 0)
+            {
+                reason = "no companion or grown family member rides with you";
+                return false;
+            }
+
+            reason = string.Empty;
+            return true;
+        }
+
+        /// <summary>True if the player can sponsor a company now and pay for it, else a reason.</summary>
+        public bool CanSponsor(float prestige, out string reason)
+        {
+            if (!CanSponsor(out reason))
+            {
+                return false;
+            }
+
+            if (_world.PlayerGold < SponsorGold)
+            {
+                reason = $"it costs {SponsorGold} gold";
+                return false;
+            }
+
+            if (prestige < SponsorPrestige)
+            {
+                reason = $"it costs {SponsorPrestige} Prestige";
+                return false;
+            }
+
+            reason = string.Empty;
+            return true;
+        }
+
+        /// <summary>
+        /// Asks the player who leads the sponsored company, then sponsors them: the Prestige is spent once the company
+        /// is out, and given back if the game could not make it.
+        /// </summary>
+        public EffectResult AskToSponsor(LOA.Systems.Prestige.PrestigeStore? prestige)
+        {
+            if (prestige == null)
+            {
+                return EffectResult.Skipped("Prestige is not set up in this context");
+            }
+
+            if (!CanSponsor(prestige.Amount, out var reason))
+            {
+                return EffectResult.Skipped(reason);
+            }
+
+            _world.AskSponsor(SponsorCandidates(), SponsorGold, SponsorPrestige, heroId =>
+            {
+                if (prestige.Amount < SponsorPrestige)
+                {
+                    Notify(new ScriptLine("{=loa_npc_sponsor_failed}The company could not ride out: {REASON}.", false, ("REASON", $"it costs {SponsorPrestige} Prestige")));
+                    return;
+                }
+
+                var result = Sponsor(heroId);
+                if (!result.Ok || !prestige.TrySpend(SponsorPrestige))
+                {
+                    Notify(new ScriptLine("{=loa_npc_sponsor_failed}The company could not ride out: {REASON}.", false, ("REASON", result.Reason)));
+                    return;
+                }
+
+                Notify(new ScriptLine("{=loa_npc_sponsored}{LEADER} rides out at the head of {COMPANY}. Its renown is your clan's.", true,
+                    ("LEADER", _world.HeroName(heroId)), ("COMPANY", NameOf(result.Company!))));
+            });
+            return EffectResult.Done("asked who leads the sponsored company");
+        }
+
+        /// <summary>
+        /// Sends the hero out at the head of a new company of the player's clan, with the gold as its purse and starting
+        /// bands bought as for a generated company. It works contracts like any company, its pay goes to its purse and its
+        /// renown to the player's clan. Null, with a reason, if it can't.
+        /// </summary>
+        /// <param name="charge">False gives the purse without taking it from the player (the console).</param>
+        public NpcSpawnResult Sponsor(string heroId, int gold = SponsorGold, bool charge = true)
+        {
+            if (!CanSponsor(out var reason))
+            {
+                return NpcSpawnResult.Fail(reason);
+            }
+
+            if (charge && _world.PlayerGold < gold)
+            {
+                return NpcSpawnResult.Fail($"it costs {gold} gold");
+            }
+
+            var candidate = SponsorCandidates().FirstOrDefault(c => c.HeroId == heroId);
+            if (candidate == null)
+            {
+                return NpcSpawnResult.Fail($"{heroId} can't lead a company now");
+            }
+
+            var goal = _content?.AdventurerGoals.Entries.Select(e => e.Value).FirstOrDefault(g => g.Behaviour == AdventurerBehaviour.Contracts);
+            if (goal == null)
+            {
+                return NpcSpawnResult.Fail("no adventurer goal works contracts");
+            }
+
+            var spec = new NpcSpawnSpec { CultureId = candidate.CultureId, Gold = Math.Max(0, gold), DefaultMen = SponsorMen };
+            var startingBands = new List<BandTemplate>();
+            if (_bandsEnabled)
+            {
+                var available = RecruitableBands(candidate.CultureId).ToList();
+                var picks = NpcAdventurerPlanner.ChooseStartingBands(
+                    available.Select(b => new NpcStarterBand(b.Template.Id, b.Troop.Tier, b.Template.Size)).ToList(), _random);
+                startingBands.AddRange(picks.Select(id => available.First(b => b.Template.Id == id).Template));
+            }
+
+            foreach (var band in startingBands.GroupBy(b => b.TroopId))
+            {
+                spec.Troops.Add((band.Key, band.Sum(b => b.Size)));
+            }
+
+            NpcCreated? created;
+            try
+            {
+                created = _world.CreateSponsored(heroId, spec, out reason);
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(SystemName, "Failed to create a sponsored company", ex);
+                return NpcSpawnResult.Fail("the game could not make the company: " + ex.Message);
+            }
+
+            if (created == null)
+            {
+                return NpcSpawnResult.Fail(reason);
+            }
+
+            var now = _clock.Now;
+            var company = new NpcCompany(_state.TakeId(), string.Empty, created.HeroId, created.ClanId, created.PartyId, goal.Id, created.CultureId, now)
+            {
+                Sponsored = true,
+                Met = true,
+                NextPlanDay = now + 1,
+            };
+            company.Bands.AddRange(startingBands.Select(b => b.Id));
+            _state.Add(company);
+            if (charge)
+            {
+                _world.ChangePlayerGold(-Math.Max(0, gold));
+            }
+
+            LoaLog.Info(SystemName, $"{company.Id} ({Describe(company)}) was sponsored by the player");
+            return NpcSpawnResult.Done(company);
+        }
 
         /// <summary>The company by its id, its number ("3" for loa_npc_3), its hero or its party.</summary>
         public NpcCompany? Find(string idOrNumber)
@@ -149,6 +336,12 @@ namespace LOA.Systems.NpcAdventurers
                 return false;
             }
 
+            if (hostile && company.Sponsored)
+            {
+                reason = $"{company.Id} rides for the player's clan";
+                return false;
+            }
+
             if (company.HostileToPlayer == hostile)
             {
                 reason = $"{company.Id} is already {(hostile ? "at war with" : "at peace with")} the player";
@@ -164,8 +357,8 @@ namespace LOA.Systems.NpcAdventurers
             _world.RefreshWarWithPlayer(company.ClanId);
             LoaLog.Info(SystemName, $"{company.Id} is now {(hostile ? "at war with" : "at peace with")} the player");
             Notify(hostile
-                ? new ScriptLine("{=loa_npc_hostile}{COMPANY} is now your enemy.", false, ("COMPANY", _world.CompanyName(company.ClanId)))
-                : new ScriptLine("{=loa_npc_hostile_ended}{COMPANY} is no longer your enemy.", true, ("COMPANY", _world.CompanyName(company.ClanId))));
+                ? new ScriptLine("{=loa_npc_hostile}{COMPANY} is now your enemy.", false, ("COMPANY", NameOf(company)))
+                : new ScriptLine("{=loa_npc_hostile_ended}{COMPANY} is no longer your enemy.", true, ("COMPANY", NameOf(company))));
             reason = string.Empty;
             return true;
         }
@@ -187,7 +380,7 @@ namespace LOA.Systems.NpcAdventurers
                 return;
             }
 
-            while (_state.Companies.Count < MinimumCompanies)
+            while (RovingCount < MinimumCompanies)
             {
                 var spawned = Spawn(null, anyTown: true);
                 if (!spawned.Ok)
@@ -200,7 +393,7 @@ namespace LOA.Systems.NpcAdventurers
 
         /// <summary>Runs once a day: drops companies that are gone, tops up the population, then moves each company along.</summary>
         public bool CanConfrontPlayer(NpcCompany company) => Enabled && State.FindByHero(company.HeroId) == company
-            && !company.HostileToPlayer && company.Plan != NpcPlan.Following && _world.HeroActive(company.HeroId)
+            && !company.Sponsored && !company.HostileToPlayer && company.Plan != NpcPlan.Following && _world.HeroActive(company.HeroId)
             && _world.Men(company.PartyId) > 0 && _world.DistanceToPlayer(company.PartyId) <= ContractRivalDistance;
 
         public NpcCompany? NearbyContractRival() => Companies.Where(CanConfrontPlayer)
@@ -220,7 +413,7 @@ namespace LOA.Systems.NpcAdventurers
 
             FlushRemovals();
             CheckCompanies();
-            if (_state.Companies.Count < _cap)
+            if (RovingCount < _cap)
             {
                 var spawned = Spawn(null, anyTown: true);
                 if (!spawned.Ok)
@@ -566,11 +759,11 @@ namespace LOA.Systems.NpcAdventurers
             company.WorkWasSeen = offer.SeenByPlayer;
             _world.Release(company.PartyId, offer.TownId);
             LoaLog.Info(SystemName, $"{company.Id} took {offer.Id} ({offer.TemplateId} tier {offer.Tier}) in {offer.TownId}{(offer.SeenByPlayer ? ", which the player saw" : string.Empty)}");
-            if (offer.SeenByPlayer)
+            if (offer.SeenByPlayer && !company.Sponsored)
             {
                 company.Rivalry++;
                 Notify(new ScriptLine("{=loa_npc_rival_took}{COMPANY} took the {CONTRACT} contract in {TOWN} before you could.", false,
-                    ("COMPANY", _world.CompanyName(company.ClanId)), ("CONTRACT", offer.Name), ("TOWN", _world.SettlementName(offer.TownId))));
+                    ("COMPANY", NameOf(company)), ("CONTRACT", offer.Name), ("TOWN", _world.SettlementName(offer.TownId))));
                 try
                 {
                     _rivalTook?.Invoke(company, offer);
@@ -596,6 +789,11 @@ namespace LOA.Systems.NpcAdventurers
                 company.Prestige += company.WorkPrestige;
                 _world.AddRenown(company.ClanId, company.WorkPrestige / 10f);
                 company.ContractsDone++;
+                if (company.Sponsored)
+                {
+                    Notify(new ScriptLine("{=loa_npc_sponsored_done}{COMPANY} finished a contract: {GOLD} gold for its purse, and renown for your clan.", true,
+                        ("COMPANY", NameOf(company)), ("GOLD", company.WorkGold.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+                }
             }
             else
             {
@@ -739,6 +937,12 @@ namespace LOA.Systems.NpcAdventurers
                 return false;
             }
 
+            if (company.Sponsored)
+            {
+                reason = "it rides for your clan";
+                return false;
+            }
+
             if (company.HostileToPlayer)
             {
                 reason = "it is at war with you";
@@ -753,7 +957,7 @@ namespace LOA.Systems.NpcAdventurers
 
             if (Hired != null)
             {
-                reason = $"you have already hired {_world.CompanyName(Hired.ClanId)}";
+                reason = $"you have already hired {NameOf(Hired)}";
                 return false;
             }
 
@@ -792,7 +996,7 @@ namespace LOA.Systems.NpcAdventurers
             _world.FollowPlayer(company.PartyId);
             LoaLog.Info(SystemName, $"The player hired {company.Id} for {cost}");
             Notify(new ScriptLine("{=loa_npc_hired}{COMPANY} rides with you until your next contract is done.", true,
-                ("COMPANY", _world.CompanyName(company.ClanId))));
+                ("COMPANY", NameOf(company))));
             return true;
         }
 
@@ -810,7 +1014,7 @@ namespace LOA.Systems.NpcAdventurers
             LoaLog.Info(SystemName, $"{company.Id} is no longer hired");
             if (notify)
             {
-                Notify(new ScriptLine("{=loa_npc_dismissed}{COMPANY} goes its own way.", true, ("COMPANY", _world.CompanyName(company.ClanId))));
+                Notify(new ScriptLine("{=loa_npc_dismissed}{COMPANY} goes its own way.", true, ("COMPANY", NameOf(company))));
             }
 
             return true;
@@ -837,6 +1041,19 @@ namespace LOA.Systems.NpcAdventurers
             {
                 // Inside the game's MobilePartyDestroyed event: the party isn't removed yet, so the rest waits.
                 End(company, "its party was destroyed", remove: true, defer: true);
+            }
+        }
+
+        /// <summary>
+        /// The game started disbanding a party (the clan screen's Disband, among others): a sponsored company's ends and its
+        /// party goes back to the game, which takes it apart.
+        /// </summary>
+        public void OnPartyDisbandStarted(string partyId)
+        {
+            var company = _state.FindByParty(partyId);
+            if (company != null && company.Sponsored)
+            {
+                End(company, "the player disbanded it", remove: false);
             }
         }
 
@@ -885,7 +1102,19 @@ namespace LOA.Systems.NpcAdventurers
                 _state.Retire(company.DefinitionId);
             }
 
-            if (remove && defer)
+            if (company.Sponsored)
+            {
+                // The party and its leader belong to the player's clan: they stay, run by the game again.
+                try
+                {
+                    _world.Unlock(company.PartyId);
+                }
+                catch (Exception ex)
+                {
+                    LoaLog.Error(SystemName, $"Failed to hand {company.Id}'s party back to the game", ex);
+                }
+            }
+            else if (remove && defer)
             {
                 _state.QueueRemoval(new NpcRemoval(company.Id, company.HeroId, company.ClanId, company.PartyId));
             }
@@ -915,7 +1144,7 @@ namespace LOA.Systems.NpcAdventurers
                 NpcPlan.Following => $"hired until day {company.HiredUntilDay.ToString("0.#", CultureInfo.InvariantCulture)}",
                 _ => $"idle, plans on day {company.NextPlanDay.ToString("0.#", CultureInfo.InvariantCulture)}",
             };
-            return $"{_world.CompanyName(company.ClanId)} led by {_world.HeroName(company.HeroId)}, {company.GoalId}, {_world.Men(company.PartyId)} men in {company.Bands.Count} registered bands, "
+            return $"{NameOf(company)} led by {_world.HeroName(company.HeroId)}, {company.GoalId}, {_world.Men(company.PartyId)} men in {company.Bands.Count} registered bands, "
                 + $"{_world.Gold(company.HeroId)} gold, {company.Prestige} Prestige, rivalry {company.Rivalry}, {company.ContractsDone} done/{company.ContractsFailed} failed, {job}";
         }
 
@@ -926,6 +1155,12 @@ namespace LOA.Systems.NpcAdventurers
         /// <summary>Writes what the company is doing into its leader's encyclopedia entry. Never throws.</summary>
         public void UpdateProfile(NpcCompany company)
         {
+            if (company.Sponsored)
+            {
+                // The leader is the player's companion or kin: their encyclopedia page stays their own.
+                return;
+            }
+
             try
             {
                 var goal = Goal(company);

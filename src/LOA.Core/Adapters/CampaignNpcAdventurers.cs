@@ -11,6 +11,8 @@ using TaleWorlds.CampaignSystem.ComponentInterfaces;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
+using TaleWorlds.Core.ImageIdentifiers;
+using TaleWorlds.Library;
 using TaleWorlds.Localization;
 using TaleWorlds.ObjectSystem;
 
@@ -124,6 +126,130 @@ namespace LOA.Adapters
             Lock(party);
             CampaignEventDispatcher.Instance.OnClanCreated(clan, false);
             return new NpcCreated(hero.StringId, clan.StringId, party.StringId, culture.StringId);
+        }
+
+        // ---- Sponsored companies (batch 7 note 5) ----
+        // Checked against refs/1.5.7: Clan.WarPartyLimit and WarPartyComponents (CompanionRolesCampaignBehavior compares
+        // the two the same way), Hero.IsChild, GovernorOf, CanLeadParty, IsPlayerCompanion, and
+        // MobilePartyHelper.CreateNewClanMobileParty (Helpers/MobilePartyHelper.cs), which takes the hero out of the main
+        // party and spawns their lord party beside it.
+
+        public IReadOnlyList<SponsorCandidate> SponsorCandidates()
+        {
+            if (Campaign.Current == null || MobileParty.MainParty == null)
+            {
+                return Array.Empty<SponsorCandidate>();
+            }
+
+            return MobileParty.MainParty.MemberRoster.GetTroopRoster()
+                .Select(element => element.Character?.HeroObject)
+                .Where(hero => hero != null && hero != Hero.MainHero && hero.Clan == Clan.PlayerClan && hero.IsAlive && !hero.IsChild
+                    && !hero.IsPrisoner && hero.GovernorOf == null && hero.CanLeadParty())
+                .Select(hero => new SponsorCandidate(hero!.StringId, hero.Name?.ToString() ?? hero.StringId, hero.IsPlayerCompanion, hero.Culture?.StringId))
+                .ToList();
+        }
+
+        public bool ClanHasPartyRoom =>
+            Campaign.Current != null && Clan.PlayerClan != null && Clan.PlayerClan.WarPartyLimit > Clan.PlayerClan.WarPartyComponents.Count;
+
+        public NpcCreated? CreateSponsored(string heroId, NpcSpawnSpec spec, out string reason)
+        {
+            reason = string.Empty;
+            var hero = FindHero(heroId);
+            if (Campaign.Current == null || hero == null || hero.Clan != Clan.PlayerClan)
+            {
+                reason = "the hero is not in your clan";
+                return null;
+            }
+
+            var party = MobilePartyHelper.CreateNewClanMobileParty(hero, Clan.PlayerClan);
+            if (party == null)
+            {
+                reason = "the party could not be made";
+                return null;
+            }
+
+            if (spec.Gold > 0)
+            {
+                hero.ChangeHeroGold(spec.Gold);
+            }
+
+            var culture = hero.Culture ?? Clan.PlayerClan.Culture;
+            if (culture != null)
+            {
+                FillRoster(party, culture, spec);
+            }
+
+            var name = new TextObject("{=loa_npc_sponsored_name}{LEADER}'s Company").SetTextVariable("LEADER", hero.Name);
+            party.Party.SetCustomName(name);
+            Lock(party);
+            return new NpcCreated(hero.StringId, Clan.PlayerClan.StringId, party.StringId, culture?.StringId ?? string.Empty);
+        }
+
+        public void Unlock(string partyId)
+        {
+            var party = FindParty(partyId);
+            if (party != null)
+            {
+                party.SetPartyUsedByQuest(false);
+                party.Ai.SetDoNotMakeNewDecisions(false);
+            }
+        }
+
+        public string PartyName(string partyId) => FindParty(partyId)?.Name?.ToString() ?? partyId;
+
+        public void AskSponsor(IReadOnlyList<SponsorCandidate> candidates, int gold, int prestige, Action<string> chosen)
+        {
+            try
+            {
+                var elements = new List<InquiryElement>();
+                foreach (var candidate in candidates)
+                {
+                    var hero = FindHero(candidate.HeroId);
+                    if (hero == null)
+                    {
+                        continue;
+                    }
+
+                    var hint = candidate.IsCompanion
+                        ? new TextObject("{=loa_npc_sponsor_pick_companion}A companion. They lead the company as a party of your clan.")
+                        : new TextObject("{=loa_npc_sponsor_pick_family}Family. They lead the company as a party of your clan.");
+                    elements.Add(new InquiryElement(candidate.HeroId, hero.Name.ToString(),
+                        new CharacterImageIdentifier(CharacterCode.CreateFrom(hero.CharacterObject)), true, hint.ToString()));
+                }
+
+                if (elements.Count == 0)
+                {
+                    return;
+                }
+
+                var text = new TextObject("{=loa_npc_sponsor_pick_text}Who leads the new company? It costs {GOLD} gold, which becomes its purse, and {PRESTIGE} Prestige. It works contracts of its own, and its renown goes to your clan.")
+                    .SetTextVariable("GOLD", gold).SetTextVariable("PRESTIGE", prestige);
+                var data = new MultiSelectionInquiryData(
+                    new TextObject("{=loa_npc_sponsor_pick_title}Sponsor a company").ToString(), text.ToString(),
+                    elements, true, 1, 1,
+                    GameTexts.FindText("str_done").ToString(), GameTexts.FindText("str_cancel").ToString(),
+                    picked =>
+                    {
+                        try
+                        {
+                            if (picked != null && picked.Count > 0 && picked[0].Identifier is string id)
+                            {
+                                chosen(id);
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            LoaLog.Error(NpcAdventurerService.SystemName, "Failed to sponsor the chosen company", ex);
+                        }
+                    },
+                    null);
+                MBInformationManager.ShowMultiSelectionInquiry(data);
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(NpcAdventurerService.SystemName, "Failed to show the sponsor picker", ex);
+            }
         }
 
         public bool HeroActive(string heroId)

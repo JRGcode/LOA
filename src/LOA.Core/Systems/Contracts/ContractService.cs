@@ -418,7 +418,7 @@ namespace LOA.Systems.Contracts
 
                 var board = Board(townId);
                 if (board.Any(o => Template(o.TemplateId) is ContractTemplate posted && IsPatronWork(posted))
-                    || (giverId == null && board.Count >= MaxOffersPerTown))
+                    || (giverId == null && (board.Count >= MaxOffersPerTown || board.Any(o => o.GiverId == lord))))
                 {
                     continue;
                 }
@@ -903,7 +903,7 @@ namespace LOA.Systems.Contracts
                 return AcceptResult.Fail($"\"{townId}\" is not a town");
             }
 
-            var giver = Givers(template, townId).FirstOrDefault();
+            var giver = Givers(template, townId, onePerGiver: false).FirstOrDefault();
             if (giver == null)
             {
                 return AcceptResult.Fail($"{townId} has no one who can give {templateId} ({template.Givers})");
@@ -1740,6 +1740,9 @@ namespace LOA.Systems.Contracts
             var gold = exceptional ? ExceptionalAmount(contract.Gold) : contract.Gold;
             _world.GivePlayerGold(gold);
             var prestige = _prestige.Gain(exceptional ? ExceptionalAmount(contract.Prestige) : contract.Prestige, null);
+            // 3-star work and up builds the company's name a little (clan renown), so it rises without battles too.
+            var renown = Template(contract.TemplateId)?.Tier(contract.Tier)?.RenownGain ?? 0;
+            _world.GivePlayerRenown(renown);
             if (contract.Relation != 0)
             {
                 _world.ChangeRelationWithPlayer(contract.GiverId, contract.Relation);
@@ -1755,7 +1758,7 @@ namespace LOA.Systems.Contracts
             var pick = tableId == null || _rewards == null ? null : _rewards.Offer(tableId, contract.TemplateId, _journal.Title(contract));
             _journal.Close(contract, ContractOutcome.Succeeded);
             _state.RecordSuccess(IsCriminalWork(contract), (_world as IContractPatronCulture)?.LordCulture(contract.GiverId));
-            _state.RaiseEnded(new ContractEnd(contract, ContractOutcome.Succeeded, gold, prestige, contract.Relation, reason) { Pick = pick, Exceptional = exceptional });
+            _state.RaiseEnded(new ContractEnd(contract, ContractOutcome.Succeeded, gold, prestige, contract.Relation, reason) { Pick = pick, Exceptional = exceptional, Renown = renown });
         }
 
         /// <summary>
@@ -2136,7 +2139,7 @@ namespace LOA.Systems.Contracts
         }
 
         /// <summary>Everyone in the town who may give the contract: its living notables, its lord, its criminals, or a mix.</summary>
-        private List<string> Givers(ContractTemplate template, string townId)
+        private List<string> Givers(ContractTemplate template, string townId, bool onePerGiver = true)
         {
             var givers = new List<string>();
             if ((template.Givers & ContractGivers.Notable) != 0)
@@ -2158,11 +2161,16 @@ namespace LOA.Systems.Contracts
                     givers.Add(lord);
                 }
 
+                // The rest of the owning clan's lords and ladies post there too.
+                givers.AddRange(_world.TownOwnerClanLords(townId).Where(h => _world.HeroAlive(h) && !givers.Contains(h)));
+
                 // Lords whose home is the town post there too, wherever they are on the map.
                 givers.AddRange(_world.TownHomeLords(townId).Where(h => _world.HeroAlive(h) && !givers.Contains(h)));
             }
 
-            return givers.Where(ContractState.IsSaveableId).ToList();
+            // One offer per giver on a town's board: someone with work already posted there posts no more.
+            var posting = new HashSet<string>(_state.OffersIn(townId).Select(o => o.GiverId), StringComparer.Ordinal);
+            return givers.Where(g => ContractState.IsSaveableId(g) && (!onePerGiver || !posting.Contains(g))).ToList();
         }
 
         private string? PickTarget(ContractTemplate template, string townId, int tier = 1)

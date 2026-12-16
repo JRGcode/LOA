@@ -3,6 +3,10 @@
   C24: landing. loa:realm_lost is offered when a landed clan loses its last town or castle (LandingBehavior), or
   through loa.realm_lost. Taking to the road makes the clan an adventurer company again; staying keeps it landed,
   so the player can win a fief back. Both options are open to every character.
+
+  Batch 7 note 3: loa:vassal_offer replaces the game's courier notice for an adventurer company. LandingBehavior sends
+  it (with the offering ruler as the "ruler" scope) once the clan is tier 3, has finished 100 contracts and holds more
+  than 5,000 Prestige, or at once through loa.vassal_offer. Declining puts it on its 60-day cooldown.
 -->
 <Events>
   <Event id="loa:realm_lost" art="LOA/LoaArt/event/realm_lost" trigger="followup" category="loa:story"
@@ -20,6 +24,24 @@
             tooltip="{=loa_realm_lost_stay_tip}Your clan stays landed. You can still abandon your realm later from the Decisions tab."
             resultText="{=loa_realm_lost_stay_ok}You send the men to sharpen their blades. There will be a reckoning.">
       <Pose who="player" pose="warrior" face="convo_very_stern" />
+    </Option>
+  </Event>
+
+  <Event id="loa:vassal_offer" art="LOA/LoaArt/event/vassal_offer" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="followup" category="loa:story" cooldownDays="60" figures="player"
+         title="{=loa_vassal_offer_title}A Ruler's Seal"
+         text="{=loa_vassal_offer_text}A courier finds the camp at dusk, mud to the knees, bearing a letter under the seal of {RULER}. The company's name has reached the throne. If you would kneel and swear, there is a place for you among the lords of the realm: land in time, levies of your own, and a seat at the war councils. The men around the fire go quiet, waiting to hear what you will say.">
+    <Pose who="player" pose="normal" face="convo_thinking" />
+    <Option id="swear" text="{=loa_vassal_offer_swear}Ride to court and swear the oath."
+            tooltip="{=loa_vassal_offer_swear_tip}Your company becomes a vassal house of the realm. You keep your bands, companions, artifacts and gold; your camp is kept for the day you take to the road again."
+            resultText="{=loa_vassal_offer_swear_ok}You kneel in a hall full of strangers, and rise a lord among them. Outside, the men are already arguing over which of them will be your first castellan.">
+      <Pose who="player" pose="confident" face="convo_focused_happy" reaction="positive" action="act_command_unarmed" />
+      <ValidIf><Condition type="can_swear_fealty" scope="ruler" /></ValidIf>
+      <Effects><Effect type="swear_fealty" scope="ruler" /></Effects>
+    </Option>
+    <Option id="decline" text="{=loa_vassal_offer_decline}Send the courier back with your thanks. The road is still yours."
+            tooltip="{=loa_vassal_offer_decline_tip}You stay a free company. No ruler will make another offer for some time."
+            resultText="{=loa_vassal_offer_decline_ok}The courier rides off at first light. Some of the men look relieved; others watch him go for a long time.">
+      <Pose who="player" pose="closed" face="convo_nonchalant" />
     </Option>
   </Event>
 </Events>
