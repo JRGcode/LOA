@@ -6,7 +6,7 @@
 
 Your company grows through decisions and rewards, not by grinding villages for recruits. Every soldier, artifact and camp upgrade is something you chose or earned.
 
-**Version 1.0.0** · Bannerlord 1.5.7 · Single player
+**Version 1.1.0** · Bannerlord 1.5.7 · Single player
 
 ---
 
