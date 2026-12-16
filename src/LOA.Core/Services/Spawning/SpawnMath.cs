@@ -17,20 +17,27 @@ namespace LOA.Services.Spawning
         /// <summary>The player levels for each troop tier their level adds to contract enemies.</summary>
         public const int LevelsPerTier = 10;
 
-        /// <summary>The most troop tiers Prestige and level add together.</summary>
-        public const int MaxTierBonus = 3;
+        /// <summary>The most troop tiers above its own tier a contract's enemies are trained.</summary>
+        public const int MaxTierBonus = 1;
+
+        /// <summary>The company a contract of each tier, 1 to 5, is written for. Its enemies are sized mostly from this.</summary>
+        private static readonly int[] ContractCompany = { 20, 40, 65, 95, 130 };
+
+        /// <summary>The share of a contract's enemy size that follows the player's own party instead of the tier.</summary>
+        public const float ContractPartyShare = 0.25f;
 
         /// <summary>
-        /// How many troop tiers above the contract's own its enemies are trained: one for every
-        /// <see cref="PrestigePerTier"/> Prestige and one for every <see cref="LevelsPerTier"/> levels the player has
-        /// gained after level 1, up to <see cref="MaxTierBonus"/> together. Bandits get stronger as the player's name
-        /// and level grow, not only as their party does.
+        /// How many troop tiers above the contract's own the player's renown trains its enemies: one for
+        /// <see cref="PrestigePerTier"/> Prestige or <see cref="LevelsPerTier"/> levels gained after level 1, never more
+        /// than <see cref="MaxTierBonus"/>, so the contract's difficulty decides what the player meets.
         /// </summary>
         public static int TierBonus(int prestige, int playerLevel) =>
             Math.Max(0, Math.Min(MaxTierBonus, Math.Max(0, prestige) / PrestigePerTier + Math.Max(0, playerLevel - 1) / LevelsPerTier));
 
         /// <summary>
-        /// Men in the party: the player's party size x strength, raised by the tier, kept between min and max.
+        /// Men in the party: the player's party size x strength, raised by the tier, kept between min and max. A
+        /// contract's opponents follow its tier instead: most of the size is the company that tier is written for,
+        /// and only <see cref="ContractPartyShare"/> of it follows the player's party.
         /// Design: "strength scales with the player's party strength x contract tier, between a min and a max".
         /// LOA counts men for now, not the game's strength rating.
         /// </summary>
@@ -47,6 +54,12 @@ namespace LOA.Services.Spawning
             }
 
             var raw = Math.Max(0, playerPartySize) * strength * scale;
+            if (contractOpponent)
+            {
+                var company = ContractCompany[Math.Min(ContractCompany.Length - 1, extraTiers)];
+                raw = (company + ((Math.Max(0, playerPartySize) - company) * ContractPartyShare)) * strength;
+            }
+
             var size = (int)Math.Round(raw, MidpointRounding.AwayFromZero);
             return Math.Max(min, Math.Min(max, size));
         }

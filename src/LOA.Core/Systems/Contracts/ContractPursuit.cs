@@ -58,6 +58,7 @@ namespace LOA.Systems.Contracts
                 Behaviour = SpawnBehaviour.Hold,
                 Tier = contract.Tier,
                 ContractOpponent = true,
+                FactionSettlementId = contract.TownId,
                 LifetimeDays = contract.DueDay - _clock.Now + PartyExtraDays,
             });
             if (!result.Ok || result.Record == null)

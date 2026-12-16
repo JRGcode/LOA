@@ -270,7 +270,7 @@ namespace LOA.Services.Spawning
                 // Contract enemies are trained a step above the contract's tier. Where a game has no such troops,
                 // a tier 1 contract still gets the template's own.
                 troops = request.ContractOpponent
-                    ? RollStrongestContractTroops(pool, size, request.Tier + (ContractStrength > 1f ? 1 : 0), factionTown)
+                    ? RollStrongestContractTroops(pool, size, request.Tier, factionTown, !faction)
                         ?? (request.Tier == 1 ? SpawnMath.RollTroops(pool, size, _random) : null)
                     : SpawnMath.RollTroops(pool, size, _random);
             }
@@ -300,13 +300,14 @@ namespace LOA.Services.Spawning
             return SpawnResult.Success(record, troops.Sum(t => t.Value), warnings);
         }
 
-        // The player's Prestige and level raise the tier the enemies are trained to. A troop tree that has no troops that
+        // The difficulty setting or the player's renown trains the enemies one tier up, never both. A troop tree that has no troops that
         // high (bandits top out lower than soldiers) falls back a tier at a time to the contract's own.
-        private IReadOnlyList<KeyValuePair<string, int>>? RollStrongestContractTroops(IReadOnlyList<SpawnTroop> pool, int size, int tier, string? townId)
+        private IReadOnlyList<KeyValuePair<string, int>>? RollStrongestContractTroops(IReadOnlyList<SpawnTroop> pool, int size, int tier, string? townId, bool bandits)
         {
-            for (var wanted = tier + SpawnMath.TierBonus(PlayerPrestige, _world.PlayerLevel); wanted >= tier; wanted--)
+            var raised = Math.Max(ContractStrength > 1f ? 1 : 0, SpawnMath.TierBonus(PlayerPrestige, _world.PlayerLevel));
+            for (var wanted = tier + raised; wanted >= tier; wanted--)
             {
-                var troops = RollContractTroops(pool, size, wanted, townId);
+                var troops = (bandits ? RollMixedTroops(pool, size, wanted, townId) : null) ?? RollContractTroops(pool, size, wanted, townId);
                 if (troops != null)
                 {
                     return troops;
@@ -314,6 +315,43 @@ namespace LOA.Services.Spawning
             }
 
             return null;
+        }
+
+        // A bandit party sent against the player is half the gang and half trained men of the town's culture. The gang
+        // is trained as far toward the tier as its own tree goes; looters, who have none, stay as they are. Null when
+        // the town has no such regional troops.
+        private IReadOnlyList<KeyValuePair<string, int>>? RollMixedTroops(IReadOnlyList<SpawnTroop> pool, int size, int tier, string? townId)
+        {
+            var culture = townId == null ? null : _world.SettlementCultureTroops(townId);
+            if (culture == null)
+            {
+                return null;
+            }
+
+            var minimumTier = Math.Min(5, tier);
+            var regional = TrainedTroops(culture, minimumTier);
+            if (regional.Count == 0)
+            {
+                return null;
+            }
+
+            IReadOnlyList<SpawnTroop> gang = pool;
+            for (var reached = minimumTier; reached > 1; reached--)
+            {
+                var trained = TrainedTroops(pool, reached);
+                if (trained.Count > 0)
+                {
+                    gang = trained;
+                    break;
+                }
+            }
+
+            var regionals = size / 2;
+            return SpawnMath.RollTroops(gang, size - regionals, _random)
+                .Concat(SpawnMath.RollTroops(regional, regionals, _random))
+                .GroupBy(t => t.Key, StringComparer.Ordinal)
+                .Select(g => new KeyValuePair<string, int>(g.Key, g.Sum(t => t.Value)))
+                .OrderByDescending(t => t.Value).ThenBy(t => t.Key, StringComparer.Ordinal).ToList();
         }
 
         private IReadOnlyList<KeyValuePair<string, int>>? RollContractTroops(IReadOnlyList<SpawnTroop> pool, int size, int tier, string? townId)

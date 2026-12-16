@@ -539,10 +539,10 @@ namespace LOA.Tests
         }
 
         [Theory]
-        [InlineData(2, 3, "footman")]
-        [InlineData(3, 0, "swordsman")]
-        [InlineData(4, 0, "veteran")]
-        public void CombatContractRostersPromoteTroopsAndCapOrRemoveLooters(int tier, int looters, string trained)
+        [InlineData(2, "footman")]
+        [InlineData(3, "swordsman")]
+        [InlineData(4, "veteran")]
+        public void CombatContractBanditsAreHalfGangAndHalfRegionalTroops(int tier, string trained)
         {
             Use(Raiders);
             _world.CultureTroops["town_a"] = new List<SpawnTroop> { new SpawnTroop("recruit", 1) };
@@ -560,8 +560,8 @@ namespace LOA.Tests
 
             Assert.True(result.Ok, result.Error);
             var roster = Assert.Single(_world.Created).Troops;
-            Assert.Equal(looters, roster.Where(t => t.Key == "looter").Sum(t => t.Value));
-            Assert.Equal(result.Size - looters, Assert.Single(roster, t => t.Key == trained).Value);
+            Assert.Equal(result.Size - (result.Size / 2), Assert.Single(roster, t => t.Key == "looter").Value);
+            Assert.Equal(result.Size / 2, Assert.Single(roster, t => t.Key == trained).Value);
             Assert.Equal(result.Size, roster.Sum(t => t.Value));
         }
 
@@ -580,7 +580,8 @@ namespace LOA.Tests
             });
 
             Assert.True(result.Ok, result.Error);
-            Assert.Equal("bandit_veteran", Assert.Single(Assert.Single(_world.Created).Troops).Key);
+            var roster = Assert.Single(_world.Created).Troops;
+            Assert.Equal(new[] { "bandit_chief", "bandit_veteran" }, roster.Select(t => t.Key).OrderBy(k => k, System.StringComparer.Ordinal));
         }
 
         [Fact]
@@ -970,11 +971,11 @@ namespace LOA.Tests
         [InlineData(499, 10, 0)]
         [InlineData(500, 1, 1)]
         [InlineData(0, 11, 1)]
-        [InlineData(500, 11, 2)]
-        [InlineData(1000, 21, 3)]
-        [InlineData(9000, 60, 3)]
+        [InlineData(500, 11, 1)]
+        [InlineData(1000, 21, 1)]
+        [InlineData(9000, 60, 1)]
         [InlineData(-50, 0, 0)]
-        public void PrestigeAndLevelAddTroopTiersUpToAThreeTierCap(int prestige, int level, int expected) =>
+        public void PrestigeAndLevelAddTroopTiersOneTierAtMost(int prestige, int level, int expected) =>
             Assert.Equal(expected, LOA.Services.Spawning.SpawnMath.TierBonus(prestige, level));
     }
 }
