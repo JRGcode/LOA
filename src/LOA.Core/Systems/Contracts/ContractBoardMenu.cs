@@ -16,12 +16,13 @@ namespace LOA.Systems.Contracts
 {
     /// <summary>
     /// The contract board in the town menu (added by ContractsBehavior) and the contract lines and "Abandon a contract" in the camp menu (C07).
-    /// Adventurers only, like the camp. Uses the "town" menu as PlayerTownVisitCampaignBehavior does in refs/1.5.7,
+    /// Adventurers only, like the camp. Uses the "town" and "castle" menus as PlayerTownVisitCampaignBehavior does in refs/1.5.7,
     /// and MultiSelectionInquiryData and InquiryData (TaleWorlds.Core) for the lists, as the camp menu does.
     /// </summary>
     internal static class ContractBoardMenu
     {
         private const string TownMenuId = "town";
+        private const string CastleMenuId = "castle";
 
         public static void Add(CampaignGameStarter starter)
         {
@@ -33,6 +34,10 @@ namespace LOA.Systems.Contracts
                 args => CampMenu.Guard(() => DeliverCondition(args)),
                 args => CampMenu.Guard(DeliverAll),
                 index: 6);
+            starter.AddGameMenuOption(CastleMenuId, "loa_castle_contract_deliver", "{=loa_contract_deliver_label}{LOA_CONTRACT_DELIVER}",
+                args => CampMenu.Guard(() => DeliverCondition(args)),
+                args => CampMenu.Guard(DeliverAll),
+                index: 2);
             starter.AddGameMenuOption(TownMenuId, "loa_town_contract_harder", "{=loa_contract_harder_option}{LOA_CONTRACT_HARDER}",
                 args => CampMenu.Guard(() => HarderCondition(args)),
                 args => CampMenu.Guard(AskHarder),
@@ -78,6 +83,13 @@ namespace LOA.Systems.Contracts
         }
 
         // ---- The town board ----
+
+        /// <summary>The town or castle the player is in, where deliveries are handed over.</summary>
+        private static Settlement? CurrentFief()
+        {
+            var settlement = Settlement.CurrentSettlement;
+            return settlement != null && (settlement.IsTown || settlement.IsCastle) ? settlement : null;
+        }
 
         private static Settlement? CurrentTown()
         {
@@ -271,7 +283,7 @@ namespace LOA.Systems.Contracts
 
         private static bool DeliverCondition(MenuCallbackArgs args)
         {
-            if (!Applies() || CurrentTown() is not Settlement town)
+            if (!Applies() || CurrentFief() is not Settlement town)
             {
                 return false;
             }
@@ -308,7 +320,7 @@ namespace LOA.Systems.Contracts
 
         private static void DeliverAll()
         {
-            if (CurrentTown() is not Settlement town)
+            if (CurrentFief() is not Settlement town)
             {
                 return;
             }
@@ -328,9 +340,10 @@ namespace LOA.Systems.Contracts
                 service.HandOverSmithOrder(contract.Id);
             }
 
-            if (Campaign.Current?.CurrentMenuContext?.GameMenu?.StringId == TownMenuId)
+            var menu = Campaign.Current?.CurrentMenuContext?.GameMenu?.StringId;
+            if (menu == TownMenuId || menu == CastleMenuId)
             {
-                GameMenu.SwitchToMenu(TownMenuId);
+                GameMenu.SwitchToMenu(menu);
             }
         }
 

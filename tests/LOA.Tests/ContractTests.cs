@@ -50,8 +50,42 @@ namespace LOA.Tests
     }
 
     /// <summary>Towns, their notables and villages, and what the contracts did to the player.</summary>
-    internal sealed class FakeContractWorld : IContractWorld, IContractVillageRaids, IContractCultureRoutes, IContractFieldTargets, IContractTournaments, IContractVentures
+    internal sealed class FakeContractWorld : IContractWorld, IContractVillageRaids, IContractCultureRoutes, IContractFieldTargets, IContractTournaments, IContractVentures, IContractQuietWork
     {
+        // Quiet work: armies to shadow, disguise contacts and town houses. Everything is off until a test turns it on.
+        public Dictionary<string, List<string>> Armies { get; } = new Dictionary<string, List<string>>();
+        public HashSet<string> Shadowed { get; } = new HashSet<string>();
+        public bool Disguise { get; set; }
+        public HashSet<string> Contacts { get; } = new HashSet<string>();
+        public int FreeHouses { get; set; }
+        public List<(string Town, string House)> ReservedHouses { get; } = new List<(string, string)>();
+        public IReadOnlyList<string> ArmyLeaders(string townId) => Armies.TryGetValue(townId, out var a) ? a : new List<string>();
+        public bool IsArmyLeader(string townId, string heroId) => ArmyLeaders(townId).Contains(heroId);
+        public bool PlayerShadows(string heroId) => Shadowed.Contains(heroId);
+        public bool DisguiseAvailable => Disguise;
+        public bool ContactSet(string townId) => Contacts.Contains(townId);
+        public bool HouseFree(string townId) => FreeHouses > 0;
+        public string? ReserveHouse(string townId, string giverId)
+        {
+            if (FreeHouses <= 0)
+            {
+                return null;
+            }
+
+            FreeHouses--;
+            var house = "house_" + (ReservedHouses.Count + 1);
+            ReservedHouses.Add((townId, house));
+            return house;
+        }
+
+        public void ReleaseHouse(string townId, string houseId)
+        {
+            if (ReservedHouses.Remove((townId, houseId)))
+            {
+                FreeHouses++;
+            }
+        }
+
         public bool Forged { get; set; }
         public bool Alley { get; set; }
         public bool HasForgedWeapon(string kind, int minTier) => Forged;

@@ -638,6 +638,35 @@ namespace LOA.Systems.Events
             new ScriptLine("{=loa_cond_men}Needs {VALUE} healthy men", false, ("VALUE", EventArgsCheck.Number(_value)));
     }
 
+    /// <summary>
+    /// The player's company is small: at most this many healthy men. For discreet work that a big company can't do.
+    /// &lt;Condition type="men_at_most" value="20"/&gt;
+    /// </summary>
+    [LoaCondition("men_at_most")]
+    public sealed class MenAtMostCondition : ICondition, IDescribedScript
+    {
+        private readonly int _value;
+
+        public MenAtMostCondition(ScriptArgs args)
+        {
+            _value = args.RequireInt("value");
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            if (context.PlayerParty == null)
+            {
+                return ConditionResult.Fail("the player's party is not set up in this context");
+            }
+
+            var men = context.PlayerParty.HealthyMen;
+            return ConditionResult.Of(men <= _value, $"the party has {men} healthy men, allows at most {_value}");
+        }
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_cond_men_at_most}A small company of {VALUE} healthy men or fewer", false, ("VALUE", EventArgsCheck.Number(_value)));
+    }
+
     /// <summary>Wounds a share of the player's healthy troops. &lt;Effect type="wound_troops" share="0.1"/&gt;</summary>
     [LoaEffect("wound_troops")]
     public sealed class WoundTroopsEffect : IEffect, IDescribedScript

@@ -53,7 +53,7 @@ namespace LOA.Services.Content
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
             "id", "mode", "type", "spawn", "title", "description", "weight", "days", "purposes", "setting", "givers", "target", "item", "outcome", "icon",
-            "reportDays", "art", "goal", "longRoutes", "cargo", "cargoAmount", "ownKills",
+            "reportDays", "art", "goal", "longRoutes", "cargo", "cargoAmount", "ownKills", "quiet",
         };
 
         private static readonly HashSet<string> KnownTierAttributes = new HashSet<string>(StringComparer.Ordinal)
@@ -100,7 +100,14 @@ namespace LOA.Services.Content
             }
         }
 
-        private const string TypeNames = "beat_parties, deliver, escort, missive, clear_hideout, war, transport, escort_person, task, defend_raid, scholar_tour, prison_break, village_rescue, pirate_bounty, party_bounty, win_tournament, win_board_game, take_alley or smith_weapon";
+        private const string TypeNames = "beat_parties, deliver, escort, missive, clear_hideout, war, transport, escort_person, task, defend_raid, scholar_tour, prison_break, village_rescue, pirate_bounty, party_bounty, win_tournament, win_board_game, take_alley, smith_weapon, trade_profit, scout_army, disguise_contact or house_job";
+
+        private static string TypeName(ContractType type) => type switch
+        {
+            ContractType.TradeProfit => "trade_profit",
+            ContractType.ScoutArmy => "scout_army",
+            _ => "deliver",
+        };
 
         /// <summary>The target a type always has, or null if content can choose it.</summary>
         public static ContractTarget? ImpliedTarget(ContractType type)
@@ -123,7 +130,11 @@ namespace LOA.Services.Content
                 case ContractType.Tournament: return ContractTarget.TournamentTown;
                 case ContractType.BoardGame:
                 case ContractType.TakeAlley:
+                case ContractType.TradeProfit:
+                case ContractType.HouseJob:
                 case ContractType.Smith: return ContractTarget.Town;
+                case ContractType.ScoutArmy: return ContractTarget.Lord;
+                case ContractType.Disguise: return ContractTarget.OtherTown;
                 default: return null;
             }
         }
@@ -190,6 +201,18 @@ namespace LOA.Services.Content
                     return true;
                 case "win_tournament":
                     type = ContractType.Tournament;
+                    return true;
+                case "trade_profit":
+                    type = ContractType.TradeProfit;
+                    return true;
+                case "scout_army":
+                    type = ContractType.ScoutArmy;
+                    return true;
+                case "disguise_contact":
+                    type = ContractType.Disguise;
+                    return true;
+                case "house_job":
+                    type = ContractType.HouseJob;
                     return true;
                 default:
                     type = ContractType.BeatParties;
@@ -335,13 +358,13 @@ namespace LOA.Services.Content
             {
                 target = ContractTarget.Village;
             }
-            else if (targetText == "castle" && type == ContractType.Task)
+            else if (targetText == "castle" && (type == ContractType.Task || type == ContractType.Deliver))
             {
                 target = ContractTarget.Castle;
             }
             else if (targetText != null)
             {
-                issues.Add(new ContentIssue(file, line, $"{where}: target=\"{targetText}\" must be village or town (or castle for tasks)"));
+                issues.Add(new ContentIssue(file, line, $"{where}: target=\"{targetText}\" must be village or town (or castle for tasks and deliveries)"));
             }
 
             var goal = WarGoal.WinBattles;
@@ -391,6 +414,13 @@ namespace LOA.Services.Content
                 issues.Add(new ContentIssue(file, line, $"{where}: ownKills must be true or false on a beat_parties contract"));
             }
 
+            var quietText = Attr(element, "quiet");
+            var quiet = false;
+            if (quietText != null && (!bool.TryParse(quietText, out quiet) || type != ContractType.Hideout))
+            {
+                issues.Add(new ContentIssue(file, line, $"{where}: quiet must be true or false on a clear_hideout contract"));
+            }
+
             var title = Text(element, "title", where, file, line, issues);
             var description = Text(element, "description", where, file, line, issues);
             var outcome = Attr(element, "outcome") == null ? null : Text(element, "outcome", where, file, line, issues);
@@ -428,6 +458,8 @@ namespace LOA.Services.Content
             string? stopEvent = null;
             string? pursuitSpawn = null;
             string? pursuitEvent = null;
+            string? tourTask = null;
+            string? tourProgress = null;
             string? ambushSpawn = null;
             var ambushChance = 0f;
             var seen = new HashSet<string>(StringComparer.Ordinal);
@@ -438,9 +470,17 @@ namespace LOA.Services.Content
                 if (childName == "Tour" || childName == "Scene")
                 {
                     stopEvent = Attr(child, "event");
-                    var expected = childName == "Tour" ? ContractType.ScholarTour : ContractType.VillageRescue;
+                    var expected = childName == "Tour" ? ContractType.ScholarTour
+                        : type == ContractType.HouseJob ? ContractType.HouseJob : ContractType.VillageRescue;
+                    if (childName == "Tour")
+                    {
+                        tourTask = Attr(child, "task");
+                        tourProgress = Attr(child, "progress");
+                    }
+
                     if (!seen.Add(childName) || type != expected || !ContentIds.IsValid(stopEvent ?? string.Empty)
-                        || child.HasElements || child.Attributes().Any(a => a.Name.LocalName != "event"))
+                        || child.HasElements || child.Attributes().Any(a => a.Name.LocalName != "event"
+                            && (childName != "Tour" || (a.Name.LocalName != "task" && a.Name.LocalName != "progress"))))
                     {
                         issues.Add(new ContentIssue(file, childLine, $"{where}: <{childName}> requires one event id for {expected}"));
                     }
@@ -533,14 +573,14 @@ namespace LOA.Services.Content
                 tiers.Add(tier);
             }
 
-            if ((type == ContractType.ScholarTour || type == ContractType.VillageRescue) && stopEvent == null)
+            if ((type == ContractType.ScholarTour || type == ContractType.VillageRescue || type == ContractType.HouseJob) && stopEvent == null)
             {
                 issues.Add(new ContentIssue(file, line, $"{where} requires its scene event"));
             }
 
             if (tiers.Count == 0)
             {
-                issues.Add(new ContentIssue(file, line, type == ContractType.Deliver
+                issues.Add(new ContentIssue(file, line, ContractTemplate.UsesAmount(type)
                     ? $"{where} needs at least one <Tier level=\"1\" gold=\"...\" amount=\"...\"/>"
                     : !ContractTemplate.IsSingleJob(type)
                         ? $"{where} needs at least one <Tier level=\"1\" gold=\"...\" parties=\"...\"/>"
@@ -570,6 +610,8 @@ namespace LOA.Services.Content
                 OnFail = onFail ?? Array.Empty<IEffect>(),
                 OnExceptional = onExceptional ?? Array.Empty<IEffect>(),
                 StopEventId = stopEvent,
+                TourTask = tourTask,
+                TourProgress = tourProgress,
                 AmbushSpawnId = ambushSpawn,
                 PursuitSpawnId = pursuitSpawn,
                 PursuitEventId = pursuitEvent,
@@ -577,6 +619,7 @@ namespace LOA.Services.Content
                 ReportDays = reportDays,
                 LongRoutes = longRoutes,
                 OwnKills = ownKills,
+                Quiet = quiet,
             };
         }
 
@@ -654,23 +697,25 @@ namespace LOA.Services.Content
             var maxParties = 0;
             var amount = 0;
             var partiesText = Attr(element, "parties");
-            if (type == ContractType.Deliver)
+            if (ContractTemplate.UsesAmount(type))
             {
                 if (partiesText != null)
                 {
-                    issues.Add(new ContentIssue(file, line, $"{tierWhere}: a deliver contract takes amount, not parties"));
+                    issues.Add(new ContentIssue(file, line, $"{tierWhere}: a {TypeName(type)} contract takes amount, not parties"));
                 }
 
                 if (Attr(element, "amount") == null)
                 {
-                    issues.Add(new ContentIssue(file, line, $"{tierWhere} needs amount=\"...\", how many of the item to bring"));
+                    issues.Add(new ContentIssue(file, line, type == ContractType.TradeProfit ? $"{tierWhere} needs amount=\"...\", the denars of trading profit to make"
+                        : type == ContractType.ScoutArmy ? $"{tierWhere} needs amount=\"...\", the hours to keep the army in sight"
+                        : $"{tierWhere} needs amount=\"...\", how many of the item to bring"));
                 }
 
-                amount = ReadInt(element, "amount", 1, 1, 10000, tierWhere, file, line, issues);
+                amount = ReadInt(element, "amount", 1, 1, type == ContractType.TradeProfit ? 1000000 : 10000, tierWhere, file, line, issues);
             }
             else if (Attr(element, "amount") != null)
             {
-                issues.Add(new ContentIssue(file, line, $"{tierWhere}: only a deliver contract takes an amount"));
+                issues.Add(new ContentIssue(file, line, $"{tierWhere}: only deliver, trade_profit and scout_army contracts take an amount"));
             }
             else if (ContractTemplate.IsSingleJob(type))
             {

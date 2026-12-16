@@ -1,0 +1,409 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trade, stewardship and small-company work: procurement orders, castle stores, a price survey, guides,
+     and the market, stewardship and night-work dilemmas (events/trade-and-stewardship.xml). -->
+<Contracts>
+  <!-- ==== Procurement orders: buy the goods anywhere and bring them back. The pay covers the goods and a margin. ==== -->
+  <Contract id="loa:order_wine" type="deliver" item="item:wine" target="town" givers="notable lord" days="14" weight="9"
+            purposes="loa:explorer loa:legitimist"
+            title="{=loa_contract_order_wine_title}Wine for {GIVER}'s table"
+            description="{=loa_contract_order_wine_text}{GIVER} has guests coming and the cellars of {TOWN} are dry. Buy {AMOUNT} {ITEM} wherever it is cheap and bring it here."
+            outcome="{=loa_contract_order_wine_outcome}Success: the feast goes ahead and {GIVER} remembers who stocked it.">
+    <Post chance="0.03" />
+    <Tier level="1" renown="0" gold="1900" prestige="25" relation="5" failRelation="-3" amount="15" />
+    <Tier level="2" renown="150" gold="3700" prestige="55" relation="7" failRelation="-4" amount="30" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_trade" chance="0.5" /></OnAccept>
+    <OnSuccess><Effect type="change_settlement" stat="loyalty" value="2" /></OnSuccess>
+  </Contract>
+
+  <Contract id="loa:order_salt" type="deliver" item="item:salt" target="town" givers="notable" days="14" weight="9"
+            purposes="loa:explorer loa:mercenary"
+            title="{=loa_contract_order_salt_title}Salt for the curing sheds"
+            description="{=loa_contract_order_salt_text}The curing sheds of {TOWN} will lose a season's meat without salt. {GIVER} needs {AMOUNT} {ITEM}."
+            outcome="{=loa_contract_order_salt_outcome}Success: {TOWN} lays down its winter stores.">
+    <Post chance="0.03" />
+    <Tier level="1" renown="0" gold="1300" prestige="20" relation="5" failRelation="-3" amount="20" />
+    <Tier level="2" renown="150" gold="2500" prestige="45" relation="7" failRelation="-4" amount="40" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_trade" chance="0.5" /></OnAccept>
+    <OnSuccess><Effect type="change_settlement" stat="food" value="15" /></OnSuccess>
+  </Contract>
+
+  <Contract id="loa:order_oil" type="deliver" item="item:oil" target="town" givers="notable" days="16" weight="8"
+            purposes="loa:explorer loa:scholar"
+            title="{=loa_contract_order_oil_title}Lamp oil for the guild"
+            description="{=loa_contract_order_oil_text}The guild halls of {TOWN} burn through their oil faster than the presses can fill it. {GIVER} wants {AMOUNT} {ITEM}."
+            outcome="{=loa_contract_order_oil_outcome}Success: the guild keeps its lamps lit and its looms working.">
+    <Post chance="0.025" />
+    <Tier level="1" renown="0" gold="2000" prestige="30" relation="5" failRelation="-3" amount="5" />
+    <Tier level="2" renown="150" gold="3900" prestige="60" relation="7" failRelation="-4" amount="10" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_trade" chance="0.5" /></OnAccept>
+    <OnSuccess><Effect type="change_settlement" stat="prosperity" value="10" /></OnSuccess>
+  </Contract>
+
+  <Contract id="loa:order_furs" type="deliver" item="item:fur" target="town" givers="notable lord" days="18" weight="7"
+            purposes="loa:explorer loa:freebooter"
+            title="{=loa_contract_order_furs_title}Furs before the frost"
+            description="{=loa_contract_order_furs_text}{GIVER} has promised furs to a buyer who will not wait for spring. Bring {AMOUNT} {ITEM} to {TOWN}."
+            outcome="{=loa_contract_order_furs_outcome}Success: {GIVER} keeps the buyer and owes you for it.">
+    <Post chance="0.025" />
+    <Tier level="1" renown="0" gold="2200" prestige="30" relation="6" failRelation="-3" amount="4" />
+    <Tier level="2" renown="150" gold="4300" prestige="65" relation="8" failRelation="-4" amount="8" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_trade" chance="0.5" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:order_velvet" type="deliver" item="item:velvet" target="town" givers="lord" days="20" weight="6"
+            purposes="loa:legitimist loa:scholar"
+            title="{=loa_contract_order_velvet_title}Velvet for a wedding"
+            description="{=loa_contract_order_velvet_text}A wedding in {GIVER}'s house needs cloth fit for it. Bring {AMOUNT} {ITEM} to {TOWN}, and do not let the price ruin you."
+            outcome="{=loa_contract_order_velvet_outcome}Success: the house is dressed for the wedding, and its lord is in your debt.">
+    <Post chance="0.02" />
+    <Tier level="1" renown="0" gold="1500" prestige="35" relation="6" failRelation="-3" amount="2" />
+    <Tier level="2" renown="150" gold="3000" prestige="70" relation="8" failRelation="-4" amount="4" />
+    <Tier level="3" renown="350" gold="5800" prestige="130" relation="10" failRelation="-5" amount="8" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_trade" chance="0.5" /></OnAccept>
+  </Contract>
+
+  <!-- ==== Stock the castle: the stores go to a nearby castle, handed over from its menu. ==== -->
+  <Contract id="loa:stock_castle_grain" type="deliver" item="item:grain" target="castle" givers="lord" days="14" weight="8"
+            purposes="loa:mercenary loa:legitimist"
+            title="{=loa_contract_stock_castle_grain_title}Grain for {TARGET}"
+            description="{=loa_contract_stock_castle_grain_text}{GIVER} wants the granary at {TARGET} full before the roads close. Bring {AMOUNT} {ITEM} to the castle."
+            outcome="{=loa_contract_stock_castle_grain_outcome}Success: {TARGET} can hold out through a hard season.">
+    <Post chance="0.03" />
+    <Tier level="1" renown="0" gold="1000" prestige="40" relation="6" failRelation="-4" amount="30" />
+    <Tier level="2" renown="150" gold="1900" prestige="85" relation="8" failRelation="-5" amount="60" />
+    <OnSuccess>
+      <Effect type="change_settlement" stat="food" value="40" settlement="target" />
+      <Effect type="change_settlement" stat="loyalty" value="3" settlement="target" />
+    </OnSuccess>
+  </Contract>
+
+  <Contract id="loa:stock_castle_siege" type="deliver" item="item:cheese" target="castle" givers="lord" days="10" weight="7"
+            purposes="loa:mercenary loa:legitimist"
+            title="{=loa_contract_stock_castle_siege_title}Siege stores for {TARGET}"
+            description="{=loa_contract_stock_castle_siege_text}The garrison of {TARGET} lives on bread and hope. {GIVER} wants {AMOUNT} {ITEM} laid in, in case the enemy comes."
+            outcome="{=loa_contract_stock_castle_siege_outcome}Success: the garrison of {TARGET} eats well and holds firm.">
+    <Post chance="0.025"><Condition type="settlement_at_war" /></Post>
+    <Tier level="1" renown="0" gold="1100" prestige="45" relation="6" failRelation="-4" amount="15" />
+    <Tier level="2" renown="150" gold="2100" prestige="95" relation="9" failRelation="-5" amount="30" />
+    <OnSuccess>
+      <Effect type="change_settlement" stat="food" value="30" settlement="target" />
+      <Effect type="change_settlement" stat="security" value="5" settlement="target" />
+    </OnSuccess>
+  </Contract>
+
+  <!-- ==== Price survey: a merchant's tour of three markets of different cultures, then home. ==== -->
+  <Contract id="loa:price_survey" type="scholar_tour" givers="notable" days="40" weight="4"
+            purposes="loa:explorer loa:scholar"
+            title="{=loa_contract_price_survey_title}A Survey of Markets"
+            description="{=loa_contract_price_survey_text}{GIVER} wants to know what goods fetch in three far markets before risking a caravan. Visit each, write down the prices, and bring the ledger back to {TOWN}. A small company travels faster and draws fewer eyes."
+            outcome="{=loa_contract_price_survey_outcome}Success: {GIVER} pays for the ledger and teaches you what to look for.">
+    <Post chance="0.006"><Condition type="men_at_most" value="30" /></Post>
+    <Tour event="loa:price_survey_stop"
+          task="{=loa_contract_price_survey_task}Write down the prices in {FIRST}, {SECOND}, and {THIRD} in that order, then bring the ledger to {GIVER} in {TOWN}."
+          progress="{=loa_contract_price_survey_progress}Markets surveyed" />
+    <Tier level="1" renown="0" gold="900" prestige="45" relation="6" failRelation="-4" />
+    <Tier level="2" renown="150" gold="1700" prestige="90" relation="8" failRelation="-5" />
+    <Tier level="3" renown="350" gold="2800" prestige="160" relation="10" failRelation="-7" />
+    <OnSuccess><Effect type="add_skill_xp" skill="Trade" value="1500" /></OnSuccess>
+    <OnExceptional><Effect type="add_skill_xp" skill="Trade" value="3000" /></OnExceptional>
+  </Contract>
+
+  <!-- ==== Guide a traveller: escorts that ride with the company. The envoy wants a small, quiet company. ==== -->
+  <Contract id="loa:guide_pilgrim" type="escort_person" givers="notable" longRoutes="true" days="20" weight="8"
+            purposes="loa:explorer loa:legitimist" setting="calradia"
+            title="{=loa_contract_guide_pilgrim_title}Guide a pilgrim to {TARGET}"
+            description="{=loa_contract_guide_pilgrim_text}An old pilgrim has walked from the coast to reach a shrine near {TARGET}. {GIVER} will pay for them to arrive alive."
+            outcome="{=loa_contract_guide_pilgrim_outcome}Success: the pilgrim reaches the shrine, and {GIVER} speaks well of you.">
+    <Pursuit spawn="loa:traveller_bounty_hunters" event="loa:traveller_bounty_demand" />
+    <Tier level="1" renown="0" gold="500" prestige="55" relation="7" failRelation="-5" />
+    <Tier level="2" renown="150" gold="1100" prestige="115" relation="9" failRelation="-7" />
+    <OnAccept><Effect type="start_event" event="loa:contract_road_watchers loa:contract_road_toll loa:contract_road_breakdown" days="1.5" chance="0.75" /></OnAccept>
+    <OnSuccess><Effect type="add_trait_xp" trait="mercy" value="20" /></OnSuccess>
+  </Contract>
+
+  <Contract id="loa:guide_envoy" type="escort_person" givers="lord" longRoutes="true" days="16" weight="7"
+            purposes="loa:legitimist loa:mercenary" setting="calradia"
+            title="{=loa_contract_guide_envoy_title}Carry an envoy to {TARGET} quietly"
+            description="{=loa_contract_guide_envoy_text}{GIVER} is sending an envoy to {TARGET} and does not want the whole road to know. A small company is less likely to be noticed than an escort of lances."
+            outcome="{=loa_contract_guide_envoy_outcome}Success: the envoy arrives unseen, and {GIVER} pays well for discretion.">
+    <Post chance="0.03"><Condition type="men_at_most" value="25" /></Post>
+    <Pursuit spawn="loa:traveller_bounty_hunters" event="loa:traveller_bounty_demand" />
+    <Tier level="1" renown="0" gold="900" prestige="70" relation="8" failRelation="-6" />
+    <Tier level="2" renown="150" gold="1900" prestige="140" relation="10" failRelation="-8" />
+    <Tier level="3" renown="350" gold="3300" prestige="240" relation="13" failRelation="-10" />
+    <OnAccept><Effect type="start_event" event="loa:traveller_keep_cover" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:guide_physician" type="escort_person" givers="notable lord" longRoutes="true" days="14" weight="7"
+            purposes="loa:scholar loa:explorer" setting="calradia"
+            title="{=loa_contract_guide_physician_title}Bring a physician to {TARGET}"
+            description="{=loa_contract_guide_physician_text}Fever has broken out in {TARGET}, and the only physician who will go is in {TOWN}. {GIVER} asks you to get them there fast."
+            outcome="{=loa_contract_guide_physician_outcome}Success: the physician arrives in time, and {TARGET} is grateful.">
+    <Pursuit spawn="loa:traveller_bounty_hunters" event="loa:traveller_bounty_demand" />
+    <Tier level="1" renown="0" gold="600" prestige="60" relation="7" failRelation="-5" />
+    <Tier level="2" renown="150" gold="1300" prestige="120" relation="9" failRelation="-7" />
+    <OnAccept><Effect type="start_event" event="loa:contract_road_watchers loa:contract_road_toll loa:contract_road_breakdown" days="1" chance="0.6" /></OnAccept>
+    <OnSuccess><Effect type="add_skill_xp" skill="Medicine" value="600" /></OnSuccess>
+  </Contract>
+
+  <!-- ==== Market dilemmas (Trade) ==== -->
+  <Contract id="loa:market_fair_haggle" type="task" givers="notable" purposes="loa:explorer loa:freebooter" days="4" weight="8"
+            title="{=loa_contract_market_fair_haggle_title}The Fair Price"
+            description="{=loa_contract_market_fair_haggle_contract}{GIVER} has a stall's worth of goods to sell at the {TOWN} fair and no head for haggling. Sell it for them."
+            outcome="{=loa_contract_market_fair_haggle_outcome}A good day at the fair fills {GIVER}'s purse and yours.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:market_fair_haggle" /></Post>
+    <Tier level="1" gold="450" prestige="12" relation="3" failRelation="-2" />
+    <Tier level="2" renown="150" gold="900" prestige="25" relation="5" failRelation="-3" />
+    <OnAccept><Effect type="start_event" event="loa:market_fair_haggle" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:market_bad_debt" type="task" givers="notable" purposes="loa:freebooter loa:mercenary" days="5" weight="8"
+            title="{=loa_contract_market_bad_debt_title}The Partner's Debt"
+            description="{=loa_contract_market_bad_debt_contract}A trading partner owes {GIVER} for a cargo and has stopped answering. Get the money back, or something worth it."
+            outcome="{=loa_contract_market_bad_debt_outcome}{GIVER} recovers the debt and you keep a share.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:market_bad_debt" /></Post>
+    <Tier level="1" gold="500" prestige="12" relation="3" failRelation="-2" />
+    <Tier level="2" renown="150" gold="1000" prestige="25" relation="5" failRelation="-3" />
+    <OnAccept><Effect type="start_event" event="loa:market_bad_debt" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:market_spoiled_cargo" type="task" givers="notable" purposes="loa:explorer loa:scholar" days="4" weight="8"
+            title="{=loa_contract_market_spoiled_cargo_title}The Spoiled Cargo"
+            description="{=loa_contract_market_spoiled_cargo_contract}Half a caravan's load reached {TOWN} soaked through. {GIVER} wants to know what can be saved and who should pay for the rest."
+            outcome="{=loa_contract_market_spoiled_cargo_outcome}What can be saved is sold, and {GIVER} knows whom to blame.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:market_spoiled_cargo" /></Post>
+    <Tier level="1" gold="420" prestige="12" relation="3" failRelation="-2" />
+    <Tier level="2" renown="150" gold="850" prestige="25" relation="5" failRelation="-3" />
+    <OnAccept><Effect type="start_event" event="loa:market_spoiled_cargo" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:market_guild_dispute" type="task" givers="notable lord" purposes="loa:legitimist loa:scholar" days="4" weight="8"
+            title="{=loa_contract_market_guild_dispute_title}Two Guilds, One Street"
+            description="{=loa_contract_market_guild_dispute_contract}The weavers and the dyers of {TOWN} both claim the same street for their stalls. {GIVER} wants it settled before the market opens."
+            outcome="{=loa_contract_market_guild_dispute_outcome}A settled street keeps the market running and the town calm.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:market_guild_dispute" /></Post>
+    <Tier level="1" gold="400" prestige="15" relation="3" failRelation="-2" />
+    <Tier level="2" renown="150" gold="800" prestige="30" relation="5" failRelation="-3" />
+    <OnAccept><Effect type="start_event" event="loa:market_guild_dispute" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:market_price_ring" type="task" givers="notable lord" purposes="loa:legitimist loa:explorer" days="5" weight="7"
+            title="{=loa_contract_market_price_ring_title}The Price Ring"
+            description="{=loa_contract_market_price_ring_contract}Every grain seller in {TOWN} asks the same high price on the same morning. {GIVER} suspects a ring and wants it broken."
+            outcome="{=loa_contract_market_price_ring_outcome}Bread gets cheaper and the town remembers who did it.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:market_price_ring" /></Post>
+    <Tier level="2" renown="150" gold="900" prestige="35" relation="5" failRelation="-3" />
+    <Tier level="3" renown="350" gold="1700" prestige="70" relation="7" failRelation="-4" />
+    <OnAccept><Effect type="start_event" event="loa:market_price_ring" /></OnAccept>
+  </Contract>
+
+  <!-- ==== Stewardship dilemmas (Steward) ==== -->
+  <Contract id="loa:steward_audit" type="task" givers="lord notable" purposes="loa:scholar loa:legitimist" days="4" weight="8"
+            title="{=loa_contract_steward_audit_title}The Treasury Audit"
+            description="{=loa_contract_steward_audit_contract}The tax rolls of {TOWN} and the coin in its strongroom do not agree. {GIVER} wants someone with no friends here to find out why."
+            outcome="{=loa_contract_steward_audit_outcome}Honest books mean steadier taxes and a grateful patron.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:steward_audit" /></Post>
+    <Tier level="1" gold="450" prestige="15" relation="3" failRelation="-2" />
+    <Tier level="2" renown="150" gold="900" prestige="30" relation="5" failRelation="-3" />
+    <OnAccept><Effect type="start_event" event="loa:steward_audit" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:steward_billeting" type="task" target="castle" givers="lord" purposes="loa:mercenary loa:legitimist" days="7" weight="8"
+            title="{=loa_contract_steward_billeting_title}Billeting the Levy"
+            description="{=loa_contract_steward_billeting_contract}A levy is coming to {TARGET} and there is nowhere to put it. {GIVER} wants beds, rations and order found before it arrives."
+            outcome="{=loa_contract_steward_billeting_outcome}A housed and fed levy keeps the castle's peace.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:steward_billeting" /></Post>
+    <Tier level="1" gold="500" prestige="15" relation="3" failRelation="-2" />
+    <Tier level="2" renown="150" gold="1000" prestige="30" relation="5" failRelation="-3" />
+    <OnAccept><Effect type="start_event" event="loa:steward_billeting" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:steward_market_day" type="task" givers="notable lord" purposes="loa:explorer loa:legitimist" days="4" weight="8"
+            title="{=loa_contract_steward_market_day_title}Market Day"
+            description="{=loa_contract_steward_market_day_contract}{TOWN}'s market master has fallen ill on the busiest day of the month. {GIVER} asks you to run the square."
+            outcome="{=loa_contract_steward_market_day_outcome}A smooth market day brings trade and coin to {TOWN}.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:steward_market_day" /></Post>
+    <Tier level="1" gold="400" prestige="12" relation="3" failRelation="-2" />
+    <OnAccept><Effect type="start_event" event="loa:steward_market_day" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:steward_feast" type="task" target="castle" givers="lord" purposes="loa:legitimist loa:scholar" days="7" weight="7"
+            title="{=loa_contract_steward_feast_title}The Lord's Feast"
+            description="{=loa_contract_steward_feast_contract}{GIVER} is hosting rivals at {TARGET} and the steward has fled the work. Plan a feast that impresses without ruining the house."
+            outcome="{=loa_contract_steward_feast_outcome}A feast well done raises {GIVER}'s name, and yours with it.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:steward_feast" /></Post>
+    <Tier level="2" renown="150" gold="900" prestige="40" relation="6" failRelation="-3" />
+    <Tier level="3" renown="350" gold="1600" prestige="75" relation="8" failRelation="-4" />
+    <OnAccept><Effect type="start_event" event="loa:steward_feast" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:steward_tithe_barn" type="task" target="village" givers="notable lord" purposes="loa:legitimist loa:explorer" days="8" weight="8"
+            title="{=loa_contract_steward_tithe_barn_title}The Tithe Barn"
+            description="{=loa_contract_steward_tithe_barn_contract}The tithe barn at {TARGET} is half empty and the villagers swear the harvest was poor. {GIVER} wants the truth, and the barn filled fairly."
+            outcome="{=loa_contract_steward_tithe_barn_outcome}A fair tithe keeps both the lord and the village content.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:steward_tithe_barn" /></Post>
+    <Tier level="1" gold="420" prestige="15" relation="4" failRelation="-2" />
+    <Tier level="2" renown="150" gold="760" prestige="28" relation="6" failRelation="-3" />
+    <OnAccept><Effect type="start_event" event="loa:steward_tithe_barn" /></OnAccept>
+  </Contract>
+
+  <!-- ==== Steward a village for a week: three visits, each a Steward dilemma. ==== -->
+  <Contract id="loa:steward_village" type="task" target="village" givers="lord" purposes="loa:legitimist loa:scholar" days="14" weight="6"
+            title="{=loa_contract_steward_village_title}Steward of {TARGET}"
+            description="{=loa_contract_steward_village_contract}{GIVER} is called away and leaves {TARGET} in your hands for a week. Visit it three times: settle in, hold the mid-week court, and give the reckoning."
+            outcome="{=loa_contract_steward_village_outcome}A well-run week leaves {TARGET} richer, and {GIVER} trusting you with more.">
+    <Post chance="0.012"><Condition type="event_available" event="loa:steward_village_arrive" /></Post>
+    <Tier level="1" gold="700" prestige="35" relation="6" failRelation="-4" />
+    <Tier level="2" renown="150" gold="1300" prestige="70" relation="8" failRelation="-5" />
+    <Tier level="3" renown="350" gold="2200" prestige="120" relation="10" failRelation="-6" />
+    <OnAccept><Effect type="start_event" event="loa:steward_village_arrive" /></OnAccept>
+  </Contract>
+
+  <!-- ==== Night work (Roguery and Scouting). Criminal givers; the quiet ones want a small company. ==== -->
+  <Contract id="loa:night_cutpurse_ring" type="task" givers="criminal notable" purposes="loa:freebooter loa:brigand" days="4" weight="8"
+            title="{=loa_contract_night_cutpurse_ring_title}The Cut-Purse Ring"
+            description="{=loa_contract_night_cutpurse_ring_contract}A new crew of cut-purses is working {TOWN}'s market without paying anyone. {GIVER} wants them found and taught the rules."
+            outcome="{=loa_contract_night_cutpurse_ring_outcome}The market is quieter and {GIVER}'s word counts for more.">
+    <Post chance="0.025"><Condition type="event_available" event="loa:night_cutpurse_ring" /></Post>
+    <Tier level="1" gold="520" prestige="12" relation="3" failRelation="-2" />
+    <Tier level="2" renown="150" gold="1000" prestige="25" relation="5" failRelation="-3" />
+    <OnAccept><Effect type="start_event" event="loa:night_cutpurse_ring" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:night_forged_pass" type="task" givers="criminal" purposes="loa:freebooter loa:brigand" days="4" weight="8"
+            title="{=loa_contract_night_forged_pass_title}The Forged Pass"
+            description="{=loa_contract_night_forged_pass_contract}{GIVER} needs a gate pass for {TOWN}, good enough to fool a sergeant by lamplight. Get one made, or get a real one."
+            outcome="{=loa_contract_night_forged_pass_outcome}{GIVER}'s people come and go as they please.">
+    <Post chance="0.025">
+      <Condition type="event_available" event="loa:night_forged_pass" />
+      <Condition type="men_at_most" value="40" />
+    </Post>
+    <Tier level="1" gold="600" prestige="10" relation="3" failRelation="-2" />
+    <Tier level="2" renown="150" gold="1150" prestige="22" relation="5" failRelation="-3" />
+    <OnAccept><Effect type="start_event" event="loa:night_forged_pass" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:night_watch_rota" type="task" givers="criminal" purposes="loa:brigand loa:freebooter" days="4" weight="8"
+            title="{=loa_contract_night_watch_rota_title}The Watch Rota"
+            description="{=loa_contract_night_watch_rota_contract}{GIVER} wants to know when and where {TOWN}'s night watch walks, and wants no one to know they asked."
+            outcome="{=loa_contract_night_watch_rota_outcome}With the rota in hand, {GIVER}'s people work the dark hours safely.">
+    <Post chance="0.025">
+      <Condition type="event_available" event="loa:night_watch_rota" />
+      <Condition type="men_at_most" value="40" />
+    </Post>
+    <Tier level="1" gold="550" prestige="10" relation="3" failRelation="-2" />
+    <Tier level="2" renown="150" gold="1050" prestige="22" relation="5" failRelation="-3" />
+    <OnAccept><Effect type="start_event" event="loa:night_watch_rota" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:night_smugglers_cellar" type="task" givers="criminal notable" purposes="loa:freebooter loa:explorer" days="5" weight="7"
+            title="{=loa_contract_night_smugglers_cellar_title}The Smugglers' Cellar"
+            description="{=loa_contract_night_smugglers_cellar_contract}Someone is bringing untaxed goods into {TOWN} through a cellar under the walls. {GIVER} wants to know whose cellar, and wants a cut."
+            outcome="{=loa_contract_night_smugglers_cellar_outcome}{GIVER} gets a share of the trade, or the trade gets shut.">
+    <Post chance="0.02"><Condition type="event_available" event="loa:night_smugglers_cellar" /></Post>
+    <Tier level="2" renown="150" gold="1000" prestige="25" relation="5" failRelation="-3" />
+    <Tier level="3" renown="350" gold="1900" prestige="50" relation="7" failRelation="-4" />
+    <OnAccept><Effect type="start_event" event="loa:night_smugglers_cellar" /></OnAccept>
+  </Contract>
+
+  <Contract id="loa:night_rooftop_letter" type="task" givers="criminal lord" purposes="loa:freebooter loa:legitimist" days="4" weight="7"
+            title="{=loa_contract_night_rooftop_letter_title}A Letter Over the Rooftops"
+            description="{=loa_contract_night_rooftop_letter_contract}A letter must reach a house in {TOWN} tonight, past a door that is watched. {GIVER} says the roofs are the only way in."
+            outcome="{=loa_contract_night_rooftop_letter_outcome}The letter arrives, and nobody saw who brought it.">
+    <Post chance="0.02">
+      <Condition type="event_available" event="loa:night_rooftop_letter" />
+      <Condition type="men_at_most" value="30" />
+    </Post>
+    <Tier level="1" gold="650" prestige="15" relation="4" failRelation="-2" />
+    <Tier level="2" renown="150" gold="1250" prestige="30" relation="6" failRelation="-3" />
+    <OnAccept><Effect type="start_event" event="loa:night_rooftop_letter" /></OnAccept>
+  </Contract>
+
+  <!-- ==== Trade profit runs: a backer stakes the company and wants profit from honest buying and selling. ==== -->
+  <Contract id="loa:trade_backer" type="trade_profit" givers="notable" days="30" weight="9"
+            purposes="loa:explorer loa:legitimist"
+            title="{=loa_contract_trade_backer_title}Make {GIVER}'s stake pay"
+            description="{=loa_contract_trade_backer_text}{GIVER} trusts a travelling company to know the roads better than a counting house. Make {AMOUNT} denars of profit buying and selling goods across Calradia, and share it with {TOWN}."
+            outcome="{=loa_contract_trade_backer_outcome}Success: {GIVER} takes a share and names you to the other merchants of {TOWN}.">
+    <Post chance="0.02" />
+    <Tier level="1" renown="0" gold="900" prestige="25" relation="5" failRelation="-3" amount="1500" />
+    <Tier level="2" renown="150" gold="2000" prestige="55" relation="7" failRelation="-4" amount="4000" />
+    <Tier level="3" renown="350" gold="4200" prestige="110" relation="9" failRelation="-5" amount="9000" />
+    <OnAccept><Effect type="start_event" event="loa:contract_challenge_trade" chance="0.4" /></OnAccept>
+    <OnSuccess><Effect type="change_settlement" stat="prosperity" value="15" /></OnSuccess>
+  </Contract>
+
+  <Contract id="loa:trade_guild_venture" type="trade_profit" givers="lord notable" days="45" weight="6"
+            purposes="loa:explorer loa:scholar"
+            title="{=loa_contract_trade_guild_venture_title}A venture for the guilds of {TOWN}"
+            description="{=loa_contract_trade_guild_venture_text}The guilds of {TOWN} pool their coin behind {GIVER}'s name and want it back with interest. Turn {AMOUNT} denars of trading profit before the season ends."
+            outcome="{=loa_contract_trade_guild_venture_outcome}Success: the guilds of {TOWN} grow richer, and {GIVER}'s name with them.">
+    <Post chance="0.012" />
+    <Tier level="1" renown="0" gold="1400" prestige="35" relation="5" failRelation="-4" amount="2500" />
+    <Tier level="3" renown="350" gold="5200" prestige="140" relation="9" failRelation="-6" amount="12000" />
+    <Tier level="4" renown="700" gold="9500" prestige="260" relation="12" failRelation="-8" amount="25000" />
+    <OnSuccess>
+      <Effect type="change_settlement" stat="prosperity" value="25" />
+      <Effect type="change_power" value="5" scope="giver" />
+    </OnSuccess>
+  </Contract>
+
+  <!-- ==== Army scouting: shadow an enemy army without being caught. Small companies only. ==== -->
+  <Contract id="loa:scout_army" type="scout_army" givers="lord" days="10" weight="10"
+            purposes="loa:mercenary loa:explorer loa:legitimist"
+            title="{=loa_contract_scout_army_title}Shadow {LORD}'s army"
+            description="{=loa_contract_scout_army_text}{LORD} has gathered an army near {TOWN}, and {GIVER} needs to know where it marches. Keep it in sight for {AMOUNT} hours, out on the map, without drawing a sword on any of its lords."
+            outcome="{=loa_contract_scout_army_outcome}Success: {GIVER} knows where the blow will fall. Failure: the scouts were seen, and the army changes its road.">
+    <Post chance="0.04"><Condition type="men_at_most" value="40" /></Post>
+    <Tier level="1" renown="0" gold="700" prestige="40" relation="6" failRelation="-4" amount="6" />
+    <Tier level="2" renown="150" gold="1500" prestige="90" relation="8" failRelation="-5" amount="12" />
+    <Tier level="3" renown="350" gold="2600" prestige="160" relation="10" failRelation="-6" amount="20" />
+    <OnSuccess><Effect type="add_skill_xp" skill="Scouting" value="800" /></OnSuccess>
+  </Contract>
+
+  <!-- ==== Stealth: a contact in another town, house jobs and a silent hideout. ==== -->
+  <Contract id="loa:disguise_contact" type="disguise_contact" givers="criminal notable" days="20" weight="9"
+            purposes="loa:freebooter loa:brigand loa:explorer"
+            title="{=loa_contract_disguise_contact_title}A friend in {TARGET}"
+            description="{=loa_contract_disguise_contact_text}{GIVER} needs eyes in {TARGET} that the watch does not know. Go there in a beggar's rags by day, find the gang that runs its alleys, and set up a contact."
+            outcome="{=loa_contract_disguise_contact_outcome}Success: {GIVER} has a friend in {TARGET}, and so do you.">
+    <Post chance="0.025" />
+    <Tier level="1" renown="0" gold="800" prestige="45" relation="7" failRelation="-4" />
+    <Tier level="2" renown="150" gold="1600" prestige="95" relation="9" failRelation="-5" />
+    <OnSuccess><Effect type="add_skill_xp" skill="Roguery" value="600" /></OnSuccess>
+  </Contract>
+
+  <Contract id="loa:house_ledger" type="house_job" givers="notable lord" days="10" weight="8"
+            purposes="loa:freebooter loa:legitimist loa:scholar"
+            title="{=loa_contract_house_ledger_title}The ledger in {TOWN}"
+            description="{=loa_contract_house_ledger_text}A rival of {GIVER} keeps two sets of books in a house in {TOWN}. {GIVER} has marked the door. Go in and come out with the true ledger, by any means that leaves no blood on it."
+            outcome="{=loa_contract_house_ledger_outcome}Success: {GIVER} holds the proof, and the rival's friends grow quiet.">
+    <Post chance="0.02" />
+    <Scene event="loa:house_ledger_scene" />
+    <Tier level="1" renown="0" gold="850" prestige="50" relation="7" failRelation="-5" />
+    <Tier level="2" renown="150" gold="1700" prestige="100" relation="9" failRelation="-6" />
+  </Contract>
+
+  <Contract id="loa:house_debtor" type="house_job" givers="notable criminal" days="10" weight="8"
+            purposes="loa:freebooter loa:brigand loa:mercenary"
+            title="{=loa_contract_house_debtor_title}A debt in {TOWN}"
+            description="{=loa_contract_house_debtor_text}A man owes {GIVER} more than he can pay, and has stopped answering his door in {TOWN}. {GIVER} has shown you which door. Get the money, or a promise that holds."
+            outcome="{=loa_contract_house_debtor_outcome}Success: {GIVER} is paid, and the town hears that debts to {GIVER} are paid.">
+    <Post chance="0.02" />
+    <Scene event="loa:house_debtor_scene" />
+    <Tier level="1" renown="0" gold="700" prestige="40" relation="7" failRelation="-4" />
+    <Tier level="2" renown="150" gold="1400" prestige="85" relation="9" failRelation="-5" />
+  </Contract>
+
+  <Contract id="loa:clear_hideout_quiet" type="clear_hideout" quiet="true" givers="notable criminal" days="15" weight="8"
+            purposes="loa:freebooter loa:explorer"
+            title="{=loa_contract_clear_hideout_quiet_title}Take the den near {TARGET} by night"
+            description="{=loa_contract_clear_hideout_quiet_text}{GIVER} wants the den near {TARGET} cleared before word of it reaches the bandits' friends. Go in after dark with a few picked men: the purse doubles if no alarm is raised."
+            outcome="{=loa_contract_clear_hideout_quiet_outcome}Success: the den is gone. Taken by the night approach, the purse is paid in full.">
+    <Post chance="0.015"><Condition type="men_at_most" value="40" /></Post>
+    <Tier level="1" renown="0" gold="800" prestige="80" relation="6" failRelation="-4" gearTier="2" />
+    <Tier level="2" renown="150" gold="1600" prestige="160" relation="9" failRelation="-6" gearTier="3" />
+    <Tier level="3" renown="350" gold="2700" prestige="270" relation="12" failRelation="-8" gearTier="4" />
+    <OnSuccess><Effect type="change_settlement" stat="security" value="15" /></OnSuccess>
+  </Contract>
+</Contracts>

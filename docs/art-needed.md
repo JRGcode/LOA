@@ -579,3 +579,29 @@ New events use a shared scene painting until their own is drawn.
 | --- | --- | --- | --- | --- | --- |
 | 263 | A Ruler's Offer (`loa:vassal_offer`) | `LoaArt/event/vassal_offer.png` | 760 × 760 | `scene/campfire_night` | A royal herald handing a sealed offer of fealty to the captain at the company's camp |
 | 264 | Sponsor a company (`loa:sponsor_company`) | `LoaArt/decision/sponsor_company.png` | 128 × 128 | `decision/default` | A captain handing a purse and a banner to a companion, a small band mustered behind them |
+
+## Batch 8: trade, stewardship and quiet work
+
+| # | Piece | File | Size | Shown until then | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 265 | The Markets of a Town (`loa:price_survey_stop`) | `LoaArt/event/price_survey_stop.png` | 760 × 760 | `scene/market` | As the event text |
+| 266 | The Fair Price (`loa:market_fair_haggle`) | `LoaArt/event/market_fair_haggle.png` | 760 × 760 | `scene/market` | As the event text |
+| 267 | The Partner's Debt (`loa:market_bad_debt`) | `LoaArt/event/market_bad_debt.png` | 760 × 760 | `scene/guild_hall` | As the event text |
+| 268 | The Spoiled Cargo (`loa:market_spoiled_cargo`) | `LoaArt/event/market_spoiled_cargo.png` | 760 × 760 | `scene/stores` | As the event text |
+| 269 | Two Guilds, One Street (`loa:market_guild_dispute`) | `LoaArt/event/market_guild_dispute.png` | 760 × 760 | `scene/guild_hall` | As the event text |
+| 270 | The Price Ring (`loa:market_price_ring`) | `LoaArt/event/market_price_ring.png` | 760 × 760 | `scene/market` | As the event text |
+| 271 | The Treasury Audit (`loa:steward_audit`) | `LoaArt/event/steward_audit.png` | 760 × 760 | `scene/lords_hall` | As the event text |
+| 272 | Billeting the Levy (`loa:steward_billeting`) | `LoaArt/event/steward_billeting.png` | 760 × 760 | `scene/lords_hall` | As the event text |
+| 273 | Market Day (`loa:steward_market_day`) | `LoaArt/event/steward_market_day.png` | 760 × 760 | `scene/market` | As the event text |
+| 274 | The Lord's Feast (`loa:steward_feast`) | `LoaArt/event/steward_feast.png` | 760 × 760 | `scene/lords_hall` | As the event text |
+| 275 | The Tithe Barn (`loa:steward_tithe_barn`) | `LoaArt/event/steward_tithe_barn.png` | 760 × 760 | `scene/village` | As the event text |
+| 276 | Settling In at {TARGET} (`loa:steward_village_arrive`) | `LoaArt/event/steward_village_arrive.png` | 760 × 760 | `scene/village` | As the event text |
+| 277 | The Mid-Week Court (`loa:steward_village_court`) | `LoaArt/event/steward_village_court.png` | 760 × 760 | `scene/village` | As the event text |
+| 278 | The Reckoning at {TARGET} (`loa:steward_village_reckoning`) | `LoaArt/event/steward_village_reckoning.png` | 760 × 760 | `scene/village` | As the event text |
+| 279 | The Cut-Purse Ring (`loa:night_cutpurse_ring`) | `LoaArt/event/night_cutpurse_ring.png` | 760 × 760 | `town_night` | As the event text |
+| 280 | The Forged Pass (`loa:night_forged_pass`) | `LoaArt/event/night_forged_pass.png` | 760 × 760 | `town_night` | As the event text |
+| 281 | The Watch Rota (`loa:night_watch_rota`) | `LoaArt/event/night_watch_rota.png` | 760 × 760 | `town_night` | As the event text |
+| 282 | The Smugglers' Cellar (`loa:night_smugglers_cellar`) | `LoaArt/event/night_smugglers_cellar.png` | 760 × 760 | `town_night` | As the event text |
+| 283 | A Letter Over the Rooftops (`loa:night_rooftop_letter`) | `LoaArt/event/night_rooftop_letter.png` | 760 × 760 | `town_night` | As the event text |
+| 284 | Two Sets of Books (`loa:house_ledger_scene`) | `LoaArt/event/house_ledger_scene.png` | 760 × 760 | `town_night` | As the event text |
+| 285 | The Man Who Owes (`loa:house_debtor_scene`) | `LoaArt/event/house_debtor_scene.png` | 760 × 760 | `town_night` | As the event text |

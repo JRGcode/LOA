@@ -30,7 +30,7 @@ namespace LOA.Systems.Contracts
     /// RaidEventComponent fires it), SettlementEntered and CanHeroDieEvent (as FamilyFeudIssueBehavior keeps its
     /// escorted person alive).
     /// </summary>
-    internal sealed class ContractsBehavior : CampaignBehaviorBase
+    internal sealed partial class ContractsBehavior : CampaignBehaviorBase
     {
         private const string StateKey = "loa_contracts";
 
@@ -58,6 +58,7 @@ namespace LOA.Systems.Contracts
             CampaignEvents.HeroPrisonerTaken.AddNonSerializedListener(this, OnHeroPrisonerTaken);
             CampaignEvents.RaidCompletedEvent.AddNonSerializedListener(this, OnRaidCompleted);
             CampaignEvents.CanHeroDieEvent.AddNonSerializedListener(this, CanHeroDie);
+            RegisterQuietEvents();
         }
 
         /// <summary>A hideout won counts for clear_hideout, a field battle won against a kingdom for war; escorted people heal.</summary>
@@ -76,6 +77,7 @@ namespace LOA.Systems.Contracts
                     CampaignContracts.HealHero(vip);
                 }
 
+                CountFoughtLords(mapEvent);
                 if (mapEvent.HasWinner)
                 {
                     var opponents = mapEvent.GetMapEventSide(mapEvent.PlayerSide)?.OtherSide;
@@ -97,12 +99,13 @@ namespace LOA.Systems.Contracts
 
                 if (!mapEvent.HasWinner || mapEvent.WinningSide != mapEvent.PlayerSide)
                 {
+                    _quietHideout = null;
                     return;
                 }
 
                 if (mapEvent.IsHideoutBattle && mapEvent.MapEventSettlement != null)
                 {
-                    service.OnHideoutWon(mapEvent.MapEventSettlement.StringId);
+                    service.OnHideoutWon(mapEvent.MapEventSettlement.StringId, TakeQuietHideout(mapEvent.MapEventSettlement.StringId));
                 }
                 else if (mapEvent.IsFieldBattle)
                 {
@@ -243,6 +246,15 @@ namespace LOA.Systems.Contracts
             if (!Running)
             {
                 return;
+            }
+
+            try
+            {
+                OnQuietMissionEnded();
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to settle a quiet contract after a mission", ex);
             }
 
             try
@@ -424,6 +436,7 @@ namespace LOA.Systems.Contracts
                 HostageVillaMission.AddDialogue(starter);
                 starter.AddGameMenuOption("village", "loa_rescue_hostage_villa", "{=loa_enter_villa}Sneak into the villa",
                     VillaOption, _ => StartVilla(), false, 4);
+                AddQuietMenus(starter);
             }
             catch (Exception ex)
             {

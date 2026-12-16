@@ -790,10 +790,14 @@ namespace LOA.Systems.Contracts
                     _world.IsLord(offer.GiverId), addsCrime: criminal, days: days);
             }
 
-            if (template.Type == ContractType.BoardGame || template.Type == ContractType.Smith || template.Type == ContractType.TakeAlley)
+            if (template.Type == ContractType.BoardGame || template.Type == ContractType.Smith || template.Type == ContractType.TakeAlley
+                || template.Type == ContractType.TradeProfit || template.Type == ContractType.ScoutArmy || template.Type == ContractType.Disguise
+                || template.Type == ContractType.HouseJob)
             {
                 return new ContractQuote(template, tier, gold, prestige, 0, player,
-                    template.Type == ContractType.TakeAlley ? ContractDanger.High : ContractDanger.Low, factor, _world.IsLord(offer.GiverId),
+                    template.Type == ContractType.TakeAlley ? ContractDanger.High
+                    : template.Type == ContractType.ScoutArmy || template.Type == ContractType.Disguise ? ContractDanger.Moderate
+                    : ContractDanger.Low, factor, _world.IsLord(offer.GiverId),
                     addsCrime: criminal, days: days);
             }
 
@@ -1015,9 +1019,13 @@ namespace LOA.Systems.Contracts
             }
         }
 
-        /// <summary>The player's active deliveries that are handed over in this town.</summary>
-        public IReadOnlyList<ActiveContract> DeliveriesIn(string townId) =>
-            _state.Active.Where(c => c.TownId == townId && Template(c.TemplateId)?.Type == ContractType.Deliver).ToList();
+        /// <summary>The player's active deliveries that are handed over in this town or castle.</summary>
+        public IReadOnlyList<ActiveContract> DeliveriesIn(string settlementId) =>
+            _state.Active.Where(c => Template(c.TemplateId) is ContractTemplate t && t.Type == ContractType.Deliver && HandOverAt(c, t) == settlementId).ToList();
+
+        /// <summary>Where a delivery is handed over: its castle when it targets one, else the town that posted it.</summary>
+        public static string HandOverAt(ActiveContract contract, ContractTemplate template) =>
+            template.Target == ContractTarget.Castle && !string.IsNullOrEmpty(contract.TargetId) ? contract.TargetId : contract.TownId;
 
         /// <summary>How many of the delivery's item the player carries now, or 0 if it isn't a delivery.</summary>
         public int Carried(ActiveContract contract)
@@ -1154,7 +1162,8 @@ namespace LOA.Systems.Contracts
                 {
                     Cancel(contract, "the giver is dead");
                 }
-                else if ((template?.Type == ContractType.Task || template?.Type == ContractType.ScholarTour || template?.Type == ContractType.VillageRescue) && !TaskEventsEnabled(template))
+                else if ((template?.Type == ContractType.Task || template?.Type == ContractType.ScholarTour || template?.Type == ContractType.VillageRescue
+                    || template?.Type == ContractType.HouseJob) && !TaskEventsEnabled(template))
                 {
                     Cancel(contract, "dilemmas are unavailable");
                 }
@@ -1581,6 +1590,11 @@ namespace LOA.Systems.Contracts
             {
                 _world.RevealHideout(targetId);
             }
+            else if (template.Type == ContractType.HouseJob && !ReserveHouse(contract))
+            {
+                _spawner.Release(contract.SpawnOwner);
+                return AcceptResult.Fail("no house in the town is free for the job", warnings);
+            }
 
             LoadCargo(contract, template, tier.Level);
             _state.Add(contract);
@@ -1726,7 +1740,7 @@ namespace LOA.Systems.Contracts
             }
         }
 
-        private void Succeed(ActiveContract contract, string reason)
+        private void Succeed(ActiveContract contract, string reason, bool? exceptionalOverride = null)
         {
             if (!_state.Remove(contract))
             {
@@ -1736,7 +1750,7 @@ namespace LOA.Systems.Contracts
             CloseRaid(contract, looted: false);
             _spawner.Release(contract.SpawnOwner);
             // The bonuses were applied at accept, so the pay is what the board quoted, or half again for an exceptional success.
-            var exceptional = Template(contract.TemplateId)?.Type != ContractType.Task && IsExceptional(contract, _clock.Now);
+            var exceptional = exceptionalOverride ?? (Template(contract.TemplateId)?.Type != ContractType.Task && IsExceptional(contract, _clock.Now));
             var gold = exceptional ? ExceptionalAmount(contract.Gold) : contract.Gold;
             _world.GivePlayerGold(gold);
             var prestige = _prestige.Gain(exceptional ? ExceptionalAmount(contract.Prestige) : contract.Prestige, null);
@@ -1833,6 +1847,13 @@ namespace LOA.Systems.Contracts
                 return;
             }
 
+            if (HouseOf(contract) is { } house)
+            {
+                QuietWork?.ReleaseHouse(contract.TargetId, house);
+                contract.Extra = null;
+                return;
+            }
+
             if (contract.Extra != WarExtra)
             {
                 _world.RemoveVip(contract.Extra);
@@ -1851,14 +1872,18 @@ namespace LOA.Systems.Contracts
             }
         }
 
-        /// <summary>The player won the battle at a hideout: a clear_hideout contract on it succeeds.</summary>
-        public void OnHideoutWon(string hideoutId)
+        /// <summary>
+        /// The player won the battle at a hideout: a clear_hideout contract on it succeeds. A quiet contract pays half
+        /// again only when the player went in by the quiet approach (the game's night ambush), whatever the time taken.
+        /// </summary>
+        public void OnHideoutWon(string hideoutId, bool quietApproach = false)
         {
             foreach (var contract in _state.Active.Where(c => c.TargetId == hideoutId && Template(c.TemplateId)?.Type == ContractType.Hideout).ToList())
             {
                 contract.Defeated = contract.Parties;
                 _journal.Progress(contract);
-                Succeed(contract, "the hideout was cleared");
+                Succeed(contract, quietApproach ? "the hideout was cleared quietly" : "the hideout was cleared",
+                    Template(contract.TemplateId)?.Quiet == true ? quietApproach : (bool?)null);
             }
         }
 
@@ -1968,7 +1993,7 @@ namespace LOA.Systems.Contracts
 
         /// <summary>The hero ids of everyone the player is escorting now.</summary>
         public IReadOnlyList<string> VipIds() =>
-            _state.Active.Where(c => c.Extra != null && c.Extra != WarExtra).Select(c => c.Extra!).ToList();
+            _state.Active.Where(c => c.Extra != null && c.Extra != WarExtra && !IsHouseExtra(c.Extra)).Select(c => c.Extra!).ToList();
 
         // Score contracts are posted only by a trusting clan leader (batch 2 note 12, PostPatron), never by the daily roll.
         private bool Postable(ContractTemplate template) => Offerable(template) && !IsPatronWork(template);
@@ -1976,7 +2001,9 @@ namespace LOA.Systems.Contracts
         private bool Offerable(ContractTemplate template) =>
             (template.Type != ContractType.PirateBounty || FieldWorld?.NavalContractsAvailable == true)
                 && (template.Type != ContractType.VillageRescue || (TaskEventsEnabled(template) && FieldWorld?.VillaTutorialAvailable == true))
-                && template.Tiers.Count > 0 && ((template.Type != ContractType.Task && template.Type != ContractType.ScholarTour) || TaskEventsEnabled(template))
+                && template.Tiers.Count > 0 && ((template.Type != ContractType.Task && template.Type != ContractType.ScholarTour && template.Type != ContractType.HouseJob) || TaskEventsEnabled(template))
+                && (template.Type != ContractType.Disguise || QuietWork?.DisguiseAvailable == true)
+                && (template.Type != ContractType.ScoutArmy && template.Type != ContractType.HouseJob || QuietWork != null)
                 && (template.Type == ContractType.Deliver
                 ? template.ItemId != null && _world.ItemExists(template.ItemId)
                 : !template.SpawnsParties || _spawner.PreviewSize(template.SpawnId, 1) != null);
@@ -2004,6 +2031,11 @@ namespace LOA.Systems.Contracts
 
             // A company in a kingdom fights its kingdom's wars, and no one else hires it for score work.
             if (IsPatronWork(template) && _world.PlayerInKingdom)
+            {
+                return false;
+            }
+
+            if (!QuietOfferable(template, offer.TownId, offer.TargetId))
             {
                 return false;
             }
@@ -2215,6 +2247,23 @@ namespace LOA.Systems.Contracts
                 }
 
                 return townId;
+            }
+
+            if (template.Type == ContractType.ScoutArmy)
+            {
+                return PickArmy(townId, tier);
+            }
+
+            if (template.Type == ContractType.Disguise)
+            {
+                // Without the game's disguise mission there is no way to set up the contact, even from the console.
+                if (QuietWork is not { DisguiseAvailable: true } quiet)
+                {
+                    return null;
+                }
+
+                var unknown = NearbyTowns(townId).Where(t => !quiet.ContactSet(t)).ToList();
+                return unknown.Count == 0 ? null : PickByDistance(unknown, tier);
             }
 
             if (template.Target == ContractTarget.OtherTown || template.Target == ContractTarget.Lord)

@@ -68,6 +68,24 @@ namespace LOA.Services.Content
 
         /// <summary>Forge a weapon to order and hand it over in town. Content writes smith_weapon.</summary>
         Smith,
+
+        /// <summary>Make a set amount of trading profit before the deadline, anywhere. Content writes trade_profit.</summary>
+        TradeProfit,
+
+        /// <summary>
+        /// Shadow a lord's party at war with the giver's kingdom, keeping it in sight for a set number of hours.
+        /// Fighting that party fails it. Content writes scout_army.
+        /// </summary>
+        ScoutArmy,
+
+        /// <summary>Slip into a nearby town in disguise and set up a contact there, the game's own way. Content writes disguise_contact.</summary>
+        Disguise,
+
+        /// <summary>
+        /// A town house is reserved for the job. Going inside queues the contract's scene event, which settles it.
+        /// Content writes house_job.
+        /// </summary>
+        HouseJob,
     }
 
     /// <summary>What a war contract counts.</summary>
@@ -202,7 +220,7 @@ namespace LOA.Services.Content
         /// a single job such as an escort or missive.
         /// </summary>
         internal int Size(ContractType type, IRandom random) =>
-            type == ContractType.Deliver ? Amount
+            ContractTemplate.UsesAmount(type) ? Amount
             : type == ContractType.ScholarTour ? 3
             : type == ContractType.Smith ? random.Next(1, LOA.Systems.Contracts.SmithOrder.Kinds.Count + 1)
             : type == ContractType.VillageRescue ? 2
@@ -315,7 +333,11 @@ namespace LOA.Services.Content
                 case ContractType.Vip: return "LOA/LoaArt/contracts/escort";
                 case ContractType.Task:
                 case ContractType.BoardGame:
+                case ContractType.Disguise:
+                case ContractType.HouseJob:
                 case ContractType.Smith: return "LOA/LoaArt/contracts/task";
+                case ContractType.TradeProfit: return "LOA/LoaArt/contracts/delivery";
+                case ContractType.ScoutArmy: return "LOA/LoaArt/contracts/missive";
                 default: return "LOA/LoaArt/contracts/fight";
             }
         }
@@ -325,14 +347,26 @@ namespace LOA.Services.Content
             type == ContractType.Escort || type == ContractType.Missive || type == ContractType.Hideout
             || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour || type == ContractType.DefendRaid
             || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.PartyBounty || type == ContractType.Tournament
-            || type == ContractType.BoardGame || type == ContractType.TakeAlley || type == ContractType.Smith;
+            || type == ContractType.BoardGame || type == ContractType.TakeAlley || type == ContractType.Smith
+            || type == ContractType.Disguise || type == ContractType.HouseJob;
+
+        /// <summary>True for types whose tiers set an amount: goods for a delivery, denars of profit, or hours of scouting.</summary>
+        public static bool UsesAmount(ContractType type) =>
+            type == ContractType.Deliver || type == ContractType.TradeProfit || type == ContractType.ScoutArmy;
 
         /// <summary>True for types that take no spawn: their foes are the game's own, or there are none.</summary>
         public static bool TakesNoSpawn(ContractType type) =>
             type == ContractType.Deliver || type == ContractType.Missive || type == ContractType.Hideout
             || type == ContractType.War || type == ContractType.Transport || type == ContractType.Vip || type == ContractType.Task || type == ContractType.ScholarTour
             || type == ContractType.PrisonBreak || type == ContractType.VillageRescue || type == ContractType.PirateBounty || type == ContractType.PartyBounty || type == ContractType.Tournament
-            || type == ContractType.BoardGame || type == ContractType.TakeAlley || type == ContractType.Smith;
+            || type == ContractType.BoardGame || type == ContractType.TakeAlley || type == ContractType.Smith
+            || type == ContractType.TradeProfit || type == ContractType.ScoutArmy || type == ContractType.Disguise || type == ContractType.HouseJob;
+
+        /// <summary>
+        /// For a clear_hideout contract: true when it pays half again only for a quiet night approach (the game's
+        /// ambush at the hideout), not for a direct assault or a fast clearing.
+        /// </summary>
+        public bool Quiet { get; internal set; }
 
         /// <summary>A transport's trade goods, without the "item:" prefix. One is picked and put in the player's inventory.</summary>
         public IReadOnlyList<string> Cargo { get; internal set; } = System.Array.Empty<string>();
@@ -354,11 +388,15 @@ namespace LOA.Services.Content
         {
             switch (type)
             {
-                case ContractType.Deliver: return "General\\Icons\\Coin@2x";
+                case ContractType.Deliver:
+                case ContractType.TradeProfit: return "General\\Icons\\Coin@2x";
                 case ContractType.Escort: return "General\\TroopTypeIcons\\icon_troop_type_cavalry";
                 case ContractType.Transport:
                 case ContractType.Vip:
                 case ContractType.Task:
+                case ContractType.ScoutArmy:
+                case ContractType.Disguise:
+                case ContractType.HouseJob:
                 case ContractType.Missive: return "General\\Icons\\quest_target_icon";
                 default: return "General\\TroopTypeIcons\\icon_troop_type_infantry";
             }
@@ -399,6 +437,12 @@ namespace LOA.Services.Content
         public IReadOnlyList<IEffect> OnExceptional { get; internal set; }
 
         public string? StopEventId { get; internal set; }
+
+        /// <summary>A tour's own journal task, with {FIRST}, {SECOND}, {THIRD}, {TOWN} and {GIVER}; null for the scholar's keepsake wording.</summary>
+        public string? TourTask { get; internal set; }
+
+        /// <summary>A tour's own progress name in the journal; null for "Keepsakes collected".</summary>
+        public string? TourProgress { get; internal set; }
 
         /// <summary>How likely the board is to pick it against the other contracts, before the camp purpose.</summary>
         public int Weight { get; }

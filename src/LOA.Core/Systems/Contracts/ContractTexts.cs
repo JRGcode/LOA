@@ -117,11 +117,17 @@ namespace LOA.Systems.Contracts
                 case ContractType.Transport: return new TextObject("{=loa_contract_quest_task_name_transport}Goods delivered");
                 case ContractType.Vip: return new TextObject("{=loa_contract_quest_task_name_vip}Arrived safely");
                 case ContractType.Task: return new TextObject("{=loa_contract_quest_task_name_task}Matter settled");
-                case ContractType.ScholarTour: return new TextObject("{=loa_contract_quest_task_name_scholar}Keepsakes collected");
+                case ContractType.ScholarTour:
+                    return template!.TourProgress != null ? new TextObject(template.TourProgress)
+                        : new TextObject("{=loa_contract_quest_task_name_scholar}Keepsakes collected");
                 case ContractType.Tournament: return new TextObject("{=loa_contract_quest_task_name_tournament}Tournament won");
                 case ContractType.BoardGame: return new TextObject("{=loa_contract_quest_task_name_board}Game won");
                 case ContractType.TakeAlley: return new TextObject("{=loa_contract_quest_task_name_alley}Alley taken");
                 case ContractType.Smith: return new TextObject("{=loa_contract_quest_task_name_smith}Weapon handed over");
+                case ContractType.TradeProfit: return new TextObject("{=loa_contract_quest_task_name_trade}Trading profit (denars)");
+                case ContractType.ScoutArmy: return new TextObject("{=loa_contract_quest_task_name_scout}Hours kept in sight");
+                case ContractType.Disguise: return new TextObject("{=loa_contract_quest_task_name_disguise}Contact set up");
+                case ContractType.HouseJob: return new TextObject("{=loa_contract_quest_task_name_house}House visited");
                 default: return new TextObject("{=loa_contract_quest_task}Parties beaten");
             }
         }
@@ -143,11 +149,32 @@ namespace LOA.Systems.Contracts
                 ? new TextObject("{=loa_contract_task_pirate}Find and defeat {PIRATES}. Follow the tracked fleet on the campaign map.")
                     .SetTextVariable("PIRATES", TargetName(template, contract.TargetId))
             : template?.Type == ContractType.ScholarTour && contract.Itinerary.Count == ScholarRoute.StopCount
-                ? new TextObject("{=loa_contract_scholar_itinerary}Collect keepsakes in order from {FIRST}, {SECOND}, and {THIRD}, then return to the scholar in {TOWN}.")
+                ? new TextObject(template.TourTask ?? "{=loa_contract_scholar_itinerary}Collect keepsakes in order from {FIRST}, {SECOND}, and {THIRD}, then return to the scholar in {TOWN}.")
+                    .SetTextVariable("GIVER", HeroName(contract.GiverId))
                     .SetTextVariable("FIRST", SettlementName(contract.Itinerary[0]))
                     .SetTextVariable("SECOND", SettlementName(contract.Itinerary[1]))
                     .SetTextVariable("THIRD", SettlementName(contract.Itinerary[2]))
                     .SetTextVariable("TOWN", SettlementName(contract.TownId))
+            : template?.Type == ContractType.Hideout && template.Quiet
+                ? new TextObject("{=loa_contract_quest_task_hideout_quiet}Clear the bandit hideout near {TARGET}. Go in quietly by night for the full pay: a direct assault pays only the base fee.")
+                    .SetTextVariable("TARGET", HideoutPlace(contract.TargetId))
+            : template?.Type == ContractType.TradeProfit
+                ? new TextObject("{=loa_contract_quest_task_trade}Make {AMOUNT} denars of trading profit for {GIVER} of {TOWN}, buying goods cheap and selling them dear in any market.")
+                    .SetTextVariable("AMOUNT", contract.Parties)
+                    .SetTextVariable("GIVER", HeroName(contract.GiverId))
+                    .SetTextVariable("TOWN", SettlementName(contract.TownId))
+            : template?.Type == ContractType.ScoutArmy
+                ? new TextObject("{=loa_contract_quest_task_scout}Find the party of {LORD} and keep it in sight for {AMOUNT} hours without coming to blows. Only hours spent near it on the open map count.")
+                    .SetTextVariable("LORD", HeroName(contract.TargetId))
+                    .SetTextVariable("AMOUNT", contract.Parties)
+            : template?.Type == ContractType.Disguise
+                ? new TextObject("{=loa_contract_quest_task_disguise}Go to {TARGET} by day, slip into its streets in disguise from the town menu, and set up a contact for {GIVER}.")
+                    .SetTextVariable("TARGET", SettlementName(contract.TargetId))
+                    .SetTextVariable("GIVER", HeroName(contract.GiverId))
+            : template?.Type == ContractType.HouseJob
+                ? new TextObject("{=loa_contract_quest_task_house}Walk into the house {GIVER} pointed out in {TOWN} and see the job through.")
+                    .SetTextVariable("GIVER", HeroName(contract.GiverId))
+                    .SetTextVariable("TOWN", SettlementName(contract.TargetId))
             : template?.Type == ContractType.Hideout
                 ? new TextObject("{=loa_contract_quest_task_hideout}Attack the bandit hideout near {TARGET} and clear it.")
                     .SetTextVariable("TARGET", HideoutPlace(contract.TargetId))
@@ -206,6 +233,12 @@ namespace LOA.Systems.Contracts
                 ? new TextObject("{=loa_contract_quest_task_task}Visit {TARGET} and settle the matter for {GIVER}.")
                     .SetTextVariable("GIVER", HeroName(contract.GiverId))
                     .SetTextVariable("TARGET", SettlementName(contract.TargetId))
+            : template?.Type == ContractType.Deliver && template.Target == ContractTarget.Castle
+                ? new TextObject("{=loa_contract_quest_task_deliver_castle}Bring {AMOUNT} {ITEM} to {CASTLE} for {GIVER}, and hand them over from the castle menu.")
+                    .SetTextVariable("AMOUNT", contract.Parties)
+                    .SetTextVariable("ITEM", ItemName(template))
+                    .SetTextVariable("GIVER", HeroName(contract.GiverId))
+                    .SetTextVariable("CASTLE", SettlementName(contract.TargetId))
             : template?.Type == ContractType.Deliver
                 ? new TextObject("{=loa_contract_quest_task_deliver}Bring {AMOUNT} {ITEM} to {GIVER} in {TOWN}, and hand them over from the town menu.")
                     .SetTextVariable("AMOUNT", contract.Parties)
@@ -241,11 +274,11 @@ namespace LOA.Systems.Contracts
         /// <summary>The board entry's title line: who, what, the tier and the danger (or the goods, for a delivery).</summary>
         public static string OfferLine(ContractOffer offer, ContractQuote quote) =>
             (quote.Template.Type == ContractType.Escort || quote.Template.Type == ContractType.Missive
-                || quote.Template.Type == ContractType.Transport || quote.Template.Type == ContractType.Vip
+                || quote.Template.Type == ContractType.Transport || quote.Template.Type == ContractType.Vip || quote.Template.Type == ContractType.Disguise
                 ? new TextObject("{=loa_contract_offer_line_travel}{GIVER}: {TITLE} (tier {TIER}, to {TARGET}, {DANGER})")
                     .SetTextVariable("TARGET", TargetName(quote.Template, offer.TargetId))
                     .SetTextVariable("DANGER", Danger(quote.Danger))
-            : quote.Template.Type == ContractType.War
+            : quote.Template.Type == ContractType.War || quote.Template.Type == ContractType.ScoutArmy
                 ? new TextObject("{=loa_contract_offer_line_war}{GIVER}: {TITLE} (tier {TIER}, against {TARGET}, {DANGER})")
                     .SetTextVariable("TARGET", TargetName(quote.Template, offer.TargetId))
                     .SetTextVariable("DANGER", Danger(quote.Danger))
@@ -352,6 +385,10 @@ namespace LOA.Systems.Contracts
                 case ContractType.BoardGame: return new TextObject("{=loa_contract_type_board}Board game");
                 case ContractType.TakeAlley: return new TextObject("{=loa_contract_type_alley}Alley");
                 case ContractType.Smith: return new TextObject("{=loa_contract_type_smith}Smithing order");
+                case ContractType.TradeProfit: return new TextObject("{=loa_contract_type_trade}Trade venture");
+                case ContractType.ScoutArmy: return new TextObject("{=loa_contract_type_scout}Scouting");
+                case ContractType.Disguise: return new TextObject("{=loa_contract_type_disguise}Disguised contact");
+                case ContractType.HouseJob: return new TextObject("{=loa_contract_type_house}House job");
                 default: return new TextObject("{=loa_contract_type_beat}Hunt");
             }
         }
@@ -519,6 +556,17 @@ namespace LOA.Systems.Contracts
                     return new TextObject("{=loa_contract_offer_alley_rule}You need a companion free to run the alley, as the game requires.");
                 case ContractType.Task:
                     return new TextObject("{=loa_contract_offer_task_rule}An unsuccessful check fails the job. Declining at the meeting ends it without penalty.");
+                case ContractType.Hideout when template.Quiet:
+                    return new TextObject("{=loa_contract_offer_quiet_rule}Pays half again only if you go in quietly by night. A direct assault pays the base fee.");
+                case ContractType.TradeProfit:
+                    return new TextObject("{=loa_contract_offer_trade_rule}Only profit on goods you bought and sold again counts, as the game reckons it for the Trade skill.");
+                case ContractType.ScoutArmy:
+                    return new TextObject("{=loa_contract_offer_scout_rule}Fails if you fight {LORD}'s party. Called off without penalty if the army breaks up or the war ends.")
+                        .SetTextVariable("LORD", TargetName(template, offer.TargetId));
+                case ContractType.Disguise:
+                    return new TextObject("{=loa_contract_offer_disguise_rule}You go in alone. If the guards catch you, you are taken prisoner.");
+                case ContractType.HouseJob:
+                    return new TextObject("{=loa_contract_offer_house_rule}What you find inside settles it. An unsuccessful check fails the job.");
                 default:
                     return null;
             }
@@ -572,6 +620,31 @@ namespace LOA.Systems.Contracts
             if (template.Type == ContractType.Task)
             {
                 return new TextObject("{=loa_contract_offer_danger_task}A test of skill, not of arms. If the check goes against you, the contract fails.");
+            }
+
+            if (template.Type == ContractType.TradeProfit)
+            {
+                return new TextObject("{=loa_contract_offer_danger_trade}{AMOUNT} denars of trading profit needed. Bandits prey on laden traders.")
+                    .SetTextVariable("AMOUNT", offer.Parties);
+            }
+
+            if (template.Type == ContractType.ScoutArmy)
+            {
+                return new TextObject("{=loa_contract_offer_danger_scout}{LORD} rides with a war party. Keep it in sight for {AMOUNT} hours and stay out of its reach.")
+                    .SetTextVariable("LORD", TargetName(template, offer.TargetId))
+                    .SetTextVariable("AMOUNT", offer.Parties);
+            }
+
+            if (template.Type == ContractType.Disguise)
+            {
+                return new TextObject("{=loa_contract_offer_danger_disguise}Guards and informers in {TARGET}. Your men can't help you there.")
+                    .SetTextVariable("TARGET", TargetName(template, offer.TargetId));
+            }
+
+            if (template.Type == ContractType.HouseJob)
+            {
+                return new TextObject("{=loa_contract_offer_danger_house}A private house in {TOWN}. Wits matter more than blades.")
+                    .SetTextVariable("TOWN", SettlementName(offer.TargetId));
             }
 
             if (!template.BeatsParties)
@@ -636,12 +709,20 @@ namespace LOA.Systems.Contracts
         public static TextObject ContractLine(ActiveContract contract, ContractTemplate? template, double now) =>
             (template?.Type == ContractType.Escort || template?.Type == ContractType.Missive || template?.Type == ContractType.Hideout
                 || template?.Type == ContractType.Transport || template?.Type == ContractType.Vip || template?.Type == ContractType.Task || template?.Type == ContractType.Tournament
+                || template?.Type == ContractType.Disguise || template?.Type == ContractType.HouseJob
                 ? new TextObject("{=loa_contract_camp_entry_travel}{TITLE}: to {TARGET}, {DAYS} day(s) left.")
                     .SetTextVariable("TARGET", TargetName(template, contract.TargetId))
             : template?.Type == ContractType.Deliver
                 ? new TextObject("{=loa_contract_camp_entry_deliver}{TITLE}: carrying {DONE} of {ALL} {ITEM}, {DAYS} day(s) left.")
                     .SetTextVariable("DONE", new CampaignContracts().PlayerItemCount(template.ItemId!))
                     .SetTextVariable("ITEM", ItemName(template))
+            : template?.Type == ContractType.TradeProfit
+                ? new TextObject("{=loa_contract_camp_entry_trade}{TITLE}: {DONE} of {ALL} denars of profit made, {DAYS} day(s) left.")
+                    .SetTextVariable("DONE", contract.Defeated)
+            : template?.Type == ContractType.ScoutArmy
+                ? new TextObject("{=loa_contract_camp_entry_scout}{TITLE}: {TARGET} kept in sight {DONE} of {ALL} hours, {DAYS} day(s) left.")
+                    .SetTextVariable("TARGET", TargetName(template, contract.TargetId))
+                    .SetTextVariable("DONE", contract.Defeated)
             : template?.Type == ContractType.War
                 ? new TextObject("{=loa_contract_camp_entry_war}{TITLE}: {GOAL} {DONE} of {ALL}, {DAYS} day(s) left.")
                     .SetTextVariable("GOAL", WarGoalName(template.Goal))
