@@ -1223,7 +1223,17 @@
                     <!-- Every artifact owned: 500 x 600 -->
                     <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="500" SuggestedHeight="600" MarginLeft="510" MarginTop="90" Sprite="scrollable_field_9">
                       <Children>
-                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="26" MarginLeft="20" MarginTop="10" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@OwnedHeaderText" />
+                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="260" SuggestedHeight="26" MarginLeft="20" MarginTop="10" Brush="Popup.Tuple.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@OwnedHeaderText" />
+                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="200" SuggestedHeight="34" HorizontalAlignment="Right" MarginRight="20" MarginTop="4" IsVisible="@ShowRepairAll">
+                          <Children>
+                            <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" IsEnabled="@CanRepairAll" Command.Click="ExecuteRepairAll">
+                              <Children>
+                                <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="15" Text="@RepairAllText" />
+                                <HintWidget DataSource="{RepairAllHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                              </Children>
+                            </ButtonWidget>
+                          </Children>
+                        </Widget>
                         <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginTop="40" MarginRight="20" AutoHideScrollBars="true" ClipRect="ArtifactClip" InnerPanel="ArtifactClip\ArtifactList" VerticalScrollbar="..\ArtifactScrollbar">
                           <Children>
                             <Widget Id="ArtifactClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginBottom="8" ClipContents="true">

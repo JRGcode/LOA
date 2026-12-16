@@ -558,6 +558,35 @@ namespace LOA.Tests
             Assert.DoesNotContain(helm.History, h => h.Kind == ArtifactEvents.Repaired);
         }
 
+        [Fact]
+        public void RepairAllRepairsEveryDamagedArtifactOrNone()
+        {
+            var service = Service();
+            var first = Grant(service, "a:helm_common");
+            var second = Grant(service, "a:helm_common");
+            var whole = Grant(service, "a:helm_common");
+            Assert.Equal(ArtifactFailure.NotDamaged, service.RepairAll().Failure);
+            first.Durability = 0f;
+            second.Durability = 50f;
+            Assert.Equal(375, service.RepairAllCost());
+
+            _artifactWorld.Town = false;
+            _world.Gold["main_hero"] = 1000;
+            Assert.Equal(ArtifactFailure.NotInTown, service.RepairAll().Failure);
+            _artifactWorld.Town = true;
+            _world.Gold["main_hero"] = 374;
+            Assert.Equal(ArtifactFailure.NotEnoughGold, service.RepairAll().Failure);
+            Assert.Equal(0f, first.Durability);
+
+            _world.Gold["main_hero"] = 400;
+            var done = service.RepairAll();
+            Assert.True(done.Ok);
+            Assert.Equal(2, done.Count);
+            Assert.Equal(375, done.Gold);
+            Assert.Equal(25, _world.Gold["main_hero"]);
+            Assert.All(new[] { first, second, whole }, helm => Assert.Equal(100f, helm.Durability));
+        }
+
         // Improving with Prestige (batch 2 note 9)
 
         [Fact]
@@ -648,6 +677,21 @@ namespace LOA.Tests
 
             common.Durability = 0f;
             Assert.Equal(250, service.SellPrice(common));
+        }
+
+        [Fact]
+        public void EachImprovementRaisesTheSellPrice()
+        {
+            var service = Service();
+            var helm = Grant(service, "a:helm_common");
+            foreach (var expected in new[] { 575, 650, 725 })
+            {
+                Assert.True(service.Improve(helm.Id, force: true).Ok);
+                Assert.Equal(expected, service.SellPrice(helm));
+            }
+
+            helm.Durability = 0f;
+            Assert.Equal(363, service.SellPrice(helm));
         }
 
         [Theory]

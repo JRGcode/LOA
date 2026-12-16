@@ -104,6 +104,25 @@ namespace LOA.Systems.Artifacts
             new ArtifactResult(ArtifactFailure.None, artifact, replaced, gold);
     }
 
+    /// <summary>What a repair of every damaged artifact did.</summary>
+    public sealed class ArtifactRepairAllResult
+    {
+        internal ArtifactRepairAllResult(ArtifactFailure failure, int count, int gold)
+        {
+            Failure = failure;
+            Count = count;
+            Gold = gold;
+        }
+
+        public bool Ok => Failure == ArtifactFailure.None;
+
+        public ArtifactFailure Failure { get; }
+
+        public int Count { get; }
+
+        public int Gold { get; }
+    }
+
     /// <summary>
     /// The artifact rules (C12), with no game code. Design: "Troops and rewards", Artifacts. Artifacts are
     /// granted by content (rewards, loot, events), go in one carried or camp slot, give their bonuses through the
@@ -579,6 +598,46 @@ namespace LOA.Systems.Artifacts
             return ArtifactResult.Success(artifact, gold: cost);
         }
 
+        /// <summary>Every owned artifact that isn't at full durability, stored ones too.</summary>
+        public IReadOnlyList<ArtifactInstance> Damaged => _state.Artifacts.Where(a => a.Durability < ArtifactInstance.FullDurability).ToList();
+
+        /// <summary>The gold to repair every damaged artifact now.</summary>
+        public int RepairAllCost() => Damaged.Sum(RepairCost);
+
+        /// <summary>
+        /// Repairs every damaged artifact. It needs a town and the gold for all of them; short of that, nothing is
+        /// repaired. The price is the one quoted: a repaired artifact's own discount doesn't change it midway.
+        /// </summary>
+        public ArtifactRepairAllResult RepairAll()
+        {
+            var damaged = Damaged;
+            if (damaged.Count == 0)
+            {
+                return new ArtifactRepairAllResult(ArtifactFailure.NotDamaged, 0, 0);
+            }
+
+            if (_artifactWorld == null || !_artifactWorld.InTown())
+            {
+                return new ArtifactRepairAllResult(ArtifactFailure.NotInTown, 0, 0);
+            }
+
+            var cost = RepairAllCost();
+            var hero = _world.MainHeroId;
+            if (hero == null || _world.GetGold(hero) < cost)
+            {
+                return new ArtifactRepairAllResult(ArtifactFailure.NotEnoughGold, 0, 0);
+            }
+
+            _world.ChangeGold(hero, -cost);
+            foreach (var artifact in damaged)
+            {
+                artifact.Durability = ArtifactInstance.FullDurability;
+            }
+
+            Refresh();
+            return new ArtifactRepairAllResult(ArtifactFailure.None, damaged.Count, cost);
+        }
+
         /// <summary>Its bonuses as they apply now: the rolled values, raised by its improvements.</summary>
         public static List<CampModifier> BonusesOf(ArtifactInstance artifact)
         {
@@ -644,11 +703,14 @@ namespace LOA.Systems.Artifacts
         }
 
         /// <summary>
-        /// What a town's merchants pay by rarity and type, with half paid for a broken artifact.
+        /// What a town's merchants pay by rarity and type, raised by <see cref="ImprovementStep"/> for each
+        /// improvement, as its bonuses are, with half paid for a broken artifact.
         /// </summary>
         public int SellPrice(ArtifactInstance artifact)
         {
             var price = ArtifactRarities.SellGold(artifact.Rarity, FindType(artifact.TypeId)?.Value ?? 1f);
+            var improvements = Math.Max(0, Math.Min(MaxImprovements, artifact.Improvements));
+            price = (int)Math.Round(price * (1d + Math.Round(ImprovementStep, 4) * improvements), MidpointRounding.AwayFromZero);
             return artifact.IsBroken ? (price + 1) / 2 : price;
         }
 

@@ -286,6 +286,9 @@ namespace LOA.Systems.Artifacts
         public static TextObject Repaired(ArtifactInstance artifact, int gold, ArtifactService service) =>
             new TextObject("{=loa_artifact_repaired}The smiths repair {NAME} for {GOLD} gold.").SetTextVariable("NAME", service.NameOf(artifact)).SetTextVariable("GOLD", gold);
 
+        public static TextObject RepairedAll(int count, int gold) =>
+            new TextObject("{=loa_artifact_repaired_all}The smiths repair your damaged artifacts ({COUNT}) for {GOLD} gold.").SetTextVariable("COUNT", count).SetTextVariable("GOLD", gold);
+
         public static TextObject Improved(ArtifactInstance artifact, int prestige, ArtifactService service) =>
             new TextObject("{=loa_artifact_improved}Master smiths improve {NAME} for {PRESTIGE} Prestige. Its bonuses are stronger now.")
                 .SetTextVariable("NAME", service.NameOf(artifact)).SetTextVariable("PRESTIGE", prestige);

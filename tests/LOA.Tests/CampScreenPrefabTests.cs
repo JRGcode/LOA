@@ -80,6 +80,7 @@ namespace LOA.Tests
             ["EquipHint"] = "HintViewModel",
             ["UnequipHint"] = "HintViewModel",
             ["RepairHint"] = "HintViewModel",
+            ["RepairAllHint"] = "HintViewModel",
             ["SellHint"] = "HintViewModel",
             ["ImproveHint"] = "HintViewModel",
             ["MajorDecisions"] = "CampDecisionVM",

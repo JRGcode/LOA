@@ -33,6 +33,10 @@ namespace LOA.UI.Camp
         private bool _hasArtifacts;
         private CampArtifactDetailVM? _artifactDetail;
         private bool _hasArtifactDetail;
+        private bool _showRepairAll;
+        private bool _canRepairAll;
+        private string _repairAllText = string.Empty;
+        private HintViewModel? _repairAllHint;
         private MBBindingList<CampCommissionRequestVM> _commissionRequests = new MBBindingList<CampCommissionRequestVM>();
 
         // ---- Tabs and fixed labels ----
@@ -75,6 +79,33 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string CommissionCountText => CommissionRequests.Count.ToString(CultureInfo.CurrentCulture);
         [DataSourceProperty] public string CommissionHeaderText => new TextObject("{=loa_commission_requests_header}Artifact commissions").ToString();
         [DataSourceProperty] public string NoCommissionRequestsText => new TextObject("{=loa_commission_requests_empty}No commission requests are waiting.").ToString();
+
+        [DataSourceProperty] public bool ShowRepairAll { get => _showRepairAll; set => Set(ref _showRepairAll, value, nameof(ShowRepairAll)); }
+        [DataSourceProperty] public bool CanRepairAll { get => _canRepairAll; set => Set(ref _canRepairAll, value, nameof(CanRepairAll)); }
+        [DataSourceProperty] public string RepairAllText { get => _repairAllText; set => Set(ref _repairAllText, value, nameof(RepairAllText)); }
+        [DataSourceProperty] public HintViewModel? RepairAllHint { get => _repairAllHint; set => Set(ref _repairAllHint, value, nameof(RepairAllHint)); }
+
+        public void ExecuteRepairAll() => ActPersonal(() =>
+        {
+            var result = LoaServices.Artifacts.RepairAll();
+            CampMenu.Message(result.Ok ? ArtifactTexts.RepairedAll(result.Count, result.Gold) : ArtifactTexts.Failure(result.Failure));
+        });
+
+        private void RefreshRepairAll(ArtifactService service, string? blocked)
+        {
+            ShowRepairAll = service.Damaged.Count > 0;
+            var cost = service.RepairAllCost();
+            var gold = LoaServices.World.MainHeroId is string hero ? LoaServices.World.GetGold(hero) : 0;
+            var problem = blocked
+                ?? (!(LoaServices.ArtifactWorld?.InTown() ?? false) ? ArtifactTexts.Failure(ArtifactFailure.NotInTown).ToString() : null)
+                ?? (gold < cost ? ArtifactTexts.Failure(ArtifactFailure.NotEnoughGold).ToString() : null);
+            CanRepairAll = ShowRepairAll && problem == null;
+            RepairAllText = new TextObject("{=loa_camp_screen_artifact_repair_all}Repair All {GOLD}{GOLD_ICON}")
+                .SetTextVariable("GOLD", cost).SetTextVariable("GOLD_ICON", BandTexts.GoldIcon).ToString();
+            RepairAllHint = Hint(problem
+                ?? new TextObject("{=loa_camp_screen_artifact_repair_all_tip}The town's smiths restore every damaged artifact you own, stored ones too, for {GOLD} gold.")
+                    .SetTextVariable("GOLD", cost).ToString());
+        }
 
         // ---- Actions ----
 
@@ -159,6 +190,7 @@ namespace LOA.UI.Camp
 
             ArtifactsText = text;
             OnPropertyChanged(nameof(ArtifactSilhouetteArt));
+            RefreshRepairAll(service, blocked);
 
             var personal = new MBBindingList<CampArtifactSlotVM>();
             foreach (var slot in ArtifactSlots.CarriedPositions)
