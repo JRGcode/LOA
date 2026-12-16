@@ -86,5 +86,17 @@
     <Reward kind="artifact" artifact="loa:round_table" weight="1" />
     <Reward kind="artifact" artifact="loa:sun_bucket" weight="1" />
     <Reward kind="artifact" artifact="loa:haystack_bracer" weight="1" />
+    <Reward kind="artifact" artifact="loa:do_over_dagger" weight="1" />
+    <Reward kind="artifact" artifact="loa:also_my_axe" weight="1" />
+    <Reward kind="artifact" artifact="loa:understudy_hammer" weight="1" />
+    <Reward kind="artifact" artifact="loa:big_sisters_sling" weight="1" />
+    <Reward kind="artifact" artifact="loa:wololo_stick" weight="1" />
+    <Reward kind="artifact" artifact="loa:boys_dads_axe" weight="1" />
+    <Reward kind="artifact" artifact="loa:cunning_plan" weight="1" />
+    <Reward kind="artifact" artifact="loa:destiny_furs" weight="1" />
+    <Reward kind="artifact" artifact="loa:blue_faced_standard" weight="1" />
+    <Reward kind="artifact" artifact="loa:plainest_cup" weight="1" />
+    <Reward kind="artifact" artifact="loa:half_heart_tooth" weight="1" />
+    <Reward kind="artifact" artifact="loa:restless_farmer" weight="1" />
   </RewardTable>
 </Rewards>

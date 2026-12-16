@@ -131,4 +131,124 @@
     <Modifier stat="artifact_arm_armour" value="8" kind="flat" />
     <Modifier stat="roguery_check" value="10" kind="flat" />
   </Artifact>
+  <Artifact id="loa:do_over_dagger" type="loa:dagger" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/do_over_dagger" fallbackArt="LOA/LoaArt/artifact/dagger"
+            name="{=loa_artifact_do_over_dagger_name}The Do-Over Dagger"
+            description="{=loa_artifact_do_over_dagger_description}A curved dagger with sand trapped in its glass grip. Whoever carries it keeps muttering that it did not happen like that."
+            story="{=loa_artifact_do_over_dagger_story}A prince says he fell off the same ledge eleven times before lunch. Nobody else remembers it, and he would prefer to start the story again.">
+    <Modifier stat="artifact_dagger_damage" value="0.10" />
+    <Modifier stat="artifact_dagger_speed" value="0.10" />
+    <Modifier stat="artifact_dagger_skill" value="10" kind="flat" />
+    <Modifier stat="battle_deaths" value="-0.10" />
+  </Artifact>
+  <Artifact id="loa:also_my_axe" type="loa:axe" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/also_my_axe" fallbackArt="LOA/LoaArt/artifact/axe"
+            name="{=loa_artifact_also_my_axe_name}And Also My Axe"
+            description="{=loa_artifact_also_my_axe_description}A broad, short-hafted axe that volunteers for things. Its owner was keeping count."
+            story="{=loa_artifact_also_my_axe_story}A dwarf offered it to a fellowship just after a man offered his sword and an elf his bow. It has been competing with the elf ever since.">
+    <Modifier stat="artifact_axe_damage" value="0.10" />
+    <Modifier stat="artifact_axe_skill" value="10" kind="flat" />
+    <Modifier stat="party_morale" value="6" kind="flat" />
+    <Modifier stat="party_speed" value="0.03" />
+  </Artifact>
+  <Artifact id="loa:understudy_hammer" type="loa:mace" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/understudy_hammer" fallbackArt="LOA/LoaArt/artifact/mace"
+            name="{=loa_artifact_understudy_hammer_name}The Heldenhammer's Understudy"
+            description="{=loa_artifact_understudy_hammer_description}An enormous hammer with a comet scratched on the head. It is very keen to smite something greenish."
+            story="{=loa_artifact_understudy_hammer_story}The real one was busy founding an empire. This one stood in for rehearsals, and has waited several thousand years for its cue.">
+    <Modifier stat="artifact_mace_damage" value="0.12" />
+    <Modifier stat="artifact_mace_speed" value="0.06" />
+    <Modifier stat="artifact_mace_skill" value="10" kind="flat" />
+    <Modifier stat="prestige_gain" value="0.10" />
+  </Artifact>
+  <Artifact id="loa:big_sisters_sling" type="loa:sling" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/big_sisters_sling" fallbackArt="LOA/LoaArt/artifact/sling"
+            name="{=loa_artifact_big_sisters_sling_name}The Big Sister's Sling"
+            description="{=loa_artifact_big_sisters_sling_description}A well-worn leather sling. It is best used with a light nearby and a very good view of the floor."
+            story="{=loa_artifact_big_sisters_sling_story}A girl carried it across plague country while minding her little brother. She does not care to talk about the rats.">
+    <Modifier stat="artifact_sling_damage" value="0.10" />
+    <Modifier stat="artifact_sling_accuracy" value="0.10" />
+    <Modifier stat="artifact_sling_skill" value="10" kind="flat" />
+    <Modifier stat="party_healing" value="0.15" />
+  </Artifact>
+  <Artifact id="loa:wololo_stick" type="loa:javelin" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/wololo_stick" fallbackArt="LOA/LoaArt/artifact/javelin"
+            name="{=loa_artifact_wololo_stick_name}The Wololo Javelin"
+            description="{=loa_artifact_wololo_stick_description}A javelin hung with blue ribbons that turn red if you wave it at someone and chant."
+            story="{=loa_artifact_wololo_stick_story}A monk carried it from one age to the next, changing minds. He was twice stopped to ask where his gold was.">
+    <Modifier stat="artifact_javelin_damage" value="0.10" />
+    <Modifier stat="artifact_javelin_accuracy" value="0.10" />
+    <Modifier stat="artifact_javelin_skill" value="10" kind="flat" />
+    <Modifier stat="persuasion_chance" value="0.10" />
+  </Artifact>
+  <Artifact id="loa:boys_dads_axe" type="loa:throwing_axe" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/boys_dads_axe" fallbackArt="LOA/LoaArt/artifact/throwing_axe"
+            name="{=loa_artifact_boys_dads_axe_name}Boy, Fetch My Axe"
+            description="{=loa_artifact_boys_dads_axe_description}A frost-rimed throwing axe. Its owner holds out a hand and looks genuinely put out when nothing flies back to it."
+            story="{=loa_artifact_boys_dads_axe_story}A large, bearded father brought it north to get away from his past. It did not work. The boy still has to collect the axe.">
+    <Modifier stat="artifact_throwing_axe_damage" value="0.10" />
+    <Modifier stat="artifact_throwing_axe_speed" value="0.10" />
+    <Modifier stat="artifact_throwing_axe_skill" value="10" kind="flat" />
+    <Modifier stat="terrain_damage_snow" value="0.10" />
+  </Artifact>
+  <Artifact id="loa:cunning_plan" type="loa:throwing_knife" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/cunning_plan" fallbackArt="LOA/LoaArt/artifact/throwing_knife"
+            name="{=loa_artifact_cunning_plan_name}The Cunning Plan"
+            description="{=loa_artifact_cunning_plan_description}A thin, sharp knife, as cunning as a fox who has just been made a professor."
+            story="{=loa_artifact_cunning_plan_story}A long-suffering butler carried it through several centuries of idiots. His manservant suggested using it on a turnip.">
+    <Modifier stat="artifact_throwing_knife_damage" value="0.10" />
+    <Modifier stat="artifact_throwing_knife_accuracy" value="0.10" />
+    <Modifier stat="artifact_throwing_knife_skill" value="10" kind="flat" />
+    <Modifier stat="roguery_check" value="10" kind="flat" />
+  </Artifact>
+  <Artifact id="loa:destiny_furs" type="loa:shoulder_mantle" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/destiny_furs" fallbackArt="LOA/LoaArt/artifact/shoulders"
+            name="{=loa_artifact_destiny_furs_name}Destiny-Is-All Furs"
+            description="{=loa_artifact_destiny_furs_description}A heap of furs that makes the wearer sound very certain about fate and about one particular fortress."
+            story="{=loa_artifact_destiny_furs_story}Its owner was born one thing, raised another and trusted by neither. He kept saying he would take back his home, and mentioned it at every meal.">
+    <Modifier stat="artifact_body_armour" value="8" kind="flat" />
+    <Modifier stat="hero_hit_points" value="10" kind="flat" />
+    <Modifier stat="personal_foot_speed" value="0.06" />
+    <Modifier stat="prestige_gain" value="0.10" />
+  </Artifact>
+  <Artifact id="loa:blue_faced_standard" type="loa:standard" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/blue_faced_standard" fallbackArt="LOA/LoaArt/artifact/standard"
+            name="{=loa_artifact_blue_faced_standard_name}The Blue-Faced Standard"
+            description="{=loa_artifact_blue_faced_standard_description}A ragged blue banner. Men beneath it paint their faces and shout about one thing they will not give up."
+            story="{=loa_artifact_blue_faced_standard_story}Carried by a man with a very large sword and an uncertain accent. Historians have several complaints, chiefly about the kilts.">
+    <Modifier stat="party_morale" value="10" kind="flat" />
+    <Modifier stat="troop_damage" value="0.08" />
+    <Modifier stat="retreat_losses" value="-0.10" />
+    <Modifier stat="party_speed" value="0.03" />
+  </Artifact>
+  <Artifact id="loa:plainest_cup" type="loa:reliquary" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/plainest_cup" fallbackArt="LOA/LoaArt/artifact/reliquary"
+            name="{=loa_artifact_plainest_cup_name}The Plainest Cup in the Room"
+            description="{=loa_artifact_plainest_cup_description}A wooden cup in a silver case, surrounded by far better looking cups. A very old knight insisted you choose it."
+            story="{=loa_artifact_plainest_cup_story}A professor who disliked snakes left it behind, having been told firmly not to carry it past the seal.">
+    <Modifier stat="party_healing" value="0.20" />
+    <Modifier stat="battle_deaths" value="-0.10" />
+    <Modifier stat="party_morale" value="4" kind="flat" />
+    <Modifier stat="prestige_gain" value="0.08" />
+  </Artifact>
+  <Artifact id="loa:half_heart_tooth" type="loa:trophy_rack" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/half_heart_tooth" fallbackArt="LOA/LoaArt/artifact/trophy_rack"
+            name="{=loa_artifact_half_heart_tooth_name}The Half-Hearted Dragon's Tooth"
+            description="{=loa_artifact_half_heart_tooth_description}A tooth as long as a forearm, mounted on oak. The dragon insists it was part of a business arrangement."
+            story="{=loa_artifact_half_heart_tooth_story}A knight and a dragon ran a modest fraud from village to village until both found their principles again.">
+    <Modifier stat="prestige_gain" value="0.10" />
+    <Modifier stat="battle_gold" value="0.12" />
+    <Modifier stat="battle_loot" value="0.12" />
+    <Modifier stat="contract_gold" value="0.10" />
+  </Artifact>
+  <Artifact id="loa:restless_farmer" type="loa:figurehead" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/restless_farmer" fallbackArt="LOA/LoaArt/artifact/standard"
+            name="{=loa_artifact_restless_farmer_name}The Restless Farmer"
+            description="{=loa_artifact_restless_farmer_description}A carved serpent's head with braided timber and very bright eyes. It keeps looking west."
+            story="{=loa_artifact_restless_farmer_story}A farmer swore there was land that way when everyone said otherwise. He was right, and unbearable about it.">
+    <Modifier stat="sea_speed" value="0.12" />
+    <Modifier stat="ship_damage_taken" value="-0.10" />
+    <Modifier stat="naval_troop_damage" value="0.10" />
+    <Modifier stat="naval_troop_damage_taken" value="-0.08" />
+  </Artifact>
 </Artifacts>

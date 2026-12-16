@@ -166,7 +166,7 @@ namespace LOA.Tests
             foreach (var id in new[]
             {
                 "late_riser", "hollow_lance", "longpaw", "six_fingered_apology", "merely_a_scratch", "split_arrow",
-                "stick_that_booms", "retired_kneecaps", "tip_jar", "round_table", "sun_bucket", "haystack_bracer",
+                "stick_that_booms", "retired_kneecaps", "tip_jar", "round_table", "sun_bucket", "haystack_bracer", "do_over_dagger", "also_my_axe", "understudy_hammer", "big_sisters_sling", "wololo_stick", "boys_dads_axe", "cunning_plan", "destiny_furs", "blue_faced_standard", "plainest_cup", "half_heart_tooth", "restless_farmer",
             })
             {
                 var artifact = set.Artifacts.Find("loa:" + id);
