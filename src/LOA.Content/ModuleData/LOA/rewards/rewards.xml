@@ -73,5 +73,18 @@
     <Reward kind="artifact" artifact="loa:steppe_bow" weight="1" />
     <Reward kind="artifact" artifact="loa:nahasa_astrolabe" weight="1" />
     <Reward kind="artifact" artifact="loa:hundred_lists_lance" weight="1" />
+    <Reward kind="artifact" artifact="loa:one_ring_of_many" weight="1" />
+    <Reward kind="artifact" artifact="loa:late_riser" weight="1" />
+    <Reward kind="artifact" artifact="loa:hollow_lance" weight="1" />
+    <Reward kind="artifact" artifact="loa:longpaw" weight="1" />
+    <Reward kind="artifact" artifact="loa:six_fingered_apology" weight="1" />
+    <Reward kind="artifact" artifact="loa:merely_a_scratch" weight="1" />
+    <Reward kind="artifact" artifact="loa:split_arrow" weight="1" />
+    <Reward kind="artifact" artifact="loa:stick_that_booms" weight="1" />
+    <Reward kind="artifact" artifact="loa:retired_kneecaps" weight="1" />
+    <Reward kind="artifact" artifact="loa:tip_jar" weight="1" />
+    <Reward kind="artifact" artifact="loa:round_table" weight="1" />
+    <Reward kind="artifact" artifact="loa:sun_bucket" weight="1" />
+    <Reward kind="artifact" artifact="loa:haystack_bracer" weight="1" />
   </RewardTable>
 </Rewards>

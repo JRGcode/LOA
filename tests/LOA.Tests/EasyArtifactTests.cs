@@ -159,6 +159,21 @@ namespace LOA.Tests
             Assert.Equal(3, ring.Bonuses.Count);
             Assert.NotNull(set.Artifacts.Find("loa:shield_wall_drum"));
             Assert.NotNull(set.Artifacts.Find("loa:moneylender_ledger"));
+
+            // The illustrious homages: all there, four bonuses each, no warnings, and all can be found.
+            Assert.DoesNotContain(set.Issues, issue => issue.ToString()!.Contains("homages.xml"));
+            var rewards = File.ReadAllText(Path.Combine(repo!, "src", "LOA.Content", "ModuleData", "LOA", "rewards", "rewards.xml"));
+            foreach (var id in new[]
+            {
+                "late_riser", "hollow_lance", "longpaw", "six_fingered_apology", "merely_a_scratch", "split_arrow",
+                "stick_that_booms", "retired_kneecaps", "tip_jar", "round_table", "sun_bucket", "haystack_bracer",
+            })
+            {
+                var artifact = set.Artifacts.Find("loa:" + id);
+                Assert.NotNull(artifact);
+                Assert.Equal(4, artifact!.Bonuses.Count);
+                Assert.Contains($"artifact=\"loa:{id}\"", rewards);
+            }
         }
     }
 }

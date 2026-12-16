@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Illustrious unique artifacts that wink at medieval games, films and television. They are found in the
+  same reward table as the Seal of the Old Senate. Weapons list forgeItems (one per rarity) where the
+  type's own items are the wrong shape, such as a longsword or a lance.
+  Give one to yourself to test it: loa.give_artifact loa:late_riser
+-->
+<Artifacts>
+  <Artifact id="loa:late_riser" type="loa:blade" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/late_riser" fallbackArt="LOA/LoaArt/artifact/blade"
+            forgeItems="western_2hsword_t3 western_2hsword_t4 vlandia_2hsword_1_t5 vlandia_2hsword_2_t5"
+            name="{=loa_artifact_late_riser_name}The Blacksmith's Late Riser"
+            description="{=loa_artifact_late_riser_description}A plain, honest longsword that smells faintly of schnapps. It seems to improve whoever practises with it, and there was plenty of room for improvement."
+            story="{=loa_artifact_late_riser_story}Its first owner could not read, could not fight and was never up before noon. Some months later he was troubling lords. He put it down to a good night's sleep and a drink that helped him remember his place.">
+    <Modifier stat="artifact_sword_damage" value="0.10" />
+    <Modifier stat="artifact_sword_speed" value="0.08" />
+    <Modifier stat="artifact_sword_skill" value="10" kind="flat" />
+    <Modifier stat="hero_skill_xp" value="0.10" />
+  </Artifact>
+  <Artifact id="loa:hollow_lance" type="loa:polearm" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/hollow_lance" fallbackArt="LOA/LoaArt/artifact/polearm"
+            forgeItems="vlandia_lance_1_t3 vlandia_lance_2_t4 vlandia_lance_3_t5 empire_lance_3_t5"
+            name="{=loa_artifact_hollow_lance_name}The Hollow Lance of Gelderland"
+            description="{=loa_artifact_hollow_lance_description}A tourney lance that breaks beautifully. Something that looks a lot like dried pasta falls out when it does."
+            story="{=loa_artifact_hollow_lance_story}It came with a knight's papers, three generations of noble blood set down in very fresh ink. The crowds did not care. He had changed his stars.">
+    <Modifier stat="artifact_polearm_damage" value="0.10" />
+    <Modifier stat="artifact_polearm_skill" value="10" kind="flat" />
+    <Modifier stat="prestige_gain" value="0.10" />
+    <Modifier stat="battle_gold" value="0.12" />
+  </Artifact>
+  <Artifact id="loa:longpaw" type="loa:blade" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/longpaw" fallbackArt="LOA/LoaArt/artifact/blade"
+            forgeItems="battania_2hsword_2_t3 battania_2hsword_4_t4 battania_2hsword_5_t5 vlandia_2hsword_2_t5"
+            name="{=loa_artifact_longpaw_name}Longpaw, Who Knows Little"
+            description="{=loa_artifact_longpaw_description}A bastard sword with a white wolf for a pommel. It is happiest in the snow and suspicious of weddings."
+            story="{=loa_artifact_longpaw_story}Given to a young man who wanted to be a ranger and was made a steward. He knew very little, as people kept telling him, but he held the wall.">
+    <Modifier stat="artifact_sword_damage" value="0.10" />
+    <Modifier stat="terrain_damage_snow" value="0.10" />
+    <Modifier stat="party_morale" value="6" kind="flat" />
+    <Modifier stat="troop_damage_taken" value="-0.05" />
+  </Artifact>
+  <Artifact id="loa:six_fingered_apology" type="loa:blade" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/six_fingered_apology" fallbackArt="LOA/LoaArt/artifact/blade"
+            forgeItems="vlandia_sword_2_t3 vlandia_sword_3_t4 vlandia_sword_4_t4 vlandia_sword_5_t5"
+            name="{=loa_artifact_six_fingered_apology_name}The Six-Fingered Apology"
+            description="{=loa_artifact_six_fingered_apology_description}A superbly balanced sword with a grip made for one finger too many. It works well enough with five."
+            story="{=loa_artifact_six_fingered_apology_story}A nobleman ordered it, then refused to pay, and worse. The smith's son has spent twenty years rehearsing a short introduction. He will give it to anyone who stands still.">
+    <Modifier stat="artifact_sword_speed" value="0.10" />
+    <Modifier stat="artifact_sword_skill" value="10" kind="flat" />
+    <Modifier stat="artifact_sword_damage" value="0.08" />
+    <Modifier stat="persuasion_chance" value="0.10" />
+  </Artifact>
+  <Artifact id="loa:merely_a_scratch" type="loa:armour" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/merely_a_scratch" fallbackArt="LOA/LoaArt/artifact/armour"
+            name="{=loa_artifact_merely_a_scratch_name}The Merely-a-Scratch Hauberk"
+            description="{=loa_artifact_merely_a_scratch_description}A black mail hauberk with both sleeves missing. Whoever wears it is sure they have had worse."
+            story="{=loa_artifact_merely_a_scratch_story}Its last owner guarded a very small bridge. He lost the fight by every measure except his own, and offered to call it a draw.">
+    <Modifier stat="artifact_body_armour" value="10" kind="flat" />
+    <Modifier stat="hero_hit_points" value="15" kind="flat" />
+    <Modifier stat="personal_knockdown_resistance" value="0.15" />
+    <Modifier stat="battle_deaths" value="-0.10" />
+  </Artifact>
+  <Artifact id="loa:split_arrow" type="loa:bow" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/split_arrow" fallbackArt="LOA/LoaArt/artifact/bow"
+            name="{=loa_artifact_split_arrow_name}The Split Arrow of Loxley"
+            description="{=loa_artifact_split_arrow_description}A yew bow with a split arrow tied to the grip. It takes from the rich. Its record on the second half is patchy."
+            story="{=loa_artifact_split_arrow_story}The archer won a golden arrow with it while disguised, badly, in a hood. The sheriff was the only one fooled.">
+    <Modifier stat="artifact_bow_accuracy" value="0.10" />
+    <Modifier stat="artifact_bow_damage" value="0.10" />
+    <Modifier stat="raid_loot" value="0.15" />
+    <Modifier stat="roguery_check" value="10" kind="flat" />
+  </Artifact>
+  <Artifact id="loa:stick_that_booms" type="loa:crossbow" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/stick_that_booms" fallbackArt="LOA/LoaArt/artifact/crossbow"
+            name="{=loa_artifact_stick_that_booms_name}The Stick That Booms (It Doesn't)"
+            description="{=loa_artifact_stick_that_booms_description}A crossbow stamped with the mark of a general store. It does not boom, but the owner would like you to listen up anyway."
+            story="{=loa_artifact_stick_that_booms_story}A stranger with a strong chin claimed he got it in the housewares aisle, then asked for help with some words from an old book. He did not say them quite right.">
+    <Modifier stat="artifact_crossbow_damage" value="0.10" />
+    <Modifier stat="artifact_crossbow_speed" value="0.10" />
+    <Modifier stat="artifact_crossbow_accuracy" value="0.08" />
+    <Modifier stat="artifact_crossbow_skill" value="10" kind="flat" />
+  </Artifact>
+  <Artifact id="loa:retired_kneecaps" type="loa:leg_guards" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/retired_kneecaps" fallbackArt="LOA/LoaArt/artifact/legs"
+            name="{=loa_artifact_retired_kneecaps_name}The Retired Adventurer's Kneecaps"
+            description="{=loa_artifact_retired_kneecaps_description}A pair of thoroughly padded greaves, bought one day later than they should have been."
+            story="{=loa_artifact_retired_kneecaps_story}Their owner used to be an adventurer like you. After an unfortunate arrow he took a job as a town guard, and tells everyone about it.">
+    <Modifier stat="artifact_leg_armour" value="10" kind="flat" />
+    <Modifier stat="retreat_losses" value="-0.15" />
+    <Modifier stat="party_speed" value="0.03" />
+    <Modifier stat="contract_gold" value="0.10" />
+  </Artifact>
+  <Artifact id="loa:tip_jar" type="loa:blade" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/tip_jar" fallbackArt="LOA/LoaArt/artifact/blade"
+            forgeItems="vlandia_noble_sword_1_t5 vlandia_noble_sword_2_t5 vlandia_noble_sword_3_t5 vlandia_noble_sword_4_t5"
+            name="{=loa_artifact_tip_jar_name}The White-Haired Man's Tip Jar"
+            description="{=loa_artifact_tip_jar_description}A silver-hilted sword, carried as a spare for the other sort of monster. Bards keep asking you to pay its owner."
+            story="{=loa_artifact_tip_jar_story}He said little beyond a grunt, charged by the beast and was often paid in trouble. A travelling singer made him famous, against his wishes.">
+    <Modifier stat="contract_gold_beat_parties" value="0.20" />
+    <Modifier stat="bandit_damage" value="0.12" />
+    <Modifier stat="hunt_chance" value="0.10" />
+    <Modifier stat="artifact_sword_damage" value="0.10" />
+  </Artifact>
+  <Artifact id="loa:round_table" type="loa:war_table" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/round_table" fallbackArt="LOA/LoaArt/artifact/war_table"
+            name="{=loa_artifact_round_table_name}The Somewhat Round Table"
+            description="{=loa_artifact_round_table_description}A great council table where nobody sits at the head. It is, if we are honest, an oval."
+            story="{=loa_artifact_round_table_story}Built so that no knight could claim the best seat. They argued about who sat nearest the fire instead, and then about whether it was a silly place to meet at all.">
+    <Modifier stat="companion_limit" value="1" kind="flat" />
+    <Modifier stat="contract_prestige" value="0.12" />
+    <Modifier stat="companion_damage" value="0.18" />
+    <Modifier stat="party_morale" value="5" kind="flat" />
+  </Artifact>
+  <Artifact id="loa:sun_bucket" type="loa:helm" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/sun_bucket" fallbackArt="LOA/LoaArt/artifact/helm"
+            name="{=loa_artifact_sun_bucket_name}The Sun-Praiser's Bucket"
+            description="{=loa_artifact_sun_bucket_description}A flat-topped pail of a helm with a cheerful sun painted on the front. It makes the wearer want to raise both arms at dawn."
+            story="{=loa_artifact_sun_bucket_story}Its owner was relentlessly jolly in places where no one should be, and helped strangers who called for him. He was still looking for a sun of his own.">
+    <Modifier stat="artifact_head_armour" value="10" kind="flat" />
+    <Modifier stat="companion_hit_points" value="25" kind="flat" />
+    <Modifier stat="party_healing" value="0.15" />
+    <Modifier stat="party_morale" value="4" kind="flat" />
+  </Artifact>
+  <Artifact id="loa:haystack_bracer" type="loa:arm_guards" rarity="illustrious"
+            art="LOA/LoaArt/artifact/unique/haystack_bracer" fallbackArt="LOA/LoaArt/artifact/arms"
+            name="{=loa_artifact_haystack_bracer_name}The Haystack-Seeker's Bracer"
+            description="{=loa_artifact_haystack_bracer_description}A leather bracer over a glove with one finger-shaped gap. Please check there is hay before you jump."
+            story="{=loa_artifact_haystack_bracer_story}Its owner wore a white hood, climbed every bell tower in sight and insisted nothing was true. The bill for the eagle that always screamed is still unpaid.">
+    <Modifier stat="personal_sneak_damage" value="0.20" />
+    <Modifier stat="personal_foot_speed" value="0.08" />
+    <Modifier stat="artifact_arm_armour" value="8" kind="flat" />
+    <Modifier stat="roguery_check" value="10" kind="flat" />
+  </Artifact>
+</Artifacts>
