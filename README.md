@@ -56,6 +56,10 @@ Press **X** on the map, or use the **Camp** button on the map bar, to open the c
 
 ![The camp screen, with the quartermaster's wagons open at level 2 and its attachment slots](docs/screenshots/campbuildingswithattachmentslevels.png)
 
+![The Bands tab: four bands with their bonuses and refill costs, and the bands on offer to recruit](docs/screenshots/bands.png)
+
+![The Officers tab: a sword master appointed, with the bonus their aptitude gives](docs/screenshots/officers.png)
+
 ---
 
 ## Contracts
@@ -69,6 +73,8 @@ Contracts are posted on town boards and shown as icons over towns on the campaig
 - **Small companies:** some quiet jobs are only offered to a small company, of 25 to 40 men at most, and a hideout cleared by the night approach pays half again.
 - **Renown:** a successful contract of three stars or more adds renown to your clan.
 - **Mercenary offers:** after 50 finished contracts or 2,500 Prestige, the realms start to take notice.
+
+![A town's contract board, with the rewards for success and exceptional success](docs/screenshots/contractboard.png)
 
 ---
 
@@ -90,6 +96,8 @@ A dilemma shows the odds and what is at stake before you choose, then what you g
 
 ![The same dilemma after a successful skill check](docs/screenshots/dilemmaskillchecksuccess.png)
 
+![The Traits tab: a trait at its highest rank and the bonuses it gives](docs/screenshots/traits.png)
+
 ---
 
 ## War Sails
@@ -104,17 +112,21 @@ Your spymaster turns up **secrets** about lords and notables. You can expose a s
 
 You earn **favours**, minor or major, by finishing vanilla quests or by holding a secret over someone. You call them in through Bannerlord's own conversations, for crimes cleared, gold, relation or a notable's backing.
 
+![Calling in a favour from a gang leader, with its effect in a tooltip](docs/screenshots/favour.png)
+
 ---
 
 ## Artifacts
 
-There are nine artifact types: helm, armour, blade, circlet, charm, standard, war table, reliquary and trophy rack, plus figureheads with War Sails. Each comes in common, masterwork and famed rarities, and each type has its own art for every rarity.
+There are nine artifact types: helm, armour, blade, circlet, charm, standard, war table, reliquary and trophy rack, plus figureheads with War Sails. Each comes in common, masterwork and famed rarities, and each type has its own art for every rarity. Illustrious artifacts are one of a kind, among them 24 that wink at medieval games, films and television.
 
 - Artifacts give bonuses only while equipped, and earn you fame (daily Prestige) while they are.
 - They wear with use and in battle, break at zero, and can be repaired.
 - Spend Prestige to improve them. Sell them in towns.
 - Each artifact records when and where it was found, and can carry a written story.
 - **Commission** new pieces from a smith, or forge them through the camp's decisions.
+
+![The Artifacts tab: carried and camp slots, every artifact owned with its condition, and commissions](docs/screenshots/artifacts.png)
 
 ---
 
