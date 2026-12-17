@@ -250,7 +250,6 @@ namespace LOA.Tests
         [InlineData("ghilman_tier_1")]
         [InlineData("forest_people_tier_3")]
         [InlineData("vlandian_squire")]
-        [InlineData("imperial_recruit")]
         [InlineData("khuzait_militia_veteran_archer")]
         [InlineData("caravan_guard_aserai")]
         [InlineData("naval_caravan_guard_empire")]
@@ -291,16 +290,32 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void EliteBandsAreUnlockOnly()
+        public void EachCulturesTopLineRunsFromTierOneToTierSix()
         {
             var elites = new[] { "loa:battanian_fian_champion", "loa:imperial_elite_cataphract", "loa:aserai_vanguard_faris",
                 "loa:khuzait_khans_guard", "loa:druzhinnik_champion", "loa:vlandian_banner_knight", "loa:nord_huscarl" };
             foreach (var id in elites)
             {
                 var band = Shipped.Bands.Find(id)!;
-                Assert.False(band.Recruitable);
+                Assert.True(band.Recruitable, id);
                 Assert.Equal(4, band.Size);
             }
+
+            var recruits = new[] { "loa:imperial_recruit", "loa:aserai_recruit", "loa:battanian_volunteer" };
+            Assert.All(recruits, id => Assert.True(Shipped.Bands.Find(id)!.Recruitable, id));
+        }
+
+        [Fact]
+        public void LockedBandsCarryTheGroupsThePurposesOpen()
+        {
+            var groups = Shipped.Bands.Entries.Select(e => e.Value.Group).Where(g => g != null).Distinct().ToList();
+            foreach (var group in new[] { "mercenary", "caravan", "militia", "noble", "sea", "forest" })
+            {
+                Assert.Contains(group, groups);
+            }
+
+            Assert.Equal("mercenary", Shipped.Bands.Entries.Single(e => e.Value.TroopId == "eastern_mercenary").Value.Group);
+            Assert.Equal("caravan", Shipped.Bands.Entries.Single(e => e.Value.TroopId == "caravan_guard_aserai").Value.Group);
         }
 
         [Fact]

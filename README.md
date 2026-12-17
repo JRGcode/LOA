@@ -13,7 +13,7 @@ Your company grows through decisions and rewards, not by grinding villages for r
 ## Highlights
 
 - **Your own company.** A mobile camp with buildings, officers and a purpose. It travels with you and grows with you.
-- **Soldiers who matter.** Vanilla recruitment is off. Troops come in small bands of your own culture, recruited from the camp or won through events, so every loss hurts.
+- **Soldiers who matter.** Vanilla recruitment is off. Troops come in small bands, recruited from the camp or won through events, so every loss hurts. You start with your own culture's lowest two tiers; each Barracks level opens the next, and the top tier also needs clan tier 2. Serving a region's lords, befriending a minor faction, your company's purpose and rare offers on the road open other peoples' troops.
 - **Contracts to take.** Town notables, lords and gang leaders post work on contract boards: escorts, bounties, hideouts, missives, war and transport jobs, smithing, board games and village troubles. Each one spawns its own parties on the map.
 - **Choices with consequences.** Pop-up dilemmas, camp decisions and multi-step story chains, with skill checks, trait-based options and risks.
 - **Artifacts with a history.** Helms, blades, charms, standards and more, each with a rarity and its own story of where it was found. They wear down, can be repaired and improved, and can be commissioned from a smith.

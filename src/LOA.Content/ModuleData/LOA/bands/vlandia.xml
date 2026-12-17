@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Vlandia: LOA's starter bands. Recruited from the camp by Vlandia heroes (the troop's own culture). Tier 6 bands are rewards or unlocks only (recruitable="false").
-     Sizes by tier: T2 11, T3 9, T4 8, T5 6, T6 4 (about a quarter below the first sizes, since LOA has no levies to stand beside them). -->
+<!-- Vlandia: LOA's starter bands. Recruited from the camp by Vlandia heroes (the troop's own culture). Tiers 1 to 6 are recruitable; the Barracks tents set the highest tier the camp can train, and tier 6 also needs clan tier 2.
+     Sizes by tier: T1 13, T2 11, T3 9, T4 8, T5 6, T6 4 (about a quarter below the first sizes, since LOA has no levies to stand beside them). -->
 <Bands>
   <!-- Tier 2 -->
   <Band id="loa:vlandian_footman" troop="troop:vlandian_footman" size="11" setting="calradia" />
@@ -21,25 +21,25 @@
   <Band id="loa:vlandian_pikeman" troop="troop:vlandian_pikeman" size="6" setting="calradia" />
   <Band id="loa:vlandian_voulgier" troop="troop:vlandian_voulgier" size="6" setting="calradia" />
   <!-- Tier 6 -->
-  <Band id="loa:vlandian_banner_knight" troop="troop:vlandian_banner_knight" size="4" recruitable="false" setting="calradia" />
-  <!-- Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing. The rest of the culture's troops: recruits, the noble line, militia and caravan crews. T1 bands are 13 men. -->
+  <Band id="loa:vlandian_banner_knight" troop="troop:vlandian_banner_knight" size="4" setting="calradia" />
+  <!-- Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing. The rest of the culture's troops: the noble line (group="noble"), militia (group="militia") and caravan crews (group="caravan"). A company purpose's <OpensBands> can open a group. -->
   <!-- Tier 1 -->
-  <Band id="loa:vlandian_recruit" troop="troop:vlandian_recruit" size="13" recruitable="false" setting="calradia" />
+  <Band id="loa:vlandian_recruit" troop="troop:vlandian_recruit" size="13" setting="calradia" />
   <!-- Tier 2 -->
-  <Band id="loa:vlandian_squire" troop="troop:vlandian_squire" size="11" recruitable="false" setting="calradia" />
-  <Band id="loa:vlandian_militia_archer" troop="troop:vlandian_militia_archer" size="11" recruitable="false" setting="calradia" />
-  <Band id="loa:vlandian_militia_spearman" troop="troop:vlandian_militia_spearman" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:vlandian_squire" troop="troop:vlandian_squire" size="11" group="noble" recruitable="false" setting="calradia" />
+  <Band id="loa:vlandian_militia_archer" troop="troop:vlandian_militia_archer" size="11" group="militia" recruitable="false" setting="calradia" />
+  <Band id="loa:vlandian_militia_spearman" troop="troop:vlandian_militia_spearman" size="11" group="militia" recruitable="false" setting="calradia" />
   <!-- Tier 3 -->
   <Band id="loa:vlandian_infantry" troop="troop:vlandian_infantry" size="9" recruitable="false" setting="calradia" />
-  <Band id="loa:vlandian_gallant" troop="troop:vlandian_gallant" size="9" recruitable="false" setting="calradia" />
-  <Band id="loa:armed_trader_vlandia" troop="troop:armed_trader_vlandia" size="9" recruitable="false" setting="calradia" />
-  <Band id="loa:vlandian_militia_veteran_archer" troop="troop:vlandian_militia_veteran_archer" size="9" recruitable="false" setting="calradia" />
-  <Band id="loa:vlandian_militia_veteran_spearman" troop="troop:vlandian_militia_veteran_spearman" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:vlandian_gallant" troop="troop:vlandian_gallant" size="9" group="noble" recruitable="false" setting="calradia" />
+  <Band id="loa:armed_trader_vlandia" troop="troop:armed_trader_vlandia" size="9" group="caravan" recruitable="false" setting="calradia" />
+  <Band id="loa:vlandian_militia_veteran_archer" troop="troop:vlandian_militia_veteran_archer" size="9" group="militia" recruitable="false" setting="calradia" />
+  <Band id="loa:vlandian_militia_veteran_spearman" troop="troop:vlandian_militia_veteran_spearman" size="9" group="militia" recruitable="false" setting="calradia" />
   <!-- Tier 4 -->
-  <Band id="loa:vlandian_knight" troop="troop:vlandian_knight" size="8" recruitable="false" setting="calradia" />
-  <Band id="loa:caravan_guard_vlandia" troop="troop:caravan_guard_vlandia" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:vlandian_knight" troop="troop:vlandian_knight" size="8" group="noble" recruitable="false" setting="calradia" />
+  <Band id="loa:caravan_guard_vlandia" troop="troop:caravan_guard_vlandia" size="8" group="caravan" recruitable="false" setting="calradia" />
   <!-- Tier 5 -->
-  <Band id="loa:vlandian_champion" troop="troop:vlandian_champion" size="6" recruitable="false" setting="calradia" />
-  <Band id="loa:caravan_master_vlandia" troop="troop:caravan_master_vlandia" size="6" recruitable="false" setting="calradia" />
-  <Band id="loa:veteran_caravan_guard_vlandia" troop="troop:veteran_caravan_guard_vlandia" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:vlandian_champion" troop="troop:vlandian_champion" size="6" group="noble" recruitable="false" setting="calradia" />
+  <Band id="loa:caravan_master_vlandia" troop="troop:caravan_master_vlandia" size="6" group="caravan" recruitable="false" setting="calradia" />
+  <Band id="loa:veteran_caravan_guard_vlandia" troop="troop:veteran_caravan_guard_vlandia" size="6" group="caravan" recruitable="false" setting="calradia" />
 </Bands>

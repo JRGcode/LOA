@@ -77,7 +77,7 @@ namespace LOA.Services.Content
 
         public string Id { get; }
 
-        /// <summary>True (the default, as for &lt;Band&gt;) if heroes of each troop's culture can recruit its band from the camp (tiers 2 to 5).</summary>
+        /// <summary>True (the default, as for &lt;Band&gt;) if heroes of each troop's culture can recruit its band from the camp, up to the tier the Barracks tents allow.</summary>
         public bool Recruitable { get; }
 
         public int MinTier { get; }

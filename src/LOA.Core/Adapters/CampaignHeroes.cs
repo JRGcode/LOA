@@ -17,7 +17,7 @@ namespace LOA.Adapters
     /// way vanilla incidents give trait XP), ChangeRelationAction.ApplyPlayerRelation, Settlement.cs (Find, Notables,
     /// OwnerClan) and Clan.Companions.
     /// </summary>
-    internal sealed partial class CampaignHeroes : IHeroWorld, IHeroFamilyWorld, IHeroAgeWorld, IHeroTraitWorld,
+    internal sealed partial class CampaignHeroes : IHeroWorld, IHeroFamilyWorld, IHeroAgeWorld, IHeroTraitWorld, IClanLeaderWorld,
         IEncounterHeroWorld, LOA.Systems.Decisions.ICompanionSearchWorld
     {
         public int GetTraitLevel(string heroId, string trait)
@@ -55,6 +55,18 @@ namespace LOA.Adapters
             var targetXp = campaign.Models.CharacterDevelopmentModel.GetTraitXpRequiredForTraitLevel(traitObject, target);
             TraitLevelingHelper.OnIncidentResolved(traitObject, targetXp - campaign.PlayerTraitDeveloper.GetPropertyValue(traitObject));
             return Hero.MainHero.GetTraitLevel(traitObject) != level;
+        }
+
+        // Clan.FindFirst and Clan.Leader (refs/1.5.7 Clan.cs). A destroyed clan or a dead leader gives null.
+        public string? ClanLeaderId(string clanId)
+        {
+            if (Campaign.Current == null || string.IsNullOrEmpty(clanId))
+            {
+                return null;
+            }
+
+            var clan = Clan.FindFirst(c => c.StringId == clanId);
+            return clan == null || clan.IsEliminated || clan.Leader is not { IsAlive: true } leader ? null : leader.StringId;
         }
 
         public int GetRelationWithPlayer(string heroId)

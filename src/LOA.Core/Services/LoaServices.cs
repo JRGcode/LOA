@@ -216,7 +216,16 @@ namespace LOA.Services
         /// <summary>Recruiting bands from the camp. A new, stateless service each time.</summary>
         public static CampRecruitment Recruitment => new CampRecruitment(Bands, Troops, World, Modifiers, BandUnlocks, _content?.Bands,
             LOA.Adapters.CampaignWorld.MarriageRecruitmentCulture, NobleBandUnlocked,
-            PlayerIsOutlaw ? LOA.Adapters.CampaignTroops.IsBanditBand : null);
+            PlayerIsOutlaw ? LOA.Adapters.CampaignTroops.IsBanditBand : null,
+            new RecruitmentAccess
+            {
+                ClanTier = LOA.Adapters.CampaignWorld.PlayerClanTier,
+                LocalCulture = LOA.Adapters.CampaignWorld.LocalCulture,
+                PurposeBands = PurposeBands,
+            });
+
+        private static IReadOnlyList<PurposeBands> PurposeBands() =>
+            _settings.CampEnabled && _campState != null ? Camp.Purpose?.OpensBands ?? Array.Empty<PurposeBands>() : Array.Empty<PurposeBands>();
 
         internal const string OutlawFlag = "loa:embraced_banditry";
         internal static bool PlayerIsOutlaw => IsReady && _settings.BandsEnabled && _flags?.Has(OutlawFlag, Clock.Now) == true;

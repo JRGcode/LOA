@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
   <!-- A band offers to join at the camp price. Low weight and a long cooldown keep it rare. -->
-  <Event figures="player" id="loa:road_band_offer" trigger="daily" weight="3" cooldownDays="90" category="loa:opportunity"
+  <Event figures="player" id="loa:road_band_offer" trigger="daily" weight="1" cooldownDays="150" category="loa:opportunity"
          art="LOA/LoaArt/event/road_band_offer" fallbackArt="LOA/LoaArt/event/scene/road" title="{=loa_band_offer_title}Swords for Hire"
          text="{=loa_road_band_offer_text}A soldier steps out to meet your column. Behind the soldier wait {OFFERED_MEN} more, calling themselves {OFFERED}. They will march with you for {OFFERED_PRICE} denars.">
     <ShowIf>
@@ -17,7 +17,7 @@
     <Option id="refuse" text="{=loa_band_offer_refuse}Send them on their way."
             resultText="{=loa_band_offer_refuse_result}The soldier shrugs and goes to look for another paymaster." />
   </Event>
-  <Event figures="player" id="loa:battle_band_offer" trigger="battle_won" weight="3" cooldownDays="90" category="loa:opportunity"
+  <Event figures="player" id="loa:battle_band_offer" trigger="battle_won" weight="1" cooldownDays="150" category="loa:opportunity"
          art="LOA/LoaArt/event/battle_band_offer" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" title="{=loa_band_offer_title}Swords for Hire"
          text="{=loa_battle_band_offer_text}A soldier who watched the fight walks up while your people strip the field. The soldier speaks for {OFFERED}, {OFFERED_MEN} strong, who would rather follow a winner. Their price is {OFFERED_PRICE} denars.">
     <Scope name="offered" pick="recruitable_band" />

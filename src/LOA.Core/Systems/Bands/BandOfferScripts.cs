@@ -18,7 +18,7 @@ namespace LOA.Systems.Bands
         }
 
         public static RecruitChoice? Choice(ScriptContext context, string scope) =>
-            context.BandPicks.TryGetValue(scope, out var band) ? context.Recruitment?.Invoke().Choice(band) : null;
+            context.BandPicks.TryGetValue(scope, out var band) ? context.Recruitment?.Invoke().Choice(band, offered: true) : null;
 
         public static string Price(RecruitChoice choice) => choice.Quote.Total.ToString(CultureInfo.InvariantCulture);
     }
@@ -68,7 +68,7 @@ namespace LOA.Systems.Bands
                 return EffectResult.Skipped("no band is on offer");
             }
 
-            var result = context.Recruitment().Recruit(band);
+            var result = context.Recruitment().Recruit(band, offered: true);
             return result.Ok ? EffectResult.Done($"recruited {band}") : EffectResult.Skipped($"could not recruit {band}");
         }
 

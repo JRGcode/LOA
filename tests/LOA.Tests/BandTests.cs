@@ -254,14 +254,14 @@ namespace LOA.Tests
             var quote = kit.Bands.QuoteRefill(band);
             var result = kit.Bands.Refill(band.Number);
 
-            // 4 men × 100 × 1.05 (one band of 10) × 1.25 markup.
+            // 4 men × 100 × 1.05 (one band of 10) × 1.25 markup × 1.1 (tier 3 and up).
             Assert.Equal(400, quote.BaseCost);
             Assert.Equal(1.05f, quote.CompanyFactor, 3);
-            Assert.Equal(525, quote.Total);
+            Assert.Equal(578, quote.Total);
             Assert.True(result.Ok);
             Assert.Equal(4, result.Men);
-            Assert.Equal(525, result.Gold);
-            Assert.Equal(475, kit.Gold);
+            Assert.Equal(578, result.Gold);
+            Assert.Equal(422, kit.Gold);
             Assert.Equal(10, kit.Troops.Party["legionary"]);
             Assert.Equal(BandFailure.AlreadyFull, kit.Bands.Refill(band.Number).Failure);
         }
@@ -276,13 +276,13 @@ namespace LOA.Tests
 
             kit.AddModifier(StatKeys.BandRefillCost, -0.25f, ModifierKind.Percent, "test:quartermaster");
             var discounted = kit.Bands.QuoteRefill(band);
-            Assert.Equal(394, discounted.Total);
+            Assert.Equal(433, discounted.Total);
             Assert.False(discounted.FloorApplied);
             Assert.Equal("test:quartermaster", Assert.Single(discounted.Modifiers.Modifiers).SourceId);
 
             kit.AddModifier(StatKeys.BandRefillCost, -0.6f, ModifierKind.Percent, "test:blessing");
             var floored = kit.Bands.QuoteRefill(band);
-            Assert.Equal(262, floored.Total);
+            Assert.Equal(289, floored.Total);
             Assert.True(floored.FloorApplied);
         }
 
@@ -319,23 +319,23 @@ namespace LOA.Tests
             kit.Bands.Give(template, "console");
             kit.Bands.Give(BandTestKit.Template("test:archers", "archer", 5), "console");
             kit.Troops.Party["legionary"] = 12; // band 1 full, band 2 has 2 of 10
-            kit.Gold = 1400;
+            kit.Gold = 1533;
 
-            // 3 bands, 25 men at full size: ×1.325, and the 1.25 markup. Band 2's 8 men are 800 × 1.325 × 1.25 = 1325.
+            // 3 bands, 25 men at full size: ×1.325, and the 1.25 markup. Band 2's 8 men are 800 × 1.325 × 1.25 × 1.1 (tier 3 and up) = 1458.
             var cost = kit.Bands.QuoteRefillAll(out var men);
             var results = kit.Bands.RefillAll();
 
-            Assert.Equal(1325, cost);
+            Assert.Equal(1458, cost);
             Assert.Equal(8, men);
             var only = Assert.Single(results);
             Assert.True(only.Ok);
             Assert.Equal(2, only.Band!.Number);
             Assert.Equal(75, kit.Gold);
 
-            // Band 1 needs 828 and band 2 needs 1656, but the archers' 5 men are 200 × 1.325 × 1.25 = 331.
+            // Band 1 needs 911 and band 2 needs 1822, but the archers' 5 men are 200 × 1.325 × 1.25 × 1.1 = 364.
             kit.Troops.Party["legionary"] = 5;
             kit.Troops.Party["archer"] = 0;
-            kit.Gold = 331;
+            kit.Gold = 364;
             var second = kit.Bands.RefillAll();
             Assert.Equal(new[] { BandFailure.NotEnoughGold, BandFailure.NotEnoughGold, BandFailure.None }, second.Select(r => r.Failure).ToArray());
             Assert.Equal(0, kit.Gold);

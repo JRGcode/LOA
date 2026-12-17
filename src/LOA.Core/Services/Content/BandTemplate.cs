@@ -17,8 +17,10 @@ namespace LOA.Services.Content
 
         public const int MaxSize = 50;
 
-        public BandTemplate(string id, string troopId, int size, bool recruitable, IReadOnlyList<string> cultures, string? name, string? setting, string file, int line, bool optional = false, bool bandit = false)
+        public BandTemplate(string id, string troopId, int size, bool recruitable, IReadOnlyList<string> cultures, string? name, string? setting, string file, int line, bool optional = false, bool bandit = false,
+            string? group = null)
         {
+            Group = string.IsNullOrWhiteSpace(group) ? null : group!.Trim();
             Id = id;
             TroopId = troopId;
             Size = size;
@@ -68,6 +70,12 @@ namespace LOA.Services.Content
         public bool Optional { get; }
 
         public bool Bandit { get; }
+
+        /// <summary>
+        /// The band's group, such as "caravan", "militia" or "noble", or null. A company purpose's &lt;OpensBands
+        /// group="..."&gt; opens every band of the group, recruitable or not.
+        /// </summary>
+        public string? Group { get; }
 
         /// <summary>The &lt;AutoBands&gt; rule that made this band from the game's troop list, or null for a written &lt;Band&gt;.</summary>
         public string? AutoRule { get; internal init; }

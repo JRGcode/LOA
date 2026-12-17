@@ -907,7 +907,7 @@ namespace LOA.Systems.NpcAdventurers
             foreach (var entry in _content.Bands.Entries)
             {
                 var band = entry.Value;
-                if (band.Recruitable && _world.Troop(band.TroopId) is TroopInfo troop && CampRecruitment.IsOpenByCulture(band, troop, culture))
+                if (band.Recruitable && _world.Troop(band.TroopId) is TroopInfo troop && CampRecruitment.IsOpenByCulture(band, troop, culture, CampRecruitment.NpcMinTier, CampRecruitment.NpcMaxTier))
                 {
                     yield return (band, troop);
                 }

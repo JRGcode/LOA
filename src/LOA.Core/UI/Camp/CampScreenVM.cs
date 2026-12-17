@@ -2025,7 +2025,8 @@ namespace LOA.UI.Camp
             BonusHeaderText = new TextObject("{=loa_camp_screen_purpose_bonus}Bonus").ToString();
             BonusText = purpose.Upcoming
                 ? new TextObject("{=loa_camp_purpose_upcoming}No bonus yet.").ToString()
-                : string.Join("\n", purpose.Modifiers.Select(m => CampTexts.Effects(new[] { m })));
+                : string.Join("\n", purpose.Modifiers.Select(m => CampTexts.Effects(new[] { m }))
+                    .Concat(purpose.OpensBands.Select(b => CampTexts.OpensBands(b).ToString())));
             FavoursHeaderText = new TextObject("{=loa_camp_screen_purpose_contract_likelihood}Contract likelihood").ToString();
             FavoursText = purpose.Contracts == null
                 ? new TextObject("{=loa_camp_purpose_no_preferred_contracts}No contract preferences.").ToString()

@@ -26,6 +26,9 @@ namespace LOA.Systems.Bands
         NoProvisions,
         AtUnitCap,
         AtBaseSize,
+
+        /// <summary>The band's troops are above the tier the camp can recruit (CampRecruitment.MaxTierNow).</summary>
+        TierLocked,
     }
 
     /// <summary>What a refill is paid with. Design: lost men are refilled "for gold or provisions; the player picks".</summary>
@@ -188,7 +191,8 @@ namespace LOA.Systems.Bands
             }
 
             var perMan = (int)Math.Ceiling(_troops.GetRecruitCost(band.TroopId) * GrowFeeShare);
-            return PriceQuote.Create(perMan, band.FullSize, CompanyFactor, _modifiers.Calculate(StatKeys.BandGrowCost));
+            return PriceQuote.Create(perMan, band.FullSize, CompanyFactor, _modifiers.Calculate(StatKeys.BandGrowCost),
+                tierMarkup: PriceQuote.TierMarkupFor(_troops.GetTroop(band.TroopId)?.Tier ?? 0));
         }
 
         /// <summary>
@@ -329,7 +333,8 @@ namespace LOA.Systems.Bands
                 throw new ArgumentNullException(nameof(band));
             }
 
-            return PriceQuote.Create(_troops.GetRecruitCost(band.TroopId), band.Missing, CompanyFactor, _modifiers.Calculate(StatKeys.BandRefillCost));
+            return PriceQuote.Create(_troops.GetRecruitCost(band.TroopId), band.Missing, CompanyFactor, _modifiers.Calculate(StatKeys.BandRefillCost),
+                tierMarkup: PriceQuote.TierMarkupFor(_troops.GetTroop(band.TroopId)?.Tier ?? 0));
         }
 
         /// <summary>

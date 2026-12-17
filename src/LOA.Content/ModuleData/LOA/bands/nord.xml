@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nord: LOA's starter bands. Recruited from the camp by Nord heroes (the troop's own culture). Tier 6 bands are rewards or unlocks only (recruitable="false").
+<!-- Nord: LOA's starter bands. Recruited from the camp by Nord heroes (the troop's own culture). Tiers 1 to 6 are recruitable; the Barracks tents set the highest tier the camp can train, and tier 6 also needs clan tier 2.
      The Nords and their troops come with the War Sails DLC (NavalDLC naval_characters.xml), so every band here is
      optional="true": without the DLC they are skipped quietly instead of logged as errors.
-     Sizes by tier: T2 11, T3 9, T4 8, T5 6, T6 4, as for the other cultures. The noble line starts at tier 3, as the
+     Sizes by tier: T1 13, T2 11, T3 9, T4 8, T5 6, T6 4, as for the other cultures. The noble line starts at tier 3, as the
      Empire's does. -->
 <Bands>
   <!-- Tier 2 -->
@@ -26,21 +26,21 @@
   <Band id="loa:nord_hirdmann" troop="troop:nord_hirdmann" size="6" optional="true" setting="calradia" />
   <Band id="loa:nord_skjaldbrestir" troop="troop:nord_skjaldbrestir" size="6" optional="true" setting="calradia" />
   <!-- Tier 6 -->
-  <Band id="loa:nord_huscarl" troop="troop:nord_huscarl" size="4" recruitable="false" optional="true" setting="calradia" />
-  <!-- Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing. The rest of the culture's troops: recruits, the noble line, militia and caravan crews. T1 bands are 13 men. -->
+  <Band id="loa:nord_huscarl" troop="troop:nord_huscarl" size="4" optional="true" setting="calradia" />
+  <!-- Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing. The rest of the culture's troops: the noble line (group="noble"), militia (group="militia") and caravan crews (group="caravan"). A company purpose's <OpensBands> can open a group. -->
   <!-- Tier 1 -->
-  <Band id="loa:nord_youngling" troop="troop:nord_youngling" size="13" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:nord_youngling" troop="troop:nord_youngling" size="13" optional="true" setting="calradia" />
   <!-- Tier 2 -->
-  <Band id="loa:nord_ungmann" troop="troop:nord_ungmann" size="11" recruitable="false" optional="true" setting="calradia" />
-  <Band id="loa:nord_militia_archer" troop="troop:nord_militia_archer" size="11" recruitable="false" optional="true" setting="calradia" />
-  <Band id="loa:nord_militia_spearman" troop="troop:nord_militia_spearman" size="11" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:nord_ungmann" troop="troop:nord_ungmann" size="11" group="noble" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:nord_militia_archer" troop="troop:nord_militia_archer" size="11" group="militia" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:nord_militia_spearman" troop="troop:nord_militia_spearman" size="11" group="militia" recruitable="false" optional="true" setting="calradia" />
   <!-- Tier 3 -->
-  <Band id="loa:nord_militia_veteran_archer" troop="troop:nord_militia_veteran_archer" size="9" recruitable="false" optional="true" setting="calradia" />
-  <Band id="loa:nord_militia_veteran_spearman" troop="troop:nord_militia_veteran_spearman" size="9" recruitable="false" optional="true" setting="calradia" />
-  <Band id="loa:armed_trader_nord" troop="troop:armed_trader_nord" size="9" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:nord_militia_veteran_archer" troop="troop:nord_militia_veteran_archer" size="9" group="militia" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:nord_militia_veteran_spearman" troop="troop:nord_militia_veteran_spearman" size="9" group="militia" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:armed_trader_nord" troop="troop:armed_trader_nord" size="9" group="caravan" recruitable="false" optional="true" setting="calradia" />
   <!-- Tier 4 -->
-  <Band id="loa:caravan_guard_nord" troop="troop:caravan_guard_nord" size="8" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:caravan_guard_nord" troop="troop:caravan_guard_nord" size="8" group="caravan" recruitable="false" optional="true" setting="calradia" />
   <!-- Tier 5 -->
-  <Band id="loa:caravan_master_nord" troop="troop:caravan_master_nord" size="6" recruitable="false" optional="true" setting="calradia" />
-  <Band id="loa:veteran_caravan_guard_nord" troop="troop:veteran_caravan_guard_nord" size="6" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:caravan_master_nord" troop="troop:caravan_master_nord" size="6" group="caravan" recruitable="false" optional="true" setting="calradia" />
+  <Band id="loa:veteran_caravan_guard_nord" troop="troop:veteran_caravan_guard_nord" size="6" group="caravan" recruitable="false" optional="true" setting="calradia" />
 </Bands>

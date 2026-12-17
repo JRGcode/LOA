@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Band unlock decisions. Each stays hidden until its condition is met, can be taken once, and opens bands to camp
+  recruitment. The Barracks tents still set the highest tier the camp can recruit; tier 6 also needs clan tier 2.
+  Regional: after 10 contracts for lords of a culture other than your own, recruit all of that culture's bands.
+  Minor factions: from relation 90 with a minor clan's leader, recruit that clan's three bands. -->
+<Decisions>
+  <Decision id="loa:recruit_aserai_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_aserai_bands" icon="LOA/LoaArt/decision/shared/culture_aserai" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_aserai_bands_title}Recruit among the Aserai"
+            text="{=loa_recruit_aserai_bands_text}The emirs you have served speak well of your company in the markets of the Nahasa. Their tribesmen and mamluke sons would ride with a captain the emirs trust.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="lord_contracts_at_least" culture="aserai" value="10" />
+      <Not><Condition type="culture_is" value="aserai" /></Not>
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="2000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-2000" />
+      <Effect type="unlock_culture_bands" culture="aserai" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_battania_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_battania_bands" icon="LOA/LoaArt/decision/shared/culture_battania" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_battania_bands_title}Recruit among the Battanians"
+            text="{=loa_recruit_battania_bands_text}The clan chiefs you have fought for remember you by name. Their highland warriors will follow a captain the chiefs have trusted with their quarrels.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="lord_contracts_at_least" culture="battania" value="10" />
+      <Not><Condition type="culture_is" value="battania" /></Not>
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="2000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-2000" />
+      <Effect type="unlock_culture_bands" culture="battania" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_empire_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_empire_bands" icon="LOA/LoaArt/decision/shared/culture_empire" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_empire_bands_title}Recruit among the Empire"
+            text="{=loa_recruit_empire_bands_text}The senators and generals you have served have spread your name through the garrisons. Trained imperial soldiers are willing to take your pay.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="lord_contracts_at_least" culture="empire" value="10" />
+      <Not><Condition type="culture_is" value="empire" /></Not>
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="2000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-2000" />
+      <Effect type="unlock_culture_bands" culture="empire" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_khuzait_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_khuzait_bands" icon="LOA/LoaArt/decision/shared/culture_khuzait" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_khuzait_bands_title}Recruit among the Khuzaits"
+            text="{=loa_recruit_khuzait_bands_text}The noyans you have served send word across the steppe that your company keeps its bargains. Their riders will join a captain the khans’ men trust.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="lord_contracts_at_least" culture="khuzait" value="10" />
+      <Not><Condition type="culture_is" value="khuzait" /></Not>
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="2000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-2000" />
+      <Effect type="unlock_culture_bands" culture="khuzait" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_nord_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_nord_bands" icon="LOA/LoaArt/decision/shared/culture_nord" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_nord_bands_title}Recruit among the Nords"
+            text="{=loa_recruit_nord_bands_text}The jarls you have served talk of your company at their feasts. Their warriors will sign on with a captain who has earned the jarls’ silver.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="lord_contracts_at_least" culture="nord" value="10" />
+      <Not><Condition type="culture_is" value="nord" /></Not>
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="2000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-2000" />
+      <Effect type="unlock_culture_bands" culture="nord" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_sturgia_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_sturgia_bands" icon="LOA/LoaArt/decision/shared/culture_sturgia" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_sturgia_bands_title}Recruit among the Sturgians"
+            text="{=loa_recruit_sturgia_bands_text}The boyars you have served speak for your company in the northern halls. Their spearmen and axemen will march for a captain the boyars trust.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="lord_contracts_at_least" culture="sturgia" value="10" />
+      <Not><Condition type="culture_is" value="sturgia" /></Not>
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="2000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-2000" />
+      <Effect type="unlock_culture_bands" culture="sturgia" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_vlandia_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_vlandia_bands" icon="LOA/LoaArt/decision/shared/culture_vlandia" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_vlandia_bands_title}Recruit among the Vlandians"
+            text="{=loa_recruit_vlandia_bands_text}The barons you have served have put your name about the tourneys and the muster fields. Vlandian soldiers will take the pay of a captain the barons trust.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="lord_contracts_at_least" culture="vlandia" value="10" />
+      <Not><Condition type="culture_is" value="vlandia" /></Not>
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="2000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-2000" />
+      <Effect type="unlock_culture_bands" culture="vlandia" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_ghilman_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_ghilman_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_ghilman_bands_title}Recruit from the Ghilman"
+            text="{=loa_recruit_ghilman_bands_text}The leader of the Ghilman counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:ghilman" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:ghilman_tier_1" />
+      <Effect type="unlock_band" band="loa:ghilman_tier_2" />
+      <Effect type="unlock_band" band="loa:ghilman_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_legion_of_the_betrayed_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_legion_of_the_betrayed_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_legion_of_the_betrayed_bands_title}Recruit from the Legion of the Betrayed"
+            text="{=loa_recruit_legion_of_the_betrayed_bands_text}The leader of the Legion of the Betrayed counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:legion_of_the_betrayed" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:legion_of_the_betrayed_tier_1" />
+      <Effect type="unlock_band" band="loa:legion_of_the_betrayed_tier_2" />
+      <Effect type="unlock_band" band="loa:legion_of_the_betrayed_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_skolderbrotva_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_skolderbrotva_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_skolderbrotva_bands_title}Recruit from the Skolderbroda"
+            text="{=loa_recruit_skolderbrotva_bands_text}The leader of the Skolderbroda counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:skolderbrotva" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:skolderbrotva_tier_1" />
+      <Effect type="unlock_band" band="loa:skolderbrotva_tier_2" />
+      <Effect type="unlock_band" band="loa:skolderbrotva_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_company_of_the_boar_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_company_of_the_boar_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_company_of_the_boar_bands_title}Recruit from the Company of the Golden Boar"
+            text="{=loa_recruit_company_of_the_boar_bands_text}The leader of the Company of the Golden Boar counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:company_of_the_boar" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:company_of_the_boar_tier_1" />
+      <Effect type="unlock_band" band="loa:company_of_the_boar_tier_2" />
+      <Effect type="unlock_band" band="loa:company_of_the_boar_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_beni_zilal_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_beni_zilal_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_beni_zilal_bands_title}Recruit from the Beni Zilal"
+            text="{=loa_recruit_beni_zilal_bands_text}The leader of the Beni Zilal counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:beni_zilal" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:beni_zilal_tier_1" />
+      <Effect type="unlock_band" band="loa:beni_zilal_tier_2" />
+      <Effect type="unlock_band" band="loa:beni_zilal_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_wolfskins_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_wolfskins_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_wolfskins_bands_title}Recruit from the Wolfskins"
+            text="{=loa_recruit_wolfskins_bands_text}The leader of the Wolfskins counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:wolfskins" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:wolfskins_tier_1" />
+      <Effect type="unlock_band" band="loa:wolfskins_tier_2" />
+      <Effect type="unlock_band" band="loa:wolfskins_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_brotherhood_of_woods_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_brotherhood_of_woods_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_brotherhood_of_woods_bands_title}Recruit from the Brotherhood of the Woods"
+            text="{=loa_recruit_brotherhood_of_woods_bands_text}The leader of the Brotherhood of the Woods counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:brotherhood_of_woods" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:brotherhood_of_woods_tier_1" />
+      <Effect type="unlock_band" band="loa:brotherhood_of_woods_tier_2" />
+      <Effect type="unlock_band" band="loa:brotherhood_of_woods_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_hidden_hand_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_hidden_hand_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_hidden_hand_bands_title}Recruit from the Hidden Hand"
+            text="{=loa_recruit_hidden_hand_bands_text}The leader of the Hidden Hand counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:hidden_hand" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:hidden_hand_tier_1" />
+      <Effect type="unlock_band" band="loa:hidden_hand_tier_2" />
+      <Effect type="unlock_band" band="loa:hidden_hand_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_lakepike_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_lakepike_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_lakepike_bands_title}Recruit from the Lake Rats"
+            text="{=loa_recruit_lakepike_bands_text}The leader of the Lake Rats counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:lakepike" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:lakepike_tier_1" />
+      <Effect type="unlock_band" band="loa:lakepike_tier_2" />
+      <Effect type="unlock_band" band="loa:lakepike_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_embers_of_flame_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_embers_of_flame_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_embers_of_flame_bands_title}Recruit from the Embers of the Flame"
+            text="{=loa_recruit_embers_of_flame_bands_text}The leader of the Embers of the Flame counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:embers_of_flame" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:embers_of_flame_tier_1" />
+      <Effect type="unlock_band" band="loa:embers_of_flame_tier_2" />
+      <Effect type="unlock_band" band="loa:embers_of_flame_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_jawwal_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_jawwal_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_jawwal_bands_title}Recruit from the Jawwal"
+            text="{=loa_recruit_jawwal_bands_text}The leader of the Jawwal counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:jawwal" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:jawwal_tier_1" />
+      <Effect type="unlock_band" band="loa:jawwal_tier_2" />
+      <Effect type="unlock_band" band="loa:jawwal_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_karakhuzaits_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_karakhuzaits_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_karakhuzaits_bands_title}Recruit from the Karakhergit"
+            text="{=loa_recruit_karakhuzaits_bands_text}The leader of the Karakhergit counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:karakhuzaits" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:karakhuzaits_tier_1" />
+      <Effect type="unlock_band" band="loa:karakhuzaits_tier_2" />
+      <Effect type="unlock_band" band="loa:karakhuzaits_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_forest_people_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_forest_people_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_forest_people_bands_title}Recruit from the Forest People"
+            text="{=loa_recruit_forest_people_bands_text}The leader of the Forest People counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:forest_people" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:forest_people_tier_1" />
+      <Effect type="unlock_band" band="loa:forest_people_tier_2" />
+      <Effect type="unlock_band" band="loa:forest_people_tier_3" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:recruit_eleftheroi_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_eleftheroi_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
+            category="{=loa_decision_cat_company}Company"
+            title="{=loa_recruit_eleftheroi_bands_title}Recruit from the Eleftheroi"
+            text="{=loa_recruit_eleftheroi_bands_text}The leader of the Eleftheroi counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="clan_relation_at_least" clan="clan:eleftheroi" value="90" />
+    </ShowIf>
+    <ValidIf>
+      <Condition type="gold_at_least" value="3000" />
+    </ValidIf>
+    <Effects>
+      <Effect type="add_gold" value="-3000" />
+      <Effect type="unlock_band" band="loa:eleftheroi_tier_1" />
+      <Effect type="unlock_band" band="loa:eleftheroi_tier_2" />
+      <Effect type="unlock_band" band="loa:eleftheroi_tier_3" />
+    </Effects>
+  </Decision>
+
+</Decisions>

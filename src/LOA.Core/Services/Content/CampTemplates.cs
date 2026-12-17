@@ -142,6 +142,23 @@ namespace LOA.Services.Content
     }
 
     /// <summary>
+    /// A band group a company purpose opens to camp recruitment (&lt;OpensBands group="caravan" culture="any|own"/&gt;).
+    /// With culture="own", only the group's bands of the hero's own culture.
+    /// </summary>
+    public sealed class PurposeBands
+    {
+        public PurposeBands(string group, bool ownCulture)
+        {
+            Group = group ?? throw new ArgumentNullException(nameof(group));
+            OwnCulture = ownCulture;
+        }
+
+        public string Group { get; }
+
+        public bool OwnCulture { get; }
+    }
+
+    /// <summary>
     /// A company purpose: one standing bonus, and the contracts it favours. A purpose whose bonuses need a
     /// later system (contracts) is marked upcoming and grants nothing yet.
     /// Design: "Bands, camp and purpose", Company purpose.
@@ -150,9 +167,10 @@ namespace LOA.Services.Content
     {
         public CampPurposeTemplate(string id, string? name, string? description, string? contracts, bool upcoming, int order,
             IReadOnlyList<CampModifier> modifiers, string? setting, string file, int line, string? art = null,
-            IReadOnlyList<string>? firstWords = null, IReadOnlyList<string>? secondWords = null)
+            IReadOnlyList<string>? firstWords = null, IReadOnlyList<string>? secondWords = null, IReadOnlyList<PurposeBands>? opensBands = null)
         {
             Id = id;
+            OpensBands = opensBands ?? Array.Empty<PurposeBands>();
             Art = art;
             FirstWords = firstWords ?? Array.Empty<string>();
             SecondWords = secondWords ?? Array.Empty<string>();
@@ -168,6 +186,9 @@ namespace LOA.Services.Content
         }
 
         public string Id { get; }
+
+        /// <summary>The band groups this purpose opens to camp recruitment while it is the company's purpose.</summary>
+        public IReadOnlyList<PurposeBands> OpensBands { get; }
 
         public string? Name { get; }
 

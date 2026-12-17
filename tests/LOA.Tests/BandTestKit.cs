@@ -95,7 +95,25 @@ namespace LOA.Tests
 
         public ProvisionService Provisions => new ProvisionService(Store, Troops, Modifiers);
 
-        public CampRecruitment Recruitment => new CampRecruitment(Bands, Troops, World, Modifiers, Unlocks, Content.Bands);
+        public CampRecruitment Recruitment => new CampRecruitment(Bands, Troops, World, Modifiers, Unlocks, Content.Bands, access: Access);
+
+        /// <summary>The clan tier, purposes and local culture the recruitment sees.</summary>
+        public RecruitmentAccess Access { get; } = new RecruitmentAccess();
+
+        /// <summary>The player's clan tier (0 until a test sets it).</summary>
+        public int ClanTier
+        {
+            get => Access.ClanTier?.Invoke() ?? 0;
+            set => Access.ClanTier = () => value;
+        }
+
+        /// <summary>A full Barracks and clan tier 2, so every tier from 1 to 6 can be recruited.</summary>
+        public BandTestKit OpenAllTiers()
+        {
+            AddModifier(StatKeys.BandMaxTier, CampRecruitment.MaxTier - CampRecruitment.BaseMaxTier, source: "test:barracks");
+            ClanTier = CampRecruitment.TopTierClanTier;
+            return this;
+        }
 
         /// <summary>The player hero's culture id.</summary>
         public string? Culture

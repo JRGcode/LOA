@@ -874,9 +874,8 @@ namespace LOA.Systems.Events
                 return null;
             }
 
-            var offers = context.Recruitment().Choices()
-                .Where(c => c.Failure == LOA.Systems.Bands.BandFailure.None || c.Failure == LOA.Systems.Bands.BandFailure.NotEnoughGold)
-                .ToList();
+            // A road or battle offer: a band of the culture of the land the company is in, up to its tier ladder.
+            var offers = context.Recruitment().Offers();
             return offers.Count == 0 ? null : offers[_random.Next(offers.Count)].Template.Id;
         }
 

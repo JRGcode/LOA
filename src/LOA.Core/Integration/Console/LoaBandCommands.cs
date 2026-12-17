@@ -278,7 +278,8 @@ namespace LOA.Integration.Console
                 case BandFailure.OverCapacity: return "the party is at band capacity";
                 case BandFailure.UnknownBand: return "no band with that id is loaded";
                 case BandFailure.AtUnitCap: return "the band is at the unit cap";
-                case BandFailure.NotRecruitable: return "not open to this hero (another culture, tier 6 or reward-only) and not unlocked";
+                case BandFailure.NotRecruitable: return "not open to this hero (another culture or reward-only) and not unlocked";
+                case BandFailure.TierLocked: return "above the tier the Barracks tents allow (tier 6 also needs clan tier 2)";
                 default: return failure.ToString();
             }
         }

@@ -101,23 +101,28 @@
 
   <Upgrade id="loa:barracks_tents" order="20" art="LOA/LoaArt/camp/barracks_tents"
            name="{=loa_camp_barracks_tents_name}Barracks tents"
-           description="{=loa_camp_barracks_tents_text}Sturdier tents improve every troop’s health. At levels four and five, the barracks also support more bands and let them grow larger.">
+           description="{=loa_camp_barracks_tents_text}Sturdier tents improve every troop’s health, and drill grounds let the company train better troops: tier 3 at level one, tier 4 at level two, tiers 5 and 6 at level three (tier 6 also needs clan tier 2). At levels four and five, the barracks also support more bands and let them grow larger.">
     <Tier gold="1500" days="4">
       <Modifier stat="troop_hit_points" value="0.05" kind="percent" />
+      <Modifier stat="band_max_tier" value="1" kind="flat" />
     </Tier>
     <Tier gold="4000" days="6">
       <Modifier stat="troop_hit_points" value="0.10" kind="percent" />
+      <Modifier stat="band_max_tier" value="2" kind="flat" />
     </Tier>
     <Tier gold="8000" days="8">
       <Modifier stat="troop_hit_points" value="0.15" kind="percent" />
+      <Modifier stat="band_max_tier" value="4" kind="flat" />
     </Tier>
     <Tier gold="14400" days="10">
       <Modifier stat="troop_hit_points" value="0.20" kind="percent" />
+      <Modifier stat="band_max_tier" value="4" kind="flat" />
       <Modifier stat="roster_capacity" value="1" kind="flat" />
       <Modifier stat="band_unit_cap" value="1" kind="flat" />
     </Tier>
     <Tier gold="25600" days="12">
       <Modifier stat="troop_hit_points" value="0.25" kind="percent" />
+      <Modifier stat="band_max_tier" value="4" kind="flat" />
       <Modifier stat="roster_capacity" value="2" kind="flat" />
       <Modifier stat="band_unit_cap" value="2" kind="flat" />
     </Tier>
@@ -354,6 +359,7 @@
            contracts="{=loa_purpose_mercenary_contracts}Road and village defense, battles for hire, and garrison work">
     <Modifier stat="band_recruit_cost" value="-0.15" />
     <Modifier stat="band_refill_cost" value="-0.15" />
+    <OpensBands group="mercenary" />
     <NameWord part="first" text="{=loa_camp_name_mercenary_first_iron}Iron" />
     <NameWord part="first" text="{=loa_camp_name_mercenary_first_golden}Golden" />
     <NameWord part="first" text="{=loa_camp_name_mercenary_first_hired}Hired" />
@@ -372,6 +378,7 @@
            contracts="{=loa_purpose_explorer_contracts}Surveys, bounty hunts, and caravan and courier work">
     <Modifier stat="party_speed" value="0.05" />
     <Modifier stat="provisions_use" value="-0.10" />
+    <OpensBands group="caravan" />
     <NameWord part="first" text="{=loa_camp_name_explorer_first_far}Far" />
     <NameWord part="first" text="{=loa_camp_name_explorer_first_wandering}Wandering" />
     <NameWord part="first" text="{=loa_camp_name_explorer_first_pathfinder}Pathfinder" />
@@ -389,6 +396,7 @@
            description="{=loa_purpose_freebooter_text}The company fights for what it can carry off the field."
            contracts="{=loa_purpose_freebooter_contracts}Smuggling, gang disputes, and market work">
     <Modifier stat="battle_loot" value="0.20" />
+    <OpensBands group="sea" />
     <NameWord part="first" text="{=loa_camp_name_freebooter_first_free}Free" />
     <NameWord part="first" text="{=loa_camp_name_freebooter_first_black_sail}Black-Sail" />
     <NameWord part="first" text="{=loa_camp_name_freebooter_first_sea_wolf}Sea-Wolf" />
@@ -409,6 +417,7 @@
            contracts="{=loa_purpose_scholar_contracts}Surveys, missives, and engineering and medical inquiries">
     <Modifier stat="hero_skill_xp" value="0.10" />
     <Modifier stat="party_healing" value="0.15" />
+    <OpensBands group="militia" />
     <NameWord part="first" text="{=loa_camp_name_scholar_first_learned}Learned" />
     <NameWord part="first" text="{=loa_camp_name_scholar_first_lantern}Lantern" />
     <NameWord part="first" text="{=loa_camp_name_scholar_first_silver}Silver" />
@@ -427,6 +436,7 @@
            contracts="{=loa_purpose_legitimist_contracts}Mediation, supplies, escorts, and service to lords">
     <Modifier stat="prestige_gain" value="0.10" />
     <Modifier stat="contract_gold_missive" value="0.20" />
+    <OpensBands group="noble" culture="own" />
     <NameWord part="first" text="{=loa_camp_name_legitimist_first_royal}Royal" />
     <NameWord part="first" text="{=loa_camp_name_legitimist_first_crowns}Crown's" />
     <NameWord part="first" text="{=loa_camp_name_legitimist_first_loyal}Loyal" />
@@ -445,6 +455,7 @@
            contracts="{=loa_purpose_brigand_contracts}Smuggling, gang disputes, bounty hunts, and raids">
     <Modifier stat="contract_gold_deliver" value="0.20" />
     <Modifier stat="ransom_value" value="0.15" />
+    <OpensBands group="forest" />
     <NameWord part="first" text="{=loa_camp_name_brigand_first_grey}Grey" />
     <NameWord part="first" text="{=loa_camp_name_brigand_first_masked}Masked" />
     <NameWord part="first" text="{=loa_camp_name_brigand_first_hollow}Hollow" />

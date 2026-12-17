@@ -11,6 +11,25 @@ namespace LOA.Systems.Camp
     /// <summary>Player-facing camp text. Every string has a loa_ text id.</summary>
     internal static class CampTexts
     {
+        /// <summary>A purpose's &lt;OpensBands&gt; line on its card: which bands it opens to camp recruitment.</summary>
+        public static TextObject OpensBands(PurposeBands bands)
+        {
+            var group = bands.Group switch
+            {
+                "mercenary" => new TextObject("{=loa_band_group_mercenary}mercenary bands"),
+                "caravan" => new TextObject("{=loa_band_group_caravan}caravan guard bands of every people"),
+                "sea" => new TextObject("{=loa_band_group_sea}sea crews and pirates (War Sails)"),
+                "forest" => new TextObject("{=loa_band_group_forest}forest bandit bands"),
+                "noble" => new TextObject("{=loa_band_group_noble}noble bands"),
+                "militia" => new TextObject("{=loa_band_group_militia}militia bands of every people"),
+                _ => new TextObject("{=loa_band_group_other}{GROUP} bands").SetTextVariable("GROUP", bands.Group),
+            };
+            return (bands.OwnCulture
+                    ? new TextObject("{=loa_camp_purpose_opens_bands_own}Opens your own people's {GROUP} to recruitment, up to your highest troop tier.")
+                    : new TextObject("{=loa_camp_purpose_opens_bands}Opens {GROUP} to recruitment, up to your highest troop tier."))
+                .SetTextVariable("GROUP", group);
+        }
+
         private static readonly Dictionary<string, string> StatNames = new Dictionary<string, string>
         {
             [ArtifactWeapons.Stat("sword", "damage")] = "{=loa_stat_artifact_sword_damage}Sword damage",
@@ -64,6 +83,7 @@ namespace LOA.Systems.Camp
             [StatKeys.PartySpeed] = "{=loa_stat_party_speed}Map speed",
             [StatKeys.RosterCapacity] = "{=loa_stat_roster_capacity}Bands in your company",
             [StatKeys.BandUnitCap] = "{=loa_stat_band_unit_cap}Band unit cap",
+            [StatKeys.BandMaxTier] = "{=loa_stat_band_max_tier}Higher troop tiers",
             [StatKeys.BandGrowCost] = "{=loa_stat_band_grow_cost}Band growth fees",
             [StatKeys.BandRecruitCost] = "{=loa_stat_band_recruit_cost}Band recruit prices",
             [StatKeys.BandRefillCost] = "{=loa_stat_band_refill_cost}Band refill prices",

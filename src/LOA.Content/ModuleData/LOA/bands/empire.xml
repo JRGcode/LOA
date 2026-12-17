@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Empire: LOA's starter bands. Recruited from the camp by Empire heroes (the troop's own culture). Tier 6 bands are rewards or unlocks only (recruitable="false").
-     Sizes by tier: T2 11, T3 9, T4 8, T5 6, T6 4 (about a quarter below the first sizes, since LOA has no levies to stand beside them). -->
+<!-- Empire: LOA's starter bands. Recruited from the camp by Empire heroes (the troop's own culture). Tiers 1 to 6 are recruitable; the Barracks tents set the highest tier the camp can train, and tier 6 also needs clan tier 2.
+     Sizes by tier: T1 13, T2 11, T3 9, T4 8, T5 6, T6 4 (about a quarter below the first sizes, since LOA has no levies to stand beside them). -->
 <Bands>
   <!-- Tier 2 -->
   <Band id="loa:imperial_infantryman" troop="troop:imperial_infantryman" size="11" setting="calradia" />
@@ -23,21 +23,21 @@
   <Band id="loa:bucellarii" troop="troop:bucellarii" size="6" setting="calradia" />
   <Band id="loa:imperial_elite_menavliaton" troop="troop:imperial_elite_menavliaton" size="6" setting="calradia" />
   <!-- Tier 6 -->
-  <Band id="loa:imperial_elite_cataphract" troop="troop:imperial_elite_cataphract" size="4" recruitable="false" setting="calradia" />
-  <!-- Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing. The rest of the culture's troops: recruits, the noble line, militia and caravan crews. T1 bands are 13 men. -->
+  <Band id="loa:imperial_elite_cataphract" troop="troop:imperial_elite_cataphract" size="4" setting="calradia" />
+  <!-- Locked: no hero can recruit these from the camp until a decision, chain or reward unlocks them (recruitable="false"). loa.give_band adds them for testing. The rest of the culture's troops: the noble line (group="noble"), militia (group="militia") and caravan crews (group="caravan"). A company purpose's <OpensBands> can open a group. -->
   <!-- Tier 1 -->
-  <Band id="loa:imperial_recruit" troop="troop:imperial_recruit" size="13" recruitable="false" setting="calradia" />
+  <Band id="loa:imperial_recruit" troop="troop:imperial_recruit" size="13" setting="calradia" />
   <!-- Tier 2 -->
-  <Band id="loa:imperial_vigla_recruit" troop="troop:imperial_vigla_recruit" size="11" recruitable="false" setting="calradia" />
-  <Band id="loa:imperial_militia_archer" troop="troop:imperial_militia_archer" size="11" recruitable="false" setting="calradia" />
-  <Band id="loa:imperial_militia_spearman" troop="troop:imperial_militia_spearman" size="11" recruitable="false" setting="calradia" />
+  <Band id="loa:imperial_vigla_recruit" troop="troop:imperial_vigla_recruit" size="11" group="noble" recruitable="false" setting="calradia" />
+  <Band id="loa:imperial_militia_archer" troop="troop:imperial_militia_archer" size="11" group="militia" recruitable="false" setting="calradia" />
+  <Band id="loa:imperial_militia_spearman" troop="troop:imperial_militia_spearman" size="11" group="militia" recruitable="false" setting="calradia" />
   <!-- Tier 3 -->
-  <Band id="loa:armed_trader_empire" troop="troop:armed_trader_empire" size="9" recruitable="false" setting="calradia" />
-  <Band id="loa:imperial_militia_veteran_archer" troop="troop:imperial_militia_veteran_archer" size="9" recruitable="false" setting="calradia" />
-  <Band id="loa:imperial_militia_veteran_spearman" troop="troop:imperial_militia_veteran_spearman" size="9" recruitable="false" setting="calradia" />
+  <Band id="loa:armed_trader_empire" troop="troop:armed_trader_empire" size="9" group="caravan" recruitable="false" setting="calradia" />
+  <Band id="loa:imperial_militia_veteran_archer" troop="troop:imperial_militia_veteran_archer" size="9" group="militia" recruitable="false" setting="calradia" />
+  <Band id="loa:imperial_militia_veteran_spearman" troop="troop:imperial_militia_veteran_spearman" size="9" group="militia" recruitable="false" setting="calradia" />
   <!-- Tier 4 -->
-  <Band id="loa:caravan_guard_empire" troop="troop:caravan_guard_empire" size="8" recruitable="false" setting="calradia" />
+  <Band id="loa:caravan_guard_empire" troop="troop:caravan_guard_empire" size="8" group="caravan" recruitable="false" setting="calradia" />
   <!-- Tier 5 -->
-  <Band id="loa:caravan_master_empire" troop="troop:caravan_master_empire" size="6" recruitable="false" setting="calradia" />
-  <Band id="loa:veteran_caravan_guard_empire" troop="troop:veteran_caravan_guard_empire" size="6" recruitable="false" setting="calradia" />
+  <Band id="loa:caravan_master_empire" troop="troop:caravan_master_empire" size="6" group="caravan" recruitable="false" setting="calradia" />
+  <Band id="loa:veteran_caravan_guard_empire" troop="troop:veteran_caravan_guard_empire" size="6" group="caravan" recruitable="false" setting="calradia" />
 </Bands>

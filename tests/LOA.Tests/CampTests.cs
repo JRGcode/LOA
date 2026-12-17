@@ -778,6 +778,9 @@ namespace LOA.Tests
             Assert.All(set.CampPurposes.Entries, e => Assert.All(e.Value.FirstWords.Concat(e.Value.SecondWords),
                 w => Assert.StartsWith("{=loa_camp_name_", w, StringComparison.Ordinal)));
             Assert.Contains(set.CampPurposes.Find("loa:legitimist")!.FirstWords, w => w.EndsWith("}Royal", StringComparison.Ordinal));
+            Assert.All(set.CampPurposes.Entries, e => Assert.Single(e.Value.OpensBands));
+            Assert.True(set.CampPurposes.Find("loa:legitimist")!.OpensBands[0].OwnCulture);
+            Assert.Equal("sea", set.CampPurposes.Find("loa:freebooter")!.OpensBands[0].Group);
             Assert.All(set.CampUpgrades.Entries, e => Assert.All(e.Value.Tiers, t => Assert.NotEmpty(t.Modifiers)));
 
             var attachments = set.CampUpgrades.Entries.SelectMany(e => e.Value.Attachments).ToList();

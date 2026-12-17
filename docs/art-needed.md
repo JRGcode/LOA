@@ -605,3 +605,29 @@ New events use a shared scene painting until their own is drawn.
 | 283 | A Letter Over the Rooftops (`loa:night_rooftop_letter`) | `LoaArt/event/night_rooftop_letter.png` | 760 × 760 | `town_night` | As the event text |
 | 284 | Two Sets of Books (`loa:house_ledger_scene`) | `LoaArt/event/house_ledger_scene.png` | 760 × 760 | `town_night` | As the event text |
 | 285 | The Man Who Owes (`loa:house_debtor_scene`) | `LoaArt/event/house_debtor_scene.png` | 760 × 760 | `town_night` | As the event text |
+
+## Batch 9: band variety
+
+| # | Piece | File | Size | Shown until then | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 286 | Recruit among the Aserai (`loa:recruit_aserai_bands`) | `LoaArt/decision/recruit_aserai_bands.png` | 128 × 128 | `decision/default` | Warriors of that people mustering before the company's banner, a captain counting coin with their elder |
+| 287 | Recruit among the Battanians (`loa:recruit_battania_bands`) | `LoaArt/decision/recruit_battania_bands.png` | 128 × 128 | `decision/default` | Warriors of that people mustering before the company's banner, a captain counting coin with their elder |
+| 288 | Recruit among the Empire (`loa:recruit_empire_bands`) | `LoaArt/decision/recruit_empire_bands.png` | 128 × 128 | `decision/default` | Warriors of that people mustering before the company's banner, a captain counting coin with their elder |
+| 289 | Recruit among the Khuzaits (`loa:recruit_khuzait_bands`) | `LoaArt/decision/recruit_khuzait_bands.png` | 128 × 128 | `decision/default` | Warriors of that people mustering before the company's banner, a captain counting coin with their elder |
+| 290 | Recruit among the Nords (`loa:recruit_nord_bands`) | `LoaArt/decision/recruit_nord_bands.png` | 128 × 128 | `decision/default` | Warriors of that people mustering before the company's banner, a captain counting coin with their elder |
+| 291 | Recruit among the Sturgians (`loa:recruit_sturgia_bands`) | `LoaArt/decision/recruit_sturgia_bands.png` | 128 × 128 | `decision/default` | Warriors of that people mustering before the company's banner, a captain counting coin with their elder |
+| 292 | Recruit among the Vlandians (`loa:recruit_vlandia_bands`) | `LoaArt/decision/recruit_vlandia_bands.png` | 128 × 128 | `decision/default` | Warriors of that people mustering before the company's banner, a captain counting coin with their elder |
+| 293 | Recruit from the Ghilman (`loa:recruit_ghilman_bands`) | `LoaArt/decision/recruit_ghilman_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 294 | Recruit from the Legion of the Betrayed (`loa:recruit_legion_of_the_betrayed_bands`) | `LoaArt/decision/recruit_legion_of_the_betrayed_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 295 | Recruit from the Skolderbroda (`loa:recruit_skolderbrotva_bands`) | `LoaArt/decision/recruit_skolderbrotva_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 296 | Recruit from the Company of the Golden Boar (`loa:recruit_company_of_the_boar_bands`) | `LoaArt/decision/recruit_company_of_the_boar_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 297 | Recruit from the Beni Zilal (`loa:recruit_beni_zilal_bands`) | `LoaArt/decision/recruit_beni_zilal_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 298 | Recruit from the Wolfskins (`loa:recruit_wolfskins_bands`) | `LoaArt/decision/recruit_wolfskins_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 299 | Recruit from the Brotherhood of the Woods (`loa:recruit_brotherhood_of_woods_bands`) | `LoaArt/decision/recruit_brotherhood_of_woods_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 300 | Recruit from the Hidden Hand (`loa:recruit_hidden_hand_bands`) | `LoaArt/decision/recruit_hidden_hand_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 301 | Recruit from the Lake Rats (`loa:recruit_lakepike_bands`) | `LoaArt/decision/recruit_lakepike_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 302 | Recruit from the Embers of the Flame (`loa:recruit_embers_of_flame_bands`) | `LoaArt/decision/recruit_embers_of_flame_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 303 | Recruit from the Jawwal (`loa:recruit_jawwal_bands`) | `LoaArt/decision/recruit_jawwal_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 304 | Recruit from the Karakhergit (`loa:recruit_karakhuzaits_bands`) | `LoaArt/decision/recruit_karakhuzaits_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 305 | Recruit from the Forest People (`loa:recruit_forest_people_bands`) | `LoaArt/decision/recruit_forest_people_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |
+| 306 | Recruit from the Eleftheroi (`loa:recruit_eleftheroi_bands`) | `LoaArt/decision/recruit_eleftheroi_bands.png` | 128 × 128 | `decision/default` | The faction's fighters in their own colours, taking service under the company's banner |

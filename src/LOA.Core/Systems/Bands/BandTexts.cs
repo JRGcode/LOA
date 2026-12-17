@@ -74,6 +74,8 @@ namespace LOA.Systems.Bands
                     return new TextObject("{=loa_band_fail_unit_cap}This band is at your unit cap. Camp upgrades such as the Barracks tents raise it.");
                 case BandFailure.AtBaseSize:
                     return new TextObject("{=loa_band_fail_base_size}This band is at its smallest size.");
+                case BandFailure.TierLocked:
+                    return new TextObject("{=loa_band_fail_tier}Your company can't train troops this good yet. Upgrade the Barracks tents to recruit higher tiers.");
                 case BandFailure.NotRecruitable:
                     return new TextObject("{=loa_band_fail_not_recruitable}You can't recruit this band. Only your own people's bands, and bands won to your banner, march with you.");
                 default:
@@ -85,22 +87,45 @@ namespace LOA.Systems.Bands
         public static TextObject ChoiceHint(RecruitChoice choice)
         {
             var lines = new StringBuilder();
-            if (choice.ByMarriage)
+            switch (choice.OpenedBy)
             {
-                lines.Append(new TextObject("{=loa_camp_choice_marriage}Recruited through your spouse's culture.")).Append('\n');
-            }
-            else if (choice.ByUnlock)
-            {
-                lines.Append(new TextObject("{=loa_camp_choice_unlocked}Won to your banner.")).Append('\n');
+                case BandOpening.Marriage:
+                    lines.Append(new TextObject("{=loa_camp_choice_marriage}Recruited through your spouse's culture.")).Append('\n');
+                    break;
+                case BandOpening.Region:
+                    lines.Append(new TextObject("{=loa_camp_choice_region}Recruited through your standing with this people's lords.")).Append('\n');
+                    break;
+                case BandOpening.Purpose:
+                    lines.Append(new TextObject("{=loa_camp_choice_purpose}Open to your company through its purpose.")).Append('\n');
+                    break;
+                case BandOpening.Offer:
+                    lines.Append(new TextObject("{=loa_camp_choice_offer}Offering to join you on the road.")).Append('\n');
+                    break;
+                case BandOpening.Unlock:
+                case BandOpening.Outlaw:
+                    lines.Append(new TextObject("{=loa_camp_choice_unlocked}Won to your banner.")).Append('\n');
+                    break;
             }
 
             if (!choice.CanRecruit)
             {
-                lines.Append(Failure(choice.Failure)).Append("\n\n");
+                lines.Append(choice.Failure == BandFailure.TierLocked ? TierLocked(choice.Troop.Tier, choice.MaxTier, choice.TopTierNeedsClan) : Failure(choice.Failure))
+                    .Append("\n\n");
             }
 
             lines.Append(PriceSummary(choice.Quote));
             return new TextObject("{=loa_camp_choice_hint}{LINES}").SetTextVariable("LINES", lines.ToString());
+        }
+
+        /// <summary>Why a band's tier is out of reach: the tier the company can train now, and what raises it.</summary>
+        public static TextObject TierLocked(int tier, int maxTier, bool needsClan)
+        {
+            var text = needsClan
+                ? new TextObject("{=loa_band_fail_tier_clan}These are tier {TIER} troops. Your Barracks tents could train them, but the finest troops follow only a clan of tier {CLAN} or higher.")
+                    .SetTextVariable("CLAN", CampRecruitment.TopTierClanTier)
+                : new TextObject("{=loa_band_fail_tier_max}These are tier {TIER} troops, and your company can recruit up to tier {MAX}. Upgrade the Barracks tents to recruit higher tiers.")
+                    .SetTextVariable("MAX", maxTier);
+            return text.SetTextVariable("TIER", tier);
         }
 
         /// <summary>
@@ -118,6 +143,13 @@ namespace LOA.Systems.Bands
             {
                 lines.Append('\n').Append(new TextObject("{=loa_price_band_markup}Band markup: ×{FACTOR}")
                     .SetTextVariable("FACTOR", quote.Markup.ToString("0.###", CultureInfo.InvariantCulture)));
+            }
+
+            if (quote.TierMarkup != 1d)
+            {
+                lines.Append('\n').Append(new TextObject("{=loa_price_tier_markup}Seasoned troops (tier {TIER}+): ×{FACTOR}")
+                    .SetTextVariable("TIER", PriceQuote.HighTierFrom)
+                    .SetTextVariable("FACTOR", quote.TierMarkup.ToString("0.###", CultureInfo.InvariantCulture)));
             }
 
             foreach (var modifier in quote.Modifiers.Modifiers)
@@ -155,6 +187,13 @@ namespace LOA.Systems.Bands
             {
                 lines.Append('\n').Append(new TextObject("{=loa_price_band_markup}Band markup: ×{FACTOR}")
                     .SetTextVariable("FACTOR", quote.Markup.ToString("0.###", CultureInfo.InvariantCulture)));
+            }
+
+            if (quote.TierMarkup != 1d)
+            {
+                lines.Append('\n').Append(new TextObject("{=loa_price_tier_markup}Seasoned troops (tier {TIER}+): ×{FACTOR}")
+                    .SetTextVariable("TIER", PriceQuote.HighTierFrom)
+                    .SetTextVariable("FACTOR", quote.TierMarkup.ToString("0.###", CultureInfo.InvariantCulture)));
             }
 
             foreach (var modifier in quote.Modifiers.Modifiers)

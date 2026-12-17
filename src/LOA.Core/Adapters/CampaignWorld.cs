@@ -47,6 +47,15 @@ namespace LOA.Adapters
 
         public string? GetCultureId(string heroId) => Find(heroId)?.Culture?.StringId;
 
+        // Clan.Tier (refs/1.5.7 Clan.cs): the player clan's tier, 0 before a campaign.
+        public static int PlayerClanTier() => Campaign.Current == null ? 0 : Hero.MainHero?.Clan?.Tier ?? 0;
+
+        // HeroHelper.GetClosestSettlement (refs/1.5.7 Helpers/HeroHelper.cs) checks the current settlement and the
+        // party's map position, as CampaignArtifacts.LocalCultureId does.
+        public static string? LocalCulture() => Campaign.Current == null || Hero.MainHero == null
+            ? null
+            : Helpers.HeroHelper.GetClosestSettlement(Hero.MainHero)?.Culture?.StringId;
+
         // Hero.Spouse and Clan.Tier (refs/1.5.7) are the campaign's current marriage and progression.
         public static string? MarriageRecruitmentCulture()
         {

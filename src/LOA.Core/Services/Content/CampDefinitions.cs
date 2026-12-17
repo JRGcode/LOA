@@ -50,6 +50,8 @@ namespace LOA.Services.Content
         public const string UpgradeElement = "Upgrade";
         public const string PurposeElement = "Purpose";
         public const string NameWordElement = "NameWord";
+        public const string OpensBandsElement = "OpensBands";
+
         public const string CultureNamesElement = "CultureNames";
         public const string AttachmentElement = "Attachment";
         public const string OfficerElement = "Officer";
@@ -495,6 +497,7 @@ namespace LOA.Services.Content
             var firstWords = new List<string>();
             var secondWords = new List<string>();
             ReadNameWords(element, label, file, issues, firstWords, secondWords);
+            var opensBands = ReadOpensBands(element, label, file, issues);
             if (modifiers.Count == 0 && !upcoming)
             {
                 issues.Add(new ContentIssue(file, line, $"{label} grants nothing: add a <{ModifierElement}>, or upcoming=\"true\" if its bonus comes later", isWarning: true));
@@ -511,7 +514,42 @@ namespace LOA.Services.Content
             }
 
             return new CampPurposeTemplate(id, name, description, contracts, upcoming, order, modifiers, Attr(element, "setting"), file, line, art,
-                firstWords, secondWords);
+                firstWords, secondWords, opensBands);
+        }
+
+        /// <summary>A purpose's &lt;OpensBands group=".." [culture="any|own"]/&gt; lines.</summary>
+        private static List<PurposeBands> ReadOpensBands(XElement parent, string label, string file, List<ContentIssue> issues)
+        {
+            var result = new List<PurposeBands>();
+            foreach (var child in parent.Elements().Where(e => e.Name.LocalName == OpensBandsElement))
+            {
+                var line = ScriptParser.LineOf(child);
+                foreach (var attribute in child.Attributes().Where(a => !a.IsNamespaceDeclaration))
+                {
+                    if (attribute.Name.LocalName != "group" && attribute.Name.LocalName != "culture")
+                    {
+                        issues.Add(new ContentIssue(file, line, $"{label} <{OpensBandsElement}>: unknown attribute {attribute.Name.LocalName}"));
+                    }
+                }
+
+                var group = Attr(child, "group");
+                if (!BandDefinitions.IsGroupName(group))
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label} <{OpensBandsElement}> needs a group of lower case letters, digits and underscores, e.g. group=\"caravan\""));
+                    continue;
+                }
+
+                var culture = Attr(child, "culture") ?? "any";
+                if (culture != "any" && culture != "own")
+                {
+                    issues.Add(new ContentIssue(file, line, $"{label} <{OpensBandsElement}>: culture=\"{culture}\" must be any or own"));
+                    continue;
+                }
+
+                result.Add(new PurposeBands(group!, culture == "own"));
+            }
+
+            return result;
         }
 
         /// <summary>&lt;CultureNames id=".." culture=".."&gt; with &lt;NameWord&gt; lines in both parts.</summary>
@@ -561,7 +599,7 @@ namespace LOA.Services.Content
             foreach (var child in parent.Elements())
             {
                 var name = child.Name.LocalName;
-                if (name == ModifierElement)
+                if (name == ModifierElement || name == OpensBandsElement)
                 {
                     continue;
                 }
@@ -569,7 +607,7 @@ namespace LOA.Services.Content
                 var line = ScriptParser.LineOf(child);
                 if (name != NameWordElement)
                 {
-                    issues.Add(new ContentIssue(file, line, $"{label}: <{name}> can't go here. Use <{ModifierElement}> or <{NameWordElement}>"));
+                    issues.Add(new ContentIssue(file, line, $"{label}: <{name}> can't go here. Use <{ModifierElement}>, <{NameWordElement}> or <{OpensBandsElement}>"));
                     continue;
                 }
 

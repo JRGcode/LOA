@@ -50,9 +50,15 @@ namespace LOA.Services.Modifiers
         public const string RosterCapacity = "roster_capacity";
 
         /// <summary>Stats that count whole things (bands, men), so their flat bonuses are always whole numbers.</summary>
-        public static bool IsWholeNumber(string stat) => stat == RosterCapacity || stat == BandUnitCap
+        public static bool IsWholeNumber(string stat) => stat == RosterCapacity || stat == BandUnitCap || stat == BandMaxTier
             || stat == PersonalAmmunition
             || (stat.StartsWith("artifact_", System.StringComparison.Ordinal) && stat.EndsWith("_skill", System.StringComparison.Ordinal));
+
+        /// <summary>
+        /// How far above tier 2 the camp can recruit band troops: 1 opens tier 3, 4 opens tier 6 (which also needs clan
+        /// tier 2). Flat, whole numbers; read by CampRecruitment. The Barracks tents give it.
+        /// </summary>
+        public const string BandMaxTier = "band_max_tier";
 
         /// <summary>How many times its base size a band can grow to, on top of the base 2. Flat; read by BandService.</summary>
         public const string BandUnitCap = "band_unit_cap";
@@ -458,6 +464,7 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.RosterCapacity, null),
             new StatDefinition(StatKeys.CampSlots, null),
             new StatDefinition(StatKeys.BandUnitCap, null),
+            new StatDefinition(StatKeys.BandMaxTier, null),
             new StatDefinition(StatKeys.BandGrowCost, null),
             new StatDefinition(StatKeys.BandRecruitCost, null),
             new StatDefinition(StatKeys.BandRefillCost, null),

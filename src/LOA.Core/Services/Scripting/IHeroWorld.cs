@@ -50,6 +50,13 @@ namespace LOA.Services.Scripting
         bool ShiftPlayerTraitLevel(string trait, int direction);
     }
 
+    /// <summary>Clan leaders, for conditions on the player's standing with a whole clan.</summary>
+    public interface IClanLeaderWorld
+    {
+        /// <summary>The living leader of a clan by its id ("ghilman"), or null if the clan is gone or has none.</summary>
+        string? ClanLeaderId(string clanId);
+    }
+
     /// <summary>The names content uses for the heroes a scope can be picked from.</summary>
     public static class HeroPicks
     {

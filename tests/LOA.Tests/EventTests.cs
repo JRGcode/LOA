@@ -11,7 +11,7 @@ using Xunit;
 namespace LOA.Tests
 {
     /// <summary>Heroes, traits and relations in memory, for events and chains (C15).</summary>
-    internal sealed class FakeHeroWorld : IHeroWorld, IHeroFamilyWorld, IHeroAgeWorld, IHeroTraitWorld
+    internal sealed class FakeHeroWorld : IHeroWorld, IHeroFamilyWorld, IHeroAgeWorld, IHeroTraitWorld, IClanLeaderWorld
     {
         public Dictionary<string, Dictionary<string, int>> Traits { get; } = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
 
@@ -49,6 +49,10 @@ namespace LOA.Tests
         public void AddPlayerTraitXp(string trait, int xp) => PlayerTraitXp[trait] = (PlayerTraitXp.TryGetValue(trait, out var old) ? old : 0) + xp;
 
         public int GetRelationWithPlayer(string heroId) => Relations.TryGetValue(heroId, out var relation) ? relation : 0;
+
+        public Dictionary<string, string> ClanLeaders { get; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        public string? ClanLeaderId(string clanId) => ClanLeaders.TryGetValue(clanId, out var leader) ? leader : null;
 
         public void ChangeRelationWithPlayer(string heroId, int amount) => Relations[heroId] = GetRelationWithPlayer(heroId) + amount;
 

@@ -30,7 +30,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "troop", "size", "recruitable", "cultures", "name", "setting", "optional", "bandit",
+            "id", "mode", "troop", "size", "recruitable", "cultures", "name", "setting", "optional", "bandit", "group",
         };
 
         private static readonly HashSet<string> AutoAttributes = new HashSet<string>(StringComparer.Ordinal)
@@ -200,7 +200,14 @@ namespace LOA.Services.Content
                 return null;
             }
 
-            return new BandTemplate(id, troop!, size, recruitable, cultures, displayName, Attr(element, "setting"), file, line, optional, bandit);
+            var group = Attr(element, "group");
+            if (group != null && !IsGroupName(group))
+            {
+                issues.Add(new ContentIssue(file, line, $"<Band id=\"{id}\">: group=\"{group}\" must be lower case letters, digits and underscores"));
+                group = null;
+            }
+
+            return new BandTemplate(id, troop!, size, recruitable, cultures, displayName, Attr(element, "setting"), file, line, optional, bandit, group);
         }
 
         private static AutoBandRule? ReadAuto(XElement element, string file, int line, List<ContentIssue> issues, out string id, out ContentMode mode)
@@ -294,5 +301,8 @@ namespace LOA.Services.Content
             var value = ((string?)element.Attribute(name))?.Trim();
             return string.IsNullOrEmpty(value) ? null : value;
         }
+        /// <summary>A band group name: lower case letters, digits and underscores, such as "caravan".</summary>
+        public static bool IsGroupName(string? group) =>
+            !string.IsNullOrEmpty(group) && group!.All(c => (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_');
     }
 }
