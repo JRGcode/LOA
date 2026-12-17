@@ -62,11 +62,13 @@ Press **X** on the map, or use the **Camp** button on the map bar, to open the c
 
 Contracts are posted on town boards and shown as icons over towns on the campaign map. Each icon has a badge for the kind of work and a star for each tier. Hovering over an icon shows the offer.
 
-- **Kinds of work:** escort a caravan or a person, hunt a bounty, clear a hideout, deliver a missive, run supplies, defend villages, stop a raid, fight in a lord's war, smith a weapon to order, win a board game, take a town alley, break a prisoner out, and criminal jobs from gang leaders and notables of bad character.
+- **Kinds of work:** escort a caravan or a person, hunt a bounty, clear a hideout, deliver a missive, run supplies, defend villages, stop a raid, fight in a lord's war, smith a weapon to order, win a board game, take a town alley, break a prisoner out, turn a trading profit for a backer, fill a merchant's order, survey a region's prices, steward a village, stock a castle, shadow an army, meet a contact in disguise, work a job inside a town house, and criminal jobs from gang leaders and notables of bad character. Each giver posts one offer at a time, and a town's lords and ladies post alongside its notables.
 - **Pay:** gold, Prestige, the giver's favour and a reward pick, all shown up front. An exceptional success pays half again.
 - **Gear:** contracts against bandits and pirates let you pick one of three pieces of equipment, of a higher tier the harder the job.
 - **Scale:** spend Prestige to take on harder contracts. A clan leader at war may post a score contract on their town's board.
-- **Mercenary offers:** after 50 finished contracts or 10,000 Prestige, the realms start to take notice.
+- **Small companies:** some quiet jobs are only offered to a small company, of 25 to 40 men at most, and a hideout cleared by the night approach pays half again.
+- **Renown:** a successful contract of three stars or more adds renown to your clan.
+- **Mercenary offers:** after 50 finished contracts or 2,500 Prestige, the realms start to take notice.
 
 ---
 
@@ -124,11 +126,14 @@ Rival adventurer companies spawn across the map. They roam with nicknames and go
 
 ## Landing and the road
 
+- **A ruler's offer.** Lords no longer take your oath when you ask. Once your clan is tier 3, with 100 finished contracts and more than 5,000 Prestige, a ruler may send you an offer of fealty, which you can accept or refuse.
+- **Clan tier counts.** From clan tier 3, each tier lets every band grow larger.
+- **Sponsor a company.** Pay to set up a companion or family member as the captain of their own adventurer company, a party of your clan that takes contracts on its own.
 - **Found a realm** from a fief you hold. A landed clan recruits from towns and villages again.
-- **Give it all up** from the camp and ride as an adventurer once more.
+- **Give it all up** from the camp and ride as an adventurer once more. The camp keeps its buildings: its bonuses fade over 30 days after you land and return in full when you take to the road again.
 - **Lose your last fief**, and the road is waiting.
 
-A lord will warn you before you swear the vassal oath, because it ends the adventurer's life.
+Swearing fealty ends the adventurer's life: provisions turn back into grain, and the company draws food and wages the usual way.
 
 ---
 
