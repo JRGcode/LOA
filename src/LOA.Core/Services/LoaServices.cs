@@ -155,6 +155,7 @@ namespace LOA.Services
                 Pet = _settings.DecisionsEnabled ? _pet : null,
                 OpenPetAdoption = _settings.DecisionsEnabled ? (Func<ScriptContext, bool>)CampaignPets.OpenAdoption : null,
                 HealPlayer = CampaignPets.HealPlayer,
+                OpenArtifactCraft = ArtifactsOrNull == null ? null : (Func<ScriptContext, ArtifactCraftPrices, bool>)CampaignArtifactCraft.Open,
                 ContractAction = _contractWorld == null ? null : (Func<string, string, bool>)((owner, action) => Contracts.RunAction(owner, action)),
                 Heroes = _heroes,
                 Flags = _flags,

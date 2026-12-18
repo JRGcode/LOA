@@ -68,6 +68,9 @@ namespace LOA.Services.Scripting
         internal LOA.Systems.Artifacts.SmithStock? SmithStock { get; set; }
         public LOA.Systems.Decisions.PetState? Pet { get; set; }
         public Func<ScriptContext, bool>? OpenPetAdoption { get; set; }
+
+        /// <summary>Opens the smith's made-to-order pages (artifact_craft), or null where the game isn't running.</summary>
+        public Func<ScriptContext, LOA.Systems.Artifacts.ArtifactCraftPrices, bool>? OpenArtifactCraft { get; set; }
         public Func<int, int>? HealPlayer { get; set; }
         public Func<string, string, bool>? ContractAction { get; set; }
 

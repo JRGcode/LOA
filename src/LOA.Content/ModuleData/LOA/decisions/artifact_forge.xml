@@ -13,6 +13,22 @@
     <Effects><Effect type="offer_smith_artifacts" event="loa:smith_artifact_offers" famedChance="0.10" masterworkChance="0.02" /></Effects>
   </Decision>
 
+  <!-- Made to order: pick the type, quality and each bonus on pages the artifact_craft effect opens. Picking the
+       last bonus pays and makes the piece; random bonuses cost nothing extra. -->
+  <Decision id="loa:craft_artifact" cooldownDays="1" category="{=loa_decision_cat_company}Company" major="true"
+            art="LOA/LoaArt/decision/craft_artifact" icon="LOA/LoaArt/decision/shared/forge"
+            title="{=loa_decision_craft_artifact_title}Have an Artifact Made"
+            text="{=loa_decision_craft_artifact_text}Have the town's master smith make an artifact to your order. Choose the kind of piece, how fine it is and, for a price, each of its qualities. Any quality you leave to the smith costs nothing extra.">
+    <ShowIf>
+      <All>
+        <Condition type="artifacts_available" />
+        <Condition type="in_settlement" kind="town" />
+      </All>
+    </ShowIf>
+    <ValidIf><Condition type="gold_at_least" value="2500" /></ValidIf>
+    <Effects><Effect type="artifact_craft" prices="2500 45000 110000 180000" bonusPrices="750 6000 15000 25000" /></Effects>
+  </Decision>
+
   <Decision id="loa:commission_artifact_forge" cooldownDays="1" category="{=loa_decision_cat_company}Company" major="true"
             art="LOA/LoaArt/decision/commission_artifact_forge" icon="LOA/LoaArt/decision/shared/forge"
             title="{=loa_forge_order_title}Commission a smith"

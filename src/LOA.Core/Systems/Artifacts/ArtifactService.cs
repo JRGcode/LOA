@@ -129,7 +129,7 @@ namespace LOA.Systems.Artifacts
     /// modifier service while equipped and not broken, wear down with use and are repaired in towns for gold.
     /// Famed and illustrious ones add Prestige each day while equipped and not broken.
     /// </summary>
-    public sealed class ArtifactService
+    public sealed partial class ArtifactService
     {
         public const string SystemName = "Artifacts";
 
