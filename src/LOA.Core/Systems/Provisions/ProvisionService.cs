@@ -30,6 +30,35 @@ namespace LOA.Systems.Provisions
         /// <summary>Everyone in the party who eats, heroes included.</summary>
         public int Men => Math.Max(0, _troops.PartyMenCount);
 
+        /// <summary>
+        /// What the party eats, in recruits' rations: each regular man by his tier (ProvisionRules.RationsPerMan),
+        /// each hero as one. Equal to Men for a company of tier 1 to 3 troops.
+        /// </summary>
+        public float Rations
+        {
+            get
+            {
+                var regulars = 0;
+                var rations = 0f;
+                foreach (var entry in _troops.PartyTroops())
+                {
+                    if (entry.Value <= 0)
+                    {
+                        continue;
+                    }
+
+                    var tier = _troops.GetTroop(entry.Key)?.Tier ?? 1;
+                    regulars += entry.Value;
+                    rations += entry.Value * ProvisionRules.RationsPerMan(tier);
+                }
+
+                return rations + Math.Max(0, Men - regulars);
+            }
+        }
+
+        /// <summary>The rations seasoned troops eat beyond one each, for the tooltip. 0 for a company of recruits.</summary>
+        public float ExtraRations => Math.Max(0f, Rations - Men);
+
         /// <summary>The provisions_capacity modifiers, for the camp header.</summary>
         public StatBreakdown CapacityBreakdown => _modifiers.Calculate(StatKeys.ProvisionsCapacity);
 
@@ -66,23 +95,23 @@ namespace LOA.Systems.Provisions
         }
 
         /// <summary>
-        /// What marching this far over this ground costs the party: distance × ground cost × men × 0.002,
+        /// What marching this far over this ground costs the party: distance × ground cost × rations × 0.002,
         /// then provisions_use. No cost for no move, or for a jump too long to be a march.
         /// </summary>
-        public float TravelCost(float distance, Ground ground, int men)
+        public float TravelCost(float distance, Ground ground, float rations)
         {
-            if (float.IsNaN(distance) || distance <= 0f || distance > ProvisionRules.MaxHourlyDistance || men <= 0)
+            if (float.IsNaN(distance) || distance <= 0f || distance > ProvisionRules.MaxHourlyDistance || !(rations > 0f))
             {
                 return 0f;
             }
 
-            return Cost(distance, ground, men);
+            return Cost(distance, ground, rations);
         }
 
         /// <summary>Takes one hour's march from the stockpile. Returns what the march cost, which may be more than was left.</summary>
         public float Charge(float distance, Ground ground)
         {
-            var cost = TravelCost(distance, ground, Men);
+            var cost = TravelCost(distance, ground, Rations);
             if (cost > 0f)
             {
                 _store.Amount -= cost;
@@ -92,7 +121,56 @@ namespace LOA.Systems.Provisions
         }
 
         /// <summary>Roughly what a full day's march on open ground costs the party now.</summary>
-        public float DailyMarchCost => Cost(ProvisionRules.UnitsPerMarchingDay, Ground.Open, Men);
+        public float DailyMarchCost => Cost(ProvisionRules.UnitsPerMarchingDay, Ground.Open, Rations);
+
+        // ---- Town markets ----
+
+        /// <summary>How many whole provisions this town can still sell, from its prosperity and what it has sold.</summary>
+        public int TownStockLeft(string townId, float prosperity)
+        {
+            var stock = ProvisionRules.TownStock(prosperity);
+            _store.TownSold.TryGetValue(townId ?? string.Empty, out var sold);
+            return Math.Max(0, (int)Math.Floor(stock - sold));
+        }
+
+        /// <summary>Records provisions bought from a town, so its stock drops until it restocks.</summary>
+        public void SellFromTown(string townId, int count)
+        {
+            if (string.IsNullOrEmpty(townId) || count <= 0)
+            {
+                return;
+            }
+
+            _store.TownSold.TryGetValue(townId, out var sold);
+            _store.TownSold[townId] = sold + count;
+        }
+
+        /// <summary>
+        /// A day passes: every town restocks a seventh of its full stock. Towns that are full again, or that the
+        /// lookup no longer knows (null prosperity), are dropped.
+        /// </summary>
+        public void RestockTowns(Func<string, float?> prosperityOf)
+        {
+            foreach (var townId in _store.TownSold.Keys.ToList())
+            {
+                var prosperity = prosperityOf(townId);
+                if (prosperity == null)
+                {
+                    _store.TownSold.Remove(townId);
+                    continue;
+                }
+
+                var left = _store.TownSold[townId] - (ProvisionRules.TownStock(prosperity.Value) / ProvisionRules.TownRestockDays);
+                if (left <= 0f)
+                {
+                    _store.TownSold.Remove(townId);
+                }
+                else
+                {
+                    _store.TownSold[townId] = left;
+                }
+            }
+        }
 
         /// <summary>Roughly how many days of marching on open ground the stockpile lasts, or -1 if nothing is used.</summary>
         public int DaysLeft
@@ -214,14 +292,14 @@ namespace LOA.Systems.Provisions
             return Math.Max(0, items);
         }
 
-        private float Cost(float distance, Ground ground, int men)
+        private float Cost(float distance, Ground ground, float rations)
         {
-            if (men <= 0)
+            if (!(rations > 0f))
             {
                 return 0f;
             }
 
-            var raw = distance * GroundCost(ground) * men * ProvisionRules.UsePerManPerUnit;
+            var raw = distance * GroundCost(ground) * rations * ProvisionRules.UsePerManPerUnit;
             var cost = UseBreakdown.ApplyTo(raw);
             return float.IsNaN(cost) ? raw : Math.Max(0f, cost);
         }

@@ -20,6 +20,7 @@ namespace LOA.Systems.Camp
                 "caravan" => new TextObject("{=loa_band_group_caravan}caravan guard bands of every people"),
                 "sea" => new TextObject("{=loa_band_group_sea}sea crews and pirates (War Sails)"),
                 "forest" => new TextObject("{=loa_band_group_forest}forest bandit bands"),
+                "regional_bandits" => new TextObject("{=loa_band_group_regional_bandits}bandit gangs"),
                 "noble" => new TextObject("{=loa_band_group_noble}noble bands"),
                 "militia" => new TextObject("{=loa_band_group_militia}militia bands of every people"),
                 _ => new TextObject("{=loa_band_group_other}{GROUP} bands").SetTextVariable("GROUP", bands.Group),

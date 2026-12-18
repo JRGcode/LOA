@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using LOA.Services;
 using LOA.Services.Modifiers;
@@ -147,6 +148,91 @@ namespace LOA.Tests
             kit.Provisions.Charge(10f, Ground.Open);
             Assert.Equal(0f, kit.Store.Amount);
             Assert.True(kit.Store.IsEmpty);
+        }
+
+        [Theory]
+        [InlineData(1, 1f)]
+        [InlineData(3, 1f)]
+        [InlineData(4, 1.25f)]
+        [InlineData(5, 1.5f)]
+        [InlineData(6, 2f)]
+        [InlineData(7, 2f)]
+        public void SeasonedTroopsEatMore(int tier, float rations)
+        {
+            Assert.Equal(rations, ProvisionRules.RationsPerMan(tier));
+        }
+
+        [Fact]
+        public void HighTierMenMakeTheCompanyEatMore()
+        {
+            var kit = Kit();
+
+            // 39 tier 3 legionaries and the captain eat as 40 men: 8 a day.
+            Assert.Equal(40f, kit.Provisions.Rations, 3);
+            Assert.Equal(0f, kit.Provisions.ExtraRations, 3);
+
+            // 20 of them swapped for tier 4 cataphracts: 19 + 20 × 1.25 + 1 = 45, so 9 a day.
+            kit.Troops.Party["legionary"] = 19;
+            kit.Troops.Party["cataphract"] = 20;
+            Assert.Equal(40, kit.Provisions.Men);
+            Assert.Equal(45f, kit.Provisions.Rations, 3);
+            Assert.Equal(5f, kit.Provisions.ExtraRations, 3);
+            Assert.Equal(9f, kit.Provisions.DailyMarchCost, 3);
+
+            kit.Store.Amount = 10f;
+            Assert.Equal(0.9f, kit.Provisions.Charge(10f, Ground.Open), 3);
+        }
+
+        [Theory]
+        [InlineData(0f, 15)]
+        [InlineData(1000f, 25)]
+        [InlineData(4000f, 55)]
+        [InlineData(9000f, 80)]
+        [InlineData(float.NaN, 15)]
+        public void TownsSpareMoreProvisionsTheMoreProsperousTheyAre(float prosperity, int stock)
+        {
+            Assert.Equal(stock, ProvisionRules.TownStock(prosperity));
+        }
+
+        [Fact]
+        public void BuyingEmptiesATownsStockAndItRestocksOverAWeek()
+        {
+            var kit = Kit();
+            var provisions = kit.Provisions;
+
+            // 4000 prosperity: 55 for sale.
+            Assert.Equal(55, provisions.TownStockLeft("town_a", 4000f));
+            provisions.SellFromTown("town_a", 50);
+            Assert.Equal(5, provisions.TownStockLeft("town_a", 4000f));
+            Assert.Equal(55, provisions.TownStockLeft("town_b", 4000f));
+
+            // A day gives back a seventh of 55.
+            provisions.RestockTowns(_ => 4000f);
+            Assert.Equal(12, provisions.TownStockLeft("town_a", 4000f));
+
+            for (var day = 0; day < 6; day++)
+            {
+                provisions.RestockTowns(_ => 4000f);
+            }
+
+            Assert.Equal(55, provisions.TownStockLeft("town_a", 4000f));
+            Assert.Empty(kit.Store.TownSold);
+        }
+
+        [Fact]
+        public void AnUnknownTownIsDroppedAndBadSavedValuesAreSkipped()
+        {
+            var kit = Kit();
+            kit.Provisions.SellFromTown("gone", 10);
+            kit.Provisions.RestockTowns(_ => null);
+            Assert.Empty(kit.Store.TownSold);
+
+            var store = new ProvisionStore();
+            store.Load(5f, false, new Dictionary<string, float> { ["a"] = 4f, ["b"] = -1f, ["c"] = float.NaN, [""] = 3f });
+            Assert.Equal(new[] { "a" }, store.TownSold.Keys);
+
+            store.Load(5f, false);
+            Assert.Empty(store.TownSold);
         }
 
         [Fact]

@@ -223,12 +223,22 @@ namespace LOA.Systems.Bands
                 }
             }
 
+            // Bands the player can recruit now come first, then those short only of gold, then the locked ones; each
+            // group keeps the culture-then-unlocked, tier-by-tier order.
             return choices
-                .OrderBy(c => c.ByUnlock)
+                .OrderBy(c => AvailabilityRank(c.Failure))
+                .ThenBy(c => c.ByUnlock)
                 .ThenBy(c => c.Troop.Tier)
                 .ThenBy(c => c.Template.Id, StringComparer.Ordinal)
                 .ToList();
         }
+
+        private static int AvailabilityRank(BandFailure failure) => failure switch
+        {
+            BandFailure.None => 0,
+            BandFailure.NotEnoughGold => 1,
+            _ => 2,
+        };
 
         /// <summary>
         /// Bands a road or battle offer can bring: the recruitable bands of the culture of the settlement nearest the
@@ -420,7 +430,7 @@ namespace LOA.Systems.Bands
                 foreach (var group in groups)
                 {
                     if (string.Equals(group.Group, template.Group, StringComparison.Ordinal)
-                        && (!group.OwnCulture || (culture != null && string.Equals(troop.CultureId, culture, StringComparison.Ordinal))))
+                        && (!group.OwnCulture || (culture != null && template.IsForCulture(culture, troop.CultureId))))
                     {
                         return BandOpening.Purpose;
                     }

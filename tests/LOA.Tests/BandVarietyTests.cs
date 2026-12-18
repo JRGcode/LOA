@@ -65,6 +65,26 @@ namespace LOA.Tests
             Assert.Equal(5000, kit.Gold);
         }
 
+        [Fact]
+        public void TheListPutsRecruitableBandsFirstThenGoldShortThenLockedEachByTier()
+        {
+            var kit = Kit();
+            kit.Gold = kit.Recruitment.Choice("test:recruits")!.Quote.Total;
+            var choices = kit.Recruitment.Choices();
+
+            int Rank(RecruitChoice c) => c.Failure == BandFailure.None ? 0 : c.Failure == BandFailure.NotEnoughGold ? 1 : 2;
+            var ranks = choices.Select(Rank).ToArray();
+            Assert.Equal(ranks.OrderBy(r => r), ranks);
+            Assert.Equal("test:recruits", choices[0].Template.Id);
+            Assert.Contains(choices, c => Rank(c) == 1);
+            Assert.Contains(choices, c => Rank(c) == 2);
+            foreach (var group in choices.GroupBy(c => (Rank(c), c.ByUnlock)))
+            {
+                var tiers = group.Select(c => c.Troop.Tier).ToArray();
+                Assert.Equal(tiers.OrderBy(t => t), tiers);
+            }
+        }
+
         [Theory]
         [InlineData(1, 0, 3)]
         [InlineData(2, 0, 4)]
@@ -162,6 +182,32 @@ namespace LOA.Tests
             Assert.True(kit.Recruitment.Choice("test:vigla")!.CanRecruit);
             Assert.Equal(BandFailure.NotRecruitable, kit.Recruitment.Choice("test:squires")!.Failure);
             Assert.Equal(BandFailure.NotRecruitable, kit.Recruitment.Choice("test:mercs")!.Failure);
+        }
+
+        [Fact]
+        public void OwnCultureOpensBanditGangsByTheCulturesTheyAreTaggedWith()
+        {
+            var kit = Kit();
+            kit.Troops
+                .Troop("steppe_bandits_bandit", 2, "steppe_bandits", cost: 30)
+                .Troop("forest_bandits_bandit", 2, "forest_bandits", cost: 30);
+            kit.Add(new BandTemplate("test:steppe_gang", "steppe_bandits_bandit", 11, false, new[] { "khuzait" }, null, null, "test.xml", 1, bandit: true, group: "regional_bandits"));
+            kit.Add(new BandTemplate("test:forest_gang", "forest_bandits_bandit", 11, false, new[] { "battania" }, null, null, "test.xml", 1, bandit: true, group: "regional_bandits"));
+            kit.Access.PurposeBands = () => new[] { new PurposeBands("regional_bandits", true) };
+
+            // An imperial hero's homeland has neither gang.
+            Assert.Equal(BandFailure.NotRecruitable, kit.Recruitment.Choice("test:steppe_gang")!.Failure);
+            Assert.Equal(BandFailure.NotRecruitable, kit.Recruitment.Choice("test:forest_gang")!.Failure);
+
+            kit.Culture = "khuzait";
+            var steppe = kit.Recruitment.Choice("test:steppe_gang")!;
+            Assert.True(steppe.CanRecruit);
+            Assert.Equal(BandOpening.Purpose, steppe.OpenedBy);
+            Assert.Equal(BandFailure.NotRecruitable, kit.Recruitment.Choice("test:forest_gang")!.Failure);
+
+            // Without the purpose, the culture tag alone opens nothing: the gangs stay locked.
+            kit.Access.PurposeBands = () => new PurposeBands[0];
+            Assert.Equal(BandFailure.NotRecruitable, kit.Recruitment.Choice("test:steppe_gang")!.Failure);
         }
 
         [Fact]

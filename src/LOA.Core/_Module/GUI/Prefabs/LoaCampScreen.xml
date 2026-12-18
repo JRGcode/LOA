@@ -392,22 +392,21 @@
 
                                 <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="206" SuggestedHeight="80" MarginLeft="276" MarginTop="94" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.FontColor="#E8C56FFF" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@ProgressText" IsVisible="@IsBuildingThis" />
 
-                                <!-- The description, under the picture: shorter when the attachment row sits under it -->
-                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="56" MarginLeft="20" MarginTop="188" IsVisible="@HasAttachments">
+                                <!-- The middle, under the picture: the description, the attachment places, then the level or the attachment on
+                                     show. One column that grows with its text and scrolls when it runs past the cost line, so nothing overlaps. -->
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="472" SuggestedHeight="330" MarginLeft="20" MarginTop="188">
                                   <Children>
-                                    <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@DescriptionText" />
-                                  </Children>
-                                </Widget>
-                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="136" MarginLeft="20" MarginTop="188" IsHidden="@HasAttachments">
-                                  <Children>
-                                    <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@DescriptionText" />
-                                  </Children>
-                                </Widget>
-
+                                    <ScrollablePanel WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" MarginRight="14" AutoHideScrollBars="true" ClipRect="DetailClip" InnerPanel="DetailClip\DetailList" VerticalScrollbar="..\DetailScrollbar">
+                                      <Children>
+                                        <Widget Id="DetailClip" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" ClipContents="true">
+                                          <Children>
+                                            <ListPanel Id="DetailList" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="450" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                              <Children>
+                                                <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="450" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@DescriptionText" />
                                 <!-- U01: the attachment places, one per level, after CK3's holding buildings. An attachment: click to see it
                                      below; red: idle under another purpose; gold bar: under way; gold line: on show. "+": an empty place,
                                      click to open the picker. A lock: opens at a later level, click to see what the building can take. -->
-                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="82" MarginLeft="20" MarginTop="248" IsVisible="@HasAttachments">
+                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="450" SuggestedHeight="82" MarginTop="10" IsVisible="@HasAttachments">
                                   <Children>
                                     <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="300" SuggestedHeight="24">
                                       <Children>
@@ -434,23 +433,59 @@
                                     </ListPanel>
                                   </Children>
                                 </Widget>
-                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="2" MarginLeft="20" MarginTop="334" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.25" />
-
-                                <!-- The levels: what the level on show gives (the one built now, or the diamond clicked), the cost of the next
-                                     level and the button. Hidden while an attachment is on show. It takes no clicks itself, so the diamonds and
-                                     attachment places above it can be clicked. -->
-                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" IsVisible="@IsLevelView">
+                                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="450" SuggestedHeight="2" MarginTop="10" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.25" />
+                                                <!-- The level on show: what it gives -->
+                                                <Widget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="450" IsVisible="@IsLevelView">
+                                                  <Children>
+                                <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="450" MarginTop="10" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@HasLevelLines">
                                   <Children>
-                                <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="460" MarginLeft="20" MarginTop="344" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@HasLevelLines">
-                                  <Children>
-                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="28" Brush="Popup.Tuple.Text" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" Text="@LevelHeaderText" />
-                                    <ListPanel DataSource="{LevelLines}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="460" StackLayout.LayoutMethod="VerticalTopToBottom">
+                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="450" SuggestedHeight="28" Brush="Popup.Tuple.Text" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" Text="@LevelHeaderText" />
+                                    <ListPanel DataSource="{LevelLines}" WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="450" StackLayout.LayoutMethod="VerticalTopToBottom">
                                       <ItemTemplate>
-                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="440" SuggestedHeight="24" MarginLeft="14" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Text="@Text" />
+                                        <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="430" MarginLeft="14" MarginBottom="4" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@Text" />
                                       </ItemTemplate>
                                     </ListPanel>
                                   </Children>
                                 </ListPanel>
+                                                  </Children>
+                                                </Widget>
+                                                <!-- U01: the attachment on show, in place of the levels -->
+                                                <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="450" MarginTop="10" StackLayout.LayoutMethod="VerticalTopToBottom" IsVisible="@IsAttachmentView">
+                                                  <Children>
+                                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="450" SuggestedHeight="56">
+                                                      <Children>
+                                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="56" SuggestedHeight="56" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.55" />
+                                                        <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="48" SuggestedHeight="48" MarginLeft="4" MarginTop="4" ImagePath="@AttArt" />
+                                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="56" SuggestedHeight="56" Sprite="WhiteFrame_9" Color="#8C7038FF" AlphaFactor="0.8" />
+                                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="380" SuggestedHeight="28" MarginLeft="68" Brush="Popup.Tuple.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" Text="@AttTitleText" />
+                                                        <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="380" SuggestedHeight="28" MarginLeft="68" MarginTop="28" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#E8C56FFF" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@AttStatusText" />
+                                                      </Children>
+                                                    </Widget>
+                                                    <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="450" MarginTop="8" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#CFC2A8FF" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@AttDescriptionText" />
+                                                    <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="450" MarginTop="6" Brush="Loa.Camp.Bonus.Good" Brush.FontSize="16" Brush.TextVerticalAlignment="Top" Text="@AttEffectsText" />
+                                                    <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="450" MarginTop="6" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@AttPurposeText" IsVisible="@HasAttPurpose" />
+                                                    <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="CoverChildren" SuggestedWidth="450" MarginTop="4" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#E8C56FFF" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@AttOfficerText" IsVisible="@HasAttOfficer" />
+                                                  </Children>
+                                                </ListPanel>
+                                              </Children>
+                                            </ListPanel>
+                                          </Children>
+                                        </Widget>
+                                      </Children>
+                                    </ScrollablePanel>
+                                    <ScrollbarWidget Id="DetailScrollbar" WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="8" HorizontalAlignment="Right" AlignmentAxis="Vertical" Handle="DetailScrollbarHandle" MaxValue="100" MinValue="0">
+                                      <Children>
+                                        <Widget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="4" HorizontalAlignment="Center" Sprite="BlankWhiteSquare_9" Color="#5A4033FF" AlphaFactor="0.5" />
+                                        <ImageWidget Id="DetailScrollbarHandle" WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="10" SuggestedHeight="10" HorizontalAlignment="Center" Brush="FaceGen.Scrollbar.Handle" />
+                                      </Children>
+                                    </ScrollbarWidget>
+                                  </Children>
+                                </Widget>
+
+                                <!-- The level view's footer: the cost of the next level and the button (what the level gives is in the column
+                                     above). Hidden while an attachment is on show. It takes no clicks itself, so the column under it scrolls. -->
+                                <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" IsVisible="@IsLevelView">
+                                  <Children>
 
                                 <!-- Cost, time and the button -->
                                 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" MarginLeft="20" MarginRight="20" MarginTop="526" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.4" />
@@ -484,23 +519,9 @@
                                   </Children>
                                 </Widget>
 
-                                <!-- U01: one attachment on show, in place of the levels. It takes no clicks itself, like the level view. -->
+                                <!-- U01: the attachment view's footer (what it gives is in the column above). It takes no clicks itself. -->
                                 <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" DoNotAcceptEvents="true" IsVisible="@IsAttachmentView">
                                   <Children>
-                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="56" SuggestedHeight="56" MarginLeft="20" MarginTop="344" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.55" />
-                                    <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="48" SuggestedHeight="48" MarginLeft="24" MarginTop="348" ImagePath="@AttArt" />
-                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="56" SuggestedHeight="56" MarginLeft="20" MarginTop="344" Sprite="WhiteFrame_9" Color="#8C7038FF" AlphaFactor="0.8" />
-                                    <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="390" SuggestedHeight="28" MarginLeft="88" MarginTop="344" Brush="Popup.Tuple.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" Text="@AttTitleText" />
-                                    <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="390" SuggestedHeight="28" MarginLeft="88" MarginTop="372" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#E8C56FFF" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@AttStatusText" />
-                                    <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="40" MarginLeft="20" MarginTop="406" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#CFC2A8FF" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Top" Text="@AttDescriptionText" />
-                                    <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="44" MarginLeft="20" MarginTop="450" Brush="Loa.Camp.Bonus.Good" Brush.FontSize="16" Brush.TextVerticalAlignment="Top" Text="@AttEffectsText" />
-                                    <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="22" MarginLeft="20" MarginTop="496" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.TextHorizontalAlignment="Left" Text="@AttPurposeText" IsVisible="@HasAttPurpose" />
-                                    <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="460" SuggestedHeight="22" MarginLeft="20" MarginTop="518" IsVisible="@HasAttOfficer">
-                                      <Children>
-                                        <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.FontColor="#E8C56FFF" Brush.TextHorizontalAlignment="Left" Text="@AttOfficerText" />
-                                      </Children>
-                                    </Widget>
-
                                     <Widget WidthSizePolicy="StretchToParent" HeightSizePolicy="Fixed" SuggestedHeight="2" MarginLeft="20" MarginRight="20" MarginTop="542" Sprite="BlankWhiteSquare_9" Color="#E8C56FFF" AlphaFactor="0.4" />
                                     <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="110" SuggestedHeight="40" MarginLeft="20" MarginTop="548" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@AttGoldText" IsVisible="@AttHasCost" />
                                     <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="100" SuggestedHeight="40" MarginLeft="130" MarginTop="548" Brush="Popup.Description.Text" Brush.FontSize="18" Brush.TextHorizontalAlignment="Left" Text="@AttDaysText" IsVisible="@AttHasCost" />
@@ -795,6 +816,8 @@
                                                 <HintWidget DataSource="{RecruitHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
                                               </Children>
                                             </Widget>
+                                            <!-- Dims the whole card when the band can't be recruited now. It takes no input, so the price tooltip still shows. -->
+                                            <Widget DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Sprite="BlankWhiteSquare_9" Color="#000000FF" AlphaFactor="0.6" IsVisible="@IsDimmed" />
                                           </Children>
                                         </Widget>
                                       </ItemTemplate>
@@ -1912,7 +1935,13 @@
                                             </Widget>
                                           </Children>
                                         </Widget>
-                                        <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="250" SuggestedHeight="28" MarginLeft="108" MarginTop="14" Brush="Popup.Tuple.Text" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" Text="@NameText" />
+                                        <!-- Name, then the settlement they were last known to be at or near, in blue. Clipped short of the days-left text. -->
+                                        <ListPanel WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="232" SuggestedHeight="28" MarginLeft="108" MarginTop="14" ClipContents="true" StackLayout.LayoutMethod="HorizontalLeftToRight">
+                                          <Children>
+                                            <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="28" Brush="Popup.Tuple.Text" Brush.FontSize="19" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="@NameText" />
+                                            <TextWidget WidthSizePolicy="CoverChildren" HeightSizePolicy="Fixed" SuggestedHeight="28" MarginLeft="10" MarginTop="2" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.FontColor="#8FC1D4FF" Brush.TextHorizontalAlignment="Left" Brush.TextVerticalAlignment="Center" Text="@PlaceText" IsVisible="@HasPlace" />
+                                          </Children>
+                                        </ListPanel>
                                         <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="250" SuggestedHeight="24" MarginLeft="108" MarginTop="46" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.FontColor="#C9A0E8FF" Brush.TextHorizontalAlignment="Left" Text="@KindText" />
                                         <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="172" SuggestedHeight="26" HorizontalAlignment="Right" MarginRight="16" MarginTop="10" Brush="Popup.Tuple.Text" Brush.FontSize="16" Brush.FontColor="#E8C56FFF" Brush.TextHorizontalAlignment="Right" Text="@DaysLeftText" IsVisible="@HasExpiry" />
                                         <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="172" SuggestedHeight="26" HorizontalAlignment="Right" VerticalAlignment="Bottom" MarginRight="16" MarginBottom="12" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.TextHorizontalAlignment="Right" Text="@StatusText" />

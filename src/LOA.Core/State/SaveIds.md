@@ -38,6 +38,7 @@ Campaign behaviours also save base-game types (strings, bools, `List<string>`) u
 | `loa_bands_founder` | `int` (0 unrecorded, 1 male, 2 female) | `BandsBehavior` | Band recruitment expansion | live. Old saves record their current captain on first load. |
 | `loa_provisions` | `float` (stockpile; missing in old saves, so 0) | `ProvisionsBehavior` | C04 | live |
 | `loa_provisions_converted` | `bool` (food already pooled into provisions; cleared when provisions end and the stockpile goes back to grain) | `ProvisionsBehavior` | C04 | live |
+| `loa_provisions_town_sold` | `Dictionary<string, float>` (provisions bought from each town not yet restocked, by settlement id; missing in old saves, so every market is full) | `ProvisionsBehavior` | provisions rework | live |
 | `loa_camp_upgrades` | `List<string>` (`upgrade id=tier`) | `CampBehavior` | C05 | live |
 | `loa_camp_build` | `string` (upgrade id being built, empty for none) | `CampBehavior` | C05 | live |
 | `loa_camp_build_tier` | `int` | `CampBehavior` | C05 | live |

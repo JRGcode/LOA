@@ -309,13 +309,28 @@ namespace LOA.Tests
         public void LockedBandsCarryTheGroupsThePurposesOpen()
         {
             var groups = Shipped.Bands.Entries.Select(e => e.Value.Group).Where(g => g != null).Distinct().ToList();
-            foreach (var group in new[] { "mercenary", "caravan", "militia", "noble", "sea", "forest" })
+            foreach (var group in new[] { "mercenary", "caravan", "militia", "noble", "sea", "regional_bandits" })
             {
                 Assert.Contains(group, groups);
             }
 
             Assert.Equal("mercenary", Shipped.Bands.Entries.Single(e => e.Value.TroopId == "eastern_mercenary").Value.Group);
             Assert.Equal("caravan", Shipped.Bands.Entries.Single(e => e.Value.TroopId == "caravan_guard_aserai").Value.Group);
+        }
+
+        [Fact]
+        public void EveryCalradianHomelandHasItsOwnBanditGangsForTheBrigand()
+        {
+            var gangs = Shipped.Bands.Entries.Select(e => e.Value).Where(b => b.Group == "regional_bandits").ToList();
+            Assert.All(gangs, b => Assert.False(b.Recruitable, b.Id));
+            Assert.All(gangs, b => Assert.True(b.Bandit, b.Id));
+            foreach (var culture in new[] { "empire", "vlandia", "sturgia", "battania", "aserai", "khuzait", "nord" })
+            {
+                Assert.True(gangs.Count(b => b.IsForCulture(culture, null)) >= 4, culture);
+            }
+
+            Assert.Contains(gangs, b => b.Id == "loa:steppe_bandits_boss" && b.Cultures.SequenceEqual(new[] { "khuzait" }));
+            Assert.Contains(gangs, b => b.Id == "loa:desert_bandits_bandit" && b.Cultures.SequenceEqual(new[] { "aserai" }));
         }
 
         [Fact]

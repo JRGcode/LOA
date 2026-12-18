@@ -154,6 +154,14 @@
         <Effect type="change_relation" value="2" scope="kin" />
       </Effects>
     </Option>
+    <Option id="hamper" text="{=loa_family_a_place_at_the_table_hamper}Send a cart of the company's stores for the next gathering."
+            resultText="{=loa_family_a_place_at_the_table_hamper_result}Salt meat, flour and a cask from your own wagons arrive in time for the next feast. Your sister is given the honour of carving.">
+      <ValidIf><Condition type="provisions_at_least" value="12" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-12" />
+        <Effect type="change_relation" value="3" scope="kin" />
+      </Effects>
+    </Option>
   </Event>
 
   <Event id="loa:family_the_spare_seal" art="LOA/LoaArt/event/family_the_spare_seal" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:family" weight="5" cooldownDays="100"

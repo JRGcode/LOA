@@ -81,6 +81,15 @@
         <Effect type="end_contract" outcome="success" />
       </Effects>
     </Option>
+    <Option id="feed" text="{=loa_contract_town_missing_masons_feed}Feed the masons' families from your wagons until their wages are paid."
+            resultText="{=loa_contract_town_missing_masons_feed_result}With bread on their own tables again, the masons agree to wait for their pay and go back to the wall.">
+      <ValidIf><Condition type="provisions_at_least" value="12" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-12" />
+        <Effect type="add_trait_xp" trait="mercy" value="10" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+    </Option>
     <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
             resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
@@ -139,6 +148,14 @@
         <Effect type="end_contract" outcome="success" />
       </Effects>
     </Option>
+    <Option id="feed" text="{=loa_contract_castle_garrison_arrears_feed}Feed the patrols from your own stores while the clerk settles the accounts."
+            resultText="{=loa_contract_castle_garrison_arrears_feed_result}Full bellies do what promises could not. The patrols ride out again, and the captain takes the clerk's time in better humour.">
+      <ValidIf><Condition type="provisions_at_least" value="20" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-20" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+    </Option>
     <Option id="decline" text="{=loa_contract_town_decline}Decline the job."
             resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
@@ -194,6 +211,14 @@
       <ValidIf><Condition type="gold_at_least" value="190" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-190" />
+        <Effect type="end_contract" outcome="success" />
+      </Effects>
+    </Option>
+    <Option id="grain" text="{=loa_contract_village_spoiled_seed_grain}Give the village sound grain from the company's stores to sow."
+            resultText="{=loa_contract_village_spoiled_seed_grain_result}Your quartermaster picks out the cleanest sacks, and the headman has them carried up to the loft before dark.">
+      <ValidIf><Condition type="provisions_at_least" value="10" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-10" />
         <Effect type="end_contract" outcome="success" />
       </Effects>
     </Option>

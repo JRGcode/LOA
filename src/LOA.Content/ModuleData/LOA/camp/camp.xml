@@ -101,7 +101,7 @@
 
   <Upgrade id="loa:barracks_tents" order="20" art="LOA/LoaArt/camp/barracks_tents"
            name="{=loa_camp_barracks_tents_name}Barracks tents"
-           description="{=loa_camp_barracks_tents_text}Sturdier tents improve every troop’s health, and drill grounds let the company train better troops: tier 3 at level one, tier 4 at level two, tiers 5 and 6 at level three (tier 6 also needs clan tier 2). At levels four and five, the barracks also support more bands and let them grow larger.">
+           description="{=loa_camp_barracks_tents_text}Sturdier tents keep every troop healthier, and drill grounds train better ones: tier 3 at level 1, tier 4 at level 2, tiers 5 and 6 at level 3 (tier 6 also needs clan tier 2). Levels 4 and 5 hold more bands and let them grow larger.">
     <Tier gold="1500" days="4">
       <Modifier stat="troop_hit_points" value="0.05" kind="percent" />
       <Modifier stat="band_max_tier" value="1" kind="flat" />
@@ -455,7 +455,7 @@
            contracts="{=loa_purpose_brigand_contracts}Smuggling, gang disputes, bounty hunts, and raids">
     <Modifier stat="contract_gold_deliver" value="0.20" />
     <Modifier stat="ransom_value" value="0.15" />
-    <OpensBands group="forest" />
+    <OpensBands group="regional_bandits" culture="own" />
     <NameWord part="first" text="{=loa_camp_name_brigand_first_grey}Grey" />
     <NameWord part="first" text="{=loa_camp_name_brigand_first_masked}Masked" />
     <NameWord part="first" text="{=loa_camp_name_brigand_first_hollow}Hollow" />

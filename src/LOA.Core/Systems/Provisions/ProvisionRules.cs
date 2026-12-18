@@ -22,11 +22,12 @@ namespace LOA.Systems.Provisions
     {
         /// <summary>
         /// U01: a provision's town price after LOA's provisions_price modifiers (the Sutler's cart), from the
-        /// grain price the town asks. Never below MinTownPrice.
+        /// grain price the town asks: half again the grain price, as provisions come packed and salted for the
+        /// march. Never below MinTownPrice.
         /// </summary>
         public static int TownPrice(int grainPrice, LOA.Services.Modifiers.StatBreakdown? price)
         {
-            var raw = Math.Max(MinTownPrice, grainPrice);
+            var raw = Math.Max(MinTownPrice, (int)Math.Round(grainPrice * TownPriceMarkup));
             if (price == null || price.IsEmpty)
             {
                 return raw;
@@ -53,7 +54,53 @@ namespace LOA.Systems.Provisions
         public const float StarvationDeathShare = 0.04f;
 
         /// <summary>The cheapest a provision sells for in a town, in denars.</summary>
-        public const int MinTownPrice = 2;
+        public const int MinTownPrice = 3;
+
+        /// <summary>A provision costs this many times the town's grain price, before modifiers.</summary>
+        public const float TownPriceMarkup = 1.5f;
+
+        /// <summary>The fewest provisions any town can spare at once.</summary>
+        public const int MinTownStock = 15;
+
+        /// <summary>The most provisions any town can spare at once.</summary>
+        public const int MaxTownStock = 80;
+
+        /// <summary>A town spares 15 provisions plus one for each 100 prosperity, up to 80.</summary>
+        public const float TownStockPerProsperity = 0.01f;
+
+        /// <summary>A town sold out refills its stock over this many days.</summary>
+        public const float TownRestockDays = 7f;
+
+        /// <summary>How many provisions a town of this prosperity can spare when fully stocked.</summary>
+        public static int TownStock(float prosperity)
+        {
+            if (float.IsNaN(prosperity) || prosperity < 0f)
+            {
+                prosperity = 0f;
+            }
+
+            var stock = (int)Math.Round(MinTownStock + (prosperity * TownStockPerProsperity));
+            return Math.Max(MinTownStock, Math.Min(MaxTownStock, stock));
+        }
+
+        /// <summary>
+        /// How much one man eats compared with a recruit. Seasoned troops eat more: tiers 1 to 3 eat 1, tier 4
+        /// eats 1.25, tier 5 eats 1.5 and tier 6 or higher eats 2. Heroes eat 1.
+        /// </summary>
+        public static float RationsPerMan(int tier)
+        {
+            if (tier >= 6)
+            {
+                return 2f;
+            }
+
+            return tier switch
+            {
+                5 => 1.5f,
+                4 => 1.25f,
+                _ => 1f,
+            };
+        }
 
         /// <summary>Provisions one food item turns into when an adventurer's food is converted.</summary>
         public const int ProvisionsPerFoodItem = 1;

@@ -164,6 +164,7 @@ namespace LOA.UI.Camp
             var code = CampaignPartyHeroes.CodeOf(favour.HeroId);
             Image = code == null ? null : new CharacterImageIdentifierVM(code);
             NameText = CampScreenVM.NameOf(favour.HeroId);
+            PlaceText = CampaignPartyHeroes.LastKnownPlaceOf(favour.HeroId) ?? string.Empty;
             KindText = favour.Strong
                 ? new TextObject("{=loa_camp_screen_favour_major}Major favour").ToString()
                 : new TextObject("{=loa_camp_screen_favour_minor}Minor favour").ToString();
@@ -186,6 +187,9 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public bool HasImage => Image != null;
         [DataSourceProperty] public string NameText { get; }
         [DataSourceProperty] public string KindText { get; }
+        /// <summary>The settlement they were last known to be at or near; empty if unknown.</summary>
+        [DataSourceProperty] public string PlaceText { get; }
+        [DataSourceProperty] public bool HasPlace => PlaceText.Length > 0;
         [DataSourceProperty] public bool IsReady { get; }
         [DataSourceProperty] public string StatusText { get; }
         [DataSourceProperty] public bool HasExpiry { get; }

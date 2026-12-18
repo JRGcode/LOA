@@ -329,6 +329,10 @@
       <ValidIf><Condition type="gold_at_least" value="1000" /></ValidIf>
       <Effects><Effect type="add_gold" value="-1000" /><Effect type="add_prestige" value="40" /><Effect type="end_contract" outcome="success" /></Effects>
     </Option>
+    <Option id="stores" text="{=loa_steward_feast_stores}Cart in 40 provisions from your company's stores so the cook has plenty." resultText="{=loa_steward_feast_stores_win}No spices, but more than enough of everything else. The rivals leave full, and {GIVER} notices whose wagons stood in the yard.">
+      <ValidIf><Condition type="provisions_at_least" value="40" /></ValidIf>
+      <Effects><Effect type="add_provisions" value="-40" /><Effect type="add_prestige" value="25" /><Effect type="end_contract" outcome="success" /></Effects>
+    </Option>
     <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>

@@ -86,7 +86,14 @@ namespace LOA.Adapters
             return true;
         }
 
-        /// <summary>The price of one provision in a town: the town's grain price, at least ProvisionRules.MinTownPrice.</summary>
+        /// <summary>A town's prosperity by its settlement id, or null if no such town exists.</summary>
+        public static float? TownProsperity(string settlementId)
+        {
+            var settlement = Settlement.Find(settlementId);
+            return settlement?.Town == null ? (float?)null : settlement.Town.Prosperity;
+        }
+
+        /// <summary>The price of one provision in a town: half again the town's grain price, at least ProvisionRules.MinTownPrice.</summary>
         public static int PricePerProvision(Town town)
         {
             var grain = DefaultItems.Grain;

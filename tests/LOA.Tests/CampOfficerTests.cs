@@ -604,9 +604,10 @@ namespace LOA.Tests
     public class ProvisionTownPriceTests
     {
         [Fact]
-        public void TheTownPriceFollowsGrainAndNeverDropsBelowTheFloor()
+        public void TheTownPriceIsHalfAgainTheGrainPriceAndNeverDropsBelowTheFloor()
         {
-            Assert.Equal(10, ProvisionRules.TownPrice(10, null));
+            Assert.Equal(15, ProvisionRules.TownPrice(10, null));
+            Assert.Equal(3, ProvisionRules.TownPrice(2, null));
             Assert.Equal(ProvisionRules.MinTownPrice, ProvisionRules.TownPrice(1, null));
         }
 
@@ -616,7 +617,8 @@ namespace LOA.Tests
             var kit = new ScriptTestKit();
             kit.Modifiers.Add(new Modifier(StatKeys.ProvisionsPrice, -0.1f, ModifierKind.Percent, "test", "Test"));
 
-            Assert.Equal(18, ProvisionRules.TownPrice(20, kit.Modifiers.Calculate(StatKeys.ProvisionsPrice)));
+            // 20 grain is 30 a provision, less 10%.
+            Assert.Equal(27, ProvisionRules.TownPrice(20, kit.Modifiers.Calculate(StatKeys.ProvisionsPrice)));
 
             kit.Modifiers.Add(new Modifier(StatKeys.ProvisionsPrice, -0.89f, ModifierKind.Percent, "test2", "Test"));
             Assert.Equal(ProvisionRules.MinTownPrice, ProvisionRules.TownPrice(10, kit.Modifiers.Calculate(StatKeys.ProvisionsPrice)));

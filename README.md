@@ -13,7 +13,7 @@ Your company grows through decisions and rewards, not by grinding villages for r
 ## Highlights
 
 - **Your own company.** A mobile camp with buildings, officers and a purpose. It travels with you and grows with you.
-- **Soldiers who matter.** Vanilla recruitment is off. Troops come in small bands, recruited from the camp or won through events, so every loss hurts. You start with your own culture's lowest two tiers; each Barracks level opens the next, and the top tier also needs clan tier 2. Serving a region's lords, befriending a minor faction, your company's purpose and rare offers on the road open other peoples' troops.
+- **Soldiers who matter.** Vanilla recruitment is off. Troops come in small bands, recruited from the camp or won through events, so every loss hurts. You start with your own culture's lowest two tiers; each Barracks level opens the next, and the top tier also needs clan tier 2. Serving a region's lords, befriending a minor faction, your company's purpose and rare offers on the road open other peoples' troops; a brigand company can recruit the bandit gangs of its leader's homeland.
 - **Contracts to take.** Town notables, lords and gang leaders post work on contract boards: escorts, bounties, hideouts, missives, war and transport jobs, smithing, board games and village troubles. Each one spawns its own parties on the map.
 - **Choices with consequences.** Pop-up dilemmas, camp decisions and multi-step story chains, with skill checks, trait-based options and risks.
 - **Artifacts with a history.** Helms, blades, charms, standards and more, each with a rarity and its own story of where it was found. They wear down, can be repaired and improved, and can be commissioned from a smith.
@@ -52,7 +52,7 @@ Press **X** on the map, or use the **Camp** button on the map bar, to open the c
 | **Stories** | The journal of running story chains, with objectives, days left and where to find the people you need |
 | **Intrigue** | The secrets you know and the favours owed to you |
 
-**Provisions** replace food and troop wages for an adventurer company, so keeping the company fed and paid is one clear resource.
+**Provisions** replace food and troop wages for an adventurer company, so keeping the company fed and paid is one clear resource. Seasoned troops eat more than recruits, and each town only has so many provisions to spare before it needs a week to restock, so a large veteran company has to plan its route between markets. Some dilemmas let you pay in provisions instead of coin.
 
 ![The camp screen, with the quartermaster's wagons open at level 2 and its attachment slots](docs/screenshots/campbuildingswithattachmentslevels.png)
 

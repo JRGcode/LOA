@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -35,9 +36,21 @@ namespace LOA.Systems.Provisions
                     .SetTextVariable("MEN", service.Men).ToString(),
                 new TextObject("{=loa_provisions_ground}Roads cost less, forests, rivers and swamps more, mountains, deserts and snow the most.").ToString(),
             };
+            var extra = service.ExtraRations;
+            if (extra >= 0.5f)
+            {
+                lines.Add(new TextObject("{=loa_provisions_veterans}Seasoned troops eat more: your tier 4 and higher men eat as much as {EXTRA} more recruits.")
+                    .SetTextVariable("EXTRA", (int)Math.Round(extra)).ToString());
+            }
+
             lines.AddRange(Sources(service.UseBreakdown).Concat(Sources(service.TerrainBreakdown)).Concat(Sources(service.CapacityBreakdown)));
             return string.Join("\n", lines);
         }
+
+        /// <summary>"The market can spare 40 more provisions." or the sold-out line, for the buy menu.</summary>
+        public static TextObject MarketLine(int stock) => stock > 0
+            ? new TextObject("{=loa_provisions_market}The market can spare {STOCK} more provisions. It restocks over a week.").SetTextVariable("STOCK", stock)
+            : new TextObject("{=loa_provisions_market_empty}The market has no more provisions to spare. It restocks over a week.");
 
         public static TextObject Starved(IReadOnlyDictionary<string, int> dead)
         {

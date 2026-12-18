@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace LOA.Systems.Provisions
 {
@@ -25,11 +26,30 @@ namespace LOA.Systems.Provisions
 
         public bool IsEmpty => _amount <= 0f;
 
+        /// <summary>
+        /// Provisions bought from each town (by settlement id) that the town has not yet restocked. A town with no
+        /// entry is fully stocked. Saved under loa_provisions_town_sold (State/SaveIds.md).
+        /// </summary>
+        public Dictionary<string, float> TownSold { get; } = new Dictionary<string, float>(StringComparer.Ordinal);
+
         /// <summary>Puts saved values back. A missing amount (an old save) is 0 and not yet converted.</summary>
-        public void Load(float? amount, bool converted)
+        public void Load(float? amount, bool converted, IDictionary<string, float>? townSold = null)
         {
             Amount = amount ?? 0f;
             Converted = converted;
+            TownSold.Clear();
+            if (townSold == null)
+            {
+                return;
+            }
+
+            foreach (var entry in townSold)
+            {
+                if (!string.IsNullOrEmpty(entry.Key) && entry.Value > 0f && !float.IsNaN(entry.Value) && !float.IsInfinity(entry.Value))
+                {
+                    TownSold[entry.Key] = entry.Value;
+                }
+            }
         }
     }
 }

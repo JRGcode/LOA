@@ -1173,7 +1173,7 @@ namespace LOA.UI.Camp
 
                 if (upgrade.Attachments.Count > 0 && !upgrade.Central)
                 {
-                    detail.LevelLines.Add(new CampLineVM(new TextObject("{=loa_camp_screen_detail_att_room}Room for {COUNT} attachment(s)").SetTextVariable("COUNT", viewed).ToString()));
+                    detail.LevelLines.Add(new CampLineVM(new TextObject("{=loa_camp_screen_detail_att_room}Room for {COUNT} {?SINGULAR}attachment{?}attachments{\\?}").SetTextVariable("COUNT", viewed).SetTextVariable("SINGULAR", viewed == 1 ? 1 : 0).ToString()));
                 }
             }
 
@@ -1181,7 +1181,7 @@ namespace LOA.UI.Camp
             {
                 detail.HasCost = true;
                 detail.GoldText = new TextObject("{=loa_camp_screen_detail_gold}{GOLD}{GOLD_ICON}").SetTextVariable("GOLD", choice.Next.Gold).SetTextVariable("GOLD_ICON", BandTexts.GoldIcon).ToString();
-                detail.DaysText = new TextObject("{=loa_camp_screen_detail_days}{DAYS} day(s)").SetTextVariable("DAYS", choice.Next.Days).ToString();
+                detail.DaysText = new TextObject("{=loa_camp_screen_detail_days}{DAYS} {?SINGULAR}day{?}days{\\?}").SetTextVariable("DAYS", choice.Next.Days).SetTextVariable("SINGULAR", choice.Next.Days == 1 ? 1 : 0).ToString();
             }
 
             detail.HasLevelLines = detail.LevelLines.Count > 0;
@@ -1325,7 +1325,7 @@ namespace LOA.UI.Camp
             {
                 AttHasCost = true;
                 AttGoldText = new TextObject("{=loa_camp_screen_detail_gold}{GOLD}{GOLD_ICON}").SetTextVariable("GOLD", selected.Gold).SetTextVariable("GOLD_ICON", BandTexts.GoldIcon).ToString();
-                AttDaysText = new TextObject("{=loa_camp_screen_detail_days}{DAYS} day(s)").SetTextVariable("DAYS", selected.Days).ToString();
+                AttDaysText = new TextObject("{=loa_camp_screen_detail_days}{DAYS} {?SINGULAR}day{?}days{\\?}").SetTextVariable("DAYS", selected.Days).SetTextVariable("SINGULAR", selected.Days == 1 ? 1 : 0).ToString();
                 ShowAttBuild = true;
                 var failure = camp.WhyNotAttachment(selected);
                 CanAttBuild = blocked == null && failure == CampFailure.None;
@@ -1999,6 +1999,7 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string TierIcon { get; }
         [DataSourceProperty] public bool HasTierIcon => TierIcon.Length > 0;
         [DataSourceProperty] public bool CanRecruit { get; }
+        [DataSourceProperty] public bool IsDimmed => !CanRecruit;
         [DataSourceProperty] public string RecruitText { get; }
         [DataSourceProperty] public HintViewModel RecruitHint { get; }
 

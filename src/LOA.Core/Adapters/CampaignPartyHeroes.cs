@@ -114,6 +114,33 @@ namespace LOA.Adapters
             return true;
         }
 
+        /// <summary>
+        /// The settlement a hero was last known to be at or near, as the encyclopedia's "last seen" line gives it, or
+        /// null if the player has never seen them, they are dead or a fugitive. Checked against refs/1.5.7:
+        /// Helpers/HeroHelper.cs (GetLastSeenText, GetClosestSettlement), Hero.cs (LastKnownClosestSettlement,
+        /// UpdateLastKnownClosestSettlement, IsKnownToPlayer, IsFugitive). Like GetLastSeenText, it refreshes the place
+        /// first for a known hero who is active or a prisoner.
+        /// </summary>
+        public static string? LastKnownPlaceOf(string heroId)
+        {
+            var hero = Find(heroId);
+            if (hero == null || hero.IsDead || hero.IsFugitive || !hero.IsKnownToPlayer)
+            {
+                return null;
+            }
+
+            if (hero.IsActive || hero.IsPrisoner)
+            {
+                var closest = Helpers.HeroHelper.GetClosestSettlement(hero);
+                if (closest != null)
+                {
+                    hero.UpdateLastKnownClosestSettlement(closest);
+                }
+            }
+
+            return hero.LastKnownClosestSettlement?.Name?.ToString();
+        }
+
         private static bool Serves(Hero? hero) =>
             hero != null && hero != Hero.MainHero && hero.IsActive && !hero.IsPrisoner;
 

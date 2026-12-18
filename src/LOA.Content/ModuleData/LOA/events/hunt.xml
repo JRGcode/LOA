@@ -50,6 +50,14 @@
         <Effect type="change_relation" value="3" scope="headman" />
       </Effects>
     </Option>
+    <Option id="feed" text="{=loa_hunt_beaters_feed}Promise the youths a hot meal from the company's stores instead.">
+      <ValidIf><Condition type="provisions_at_least" value="3" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-3" />
+        <Effect type="add_activity_progress" value="8" />
+        <Effect type="change_relation" value="3" scope="headman" />
+      </Effects>
+    </Option>
     <Option id="own" text="{=loa_hunt_beaters_own}Your own men can beat the bushes.">
       <Effects>
         <Effect type="add_activity_progress" value="5" />
@@ -90,6 +98,14 @@
       <ValidIf><Condition type="gold_at_least" value="80" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-80" />
+        <Effect type="add_activity_progress" value="10" />
+      </Effects>
+    </Option>
+    <Option id="meat" text="{=loa_hunt_hounds_meat}Pay him in salt meat for the pack."
+            resultText="{=loa_hunt_hounds_meat_win}'Coin doesn't feed hounds either,' he says, and whistles them up.">
+      <ValidIf><Condition type="provisions_at_least" value="5" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-5" />
         <Effect type="add_activity_progress" value="10" />
       </Effects>
     </Option>
@@ -148,6 +164,13 @@
       <ValidIf><Condition type="gold_at_least" value="30" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-30" />
+        <Effect type="add_activity_progress" value="5" />
+      </Effects>
+    </Option>
+    <Option id="bread" text="{=loa_hunt_shrine_bread}Leave a share of the company's bread and salt at the stones.">
+      <ValidIf><Condition type="provisions_at_least" value="2" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-2" />
         <Effect type="add_activity_progress" value="5" />
       </Effects>
     </Option>
@@ -304,6 +327,13 @@
       <ValidIf><Condition type="gold_at_least" value="60" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-60" />
+        <Effect type="add_activity_progress" value="8" />
+      </Effects>
+    </Option>
+    <Option id="flour" text="{=loa_hunt_blind_flour}Pay the brother in flour and salt pork from your wagons.">
+      <ValidIf><Condition type="provisions_at_least" value="4" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-4" />
         <Effect type="add_activity_progress" value="8" />
       </Effects>
     </Option>

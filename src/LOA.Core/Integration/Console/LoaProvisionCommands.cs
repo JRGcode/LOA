@@ -25,10 +25,16 @@ namespace LOA.Integration.Console
             var service = LoaServices.Provisions;
             var text = new StringBuilder(
                 $"Provisions: {service.Store.Amount:0.##} of {service.Capacity} (base {ProvisionRules.BaseCapacity} + {ProvisionRules.CapacityPerMan} x {service.Men} men)"
+                + $", {service.Rations.ToString("0.##", CultureInfo.InvariantCulture)} rations (tier-weighted)"
                 + $", about {service.DailyMarchCost.ToString("0.##", CultureInfo.InvariantCulture)} a day marching on open ground"
                 + $", {service.DaysLeft} day(s) left, food pooled: {service.Store.Converted}");
             text.Append('\n').Append($"  Applies to the player's party: {Upkeep.ProvisionsApplyToPlayer()} (switch {LoaServices.Settings.ProvisionsEnabled})"
                 + $", no wages: {Upkeep.WagesOff(MobileParty.MainParty)} (switch {LoaServices.Settings.AdventurerWagesOff})");
+            if (LoaServices.Provisions.Store.TownSold.Count > 0)
+            {
+                text.Append('\n').Append("  Towns restocking: " + string.Join(", ", service.Store.TownSold.Select(t => $"{t.Key} -{t.Value:0.#}")));
+            }
+
             foreach (var m in service.UseBreakdown.Modifiers.Concat(service.TerrainBreakdown.Modifiers).Concat(service.CapacityBreakdown.Modifiers))
             {
                 text.Append('\n').Append($"  {m.Stat}: {m.SourceName} {m.Value:+0.##;-0.##;0} {m.Kind}");
