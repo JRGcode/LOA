@@ -28,6 +28,7 @@ namespace LOA.Adapters
         private const string Back = "back";
         private const string Leave = "leave";
         private const string Random = "random";
+        private const string Make = "make";
 
         internal static bool Open(ScriptContext context, ArtifactCraftPrices prices)
         {
@@ -112,7 +113,12 @@ namespace LOA.Adapters
                     return TypePage(_group);
                 }
 
-                return _rarity is ArtifactRarity rarity ? BonusPage(_type, rarity) : RarityPage(_type);
+                if (_rarity is not ArtifactRarity rarity)
+                {
+                    return RarityPage(_type);
+                }
+
+                return _picks.Count < ArtifactService.CraftSlots(_type, rarity) ? BonusPage(_type, rarity) : ConfirmPage(_type, rarity);
             }
 
             private EventWindowPage? GroupPage()
@@ -211,26 +217,19 @@ namespace LOA.Adapters
             private EventWindowPage BonusPage(ArtifactTypeTemplate type, ArtifactRarity rarity)
             {
                 var slots = ArtifactService.CraftSlots(type, rarity);
-                var last = _picks.Count == slots - 1;
-                var named = _picks.Count(pick => pick != null);
-                var price = _prices.Price(rarity, named);
-                var withPick = _prices.Price(rarity, named + 1);
+                var price = _prices.Price(rarity, _picks.Count(pick => pick != null));
+                var withPick = price + _prices.BonusPrice(rarity);
                 var purse = Purse;
                 var pool = ArtifactService.CraftPool(type, rarity).Where(roll => !_picks.Contains(roll.Stat)).ToList();
 
-                string Pay(int gold) => new TextObject("{=loa_craft_pay}pay {GOLD} denars").SetTextVariable("GOLD", Gold(gold)).ToString();
                 var choices = new List<(string, string, string?, bool)>
                 {
-                    (Random, last
-                        ? new TextObject("{=loa_craft_random_last}Leave the last one to the smith, and {PAY}.").SetTextVariable("PAY", Pay(price)).ToString()
-                        : Text("{=loa_craft_random}Leave this one to the smith (no extra cost)."),
-                        Text("{=loa_craft_random_hint}The smith picks a quality you haven't named."), price <= purse),
+                    (Random, Text("{=loa_craft_random}Leave this one to the smith (no extra cost)."),
+                        Text("{=loa_craft_random_hint}The smith picks a quality you haven't named."), true),
                 };
                 choices.AddRange(pool.Select(roll => (roll.Stat,
-                    last
-                        ? new TextObject("{=loa_craft_bonus_last}{BONUS}, and {PAY}.").SetTextVariable("BONUS", Range(roll, rarity)).SetTextVariable("PAY", Pay(withPick)).ToString()
-                        : new TextObject("{=loa_craft_bonus_option}{BONUS} (+{GOLD} denars)").SetTextVariable("BONUS", Range(roll, rarity))
-                            .SetTextVariable("GOLD", Gold(_prices.BonusPrice(rarity))).ToString(),
+                    new TextObject("{=loa_craft_bonus_option}{BONUS} (+{GOLD} denars)").SetTextVariable("BONUS", Range(roll, rarity))
+                        .SetTextVariable("GOLD", Gold(_prices.BonusPrice(rarity))).ToString(),
                     (string?)(withPick > purse
                         ? new TextObject("{=loa_craft_short}You have {GOLD} denars.").SetTextVariable("GOLD", Gold(purse)).ToString()
                         : null),
@@ -247,15 +246,13 @@ namespace LOA.Adapters
                     .SetTextVariable("CHOSEN", chosen)
                     .SetTextVariable("GOLD", Gold(price)).ToString();
 
-                var page = ChoiceDilemma.Page(_context, Title, body, Art, choices, _ => { });
-                return new EventWindowPage(page.Pending, page.Options, id => Choose(page.Pending, type, rarity, slots, id));
-            }
-
-            private EventOutcome? Choose(PendingEvent page, ArtifactTypeTemplate type, ArtifactRarity rarity, int slots, string id)
-            {
-                if (id == Back)
+                return ChoiceDilemma.Page(_context, Title, body, Art, choices, id =>
                 {
-                    if (_picks.Count == 0)
+                    if (id != Back)
+                    {
+                        _picks.Add(id == Random ? null : id);
+                    }
+                    else if (_picks.Count == 0)
                     {
                         _rarity = null;
                     }
@@ -263,17 +260,53 @@ namespace LOA.Adapters
                     {
                         _picks.RemoveAt(_picks.Count - 1);
                     }
+                });
+            }
 
-                    return null;
-                }
-
-                _picks.Add(id == Random ? null : id);
-                if (_picks.Count < slots)
+            /// <summary>The whole order, its price and the choice to pay, change the last quality, or walk away.</summary>
+            private EventWindowPage ConfirmPage(ArtifactTypeTemplate type, ArtifactRarity rarity)
+            {
+                var price = _prices.Price(rarity, _picks.Count(pick => pick != null));
+                var purse = Purse;
+                var lines = _picks.Select(pick =>
                 {
+                    var roll = pick == null ? null : ArtifactService.CraftPool(type, rarity).FirstOrDefault(candidate => candidate.Stat == pick);
+                    return "• " + (roll == null
+                        ? Text("{=loa_craft_confirm_smith}A quality of the smith's choosing")
+                        : Range(roll, rarity));
+                });
+                var body = new TextObject("{=loa_craft_confirm_body}The smith chalks your order on a board. \"A {RARITY} {TYPE}, worked with:\n\n{BONUSES}\n\nEach quality comes out somewhere in the range shown. {GOLD} denars, paid now. Shall I start?\"")
+                    .SetTextVariable("RARITY", ArtifactTexts.RarityName(rarity).ToLower(CultureInfo.CurrentCulture))
+                    .SetTextVariable("TYPE", TypeName(type).ToLower(CultureInfo.CurrentCulture))
+                    .SetTextVariable("BONUSES", string.Join("\n", lines))
+                    .SetTextVariable("GOLD", Gold(price)).ToString();
+                var choices = new List<(string, string, string?, bool)>
+                {
+                    (Make, new TextObject("{=loa_craft_confirm_make}Have it made, and pay {GOLD} denars.").SetTextVariable("GOLD", Gold(price)).ToString(),
+                        price > purse ? new TextObject("{=loa_craft_short}You have {GOLD} denars.").SetTextVariable("GOLD", Gold(purse)).ToString() : null,
+                        price <= purse),
+                    (Back, Text("{=loa_craft_confirm_back}Change the last quality."), null, true),
+                    (Leave, Text("{=loa_craft_confirm_leave}Call off the order and leave."), null, true),
+                };
+
+                var page = ChoiceDilemma.Page(_context, Title, body, Art, choices, _ => { });
+                return new EventWindowPage(page.Pending, page.Options, id => Confirm(page.Pending, type, rarity, id));
+            }
+
+            private EventOutcome? Confirm(PendingEvent page, ArtifactTypeTemplate type, ArtifactRarity rarity, string id)
+            {
+                if (id == Back)
+                {
+                    _picks.RemoveAt(_picks.Count - 1);
                     return null;
                 }
 
                 _done = true;
+                if (id != Make)
+                {
+                    return null;
+                }
+
                 var result = _service.Craft(type.Id, rarity, _picks, _prices,
                     new TextObject("{=loa_craft_source}Made to order by the smith of {TOWN}").SetTextVariable("TOWN", Town).ToString());
                 string text;
