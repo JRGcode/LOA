@@ -119,6 +119,53 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void DecisionsAreListedUnderSectionsThenCulturesThenMajorThenMinor()
+        {
+            var service = Service(
+                Decision("a:minor", string.Empty, SetsFlag)
+                + Decision("a:major", "major=\"true\"", SetsFlag)
+                + Decision("a:khuzait", "cultureSection=\"{=s_k}Khuzait\" major=\"true\"", SetsFlag)
+                + Decision("a:hunt", "section=\"{=s_a}Activities\"", SetsFlag)
+                + Decision("a:empire", "cultureSection=\"{=s_e}Empire\"", SetsFlag)
+                + Decision("a:dig", "section=\"{=s_a}Activities\" cultureSection=\"{=s_e}Empire\" major=\"true\"", SetsFlag)
+                + Decision("a:horse", "cultureSection=\"{=s_k}Khuzait\"", SetsFlag));
+
+            var sections = DecisionSections.Group(service.Visible(), view => view.Template);
+
+            Assert.Equal(new[] { DecisionSectionKind.Named, DecisionSectionKind.Culture, DecisionSectionKind.Culture, DecisionSectionKind.Major, DecisionSectionKind.Minor },
+                sections.Select(s => s.Kind));
+            // Visible() lists decisions by id, so the culture sections come in the order of their first decision's id.
+            Assert.Equal(new[] { "{=s_a}Activities", "{=s_e}Empire", "{=s_k}Khuzait", null, null }, sections.Select(s => s.Title));
+            Assert.Equal(new[] { "a:dig", "a:hunt" }, sections[0].Items.Select(v => v.Template.Id));
+            Assert.Equal(new[] { "a:horse", "a:khuzait" }, sections[2].Items.Select(v => v.Template.Id));
+            Assert.Equal(new[] { "a:major" }, sections[3].Items.Select(v => v.Template.Id));
+            Assert.Equal(sections.Count, sections.Select(s => s.Key).Distinct().Count());
+        }
+
+        [Fact]
+        public void EmptyDecisionSectionsAreLeftOut()
+        {
+            var service = Service(Decision("a:hunt", "section=\"{=s_a}Activities\"", SetsFlag));
+
+            var section = Assert.Single(DecisionSections.Group(service.Visible(), view => view.Template));
+            Assert.Equal(DecisionSectionKind.Named, section.Kind);
+        }
+
+        [Fact]
+        public void LoasActivitiesHaveTheirOwnSection()
+        {
+            var root = new System.IO.DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+            while (root != null && !System.IO.File.Exists(System.IO.Path.Combine(root.FullName, "LOA.sln")))
+            {
+                root = root.Parent;
+            }
+
+            var file = System.IO.Path.Combine(root!.FullName, "src", "LOA.Content", "ModuleData", "LOA", "decisions", "activities.xml");
+            Assert.All(System.Xml.Linq.XDocument.Load(file).Root!.Elements("Decision"), d =>
+                Assert.Equal("{=loa_decision_section_activities}Activities", (string?)d.Attribute("section")));
+        }
+
+        [Fact]
         public void MajorDecisionShowsBothMetAndUnmetRequirementsAndIdentifiesResourceCosts()
         {
             var service = Service(Decision("a:major", "major=\"true\"", "<ValidIf><Condition type=\"gold_at_least\" value=\"30\"/>"

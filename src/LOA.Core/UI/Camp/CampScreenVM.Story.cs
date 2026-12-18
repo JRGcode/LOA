@@ -26,13 +26,10 @@ namespace LOA.UI.Camp
         private const int StoriesTab = 6;
 
         private bool _decisionsOn;
-        private MBBindingList<CampDecisionVM> _majorDecisions = new MBBindingList<CampDecisionVM>();
-        private MBBindingList<CampDecisionVM> _minorDecisions = new MBBindingList<CampDecisionVM>();
         private CampDecisionVM? _decisionDetail;
         private bool _hasDecisions;
-        private MBBindingList<CampDecisionSectionVM> _cultureDecisions = new MBBindingList<CampDecisionSectionVM>();
-        private bool _majorDecisionsOpen = true;
-        private bool _minorDecisionsOpen = true;
+        private MBBindingList<CampDecisionSectionVM> _decisionSections = new MBBindingList<CampDecisionSectionVM>();
+        private readonly System.Collections.Generic.HashSet<string> _closedDecisionSections = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
         private bool _storiesOn;
         private string _storiesText = string.Empty;
         private MBBindingList<CampStoryVM> _stories = new MBBindingList<CampStoryVM>();
@@ -47,14 +44,6 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string DecisionsHeaderText => new TextObject("{=loa_camp_screen_decisions_header}Decisions").ToString();
         [DataSourceProperty] public string NoDecisionsText => new TextObject("{=loa_camp_screen_decisions_none}There is nothing to decide just now. Decisions open up as your fortunes change.").ToString();
         [DataSourceProperty] public string DecisionsOffText => new TextObject("{=loa_camp_screen_decisions_off}Decisions are switched off in Mod Options.").ToString();
-        [DataSourceProperty] public string MajorDecisionsText => new TextObject("{=loa_camp_decisions_major}Major decisions").ToString();
-        [DataSourceProperty] public string MinorDecisionsText => new TextObject("{=loa_camp_decisions_minor}Minor decisions").ToString();
-        [DataSourceProperty] public bool HasMajorDecisions => MajorDecisions.Count > 0;
-        [DataSourceProperty] public bool HasMinorDecisions => MinorDecisions.Count > 0;
-        [DataSourceProperty] public bool MajorDecisionsOpen { get => _majorDecisionsOpen; set => Set(ref _majorDecisionsOpen, value, nameof(MajorDecisionsOpen)); }
-        [DataSourceProperty] public bool MinorDecisionsOpen { get => _minorDecisionsOpen; set => Set(ref _minorDecisionsOpen, value, nameof(MinorDecisionsOpen)); }
-        [DataSourceProperty] public string MajorDecisionMarker => MajorDecisionsOpen ? "−" : "+";
-        [DataSourceProperty] public string MinorDecisionMarker => MinorDecisionsOpen ? "−" : "+";
         [DataSourceProperty] public bool HasDecisionDetail => DecisionDetail != null;
 
         [DataSourceProperty] public bool IsStoriesTab => _tab == StoriesTab;
@@ -69,18 +58,6 @@ namespace LOA.UI.Camp
 
         public void ExecuteShowStories() => ShowTab(StoriesTab);
 
-        public void ExecuteToggleMajorDecisions()
-        {
-            MajorDecisionsOpen = !MajorDecisionsOpen;
-            OnPropertyChanged(nameof(MajorDecisionMarker));
-        }
-
-        public void ExecuteToggleMinorDecisions()
-        {
-            MinorDecisionsOpen = !MinorDecisionsOpen;
-            OnPropertyChanged(nameof(MinorDecisionMarker));
-        }
-
         /// <summary>
         /// The Stories tab only shows while a story is under way. The side list collapses hidden tabs.
         /// </summary>
@@ -94,15 +71,27 @@ namespace LOA.UI.Camp
         // ---- Lists ----
 
         [DataSourceProperty] public bool DecisionsOn { get => _decisionsOn; set => Set(ref _decisionsOn, value, nameof(DecisionsOn)); }
-        [DataSourceProperty] public MBBindingList<CampDecisionVM> MajorDecisions { get => _majorDecisions; set => Set(ref _majorDecisions, value, nameof(MajorDecisions)); }
-        [DataSourceProperty] public MBBindingList<CampDecisionVM> MinorDecisions { get => _minorDecisions; set => Set(ref _minorDecisions, value, nameof(MinorDecisions)); }
         [DataSourceProperty] public CampDecisionVM? DecisionDetail { get => _decisionDetail; set => Set(ref _decisionDetail, value, nameof(DecisionDetail)); }
-        [DataSourceProperty] public MBBindingList<CampDecisionSectionVM> CultureDecisions { get => _cultureDecisions; set => Set(ref _cultureDecisions, value, nameof(CultureDecisions)); }
+        /// <summary>Every heading on the Decisions tab, in order: Activities and other named sections, cultures, Major, Minor.</summary>
+        [DataSourceProperty] public MBBindingList<CampDecisionSectionVM> DecisionSections { get => _decisionSections; set => Set(ref _decisionSections, value, nameof(DecisionSections)); }
         [DataSourceProperty] public bool HasDecisions { get => _hasDecisions; set => Set(ref _hasDecisions, value, nameof(HasDecisions)); }
         [DataSourceProperty] public bool StoriesOn { get => _storiesOn; set => Set(ref _storiesOn, value, nameof(StoriesOn)); }
         [DataSourceProperty] public string StoriesText { get => _storiesText; set => Set(ref _storiesText, value, nameof(StoriesText)); }
         [DataSourceProperty] public MBBindingList<CampStoryVM> Stories { get => _stories; set => Set(ref _stories, value, nameof(Stories)); }
         [DataSourceProperty] public bool HasStories { get => _hasStories; set => Set(ref _hasStories, value, nameof(HasStories)); }
+
+        /// <summary>Remembers a closed section while the camp screen is open, so a refresh doesn't open it again.</summary>
+        private void ToggleDecisionSection(string key, bool open)
+        {
+            if (open)
+            {
+                _closedDecisionSections.Remove(key);
+            }
+            else
+            {
+                _closedDecisionSections.Add(key);
+            }
+        }
 
         private void RaiseStoryTabs()
         {
@@ -115,42 +104,32 @@ namespace LOA.UI.Camp
             var decisions = LoaServices.Decisions;
             DecisionsOn = decisions.Enabled;
             var blocked = PersonalBlocked;
-            var major = new MBBindingList<CampDecisionVM>();
-            var minor = new MBBindingList<CampDecisionVM>();
             var sections = new MBBindingList<CampDecisionSectionVM>();
-            var byCulture = new System.Collections.Generic.Dictionary<string, CampDecisionSectionVM>(StringComparer.Ordinal);
             CampDecisionVM? selected = null;
-            foreach (var view in decisions.Visible())
+            foreach (var group in Systems.Decisions.DecisionSections.Group(decisions.Visible(), view => view.Template))
             {
-                var row = new CampDecisionVM(this, view, blocked);
-                if (view.Template.CultureSection is string title)
+                var title = group.Kind switch
                 {
-                    if (!byCulture.TryGetValue(title, out var section))
-                    {
-                        section = new CampDecisionSectionVM(title);
-                        byCulture.Add(title, section);
-                        sections.Add(section);
-                    }
-
+                    DecisionSectionKind.Major => new TextObject("{=loa_camp_decisions_major}Major decisions").ToString(),
+                    DecisionSectionKind.Minor => new TextObject("{=loa_camp_decisions_minor}Minor decisions").ToString(),
+                    _ => new TextObject(group.Title).ToString(),
+                };
+                var section = new CampDecisionSectionVM(title, group.Key, !_closedDecisionSections.Contains(group.Key), ToggleDecisionSection);
+                foreach (var view in group.Items)
+                {
+                    var row = new CampDecisionVM(this, view, blocked);
                     section.Rows.Add(row);
-                }
-                else
-                {
-                    (view.Template.Major ? major : minor).Add(row);
+                    if (row.Id == DecisionDetail?.Id)
+                    {
+                        selected = row;
+                    }
                 }
 
-                if (row.Id == DecisionDetail?.Id)
-                {
-                    selected = row;
-                }
+                sections.Add(section);
             }
 
-            MajorDecisions = major;
-            MinorDecisions = minor;
-            CultureDecisions = sections;
-            HasDecisions = major.Count > 0 || minor.Count > 0 || sections.Count > 0;
-            OnPropertyChanged(nameof(HasMajorDecisions));
-            OnPropertyChanged(nameof(HasMinorDecisions));
+            DecisionSections = sections;
+            HasDecisions = sections.Count > 0;
             SelectDecision(selected);
 
             var chains = LoaServices.Chains;
@@ -218,12 +197,32 @@ namespace LOA.UI.Camp
         }
     }
 
+    /// <summary>One heading on the Decisions tab, such as Activities or Khuzait, which the player can open and close.</summary>
     public sealed class CampDecisionSectionVM : LoaViewModel
     {
-        internal CampDecisionSectionVM(string title) => Title = new TextObject(title).ToString();
+        private readonly string _key;
+        private readonly Action<string, bool> _toggled;
+        private bool _isOpen;
+
+        internal CampDecisionSectionVM(string title, string key, bool isOpen, Action<string, bool> toggled)
+        {
+            Title = title;
+            _key = key;
+            _isOpen = isOpen;
+            _toggled = toggled;
+        }
 
         [DataSourceProperty] public string Title { get; }
         [DataSourceProperty] public MBBindingList<CampDecisionVM> Rows { get; } = new MBBindingList<CampDecisionVM>();
+        [DataSourceProperty] public bool IsOpen { get => _isOpen; set => Set(ref _isOpen, value, nameof(IsOpen)); }
+        [DataSourceProperty] public string Marker => IsOpen ? "−" : "+";
+
+        public void ExecuteToggle()
+        {
+            IsOpen = !IsOpen;
+            OnPropertyChanged(nameof(Marker));
+            _toggled(_key, IsOpen);
+        }
     }
 
     /// <summary>One decision on the Decisions tab: what it is, what it does, why it can't be taken and its Take button.</summary>

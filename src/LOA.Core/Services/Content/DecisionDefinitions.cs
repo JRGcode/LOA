@@ -27,12 +27,13 @@ namespace LOA.Services.Content
             IReadOnlyList<IEffect> effects,
             IReadOnlyList<ScriptReference> references,
             bool once = false,
-            bool major = false, string? cultureSection = null)
+            bool major = false, string? cultureSection = null, string? section = null)
         {
             Id = id;
             Once = once;
             Major = major;
             CultureSection = cultureSection;
+            Section = section;
             Category = category;
             Title = title;
             Text = text;
@@ -66,6 +67,12 @@ namespace LOA.Services.Content
         public bool Once { get; }
         public bool Major { get; }
         public string? CultureSection { get; }
+
+        /// <summary>
+        /// "{=..}Activities": lists the decision under its own heading, above the culture sections and Major and Minor
+        /// decisions. Wins over cultureSection and major.
+        /// </summary>
+        public string? Section { get; }
 
         public string? Setting { get; }
 
@@ -105,7 +112,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> KnownAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "title", "text", "category", "cooldownDays", "icon", "art", "aiWeight", "setting", "once", "major", "cultureSection",
+            "id", "mode", "title", "text", "category", "cooldownDays", "icon", "art", "aiWeight", "setting", "once", "major", "cultureSection", "section",
         };
 
         public static void Load(XElement root, string file, LoadedPack pack, ContentSet set, ScriptParser parser)
@@ -163,6 +170,7 @@ namespace LOA.Services.Content
             var text = EventDefinitions.Text(element, "text", where, file, line, issues) ?? string.Empty;
             var category = EventDefinitions.OptionalText(element, "category", where, file, line, issues);
             var cultureSection = EventDefinitions.OptionalText(element, "cultureSection", where, file, line, issues);
+            var section = EventDefinitions.OptionalText(element, "section", where, file, line, issues);
             var cooldown = EventDefinitions.Int(element, "cooldownDays", 0, 0, 3650, where, file, line, issues);
             var aiWeight = EventDefinitions.Int(element, "aiWeight", 0, 0, 1000, where, file, line, issues);
             var onceText = EventDefinitions.Attr(element, "once");
@@ -214,7 +222,7 @@ namespace LOA.Services.Content
 
             var references = parser.References.Skip(firstReference).ToList();
             return new DecisionTemplate(id, category, title, text, EventDefinitions.Attr(element, "icon"), EventDefinitions.Attr(element, "art"),
-                cooldown, EventDefinitions.Attr(element, "setting"), aiWeight, showIf, validIf, effects ?? Array.Empty<IEffect>(), references, once, major, cultureSection);
+                cooldown, EventDefinitions.Attr(element, "setting"), aiWeight, showIf, validIf, effects ?? Array.Empty<IEffect>(), references, once, major, cultureSection, section);
         }
     }
 }
