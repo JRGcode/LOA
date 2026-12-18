@@ -11,6 +11,9 @@ namespace LOA.Services.Scripting
 
         /// <summary>Queues the event <paramref name="days"/> days from now (0 for as soon as it is safe). False, with a reason, if it can't.</summary>
         bool Schedule(string eventId, double days, ScriptContext context, out string reason);
+
+        /// <summary>Whether this event is still waiting in the queue for this owner.</summary>
+        bool IsQueued(string eventId, string? owner);
     }
 
     /// <summary>The player's party on the map, as events and their scripts see it (C15). Adapters/CampaignPlayerParty in game.</summary>

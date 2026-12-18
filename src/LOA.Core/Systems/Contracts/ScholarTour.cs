@@ -153,6 +153,12 @@ namespace LOA.Systems.Contracts
                     return contract.Defeated == 0 && playerTown == contract.TargetId;
                 }
 
+                // A house job's scene opens once its house has been visited, back in the town menu of that town.
+                if (template.Type == ContractType.HouseJob)
+                {
+                    return contract.Defeated > 0 && playerTown == contract.TargetId;
+                }
+
                 return contract.Defeated < contract.Itinerary.Count && playerTown == contract.Itinerary[contract.Defeated];
             }
 

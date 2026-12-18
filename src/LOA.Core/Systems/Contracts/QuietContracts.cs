@@ -153,20 +153,36 @@ namespace LOA.Systems.Contracts
             _state.Active.Where(c => c.TargetId == townId && Template(c.TemplateId)?.Type == ContractType.HouseJob && HouseOf(c) != null)
                 .Select(c => (c, HouseOf(c)!)).ToList();
 
-        /// <summary>The house job in this town's house that hasn't been settled yet, or null: its occupant has the job's lines.</summary>
+        /// <summary>The house job running in this town's house, visited or not, or null: its occupant has the job's lines.</summary>
+        public ActiveContract? HouseJobIn(string townId, string houseId) =>
+            _state.Active.FirstOrDefault(c => c.TargetId == townId && HouseOf(c) == houseId
+                && Template(c.TemplateId)?.Type == ContractType.HouseJob);
+
+        /// <summary>The house job in this town's house that hasn't been settled yet, or null.</summary>
         public ActiveContract? HouseJobWaiting(string townId, string houseId) =>
             _state.Active.FirstOrDefault(c => c.TargetId == townId && HouseOf(c) == houseId && c.Defeated == 0
                 && Template(c.TemplateId)?.Type == ContractType.HouseJob);
 
         /// <summary>
-        /// The player went into a house in the town. A house job reserved there queues its scene event once; the event's
-        /// end_contract settles it. Returns true when an event was queued.
+        /// The player went into a house in the town. A house job reserved there queues its scene event; the event's
+        /// end_contract settles it. A visit already counted whose scene is no longer queued (lost before this version,
+        /// or dropped) queues it again. Returns true when an event was queued.
         /// </summary>
         public bool OnHouseVisited(string townId, string houseId)
         {
-            var contract = HouseJobWaiting(townId, houseId);
+            var contract = HouseJobIn(townId, houseId);
             var template = contract == null ? null : Template(contract.TemplateId);
-            if (contract == null || template == null || !ScheduleContractScene(contract, template.StopEventId))
+            if (contract == null || template?.StopEventId == null)
+            {
+                return false;
+            }
+
+            if (contract.Defeated > 0 && _scripts?.Invoke(contract.TemplateId)?.Events?.IsQueued(template.StopEventId, contract.SpawnOwner) != false)
+            {
+                return false;
+            }
+
+            if (!ScheduleContractScene(contract, template.StopEventId))
             {
                 return false;
             }

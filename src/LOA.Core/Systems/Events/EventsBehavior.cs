@@ -294,6 +294,12 @@ namespace LOA.Systems.Events
 
             if (_pending.StillAvailable?.Invoke() == false || !LoaServices.Events.BeginDisplay(_pending, CurrentSettlementId()))
             {
+                // Said once per event and owner, so a queued dilemma that keeps being held back shows in the log.
+                if (_heldBackLogged.Add(_pending.Template.Id + "|" + _pending.Owner))
+                {
+                    LoaLog.Info(SystemName, $"{_pending.Template.Id} ({_pending.Owner}) is held back in {CurrentSettlementId() ?? "the field"}: it can't show here yet");
+                }
+
                 DropPending();
                 return;
             }
@@ -707,6 +713,8 @@ namespace LOA.Systems.Events
             var days = LoaServices.Provisions.DaysLeft;
             return days >= 0 && days <= LowProvisionDays;
         }
+
+        private readonly HashSet<string> _heldBackLogged = new HashSet<string>(StringComparer.Ordinal);
 
         private static string? CurrentSettlementId() => MobileParty.MainParty?.CurrentSettlement?.StringId;
 

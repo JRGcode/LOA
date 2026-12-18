@@ -165,15 +165,16 @@ namespace LOA.Systems.Contracts
         {
             try
             {
+                // Any common person in the house will do: LOA only places its occupant in an empty house.
                 if (!Running || Mission.Current == null || Hero.OneToOneConversationHero != null
-                    || CharacterObject.OneToOneConversationCharacter?.Occupation != Occupation.Townsfolk)
+                    || CharacterObject.OneToOneConversationCharacter == null)
                 {
                     return null;
                 }
 
                 var town = Settlement.CurrentSettlement;
                 var location = CampaignMission.Current?.Location;
-                return town == null || location == null ? null : LoaServices.Contracts.HouseJobWaiting(town.StringId, location.StringId);
+                return town == null || location == null ? null : LoaServices.Contracts.HouseJobIn(town.StringId, location.StringId);
             }
             catch (Exception ex)
             {
@@ -244,18 +245,24 @@ namespace LOA.Systems.Contracts
             }
         }
 
-        /// <summary>Queues a house job's scene for this house, once, and says so in the log.</summary>
+        /// <summary>Queues a house job's scene for this house (again, if a counted visit lost it), and says so in the log.</summary>
         private static void SettleHouseVisit(string townId, string houseId)
         {
-            var job = LoaServices.Contracts.HouseJobWaiting(townId, houseId);
+            var job = LoaServices.Contracts.HouseJobIn(townId, houseId);
             if (job == null)
             {
+                LoaLog.Info(ContractService.SystemName, $"Left {houseId} in {townId}: no house job there");
                 return;
             }
 
+            var visitedBefore = job.Defeated > 0;
             if (LoaServices.Contracts.OnHouseVisited(townId, houseId))
             {
-                LoaLog.Info(ContractService.SystemName, $"{job.Id}: visited {houseId} in {townId}, its scene is queued");
+                LoaLog.Info(ContractService.SystemName, $"{job.Id}: visited {houseId} in {townId}, its scene is queued{(visitedBefore ? " again" : string.Empty)}");
+            }
+            else if (visitedBefore)
+            {
+                LoaLog.Info(ContractService.SystemName, $"{job.Id}: visited {houseId} in {townId}; its scene is already queued");
             }
             else
             {

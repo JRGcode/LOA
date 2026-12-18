@@ -203,8 +203,20 @@ namespace LOA.Tests
             Assert.Same(contract, _service.HouseJobWaiting("town_a", "house_1"));
             Assert.False(_service.OnHouseVisited("town_a", "house_2"));
             Assert.Null(_events.NextDue("town_a"));
+            Assert.False(_service.CanShowScene(contract, "loa:house_ledger_scene", "town_a"));
             Assert.True(_service.OnHouseVisited("town_a", "house_1"));
+            Assert.True(_service.CanShowScene(contract, "loa:house_ledger_scene", "town_a"));
+            Assert.False(_service.CanShowScene(contract, "loa:house_ledger_scene", "town_b"));
             Assert.Null(_service.HouseJobWaiting("town_a", "house_1"));
+            Assert.False(_service.OnHouseVisited("town_a", "house_1"));
+            Assert.Same(contract, _service.HouseJobIn("town_a", "house_1"));
+            var scene = Assert.IsType<PendingEvent>(_events.NextDue("town_a"));
+            Assert.Equal("loa:house_ledger_scene", scene.Template.Id);
+
+            // A counted visit whose scene left the queue without settling the job queues it again on the next visit.
+            Assert.True(_events.BeginDisplay(scene, "town_a"));
+            Assert.Null(_events.NextDue("town_a"));
+            Assert.True(_service.OnHouseVisited("town_a", "house_1"));
             Assert.False(_service.OnHouseVisited("town_a", "house_1"));
             Assert.Equal("loa:house_ledger_scene", Assert.IsType<PendingEvent>(_events.NextDue("town_a")).Template.Id);
 

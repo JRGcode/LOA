@@ -680,6 +680,8 @@ namespace LOA.Systems.Events
         /// Queues an event to fire after <paramref name="days"/>, carrying the context's scopes (start_event).
         /// A chain's context passes its owner through <see cref="ScriptContext.SpawnOwner"/>, which names it.
         /// </summary>
+        private readonly HashSet<QueuedEvent> _heldLogged = new HashSet<QueuedEvent>();
+
         public bool Schedule(string eventId, double days, ScriptContext context, out string reason)
         {
             return Schedule(eventId, days, context.SpawnOwner, context.HeroScopes, context.SettlementScopes, out reason);
@@ -703,6 +705,9 @@ namespace LOA.Systems.Events
             reason = days <= 0 ? $"queued {eventId}" : $"queued {eventId} in {days:0.#} days";
             return true;
         }
+
+        public bool IsQueued(string eventId, string? owner) =>
+            _state.Queue.Any(q => q.EventId == eventId && q.Owner == owner);
 
         /// <summary>
         /// The next queued event that is due and can be prepared. Queued events whose event is gone are dropped.
@@ -746,12 +751,18 @@ namespace LOA.Systems.Events
                         continue;
                     }
 
-                    var deferred = PrepareById(queued.EventId, settlementId, queued.Owner, queued.Heroes, queued.Settlements, force: false, out _);
+                    var deferred = PrepareById(queued.EventId, settlementId, queued.Owner, queued.Heroes, queued.Settlements, force: false, out var held);
                     if (deferred != null && (deferred.Context.ChainsEnabled ||
                         queued.Owner?.StartsWith(ChainService.OwnerPrefix, StringComparison.Ordinal) != true))
                     {
                         deferred.DeferredEntry = queued;
                         return deferred;
+                    }
+
+                    // Said once per queued event, so a dilemma that waits in its settlement and never opens shows why.
+                    if (_heldLogged.Add(queued))
+                    {
+                        LoaLog.Info(SystemName, $"{queued.EventId} is due in {settlementId} but can't open yet: {(deferred == null ? held : "chains are off")}");
                     }
 
                     continue;
