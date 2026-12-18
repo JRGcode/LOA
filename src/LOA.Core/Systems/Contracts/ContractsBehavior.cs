@@ -250,7 +250,7 @@ namespace LOA.Systems.Contracts
 
             try
             {
-                OnQuietMissionEnded();
+                OnQuietMissionEnded(mission);
             }
             catch (Exception ex)
             {
@@ -437,6 +437,7 @@ namespace LOA.Systems.Contracts
                 starter.AddGameMenuOption("village", "loa_rescue_hostage_villa", "{=loa_enter_villa}Sneak into the villa",
                     VillaOption, _ => StartVilla(), false, 4);
                 AddQuietMenus(starter);
+                AddHouseDialogue(starter);
             }
             catch (Exception ex)
             {

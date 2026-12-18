@@ -199,9 +199,12 @@ namespace LOA.Tests
             Assert.Equal("house_1", Assert.Single(_service.HouseJobsIn("town_a")).House);
             Assert.Empty(_service.VipIds());
 
+            Assert.Null(_service.HouseJobWaiting("town_a", "house_2"));
+            Assert.Same(contract, _service.HouseJobWaiting("town_a", "house_1"));
             Assert.False(_service.OnHouseVisited("town_a", "house_2"));
             Assert.Null(_events.NextDue("town_a"));
             Assert.True(_service.OnHouseVisited("town_a", "house_1"));
+            Assert.Null(_service.HouseJobWaiting("town_a", "house_1"));
             Assert.False(_service.OnHouseVisited("town_a", "house_1"));
             Assert.Equal("loa:house_ledger_scene", Assert.IsType<PendingEvent>(_events.NextDue("town_a")).Template.Id);
 

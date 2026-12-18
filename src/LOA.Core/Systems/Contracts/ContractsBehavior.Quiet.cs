@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using LOA.Adapters;
 using LOA.Services;
+using SandBox.Missions.MissionLogics;
 using SandBox.Missions.MissionLogics.Hideout;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.AgentOrigins;
@@ -21,12 +22,11 @@ namespace LOA.Systems.Contracts
     /// OnMissionStartedEvent, BeforeMissionOpenedEvent), HideoutCampaignBehavior (the night approach opens
     /// HideoutAmbushMissionController), EncounterGameMenuBehavior.launch_disguise_mission (copied for the town option),
     /// PlayerTownVisitCampaignBehavior.OnSettlementLeft (which clears the disguise flag), and
-    /// ProdigalSonIssueBehavior.BeforeMissionOpened (how a house occupant is placed).
+    /// ProdigalSonIssueBehavior.BeforeMissionOpened (how a house occupant is placed) and OnEndHouseMissionDialog.
     /// </summary>
     internal sealed partial class ContractsBehavior
     {
         private string? _quietHideout;
-        private (string Town, string House)? _houseVisit;
         private bool _disguiseLaunched;
 
         private void RegisterQuietEvents()
@@ -102,28 +102,9 @@ namespace LOA.Systems.Contracts
         {
             try
             {
-                _houseVisit = null;
-                if (!Running || mission is not Mission running)
+                if (Running && mission is Mission running && running.GetMissionBehavior<HideoutAmbushMissionController>() != null)
                 {
-                    return;
-                }
-
-                var settlement = Settlement.CurrentSettlement;
-                if (running.GetMissionBehavior<HideoutAmbushMissionController>() != null)
-                {
-                    _quietHideout = settlement?.StringId;
-                    return;
-                }
-
-                var location = CampaignMission.Current?.Location;
-                if (settlement == null || location == null || !CampaignContracts.HouseIds.Contains(location.StringId))
-                {
-                    return;
-                }
-
-                if (LoaServices.Contracts.HouseJobsIn(settlement.StringId).Any(j => j.House == location.StringId))
-                {
-                    _houseVisit = (settlement.StringId, location.StringId);
+                    _quietHideout = Settlement.CurrentSettlement?.StringId;
                 }
             }
             catch (Exception ex)
@@ -164,8 +145,82 @@ namespace LOA.Systems.Contracts
             }
         }
 
+        // The occupant of a house job's house greets the player ahead of the vanilla townsfolk lines (100), as the
+        // tavern mercenary line does. Checked against refs/1.5.7: CommonVillagersCampaignBehavior (the townsfolk
+        // "start" lines) and ProdigalSonIssueBehavior.OnEndHouseMissionDialog (ending the house mission after a talk).
+        private void AddHouseDialogue(CampaignGameStarter starter)
+        {
+            starter.AddDialogLine("loa_house_job_greet", "start", "loa_house_job_answer",
+                "{=loa_house_job_greet}This is a private house. Whatever brought you through that door, say it quickly.",
+                () => HouseJobHere() != null, null, 110);
+            starter.AddPlayerLine("loa_house_job_business", "loa_house_job_answer", "close_window",
+                "{=loa_house_job_business}I'm here on {GIVER}'s business. We need to talk.",
+                HouseBusinessCondition, () => Campaign.Current.ConversationManager.ConversationEndOneShot += LeaveHouseForJob);
+            starter.AddPlayerLine("loa_house_job_later", "loa_house_job_answer", "close_window",
+                "{=loa_house_job_later}Wrong door. I'll see myself out.", null, null);
+        }
+
+        /// <summary>The unsettled house job whose occupant the player is talking to, or null.</summary>
+        private ActiveContract? HouseJobHere()
+        {
+            try
+            {
+                if (!Running || Mission.Current == null || Hero.OneToOneConversationHero != null
+                    || CharacterObject.OneToOneConversationCharacter?.Occupation != Occupation.Townsfolk)
+                {
+                    return null;
+                }
+
+                var town = Settlement.CurrentSettlement;
+                var location = CampaignMission.Current?.Location;
+                return town == null || location == null ? null : LoaServices.Contracts.HouseJobWaiting(town.StringId, location.StringId);
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Failed to check a house job's occupant", ex);
+                return null;
+            }
+        }
+
+        private bool HouseBusinessCondition()
+        {
+            var job = HouseJobHere();
+            if (job == null)
+            {
+                return false;
+            }
+
+            MBTextManager.SetTextVariable("GIVER", ContractTexts.HeroName(job.GiverId));
+            return true;
+        }
+
+        /// <summary>
+        /// Ends the house visit back to the town menu, where the job's scene opens: LOA events wait until no mission runs.
+        /// Unlike ProdigalSonIssueBehavior, no next location is set, so the player isn't dropped in the street first.
+        /// </summary>
+        private void LeaveHouseForJob()
+        {
+            try
+            {
+                var town = Settlement.CurrentSettlement;
+                var location = CampaignMission.Current?.Location;
+                if (town != null && location != null)
+                {
+                    SettleHouseVisit(town.StringId, location.StringId);
+                }
+
+                Campaign.Current.GameMenuManager.NextLocation = null;
+                Campaign.Current.GameMenuManager.PreviousLocation = null;
+                Mission.Current?.EndMission();
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(ContractService.SystemName, "Could not leave the house for a house job", ex);
+            }
+        }
+
         /// <summary>A quiet mission ended: a disguised walk may have set up a contact, and a house visit queues its scene.</summary>
-        private void OnQuietMissionEnded()
+        private void OnQuietMissionEnded(IMission mission)
         {
             if (_disguiseLaunched)
             {
@@ -179,10 +234,32 @@ namespace LOA.Systems.Contracts
 
             var service = LoaServices.Contracts;
             service.OnDisguiseOver();
-            if (_houseVisit is { } visit)
+            // The house comes from the mission that ended, not from a note taken when it started: walking back out to
+            // the street can open the next mission before this one's end is reported (CampaignMissionComponent.OnEndMission).
+            var town = Settlement.CurrentSettlement;
+            var location = (mission as Mission)?.GetMissionBehavior<CampaignMissionComponent>()?.Location;
+            if (town != null && location != null && CampaignContracts.HouseIds.Contains(location.StringId))
             {
-                _houseVisit = null;
-                service.OnHouseVisited(visit.Town, visit.House);
+                SettleHouseVisit(town.StringId, location.StringId);
+            }
+        }
+
+        /// <summary>Queues a house job's scene for this house, once, and says so in the log.</summary>
+        private static void SettleHouseVisit(string townId, string houseId)
+        {
+            var job = LoaServices.Contracts.HouseJobWaiting(townId, houseId);
+            if (job == null)
+            {
+                return;
+            }
+
+            if (LoaServices.Contracts.OnHouseVisited(townId, houseId))
+            {
+                LoaLog.Info(ContractService.SystemName, $"{job.Id}: visited {houseId} in {townId}, its scene is queued");
+            }
+            else
+            {
+                LoaLog.Warn(ContractService.SystemName, $"{job.Id}: visited {houseId} in {townId}, but its scene could not be queued (events off or the event is missing)");
             }
         }
 

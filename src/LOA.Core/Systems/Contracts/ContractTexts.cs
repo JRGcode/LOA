@@ -172,7 +172,7 @@ namespace LOA.Systems.Contracts
                     .SetTextVariable("TARGET", SettlementName(contract.TargetId))
                     .SetTextVariable("GIVER", HeroName(contract.GiverId))
             : template?.Type == ContractType.HouseJob
-                ? new TextObject("{=loa_contract_quest_task_house}Walk into the house {GIVER} pointed out in {TOWN} and see the job through.")
+                ? new TextObject("{=loa_contract_quest_task_house_talk}Walk into the house {GIVER} pointed out in {TOWN}, speak to whoever is inside, and see the job through.")
                     .SetTextVariable("GIVER", HeroName(contract.GiverId))
                     .SetTextVariable("TOWN", SettlementName(contract.TargetId))
             : template?.Type == ContractType.Hideout

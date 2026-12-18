@@ -153,14 +153,18 @@ namespace LOA.Systems.Contracts
             _state.Active.Where(c => c.TargetId == townId && Template(c.TemplateId)?.Type == ContractType.HouseJob && HouseOf(c) != null)
                 .Select(c => (c, HouseOf(c)!)).ToList();
 
+        /// <summary>The house job in this town's house that hasn't been settled yet, or null: its occupant has the job's lines.</summary>
+        public ActiveContract? HouseJobWaiting(string townId, string houseId) =>
+            _state.Active.FirstOrDefault(c => c.TargetId == townId && HouseOf(c) == houseId && c.Defeated == 0
+                && Template(c.TemplateId)?.Type == ContractType.HouseJob);
+
         /// <summary>
         /// The player went into a house in the town. A house job reserved there queues its scene event once; the event's
         /// end_contract settles it. Returns true when an event was queued.
         /// </summary>
         public bool OnHouseVisited(string townId, string houseId)
         {
-            var contract = _state.Active.FirstOrDefault(c => c.TargetId == townId && HouseOf(c) == houseId && c.Defeated == 0
-                && Template(c.TemplateId)?.Type == ContractType.HouseJob);
+            var contract = HouseJobWaiting(townId, houseId);
             var template = contract == null ? null : Template(contract.TemplateId);
             if (contract == null || template == null || !ScheduleContractScene(contract, template.StopEventId))
             {
