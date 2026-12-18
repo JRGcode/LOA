@@ -1,0 +1,678 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The ruin expedition's events. activities/expedition.xml runs them:
+  - loa:expedition_site is the start event at the dig: pick one of the three sites, or go home.
+  - The dilemmas have trigger="activity" and category="loa:expedition". The expedition draws them by weight, one at
+    a time, and each one's activity_phase_is ShowIf keeps it to its phase: survey, digging, below or the_find. A few
+    also need a terrain (activity_terrain_is) or a risk (activity_risk_is). Their options move the chance with
+    add_activity_progress, or trade chance for gold, goodwill and artifacts found along the way.
+    Every dilemma has an option open to every character, with no check and no cost.
+  - The outcome events give the site's find at the rarity the roll earned, with gold, the site's prestige and renown,
+    and skill XP in the site's skills; or the cost of a miss.
+  Text variables: {GROUNDS} is the village; {PURSUIT} the chosen site; {PURSUIT_LOW}, {PURSUIT_MEDIUM} and
+  {PURSUIT_HIGH} the three on offer, with {CHANCE_LOW} and so on. Write {.^}{PURSUIT} where the site starts a sentence.
+-->
+<Events>
+  <Category id="loa:expedition" name="{=loa_event_cat_expedition}The expedition" cooldownDays="0" />
+
+  <!-- The start: choose the dig site. -->
+  <Event figures="player" id="loa:expedition_site" trigger="followup" category="loa:expedition" art="LOA/LoaArt/event/expedition_site" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_site_title}The Dig"
+         text="{=loa_expedition_site_text}The country around {GROUNDS} is full of old stones, if you know how to look. By the second day your scouts have marked three places worth a spade. The deeper the ruin, the more it holds, and the more it can fall on you.">
+    <Option id="low" text="{=loa_expedition_site_low}Dig at {PURSUIT_LOW} ({CHANCE_LOW}% to start)."
+            tooltip="{=loa_expedition_site_low_tip}A shallow, safe dig. Its finds are the least valued.">
+      <Effects><Effect type="choose_activity_pursuit" value="low" /></Effects>
+    </Option>
+    <Option id="medium" text="{=loa_expedition_site_medium}Dig at {PURSUIT_MEDIUM} ({CHANCE_MEDIUM}% to start)."
+            tooltip="{=loa_expedition_site_medium_tip}A deeper ruin. A bad miss can bring the tunnels down on your men.">
+      <Effects><Effect type="choose_activity_pursuit" value="medium" /></Effects>
+    </Option>
+    <Option id="high" text="{=loa_expedition_site_high}Dig at {PURSUIT_HIGH} ({CHANCE_HIGH}% to start)." trait="valor" traitXp="20"
+            tooltip="{=loa_expedition_site_high_tip}The hardest and most dangerous dig, with the richest find. A bad miss can bring the tunnels down on your men.">
+      <Effects><Effect type="choose_activity_pursuit" value="high" /></Effects>
+    </Option>
+    <Option id="leave" text="{=loa_expedition_site_leave}Pack up the tools and ride back to the road."
+            tooltip="{=loa_expedition_site_leave_tip}The cost is not refunded, and the expedition still has to wait its cooldown.">
+      <Effects><Effect type="end_activity" /></Effects>
+    </Option>
+  </Event>
+
+  <!-- The survey -->
+  <Event figures="player" id="loa:expedition_diggers" trigger="activity" category="loa:expedition" weight="10" art="LOA/LoaArt/event/expedition_diggers" fallbackArt="LOA/LoaArt/event/scene/village"
+         title="{=loa_expedition_diggers_title}Hands for Hire"
+         text="{=loa_expedition_diggers_text}{HEADMAN} comes up from {GROUNDS} with a line of farmhands, shovels on their shoulders. 'The harvest is in,' the headman says. 'They dig ditches all spring. Old stones can't be much harder.'">
+    <ShowIf><Condition type="activity_phase_is" value="survey" /></ShowIf>
+    <Scope name="headman" pick="notable_here" />
+    <Option id="hire" text="{=loa_expedition_diggers_hire}Hire them for a hundred denars.">
+      <ValidIf><Condition type="gold_at_least" value="100" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-100" />
+        <Effect type="add_activity_progress" value="8" />
+        <Effect type="change_relation" value="3" scope="headman" />
+      </Effects>
+    </Option>
+    <Option id="feed" text="{=loa_expedition_diggers_feed}Pay them in meals from the company's stores.">
+      <ValidIf><Condition type="provisions_at_least" value="4" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-4" />
+        <Effect type="add_activity_progress" value="8" />
+        <Effect type="change_relation" value="3" scope="headman" />
+      </Effects>
+    </Option>
+    <Option id="own" text="{=loa_expedition_diggers_own}Your own men can dig.">
+      <Effects>
+        <Effect type="add_activity_progress" value="5" />
+        <Effect type="add_modifier" stat="party_morale" value="-2" days="4" source="{=loa_expedition_diggers_own_src}Digging in the dirt for the captain" />
+      </Effects>
+    </Option>
+    <Option id="none" text="{=loa_expedition_diggers_none}Thank the headman. The fewer who know about this dig, the better." />
+  </Event>
+
+  <Event figures="player" id="loa:expedition_shepherd" trigger="activity" category="loa:expedition" weight="10" art="LOA/LoaArt/event/expedition_shepherd" fallbackArt="LOA/LoaArt/event/scene/campfire_night"
+         title="{=loa_expedition_shepherd_title}The Shepherd's Tale"
+         text="{=loa_expedition_shepherd_text}An old shepherd shares your fire and tells what his grandfather told him about {PURSUIT}: a door that sings in the wind, a stair that goes down forever, a king buried on his horse. Some of it might even be true.">
+    <ShowIf><Condition type="activity_phase_is" value="survey" /></ShowIf>
+    <Option id="sift" text="{=loa_expedition_shepherd_sift}Question him closely and sift the truth from the stories."
+            resultText="{=loa_expedition_shepherd_sift_win}Under the singing door and the endless stair there is a real detail: a spring that runs out of the hill where no spring should be."
+            failText="{=loa_expedition_shepherd_sift_fail}By the end of the night you have three kings, two doors and a dragon, and no idea where to dig.">
+      <Check skill="Charm" difficulty="60" />
+      <Effects><Effect type="add_activity_progress" value="10" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-4" /></OnFailure>
+    </Option>
+    <Option id="pay" text="{=loa_expedition_shepherd_pay}Pay him to walk the site with you in the morning.">
+      <ValidIf><Condition type="gold_at_least" value="40" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-40" />
+        <Effect type="add_activity_progress" value="6" />
+      </Effects>
+    </Option>
+    <Option id="listen" text="{=loa_expedition_shepherd_listen}Enjoy the stories and get some sleep.">
+      <Effects><Effect type="add_skill_xp" skill="Charm" value="150" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_lay_out" trigger="activity" category="loa:expedition" weight="10" art="LOA/LoaArt/event/expedition_lay_out" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_lay_out_title}Laying Out the Dig"
+         text="{=loa_expedition_lay_out_text}Grass grows thin in straight lines across the site, where old walls lie just under the turf. Mark them out properly and you will know where the rooms are. Or you could just start digging.">
+    <ShowIf><Condition type="activity_phase_is" value="survey" /></ShowIf>
+    <Option id="measure" text="{=loa_expedition_lay_out_measure}Stake out the walls with cord and pegs."
+            resultText="{=loa_expedition_lay_out_measure_win}By evening the plan of the place is pegged out on the grass, rooms and doors and all."
+            failText="{=loa_expedition_lay_out_measure_fail}Your lines cross in a dozen places. Half of the walls you pegged turn out to be sheep tracks.">
+      <Check skill="Engineering" difficulty="65" bonusStat="civil_engineering_check" />
+      <Effects><Effect type="add_activity_progress" value="10" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-5" /></OnFailure>
+    </Option>
+    <Option id="walk" text="{=loa_expedition_lay_out_walk}Walk the edges of the site and look for where the ground has slumped."
+            resultText="{=loa_expedition_lay_out_walk_win}A long hollow in the turf, just wide enough for a stair."
+            failText="{=loa_expedition_lay_out_walk_fail}The ground slumps everywhere. It is a hillside.">
+      <Check skill="Scouting" difficulty="65" />
+      <Effects><Effect type="add_activity_progress" value="8" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-3" /></OnFailure>
+    </Option>
+    <Option id="dig" text="{=loa_expedition_lay_out_dig}Start digging where the grass is thinnest.">
+      <Effects><Effect type="add_activity_progress" value="3" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_omen" trigger="activity" category="loa:expedition" weight="8" art="LOA/LoaArt/event/expedition_omen" fallbackArt="LOA/LoaArt/event/scene/campfire_night"
+         title="{=loa_expedition_omen_title}A Bad Place"
+         text="{=loa_expedition_omen_text}The people of {GROUNDS} will not come near {PURSUIT} after dark. Your men have heard why, and tonight nobody wants to sleep on the side of the camp nearest the stones.">
+    <ShowIf><Condition type="activity_phase_is" value="survey" /></ShowIf>
+    <Option id="speak" text="{=loa_expedition_omen_speak}Gather the men and tell them what the dead can and can't do."
+            resultText="{=loa_expedition_omen_speak_win}By the end there is laughter, and a few men offer to sleep on the stones for a bet."
+            failText="{=loa_expedition_omen_speak_fail}They listen politely and then move their bedrolls anyway.">
+      <Check skill="Leadership" difficulty="60" />
+      <Effects><Effect type="add_activity_progress" value="6" /></Effects>
+      <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="4" source="{=loa_expedition_omen_src}Camped by a cursed ruin" /></OnFailure>
+    </Option>
+    <Option id="sleep" text="{=loa_expedition_omen_sleep}Lay your own bedroll right against the stones." trait="valor" traitXp="20">
+      <Effects><Effect type="add_activity_progress" value="4" /></Effects>
+    </Option>
+    <Option id="wine" text="{=loa_expedition_omen_wine}Break out a cask. Nobody fears ghosts after the third cup." trait="generosity" traitXp="10">
+      <ValidIf><Condition type="gold_at_least" value="60" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-60" />
+        <Effect type="add_modifier" stat="party_morale" value="3" days="4" source="{=loa_expedition_wine_src}A cask by the ruins" />
+      </Effects>
+    </Option>
+    <Option id="move" text="{=loa_expedition_omen_move}Move the camp further off. It costs nothing to be careful.">
+      <Effects><Effect type="add_activity_progress" value="-2" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_claim" trigger="activity" category="loa:expedition" weight="8" art="LOA/LoaArt/event/expedition_claim" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
+         title="{=loa_expedition_claim_title}The Steward's Claim"
+         text="{=loa_expedition_claim_text}A steward rides out from {LORD}'s household with two guards and a sealed letter. Every stone on this land belongs to {LORD}, he reads, and so does anything under it.">
+    <ShowIf><Condition type="activity_phase_is" value="survey" /></ShowIf>
+    <Scope name="lord" pick="lord_here" />
+    <Option id="share" text="{=loa_expedition_claim_share}Pay a share up front and dig with the lord's blessing." trait="honor" traitXp="10">
+      <ValidIf><Condition type="gold_at_least" value="200" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-200" />
+        <Effect type="add_activity_progress" value="4" />
+        <Effect type="change_relation" value="5" scope="lord" />
+      </Effects>
+    </Option>
+    <Option id="argue" text="{=loa_expedition_claim_argue}Argue that ruins older than the kingdom belong to whoever digs them."
+            resultText="{=loa_expedition_claim_argue_win}The steward can find nothing in his letter about kingdoms that came before. He rides off to ask."
+            failText="{=loa_expedition_claim_argue_fail}The steward writes down your name very carefully.">
+      <Check skill="Charm" difficulty="70" />
+      <Effects><Effect type="add_activity_progress" value="2" /></Effects>
+      <OnFailure><Effect type="change_relation" value="-4" scope="lord" /></OnFailure>
+    </Option>
+    <Option id="ignore" text="{=loa_expedition_claim_ignore}Send him away. The lord can come and take it from you." trait="-honor" traitXp="10">
+      <Effects>
+        <Effect type="add_activity_progress" value="6" />
+        <Effect type="change_relation" value="-6" scope="lord" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <!-- Digging -->
+  <Event figures="player" id="loa:expedition_layers" trigger="activity" category="loa:expedition" weight="10" art="LOA/LoaArt/event/expedition_layers" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_layers_title}Ash and Potsherds"
+         text="{=loa_expedition_layers_text}Two days down, the trench wall shows bands of colour: black ash, red clay, a line of broken pots. Somebody lived here, and somebody burned it.">
+    <ShowIf><Condition type="activity_phase_is" value="digging" /></ShowIf>
+    <Option id="read" text="{=loa_expedition_layers_read}Read the layers and work out which way the old floor runs."
+            resultText="{=loa_expedition_layers_read_win}The ash slopes down toward the hill. Whatever they were protecting, it is that way."
+            failText="{=loa_expedition_layers_read_fail}You follow the ash for a day and find the old midden.">
+      <Check skill="Engineering" difficulty="70" bonusStat="civil_engineering_check" />
+      <Effects><Effect type="add_activity_progress" value="12" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-6" /></OnFailure>
+    </Option>
+    <Option id="deeper" text="{=loa_expedition_layers_deeper}Keep digging straight down.">
+      <Effects><Effect type="add_activity_progress" value="4" /></Effects>
+    </Option>
+    <Option id="sell" text="{=loa_expedition_layers_sell}Sift out the best pots and coins for the market." trait="calculating" traitXp="10"
+            tooltip="{=loa_expedition_layers_sell_tip}A little gold now. Sifting slows the dig.">
+      <Effects>
+        <Effect type="add_gold" value="120" />
+        <Effect type="add_activity_progress" value="-4" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_flood" trigger="activity" category="loa:expedition" weight="10" art="LOA/LoaArt/event/expedition_flood" fallbackArt="LOA/LoaArt/event/scene/river_ford"
+         title="{=loa_expedition_flood_title}Water in the Trench"
+         text="{=loa_expedition_flood_text}It rained in the night. In the morning the trench is a pond, and the far wall is starting to slide into it.">
+    <ShowIf><Condition type="activity_phase_is" value="digging" /></ShowIf>
+    <Option id="drain" text="{=loa_expedition_flood_drain}Cut a drain downhill and let it run off."
+            resultText="{=loa_expedition_flood_drain_win}The water runs out in a brown rush, and the wall holds."
+            failText="{=loa_expedition_flood_drain_fail}Your drain runs the wrong way, and the wall comes down into the water.">
+      <Check skill="Engineering" difficulty="60" bonusStat="civil_engineering_check" />
+      <Effects><Effect type="add_activity_progress" value="8" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-5" /></OnFailure>
+    </Option>
+    <Option id="bail" text="{=loa_expedition_flood_bail}Line the men up with buckets.">
+      <ShowIf><Condition type="men_at_least" value="10" /></ShowIf>
+      <Effects>
+        <Effect type="add_activity_progress" value="5" />
+        <Effect type="add_modifier" stat="party_morale" value="-1" days="3" source="{=loa_expedition_flood_src}Bailing out a flooded trench" />
+      </Effects>
+    </Option>
+    <Option id="wait" text="{=loa_expedition_flood_wait}Wait for the sun to dry it out.">
+      <Effects>
+        <Effect type="add_activity_progress" value="-3" />
+        <Effect type="add_skill_xp" skill="Engineering" value="150" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_robbers_tunnel" trigger="activity" category="loa:expedition" weight="8" art="LOA/LoaArt/event/expedition_robbers_tunnel" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_robbers_tunnel_title}Somebody Got Here First"
+         text="{=loa_expedition_robbers_tunnel_text}Your spades break into a narrow tunnel, propped with rotten timber. Tomb robbers, long ago. Either they found the way in, or they died trying.">
+    <ShowIf><Condition type="activity_phase_is" value="digging" /></ShowIf>
+    <Option id="follow" text="{=loa_expedition_robbers_tunnel_follow}Think like a robber and follow their tunnel."
+            resultText="{=loa_expedition_robbers_tunnel_follow_win}They knew their trade. The tunnel runs straight to a wall of dressed stone."
+            failText="{=loa_expedition_robbers_tunnel_follow_fail}The tunnel ends in a heap of earth and a robber's skull. They didn't find it either.">
+      <Check skill="Roguery" difficulty="65" />
+      <Effects><Effect type="add_activity_progress" value="10" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-5" /></OnFailure>
+    </Option>
+    <Option id="search" text="{=loa_expedition_robbers_tunnel_search}Search the tunnel for whatever they dropped."
+            tooltip="{=loa_expedition_robbers_tunnel_search_tip}Robbers drop things when they run.">
+      <Effects>
+        <Effect type="add_gold" value="80" />
+        <Effect type="add_activity_progress" value="-3" />
+      </Effects>
+    </Option>
+    <Option id="fill" text="{=loa_expedition_robbers_tunnel_fill}Fill it in and keep to your own trench.">
+      <Effects><Effect type="add_activity_progress" value="2" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_looters" trigger="activity" category="loa:expedition" weight="8" art="LOA/LoaArt/event/expedition_looters" fallbackArt="LOA/LoaArt/event/scene/road_danger"
+         title="{=loa_expedition_looters_title}Watchers on the Ridge"
+         text="{=loa_expedition_looters_text}For two days a band of ragged men has watched the dig from the ridge. They don't come closer. They are waiting for you to find something.">
+    <ShowIf><Condition type="activity_phase_is" value="digging" /></ShowIf>
+    <Option id="drive" text="{=loa_expedition_looters_drive}Take some men up the ridge and run them off." trait="valor" traitXp="10">
+      <ShowIf><Condition type="men_at_least" value="15" /></ShowIf>
+      <Effects>
+        <Effect type="add_activity_progress" value="5" />
+        <Effect type="wound_troops" share="0.02" />
+        <Effect type="add_skill_xp" skill="Tactics" value="200" />
+      </Effects>
+    </Option>
+    <Option id="hire" text="{=loa_expedition_looters_hire}Walk up alone and offer them work digging."
+            resultText="{=loa_expedition_looters_hire_win}Hungry men dig hard. By evening they are in the trench with your own."
+            failText="{=loa_expedition_looters_hire_fail}They take your bread, laugh at your offer and stay on the ridge.">
+      <Check skill="Roguery" difficulty="60" />
+      <Effects><Effect type="add_activity_progress" value="10" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-3" /></OnFailure>
+    </Option>
+    <Option id="guard" text="{=loa_expedition_looters_guard}Double the watch and dig slower.">
+      <Effects><Effect type="add_activity_progress" value="-3" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_side_chamber" trigger="activity" category="loa:expedition" weight="6" art="LOA/LoaArt/event/expedition_side_chamber" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_side_chamber_title}A Side Chamber"
+         text="{=loa_expedition_side_chamber_text}A spade goes through into empty dark. It is a little chamber off the main dig, sealed with stone, and it is not where the plan says the treasure should be. Opening it will take days.">
+    <ShowIf><Condition type="activity_phase_is" value="digging" /></ShowIf>
+    <Option id="open" text="{=loa_expedition_side_chamber_open}Open it. A find in the hand is worth two in the hill.">
+      <Effects>
+        <Effect type="give_random_artifact" famedChance="0.05" masterworkChance="0.15" />
+        <Effect type="add_activity_progress" value="-12" />
+      </Effects>
+    </Option>
+    <Option id="leave" text="{=loa_expedition_side_chamber_leave}Mark it and keep to the main dig."
+            tooltip="{=loa_expedition_side_chamber_leave_tip}No cost and no gain.">
+      <Effects><Effect type="add_skill_xp" skill="Engineering" value="150" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_scholar" trigger="activity" category="loa:expedition" weight="8" art="LOA/LoaArt/event/expedition_scholar" fallbackArt="LOA/LoaArt/event/scene/study"
+         title="{=loa_expedition_scholar_title}The Scholar"
+         text="{=loa_expedition_scholar_text}A thin man in an ink-stained gown arrives on a mule. He has read about {PURSUIT} in old books, he says, and he will tell you everything he knows if he can see it for himself.">
+    <ShowIf><Condition type="activity_phase_is" value="digging" /></ShowIf>
+    <Option id="pay" text="{=loa_expedition_scholar_pay}Pay his keep and put him to work.">
+      <ValidIf><Condition type="gold_at_least" value="150" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-150" />
+        <Effect type="add_activity_progress" value="10" />
+      </Effects>
+    </Option>
+    <Option id="talk" text="{=loa_expedition_scholar_talk}Let him stay if he earns it, and see what he really knows."
+            resultText="{=loa_expedition_scholar_talk_win}He knows a great deal, and he talks all of it. Some of it is very useful."
+            failText="{=loa_expedition_scholar_talk_fail}He knows a great deal about the books, and nothing about this hill.">
+      <Check skill="Charm" difficulty="55" />
+      <Effects><Effect type="add_activity_progress" value="8" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-2" /></OnFailure>
+    </Option>
+    <Option id="send" text="{=loa_expedition_scholar_send}Send him back to his books." />
+  </Event>
+
+  <Event figures="player" id="loa:expedition_sandstorm" trigger="activity" category="loa:expedition" weight="12" art="LOA/LoaArt/event/expedition_sandstorm" fallbackArt="LOA/LoaArt/event/scene/desert"
+         title="{=loa_expedition_sandstorm_title}The Sand Comes Back"
+         text="{=loa_expedition_sandstorm_text}A wind blows out of the deep desert all night. In the morning half the trench is gone, filled to the brim with fine yellow sand.">
+    <ShowIf>
+      <Condition type="activity_phase_is" value="digging" />
+      <Condition type="activity_terrain_is" value="desert dune" />
+    </ShowIf>
+    <Option id="screens" text="{=loa_expedition_sandstorm_screens}Build screens of brush and cloth before you dig it out again."
+            resultText="{=loa_expedition_sandstorm_screens_win}The next wind piles the sand against your screens and leaves the trench clean."
+            failText="{=loa_expedition_sandstorm_screens_fail}The screens blow away on the first gust.">
+      <Check skill="Engineering" difficulty="55" bonusStat="civil_engineering_check" />
+      <Effects><Effect type="add_activity_progress" value="8" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-4" /></OnFailure>
+    </Option>
+    <Option id="water" text="{=loa_expedition_sandstorm_water}Spend water to wet the sand down so it packs.">
+      <ValidIf><Condition type="provisions_at_least" value="4" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-4" />
+        <Effect type="add_activity_progress" value="6" />
+      </Effects>
+    </Option>
+    <Option id="dig" text="{=loa_expedition_sandstorm_dig}Dig it out and start again.">
+      <Effects>
+        <Effect type="add_activity_progress" value="-4" />
+        <Effect type="add_skill_xp" skill="Athletics" value="200" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_frozen" trigger="activity" category="loa:expedition" weight="12" art="LOA/LoaArt/event/expedition_frozen" fallbackArt="LOA/LoaArt/event/scene/mountain_pass"
+         title="{=loa_expedition_frozen_title}Frozen Ground"
+         text="{=loa_expedition_frozen_text}A hard frost came down in the night. The spades ring off the ground like iron, and the men's hands bleed on the handles.">
+    <ShowIf>
+      <Condition type="activity_phase_is" value="digging" />
+      <Condition type="activity_terrain_is" value="snow mountain" />
+    </ShowIf>
+    <Option id="fires" text="{=loa_expedition_frozen_fires}Light fires along the trench and thaw it a little at a time.">
+      <ValidIf><Condition type="provisions_at_least" value="3" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-3" />
+        <Effect type="add_activity_progress" value="7" />
+      </Effects>
+    </Option>
+    <Option id="picks" text="{=loa_expedition_frozen_picks}Break it with picks. Whoever digs hardest gets an extra ration."
+            resultText="{=loa_expedition_frozen_picks_win}It turns into a contest, and the trench goes down faster than it did in the thaw."
+            failText="{=loa_expedition_frozen_picks_fail}Two picks break and one man breaks his wrist.">
+      <Check skill="Leadership" difficulty="60" />
+      <Effects><Effect type="add_activity_progress" value="9" /></Effects>
+      <OnFailure>
+        <Effect type="add_activity_progress" value="-3" />
+        <Effect type="wound_troops" share="0.01" />
+      </OnFailure>
+    </Option>
+    <Option id="wait" text="{=loa_expedition_frozen_wait}Wait in the tents for the frost to lift.">
+      <Effects><Effect type="add_activity_progress" value="-4" /></Effects>
+    </Option>
+  </Event>
+
+  <!-- Below ground -->
+  <Event figures="player" id="loa:expedition_props" trigger="activity" category="loa:expedition" weight="12" art="LOA/LoaArt/event/expedition_props" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_props_title}The Roof Creaks"
+         text="{=loa_expedition_props_text}The tunnel into {PURSUIT} is longer than any you have dug. Dust trickles from the roof whenever someone coughs, and the old props groan.">
+    <ShowIf><Condition type="activity_phase_is" value="below" /></ShowIf>
+    <Option id="shore" text="{=loa_expedition_props_shore}Stop and shore it up properly before anyone goes further."
+            resultText="{=loa_expedition_props_shore_win}New timbers, wedged tight. The tunnel stops talking."
+            failText="{=loa_expedition_props_shore_fail}A prop slips as you set it, and a cart's load of earth comes down on two of your men.">
+      <Check skill="Engineering" difficulty="75" bonusStat="civil_engineering_check" />
+      <Effects><Effect type="add_activity_progress" value="12" /></Effects>
+      <OnFailure>
+        <Effect type="add_activity_progress" value="-6" />
+        <Effect type="wound_troops" share="0.02" />
+      </OnFailure>
+    </Option>
+    <Option id="push" text="{=loa_expedition_props_push}Push on quickly. The roof has held for a thousand years." trait="valor" traitXp="10">
+      <Effects>
+        <Effect type="add_activity_progress" value="8" />
+        <Effect type="wound_troops" share="0.02" />
+      </Effects>
+    </Option>
+    <Option id="back" text="{=loa_expedition_props_back}Pull everyone out and look for another way in.">
+      <Effects><Effect type="add_activity_progress" value="-4" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_trap" trigger="activity" category="loa:expedition" weight="10" art="LOA/LoaArt/event/expedition_trap" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_trap_title}The Floor Is Wrong"
+         text="{=loa_expedition_trap_text}The passage ahead is paved with flat stones, very neat, very clean. Too clean. In a place this old, nothing should be clean.">
+    <ShowIf><Condition type="activity_phase_is" value="below" /></ShowIf>
+    <Option id="find" text="{=loa_expedition_trap_find}Go over every stone yourself with a lamp and a pole."
+            resultText="{=loa_expedition_trap_find_win}The fourth stone tips under the pole onto a pit full of rusted spikes. You step around it."
+            failText="{=loa_expedition_trap_find_fail}You find the pit the hard way, with one leg. Your men haul you out, swearing.">
+      <Check skill="Scouting" difficulty="70" />
+      <Effects><Effect type="add_activity_progress" value="10" /></Effects>
+      <OnFailure>
+        <Effect type="add_activity_progress" value="-5" />
+        <Effect type="add_modifier" stat="party_morale" value="-2" days="3" source="{=loa_expedition_trap_src}The captain fell into a tomb trap" />
+      </OnFailure>
+    </Option>
+    <Option id="send" text="{=loa_expedition_trap_send}Send a man ahead to test the floor." trait="-mercy" traitXp="20">
+      <Effects>
+        <Effect type="add_activity_progress" value="6" />
+        <Effect type="wound_troops" share="0.01" />
+      </Effects>
+    </Option>
+    <Option id="planks" text="{=loa_expedition_trap_planks}Lay planks over the whole floor and cross on them.">
+      <Effects><Effect type="add_activity_progress" value="2" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_bad_air" trigger="activity" category="loa:expedition" weight="10" art="LOA/LoaArt/event/expedition_bad_air" fallbackArt="LOA/LoaArt/event/scene/sickroom"
+         title="{=loa_expedition_bad_air_title}Bad Air"
+         text="{=loa_expedition_bad_air_text}The lamps burn low and blue at the end of the tunnel. A digger sits down suddenly, then another, and neither of them can say why.">
+    <ShowIf><Condition type="activity_phase_is" value="below" /></ShowIf>
+    <Option id="tend" text="{=loa_expedition_bad_air_tend}Drag them out, tend them, and find out what is wrong with the air."
+            resultText="{=loa_expedition_bad_air_tend_win}You have heard of this in mines. A shaft for air, a fire at its foot to draw it, and the lamps burn yellow again."
+            failText="{=loa_expedition_bad_air_tend_fail}They recover in the open air, but no one will go back down today.">
+      <Check skill="Medicine" difficulty="60" />
+      <Effects><Effect type="add_activity_progress" value="8" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-4" /></OnFailure>
+    </Option>
+    <Option id="push" text="{=loa_expedition_bad_air_push}Work in short shifts and push on through it." trait="valor" traitXp="10">
+      <Effects>
+        <Effect type="add_activity_progress" value="6" />
+        <Effect type="wound_troops" share="0.02" />
+      </Effects>
+    </Option>
+    <Option id="wait" text="{=loa_expedition_bad_air_wait}Close the tunnel for a day and let it clear.">
+      <Effects><Effect type="add_activity_progress" value="-2" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_inscription" trigger="activity" category="loa:expedition" weight="8" art="LOA/LoaArt/event/expedition_inscription" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_inscription_title}Writing on the Wall"
+         text="{=loa_expedition_inscription_text}Deep in {PURSUIT}, the walls are cut with old letters, worn and half-familiar. One line is repeated over every doorway.">
+    <ShowIf><Condition type="activity_phase_is" value="below" /></ShowIf>
+    <Option id="read" text="{=loa_expedition_inscription_read}Spend a night with a lamp and work out what it says."
+            resultText="{=loa_expedition_inscription_read_win}It is a list of the rooms, and what was put in each one. You know where to dig."
+            failText="{=loa_expedition_inscription_read_fail}You decide it is a curse, and spend the next day trying not to think about it.">
+      <Check skill="Steward" difficulty="70" />
+      <Effects><Effect type="add_activity_progress" value="12" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-4" /></OnFailure>
+    </Option>
+    <Option id="copy" text="{=loa_expedition_inscription_copy}Copy it out carefully for someone who can read it."
+            tooltip="{=loa_expedition_inscription_copy_tip}A scholar in town will pay for a good copy.">
+      <Effects>
+        <Effect type="add_gold" value="100" />
+        <Effect type="add_prestige" value="2" />
+      </Effects>
+    </Option>
+    <Option id="dig" text="{=loa_expedition_inscription_dig}Ignore it and keep digging.">
+      <Effects><Effect type="add_activity_progress" value="2" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_pocket" trigger="activity" category="loa:expedition" weight="8" art="LOA/LoaArt/event/expedition_pocket" fallbackArt="LOA/LoaArt/event/scene/campfire_night"
+         title="{=loa_expedition_pocket_title}Light Fingers"
+         text="{=loa_expedition_pocket_text}{COMPANION} has been coming up from the tunnels with heavy pockets. At the fire tonight, something gold catches the light under their cloak.">
+    <ShowIf><Condition type="activity_phase_is" value="below" /></ShowIf>
+    <Scope name="companion" pick="party_companion" />
+    <Option id="confront" text="{=loa_expedition_pocket_confront}Ask {COMPANION}, quietly, to empty their pockets on the table." trait="honor" traitXp="10"
+            resultText="{=loa_expedition_pocket_confront_win}A ring, two coins and a little bronze horse. {COMPANION} laughs, embarrassed, and says it was all going to the company anyway."
+            failText="{=loa_expedition_pocket_confront_fail}{COMPANION} denies everything, loudly, and the fire goes very quiet.">
+      <Check skill="Leadership" difficulty="55" />
+      <Effects>
+        <Effect type="add_gold" value="150" />
+        <Effect type="add_activity_progress" value="3" />
+      </Effects>
+      <OnFailure><Effect type="change_relation" value="-6" scope="companion" /></OnFailure>
+    </Option>
+    <Option id="cut" text="{=loa_expedition_pocket_cut}Tell {COMPANION} you saw, and that you want a cut." trait="-honor" traitXp="10">
+      <Effects>
+        <Effect type="add_gold" value="100" />
+        <Effect type="change_relation" value="3" scope="companion" />
+      </Effects>
+    </Option>
+    <Option id="blind" text="{=loa_expedition_pocket_blind}Look the other way. Everyone deserves something from a dig." trait="generosity" traitXp="10">
+      <Effects><Effect type="change_relation" value="5" scope="companion" /></Effects>
+    </Option>
+  </Event>
+
+  <!-- The find -->
+  <Event figures="player" id="loa:expedition_door" trigger="activity" category="loa:expedition" weight="10" art="LOA/LoaArt/event/expedition_door" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_door_title}The Sealed Door"
+         text="{=loa_expedition_door_text}At the end of everything there is a door: a single slab of stone, sealed at the edges with lead and marked with a sign nobody recognises. Whatever {PURSUIT} was built to keep is behind it.">
+    <ShowIf><Condition type="activity_phase_is" value="the_find" /></ShowIf>
+    <Option id="lever" text="{=loa_expedition_door_lever}Rig levers and rollers and swing it open the way it was meant to move."
+            resultText="{=loa_expedition_door_lever_win}The slab turns on a hidden pivot, slow and silent. Cold air breathes out."
+            failText="{=loa_expedition_door_lever_fail}A lever snaps, and the slab cracks across the middle. It takes a day to clear the pieces.">
+      <Check skill="Engineering" difficulty="80" bonusStat="civil_engineering_check" />
+      <Effects><Effect type="add_activity_progress" value="15" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-10" /></OnFailure>
+    </Option>
+    <Option id="lock" text="{=loa_expedition_door_lock}Look for the trick in it. Every tomb has a way for the priests to come back."
+            resultText="{=loa_expedition_door_lock_win}A stone in the frame pushes in, something clunks inside the wall, and the door gives."
+            failText="{=loa_expedition_door_lock_fail}You press every stone in the frame twice. One of them was a trap.">
+      <Check skill="Roguery" difficulty="80" />
+      <Effects><Effect type="add_activity_progress" value="15" /></Effects>
+      <OnFailure>
+        <Effect type="add_activity_progress" value="-10" />
+        <Effect type="wound_troops" share="0.01" />
+      </OnFailure>
+    </Option>
+    <Option id="smash" text="{=loa_expedition_door_smash}Break through it with hammers.">
+      <Effects><Effect type="add_activity_progress" value="4" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_rivals" trigger="activity" category="loa:expedition" weight="8" art="LOA/LoaArt/event/expedition_rivals" fallbackArt="LOA/LoaArt/event/scene/road_danger"
+         title="{=loa_expedition_rivals_title}Treasure Hunters"
+         text="{=loa_expedition_rivals_text}Just as you break through, a band of hard-faced treasure hunters rides into the camp. Their leader has a map of {PURSUIT}, a good one, and says that makes the find half theirs.">
+    <ShowIf><Condition type="activity_phase_is" value="the_find" /></ShowIf>
+    <Option id="fight" text="{=loa_expedition_rivals_fight}Tell your men to draw. The find is yours." trait="valor" traitXp="20">
+      <ShowIf><Condition type="men_at_least" value="15" /></ShowIf>
+      <Effects>
+        <Effect type="add_activity_progress" value="10" />
+        <Effect type="wound_troops" share="0.03" />
+      </Effects>
+    </Option>
+    <Option id="buy" text="{=loa_expedition_rivals_buy}Buy their map and send them on their way.">
+      <ValidIf><Condition type="gold_at_least" value="250" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-250" />
+        <Effect type="add_activity_progress" value="8" />
+      </Effects>
+    </Option>
+    <Option id="bluff" text="{=loa_expedition_rivals_bluff}Tell them the tomb is empty and you are packing up."
+            resultText="{=loa_expedition_rivals_bluff_win}They look at your long faces and your half-loaded wagons, curse, and ride off."
+            failText="{=loa_expedition_rivals_bluff_fail}They don't believe a word. They camp on the ridge and watch every basket that comes up.">
+      <Check skill="Roguery" difficulty="70" />
+      <Effects><Effect type="add_activity_progress" value="8" /></Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-6" /></OnFailure>
+    </Option>
+    <Option id="share" text="{=loa_expedition_rivals_share}Let them dig beside you. There may be enough for two." trait="generosity" traitXp="20">
+      <Effects><Effect type="add_activity_progress" value="-5" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_guardian" trigger="activity" category="loa:expedition" weight="10" art="LOA/LoaArt/event/expedition_guardian" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_guardian_title}The Guardian"
+         text="{=loa_expedition_guardian_text}In the last doorway sits a skeleton in rusted mail, a spear across its knees, its skull turned to face anyone coming in. Your diggers will not go past it.">
+    <ShowIf><Condition type="activity_phase_is" value="the_find" /></ShowIf>
+    <Option id="lead" text="{=loa_expedition_guardian_lead}Salute the old soldier and walk past first." trait="valor" traitXp="20">
+      <Effects><Effect type="add_activity_progress" value="8" /></Effects>
+    </Option>
+    <Option id="speak" text="{=loa_expedition_guardian_speak}Tell the men a guard this loyal deserves a proper burial, and see that he gets one."
+            resultText="{=loa_expedition_guardian_speak_win}They carry him out like one of their own and go back in without a word."
+            failText="{=loa_expedition_guardian_speak_fail}They bury him, and then they find reasons to work anywhere but the last room.">
+      <Check skill="Leadership" difficulty="65" />
+      <Effects>
+        <Effect type="add_activity_progress" value="10" />
+        <Effect type="add_modifier" stat="party_morale" value="2" days="5" source="{=loa_expedition_guardian_src}A burial for the tomb's guardian" />
+      </Effects>
+      <OnFailure><Effect type="add_activity_progress" value="-4" /></OnFailure>
+    </Option>
+    <Option id="pay" text="{=loa_expedition_guardian_pay}Pay double wages to whoever goes in first.">
+      <ValidIf><Condition type="gold_at_least" value="100" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-100" />
+        <Effect type="add_activity_progress" value="6" />
+      </Effects>
+    </Option>
+    <Option id="spear" text="{=loa_expedition_guardian_spear}Take the old spear as a keepsake and let the men take their time.">
+      <Effects><Effect type="add_skill_xp" skill="Polearm" value="150" /></Effects>
+    </Option>
+  </Event>
+
+  <!-- Outcomes: the final roll picks one. -->
+  <Event figures="player" id="loa:expedition_end_illustrious" trigger="followup" category="loa:expedition" art="LOA/LoaArt/event/expedition_end_illustrious" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_end_illustrious_title}The Find of an Age"
+         text="{=loa_expedition_end_illustrious_text}The last room of {PURSUIT} has never been opened. The air is dry and still, the gold has not dulled, and at the centre of it all lies something that kings went to war over and lost. Scholars will be writing about this day long after everyone at the dig is dust.">
+    <Option id="take" text="{=loa_expedition_end_illustrious_take}Carry it out with your own hands.">
+      <Effects>
+        <Effect type="give_activity_trophy" value="illustrious" />
+        <Effect type="add_gold" value="2500" />
+        <Effect type="add_activity_rewards" share="3" />
+        <Effect type="add_activity_skill_xp" value="1200" />
+      </Effects>
+    </Option>
+    <Option id="share" text="{=loa_expedition_end_illustrious_share}Keep the great find and share the rest of the treasure out among the men." trait="generosity" traitXp="30">
+      <Effects>
+        <Effect type="give_activity_trophy" value="illustrious" />
+        <Effect type="add_activity_rewards" share="3" />
+        <Effect type="add_activity_skill_xp" value="1200" />
+        <Effect type="add_modifier" stat="party_morale" value="10" days="14" source="{=loa_expedition_share_src}A share of the find" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_end_famed" trigger="followup" category="loa:expedition" art="LOA/LoaArt/event/expedition_end_famed" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_end_famed_title}The Find of a Lifetime"
+         text="{=loa_expedition_end_famed_text}When the lamps go into the last room of {PURSUIT}, nobody speaks for a long time. The finest thing in it is worth a lord's ransom, and the rest will keep the company in wine for a year. By the time you leave {GROUNDS}, the story is in every tavern on the road.">
+    <Option id="take" text="{=loa_expedition_end_famed_take}Pack it in straw and load the wagons.">
+      <Effects>
+        <Effect type="give_activity_trophy" value="famed" />
+        <Effect type="add_gold" value="1500" />
+        <Effect type="add_activity_rewards" share="2" />
+        <Effect type="add_activity_skill_xp" value="800" />
+      </Effects>
+    </Option>
+    <Option id="share" text="{=loa_expedition_end_famed_share}Keep the best piece and share the rest of the gold out among the men." trait="generosity" traitXp="20">
+      <Effects>
+        <Effect type="give_activity_trophy" value="famed" />
+        <Effect type="add_activity_rewards" share="2" />
+        <Effect type="add_activity_skill_xp" value="800" />
+        <Effect type="add_modifier" stat="party_morale" value="8" days="10" source="{=loa_expedition_share_src}A share of the find" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_end_masterwork" trigger="followup" category="loa:expedition" art="LOA/LoaArt/event/expedition_end_masterwork" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_end_masterwork_title}A Rich Find"
+         text="{=loa_expedition_end_masterwork_text}{.^}{PURSUIT} gives up its treasure at last: one piece of real quality and a scatter of coins and trinkets around it. It was worth every blister.">
+    <Option id="take" text="{=loa_expedition_end_masterwork_take}Pack it up and ride back.">
+      <Effects>
+        <Effect type="give_activity_trophy" value="masterwork" />
+        <Effect type="add_gold" value="800" />
+        <Effect type="add_activity_rewards" share="1.5" />
+        <Effect type="add_activity_skill_xp" value="500" />
+      </Effects>
+    </Option>
+    <Option id="share" text="{=loa_expedition_end_masterwork_share}Keep the best piece and share the coins out among the men." trait="generosity" traitXp="20">
+      <Effects>
+        <Effect type="give_activity_trophy" value="masterwork" />
+        <Effect type="add_activity_rewards" share="1.5" />
+        <Effect type="add_activity_skill_xp" value="500" />
+        <Effect type="add_modifier" stat="party_morale" value="6" days="7" source="{=loa_expedition_share_src}A share of the find" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_end_common" trigger="followup" category="loa:expedition" art="LOA/LoaArt/event/expedition_end_common" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_end_common_title}Something Worth Keeping"
+         text="{=loa_expedition_end_common_text}It took longer than you hoped, and most of {PURSUIT} was robbed out long ago. But the robbers missed one thing, and it is yours now.">
+    <Option id="take" text="{=loa_expedition_end_common_take}Wrap it up and ride back.">
+      <Effects>
+        <Effect type="give_activity_trophy" value="common" />
+        <Effect type="add_gold" value="400" />
+        <Effect type="add_activity_rewards" />
+        <Effect type="add_activity_skill_xp" value="300" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_end_scraps" trigger="followup" category="loa:expedition" art="LOA/LoaArt/event/expedition_end_scraps" fallbackArt="LOA/LoaArt/event/scene/ruins"
+         title="{=loa_expedition_end_scraps_title}Scraps"
+         text="{=loa_expedition_end_scraps_text}You reached the heart of {PURSUIT}, and it had been emptied long before you were born. A few coins in the dust and a broken pot or two are all that is left. Still, you learned a lot about how the old builders worked.">
+    <Option id="next" text="{=loa_expedition_end_scraps_next}Gather up what there is.">
+      <Effects>
+        <Effect type="add_gold" value="250" />
+        <Effect type="add_activity_rewards" share="0.25" />
+        <Effect type="add_skill_xp" skill="Engineering" value="400" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_end_failure" trigger="followup" category="loa:expedition" art="LOA/LoaArt/event/expedition_end_failure" fallbackArt="LOA/LoaArt/event/scene/road"
+         title="{=loa_expedition_end_failure_title}Nothing but Dirt"
+         text="{=loa_expedition_end_failure_text}Whatever {PURSUIT} once held, you never found the way to it. The company rides away from {GROUNDS} with sore backs and empty wagons.">
+    <Option id="back" text="{=loa_expedition_end_failure_back}Back to the road.">
+      <Effects><Effect type="add_skill_xp" skill="Engineering" value="200" /></Effects>
+    </Option>
+  </Event>
+
+  <Event figures="player" id="loa:expedition_end_collapse" trigger="followup" category="loa:expedition" art="LOA/LoaArt/event/expedition_end_collapse" fallbackArt="LOA/LoaArt/event/scene/sickroom"
+         title="{=loa_expedition_end_collapse_title}The Collapse"
+         text="{=loa_expedition_end_collapse_text}You heard it before you saw it: a long groan, then a roar, then dust pouring out of the tunnel mouth. {.^}{PURSUIT} came down on your diggers. It takes until dark to dig them all out.">
+    <Option id="carry" text="{=loa_expedition_end_collapse_carry}Carry the injured back to camp.">
+      <Effects>
+        <Effect type="wound_troops" share="0.06" />
+        <Effect type="add_modifier" stat="party_morale" value="-4" days="5" source="{=loa_expedition_collapse_src}A dig that caved in" />
+      </Effects>
+    </Option>
+  </Event>
+</Events>

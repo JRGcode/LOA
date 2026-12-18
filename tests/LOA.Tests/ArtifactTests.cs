@@ -1038,14 +1038,14 @@ namespace LOA.Tests
                 .Load(new[] { new PackSource("LOA", Path.Combine(repo, "src", "LOA.Content", "ModuleData", "LOA")) });
             Assert.True(set.ErrorCount == 0, string.Join(Environment.NewLine, set.Issues));
 
-            // Eleven weapon families, five armour pieces, six other types, eight hunting trophies and the university's book.
+            // Eleven weapon families, five armour pieces, six other types, eight hunting trophies, the university's book and five expedition finds.
             Assert.Equal("LOA/LoaArt/artifact/equipment_silhouette", set.ArtifactSilhouetteArt);
-            Assert.Equal(32, set.ArtifactTypes.Entries.Count());
+            Assert.Equal(37, set.ArtifactTypes.Entries.Count());
             Assert.Equal(8, set.ArtifactTypes.Entries.Count(e => !e.Value.RandomFinds && e.Id.StartsWith("loa:trophy_", StringComparison.Ordinal)));
             Assert.Equal(ArtifactSlots.All.OrderBy(s => s), set.ArtifactTypes.Entries.Select(e => e.Value.Slot).Distinct().OrderBy(s => s));
-            // Four generated per type (124) and the written ones: uniques, the road sword and the perfumes.
-            Assert.Equal(174, set.Artifacts.Entries.Count());
-            Assert.Equal(128, set.Artifacts.Entries.Count(e => e.Value.IsGenerated));
+            // Four generated per type (148) and the written ones: uniques, the road sword and the perfumes.
+            Assert.Equal(194, set.Artifacts.Entries.Count());
+            Assert.Equal(148, set.Artifacts.Entries.Count(e => e.Value.IsGenerated));
             Assert.Equal(46, set.Artifacts.Entries.Count(e => e.Value.IsUnique));
 
             var state = new ArtifactState();

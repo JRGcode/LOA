@@ -19,4 +19,11 @@
     <ValidIf><Condition type="activity_available" value="loa:university" /></ValidIf>
     <Effects><Effect type="start_activity" value="loa:university" /></Effects>
   </Decision>
+  <Decision id="loa:plan_expedition" category="{=loa_decision_cat_activities}Activities" art="LOA/LoaArt/decision/plan_expedition"
+            title="{=loa_decision_plan_expedition_title}Plan a Ruin Expedition"
+            text="{=loa_decision_plan_expedition_text}Choose a ruin near a village and dig for what the dead left behind. Deeper ruins hold richer finds, and are more likely to cave in on your men.">
+    <ShowIf><Condition type="activity_enabled" value="loa:expedition" /></ShowIf>
+    <ValidIf><Condition type="activity_available" value="loa:expedition" /></ValidIf>
+    <Effects><Effect type="start_activity" value="loa:expedition" /></Effects>
+  </Decision>
 </Decisions>

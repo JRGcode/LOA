@@ -624,6 +624,135 @@ namespace LOA.Tests
             }
         }
 
+        private const string Expedition = "loa:expedition";
+
+        [Fact]
+        public void TheShippedExpeditionMatchesItsDesign()
+        {
+            var expedition = _service.Find(Expedition)!;
+            Assert.Equal(new[] { ActivityVenues.Village }, expedition.Venues);
+            Assert.Equal(ActivityResultMode.Roll, expedition.Result);
+            Assert.NotNull(Shipped.Value.Events.Find(expedition.StartEvent));
+            Assert.All(expedition.Outcomes, o => Assert.NotNull(Shipped.Value.Events.Find(o.EventId)));
+            Assert.NotNull(Shipped.Value.Decisions.Find("loa:plan_expedition"));
+
+            // Every risk has a site that fits any land, so the start event always offers all three.
+            var sites = Shipped.Value.Pursuits.Entries.Select(e => e.Value).Where(s => s.Activity == Expedition).ToList();
+            Assert.All(expedition.Risks, r => Assert.Contains(sites, s => s.Risk == r.Id && s.Cultures.Count == 0));
+            foreach (var site in sites)
+            {
+                Assert.NotEmpty(site.Skills);
+                foreach (var rarity in new[] { "common", "masterwork", "famed", "illustrious" })
+                {
+                    Assert.True(Shipped.Value.Artifacts.Find(site.Trophy + "_" + rarity) != null, site.Id + " has no " + rarity + " find");
+                }
+            }
+
+            // The expedition's own finds come only from digging.
+            var finds = Shipped.Value.ArtifactTypes.Entries.Where(e => e.Id.StartsWith("loa:find_", StringComparison.Ordinal)).ToList();
+            Assert.Equal(5, finds.Count);
+            Assert.All(finds, f => Assert.False(f.Value.RandomFinds, f.Id + " is a random find"));
+        }
+
+        [Fact]
+        public void EveryExpeditionPhaseHasEnoughDilemmasOnAnyGround()
+        {
+            // Dilemmas that need a terrain, a risk or someone in particular may not show, so the rest must be enough.
+            var file = Path.Combine(RepoRoot(), "src", "LOA.Content", "ModuleData", "LOA", "events", "expedition.xml");
+            var events = XDocument.Load(file).Root!.Elements("Event").ToList();
+            var dilemmas = events.Where(e => (string?)e.Attribute("trigger") == "activity").ToList();
+            var expedition = _service.Find(Expedition)!;
+            var counts = expedition.DilemmaCounts(ActivityService.MaxDilemmas);
+            string? PhaseOf(XElement e) => e.Descendants("Condition").FirstOrDefault(c => (string?)c.Attribute("type") == "activity_phase_is")?.Attribute("value")?.Value;
+            bool Always(XElement e) => !e.Elements("Scope").Any() && !e.Descendants("Condition").Any(c =>
+                (string?)c.Attribute("type") == "activity_terrain_is" || (string?)c.Attribute("type") == "activity_risk_is");
+            for (var i = 0; i < expedition.Phases.Count; i++)
+            {
+                var phase = expedition.Phases[i].Id;
+                var always = dilemmas.Count(e => PhaseOf(e) == phase && Always(e));
+                Assert.True(always >= counts[i], $"phase {phase} needs {counts[i]} dilemmas and always has {always}");
+            }
+
+            Assert.All(dilemmas, e => Assert.Contains(PhaseOf(e), expedition.Phases.Select(p => p.Id)));
+            Assert.Equal(_events.Dilemmas(Expedition).Select(e => e.Id).OrderBy(x => x), dilemmas.Select(e => (string)e.Attribute("id")!).OrderBy(x => x));
+            Assert.All(events, e =>
+                Assert.True(e.Elements("Option").Any(o => !o.Elements("ValidIf").Any()), (string)e.Attribute("id")! + " can leave a player stuck"));
+        }
+
+        [Theory]
+        // margin is the chance less the roll (0 to 99), so at the 80% cap an illustrious find is rolls 0-10 deep, 0-4 shallow.
+        [InlineData("high", 70, "illustrious")]
+        [InlineData("high", 69, "famed")]
+        [InlineData("medium", 76, "illustrious_shallow")]
+        [InlineData("medium", 75, "famed")]
+        [InlineData("low", 80, "illustrious_shallow")]
+        [InlineData("low", 40, "famed")]
+        public void AnIllustriousFindNeedsANearPerfectRoll(string risk, int margin, string outcome)
+        {
+            var expedition = _service.Find(Expedition)!;
+            Assert.Equal(80, expedition.MaxChance);
+            Assert.Equal(outcome, ActivityService.PickOutcome(expedition, risk, margin)!.Id);
+        }
+
+        [Fact]
+        public void TheExpeditionCanGiveAnIllustriousFind()
+        {
+            var context = Context(new List<string>());
+            var artifacts = new ArtifactService(new ArtifactState(), Shipped.Value.ArtifactTypes, Shipped.Value.Artifacts, Shipped.Value.ArtifactNames,
+                _kit.World, null, _kit.Modifiers, null, new SeededRandom(5), _kit.Clock, null, true);
+            context.Artifacts = artifacts;
+
+            Assert.True(Apply("<Effect type=\"start_activity\" value=\"loa:expedition\"/>", context).Applied);
+            _service.PlaceSite(Expedition, Ground("battania", "forest"));
+            _world.PlayerPosition = new MapPoint(10, 10);
+            _service.ArriveAtSite();
+            Assert.True(Apply("<Effect type=\"choose_activity_pursuit\" value=\"high\"/>", context).Applied);
+            Assert.True(Apply("<Effect type=\"give_activity_trophy\" value=\"illustrious\"/>", context).Applied);
+            Assert.Equal(ArtifactRarity.Illustrious, Assert.Single(artifacts.Owned).Rarity);
+            Assert.Empty(_kit.Issues);
+        }
+
+        [Theory]
+        [InlineData("aserai", "desert", "loa:dig_dune_tomb")]
+        [InlineData("empire", "plain", "loa:dig_villa")]
+        [InlineData("battania", "forest", "loa:dig_hillfort")]
+        [InlineData("khuzait", "steppe", "loa:dig_khan_kurgan")]
+        [InlineData("vlandia", "snow", "loa:dig_tomb")]
+        public void TheExpeditionOffersSitesOfTheLand(string culture, string terrain, string highSite)
+        {
+            for (var i = 0; i < 20; i++)
+            {
+                var offered = _service.PickPursuits(_service.Find(Expedition)!, culture, terrain);
+                Assert.Equal(new[] { "low", "medium", "high" }, offered.Select(s => s.Risk));
+                if (offered[2].Id == highSite)
+                {
+                    return;
+                }
+            }
+
+            Assert.Fail(highSite + " was never offered on " + culture + " " + terrain);
+        }
+
+        [Fact]
+        public void TheExpeditionGivesItsSiteFind()
+        {
+            var context = Context(new List<string>());
+            var artifacts = new ArtifactService(new ArtifactState(), Shipped.Value.ArtifactTypes, Shipped.Value.Artifacts, Shipped.Value.ArtifactNames,
+                _kit.World, null, _kit.Modifiers, null, new SeededRandom(5), _kit.Clock, null, true);
+            context.Artifacts = artifacts;
+
+            Assert.True(Apply("<Effect type=\"start_activity\" value=\"loa:expedition\"/>", context).Applied);
+            _service.PlaceSite(Expedition, Ground("empire", "plain"));
+            _world.PlayerPosition = new MapPoint(10, 10);
+            _service.ArriveAtSite();
+            Assert.True(Apply("<Effect type=\"choose_activity_pursuit\" value=\"medium\"/>", context).Applied);
+            Assert.True(Apply("<Effect type=\"give_activity_trophy\" value=\"masterwork\"/>", context).Applied);
+            var find = Assert.Single(artifacts.Owned);
+            Assert.Equal(Shipped.Value.Pursuits.Find(_service.Run!.Pursuit!)!.Trophy, find.TypeId);
+            Assert.Equal(ArtifactRarity.Masterwork, find.Rarity);
+            Assert.Empty(_kit.Issues);
+        }
+
         private const string University = "loa:university";
 
         private ActivityTemplate UniversityTemplate => _service.Find(University)!;

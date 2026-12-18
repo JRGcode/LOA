@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The ruin expedition. Planned from the camp's Activities decision like the hunt: the player picks a dig near a
+  village on the planning map, pays for tools and labour, and rides to the site. There the start event offers three
+  dig sites (each a <Pursuit>), one of each risk, picked by the village's culture and the site's terrain. The phases
+  put up the expedition's dilemmas (trigger="activity", category="loa:expedition"), each moving the chance, and the
+  final roll picks the first outcome whose margin (chance less roll) it reached.
+
+  Each site's trophy is the kind of find it holds: artifacts/finds.xml defines the expedition's own finds, and a few
+  sites hold an ordinary artifact type (a blade, an axe, a bow, a circlet). The outcome events give the find at the
+  rarity the roll earned. Some dilemmas also turn up a random artifact for a price in chance.
+  An illustrious find is a small chance on a near-perfect run: the roll (0 to 99) must land within a few points of the
+  bottom while the chance is close to maxChance. At 80% that is 11 in 100 at a deep site and 5 in 100 elsewhere.
+
+  Chance lines: Engineering reads the ground, Scouting finds the site's edges, Roguery knows where robbers dig,
+  patience pays everywhere, and nerve counts below ground on the dangerous sites. The total is held between
+  minChance and maxChance.
+-->
+<Activities>
+  <Activity id="loa:expedition" art="LOA/LoaArt/event/scene/ruins" cost="1000" cooldownDays="45" travelDays="3" siteDays="7"
+            startEvent="loa:expedition_site" category="loa:expedition" minChance="5" maxChance="80" minHours="3" maxHours="6"
+            venue="village"
+            choosingName="{=loa_expedition_choosing_name}Choosing the dig"
+            choosingText="{=loa_expedition_choosing_text}Your scouts walk the hills around the village, looking for cut stone and mounds that are not quite natural."
+            pursuingText="{=loa_expedition_pursuing_text}You are digging at {PURSUIT}. The days pass in trenches, dust and lamplight."
+            pursuitLabel="{=loa_expedition_pursuit_label}Dig site"
+            chanceLabel="{=loa_expedition_chance_label}Chance of a find"
+            title="{=loa_activity_expedition_title}The Ruin Expedition"
+            text="{=loa_activity_expedition_text}Take picks, shovels and hired hands to an old ruin near a village. Dig for what the dead left behind, and keep your men alive doing it.">
+    <Phase id="survey" name="{=loa_expedition_phase_survey}The survey" dilemmas="1" />
+    <Phase id="digging" name="{=loa_expedition_phase_digging}Digging" dilemmas="2" stretch="true" />
+    <Phase id="below" name="{=loa_expedition_phase_below}Below ground" dilemmas="1" stretch="true" />
+    <Phase id="the_find" name="{=loa_expedition_phase_the_find}The find" dilemmas="1" />
+
+    <Risk id="low" chance="55" prestige="4" renown="3" />
+    <Risk id="medium" chance="40" prestige="8" renown="8" />
+    <Risk id="high" chance="25" prestige="12" renown="15" />
+
+    <Chance type="skill" skills="Engineering" per="15" max="15" label="{=loa_expedition_chance_engineering}Your eye for old stonework" />
+    <Chance type="skill" skills="Scouting" per="20" max="10" label="{=loa_expedition_chance_scouting}Your Scouting" />
+    <Chance type="skill" skills="Roguery" per="30" max="6" label="{=loa_expedition_chance_roguery}Your nose for where robbers dig" />
+    <Chance type="trait" trait="calculating" value="3" label="{=loa_expedition_chance_calculating}Your patience" />
+    <Chance type="trait" trait="valor" value="3" risks="medium high" label="{=loa_expedition_chance_valor}Your nerve below ground" />
+    <Chance type="wounded" value="-10" label="{=loa_expedition_chance_wounded}You are wounded" />
+
+    <!-- The find of an age: only within reach when the chance is close to its 80% cap. -->
+    <Outcome id="illustrious" margin="70" event="loa:expedition_end_illustrious" risks="high" />
+    <Outcome id="illustrious_shallow" margin="76" event="loa:expedition_end_illustrious" risks="low medium" />
+    <Outcome id="famed" margin="40" event="loa:expedition_end_famed" />
+    <Outcome id="masterwork" margin="15" event="loa:expedition_end_masterwork" />
+    <Outcome id="common" margin="1" event="loa:expedition_end_common" />
+    <Outcome id="scraps" margin="-19" event="loa:expedition_end_scraps" />
+    <Outcome id="failure" margin="-45" event="loa:expedition_end_failure" />
+    <!-- A bad miss: the deeper sites cave in on the diggers; a shallow one just comes up empty. -->
+    <Outcome id="collapse" event="loa:expedition_end_collapse" risks="medium high" />
+    <Outcome id="empty" event="loa:expedition_end_failure" risks="low" />
+  </Activity>
+
+  <!-- Ruins found anywhere: no culture, so they fill in wherever no site of the land fits. -->
+  <Pursuit id="loa:dig_barrow" activity="loa:expedition" risk="low" trophy="loa:find_torc" skills="Engineering Scouting" weight="6"
+           terrain="plain forest ruralarea steppe swamp"
+           name="{=loa_expedition_site_barrow}an old barrow mound" />
+  <Pursuit id="loa:dig_watchtower" activity="loa:expedition" risk="medium" trophy="loa:find_map" skills="Engineering Scouting" weight="6"
+           terrain="mountain canyon plain forest desert snow"
+           name="{=loa_expedition_site_watchtower}a fallen watchtower" />
+  <Pursuit id="loa:dig_tomb" activity="loa:expedition" risk="high" trophy="loa:find_relic" skills="Engineering Roguery" weight="6"
+           terrain="mountain canyon forest snow desert dune"
+           name="{=loa_expedition_site_tomb}a sealed tomb in the hillside" />
+
+  <!-- Ruins of particular lands. -->
+  <Pursuit id="loa:dig_waystation" activity="loa:expedition" risk="low" trophy="loa:find_seal" skills="Engineering Steward" cultures="empire" setting="calradia" weight="10"
+           terrain="plain ruralarea forest"
+           name="{=loa_expedition_site_waystation}a buried imperial waystation" />
+  <Pursuit id="loa:dig_legion_camp" activity="loa:expedition" risk="medium" trophy="loa:find_eagle" skills="Engineering Tactics" cultures="empire" setting="calradia" weight="10"
+           terrain="plain forest mountain steppe"
+           name="{=loa_expedition_site_legion_camp}the camp of a lost legion" />
+  <Pursuit id="loa:dig_villa" activity="loa:expedition" risk="high" trophy="loa:circlet" skills="Engineering Charm" cultures="empire" setting="calradia" weight="10"
+           terrain="plain ruralarea forest mountain"
+           name="{=loa_expedition_site_villa}a senator's villa under the vineyards" />
+  <Pursuit id="loa:dig_stone_circle" activity="loa:expedition" risk="low" trophy="loa:find_torc" skills="Engineering Scouting" cultures="battania" setting="calradia" weight="10"
+           terrain="forest plain mountain"
+           name="{=loa_expedition_site_stone_circle}a ring of standing stones" />
+  <Pursuit id="loa:dig_hillfort" activity="loa:expedition" risk="high" trophy="loa:blade" skills="Engineering OneHanded" cultures="battania" setting="calradia" weight="10"
+           terrain="forest mountain"
+           name="{=loa_expedition_site_hillfort}a hillfort of the old kings" />
+  <Pursuit id="loa:dig_ship_barrow" activity="loa:expedition" risk="medium" trophy="loa:axe" skills="Engineering Athletics" cultures="sturgia nord" setting="calradia" weight="10"
+           terrain="forest snow plain"
+           name="{=loa_expedition_site_ship_barrow}a chieftain's ship buried in a mound" />
+  <Pursuit id="loa:dig_kurgan" activity="loa:expedition" risk="low" trophy="loa:find_torc" skills="Engineering Riding" cultures="khuzait" setting="calradia" weight="10"
+           terrain="steppe plain"
+           name="{=loa_expedition_site_kurgan}a kurgan on the open steppe" />
+  <Pursuit id="loa:dig_khan_kurgan" activity="loa:expedition" risk="high" trophy="loa:bow" skills="Engineering Bow" cultures="khuzait" setting="calradia" weight="10"
+           terrain="steppe plain mountain"
+           name="{=loa_expedition_site_khan_kurgan}the great kurgan of a forgotten khan" />
+  <Pursuit id="loa:dig_caravanserai" activity="loa:expedition" risk="medium" trophy="loa:find_map" skills="Engineering Trade" cultures="aserai" setting="calradia" weight="10"
+           terrain="desert dune canyon plain"
+           name="{=loa_expedition_site_caravanserai}a caravanserai swallowed by the sand" />
+  <Pursuit id="loa:dig_dune_tomb" activity="loa:expedition" risk="high" trophy="loa:find_relic" skills="Engineering Roguery" cultures="aserai" setting="calradia" weight="10"
+           terrain="desert dune canyon"
+           name="{=loa_expedition_site_dune_tomb}a king's tomb beneath the dunes" />
+  <Pursuit id="loa:dig_landing_fort" activity="loa:expedition" risk="medium" trophy="loa:find_seal" skills="Engineering Leadership" cultures="vlandia" setting="calradia" weight="10"
+           terrain="plain forest ruralarea swamp"
+           name="{=loa_expedition_site_landing_fort}a burned fort from the first landings" />
+</Activities>

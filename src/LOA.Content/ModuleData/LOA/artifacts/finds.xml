@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Expedition finds: what the ruin expedition's dig sites hold. Its outcome events give <type>_<rarity> with
+  give_activity_trophy (common, masterwork or famed); those artifacts are made at load from each type, so none is
+  written here. randomFinds="false" keeps them out of random finds and the smith's stock: they come only from
+  digging. Some sites hold an ordinary artifact type instead (activities/expedition.xml). Each find uses the art of
+  the artifact closest to it until its own picture is drawn.
+-->
+<Artifacts>
+  <ArtifactType id="loa:find_torc" value="0.75" slot="trinket" randomFinds="false" art="LOA/LoaArt/artifact/charm"
+                name="{=loa_artifact_type_find_torc}Burial torc" noun="{=loa_artifact_noun_find_torc}Torc"
+                illustriousDescription="{=loa_artifact_illustrious_find_torc}{ARTIFACT} is twisted from eight strands of red gold, and its ends are two beasts biting at each other. The neck it was made for was thicker than any living man's.">
+    <Roll stat="prestige_gain" min="0.03" max="0.06" />
+    <Roll stat="hero_hit_points" min="5" max="10" kind="flat" />
+    <Roll stat="party_morale" min="2" max="3" kind="flat" />
+    <Roll stat="hero_skill_xp" min="0.04" max="0.08" />
+  </ArtifactType>
+  <ArtifactType id="loa:find_seal" value="1" slot="regalia" randomFinds="false" art="LOA/LoaArt/artifact/circlet"
+                name="{=loa_artifact_type_find_seal}Signet seal" noun="{=loa_artifact_noun_find_seal}Seal"
+                illustriousDescription="{=loa_artifact_illustrious_find_seal}{ARTIFACT} is cut from green stone and still carries a trace of old wax. Its device is a house that died out before the Empire split, and clerks still bow when they see it pressed on a letter.">
+    <Roll stat="contract_gold" min="0.04" max="0.08" />
+    <Roll stat="contract_prestige" min="0.05" max="0.1" />
+    <Roll stat="ransom_value" min="0.05" max="0.1" />
+    <Roll stat="prestige_gain" min="0.03" max="0.06" />
+  </ArtifactType>
+  <ArtifactType id="loa:find_eagle" value="1" slot="banner" randomFinds="false" art="LOA/LoaArt/artifact/standard"
+                name="{=loa_artifact_type_find_eagle}Legion eagle" noun="{=loa_artifact_noun_find_eagle}Eagle"
+                illustriousDescription="{=loa_artifact_illustrious_find_eagle}{ARTIFACT} lost its gilding in the ground, but not its wings. The legion's number is cut into the pole socket, and the last men to carry it scratched their names beneath it.">
+    <Roll stat="party_morale" min="3" max="6" kind="flat" />
+    <Roll stat="roster_capacity" min="2" max="4" kind="flat" />
+    <Roll stat="troop_infantry_polearm_damage" min="0.03" max="0.06" />
+    <Roll stat="battle_deaths" min="-0.03" max="-0.05" />
+  </ArtifactType>
+  <ArtifactType id="loa:find_map" value="1" slot="war_table" randomFinds="false" art="LOA/LoaArt/artifact/war_table"
+                name="{=loa_artifact_type_find_map}Surveyor's map" noun="{=loa_artifact_noun_find_map}Map"
+                illustriousDescription="{=loa_artifact_illustrious_find_map}{ARTIFACT} is drawn on fine calfskin in three colours of ink. Some of its roads are long gone, but every well it marks still has water in it.">
+    <Roll stat="map_sight" min="0.05" max="0.1" />
+    <Roll stat="party_speed" min="0.01" max="0.03" />
+    <Roll stat="provisions_price" min="-0.04" max="-0.08" />
+    <Roll stat="contract_gold" min="0.04" max="0.08" />
+  </ArtifactType>
+  <ArtifactType id="loa:find_relic" value="1.25" slot="reliquary" randomFinds="false" art="LOA/LoaArt/artifact/reliquary"
+                name="{=loa_artifact_type_find_relic}Tomb relic" noun="{=loa_artifact_noun_find_relic}Relic"
+                illustriousDescription="{=loa_artifact_illustrious_find_relic}{ARTIFACT} is a small casket of bronze and bone, sealed with lead. No one in your company will open it, and no one will sleep with it out of sight.">
+    <Roll stat="party_healing" min="0.08" max="0.15" />
+    <Roll stat="battle_deaths" min="-0.04" max="-0.07" />
+    <Roll stat="prestige_gain" min="0.04" max="0.08" />
+    <Roll stat="party_morale" min="2" max="4" kind="flat" />
+  </ArtifactType>
+</Artifacts>
