@@ -2,63 +2,63 @@
 <!-- The caravan master and the beached hull. -->
 <Chains>
   <Chain id="loa:caravaneer" repeatable="true" journalTitle="{=loa_caravaneer_journal_title}The Caravan Master"
-         journalText="{=loa_caravaneer_journal_text}Someone in your company wants to lead a caravan from {TOWN}.">
+         journalText="{=loa_caravaneer_journal_text}One of your companions is eager to lead a trading caravan from {TOWN}. If the route, merchants and money can all be arranged, your companion will have a venture of their own under your name.">
     <Entry type="event_option" event="loa:caravaneer_ask" option="look" />
-    <Stage id="route" days="30" text="{=loa_caravaneer_stage_route}Plan the route in {TOWN}.">
-      <Objective type="event" event="loa:caravaneer_route" days="2" text="{=loa_caravaneer_objective_route}Plan the route in {TOWN}." />
+    <Stage id="route" days="30" text="{=loa_caravaneer_stage_route}Your companion is working out a road where the caravan could make money after paying its expenses. Return to {TOWN} in a few days to look over the route together.">
+      <Objective type="event" event="loa:caravaneer_route" days="2" text="{=loa_caravaneer_objective_route}Review the caravan route in {TOWN}" />
       <Branch option="try" result="success" next="guild" />
       <Branch option="try" result="failure" next="full" />
       <Branch option="walk" next="lost" />
       <OnExpire next="lost" />
     </Stage>
-    <Stage id="guild" days="30" text="{=loa_caravaneer_stage_guild}Meet the merchants of {TOWN}.">
-      <Objective type="event" event="loa:caravaneer_guild" days="2" text="{=loa_caravaneer_objective_guild}Meet the merchants of {TOWN}." />
+    <Stage id="guild" days="30" text="{=loa_caravaneer_stage_guild}A profitable road is only half the business. The caravan needs sound mounts, packs and reliable guards. Return to {TOWN} in a few days to meet the merchants who can provide them.">
+      <Objective type="event" event="loa:caravaneer_guild" days="2" text="{=loa_caravaneer_objective_guild}Negotiate with the merchants of {TOWN}" />
       <Branch option="try" result="success" next="cheap" />
       <Branch option="try" result="failure" next="full" />
       <Branch option="walk" next="lost" />
       <OnExpire next="lost" />
     </Stage>
-    <Stage id="cheap" days="30" text="{=loa_caravaneer_stage_cheap}Outfit the caravan in {TOWN}.">
-      <Objective type="event" event="loa:caravaneer_cheap" days="1" text="{=loa_caravaneer_objective_cheap}Outfit the caravan in {TOWN}." />
+    <Stage id="cheap" days="30" text="{=loa_caravaneer_stage_cheap}The merchants of {TOWN} have agreed to give you favorable terms. Come back soon to buy the equipment and hire the people who will get the caravan on its way.">
+      <Objective type="event" event="loa:caravaneer_cheap" days="1" text="{=loa_caravaneer_objective_cheap}Equip the caravan at the agreed discount in {TOWN}" />
       <Branch option="pay" next="away" />
       <Branch option="walk" next="lost" />
       <OnExpire next="lost" />
     </Stage>
-    <Stage id="full" days="30" text="{=loa_caravaneer_stage_full}Outfit the caravan in {TOWN}.">
-      <Objective type="event" event="loa:caravaneer_full" days="1" text="{=loa_caravaneer_objective_full}Outfit the caravan in {TOWN}." />
+    <Stage id="full" days="30" text="{=loa_caravaneer_stage_full}The merchants will not lower their rates, but the caravan can still be equipped in {TOWN}. Return to decide whether it is worth the full price.">
+      <Objective type="event" event="loa:caravaneer_full" days="1" text="{=loa_caravaneer_objective_full}Decide whether to pay full price in {TOWN}" />
       <Branch option="pay" next="away" />
       <Branch option="walk" next="lost" />
       <OnExpire next="lost" />
     </Stage>
-    <Stage id="away" text="{=loa_caravaneer_away}A caravan set out from {TOWN} in your name." />
-    <Stage id="lost" text="{=loa_caravaneer_lost}The caravan was never outfitted." />
+    <Stage id="away" text="{=loa_caravaneer_away}A string of pack animals has left {TOWN}. At its head rides the companion who once watched your merchants from the company fire. They finally have their own route to follow, and the caravan trades in your name." />
+    <Stage id="lost" text="{=loa_caravaneer_lost}The plans for the caravan never reached the road. The animals, equipment and hired guards were left to other buyers, and your companion's venture has come to nothing." />
   </Chain>
   <Chain id="loa:beached_hull" repeatable="true" journalTitle="{=loa_beached_hull_journal_title}The Beached Hull"
-         journalText="{=loa_beached_hull_journal_text}An unclaimed ship lies at {TOWN}, and could be yours.">
+         journalText="{=loa_beached_hull_journal_text}An abandoned hull sits on the beach at {TOWN}. The harbour master would be glad to see it go. If the timber underneath is sound, it may yet become a ship of your own.">
     <Entry type="event_option" event="loa:hull_rumour" option="look" />
-    <Stage id="survey" days="30" text="{=loa_beached_hull_stage_survey}Survey the hull at {TOWN}.">
-      <Objective type="event" event="loa:hull_survey" days="2" text="{=loa_beached_hull_objective_survey}Survey the hull at {TOWN}." />
+    <Stage id="survey" days="30" text="{=loa_beached_hull_stage_survey}The ship has spent a long time at the water's edge. Return to {TOWN} and find out whether the keel and hidden timbers can be put back into service.">
+      <Objective type="event" event="loa:hull_survey" days="2" text="{=loa_beached_hull_objective_survey}Inspect the hull at {TOWN}" />
       <Branch option="try" result="success" next="refit" />
       <Branch option="try" result="failure" next="lost" />
       <Branch option="hire" next="refit" />
       <Branch option="walk" next="lost" />
       <OnExpire next="lost" />
     </Stage>
-    <Stage id="refit" days="30" text="{=loa_beached_hull_stage_refit}Refit the hull at {TOWN}.">
-      <Objective type="event" event="loa:hull_refit" days="3" text="{=loa_beached_hull_objective_refit}Refit the hull at {TOWN}." />
+    <Stage id="refit" days="30" text="{=loa_beached_hull_stage_refit}The survey settles what needs replacing. In {TOWN}, the yard needs hands, timber, pitch, rope and canvas before the hull goes near the water again.">
+      <Objective type="event" event="loa:hull_refit" days="3" text="{=loa_beached_hull_objective_refit}Arrange repairs at the yard in {TOWN}" />
       <Branch option="try" result="success" next="launch" />
       <Branch option="try" result="failure" next="refit" />
       <Branch option="pay" next="launch" />
       <Branch option="walk" next="lost" />
       <OnExpire next="lost" />
     </Stage>
-    <Stage id="launch" days="30" text="{=loa_beached_hull_stage_launch}Return to {TOWN} for the launch.">
-      <Objective type="event" event="loa:hull_launch" days="3" text="{=loa_beached_hull_objective_launch}Return to {TOWN} for the launch." />
+    <Stage id="launch" days="30" text="{=loa_beached_hull_stage_launch}The repair work is nearly complete. Return to {TOWN} when the ship is ready for launching and decide what to do with her.">
+      <Objective type="event" event="loa:hull_launch" days="3" text="{=loa_beached_hull_objective_launch}Attend the launch in {TOWN}" />
       <Branch option="take" next="sailed" />
       <Branch option="later" next="lost" />
       <OnExpire next="lost" />
     </Stage>
-    <Stage id="sailed" text="{=loa_beached_hull_sailed}The ship from {TOWN} sails with you." />
-    <Stage id="lost" text="{=loa_beached_hull_lost}The hull at {TOWN} was broken up for timber." />
+    <Stage id="sailed" text="{=loa_beached_hull_sailed}The repaired vessel sinks her keel into the water off {TOWN}, and this time she floats as a ship belonging to your company. The work on the shingle has earned you a new command at sea." />
+    <Stage id="lost" text="{=loa_beached_hull_lost}The wreck at {TOWN} will never put to sea again. Its remaining timbers have gone to the yard for other work, and the berth you might have occupied is empty." />
   </Chain>
 </Chains>

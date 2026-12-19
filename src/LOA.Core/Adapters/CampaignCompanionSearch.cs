@@ -95,7 +95,7 @@ namespace LOA.Adapters
             choices.Add(("later", "{=loa_companion_search_later}Decide later", null, true));
             var page = ChoiceDilemma.Page(LoaServices.NewScriptContext("loa:invite_companions"),
                 "{=loa_companion_search_title}Invite companions",
-                "{=loa_companion_search_picker}Inspect the candidates' skills and hiring fees. Any candidates you leave behind remain wanderers.",
+                "{=loa_companion_search_picker}Word of your search has brought these travelers to meet you. Review their skills and hiring fees. Anyone you leave behind remains a wanderer.",
                 "LOA/LoaArt/decision/shared/companions", choices, id =>
                 {
                     if (id == "later")

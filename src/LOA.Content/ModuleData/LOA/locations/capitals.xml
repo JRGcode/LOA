@@ -3,29 +3,29 @@
   <!-- Each realm’s capital, as the game sets it at the start. Thronderlag exists only with War Sails. -->
   <Location id="loa:capital_diathma" settlement="town:town_EN2" setting="calradia" trait="loa:roadwise" xp="6"
             name="{=loa_location_diathma_name}Diathma, seat of the North"
-            text="{=loa_location_diathma_text}The roads of three wars meet under these walls. Old couriers will tell you which of them still run." />
+            text="{=loa_location_diathma_text}A courier at Diathma's gate has three names for the same road. One comes from an old campaign, another from a bridge long since washed away. He draws the turns still passable on the back of a letter. Your scouts will be glad of that sketch." />
   <Location id="loa:capital_zeonica" settlement="town:town_EW2" setting="calradia" trait="loa:arms_veteran" xp="6"
             name="{=loa_location_zeonica_name}The Parade Ground of Zeonica"
-            text="{=loa_location_zeonica_text}Legion standards older than most kingdoms hang in the hall. A retired drillmaster walks you down the line of them." />
+            text="{=loa_location_zeonica_text}Under the old legion standards, a retired drillmaster calls an order out of habit. Several spectators straighten before realising he is only demonstrating it to you. He walks you down the hall, explaining the movements that once kept thousands of infantry in step." />
   <Location id="loa:capital_lycaron" settlement="town:town_ES4" setting="calradia" trait="loa:silver_tongue" xp="6"
             name="{=loa_location_lycaron_name}The Senate Steps of Lycaron"
-            text="{=loa_location_lycaron_text}Every argument the Empire ever had was rehearsed on these steps. You stay to watch one, and learn how it is won." />
+            text="{=loa_location_lycaron_text}You linger on the senate steps during a particularly fierce debate. A heckler interrupts, and the speaker answers so skillfully that even the heckler laughs. By the time the argument ends, you have learned how the speaker brought the hostile crowd round to their side." />
   <Location id="loa:capital_varcheg" settlement="town:town_S1" setting="calradia" trait="loa:terrain_snow" xp="6"
             name="{=loa_location_varcheg_name}The Long Hall of Varcheg"
-            text="{=loa_location_varcheg_text}Sturgian captains swap stories of winters that killed more than any spear, and how they lived through them." />
+            text="{=loa_location_varcheg_text}In Varcheg's long hall, a captain traces a winter route through spilled ale. Two others argue about which side of the ridge nearly froze their companies. They make you promise to remember where the wind strikes hardest and how to get a shield wall through the snow." />
   <Location id="loa:capital_sargot" settlement="town:town_V1" setting="calradia" trait="loa:terrain_plains" xp="6"
             name="{=loa_location_sargot_name}The Tilt Yards of Sargot"
-            text="{=loa_location_sargot_text}Vlandian lords have ridden this ground flat. You walk it and see what a charge needs." />
+            text="{=loa_location_sargot_text}Sargot's practice ground is worn smooth by generations of horses. A veteran asks you to stand well clear while he shows you the approach to a charge. Once you walk the field yourself, it is easy to see why some ground spoils a rider's momentum and other ground carries it." />
   <Location id="loa:capital_marunath" settlement="town:town_B1" setting="calradia" trait="loa:terrain_forest" xp="6"
             name="{=loa_location_marunath_name}The Oak Court of Marunath"
-            text="{=loa_location_marunath_text}The clans meet under carved beams cut from one forest. The huntsmen talk freely about fighting among trees." />
+            text="{=loa_location_marunath_text}In the oak court, a huntsman moves cups around a table to stand for trees. The company listening to him begins arguing about where best to hide an archer. By the time the cups are empty, you have a much better picture of how men fight in close woods." />
   <Location id="loa:capital_quyaz" settlement="town:town_A1" setting="calradia" trait="loa:terrain_desert" xp="6"
             name="{=loa_location_quyaz_name}The Harbour Wells of Quyaz"
-            text="{=loa_location_quyaz_text}Caravan masters fill their skins here before the deep desert, and argue over which routes forgive mistakes." />
+            text="{=loa_location_quyaz_text}A caravan master at the harbour wells shows you a map where several wells are marked in very different hands. Some have gone dry, while others offer a place to wait out the worst heat. As the camels are watered, she tells you how to judge the stretches of desert between them." />
   <Location id="loa:capital_makeb" settlement="town:town_K3" setting="calradia" trait="loa:terrain_steppe" xp="6"
             name="{=loa_location_makeb_name}The Horse Fair of Makeb"
-            text="{=loa_location_makeb_text}Riders who measure distance by the gait of a horse show you how they read the empty ground." />
+            text="{=loa_location_makeb_text}A rider at the horse fair wagers that you will underestimate the distance to a far marker. He rides there at a steady gait and returns counting the strides. Several people try guessing the range again. The trick is one worth remembering on the empty steppe." />
   <Location id="loa:capital_thronderlag" settlement="town:town_N3" setting="calradia" trait="loa:terrain_river" xp="6"
             name="{=loa_location_thronderlag_name}The Ship Sheds of Thronderlag"
-            text="{=loa_location_thronderlag_text}Nord crews who land through surf tell you how to meet an enemy at the water’s edge." />
+            text="{=loa_location_thronderlag_text}A Nord crew has scratched a shoreline into the wet sand beside their ship shed. They mark a bad landing, the point where the surf scattered the first rowers and the better approach they found afterwards. Their account is a useful lesson for anyone who must bring fighters ashore across moving water." />
 </Locations>

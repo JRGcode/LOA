@@ -4,13 +4,13 @@
 
   <Event id="loa:poet_commission" art="LOA/LoaArt/event/poet_commission" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          trigger="town_wait" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
-         title="{=loa_poet_commission_title}The Price of a Verse" text="{=loa_poet_commission_text}{PATRON} wants a verse for a household occasion. The patron will pay for a truthful account of the family’s better days, even if the metre takes longer to get right.">
+         title="{=loa_poet_commission_title}The Price of a Verse" text="{=loa_poet_commission_text}{PATRON} has commissioned a verse for a household occasion and asks you to come hear the family's account of its better days. The fee is for a truthful telling. &quot;I don't mind if it takes longer,&quot; the patron adds, handing you the papers.">
     <ShowIf>
       <Condition type="skill_at_least" skill="Charm" value="50" />
     </ShowIf>
     <Scope name="patron" pick="notable_here" />
-    <Option id="try" text="{=loa_poet_commission_try}Take the commission and work from the household’s accounts."
-            resultText="{=loa_poet_commission_ok}Your patron pays for the verse and asks to keep the draft as well." failText="{=loa_poet_commission_fail}You make an honest attempt. The company remembers the setback.">
+    <Option id="try" text="{=loa_poet_commission_try}Accept the commission and work from the accounts."
+            resultText="{=loa_poet_commission_ok}The patron pays the agreed sum and asks if the first draft can stay with the household." failText="{=loa_poet_commission_fail}The verse doesn't come together. You leave your unfinished work with the patron.">
       <Check skill="Charm" difficulty="95" bonusStat="poetry_check" />
       <Effects>
         <Effect type="add_gold" value="450" />
@@ -24,14 +24,14 @@
 
   <Event id="loa:poet_recitation" art="LOA/LoaArt/event/poet_recitation" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          trigger="town_wait" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
-         title="{=loa_poet_recitation_title}A Verse Heard Twice" text="{=loa_poet_recitation_text}Two guests at the hall tell different stories about a long quarrel. {PATRON} asks whether you can find a verse they would both stand to hear.">
+         title="{=loa_poet_recitation_title}A Verse Heard Twice" text="{=loa_poet_recitation_text}The two guests at {PATRON}'s table remember the same quarrel quite differently. By the end of the meal, the patron has heard enough. &quot;Could you make a verse out of that which neither of them walks out on?&quot;">
     <ShowIf>
       <Condition type="trait_deed_at_least" trait="loa:poet" deed="commissioned_verse" value="1" />
       <Condition type="skill_at_least" skill="Charm" value="65" />
     </ShowIf>
     <Scope name="patron" pick="notable_here" />
-    <Option id="try" text="{=loa_poet_recitation_try}Read a verse that gives both guests a place in the story."
-            resultText="{=loa_poet_recitation_ok}The room listens, and {PATRON} asks you to leave a copy for the two guests." failText="{=loa_poet_recitation_fail}You make an honest attempt. The company remembers the setback.">
+    <Option id="try" text="{=loa_poet_recitation_try}Read the verse with a place in it for both."
+            resultText="{=loa_poet_recitation_ok}{PATRON} asks for two copies, one for each of the people at the table." failText="{=loa_poet_recitation_fail}One guest objects before you reach the final lines. The patron thanks you for trying.">
       <Check skill="Charm" difficulty="110" bonusStat="poetry_check" />
       <Effects>
         <Effect type="add_gold" value="250" />
@@ -45,12 +45,12 @@
 
   <Event id="loa:engineer_mill" art="LOA/LoaArt/event/engineer_mill" fallbackArt="LOA/LoaArt/event/scene/river_ford"
          trigger="town_wait" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
-         title="{=loa_engineer_mill_title}The Wheel Below the Dam" text="{=loa_engineer_mill_text}A flood has put the town mill out of line. The miller will pay an experienced hand to inspect the works and oversee a repair.">
+         title="{=loa_engineer_mill_title}The Wheel Below the Dam" text="{=loa_engineer_mill_text}The miller shows you the axle and what the flood left of it. &quot;Listen,&quot; he says, trying the wheel. The timber grates and the wheel stalls. He is offering a proper fee to anybody who can put the works right.">
     <ShowIf>
       <Condition type="skill_at_least" skill="Engineering" value="60" />
     </ShowIf>
-    <Option id="try" text="{=loa_engineer_mill_try}Set the axle true and check the millrace before opening the gate."
-            resultText="{=loa_engineer_mill_ok}Water turns the repaired wheel. The miller pays the agreed fee." failText="{=loa_engineer_mill_fail}You make an honest attempt. The company remembers the setback.">
+    <Option id="try" text="{=loa_engineer_mill_try}Set the axle true and inspect the millrace."
+            resultText="{=loa_engineer_mill_ok}The water catches the wheel and it turns without scraping. The miller opens his purse." failText="{=loa_engineer_mill_fail}There is still a catch in the turning gear. The miller has to keep the gate shut.">
       <Check skill="Engineering" difficulty="105" bonusStat="civil_engineering_check" />
       <Effects>
         <Effect type="add_gold" value="550" />
@@ -63,13 +63,13 @@
 
   <Event id="loa:hunt_woodland" art="LOA/LoaArt/event/hunt_woodland" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
          trigger="daily" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
-         title="{=loa_hunt_woodland_title}Tracks Under the Leaves" text="{=loa_hunt_woodland_text}The company’s ration stores could use fresh meat. Under the trees, fresh tracks cross the stream and vanish among older prints.">
+         title="{=loa_hunt_woodland_title}Tracks Under the Leaves" text="{=loa_hunt_woodland_text}The cook would like to know when the company last tasted something other than dried meat. By the stream you find fresh prints in the soft earth among a confusion of older ones.">
     <ShowIf>
       <Condition type="skill_at_least" skill="Scouting" value="45" />
       <Condition type="terrain_is" value="forest" />
     </ShowIf>
-    <Option id="try" text="{=loa_hunt_woodland_try}Follow the tracks into the woods."
-            resultText="{=loa_hunt_woodland_ok}You return with enough game to share." failText="{=loa_hunt_woodland_fail}You make an honest attempt. The company remembers the setback.">
+    <Option id="try" text="{=loa_hunt_woodland_try}Follow the new tracks into the woods."
+            resultText="{=loa_hunt_woodland_ok}You bring enough game back for the cook to get the fire going." failText="{=loa_hunt_woodland_fail}The new trail disappears into the older marks. You come back without a catch.">
       <Check skill="Scouting" difficulty="85" bonusStat="hunting_check" />
       <Effects>
         <Effect type="add_provisions" value="5" bonusStat="hunting_provisions" />
@@ -82,7 +82,7 @@
 
   <Event id="loa:hunt_open" art="LOA/LoaArt/event/hunt_open" fallbackArt="LOA/LoaArt/event/scene/woodland_hunt"
          trigger="daily" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
-         title="{=loa_hunt_open_title}The Long Approach" text="{=loa_hunt_open_text}Several animals have been feeding in an exposed hollow. The company can see them from the road, and they will scatter when they catch the party’s scent.">
+         title="{=loa_hunt_open_title}The Long Approach" text="{=loa_hunt_open_text}The company can see several animals feeding below the road. None has lifted its head yet. The hollow offers little cover, and once the wind carries your scent there will be nothing to shoot at.">
     <ShowIf>
       <Any>
         <Condition type="skill_at_least" skill="Bow" value="45" />
@@ -91,8 +91,8 @@
       </Any>
       <Condition type="terrain_is" value="plain steppe desert" />
     </ShowIf>
-    <Option id="try" text="{=loa_hunt_open_try}Make the approach with your bow."
-            resultText="{=loa_hunt_open_ok}The company has fresh meat for supper." failText="{=loa_hunt_open_fail}You make an honest attempt. The company remembers the setback.">
+    <Option id="try" text="{=loa_hunt_open_try}Try to get close enough for a bow shot."
+            resultText="{=loa_hunt_open_ok}The cook has fresh meat for supper." failText="{=loa_hunt_open_fail}The animals catch your movement before you have a clear shot.">
       <Check skill="Bow" difficulty="90" bonusStat="hunting_check" />
       <Effects>
         <Effect type="add_provisions" value="5" bonusStat="hunting_provisions" />
@@ -125,13 +125,13 @@
 
   <Event id="loa:errant_oath" art="LOA/LoaArt/event/errant_oath" fallbackArt="LOA/LoaArt/event/scene/road"
          trigger="town_wait" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
-         title="{=loa_errant_oath_title}A Promise Before the Purse" text="{=loa_errant_oath_text}A patron asks your company to stay with a slow wagon carrying a family’s belongings. Their wealthier neighbours will pay you to leave first.">
+         title="{=loa_errant_oath_title}A Promise Before the Purse" text="{=loa_errant_oath_text}A patron asks your company to stay with a slow wagon belonging to a family on the move. Their wealthier neighbors have been explaining just how much better the company could be paid if it hurried on with them instead.">
     <ShowIf>
       <Condition type="trait_deed_at_least" trait="loa:knight_errant" deed="protect_patron" value="3" />
       <Condition type="skill_at_least" skill="Leadership" value="50" />
     </ShowIf>
-    <Option id="try" text="{=loa_errant_oath_try}Turn down the bigger purse and see the wagon through."
-            resultText="{=loa_errant_oath_ok}The family reaches shelter. Witnesses remember what you were offered to leave them behind." failText="{=loa_errant_oath_fail}You make an honest attempt. The company remembers the setback.">
+    <Option id="try" text="{=loa_errant_oath_try}Stay with the family and refuse the bigger purse."
+            resultText="{=loa_errant_oath_ok}The family reaches shelter. Several witnesses know which offer you turned down." failText="{=loa_errant_oath_fail}The journey takes more than you planned, and you cannot see the family through as promised.">
       <Check skill="Leadership" difficulty="95" />
       <Effects>
         <Effect type="add_prestige" value="5" />
@@ -144,14 +144,14 @@
 
   <Event id="loa:cultural_oath" art="LOA/LoaArt/event/cultural_oath" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          trigger="town_wait" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
-         title="{=loa_cultural_oath_title}An Oath for the Hearths" text="{=loa_cultural_oath_text}A clerk is collecting pledges from captains who have fought over the villages around this town. A witness asks whether the people you fought beside can count on you again.">
+         title="{=loa_cultural_oath_title}An Oath for the Hearths" text="{=loa_cultural_oath_text}A clerk lays out a sheet of pledges for captains who have fought over the villages around this town. One witness points to a line awaiting a name. &quot;When the fighting comes this way again, can your people count on you?&quot;">
     <ShowIf>
       <Condition type="trait_deed_at_least" trait="loa:faithful_blade" deed="cultural_defence" value="2" />
       <Condition type="skill_at_least" skill="Leadership" value="65" />
       <Condition type="settlement_matches_player_culture" />
     </ShowIf>
-    <Option id="try" text="{=loa_cultural_oath_try}Swear to defend the hearths of your people."
-            resultText="{=loa_cultural_oath_ok}The clerk reads the pledge aloud before filing it among the town’s records." failText="{=loa_cultural_oath_fail}You make an honest attempt. The company remembers the setback.">
+    <Option id="try" text="{=loa_cultural_oath_try}Put your name to the oath."
+            resultText="{=loa_cultural_oath_ok}The clerk reads your pledge before the witnesses and puts it with the other names." failText="{=loa_cultural_oath_fail}You stumble over the terms before the witnesses can agree to them.">
       <Check skill="Leadership" difficulty="110" />
       <Effects>
         <Effect type="add_renown" value="3" />
@@ -164,13 +164,13 @@
 
   <Event id="loa:ford_survey" art="LOA/LoaArt/event/ford_survey" fallbackArt="LOA/LoaArt/event/scene/river_ford"
          trigger="daily" category="loa:trait_deeds" weight="14" cooldownDays="26" figures="player"
-         title="{=loa_ford_survey_title}The Old Ford Marks" text="{=loa_ford_survey_text}A broken stone marker stands near the water. A local carter says the road had a sound crossing here before two spring floods rearranged the bank.">
+         title="{=loa_ford_survey_title}The Old Ford Marks" text="{=loa_ford_survey_text}A carter pulls branches away from a broken stone marker. The old road crossed the river here. Two spring floods have shifted the bank and he has been trying to find an approach his wagon can use again.">
     <ShowIf>
       <Condition type="skill_at_least" skill="Scouting" value="60" />
       <Condition type="terrain_is" value="fording" />
     </ShowIf>
-    <Option id="try" text="{=loa_ford_survey_try}Survey the bottom and mark a passage the wagons can use."
-            resultText="{=loa_ford_survey_ok}The carter takes the first wagon across and leaves your marks in place." failText="{=loa_ford_survey_fail}You make an honest attempt. The company remembers the setback.">
+    <Option id="try" text="{=loa_ford_survey_try}Survey the bottom and mark the safe approach."
+            resultText="{=loa_ford_survey_ok}The carter's first wagon crosses where you marked the road." failText="{=loa_ford_survey_fail}The bottom proves too soft for a loaded wagon. The carter must wait for another route.">
       <Check skill="Scouting" difficulty="105" />
       <Effects>
         <Effect type="add_gold" value="250" />

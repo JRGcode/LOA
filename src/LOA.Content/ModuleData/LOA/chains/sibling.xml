@@ -6,25 +6,25 @@
 -->
 <Chains>
   <Chain id="loa:lost_sibling" journalTitle="{=loa_sibling_journal_title}Blood, or So They Say"
-         journalText="{=loa_sibling_journal_text}{SIBLING} says they are your lost sibling. They ride with you now.">
+         journalText="{=loa_sibling_journal_text}{SIBLING} has appeared with a piece of a childhood you can scarcely remember. The stranger says the two of you are family and now rides with your company.">
     <Entry type="event_option" event="loa:sibling_claim" option="accept" />
 
-    <Stage id="memory" days="30" text="{=loa_sibling_stage_memory}Get to know {SIBLING}.">
-      <Objective type="event" event="loa:sibling_memory" days="5" text="{=loa_sibling_objective}Get to know your sibling." />
+    <Stage id="memory" days="30" text="{=loa_sibling_stage_memory}There is a great deal you cannot yet put together about {SIBLING}'s life before your meeting. Let them settle among the company and give those memories a chance to emerge.">
+      <Objective type="event" event="loa:sibling_memory" days="5" text="{=loa_sibling_objective}Spend time with your new companion" />
       <Branch option="test" next="purse" />
       <Branch option="let" next="purse" />
       <OnExpire next="kept" />
     </Stage>
 
-    <Stage id="purse" days="30" text="{=loa_sibling_stage_purse}Something about {SIBLING} sits uneasily.">
-      <Objective type="event" event="loa:sibling_purse" days="7" text="{=loa_sibling_objective}Get to know your sibling." />
+    <Stage id="purse" days="30" text="{=loa_sibling_stage_purse}Little parts of the story {SIBLING} tells are starting to sit strangely in your mind. Perhaps you'll understand more as you get to know their habits in camp.">
+      <Objective type="event" event="loa:sibling_purse" days="7" text="{=loa_sibling_objective}Spend time with your new companion" />
       <Branch option="check" next="stranger" />
       <Branch option="trust" next="stranger" />
       <OnExpire next="kept" />
     </Stage>
 
-    <Stage id="stranger" days="30" text="{=loa_sibling_stage_stranger}Your doubts about {SIBLING} are growing.">
-      <Objective type="event" event="loa:sibling_stranger" days="7" text="{=loa_sibling_objective}Get to know your sibling." />
+    <Stage id="stranger" days="30" text="{=loa_sibling_stage_stranger}Your new companion {SIBLING} seems to know more about certain things, and less about other things, than you had expected of a member of your family. Keep an eye on them.">
+      <Objective type="event" event="loa:sibling_stranger" days="7" text="{=loa_sibling_objective}Spend time with your new companion" />
       <Branch option="gently" result="success" next="truth" />
       <Branch option="gently" result="failure" next="gone" />
       <Branch option="press" result="success" next="truth" />
@@ -33,22 +33,22 @@
       <OnExpire next="kept" />
     </Stage>
 
-    <Stage id="truth" days="30" text="{=loa_sibling_stage_truth}{SIBLING} has something to tell you.">
-      <Objective type="event" event="loa:sibling_truth" days="2" text="{=loa_sibling_objective_truth}Hear them out." />
+    <Stage id="truth" days="30" text="{=loa_sibling_stage_truth}{SIBLING} has been searching for a quiet moment with you. It seems there is something that has been left unsaid for some time.">
+      <Objective type="event" event="loa:sibling_truth" days="2" text="{=loa_sibling_objective_truth}Hear what they have to tell you" />
       <Branch option="stay" next="kept_truly" />
       <Branch option="go" next="sent_away" />
       <OnExpire next="kept" />
     </Stage>
 
-    <Stage id="gone" days="30" text="{=loa_sibling_stage_gone}{SIBLING} has been very quiet.">
-      <Objective type="event" event="loa:sibling_gone" days="3" text="{=loa_sibling_objective_gone}Keep an eye on them." />
+    <Stage id="gone" days="30" text="{=loa_sibling_stage_gone}Lately {SIBLING} has been spending more evenings alone. It is becoming difficult to tell what is on their mind.">
+      <Objective type="event" event="loa:sibling_gone" days="3" text="{=loa_sibling_objective_gone}Keep an eye on your new companion" />
       <Branch option="accept" next="robbed" />
       <OnExpire next="kept" />
     </Stage>
 
-    <Stage id="kept_truly" text="{=loa_sibling_end_stay}{SIBLING} was never your blood, and stayed anyway." />
-    <Stage id="sent_away" text="{=loa_sibling_end_sent}You sent {SIBLING} away once the lie was out." />
-    <Stage id="robbed" text="{=loa_sibling_end_robbed}{SIBLING} was no kin of yours, and left with your gold." />
-    <Stage id="kept" text="{=loa_sibling_end_kept}Whoever {SIBLING} is, the question stopped mattering." />
+    <Stage id="kept_truly" text="{=loa_sibling_end_stay}The token came from someone you lost a long time ago. {SIBLING} brought it to you and lied about why. You have heard the truth now, and when they next sit at your fire their place there is one you have knowingly given them." />
+    <Stage id="sent_away" text="{=loa_sibling_end_sent}You heard the truth about {SIBLING} and sent them away. The story they told about your childhood has ended with one more departure. The company makes room around the fire for someone else." />
+    <Stage id="robbed" text="{=loa_sibling_end_robbed}The horse is gone, the bedroll empty and your strongbox lighter. {SIBLING} was no kin of yours after all. You are left with a worthless half token and a story you once wanted very badly to believe." />
+    <Stage id="kept" text="{=loa_sibling_end_kept}Before long {SIBLING} becomes part of the ordinary life of the company. You stop looking for an answer about the past, and the question of who they were when they came to you gradually loses its urgency." />
   </Chain>
 </Chains>

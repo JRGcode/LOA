@@ -42,7 +42,7 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public HintViewModel DecisionsTabHint => Hint(DecisionsTabText);
         [DataSourceProperty] public string DecisionsTabArt => CampArt.TabDecisions;
         [DataSourceProperty] public string DecisionsHeaderText => new TextObject("{=loa_camp_screen_decisions_header}Decisions").ToString();
-        [DataSourceProperty] public string NoDecisionsText => new TextObject("{=loa_camp_screen_decisions_none}There is nothing to decide just now. Decisions open up as your fortunes change.").ToString();
+        [DataSourceProperty] public string NoDecisionsText => new TextObject("{=loa_camp_screen_decisions_none}There are no decisions available at present. New opportunities appear as your company grows and its fortunes change.").ToString();
         [DataSourceProperty] public string DecisionsOffText => new TextObject("{=loa_camp_screen_decisions_off}Decisions are switched off in Mod Options.").ToString();
         [DataSourceProperty] public bool HasDecisionDetail => DecisionDetail != null;
 
@@ -51,7 +51,7 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public HintViewModel StoriesTabHint => Hint(StoriesTabText);
         [DataSourceProperty] public string StoriesTabArt => CampArt.TabStories;
         [DataSourceProperty] public string StoriesHeaderText => new TextObject("{=loa_camp_screen_stories_header}Stories").ToString();
-        [DataSourceProperty] public string NoStoriesText => new TextObject("{=loa_camp_screen_stories_none}No story is under way. Events and decisions can start one.").ToString();
+        [DataSourceProperty] public string NoStoriesText => new TextObject("{=loa_camp_screen_stories_none}Your journal contains no unfinished story. A new encounter or decision may give you one to pursue.").ToString();
         [DataSourceProperty] public string StoriesOffText => new TextObject("{=loa_camp_screen_stories_off}Stories are switched off in Mod Options.").ToString();
 
         public void ExecuteShowDecisions() => ShowTab(DecisionsTab);

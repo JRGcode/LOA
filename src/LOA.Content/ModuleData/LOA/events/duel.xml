@@ -2,24 +2,24 @@
 <Events>
   <Event figures="player" id="loa:blood_challenge" trigger="followup" waitForSettlement="target" category="loa:story"
          art="LOA/LoaArt/event/blood_challenge" fallbackArt="LOA/LoaArt/event/scene/drill_yard" title="{=loa_duel_challenge_title}The Champion Waits"
-         text="{=loa_duel_challenge_text}The sand of the arena has been raked. The champion is already there, testing the weight of a blade, and a crowd has found its seats.">
-    <Option id="fight" text="{=loa_duel_challenge_fight}Step onto the sand."
+         text="{=loa_duel_challenge_text}The champion is already swinging a practice blade on the raked sand. He notices you and holds it out to check the balance. Around the ring, the spectators are finding seats and asking each other if you are actually going to fight.">
+    <Option id="fight" text="{=loa_duel_challenge_fight}Enter the arena."
             resultText="{=loa_duel_challenge_fight_result}The gate shuts behind you.">
       <ShowIf><Condition type="duel_available" /></ShowIf>
       <Effects><Effect type="start_duel" success="loa:blood_challenge_won" failure="loa:blood_challenge_lost" /></Effects>
     </Option>
-    <Option id="later" text="{=loa_duel_challenge_later}Come back tomorrow."
+    <Option id="later" text="{=loa_duel_challenge_later}Ask to come back tomorrow."
             resultText="{=loa_duel_challenge_later_result}The champion laughs, but agrees to wait.">
       <Effects><Effect type="start_event" event="loa:blood_challenge" days="1" /></Effects>
     </Option>
-    <Option id="forfeit" text="{=loa_duel_challenge_forfeit}Refuse the fight.">
+    <Option id="forfeit" text="{=loa_duel_challenge_forfeit}Refuse the challenge.">
       <Effects><Effect type="end_contract" outcome="failure" /></Effects>
     </Option>
   </Event>
   <Event figures="player" id="loa:blood_challenge_won" trigger="followup" category="loa:story"
          art="LOA/LoaArt/event/blood_challenge_won" fallbackArt="LOA/LoaArt/event/scene/drill_yard" title="{=loa_duel_won_title}The Champion Yields"
-         text="{=loa_duel_won_text}The champion is down and the crowd is shouting your name. Your client will hear of it before you reach the gate.">
-    <Option id="done" text="{=loa_duel_won_done}Take your bow.">
+         text="{=loa_duel_won_text}The champion is down. For a second he looks up at you, then gives the sign that the duel is over. From the roar of the stands, your client's news will travel a good deal faster than you will.">
+    <Option id="done" text="{=loa_duel_won_done}Bow to the crowd.">
       <Effects>
         <Effect type="end_contract" outcome="success" />
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_duel_won_src}The captain won a duel" />
@@ -28,8 +28,8 @@
   </Event>
   <Event figures="player" id="loa:blood_challenge_lost" trigger="followup" category="loa:story"
          art="LOA/LoaArt/event/blood_challenge_lost" fallbackArt="LOA/LoaArt/event/scene/drill_yard" title="{=loa_duel_lost_title}On the Sand"
-         text="{=loa_duel_lost_text}You wake to the smell of vinegar and a surgeon telling you to lie still. The quarrel is settled, and not in your favour.">
-    <Option id="done" text="{=loa_duel_lost_done}Lie still.">
+         text="{=loa_duel_lost_text}&quot;Leave your head down.&quot; A surgeon's hands smell of vinegar. The arena above you is full of people getting up to leave. You have heard the last cheer of the duel and it was for the other fighter.">
+    <Option id="done" text="{=loa_duel_lost_done}Lie still and let the surgeon work.">
       <Effects><Effect type="end_contract" outcome="failure" /></Effects>
     </Option>
   </Event>

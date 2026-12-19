@@ -2,117 +2,117 @@
 <!-- The events of chains/ventures.xml. -->
 <Events>
   <Event figures="player" id="loa:caravaneer_ask" trigger="settlement_entered" category="loa:opportunity" weight="3" cooldownDays="120" art="LOA/LoaArt/event/caravaneer_ask" fallbackArt="LOA/LoaArt/event/scene/market"
-         title="{=loa_caravaneer_ask_title}A Road of Their Own" text="{=loa_caravaneer_ask_text}One of your company has been watching the merchants come and go. Over a cold supper they make their case: give them mules, guards and a purse, and they will trade in your name.">
+         title="{=loa_caravaneer_ask_title}A Road of Their Own" text="{=loa_caravaneer_ask_text}Your companion waits until supper before bringing the subject up. &quot;Have you noticed what the merchants get for a mule loaded with salt on the other side of the hills? I've been watching. I reckon I could do it, with a little help from you.&quot;">
     <ShowIf><Condition type="in_settlement" kind="town" /><Condition type="can_form_caravan" /><Condition type="chain_available" chain="loa:caravaneer" /></ShowIf>
-    <Option id="look" text="{=loa_caravaneer_ask_look}Hear the plan out." resultText="{=loa_caravaneer_ask_look_win}They will sound out the market first. Check back in at {TOWN} in a few days." />
-    <Option id="walk" text="{=loa_caravaneer_ask_walk}You need them here." />
+    <Option id="look" text="{=loa_caravaneer_ask_look}Ask to hear the whole plan." resultText="{=loa_caravaneer_ask_look_win}They will sound out the market first. Check back in at {TOWN} in a few days." />
+    <Option id="walk" text="{=loa_caravaneer_ask_walk}Tell them you need them with the company." />
   </Event>
   <Event figures="player" id="loa:caravaneer_route" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/caravaneer_route" fallbackArt="LOA/LoaArt/event/scene/market"
-         title="{=loa_caravaneer_route_title}The Route" text="{=loa_caravaneer_route_text}Your would-be caravan master spreads a greasy map on the table. The route looks profitable. It also looks like someone else has already claimed it.">
-    <Option id="try" text="{=loa_caravaneer_route_try}Work through the prices and find a better road." resultText="{=loa_caravaneer_route_try_win}You find a loop that skips the worst tolls. The margins are honest and good." failText="{=loa_caravaneer_route_try_fail}The sums will not come right. They will have to pay the usual way for the usual road.">
+         title="{=loa_caravaneer_route_title}Where the Wagons Will Go" text="{=loa_caravaneer_route_text}The map smells of the last meal it was drawn over. Your prospective caravan master has marked out a profitable road, then added a less cheerful set of notes about tolls and other merchants already trading along it.">
+    <Option id="try" text="{=loa_caravaneer_route_try}Work through the figures and find a route of your own." resultText="{=loa_caravaneer_route_try_win}You find a loop that skips the worst tolls. The margins are honest and good." failText="{=loa_caravaneer_route_try_fail}The sums will not come right. They will have to pay the usual way for the usual road.">
       <Check skill="Trade" difficulty="75" />
       <Effects><Effect type="add_skill_xp" skill="Trade" value="800" /></Effects>
     </Option>
-    <Option id="walk" text="{=loa_caravaneer_route_walk}Call it off." />
+    <Option id="walk" text="{=loa_caravaneer_route_walk}Call the venture off." />
   </Event>
   <Event figures="player" id="loa:caravaneer_guild" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/caravaneer_guild" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
-         title="{=loa_caravaneer_guild_title}The Guild Table" text="{=loa_caravaneer_guild_text}The merchants who sell pack animals and hire guards meet over wine. Win them round and they will treat your caravan as one of their own.">
-    <Option id="try" text="{=loa_caravaneer_guild_try}Buy the first round and talk." resultText="{=loa_caravaneer_guild_try_win}By the third jug they are arguing over who gets to give you the better price." failText="{=loa_caravaneer_guild_try_fail}They drink your wine and quote you the full rate.">
+         title="{=loa_caravaneer_guild_title}Over a Jug of Wine" text="{=loa_caravaneer_guild_text}Nobody at the merchants' table is willing to name a price while the wine is still being brought in. One of them insists his mules are better than his neighbor's. Your companion sits beside you waiting for an introduction.">
+    <Option id="try" text="{=loa_caravaneer_guild_try}Buy a round and put your companion's case." resultText="{=loa_caravaneer_guild_try_win}By the third jug they are arguing over who gets to give you the better price." failText="{=loa_caravaneer_guild_try_fail}They drink your wine and quote you the full rate.">
       <Check skill="Charm" difficulty="85" />
       <Effects><Effect type="add_skill_xp" skill="Charm" value="900" /></Effects>
     </Option>
-    <Option id="walk" text="{=loa_caravaneer_guild_walk}Call it off." />
+    <Option id="walk" text="{=loa_caravaneer_guild_walk}Leave the merchants to their own business." />
   </Event>
   <Event figures="player" id="loa:caravaneer_cheap" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/caravaneer_cheap" fallbackArt="LOA/LoaArt/event/scene/payment"
-         title="{=loa_caravaneer_cheap_title}Friends' Rates" text="{=loa_caravaneer_cheap_text}Animals, packs and guards, at half what a stranger pays. Your companion is already choosing a mule.">
-    <Option id="pay" text="{=loa_caravaneer_cheap_pay}Pay and see them off." resultText="{=loa_caravaneer_cheap_pay_win}The bells on the lead mule are still audible from the gate.">
+         title="{=loa_caravaneer_cheap_title}Friends' Rates" text="{=loa_caravaneer_cheap_text}Your companion has already found a mule they like. The merchants have quoted you half their usual rates for animals, packs and guards. One insists you must come back and buy from him again.">
+    <Option id="pay" text="{=loa_caravaneer_cheap_pay}Pay and wish them good fortune on the road." resultText="{=loa_caravaneer_cheap_pay_win}The bells on the lead mule are still audible from the gate.">
       <ValidIf><Condition type="can_form_caravan" percent="50" /></ValidIf>
       <Effects><Effect type="form_caravan" percent="50" /></Effects>
     </Option>
-    <Option id="walk" text="{=loa_caravaneer_cheap_walk}Not today." />
+    <Option id="walk" text="{=loa_caravaneer_cheap_walk}Ask for more time." />
   </Event>
   <Event figures="player" id="loa:caravaneer_full" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/caravaneer_full" fallbackArt="LOA/LoaArt/event/scene/payment"
-         title="{=loa_caravaneer_full_title}The Full Price" text="{=loa_caravaneer_full_text}There are no favours to be had, but the offer stands. It will cost what it costs.">
-    <Option id="pay" text="{=loa_caravaneer_full_pay}Pay and see them off." resultText="{=loa_caravaneer_full_pay_win}The bells on the lead mule are still audible from the gate.">
+         title="{=loa_caravaneer_full_title}The Full Price" text="{=loa_caravaneer_full_text}There is some sympathetic head shaking from the merchants. Nobody offers a discount. Your companion still has the list of animals and hired hands, and is waiting to see if you have the full sum.">
+    <Option id="pay" text="{=loa_caravaneer_full_pay}Pay for the caravan and see it loaded." resultText="{=loa_caravaneer_full_pay_win}The bells on the lead mule are still audible from the gate.">
       <ValidIf><Condition type="can_form_caravan" percent="100" /></ValidIf>
       <Effects><Effect type="form_caravan" percent="100" /></Effects>
     </Option>
-    <Option id="walk" text="{=loa_caravaneer_full_walk}Not today." />
+    <Option id="walk" text="{=loa_caravaneer_full_walk}Put the list away for today." />
   </Event>
   <Event figures="player" id="loa:hull_rumour" trigger="settlement_entered" category="loa:opportunity" weight="4" cooldownDays="120" art="LOA/LoaArt/event/hull_rumour" fallbackArt="LOA/LoaArt/event/scene/at_sea"
-         title="{=loa_hull_rumour_title}A Hull on the Shingle" text="{=loa_hull_rumour_text}Down past the harbour lies a ship nobody has claimed since the spring storms. The harbour master would be glad to see the back of it.">
+         title="{=loa_hull_rumour_title}A Hull on the Shingle" text="{=loa_hull_rumour_text}The harbor master stops when he sees you looking down the beach. &quot;If you're fond of that particular wreck, you're welcome to come and help me get it off the shingle. It's been there since the spring storms.&quot;">
     <ShowIf><Condition type="in_settlement" kind="town" /><Condition type="can_receive_ship" /><Condition type="chain_available" chain="loa:beached_hull" /></ShowIf>
-    <Option id="look" text="{=loa_hull_rumour_look}Go and look her over." resultText="{=loa_hull_rumour_look_win}She wants a proper survey. Check back in at {TOWN} in a few days." />
-    <Option id="walk" text="{=loa_hull_rumour_walk}Leave her to rot." />
+    <Option id="look" text="{=loa_hull_rumour_look}Go down and inspect the ship." resultText="{=loa_hull_rumour_look_win}She wants a proper survey. Check back in at {TOWN} in a few days." />
+    <Option id="walk" text="{=loa_hull_rumour_walk}Leave it on the beach." />
   </Event>
   <Event figures="player" id="loa:hull_survey" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/hull_survey" fallbackArt="LOA/LoaArt/event/scene/workbench"
-         title="{=loa_hull_survey_title}The Survey" text="{=loa_hull_survey_text}Weed to the waterline and a stove-in plank. The question is what you cannot see.">
-    <Option id="try" text="{=loa_hull_survey_try}Crawl the length of the keel." resultText="{=loa_hull_survey_try_win}The keel is sound. Everything else can be bought." failText="{=loa_hull_survey_try_fail}You miss the rot in the stem, and find it with your boot.">
+         title="{=loa_hull_survey_title}Look Underneath" text="{=loa_hull_survey_text}The timber looks considerably better above water than it does beneath the weed. A plank is stove in, and tapping the stem gets a hollow sound. You'd like to know whether the keel is sound before committing any money.">
+    <Option id="try" text="{=loa_hull_survey_try}Work your way under the hull to inspect the keel." resultText="{=loa_hull_survey_try_win}The keel is sound. Everything else can be bought." failText="{=loa_hull_survey_try_fail}You miss the rot in the stem, and find it with your boot.">
       <Check skill="Shipmaster" difficulty="50" />
       <Effects><Effect type="add_skill_xp" skill="Shipmaster" value="800" /></Effects>
     </Option>
-    <Option id="hire" text="{=loa_hull_survey_hire}Pay a shipwright to survey her." resultText="{=loa_hull_survey_hire_win}The shipwright grunts, which is apparently a good sign.">
+    <Option id="hire" text="{=loa_hull_survey_hire}Hire someone who knows ships to survey it." resultText="{=loa_hull_survey_hire_win}The shipwright grunts, which is apparently a good sign.">
       <ValidIf><Condition type="gold_at_least" value="600" /></ValidIf>
       <Effects><Effect type="add_gold" value="-600" /></Effects>
     </Option>
-    <Option id="walk" text="{=loa_hull_survey_walk}Give it up." />
+    <Option id="walk" text="{=loa_hull_survey_walk}Give the venture up." />
   </Event>
   <Event figures="player" id="loa:hull_refit" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/hull_refit" fallbackArt="LOA/LoaArt/event/scene/workbench"
-         title="{=loa_hull_refit_title}The Refit" text="{=loa_hull_refit_text}Planks, pitch, rope and sailcloth, and a great many days of work. Your company looks at the hull, then at you.">
-    <Option id="try" text="{=loa_hull_refit_try}Set the company to work beside the shipwrights." resultText="{=loa_hull_refit_try_win}They grumble for a day and sing for the rest. She floats on the first tide." failText="{=loa_hull_refit_try_fail}The work drags and the pitch boils over. You will have to pay others to finish.">
+         title="{=loa_hull_refit_title}The Refit" text="{=loa_hull_refit_text}The pile of timber and rope on the shingle is growing taller than the wreck. The shipwrights want to start at once and your men want to know whether they are going to be working on a boat for the rest of the week.">
+    <Option id="try" text="{=loa_hull_refit_try}Put your own people to work with the yard." resultText="{=loa_hull_refit_try_win}They grumble for a day and sing for the rest. She floats on the first tide." failText="{=loa_hull_refit_try_fail}The work drags and the pitch boils over. You will have to pay others to finish.">
       <ValidIf><Condition type="gold_at_least" value="2500" /></ValidIf>
       <Check skill="Leadership" difficulty="75" />
       <Effects><Effect type="add_gold" value="-2500" /><Effect type="add_skill_xp" skill="Leadership" value="900" /></Effects>
       <OnFailure><Effect type="add_gold" value="-2500" /></OnFailure>
     </Option>
-    <Option id="pay" text="{=loa_hull_refit_pay}Pay the yard to do all of it." resultText="{=loa_hull_refit_pay_win}The yard is quick when the silver is.">
+    <Option id="pay" text="{=loa_hull_refit_pay}Pay the yard to finish the job." resultText="{=loa_hull_refit_pay_win}The yard is quick when the silver is.">
       <ValidIf><Condition type="gold_at_least" value="6000" /></ValidIf>
       <Effects><Effect type="add_gold" value="-6000" /></Effects>
     </Option>
-    <Option id="walk" text="{=loa_hull_refit_walk}Sell the timber and go." />
+    <Option id="walk" text="{=loa_hull_refit_walk}Sell off the timber." />
   </Event>
   <Event figures="player" id="loa:hull_launch" trigger="followup" waitForSettlement="town" category="loa:story" art="LOA/LoaArt/event/hull_launch" fallbackArt="LOA/LoaArt/event/scene/at_sea"
-         title="{=loa_hull_launch_title}Launched" text="{=loa_hull_launch_text}She sits easy at the quay with fresh pitch on her seams. Someone has found an old carved head in her hold and is asking where it goes.">
+         title="{=loa_hull_launch_title}Launched" text="{=loa_hull_launch_text}At the last tide the hull floated free. Now she is sitting at the quay, smelling of fresh pitch. One of the crew has rescued a carved figure from the hold and would like to know where it belongs. Someone else is already leaning on the rail.">
     <Option id="take" text="{=loa_hull_launch_take}Take command of her." resultText="{=loa_hull_launch_take_win}She answers the helm as if she had been waiting for it.">
       <ValidIf><Condition type="can_receive_ship" /></ValidIf>
       <Effects><Effect type="give_ship" hull="northern_light_ship" /><Effect type="give_artifact" artifact="loa:figurehead_grey_gull" /></Effects>
     </Option>
-    <Option id="later" text="{=loa_hull_launch_later}Leave her at the quay and sell her to the yard." />
+    <Option id="later" text="{=loa_hull_launch_later}Leave her in the yard's hands for sale." />
   </Event>
   <Event figures="player" id="loa:wedding_companion" trigger="followup" waitForSettlement="town" category="loa:story"
          art="LOA/LoaArt/event/wedding_companion" fallbackArt="LOA/LoaArt/event/scene/tavern"
-         title="{=loa_wedding_companion_title}A Small Wedding" text="{=loa_wedding_companion_text}No heralds and no alliances: a borrowed table, a fiddler and the whole company. The one who has ridden beside you is waiting for your answer.">
-    <Option id="wed" text="{=loa_wedding_companion_wed}Marry them.">
+         title="{=loa_wedding_companion_title}Something Borrowed" text="{=loa_wedding_companion_text}The fiddler has lost a string, somebody has borrowed a better tablecloth from the inn and half the company is offering advice. Across all this cheerful disorder the person who has shared your road is waiting to marry you.">
+    <Option id="wed" text="{=loa_wedding_companion_wed}Take their hand and marry them.">
       <ValidIf><Condition type="can_court" scope="target" kind="companion" /></ValidIf>
       <Effects><Effect type="marry_hero" scope="target" /></Effects>
     </Option>
-    <Option id="wait" text="{=loa_wedding_companion_wait}Not yet. Ask for a few more days.">
+    <Option id="wait" text="{=loa_wedding_companion_wait}Ask your beloved for a little more time.">
       <Effects><Effect type="start_event" event="loa:wedding_companion" days="7" /></Effects>
     </Option>
-    <Option id="walk" text="{=loa_wedding_companion_walk}Call it off." />
+    <Option id="walk" text="{=loa_wedding_companion_walk}End the engagement." />
   </Event>
   <Event figures="player" id="loa:wedding_dowry" trigger="followup" waitForSettlement="town" category="loa:story"
          art="LOA/LoaArt/event/wedding_dowry" fallbackArt="LOA/LoaArt/event/scene/tavern"
-         title="{=loa_wedding_dowry_title}The Contract Is Drawn" text="{=loa_wedding_dowry_text}Their family has counted the silver twice and found nothing wrong with it. The hall is dressed and the clan is watching.">
+         title="{=loa_wedding_dowry_title}The Contract Is Drawn" text="{=loa_wedding_dowry_text}The family has managed to turn your marriage into a banquet, a counting exercise and a small political summit. The dowry is accounted for. Your betrothed catches your eye across the hall as the last formal words are read out.">
     <Option id="wed" text="{=loa_wedding_dowry_wed}Pay the dowry and marry.">
       <ValidIf><Condition type="can_court" scope="target" kind="noble" /><Condition type="can_afford_bride" scope="target" /></ValidIf>
       <Effects><Effect type="marry_hero" scope="target" /></Effects>
     </Option>
-    <Option id="wait" text="{=loa_wedding_dowry_wait}Not yet. Ask for a few more days.">
+    <Option id="wait" text="{=loa_wedding_dowry_wait}Ask to postpone the wedding.">
       <Effects><Effect type="start_event" event="loa:wedding_dowry" days="7" /></Effects>
     </Option>
-    <Option id="walk" text="{=loa_wedding_dowry_walk}Call it off." />
+    <Option id="walk" text="{=loa_wedding_dowry_walk}Call the marriage off." />
   </Event>
   <Event figures="player" id="loa:wedding_elope" trigger="followup" waitForSettlement="town" category="loa:story"
          art="LOA/LoaArt/event/wedding_elope" fallbackArt="LOA/LoaArt/event/scene/tavern"
-         title="{=loa_wedding_elope_title}Before Dawn" text="{=loa_wedding_elope_text}Horses wait by the postern and a priest who asks no questions waits further on. Their family will hear of it by noon.">
-    <Option id="wed" text="{=loa_wedding_elope_wed}Ride, and marry them.">
+         title="{=loa_wedding_elope_title}Before Dawn" text="{=loa_wedding_elope_text}Your beloved waits beside the horses, fumbling with a cloak pin in the cold.&#10;&#10;&quot;I've been awake all night thinking of things I'd forgotten to pack. Then I realised I was packing for a life I haven't lived yet.&quot;&#10;&#10;They take your hand. &quot;Well? Are you ready?&quot;&#10;&#10;Beyond the gate the priest is waiting.">
+    <Option id="wed" text="{=loa_wedding_elope_wed}Kiss them, help them into the saddle and leave together.">
       <ValidIf><Condition type="can_court" scope="target" kind="noble" /></ValidIf>
       <Effects><Effect type="marry_hero" scope="target" elope="true" /></Effects>
     </Option>
-    <Option id="wait" text="{=loa_wedding_elope_wait}Not yet. Ask for a few more days.">
+    <Option id="wait" text="{=loa_wedding_elope_wait}&quot;Give me another week. Please.&quot;">
       <Effects><Effect type="start_event" event="loa:wedding_elope" days="7" /></Effects>
     </Option>
-    <Option id="walk" text="{=loa_wedding_elope_walk}Call it off." />
+    <Option id="walk" text="{=loa_wedding_elope_walk}&quot;I can't go through with this.&quot;" />
   </Event>
 </Events>

@@ -3,8 +3,8 @@
   <!-- A patron wants a tournament won. Only posted while the town or a neighbour is holding one. -->
   <Contract id="loa:tournament_champion" type="win_tournament" givers="notable lord" purposes="loa:mercenary" days="15" weight="10"
             title="{=loa_contract_tournament_champion_title}A Champion for {TARGET}"
-            description="{=loa_contract_tournament_champion_description}{GIVER} has wagered more than is wise on the lists at {TARGET}. Enter the tournament and win it."
-            outcome="{=loa_contract_tournament_champion_outcome}Winning pays the wager out in your favour.">
+            description="{=loa_contract_tournament_champion_description}The wager {GIVER} has made on the tournament at {TARGET} is large enough to have become a topic of conversation. Enter the lists as the patron's champion and win the tournament."
+            outcome="{=loa_contract_tournament_champion_outcome}A victory in the lists pays out the agreed share of the wager in your favor.">
     <Post chance="0.2" />
     <Tier level="3" renown="0" gold="2600" prestige="250" relation="12" failRelation="-8" />
   </Contract>

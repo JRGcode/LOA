@@ -613,8 +613,8 @@ Begun as Varek, `sworn` is Ingrith. Started any other way (for example `loa.star
 ```xml
 <Chains>
   <Chain id="loa:varek_reclaims_tyal" setting="calradia"
-         journalTitle="{=loa_varek_journal_title}Varek Reclaims Tyal"
-         journalText="{=loa_varek_journal_text}Varek's clan lost Tyal when he was a boy. He means to take it back, with {SWORN} at his side.">
+         journalTitle="{=loa_varek_journal_title}Varek's Claim to Tyal"
+         journalText="{=loa_varek_journal_text}Your family lost Tyal when you were a boy. The memory has followed you along every northern road. With {SWORN} at your side and a company under the old axe banner, you mean to find a way home.">
     <SaveScope name="varcheg" settlement="town:town_S1" />
 ```
 
@@ -622,9 +622,9 @@ Begun as Varek, `sworn` is Ingrith. Started any other way (for example `loa.star
 
 ```xml
     <Stage id="gather_allies" days="40"
-           text="{=loa_varek_gather_allies_text}Jarl Haldvar of Varcheg owes your father a life. Ride to Varcheg and call in the debt.">
+           text="{=loa_varek_gather_allies_text}Jarl Haldvar once owed his life to your father. Ride to his hall in Varcheg and ask him to make good the promise he gave before your kin lost Tyal.">
       <Objective type="travel_to" scope="varcheg" event="loa:varek_allies"
-                 text="{=loa_varek_gather_allies_objective}Go to Varcheg" />
+                 text="{=loa_varek_gather_allies_objective}Ride to Haldvar's hall in Varcheg" />
       <OnSuccess next="jarl_audience" />
       <OnExpire next="claim_forgotten" />
     </Stage>

@@ -17,15 +17,15 @@
 
   <Event id="loa:washed_out_ford" art="LOA/LoaArt/event/washed_out_ford" fallbackArt="LOA/LoaArt/event/scene/river_ford" trigger="daily" category="loa:travel" weight="10" cooldownDays="40"
          title="{=loa_washed_out_ford_title}A Washed-Out Ford"
-         text="{=loa_washed_out_ford_text}Days of rain have swollen the river. The ford your guide swore by is now a brown torrent, and the bridge is half a day upstream." figures="player">
+         text="{=loa_washed_out_ford_text}The guide stands at the water's edge with a stick in his hand, poking at the spot where he remembers the stepping stones. The river promptly takes the stick out of his grip. He clears his throat. The bridge is half a day away." figures="player">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="terrain_is" value="plain forest ruralarea fording river" />
     </ShowIf>
     <Pose who="player" pose="weary" face="convo_pondering" />
-    <Option id="wade" text="{=loa_washed_out_ford_wade}Rope the men together and wade across." trait="valor" traitXp="20"
-            resultText="{=loa_washed_out_ford_wade_ok}Soaked and shivering, every man reaches the far bank."
-            failText="{=loa_washed_out_ford_wade_fail}The current takes two packhorses and bruises a dozen men.">
+    <Option id="wade" text="{=loa_washed_out_ford_wade}Rope the company together and try the ford." trait="valor" traitXp="20"
+            resultText="{=loa_washed_out_ford_wade_ok}They reach the other bank one rope at a time, soaked and shivering, but nobody is left behind."
+            failText="{=loa_washed_out_ford_wade_fail}The rope goes taut in the rushing water. Two packhorses are swept away and several men come out battered.">
       <Pose who="player" pose="confident" face="convo_relaxed_happy" reaction="positive" action="act_cheer_1" when="success" />
       <Pose who="player" pose="weary" face="convo_dismayed" reaction="negative" when="failure" />
       <Check skill="Athletics" difficulty="60" />
@@ -38,14 +38,14 @@
         <Effect type="wound_troops" share="0.1" />
       </OnFailure>
     </Option>
-    <Option id="detour" text="{=loa_washed_out_ford_detour}Take the long way round to the bridge."
-            resultText="{=loa_washed_out_ford_detour_ok}A slow, dry day of marching.">
+    <Option id="detour" text="{=loa_washed_out_ford_detour}Use the bridge, however long it takes."
+            resultText="{=loa_washed_out_ford_detour_ok}The company takes the long dry road and reaches the bridge without mishap.">
       <Pose who="player" pose="closed" face="convo_bored" />
       <Effects><Effect type="add_modifier" stat="party_speed" value="-10%" days="1" source="{=loa_washed_out_ford_detour_src}The long way round" /></Effects>
     </Option>
     <!-- C23: a trait option, open only to a calculating captain. -->
-    <Option id="scout" text="{=loa_washed_out_ford_scout}Send riders downstream. Every river has a shallower place." trait="calculating" traitXp="10"
-            resultText="{=loa_washed_out_ford_scout_ok}An hour's search finds a gravel bar where the water barely reaches the knee.">
+    <Option id="scout" text="{=loa_washed_out_ford_scout}Send riders to find a shallower crossing." trait="calculating" traitXp="10"
+            resultText="{=loa_washed_out_ford_scout_ok}A rider returns to report a gravel bar an hour downstream. There is water scarcely to the knee.">
       <Pose who="player" pose="confident" face="convo_thinking" reaction="positive" action="act_command_unarmed" />
       <ShowIf><Condition type="trait_at_least" trait="calculating" value="1" /></ShowIf>
       <Effects><Effect type="add_modifier" stat="party_speed" value="3%" days="2" source="{=loa_washed_out_ford_scout_src}Found the shallows" /></Effects>
@@ -54,22 +54,22 @@
 
   <Event id="loa:snowbound_pass" art="LOA/LoaArt/event/snowbound_pass" fallbackArt="LOA/LoaArt/event/scene/mountain_pass" trigger="daily" category="loa:travel" weight="8" cooldownDays="60"
          title="{=loa_snowbound_pass_title}Snow in the Pass"
-         text="{=loa_snowbound_pass_text}Overnight the snow came down thick and silent. By dawn the track ahead is buried to the knee, and the men stamp their feet around dying fires." figures="player">
+         text="{=loa_snowbound_pass_text}Somebody has put a boot through the skin of snow over the track and disappeared up to the knee. The camp has to get its wagons and horses through that mess. At the far end of the line a man is trying to thaw a shovel handle over a fire." figures="player">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="terrain_is" value="snow mountain" />
     </ShowIf>
     <Pose who="player" pose="weary" face="convo_grave" />
-    <Option id="dig" text="{=loa_snowbound_pass_dig}Put every man to the shovels." trait="valor"
-            resultText="{=loa_snowbound_pass_dig_ok}Hard work keeps them warm, and by noon the way is open."
-            failText="{=loa_snowbound_pass_dig_fail}The snow keeps falling faster than they can clear it. Frostbite takes its toll.">
+    <Option id="dig" text="{=loa_snowbound_pass_dig}Get every able hand digging." trait="valor"
+            resultText="{=loa_snowbound_pass_dig_ok}The men work in their shirt sleeves despite the cold. The way is open by noon."
+            failText="{=loa_snowbound_pass_dig_fail}Snow fills the cutting almost as soon as the shovels clear it. Several men come back nursing frozen fingers.">
       <Pose who="player" pose="confident" face="convo_relaxed_happy" reaction="positive" when="success" />
       <Pose who="player" pose="weary" face="convo_beaten" reaction="negative" when="failure" />
       <Check skill="Leadership" difficulty="50" />
       <OnFailure><Effect type="wound_troops" share="0.1" /></OnFailure>
     </Option>
-    <Option id="wait" text="{=loa_snowbound_pass_wait}Wait it out and burn the spare provisions for warmth."
-            resultText="{=loa_snowbound_pass_wait_ok}Two days by the fire. The men are grateful, if hungry.">
+    <Option id="wait" text="{=loa_snowbound_pass_wait}Burn spare stores and wait for better weather."
+            resultText="{=loa_snowbound_pass_wait_ok}Two days go by around the fires, with much gratitude for the warmth and less enthusiasm for the smaller meals.">
       <Pose who="player" pose="closed" face="convo_worried" />
       <Effects>
         <Effect type="add_provisions" value="-4" />
@@ -77,8 +77,8 @@
       </Effects>
     </Option>
     <!-- C23: a trait option, open only to the bravest. -->
-    <Option id="lead" text="{=loa_snowbound_pass_lead}Take a shovel and break the trail yourself, at the head of the column." trait="valor" traitXp="10"
-            resultText="{=loa_snowbound_pass_lead_ok}The men can hardly hang back while their captain digs. The pass is open by noon, and they talk of nothing else.">
+    <Option id="lead" text="{=loa_snowbound_pass_lead}Take a shovel yourself and break the trail at the head of the company." trait="valor" traitXp="10"
+            resultText="{=loa_snowbound_pass_lead_ok}The first man to take a second shovel joins you on the trail. By noon the rest have broken through, and your part in it becomes that day's story.">
       <Pose who="player" pose="warrior" face="convo_very_stern" reaction="positive" action="act_command_unarmed" />
       <ShowIf><Condition type="trait_at_least" trait="valor" value="2" /></ShowIf>
       <Effects><Effect type="add_modifier" stat="party_morale" value="8" days="7" source="{=loa_snowbound_pass_lead_src}Led from the front" /></Effects>
@@ -87,22 +87,22 @@
 
   <Event id="loa:sandstorm" art="LOA/LoaArt/event/sandstorm" fallbackArt="LOA/LoaArt/event/scene/desert" trigger="daily" category="loa:travel" weight="8" cooldownDays="60"
          title="{=loa_sandstorm_title}The Wall of Sand"
-         text="{=loa_sandstorm_text}A brown wall rises on the horizon and swallows the sun. Your scouts ride back with their faces wrapped. It will be on you within the hour." figures="player">
+         text="{=loa_sandstorm_text}Your first warning is the scouts racing back with their coats wrapped around their heads. The second is the shadow. A wall of sand is rolling across the plain behind them and the sunlight is going out." figures="player">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="terrain_is" value="desert dune canyon" />
     </ShowIf>
     <Pose who="player" pose="closed" face="convo_worried" />
-    <Option id="shelter" text="{=loa_sandstorm_shelter}Find the lee of the dunes and wait." trait="calculating"
-            resultText="{=loa_sandstorm_shelter_ok}Your scouts find a hollow, and the storm passes over."
-            failText="{=loa_sandstorm_shelter_fail}The hollow fills with sand. You dig out the wagons, but not all the water skins.">
+    <Option id="shelter" text="{=loa_sandstorm_shelter}Find shelter behind the dunes." trait="calculating"
+            resultText="{=loa_sandstorm_shelter_ok}Your scouts find a sheltered hollow. The company crouches there until the last of the storm moves past."
+            failText="{=loa_sandstorm_shelter_fail}The hollow fills faster than expected. The men dig out their wagons and leave several water skins buried.">
       <Pose who="player" pose="normal" face="convo_relaxed_happy" reaction="positive" when="success" />
       <Pose who="player" pose="weary" face="convo_dismayed" reaction="negative" when="failure" />
       <Check skill="Scouting" difficulty="50" />
       <OnFailure><Effect type="add_provisions" value="-4" /></OnFailure>
     </Option>
-    <Option id="push" text="{=loa_sandstorm_push}March through it, eyes shut and hand on the man ahead." trait="valor"
-            resultText="{=loa_sandstorm_push_ok}You come out the other side, half-blind and coughing, but well ahead.">
+    <Option id="push" text="{=loa_sandstorm_push}Close up the column and push through together." trait="valor"
+            resultText="{=loa_sandstorm_push_ok}At the other side the column has sore eyes and dry throats, but the road is clear ahead.">
       <Pose who="player" pose="warrior" face="convo_very_stern" />
       <Effects>
         <Effect type="wound_troops" share="0.05" />
@@ -113,28 +113,28 @@
 
   <Event id="loa:roadside_ambush" setting="calradia" art="LOA/LoaArt/event/roadside_ambush" fallbackArt="LOA/LoaArt/event/scene/road_danger" trigger="daily" category="loa:travel" weight="6" cooldownDays="45"
          title="{=loa_roadside_ambush_title}Too Quiet a Road"
-         text="{=loa_roadside_ambush_text}The birds have stopped singing. Your outriders spot fresh hoofprints leading off the road into the trees, and a glint of steel where no steel should be." figures="player">
+         text="{=loa_roadside_ambush_text}The outrider puts two fingers to his lips. A bird should be singing in the hedgerow. He shows you the fresh horse tracks disappearing among the trees, then points to a little flash of metal." figures="player">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="is_adventurer" />
       <Condition type="terrain_is" value="forest plain ruralarea steppe" />
     </ShowIf>
     <Pose who="player" pose="warrior" face="convo_stern" />
-    <Option id="spring" text="{=loa_roadside_ambush_spring}Spring the trap on them." trait="valor" traitXp="20"
-            resultText="{=loa_roadside_ambush_spring_ok}You flush them out of hiding. Now they must fight you in the open.">
+    <Option id="spring" text="{=loa_roadside_ambush_spring}Send your fighters around their rear and flush them out." trait="valor" traitXp="20"
+            resultText="{=loa_roadside_ambush_spring_ok}You catch them coming out of the trees on the wrong side of their own trap. They turn to fight in the open.">
       <Pose who="player" pose="aggressive" face="convo_predatory" reaction="positive" action="act_taunt_cheer_1" />
       <Effects><Effect type="spawn_party" spawn="loa:road_ambushers" days="2" /></Effects>
     </Option>
-    <Option id="avoid" text="{=loa_roadside_ambush_avoid}Turn off the road and slip past." trait="calculating"
-            resultText="{=loa_roadside_ambush_avoid_ok}You leave them waiting for a column that never comes."
-            failText="{=loa_roadside_ambush_avoid_fail}They see you go and give chase.">
+    <Option id="avoid" text="{=loa_roadside_ambush_avoid}Find a way round without being seen." trait="calculating"
+            resultText="{=loa_roadside_ambush_avoid_ok}Your scouts lead you around the ambush. Nobody among the waiting riders has seen the company disappear."
+            failText="{=loa_roadside_ambush_avoid_fail}A rider on the slope sees the last wagon turn away. Shortly afterwards the band comes after you.">
       <Pose who="player" pose="confident" face="convo_mocking_teasing" reaction="positive" when="success" />
       <Pose who="player" pose="aggressive" face="convo_furious" reaction="negative" when="failure" />
       <Check skill="Scouting" difficulty="55" />
       <OnFailure><Effect type="spawn_party" spawn="loa:dilemma_bandits" matchPlayer="true" days="3" /></OnFailure>
     </Option>
     <!-- C23: a trait option, open only to a devious captain. -->
-    <Option id="bait" text="{=loa_roadside_ambush_bait}Leave a cart of wine on the road, and take them while they drink." trait="-honor" traitXp="10"
+    <Option id="bait" text="{=loa_roadside_ambush_bait}Put a wine cart where they can find it and take them while they drink." trait="-honor" traitXp="10"
             resultText="{=loa_roadside_ambush_bait_ok}By dusk they are singing. You come back with their horses and their silver, and not a man of yours hurt.">
       <Pose who="player" pose="confident" face="convo_evil_smile" reaction="positive" />
       <ShowIf><Condition type="trait_at_most" trait="honor" value="-1" /></ShowIf>
@@ -147,9 +147,9 @@
 
   <Event id="loa:spoiled_stores" art="LOA/LoaArt/event/spoiled_stores" fallbackArt="LOA/LoaArt/event/scene/stores" trigger="provisions_low" category="loa:travel" weight="10" cooldownDays="30"
          title="{=loa_spoiled_stores_title}Spoiled Stores"
-         text="{=loa_spoiled_stores_text}The quartermaster opens the last barrels and steps back from the smell. Weevils in the flour, maggots in the salt pork. What is left will not last long." figures="player">
+         text="{=loa_spoiled_stores_text}&quot;Captain, come and smell this.&quot; The quartermaster wishes he hadn't opened the last barrel. Maggots are moving on the salt pork, and flour in the next sack is crawling with weevils." figures="player">
     <Pose who="player" pose="closed" face="convo_annoyed" />
-    <Option id="ration" text="{=loa_spoiled_stores_ration}Cut the rations and press on." trait="-generosity"
+    <Option id="ration" text="{=loa_spoiled_stores_ration}Cut everyone's ration until you can restock." trait="-generosity"
             resultText="{=loa_spoiled_stores_ration_ok}The sound grain goes further on smaller portions. The men can hear the ladle scrape the bottom of the pot.">
       <Pose who="player" pose="weary" face="convo_grave" />
       <Effects>
@@ -157,7 +157,7 @@
         <Effect type="add_modifier" stat="party_morale" value="-8" days="3" source="{=loa_spoiled_stores_src}Short rations" />
       </Effects>
     </Option>
-    <Option id="forage" text="{=loa_spoiled_stores_forage}Send foragers out into the countryside." trait="calculating"
+    <Option id="forage" text="{=loa_spoiled_stores_forage}Send foragers out to find food." trait="calculating"
             resultText="{=loa_spoiled_stores_forage_ok}They come back with game, roots and a stolen goose."
             failText="{=loa_spoiled_stores_forage_fail}They come back empty-handed and footsore.">
       <Pose who="player" pose="confident" face="convo_relaxed_happy" reaction="positive" when="success" />
@@ -170,13 +170,13 @@
 
   <Event id="loa:lame_horses" art="LOA/LoaArt/event/lame_horses" fallbackArt="LOA/LoaArt/event/scene/horse_lines" trigger="daily" category="loa:travel" weight="6" cooldownDays="50"
          title="{=loa_lame_horses_title}Lame Horses"
-         text="{=loa_lame_horses_text}Stones in the road have split hooves and bruised fetlocks. A third of your horses are limping, and the farrier shakes his head." figures="player">
+         text="{=loa_lame_horses_text}The farrier lifts a cracked hoof into your hands so you can see exactly what days on stony ground have done to it. A third of the horses are limping now. The drivers are doing their best to keep the column moving." figures="player">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="terrain_is" value="mountain canyon steppe plain" />
     </ShowIf>
     <Pose who="player" pose="weary" face="convo_annoyed" />
-    <Option id="treat" text="{=loa_lame_horses_treat}Stop and tend them properly."
+    <Option id="treat" text="{=loa_lame_horses_treat}Halt and let the farrier tend them."
             resultText="{=loa_lame_horses_treat_ok}A lost day, but the horses will carry you on.">
       <Pose who="player" pose="normal" face="convo_calm_friendly" reaction="positive" when="success" />
       <Pose who="player" pose="weary" face="convo_dismayed" reaction="negative" when="failure" />
@@ -184,7 +184,7 @@
       <Effects><Effect type="add_modifier" stat="party_speed" value="-5%" days="2" source="{=loa_lame_horses_src}Resting the horses" /></Effects>
       <OnFailure><Effect type="add_modifier" stat="party_speed" value="-10%" days="4" source="{=loa_lame_horses_src}Resting the horses" /></OnFailure>
     </Option>
-    <Option id="buy" text="{=loa_lame_horses_buy}Trade the lame ones at the next farm, at a loss.">
+    <Option id="buy" text="{=loa_lame_horses_buy}Sell the lame mounts at the next farm, even at a loss.">
       <Pose who="player" pose="closed" face="convo_irritable" reaction="negative" />
       <ValidIf><Condition type="gold_at_least" value="300" /></ValidIf>
       <Effects><Effect type="add_gold" value="-300" /></Effects>
@@ -195,7 +195,7 @@
 
   <Event id="loa:stranger_at_camp" art="LOA/LoaArt/event/stranger_at_camp" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="daily" setting="calradia" category="loa:camp" weight="5" cooldownDays="120"
          title="{=loa_stranger_at_camp_title}A Stranger at the Fire"
-         text="{=loa_stranger_at_camp_text}A hooded traveller asks to share your fire. Over the stew, he talks of a Vlandian lord who swore an oath before the gods and broke it for gold. Men died for that broken word, and he says he can prove it." figures="player">
+         text="{=loa_stranger_at_camp_text}The hooded traveller thanks you for the stew. After a while he asks if you're on speaking terms with any Vlandian lord. He can name one who swore a holy oath, took gold to break it and left good men dead. More importantly, he says he knows where to find proof." figures="player">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Not><Condition type="in_settlement" /></Not>
@@ -203,12 +203,12 @@
       <Not><Condition type="chain_ended" chain="loa:oathbreaker" /></Not>
     </ShowIf>
     <Pose who="player" pose="hip" face="convo_pondering" />
-    <Option id="listen" text="{=loa_stranger_at_camp_listen}Hear him out. A debt like that could be collected."
+    <Option id="listen" text="{=loa_stranger_at_camp_listen}&quot;Come closer. Tell me the whole story.&quot;"
             tooltip="{=loa_stranger_at_camp_listen_tip}Starts the story The Oathbreaker's Debt."
             resultText="{=loa_stranger_at_camp_listen_ok}He leans in close. There was a witness, he says, who saw the oath sworn and saw it broken.">
       <Pose who="player" pose="confident" face="convo_predatory" reaction="positive" />
     </Option>
-    <Option id="send_away" text="{=loa_stranger_at_camp_away}Old grudges are not your business. Send him on his way."
+    <Option id="send_away" text="{=loa_stranger_at_camp_away}Send the stranger back to his own business."
             resultText="{=loa_stranger_at_camp_away_ok}He finishes his stew and goes without a word.">
       <Pose who="player" pose="closed" face="convo_nonchalant" action="act_farewell_conversation" />
     </Option>
@@ -216,11 +216,11 @@
 
   <Event id="loa:officers_quarrel" art="LOA/LoaArt/event/officers_quarrel" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="daily" category="loa:camp" weight="10" cooldownDays="40" actor="rival"
          title="{=loa_officers_quarrel_title}Words Around the Fire"
-         text="{=loa_officers_quarrel_text}{RIVAL} and the men around them have been drinking, and someone has said something about cowardice. Knives are out by the time you arrive.">
+         text="{=loa_officers_quarrel_text}There is a knife on the table and {RIVAL} is standing over it. Someone has been talking about cowardice. A man at the fire is insisting he was talking about an entirely different fight, while the rest are getting up to clear the way.">
     <ShowIf><Condition type="men_at_least" value="20" /></ShowIf>
     <Scope name="rival" pick="companion" />
     <Pose who="actor" pose="aggressive" face="convo_furious" action="act_conversation_threat_point" />
-    <Option id="calm" text="{=loa_officers_quarrel_calm}Step between them and talk them down." trait="mercy"
+    <Option id="calm" text="{=loa_officers_quarrel_calm}Get between them and hear what happened." trait="mercy"
             resultText="{=loa_officers_quarrel_calm_ok}The knives go back in their sheaths. By morning they are laughing about it."
             failText="{=loa_officers_quarrel_calm_fail}They hear you out, but the bad blood stays.">
       <Check skill="Charm" difficulty="50" target="rival" />
@@ -229,7 +229,7 @@
       <Effects><Effect type="change_relation" value="3" scope="rival" /></Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-8" days="5" source="{=loa_officers_quarrel_src}A quarrel in camp" /></OnFailure>
     </Option>
-    <Option id="punish" text="{=loa_officers_quarrel_punish}Have them both flogged. Discipline first." trait="-mercy"
+    <Option id="punish" text="{=loa_officers_quarrel_punish}Have the two troublemakers flogged." trait="-mercy"
             resultText="{=loa_officers_quarrel_punish_ok}No one draws a knife in your camp again, though they look at you differently.">
       <Pose who="player" pose="warrior" face="convo_very_stern" />
       <Pose who="actor" pose="weary" face="convo_insulted" reaction="negative" />
@@ -239,7 +239,7 @@
       </Effects>
     </Option>
     <!-- C23: a trait option, open only to an honourable captain. -->
-    <Option id="oath" text="{=loa_officers_quarrel_oath}Remind them both of the oath they swore to the company." trait="honor" traitXp="10"
+    <Option id="oath" text="{=loa_officers_quarrel_oath}Remind them of the oath they took together." trait="honor" traitXp="10"
             resultText="{=loa_officers_quarrel_oath_ok}They know you keep your own word. Shamed, they shake hands in front of the whole camp.">
       <ShowIf><Condition type="trait_at_least" trait="honor" value="1" /></ShowIf>
       <Pose who="player" pose="confident" />
@@ -253,26 +253,26 @@
 
   <Event id="loa:deserters_caught" art="LOA/LoaArt/event/deserters_caught" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="daily" category="loa:camp" weight="8" cooldownDays="45"
          title="{=loa_deserters_caught_title}Caught in the Night"
-         text="{=loa_deserters_caught_text}The sentries drag three men before you at dawn. They were caught slipping away with their packs, and with a sack of the company's silver." figures="player">
+         text="{=loa_deserters_caught_text}&quot;Caught them before the horses got saddled.&quot; The sentry dumps a sack of company silver at your feet. Three men stand behind him in their travelling clothes. One will not take his eyes off the road." figures="player">
     <ShowIf><Condition type="men_at_least" value="15" /></ShowIf>
     <Pose who="player" pose="warrior" face="convo_very_stern" />
-    <Option id="hang" text="{=loa_deserters_caught_hang}Hang them where the company can see." trait="-mercy" traitXp="20"
+    <Option id="hang" text="{=loa_deserters_caught_hang}Have them hanged before the assembled company." trait="-mercy" traitXp="20"
             resultText="{=loa_deserters_caught_hang_ok}No one else will try it soon.">
       <Pose who="player" pose="aggressive" face="convo_contemptuous" reaction="negative" />
       <Effects><Effect type="add_modifier" stat="party_morale" value="-8" days="7" source="{=loa_deserters_caught_hang_src}A hanging in camp" /></Effects>
     </Option>
-    <Option id="spare" text="{=loa_deserters_caught_spare}Take back the silver and give them another chance." trait="mercy" traitXp="20"
+    <Option id="spare" text="{=loa_deserters_caught_spare}Recover the silver and give them another chance." trait="mercy" traitXp="20"
             resultText="{=loa_deserters_caught_spare_ok}They swear they will not run again, and the company sees a captain who forgives.">
       <Pose who="player" pose="confident" face="convo_stern" />
       <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="7" source="{=loa_deserters_caught_spare_src}Mercy shown" /></Effects>
     </Option>
-    <Option id="release" text="{=loa_deserters_caught_release}Let them go. A man who wants to leave is no use to you."
+    <Option id="release" text="{=loa_deserters_caught_release}Let the three go."
             resultText="{=loa_deserters_caught_release_ok}They are gone by noon, with the silver.">
       <Pose who="player" pose="closed" face="convo_nonchalant" action="act_farewell_conversation" />
       <Effects><Effect type="add_gold" value="-150" /></Effects>
     </Option>
     <!-- C23: a trait option, open only to a generous captain. -->
-    <Option id="pay" text="{=loa_deserters_caught_pay}Ask why they ran, and pay off the debts that drove them to it." trait="generosity" traitXp="10"
+    <Option id="pay" text="{=loa_deserters_caught_pay}Find out why they were running and pay off their debts." trait="generosity" traitXp="10"
             resultText="{=loa_deserters_caught_pay_ok}Gambling debts to the quartermaster's cousin. You settle them, and the three would follow you into a fire now.">
       <Pose who="player" pose="normal" face="convo_calm_friendly" reaction="positive" />
       <ShowIf><Condition type="trait_at_least" trait="generosity" value="1" /></ShowIf>
@@ -286,19 +286,19 @@
 
   <Event id="loa:camp_fever" art="LOA/LoaArt/event/camp_fever" fallbackArt="LOA/LoaArt/event/scene/sickroom" trigger="daily" category="loa:camp" weight="6" cooldownDays="60"
          title="{=loa_camp_fever_title}Fever in the Tents"
-         text="{=loa_camp_fever_text}A sweating sickness has started among the men. Five are down already, and the ones nursing them are coughing." figures="player">
+         text="{=loa_camp_fever_text}It is the fifth time someone has come for hot water today. The sick men are drenched with sweat and the soldier who brought the last bucket now has the same cough. Nobody is volunteering to take the next watch in that tent." figures="player">
     <ShowIf><Condition type="men_at_least" value="20" /></ShowIf>
     <Pose who="player" pose="nervous" face="convo_worried" />
-    <Option id="tend" text="{=loa_camp_fever_tend}Set up a sick tent and see to them yourself." trait="mercy"
-            resultText="{=loa_camp_fever_tend_ok}Your care breaks the fever before it spreads."
-            failText="{=loa_camp_fever_tend_fail}The fever runs through half the camp before it burns out.">
+    <Option id="tend" text="{=loa_camp_fever_tend}Put up a sick tent and tend them yourself." trait="mercy"
+            resultText="{=loa_camp_fever_tend_ok}Your sick tent begins to empty before the coughing spreads to the rest of the camp."
+            failText="{=loa_camp_fever_tend_fail}Every morning another group comes to the sick tent. Half the camp goes down before the fever burns itself out.">
       <Pose who="player" pose="normal" face="convo_relaxed_happy" reaction="positive" when="success" />
       <Pose who="player" pose="weary" face="convo_beaten" reaction="negative" when="failure" />
       <Check skill="Medicine" difficulty="50" />
       <OnFailure><Effect type="wound_troops" share="0.2" /></OnFailure>
     </Option>
-    <Option id="isolate" text="{=loa_camp_fever_isolate}Leave the sick behind with a few days' food." trait="-mercy"
-            resultText="{=loa_camp_fever_isolate_ok}The fever goes no further. Neither do the men you left.">
+    <Option id="isolate" text="{=loa_camp_fever_isolate}Leave the sick behind with food for a few days." trait="-mercy"
+            resultText="{=loa_camp_fever_isolate_ok}No more cases appear in the company after the sick are left at the roadside. One of the men left behind watches the last wagon go.">
       <Pose who="player" pose="closed" face="convo_grave" />
       <Effects>
         <Effect type="add_provisions" value="-2" />
@@ -306,8 +306,8 @@
       </Effects>
     </Option>
     <!-- C23: a trait option, open only to a calculating captain. -->
-    <Option id="method" text="{=loa_camp_fever_method}Boil the water, burn the bedding and move the camp upwind." trait="calculating" traitXp="10"
-            resultText="{=loa_camp_fever_method_ok}It costs a day and a cartload of blankets, but the fever goes no further than the first five.">
+    <Option id="method" text="{=loa_camp_fever_method}Boil the water, burn contaminated bedding and move upwind." trait="calculating" traitXp="10"
+            resultText="{=loa_camp_fever_method_ok}A cartload of bedding burns, and the tents are put up in cleaner air. The same five people are still sick, but nobody new joins them.">
       <Pose who="player" pose="confident" face="convo_focused_happy" reaction="positive" action="act_command_unarmed" />
       <ShowIf><Condition type="trait_at_least" trait="calculating" value="1" /></ShowIf>
       <Effects><Effect type="add_provisions" value="-1" /></Effects>
@@ -316,12 +316,12 @@
 
   <Event id="loa:camp_wrestling" art="LOA/LoaArt/event/camp_wrestling" fallbackArt="LOA/LoaArt/event/scene/camp_day" trigger="daily" category="loa:camp" weight="10" cooldownDays="30"
          title="{=loa_camp_wrestling_title}A Challenge in the Ring"
-         text="{=loa_camp_wrestling_text}The men have marked out a ring in the dirt and are betting on bouts. Now they are chanting your name. The company champion, stripped to the waist, waits for you in the middle." figures="player">
+         text="{=loa_camp_wrestling_text}You are going past the practice ring when someone spots you and starts taking your name as a bet. The champion peels a shirt off, draws a line in the dirt with a boot and politely invites you to join him." figures="player">
     <ShowIf><Condition type="men_at_least" value="10" /></ShowIf>
     <Pose who="player" pose="hip" face="convo_mocking_teasing" />
-    <Option id="fight" text="{=loa_camp_wrestling_fight}Step into the ring." trait="valor"
-            resultText="{=loa_camp_wrestling_fight_ok}You put him on his back to a roar from the crowd."
-            failText="{=loa_camp_wrestling_fight_fail}You end up face down in the dirt. The men cheer anyway.">
+    <Option id="fight" text="{=loa_camp_wrestling_fight}Step over the line." trait="valor"
+            resultText="{=loa_camp_wrestling_fight_ok}The champion hits the dirt and immediately starts laughing. The crowd surges forward cheering."
+            failText="{=loa_camp_wrestling_fight_fail}You look up from the dirt to an arm offering to help you up. The men sound delighted either way.">
       <Pose who="player" pose="warrior" face="convo_huge_smile" reaction="positive" action="act_cheer_2" when="success" />
       <Pose who="player" pose="weary" face="convo_beaten" reaction="negative" when="failure" />
       <Check skill="Athletics" difficulty="65" />
@@ -332,7 +332,7 @@
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_camp_wrestling_fail_src}A good sport" /></OnFailure>
     </Option>
-    <Option id="purse" text="{=loa_camp_wrestling_purse}Put up a purse for the winner instead.">
+    <Option id="purse" text="{=loa_camp_wrestling_purse}Offer a purse for the winner.">
       <Pose who="player" pose="confident" face="convo_merry" reaction="positive" action="act_cheer_1" />
       <ValidIf><Condition type="gold_at_least" value="100" /></ValidIf>
       <Effects>
@@ -340,14 +340,14 @@
         <Effect type="add_modifier" stat="party_morale" value="6" days="7" source="{=loa_camp_wrestling_purse_src}Prize fights" />
       </Effects>
     </Option>
-    <Option id="decline" text="{=loa_camp_wrestling_decline}Wave them off. A captain has better things to do."
-            resultText="{=loa_camp_wrestling_decline_ok}They go back to betting on each other.">
+    <Option id="decline" text="{=loa_camp_wrestling_decline}Let your people fight each other."
+            resultText="{=loa_camp_wrestling_decline_ok}The crowd puts their wagers back down and goes on with the bouts.">
       <Pose who="player" pose="closed" face="convo_bored" />
     </Option>
     <!-- C23: a trait option, open only to an impulsive captain. -->
-    <Option id="bet" text="{=loa_camp_wrestling_bet}Throw your purse in the ring and bet on yourself." trait="-calculating" traitXp="10"
-            resultText="{=loa_camp_wrestling_bet_ok}You win the bout and the pot. The men will be talking about it for weeks."
-            failText="{=loa_camp_wrestling_bet_fail}You lose the bout and the purse, and the champion buys the drinks with your silver.">
+    <Option id="bet" text="{=loa_camp_wrestling_bet}Throw down silver and bet it on yourself." trait="-calculating" traitXp="10"
+            resultText="{=loa_camp_wrestling_bet_ok}You win the bout and gather the pot. The betting continues at the fire long after everyone is dressed again."
+            failText="{=loa_camp_wrestling_bet_fail}You lose the bout and watch the champion buy the company a round with your own wager.">
       <Pose who="player" pose="confident" face="convo_delighted" reaction="positive" action="act_taunt_cheer_1" when="success" />
       <Pose who="player" pose="weary" face="convo_dismayed" reaction="negative" when="failure" />
       <ShowIf><Condition type="trait_at_most" trait="calculating" value="-1" /></ShowIf>
@@ -363,10 +363,10 @@
 
   <Event id="loa:follower_request" art="LOA/LoaArt/event/follower_request" fallbackArt="LOA/LoaArt/event/scene/camp_day" trigger="daily" category="loa:camp" weight="8" cooldownDays="50" actor="follower"
          title="{=loa_follower_request_title}A Favour Asked"
-         text="{=loa_follower_request_text}{FOLLOWER} comes to you privately. Their family's village is on the brink, they say. A loan, a small one, would see them through the winter.">
+         text="{=loa_follower_request_text}{FOLLOWER} has waited until nobody else is at your table. A village at home is in trouble, they explain, and there is a family trying to get through the winter. They have been rehearsing the request and say the exact sum rather too quickly.">
     <Scope name="follower" pick="companion" />
     <Pose who="actor" pose="nervous" face="convo_worried" />
-    <Option id="give" text="{=loa_follower_request_give}Give the money, and call it a gift." trait="generosity" traitXp="20">
+    <Option id="give" text="{=loa_follower_request_give}Give them the money as a gift." trait="generosity" traitXp="20">
       <ValidIf><Condition type="gold_at_least" value="400" /></ValidIf>
       <Pose who="player" face="convo_calm_friendly" />
       <Pose who="actor" pose="normal" face="convo_grateful" reaction="positive" />
@@ -375,7 +375,7 @@
         <Effect type="change_relation" value="10" scope="follower" />
       </Effects>
     </Option>
-    <Option id="loan" text="{=loa_follower_request_loan}Lend it, to be paid back from their wages.">
+    <Option id="loan" text="{=loa_follower_request_loan}Advance it against their wages.">
       <ValidIf><Condition type="gold_at_least" value="400" /></ValidIf>
       <Pose who="actor" pose="normal" face="convo_relaxed_happy" reaction="positive" />
       <Effects>
@@ -383,8 +383,8 @@
         <Effect type="change_relation" value="3" scope="follower" />
       </Effects>
     </Option>
-    <Option id="refuse" text="{=loa_follower_request_refuse}Refuse. Everyone has a family in trouble." trait="-generosity"
-            resultText="{=loa_follower_request_refuse_ok}They nod stiffly and go.">
+    <Option id="refuse" text="{=loa_follower_request_refuse}&quot;I'm sorry. I can't give everyone a loan.&quot;" trait="-generosity"
+            resultText="{=loa_follower_request_refuse_ok}They thank you rather formally and leave before you can say anything else.">
       <Pose who="actor" pose="closed" face="convo_dismayed" reaction="negative" />
       <Effects><Effect type="change_relation" value="-5" scope="follower" /></Effects>
     </Option>
@@ -394,13 +394,13 @@
 
   <Event id="loa:artifact_old_owner" art="LOA/LoaArt/event/artifact_old_owner" fallbackArt="LOA/LoaArt/event/scene/market" trigger="settlement_entered" category="loa:artifact" weight="10" cooldownDays="90"
          title="{=loa_artifact_old_owner_title}A Name on the Blade"
-         text="{=loa_artifact_old_owner_text}An old soldier in the market stops dead at the sight of your gear. He knew the one who carried it before you, he says, and he tells you how they died. It is a good story, and a better one for the telling." figures="player">
+         text="{=loa_artifact_old_owner_text}An old soldier in the market grabs at your sleeve. He has just caught sight of a piece of your gear. He knew the person who wore it, or so he swears, and was apparently close enough to witness their death. He asks whether you have time for the story." figures="player">
     <ShowIf>
       <Condition type="in_settlement" kind="town" />
       <Condition type="artifacts_at_least" value="1" />
     </ShowIf>
     <Pose who="player" pose="normal" face="convo_astonished" />
-    <Option id="buy_drink" text="{=loa_artifact_old_owner_drink}Buy him a drink and hear it all." trait="generosity">
+    <Option id="buy_drink" text="{=loa_artifact_old_owner_drink}Buy him a drink and listen." trait="generosity">
       <Pose who="player" pose="demure" face="convo_grave" reaction="positive" />
       <ValidIf><Condition type="gold_at_least" value="50" /></ValidIf>
       <Effects>
@@ -408,15 +408,15 @@
         <Effect type="add_prestige" value="10" />
       </Effects>
     </Option>
-    <Option id="move_on" text="{=loa_artifact_old_owner_move}Thank him and move on."
-            resultText="{=loa_artifact_old_owner_move_ok}He watches you go, muttering the old owner's name.">
+    <Option id="move_on" text="{=loa_artifact_old_owner_move}Thank him for telling you and continue."
+            resultText="{=loa_artifact_old_owner_move_ok}The old man keeps looking at the piece as you walk away. He says the former owner's name again to himself.">
       <Pose who="player" pose="closed" face="convo_nonchalant" action="act_farewell_conversation" />
     </Option>
   </Event>
 
   <Event id="loa:artifact_rival_claim" art="LOA/LoaArt/event/artifact_rival_claim" fallbackArt="LOA/LoaArt/event/scene/market" trigger="settlement_entered" category="loa:artifact" weight="6" cooldownDays="120" actor="claimant"
          title="{=loa_artifact_rival_claim_title}A Claim on Your Gear"
-         text="{=loa_artifact_rival_claim_text}{CLAIMANT} confronts you in the street before a crowd. The famed piece you carry was stolen from their family, they say, and they want it back, or satisfaction.">
+         text="{=loa_artifact_rival_claim_text}{CLAIMANT} comes straight at you in the street. &quot;That belonged to my family!&quot; A few people stop. The accusation concerns a famed piece you carry, and your accuser is very particular about how it was stolen and what you owe in return.">
     <ShowIf>
       <Condition type="in_settlement" kind="town castle" />
       <Condition type="artifacts_at_least" value="1" />
@@ -424,9 +424,9 @@
     <Scope name="claimant" pick="notable_here" />
     <Pose who="actor" pose="aggressive" face="convo_angry" />
     <Pose who="player" pose="closed" face="convo_stern" />
-    <Option id="face_down" text="{=loa_artifact_rival_claim_face}Face them down in front of the crowd." trait="valor"
-            resultText="{=loa_artifact_rival_claim_face_ok}They back away. The crowd remembers who stood their ground."
-            failText="{=loa_artifact_rival_claim_face_fail}The crowd takes their side. You leave to jeers.">
+    <Option id="face_down" text="{=loa_artifact_rival_claim_face}Stand your ground before the gathering crowd." trait="valor"
+            resultText="{=loa_artifact_rival_claim_face_ok}Your accuser backs away in front of everyone. The bystanders have already started telling the story."
+            failText="{=loa_artifact_rival_claim_face_fail}The crowd gathers around the claimant. You leave to several very well-informed shouts from people who never saw the original theft.">
       <Check skill="Charm" difficulty="55" target="claimant" />
       <Pose who="player" pose="confident" face="convo_predatory" when="success" />
       <Pose who="actor" pose="nervous" face="convo_beaten" reaction="negative" when="success" />
@@ -437,7 +437,7 @@
       </Effects>
       <OnFailure><Effect type="add_prestige" value="-20" /></OnFailure>
     </Option>
-    <Option id="pay" text="{=loa_artifact_rival_claim_pay}Offer them gold for their trouble." trait="generosity">
+    <Option id="pay" text="{=loa_artifact_rival_claim_pay}Offer payment for the family's loss." trait="generosity">
       <ValidIf><Condition type="gold_at_least" value="500" /></ValidIf>
       <Pose who="actor" pose="normal" face="convo_approving" reaction="positive" />
       <Effects>
@@ -445,8 +445,8 @@
         <Effect type="change_relation" value="10" scope="claimant" />
       </Effects>
     </Option>
-    <Option id="ignore" text="{=loa_artifact_rival_claim_ignore}Walk past without a word."
-            resultText="{=loa_artifact_rival_claim_ignore_ok}They shout after you, but do not follow.">
+    <Option id="ignore" text="{=loa_artifact_rival_claim_ignore}Ignore the accusation and walk on."
+            resultText="{=loa_artifact_rival_claim_ignore_ok}The person calls after you until you are too far down the street to hear.">
       <Pose who="actor" face="convo_insulted" reaction="negative" />
       <Effects><Effect type="change_relation" value="-5" scope="claimant" /></Effects>
     </Option>
@@ -454,13 +454,13 @@
 
   <Event id="loa:wandering_smith" art="LOA/LoaArt/event/wandering_smith" fallbackArt="LOA/LoaArt/event/scene/workbench" trigger="daily" category="loa:artifact" weight="6" cooldownDays="90"
          title="{=loa_wandering_smith_title}The Wandering Smith"
-         text="{=loa_wandering_smith_text}A travelling smith with a donkey and a portable forge asks to camp with you. Over supper he looks at your gear with a professional eye, and offers to fix what he can." figures="player">
+         text="{=loa_wandering_smith_text}The travelling smith has hardly settled his donkey by the fire before taking an interest in your gear. He looks at several pieces in turn, giving little dissatisfied grunts. &quot;I can do something about that lot, if you've enough light and coin.&quot;" figures="player">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="artifacts_at_least" value="1" />
     </ShowIf>
     <Pose who="player" pose="hip" face="convo_calm_friendly" action="act_greeting_front_1" />
-    <Option id="hire" text="{=loa_wandering_smith_hire}Pay him to work through the night.">
+    <Option id="hire" text="{=loa_wandering_smith_hire}Pay him for a night's repairs.">
       <Pose who="player" pose="confident" face="convo_approving" reaction="positive" />
       <ValidIf><Condition type="gold_at_least" value="200" /></ValidIf>
       <Effects>
@@ -468,13 +468,13 @@
         <Effect type="add_modifier" stat="artifact_wear" value="-50%" days="30" source="{=loa_wandering_smith_src}A smith's care" />
       </Effects>
     </Option>
-    <Option id="learn" text="{=loa_wandering_smith_learn}Work the bellows beside him and learn." trait="calculating"
-            resultText="{=loa_wandering_smith_learn_ok}By morning your arms ache, and you understand steel a little better.">
+    <Option id="learn" text="{=loa_wandering_smith_learn}Join him at the bellows and learn." trait="calculating"
+            resultText="{=loa_wandering_smith_learn_ok}Your arms ache for the rest of the morning. You find yourself examining the way every blade in the camp was worked.">
       <Pose who="player" pose="normal" face="convo_focused_happy" reaction="positive" />
       <Effects><Effect type="add_modifier" stat="artifact_repair_cost" value="-20%" days="60" source="{=loa_wandering_smith_learn_src}A smith's lessons" /></Effects>
     </Option>
-    <Option id="decline" text="{=loa_wandering_smith_decline}Let him sleep. You have no work for him."
-            resultText="{=loa_wandering_smith_decline_ok}He is gone before dawn.">
+    <Option id="decline" text="{=loa_wandering_smith_decline}Give him a meal and let him rest."
+            resultText="{=loa_wandering_smith_decline_ok}The smith and the donkey are gone well before the morning fires are lit.">
       <Pose who="player" pose="closed" face="convo_nonchalant" />
     </Option>
   </Event>
@@ -483,42 +483,42 @@
 
   <Event id="loa:merchant_in_need" art="LOA/LoaArt/event/merchant_in_need" fallbackArt="LOA/LoaArt/event/scene/road" trigger="daily" category="loa:opportunity" weight="10" cooldownDays="40"
          title="{=loa_merchant_in_need_title}A Merchant in Need"
-         text="{=loa_merchant_in_need_text}A merchant's cart has lost a wheel by the roadside, and his guards have run off. He offers good silver if you'll see him to the next town, or at least help him mend it." figures="player">
+         text="{=loa_merchant_in_need_text}The merchant stands in the road with the broken wheel in his hands. His guards have apparently made better use of their legs. &quot;I'll pay you to get me to town. Or if you could just get the damned wheel back on...&quot;" figures="player">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="is_adventurer" />
     </ShowIf>
     <Pose who="player" pose="normal" face="convo_pondering" />
-    <Option id="help" text="{=loa_merchant_in_need_help}Help him mend the wheel." trait="generosity"
-            resultText="{=loa_merchant_in_need_help_ok}He pays you well and promises to speak well of you.">
+    <Option id="help" text="{=loa_merchant_in_need_help}Get the wheel repaired and take the payment." trait="generosity"
+            resultText="{=loa_merchant_in_need_help_ok}He pays generously, then makes you repeat the name of the company so he can tell people who helped him.">
       <Pose who="player" pose="normal" face="convo_calm_friendly" reaction="positive" />
       <Effects>
         <Effect type="add_gold" value="200" />
         <Effect type="add_prestige" value="5" />
       </Effects>
     </Option>
-    <Option id="rob" text="{=loa_merchant_in_need_rob}He's alone. Take what he has." trait="-honor" traitXp="30"
-            resultText="{=loa_merchant_in_need_rob_ok}A fat purse, and a story that will follow you.">
+    <Option id="rob" text="{=loa_merchant_in_need_rob}Seize the goods while he is undefended." trait="-honor" traitXp="30"
+            resultText="{=loa_merchant_in_need_rob_ok}You ride off with a heavy purse and one loud witness to what happened.">
       <Pose who="player" pose="aggressive" face="convo_evil_smile" reaction="negative" action="act_conversation_threat_point" />
       <Effects>
         <Effect type="add_gold" value="600" />
         <Effect type="add_prestige" value="-30" />
       </Effects>
     </Option>
-    <Option id="pass" text="{=loa_merchant_in_need_pass}You have your own road. Ride on."
-            resultText="{=loa_merchant_in_need_pass_ok}His curses follow you down the road.">
+    <Option id="pass" text="{=loa_merchant_in_need_pass}Wish him luck and leave him to it."
+            resultText="{=loa_merchant_in_need_pass_ok}The merchant's vocabulary improves considerably once you are back on the road.">
       <Pose who="player" pose="closed" face="convo_nonchalant" />
     </Option>
   </Event>
 
   <Event id="loa:tavern_gambler" art="LOA/LoaArt/event/tavern_gambler" fallbackArt="LOA/LoaArt/event/scene/tavern" trigger="settlement_entered" category="loa:opportunity" weight="10" cooldownDays="30"
          title="{=loa_tavern_gambler_title}Dice in the Tavern"
-         text="{=loa_tavern_gambler_text}A sharp-eyed gambler is cleaning out every table in the tavern. He looks up as you come in and rattles the dice. A game, captain? Five hundred a throw." figures="player">
+         text="{=loa_tavern_gambler_text}A gambler makes room for you at a table where three people have already emptied their purses. He rolls two dice over his knuckles. &quot;Five hundred a throw. You're a captain, aren't you? Surely you've had worse odds than that.&quot;" figures="player">
     <ShowIf><Condition type="in_settlement" kind="town" /></ShowIf>
     <Pose who="player" pose="hip" face="convo_mocking_teasing" />
-    <Option id="play" text="{=loa_tavern_gambler_play}Sit down and play." trait="-calculating"
-            resultText="{=loa_tavern_gambler_play_ok}The dice love you tonight."
-            failText="{=loa_tavern_gambler_play_fail}His dice love him more.">
+    <Option id="play" text="{=loa_tavern_gambler_play}Put five hundred down and play." trait="-calculating"
+            resultText="{=loa_tavern_gambler_play_ok}For once the dice give you just what you need."
+            failText="{=loa_tavern_gambler_play_fail}His throw beats yours and he gathers the five hundred into his cup.">
       <Pose who="player" pose="confident" face="convo_delighted" reaction="positive" action="act_cheer_1" when="success" />
       <Pose who="player" pose="weary" face="convo_dismayed" reaction="negative" when="failure" />
       <ValidIf><Condition type="gold_at_least" value="500" /></ValidIf>
@@ -526,58 +526,58 @@
       <Effects><Effect type="add_gold" value="500" /></Effects>
       <OnFailure><Effect type="add_gold" value="-500" /></OnFailure>
     </Option>
-    <Option id="expose" text="{=loa_tavern_gambler_expose}Watch him closely. Those dice are loaded." trait="honor"
-            resultText="{=loa_tavern_gambler_expose_ok}You catch him palming a die. The tavern throws him out and buys you drinks."
-            failText="{=loa_tavern_gambler_expose_fail}You can't catch him at it, and accusing him without proof would only make you look sore.">
+    <Option id="expose" text="{=loa_tavern_gambler_expose}Watch his hands before making an accusation." trait="honor"
+            resultText="{=loa_tavern_gambler_expose_ok}You catch him switching a die. The other customers throw him out and insist on buying you something to drink."
+            failText="{=loa_tavern_gambler_expose_fail}You watch every throw and see nothing you can prove. Accusing the man now would make you look like a sore loser.">
       <Pose who="player" pose="aggressive" face="convo_predatory" reaction="positive" action="act_conversation_threat_point" when="success" />
       <Pose who="player" pose="closed" face="convo_insulted" reaction="negative" when="failure" />
       <Check skill="Roguery" difficulty="60" />
       <Effects><Effect type="add_prestige" value="10" /></Effects>
     </Option>
-    <Option id="leave" text="{=loa_tavern_gambler_leave}You don't gamble with strangers."
-            resultText="{=loa_tavern_gambler_leave_ok}He shrugs and looks for another mark.">
+    <Option id="leave" text="{=loa_tavern_gambler_leave}Turn down the game."
+            resultText="{=loa_tavern_gambler_leave_ok}He shrugs, rolls a die along the table and invites another player into your seat.">
       <Pose who="player" pose="closed" face="convo_nonchalant" action="act_farewell_conversation" />
     </Option>
   </Event>
 
   <Event id="loa:refugees_on_road" art="LOA/LoaArt/event/refugees_on_road" fallbackArt="LOA/LoaArt/event/scene/road" trigger="daily" category="loa:opportunity" weight="8" cooldownDays="45"
          title="{=loa_refugees_on_road_title}Refugees on the Road"
-         text="{=loa_refugees_on_road_text}A column of families pushes past, carts piled high with what they could carry. Raiders burned their village, they say. A few of the young men look at your company with hungry eyes." figures="player">
+         text="{=loa_refugees_on_road_text}A wagon passes with a child's bed tied on top of it. The family behind says raiders burned their home and the others have lost theirs too. At the back of the procession some hungry young men slow down to stare at your armed company." figures="player">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="is_adventurer" />
     </ShowIf>
     <Pose who="player" pose="normal" face="convo_grave" />
-    <Option id="feed" text="{=loa_refugees_on_road_feed}Share your food with them." trait="generosity" traitXp="20"
-            resultText="{=loa_refugees_on_road_feed_ok}They bless your name, and word of it goes ahead of you.">
+    <Option id="feed" text="{=loa_refugees_on_road_feed}Share the company's food." trait="generosity" traitXp="20"
+            resultText="{=loa_refugees_on_road_feed_ok}The families carry a share of the provisions on their wagons and bless your company as they leave.">
       <Pose who="player" pose="normal" face="convo_calm_friendly" reaction="positive" />
       <Effects>
         <Effect type="add_provisions" value="-5" />
         <Effect type="add_prestige" value="15" />
       </Effects>
     </Option>
-    <Option id="recruit" text="{=loa_refugees_on_road_recruit}Offer the young men a place in the company."
-            resultText="{=loa_refugees_on_road_recruit_ok}Some join you, angry and eager. The camp is livelier for it.">
+    <Option id="recruit" text="{=loa_refugees_on_road_recruit}Offer the willing young men a place in your ranks."
+            resultText="{=loa_refugees_on_road_recruit_ok}Several of the young men put down their bundles and fall in behind the baggage. At the next camp they seem considerably happier to be among armed people.">
       <Pose who="player" pose="confident" face="convo_approving" reaction="positive" action="act_greeting_front_1" />
       <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="10" source="{=loa_refugees_on_road_src}Eager new faces" /></Effects>
     </Option>
-    <Option id="pass" text="{=loa_refugees_on_road_pass}You can't help everyone. Keep moving."
-            resultText="{=loa_refugees_on_road_pass_ok}They watch you go.">
+    <Option id="pass" text="{=loa_refugees_on_road_pass}Keep your company on its own road."
+            resultText="{=loa_refugees_on_road_pass_ok}The procession passes by. A few of the youngsters keep looking back.">
       <Pose who="player" pose="closed" face="convo_stern" />
     </Option>
   </Event>
 
   <Event id="loa:battlefield_spoils" art="LOA/LoaArt/event/battlefield_spoils" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" trigger="battle_won" category="loa:opportunity" weight="10" cooldownDays="20"
          title="{=loa_battlefield_spoils_title}Picking the Field"
-         text="{=loa_battlefield_spoils_text}The fighting is done. Your men move across the field, turning over the dead. One of them calls out: a fallen enemy captain still wears a heavy purse and a fine signet ring." figures="player">
+         text="{=loa_battlefield_spoils_text}The fighting has stopped and the battlefield is full of people looking for something. A soldier calls you over to a dead enemy officer. There is a heavy purse at his belt and a fine signet on a hand already stiffening in the cold." figures="player">
     <Pose who="player" pose="warrior" face="convo_stern" />
-    <Option id="take" text="{=loa_battlefield_spoils_take}Take it all. To the victor." trait="-honor"
-            resultText="{=loa_battlefield_spoils_take_ok}The purse is heavy and the ring will sell.">
+    <Option id="take" text="{=loa_battlefield_spoils_take}Take the purse and the signet." trait="-honor"
+            resultText="{=loa_battlefield_spoils_take_ok}The purse is full and the signet looks like work a buyer will pay well for.">
       <Pose who="player" pose="confident" face="convo_predatory" reaction="positive" action="act_cheer_1" />
       <Effects><Effect type="add_gold" value="300" /></Effects>
     </Option>
-    <Option id="return" text="{=loa_battlefield_spoils_return}Send the ring back to his family, with word of how he fell." trait="honor" traitXp="20"
-            resultText="{=loa_battlefield_spoils_return_ok}A small courtesy, but such things are remembered.">
+    <Option id="return" text="{=loa_battlefield_spoils_return}Send the ring home to the officer's family with news of his death." trait="honor" traitXp="20"
+            resultText="{=loa_battlefield_spoils_return_ok}A messenger takes the ring and directions to the captain's family. The story of your courtesy will reach them with it.">
       <Pose who="player" pose="demure" face="convo_grave" />
       <Effects>
         <Effect type="add_gold" value="100" />
@@ -585,8 +585,8 @@
       </Effects>
     </Option>
     <!-- C23: a trait option, open only to a merciful captain. -->
-    <Option id="tend" text="{=loa_battlefield_spoils_tend}Leave the purse. Have the enemy wounded carried to your surgeons with your own." trait="mercy" traitXp="10"
-            resultText="{=loa_battlefield_spoils_tend_ok}It costs bandages and food, but the men you saved will tell their villages who spared them.">
+    <Option id="tend" text="{=loa_battlefield_spoils_tend}Leave the purse and have the wounded enemies treated." trait="mercy" traitXp="10"
+            resultText="{=loa_battlefield_spoils_tend_ok}The enemy wounded are brought among your own patients. The surgeon needs more bandages and food, and the living prisoners know who made that decision.">
       <Pose who="player" pose="normal" face="convo_calm_friendly" reaction="positive" />
       <ShowIf><Condition type="trait_at_least" trait="mercy" value="1" /></ShowIf>
       <Effects>
@@ -598,19 +598,19 @@
 
   <Event id="loa:contract_bonus" art="LOA/LoaArt/event/contract_bonus" fallbackArt="LOA/LoaArt/event/scene/payment" trigger="settlement_entered" category="loa:opportunity" weight="4" cooldownDays="30"
          title="{=loa_contract_bonus_title}A Grateful Patron"
-         text="{=loa_contract_bonus_text}Word of your work has spread. A messenger finds you with a sealed letter from a minor noble who heard of the job and would like to hire you, if your price is fair." figures="player">
+         text="{=loa_contract_bonus_text}The messenger gives you a minor noble's sealed letter. Apparently your last job has been causing talk in several households, and one of them would like your company on its own business. The messenger stands ready to take a reply about your price." figures="player">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>
     <Pose who="player" pose="confident" face="convo_relaxed_happy" />
-    <Option id="haggle" text="{=loa_contract_bonus_haggle}Name a high price and stick to it." trait="-generosity"
-            resultText="{=loa_contract_bonus_haggle_ok}They agree, and pay a retainer up front."
-            failText="{=loa_contract_bonus_haggle_fail}They find someone cheaper.">
+    <Option id="haggle" text="{=loa_contract_bonus_haggle}Quote a high price and hold to it." trait="-generosity"
+            resultText="{=loa_contract_bonus_haggle_ok}The reply comes back accepting your price and offering a retainer straight away."
+            failText="{=loa_contract_bonus_haggle_fail}The next messenger is on his way to a cheaper company.">
       <Pose who="player" pose="hip" face="convo_delighted" reaction="positive" when="success" />
       <Pose who="player" pose="closed" face="convo_annoyed" reaction="negative" when="failure" />
       <Check skill="Trade" difficulty="50" />
       <Effects><Effect type="add_gold" value="400" /></Effects>
     </Option>
-    <Option id="fair" text="{=loa_contract_bonus_fair}Accept a fair fee and a good word in court."
-            resultText="{=loa_contract_bonus_fair_ok}A modest sum, and your name passed around the right halls.">
+    <Option id="fair" text="{=loa_contract_bonus_fair}Agree to a fair fee and ask for an introduction at court."
+            resultText="{=loa_contract_bonus_fair_ok}The fee is modest. The noble sends word about you to several households that might have work.">
       <Pose who="player" pose="normal" face="convo_calm_friendly" reaction="positive" />
       <Effects>
         <Effect type="add_gold" value="150" />
@@ -622,18 +622,18 @@
   <!-- ==================== The Oathbreaker's Debt: the chain's own events (chains/chains.xml) ==================== -->
 
   <Event id="loa:ob_witness_talk" art="LOA/LoaArt/event/ob_witness_talk" fallbackArt="LOA/LoaArt/event/scene/tavern" trigger="followup" setting="calradia" category="loa:story"
-         title="{=loa_ob_witness_talk_title}The Witness"
-         text="{=loa_ob_witness_talk_text}{WITNESS} goes pale at the name {OATHBREAKER}. Yes, they were there. They saw the oath sworn on the altar stone, and three days later they saw the gold change hands. They have kept quiet for years. Speaking now could cost them everything." figures="player">
+         title="{=loa_ob_witness_talk_title}I Was There"
+         text="{=loa_ob_witness_talk_text}At the name {OATHBREAKER}, {WITNESS} pushes their cup away.&#10;&#10;&quot;I was there. I saw the oath, and I saw the gold three days later.&quot;&#10;&#10;They keep glancing toward the door. Years of keeping quiet have not made the prospect of telling the story any easier." figures="player">
     <Pose who="player" pose="confident" face="convo_thinking" />
-    <Option id="persuade" text="{=loa_ob_witness_talk_persuade}Promise to protect them if they speak." trait="honor"
-            resultText="{=loa_ob_witness_talk_persuade_ok}They will stand by it, they say, before any lord in Calradia."
-            failText="{=loa_ob_witness_talk_persuade_fail}They will tell you, but they will not put their name to it.">
+    <Option id="persuade" text="{=loa_ob_witness_talk_persuade}Promise them protection if they testify." trait="honor"
+            resultText="{=loa_ob_witness_talk_persuade_ok}They agree to tell the same account before a lord with your company standing behind them."
+            failText="{=loa_ob_witness_talk_persuade_fail}The witness tells you in confidence, then insists their name is never to appear in it.">
       <Pose who="player" pose="normal" face="convo_calm_friendly" reaction="positive" when="success" />
       <Pose who="player" pose="closed" face="convo_irritable" reaction="negative" when="failure" />
       <Check skill="Charm" difficulty="50" />
       <Effects><Effect type="set_flag" flag="loa:ob_witness_sworn" /></Effects>
     </Option>
-    <Option id="pay" text="{=loa_ob_witness_talk_pay}Pay for the details, and their silence after.">
+    <Option id="pay" text="{=loa_ob_witness_talk_pay}Pay for the full details and their continued silence.">
       <Pose who="player" pose="hip" face="convo_nonchalant" />
       <ValidIf><Condition type="gold_at_least" value="500" /></ValidIf>
       <Effects>
@@ -641,27 +641,27 @@
         <Effect type="set_flag" flag="loa:ob_witness_sworn" />
       </Effects>
     </Option>
-    <Option id="press" text="{=loa_ob_witness_talk_press}Take what they'll give you and go."
-            resultText="{=loa_ob_witness_talk_press_ok}Enough to confront a lord with. Perhaps.">
+    <Option id="press" text="{=loa_ob_witness_talk_press}Take whatever they will tell you."
+            resultText="{=loa_ob_witness_talk_press_ok}It is enough of an account to confront the lord with, though you still wish you knew who would stand as witness.">
       <Pose who="player" pose="aggressive" face="convo_stern" action="act_conversation_threat_point" />
     </Option>
   </Event>
 
   <Event id="loa:ob_confrontation" art="LOA/LoaArt/event/ob_confrontation" fallbackArt="LOA/LoaArt/event/scene/lords_hall" trigger="followup" setting="calradia" category="loa:story"
-         title="{=loa_ob_confrontation_title}The Debt Called In"
-         text="{=loa_ob_confrontation_text}You tell {OATHBREAKER} what you know: the oath, the gold, the men who died. The lord's face gives nothing away, but the hand on the cup is white at the knuckles. 'And what,' they ask quietly, 'do you want for this?'" figures="player">
+         title="{=loa_ob_confrontation_title}Name What You Want"
+         text="{=loa_ob_confrontation_text}{OATHBREAKER} lets you finish your account of the oath, the dead men and the gold. The lord has been turning a cup between both hands.&#10;&#10;&quot;Very well. You've come all this way. Name what you want.&quot;" figures="player">
     <Pose who="player" pose="warrior" face="convo_very_stern" />
-    <Option id="blackmail" text="{=loa_ob_confrontation_blackmail}Your silence has a price. A steep one." trait="-honor" traitXp="30"
+    <Option id="blackmail" text="{=loa_ob_confrontation_blackmail}&quot;There is a price for my silence.&quot;" trait="-honor" traitXp="30"
             tooltip="{=loa_ob_confrontation_blackmail_tip}The lord must find the gold. Keep the pressure on for a few days.">
       <Pose who="player" pose="hip" face="convo_evil_smile" reaction="positive" />
     </Option>
-    <Option id="challenge" text="{=loa_ob_confrontation_challenge}Nothing. You will answer for it, in steel." trait="valor" traitXp="30"
+    <Option id="challenge" text="{=loa_ob_confrontation_challenge}&quot;You will answer for it with your life.&quot;" trait="valor" traitXp="30"
             tooltip="{=loa_ob_confrontation_challenge_tip}The lord will send their retinue after you. Beat it.">
       <Pose who="player" pose="aggressive" face="convo_furious" reaction="negative" action="act_conversation_threat_point" />
     </Option>
-    <Option id="expose" text="{=loa_ob_confrontation_expose}Nothing for myself. The truth will be told." trait="honor" traitXp="30"
+    <Option id="expose" text="{=loa_ob_confrontation_expose}&quot;I want the truth told. Keep your money.&quot;" trait="honor" traitXp="30"
             tooltip="{=loa_ob_confrontation_expose_tip}Needs the witness to have sworn to it."
-            resultText="{=loa_ob_confrontation_expose_ok}You leave the hall with the lord's curses ringing behind you.">
+            resultText="{=loa_ob_confrontation_expose_ok}You leave with the lord shouting abuse behind you. Now you have a story to tell anyone at court who will hear it.">
       <Pose who="player" pose="confident" face="convo_stern" />
       <ValidIf><Condition type="has_flag" flag="loa:ob_witness_sworn" /></ValidIf>
     </Option>
@@ -669,14 +669,14 @@
 
   <Event id="loa:ob_payment" art="LOA/LoaArt/event/ob_payment" fallbackArt="LOA/LoaArt/event/scene/payment" trigger="followup" setting="calradia" category="loa:story"
          title="{=loa_ob_payment_title}A Purse in the Dark"
-         text="{=loa_ob_payment_text}A rider meets you at the edge of camp after nightfall, hood up, and drops a heavy purse at your feet. 'From {OATHBREAKER},' he says. 'With the message that this is the last of it.'" figures="player">
+         text="{=loa_ob_payment_text}After nightfall a hooded rider finds the camp and drops a purse so heavily that everybody near the sentry turns. He looks at you and repeats the message exactly as he learned it. &quot;From {OATHBREAKER}. This is the last of it.&quot;" figures="player">
     <Pose who="player" pose="hip" face="convo_pondering" />
-    <Option id="take" text="{=loa_ob_payment_take}Take it. A debt is a debt."
-            resultText="{=loa_ob_payment_take_ok}The gold is real. So is the enemy you have made.">
+    <Option id="take" text="{=loa_ob_payment_take}Take the promised payment."
+            resultText="{=loa_ob_payment_take_ok}You count the promised gold. The rider watches every coin and waits to see if you have another demand.">
       <Pose who="player" pose="confident" face="convo_relaxed_happy" reaction="positive" />
     </Option>
-    <Option id="more" text="{=loa_ob_payment_more}Tell him it's only the first instalment." trait="-honor" traitXp="20"
-            resultText="{=loa_ob_payment_more_ok}He rides off without a word. You'll want to watch your back.">
+    <Option id="more" text="{=loa_ob_payment_more}&quot;Tell your master this is a first installment.&quot;" trait="-honor" traitXp="20"
+            resultText="{=loa_ob_payment_more_ok}The rider leaves without a reply, and you order the sentries to stay especially alert.">
       <Pose who="player" pose="aggressive" face="convo_predatory" action="act_conversation_threat_point" />
       <Effects><Effect type="set_flag" flag="loa:ob_greedy" /></Effects>
     </Option>

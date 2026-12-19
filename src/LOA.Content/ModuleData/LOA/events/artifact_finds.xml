@@ -5,15 +5,15 @@
   <Event id="loa:old_fort_rest" trigger="daily" category="loa:artifact" weight="9" cooldownDays="45"
          figures="player" art="LOA/LoaArt/event/old_fort_rest" fallbackArt="LOA/LoaArt/event/scene/ruins"
          title="{=loa_old_fort_title}The Old Fort"
-         text="{=loa_old_fort_text}At dusk you come across a ruined fort above the road. Its walls are tumbled, but the gate tower still has a roof, and the company is glad of it. While the fires are being lit, someone notices a cellar door half buried in rubble.">
+         text="{=loa_old_fort_text}An old fort above the road has become your shelter for the night. The men are already putting blankets around the gate tower when one calls out from behind a fallen wall. A half-buried cellar door has his attention. Whatever was left behind there might be worth losing a little sleep over.">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="terrain_is" value="plain forest ruralarea mountain steppe" />
       <Condition type="artifacts_available" />
     </ShowIf>
-    <Option id="search" text="{=loa_old_fort_search}Search the fort from the cellars up."
-            resultText="{=loa_old_fort_search_ok}Behind a false wall in the cellar you find a strongbox. Inside, wrapped in oiled cloth, is something its last owner meant to come back for."
-            failText="{=loa_old_fort_search_fail}You turn over every stone and find only a few old coins in a rotten purse.">
+    <Option id="search" text="{=loa_old_fort_search}Search the rooms and cellar."
+            resultText="{=loa_old_fort_search_ok}The cellars produce a false wall and a strongbox tucked behind it. The cloth around the piece crumbles in your fingers, though the find itself is sound."
+            failText="{=loa_old_fort_search_fail}You turn every suspicious stone. At the end, your men put a rotten purse with a few coins on the bench.">
       <Check skill="Scouting" difficulty="60" />
       <Effects>
         <Effect type="give_random_artifact" />
@@ -21,9 +21,9 @@
       </Effects>
       <OnFailure><Effect type="add_gold" value="150" /></OnFailure>
     </Option>
-    <Option id="dig" text="{=loa_old_fort_dig}Shore up the collapsed floor of the keep and dig beneath it."
-            resultText="{=loa_old_fort_dig_ok}With a prop under the beams, two men can get under the floor. Their shovels hit a chest that the old garrison buried before the fort fell."
-            failText="{=loa_old_fort_dig_fail}The beam slips, and the floor settles where it was. You dig out a handful of coins before you give it up.">
+    <Option id="dig" text="{=loa_old_fort_dig}Prop the collapsed keep and dig beneath the floor."
+            resultText="{=loa_old_fort_dig_ok}With the beam propped up, the shovels reach part of the old garrison's buried chest."
+            failText="{=loa_old_fort_dig_fail}The beam slips and the floor settles into place with a shower of rubble. You save a handful of coins before abandoning it.">
       <Check skill="Engineering" difficulty="60" />
       <Effects>
         <Effect type="give_random_artifact" />
@@ -31,24 +31,24 @@
       </Effects>
       <OnFailure><Effect type="add_gold" value="100" /></OnFailure>
     </Option>
-    <Option id="rest" text="{=loa_old_fort_rest}Leave the cellar alone and let the company rest."
-            resultText="{=loa_old_fort_rest_result}The men sleep dry behind walls for once and wake in good spirits.">
+    <Option id="rest" text="{=loa_old_fort_rest}Leave the ruins for tonight and get some dry rest."
+            resultText="{=loa_old_fort_rest_result}The company finds dry corners behind the old walls and sleeps properly for once.">
       <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="3" source="{=loa_old_fort_rest_source}Rested at the old fort" /></Effects>
     </Option>
   </Event>
 
   <Event id="loa:merchant_curio" trigger="settlement_entered" category="loa:artifact" weight="8" cooldownDays="40"
          figures="player" art="LOA/LoaArt/event/merchant_curio" fallbackArt="LOA/LoaArt/event/scene/market"
-         title="{=loa_merchant_curio_title}The Merchant's Curio"
-         text="{=loa_merchant_curio_text}A merchant in {TOWN}'s market sees your sword and calls you over. Under the counter he keeps a piece he says came from a dead captain's kit. He wants 1,200 denars for it, and he swears there is no other like it in the world. He says that about everything.">
+         title="{=loa_merchant_curio_title}Only One in the World"
+         text="{=loa_merchant_curio_text}&quot;Now there's a man who knows good steel,&quot; calls a merchant in {TOWN}.&#10;&#10;He has a piece tucked under the counter that came from a dead captain, according to his story. It is the only one of its kind, 1,200 denars, and a remarkably similar claim is being made about the next item to a different customer.">
     <ShowIf>
       <Condition type="in_settlement" kind="town" />
       <Condition type="artifacts_available" />
       <Condition type="gold_at_least" value="1200" />
     </ShowIf>
-    <Option id="haggle" text="{=loa_merchant_curio_haggle}Haggle him down, and look over his better stock while you do."
-            resultText="{=loa_merchant_curio_haggle_ok}You talk him down to 700, and while he counts the coins he lets you pick from the pieces he keeps for serious buyers."
-            failText="{=loa_merchant_curio_haggle_fail}He doesn't move on his price. You pay the full 1,200 and take the curio he first showed you.">
+    <Option id="haggle" text="{=loa_merchant_curio_haggle}Bargain with him and have him show his better stock."
+            resultText="{=loa_merchant_curio_haggle_ok}He accepts 700 denars and pulls out the pieces he keeps under the counter for his better customers."
+            failText="{=loa_merchant_curio_haggle_fail}He refuses to go below the original 1,200. You pay and leave with the first piece he showed you.">
       <ValidIf><Condition type="gold_at_least" value="1200" /></ValidIf>
       <Check skill="Trade" difficulty="70" />
       <Effects>
@@ -61,15 +61,15 @@
         <Effect type="give_random_artifact" />
       </OnFailure>
     </Option>
-    <Option id="pay" text="{=loa_merchant_curio_pay}Pay what he asks."
-            resultText="{=loa_merchant_curio_pay_result}He wraps the piece in a cloth and tells you that you have a good eye.">
+    <Option id="pay" text="{=loa_merchant_curio_pay}Pay the 1,200 denars."
+            resultText="{=loa_merchant_curio_pay_result}He wraps the piece with a flourish, praising your excellent eye.">
       <ValidIf><Condition type="gold_at_least" value="1200" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-1200" />
         <Effect type="give_random_artifact" famedChance="0.05" />
       </Effects>
     </Option>
-    <Option id="leave" text="{=loa_merchant_curio_leave}Thank him and walk on."
-            resultText="{=loa_merchant_curio_leave_result}He shouts a lower price after you. You keep walking." />
+    <Option id="leave" text="{=loa_merchant_curio_leave}Give him his story back and walk on."
+            resultText="{=loa_merchant_curio_leave_result}He calls a further reduction after you, but your mind is made up." />
   </Event>
 </Events>

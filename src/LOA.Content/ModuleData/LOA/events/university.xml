@@ -19,7 +19,7 @@
   <!-- The start: choose the course. -->
   <Event figures="player" id="loa:university_course" trigger="followup" category="loa:university" art="LOA/LoaArt/event/university_course" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_university_course_title}The University of {GROUNDS}"
-         text="{=loa_university_course_text}The great hall smells of ink, wax and wet wool. A clerk with a cold reads out the courses that still have room this term. The harder the subject, the more the masters expect of you.">
+         text="{=loa_university_course_text}The clerk reading the available courses has a dreadful cold. He sits under a great painted board of university rules in a hall that smells of wet wool and ink. Students keep asking which courses are easy. His answer, increasingly loudly, is that you get out what you put in.">
     <Option id="low" text="{=loa_university_course_low}Read {PURSUIT_LOW} ({CHANCE_LOW}% to start)."
             tooltip="{=loa_university_course_low_tip}The gentlest course. It brings the least prestige.">
       <Effects><Effect type="choose_activity_pursuit" value="low" /></Effects>
@@ -41,9 +41,9 @@
   <!-- Matriculation -->
   <Event figures="player" id="loa:university_lodgings" trigger="activity" category="loa:university" weight="10" art="LOA/LoaArt/event/university_lodgings" fallbackArt="LOA/LoaArt/event/scene/tavern"
          title="{=loa_university_lodgings_title}A Place to Sleep"
-         text="{=loa_university_lodgings_text}Every room near the lecture halls is taken or overpriced. A landlady near the library has one left, and a crowded student hostel will take anyone with a few coins.">
+         text="{=loa_university_lodgings_text}The landlady opens her last room for you. It costs a good deal and is close to the library. You could also share a crowded students' lodging and keep the change, or walk in from the company's camp each morning.">
     <ShowIf><Condition type="activity_phase_is" value="matriculation" /></ShowIf>
-    <Option id="library" text="{=loa_university_lodgings_library}Pay for the room by the library."
+    <Option id="library" text="{=loa_university_lodgings_library}Rent the room by the library."
             resultText="{=loa_university_lodgings_library_win}You keep hours as strict as a monk's, and the reading room's lamp is always yours."
             failText="{=loa_university_lodgings_library_fail}The room is under the bell tower. You barely sleep the first week.">
       <ValidIf><Condition type="gold_at_least" value="200" /></ValidIf>
@@ -57,7 +57,7 @@
         <Effect type="add_activity_progress" value="-3" />
       </OnFailure>
     </Option>
-    <Option id="hostel" text="{=loa_university_lodgings_hostel}Take a bunk at the hostel and get to know the other students."
+    <Option id="hostel" text="{=loa_university_lodgings_hostel}Take a crowded bunk and meet the students."
             resultText="{=loa_university_lodgings_hostel_win}Your bunkmates are second-years, and they share everything they know about the masters."
             failText="{=loa_university_lodgings_hostel_fail}Your bunkmates snore, sing and borrow your books without asking.">
       <Check skill="Charm" difficulty="50" />
@@ -70,15 +70,15 @@
         <Effect type="add_activity_progress" value="-4" />
       </OnFailure>
     </Option>
-    <Option id="camp" text="{=loa_university_lodgings_camp}Sleep with your company outside the walls and walk in each morning." />
+    <Option id="camp" text="{=loa_university_lodgings_camp}Sleep out with your company." />
   </Event>
 
   <Event figures="player" id="loa:university_patron" trigger="activity" category="loa:university" weight="10" art="LOA/LoaArt/event/university_patron" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          title="{=loa_university_patron_title}A Noble Patron"
-         text="{=loa_university_patron_text}{PATRON} has heard that a captain of your reputation has enrolled, and sends word: a friend of the house would be introduced to the best masters, if the friend would dine with the family now and then.">
+         text="{=loa_university_patron_text}A messenger from {PATRON} knows exactly where you've been attending lectures. The household offers introductions to the finest masters if their new friend would care to come to supper from time to time. He smiles when he repeats the invitation.">
     <ShowIf><Condition type="activity_phase_is" value="matriculation" /></ShowIf>
     <Scope name="patron" pick="noble_here" />
-    <Option id="accept" text="{=loa_university_patron_accept}Accept, and dine with {PATRON} as often as you are asked."
+    <Option id="accept" text="{=loa_university_patron_accept}Accept dinner invitations from {PATRON} and the introductions."
             resultText="{=loa_university_patron_accept_win}Over the second course, {PATRON} introduces you to the master of your college."
             failText="{=loa_university_patron_accept_fail}The dinners are long and the wine is strong, and the mornings after are lost.">
       <Check skill="Charm" difficulty="55" />
@@ -91,7 +91,7 @@
         <Effect type="add_activity_progress" value="-3" />
       </OnFailure>
     </Option>
-    <Option id="gift" text="{=loa_university_patron_gift}Accept, and send {PATRON} a fine gift in thanks." trait="generosity" traitXp="10"
+    <Option id="gift" text="{=loa_university_patron_gift}Accept and send {PATRON} a proper gift." trait="generosity" traitXp="10"
             resultText="{=loa_university_patron_gift_win}The gift is the talk of the household, and doors open for you all over the university."
             failText="{=loa_university_patron_gift_fail}{PATRON} is pleased, but the masters care little who your friends are.">
       <ValidIf><Condition type="gold_at_least" value="300" /></ValidIf>
@@ -106,22 +106,22 @@
         <Effect type="change_relation" value="6" scope="patron" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_university_patron_decline}Thank {PATRON} politely and make your own way." />
+    <Option id="decline" text="{=loa_university_patron_decline}Thank {PATRON} and make your own friends." />
   </Event>
 
   <!-- Lectures -->
   <Event figures="player" id="loa:university_dawn_lecture" trigger="activity" category="loa:university" weight="10" art="LOA/LoaArt/event/university_dawn_lecture" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_university_dawn_lecture_title}The Dawn Lectures"
-         text="{=loa_university_dawn_lecture_text}The most famous master in {GROUNDS} lectures only at dawn, in an unheated hall, and never repeats a lecture. Half the students have already given up.">
+         text="{=loa_university_dawn_lecture_text}People tell you the master in {GROUNDS} is worth getting out of bed for. Unfortunately, he conducts his lectures before the sun comes up, in a hall he refuses to heat. The student beside you has brought a blanket and swears he is giving up tomorrow.">
     <ShowIf><Condition type="activity_phase_is" value="lectures" /></ShowIf>
-    <Option id="attend" text="{=loa_university_dawn_lecture_attend}Be there every dawn, whatever the weather." trait="calculating" traitXp="10"
+    <Option id="attend" text="{=loa_university_dawn_lecture_attend}Attend every morning regardless of the weather." trait="calculating" traitXp="10"
             resultText="{=loa_university_dawn_lecture_attend_win}You never miss a lecture, and by the end of the month the master knows your face."
             failText="{=loa_university_dawn_lecture_attend_fail}A fever from the cold hall keeps you in bed for a week.">
       <Check skill="Athletics" difficulty="50" />
       <Effects><Effect type="add_activity_progress" value="16" /></Effects>
       <OnFailure><Effect type="add_activity_progress" value="-4" /></OnFailure>
     </Option>
-    <Option id="notes" text="{=loa_university_dawn_lecture_notes}Attend, and sell copies of your notes to those who sleep in."
+    <Option id="notes" text="{=loa_university_dawn_lecture_notes}Sell copies of your notes to the absent students."
             resultText="{=loa_university_dawn_lecture_notes_win}Your notes sell well, and writing each lecture out twice fixes it in your head."
             failText="{=loa_university_dawn_lecture_notes_fail}You are so busy copying that you understand none of it.">
       <Check skill="Trade" difficulty="50" />
@@ -134,14 +134,14 @@
         <Effect type="add_activity_progress" value="-3" />
       </OnFailure>
     </Option>
-    <Option id="sleep" text="{=loa_university_dawn_lecture_sleep}Sleep. You can borrow someone's notes." />
+    <Option id="sleep" text="{=loa_university_dawn_lecture_sleep}Catch up from a borrowed set of notes." />
   </Event>
 
   <Event figures="player" id="loa:university_library" trigger="activity" category="loa:university" weight="10" art="LOA/LoaArt/event/university_library" fallbackArt="LOA/LoaArt/event/scene/stores"
          title="{=loa_university_library_title}The Chained Books"
-         text="{=loa_university_library_text}The books you need are chained in the masters' library, and the librarian lets students in only on feast days.">
+         text="{=loa_university_library_text}The librarian rests a hand on a great iron chain fastening your required book to the masters' reading bench. Students, he says, are allowed there on feast days only. Behind him you see a narrow scriptorium window.">
     <ShowIf><Condition type="activity_phase_is" value="lectures" /></ShowIf>
-    <Option id="bribe" text="{=loa_university_library_bribe}Slip the librarian a purse."
+    <Option id="bribe" text="{=loa_university_library_bribe}Offer the librarian a purse."
             resultText="{=loa_university_library_bribe_win}The librarian pockets the purse and leaves the side door unlocked every evening."
             failText="{=loa_university_library_bribe_fail}The librarian takes the purse and forgets the promise.">
       <ValidIf><Condition type="gold_at_least" value="150" /></ValidIf>
@@ -152,14 +152,14 @@
       </Effects>
       <OnFailure><Effect type="add_gold" value="-150" /></OnFailure>
     </Option>
-    <Option id="sneak" text="{=loa_university_library_sneak}Get in after dark through the scriptorium window."
+    <Option id="sneak" text="{=loa_university_library_sneak}Get in through the window after dark."
             resultText="{=loa_university_library_sneak_win}You read by a stolen candle until the bells ring for matins, and no one is any the wiser."
             failText="{=loa_university_library_sneak_fail}A porter catches you halfway through the window. The masters are not amused.">
       <Check skill="Roguery" difficulty="60" bonusStat="roguery_check" />
       <Effects><Effect type="add_activity_progress" value="22" /></Effects>
       <OnFailure><Effect type="add_activity_progress" value="-8" /></OnFailure>
     </Option>
-    <Option id="shelves" text="{=loa_university_library_shelves}Make do with the books on the open shelves."
+    <Option id="shelves" text="{=loa_university_library_shelves}Study from the books you can access."
             resultText="{=loa_university_library_shelves_win}The open shelves hold more than the masters think, if you know where to look."
             failText="{=loa_university_library_shelves_fail}The open shelves hold nothing but sermons and bad poetry.">
       <Check skill="Steward" difficulty="35" />
@@ -169,31 +169,31 @@
 
   <Event figures="player" id="loa:university_disputation" trigger="activity" category="loa:university" weight="10" art="LOA/LoaArt/event/university_disputation" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_university_disputation_title}The Disputation"
-         text="{=loa_university_disputation_text}The masters hold a public disputation on {PURSUIT}. Any student may stand and argue, and the masters remember who did it well and who did it badly.">
+         text="{=loa_university_disputation_text}The master calls for another student to argue about {PURSUIT}. The great hall has heard surprisingly confident accounts from people who don't seem to agree on the subject at all. The student beside you whispers that a good turn at this might make the masters remember your name.">
     <ShowIf><Condition type="activity_phase_is" value="lectures" /></ShowIf>
-    <Option id="argue" text="{=loa_university_disputation_argue}Stand up and argue your case."
+    <Option id="argue" text="{=loa_university_disputation_argue}Stand and argue a case of your own."
             resultText="{=loa_university_disputation_argue_win}The hall murmurs approval. One of the masters writes your name down."
             failText="{=loa_university_disputation_argue_fail}A thin student in a patched gown takes your argument apart, point by point.">
       <Check skill="Charm" difficulty="60" bonusStat="poetry_check" />
       <Effects><Effect type="add_activity_progress" value="22" /></Effects>
       <OnFailure><Effect type="add_activity_progress" value="-8" /></OnFailure>
     </Option>
-    <Option id="listen" text="{=loa_university_disputation_listen}Listen closely and learn from the others' mistakes."
+    <Option id="listen" text="{=loa_university_disputation_listen}Listen to the other speakers and learn from them."
             resultText="{=loa_university_disputation_listen_win}You follow each argument like a battle, and see where every line breaks."
             failText="{=loa_university_disputation_listen_fail}The Latin flies too fast, and you lose the thread before noon.">
       <Check skill="Tactics" difficulty="45" />
       <Effects><Effect type="add_activity_progress" value="12" /></Effects>
       <OnFailure><Effect type="add_activity_progress" value="-2" /></OnFailure>
     </Option>
-    <Option id="skip" text="{=loa_university_disputation_skip}Skip it." />
+    <Option id="skip" text="{=loa_university_disputation_skip}Pass up the disputation." />
   </Event>
 
   <Event figures="player" id="loa:university_tutor" trigger="activity" category="loa:university" weight="10" art="LOA/LoaArt/event/university_tutor" fallbackArt="LOA/LoaArt/event/scene/campfire_night"
          title="{=loa_university_tutor_title}A Tutor in the Company"
-         text="{=loa_university_tutor_text}{TUTOR} watches you puzzle over your books by the fire, and admits to having picked up a little of {PURSUIT} in their wandering years.">
+         text="{=loa_university_tutor_text}{TUTOR} peers over your shoulder as you wrestle with a passage on {PURSUIT}. &quot;Oh, I remember that.&quot; They point to the exact line that has been causing you trouble and begin to explain it in three mercifully ordinary words.">
     <ShowIf><Condition type="activity_phase_is" value="lectures" /></ShowIf>
     <Scope name="tutor" pick="party_companion" />
-    <Option id="drill" text="{=loa_university_tutor_drill}Ask {TUTOR} to drill you each evening."
+    <Option id="drill" text="{=loa_university_tutor_drill}Ask {TUTOR} for lessons in the evenings."
             resultText="{=loa_university_tutor_drill_win}{TUTOR} is a harder taskmaster than any master at the university, and it shows."
             failText="{=loa_university_tutor_drill_fail}The evenings turn into stories of the old days, and little gets learned.">
       <Check skill="Steward" difficulty="50" />
@@ -206,7 +206,7 @@
         <Effect type="add_activity_progress" value="-2" />
       </OnFailure>
     </Option>
-    <Option id="together" text="{=loa_university_tutor_together}Bring {TUTOR} to the lectures with you."
+    <Option id="together" text="{=loa_university_tutor_together}Bring {TUTOR} along to the lectures."
             resultText="{=loa_university_tutor_together_win}{TUTOR} asks the questions you were too proud to ask."
             failText="{=loa_university_tutor_together_fail}{TUTOR} falls asleep in the front row, and the master blames you.">
       <Check skill="Leadership" difficulty="45" />
@@ -219,14 +219,14 @@
         <Effect type="add_activity_progress" value="-2" />
       </OnFailure>
     </Option>
-    <Option id="rest" text="{=loa_university_tutor_rest}Thank them, and let them rest." />
+    <Option id="rest" text="{=loa_university_tutor_rest}Thank them and leave them to their evening." />
   </Event>
 
   <Event figures="player" id="loa:university_copy" trigger="activity" category="loa:university" weight="8" art="LOA/LoaArt/event/university_copy" fallbackArt="LOA/LoaArt/event/scene/letter"
          title="{=loa_university_copy_title}A Bad Copy"
-         text="{=loa_university_copy_text}The copy of the set text you bought in the market is full of mistakes. Whole lines are missing, and one chapter is from a different book.">
+         text="{=loa_university_copy_text}You reach a section of the set text which makes no sense whatsoever. Comparing it to a friend's book reveals that your market copy is missing several whole lines and has acquired a chapter that belongs to a different work.">
     <ShowIf><Condition type="activity_phase_is" value="lectures" /></ShowIf>
-    <Option id="scribe" text="{=loa_university_copy_scribe}Pay a scribe for a proper copy."
+    <Option id="scribe" text="{=loa_university_copy_scribe}Buy a reliable copy from a scribe."
             resultText="{=loa_university_copy_scribe_win}You find a scribe with a clear hand, and his copy is faithful to the last word."
             failText="{=loa_university_copy_scribe_fail}The scribe is faster than he is careful. The new copy is barely better.">
       <ValidIf><Condition type="gold_at_least" value="100" /></ValidIf>
@@ -237,22 +237,22 @@
       </Effects>
       <OnFailure><Effect type="add_gold" value="-100" /></OnFailure>
     </Option>
-    <Option id="correct" text="{=loa_university_copy_correct}Sit up through the night correcting it against a friend's copy."
+    <Option id="correct" text="{=loa_university_copy_correct}Correct the book yourself against another copy."
             resultText="{=loa_university_copy_correct_win}By morning the book is whole, and you know it better than most."
             failText="{=loa_university_copy_correct_fail}You nod off over the pages and wake with ink on your face and half the work undone.">
       <Check skill="Steward" difficulty="50" />
       <Effects><Effect type="add_activity_progress" value="16" /></Effects>
       <OnFailure><Effect type="add_activity_progress" value="-4" /></OnFailure>
     </Option>
-    <Option id="ignore" text="{=loa_university_copy_ignore}Use it as it is." />
+    <Option id="ignore" text="{=loa_university_copy_ignore}Carry on with your present text." />
   </Event>
 
   <!-- Student life -->
   <Event figures="player" id="loa:university_tavern" trigger="activity" category="loa:university" weight="10" art="LOA/LoaArt/event/university_tavern" fallbackArt="LOA/LoaArt/event/scene/tavern"
          title="{=loa_university_tavern_title}The Students' Tavern"
-         text="{=loa_university_tavern_text}A crowd of students bangs on your door after the evening bell. They are going to the tavern, and they will not take no for an answer.">
+         text="{=loa_university_tavern_text}A fist bangs on your door just after the evening bell. &quot;We're off to the tavern. Bring money!&quot; When you open it there is a whole corridor of students who seem to have agreed that nobody is reading tonight.">
     <ShowIf><Condition type="activity_phase_is" value="student_life" /></ShowIf>
-    <Option id="go" text="{=loa_university_tavern_go}Go with them, and drink to the masters' health."
+    <Option id="go" text="{=loa_university_tavern_go}Join them and find out what they know about the masters."
             resultText="{=loa_university_tavern_go_win}Deep in their cups, the second-years tell you which questions each master always asks."
             failText="{=loa_university_tavern_go_fail}You wake at noon with a sore head and no memory of the evening.">
       <Check skill="Charm" difficulty="55" />
@@ -265,7 +265,7 @@
         <Effect type="add_activity_progress" value="-5" />
       </OnFailure>
     </Option>
-    <Option id="round" text="{=loa_university_tavern_round}Go, and buy the whole tavern a round." trait="generosity" traitXp="10">
+    <Option id="round" text="{=loa_university_tavern_round}Go and stand them all a round." trait="generosity" traitXp="10">
       <ValidIf><Condition type="gold_at_least" value="150" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-150" />
@@ -273,7 +273,7 @@
         <Effect type="add_activity_progress" value="-2" />
       </Effects>
     </Option>
-    <Option id="study" text="{=loa_university_tavern_study}Bar the door and keep studying."
+    <Option id="study" text="{=loa_university_tavern_study}Keep the door closed and study."
             resultText="{=loa_university_tavern_study_win}The singing fades down the street, and you get through two chapters before the candle dies."
             failText="{=loa_university_tavern_study_fail}They sing outside your door until dawn.">
       <Check skill="Steward" difficulty="40" />
@@ -284,13 +284,13 @@
 
   <Event figures="player" id="loa:university_wanderer" trigger="activity" category="loa:university" weight="10" art="LOA/LoaArt/event/university_wanderer" fallbackArt="LOA/LoaArt/event/scene/tavern"
          title="{=loa_university_wanderer_title}A Sharp Mind"
-         text="{=loa_university_wanderer_text}{SCHOLAR} sits beside you in lectures and always seems to have read the next chapter already. Between classes they ask about your company, and how one joins it.">
+         text="{=loa_university_wanderer_text}{SCHOLAR} is the sort of student who has already read tomorrow's chapter. Today, instead of discussing the lecture, they ask what meals you eat on the road and how far the company usually travels. They have apparently been thinking about leaving the city.">
     <ShowIf>
       <Condition type="activity_phase_is" value="student_life" />
       <Condition type="can_recruit_wanderer" scope="scholar" />
     </ShowIf>
     <Scope name="scholar" pick="wanderer_here" />
-    <Option id="recruit" text="{=loa_university_wanderer_recruit}Study together, and offer {SCHOLAR} a place in your company."
+    <Option id="recruit" text="{=loa_university_wanderer_recruit}Study together and invite {SCHOLAR} to join you."
             resultText="{=loa_university_wanderer_recruit_win}{SCHOLAR} accepts, and turns out to be a patient teacher as well as a sharp one."
             failText="{=loa_university_wanderer_recruit_fail}{SCHOLAR} accepts, then spends every lecture asking about your company instead of listening.">
       <ValidIf><Condition type="can_recruit_wanderer" scope="scholar" /></ValidIf>
@@ -301,7 +301,7 @@
       </Effects>
       <OnFailure><Effect type="recruit_wanderer" scope="scholar" value="free" /></OnFailure>
     </Option>
-    <Option id="study" text="{=loa_university_wanderer_study}Study together, but keep your company to yourself."
+    <Option id="study" text="{=loa_university_wanderer_study}Keep studying together without discussing recruitment."
             resultText="{=loa_university_wanderer_study_win}Sitting beside {SCHOLAR} drives you to keep up, and you do."
             failText="{=loa_university_wanderer_study_fail}{SCHOLAR} is always a chapter ahead, and you never catch up.">
       <Check skill="Steward" difficulty="50" />
@@ -313,10 +313,10 @@
 
   <Event figures="player" id="loa:university_salon" trigger="activity" category="loa:university" weight="10" art="LOA/LoaArt/event/university_salon" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          title="{=loa_university_salon_title}An Evening Salon"
-         text="{=loa_university_salon_text}{HOST} keeps a salon where the cleverest students of {GROUNDS} argue over wine. An invitation has come for you.">
+         text="{=loa_university_salon_text}Someone has slipped you a note bearing {HOST}'s name. The salon in {GROUNDS} is where the clever students spend their evenings arguing over wine. Apparently the host would like to see what a travelling captain makes of the conversation.">
     <ShowIf><Condition type="activity_phase_is" value="student_life" /></ShowIf>
     <Scope name="host" pick="noble_here" />
-    <Option id="shine" text="{=loa_university_salon_shine}Go, and try to hold your own in the talk."
+    <Option id="shine" text="{=loa_university_salon_shine}Attend and join the debate."
             resultText="{=loa_university_salon_shine_win}{HOST} laughs at your jokes and asks for you again next week."
             failText="{=loa_university_salon_shine_fail}You say the wrong thing about the wrong poet, and the room goes quiet.">
       <Check skill="Charm" difficulty="55" bonusStat="poetry_check" />
@@ -329,10 +329,10 @@
         <Effect type="add_activity_progress" value="-5" />
       </OnFailure>
     </Option>
-    <Option id="listen" text="{=loa_university_salon_listen}Go, and mostly listen.">
+    <Option id="listen" text="{=loa_university_salon_listen}Go and listen to them.">
       <Effects><Effect type="change_relation" value="3" scope="host" /></Effects>
     </Option>
-    <Option id="regrets" text="{=loa_university_salon_regrets}Send your regrets. There is reading to do."
+    <Option id="regrets" text="{=loa_university_salon_regrets}Send your regrets and read."
             resultText="{=loa_university_salon_regrets_win}A quiet evening and a full candle. You get more done than in a week of lectures."
             failText="{=loa_university_salon_regrets_fail}You spend the evening wondering what was said at the salon.">
       <Check skill="Steward" difficulty="45" />
@@ -342,17 +342,17 @@
 
   <Event figures="player" id="loa:university_quarrel" trigger="activity" category="loa:university" weight="8" art="LOA/LoaArt/event/university_quarrel" fallbackArt="LOA/LoaArt/event/scene/market"
          title="{=loa_university_quarrel_title}Town and Gown"
-         text="{=loa_university_quarrel_text}Students have smashed the windows of a shop belonging to {LOCAL}, and the townsfolk blame every student they can find, you among them.">
+         text="{=loa_university_quarrel_text}Someone's smashed windows glitter in the street. {LOCAL}, the owner, has gathered a furious group of townspeople who have decided that anybody enrolled at the university must have been responsible. They spot you as another student tries slipping around the crowd.">
     <ShowIf><Condition type="activity_phase_is" value="student_life" /></ShowIf>
     <Scope name="local" pick="notable_here" />
-    <Option id="pay" text="{=loa_university_quarrel_pay}Pay for the windows out of your own purse." trait="generosity" traitXp="10">
+    <Option id="pay" text="{=loa_university_quarrel_pay}Pay to replace the windows." trait="generosity" traitXp="10">
       <ValidIf><Condition type="gold_at_least" value="150" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-150" />
         <Effect type="change_relation" value="8" scope="local" />
       </Effects>
     </Option>
-    <Option id="talk" text="{=loa_university_quarrel_talk}Calm {LOCAL} down before it turns into a riot."
+    <Option id="talk" text="{=loa_university_quarrel_talk}Try to calm {LOCAL} and the crowd."
             resultText="{=loa_university_quarrel_talk_win}The crowd breaks up and lectures go on. {LOCAL} grudgingly thanks you."
             failText="{=loa_university_quarrel_talk_fail}Someone throws a cabbage. Lectures are cancelled for three days.">
       <Check skill="Charm" difficulty="50" />
@@ -362,22 +362,22 @@
       </Effects>
       <OnFailure><Effect type="add_activity_progress" value="-6" /></OnFailure>
     </Option>
-    <Option id="away" text="{=loa_university_quarrel_away}Keep your head down until it blows over." />
+    <Option id="away" text="{=loa_university_quarrel_away}Leave before they ask you to account for every student." />
   </Event>
 
   <Event figures="player" id="loa:university_brawl" trigger="activity" category="loa:university" weight="8" art="LOA/LoaArt/event/university_brawl" fallbackArt="LOA/LoaArt/event/scene/tavern"
          title="{=loa_university_brawl_title}A Brawl in the Cloister"
-         text="{=loa_university_brawl_text}{FRIEND} came to see you and ended up in a fight with a gang of law students. The proctors want someone to pay for it.">
+         text="{=loa_university_brawl_text}A proctor brings word that {FRIEND} got into a scrap with law students while coming to visit you. The law students have managed to find several statutes about what happened. They are much keener to discuss the punishment than how the fight began.">
     <ShowIf><Condition type="activity_phase_is" value="student_life" /></ShowIf>
     <Scope name="friend" pick="party_companion" />
-    <Option id="pay" text="{=loa_university_brawl_pay}Pay the fine and take {FRIEND} home.">
+    <Option id="pay" text="{=loa_university_brawl_pay}Pay the fine and take {FRIEND} away.">
       <ValidIf><Condition type="gold_at_least" value="100" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-100" />
         <Effect type="change_relation" value="3" scope="friend" />
       </Effects>
     </Option>
-    <Option id="defend" text="{=loa_university_brawl_defend}Stand up for {FRIEND} before the proctors, citing the university's own statutes." trait="valor" traitXp="10"
+    <Option id="defend" text="{=loa_university_brawl_defend}Defend {FRIEND} using the university's own statutes." trait="valor" traitXp="10"
             resultText="{=loa_university_brawl_defend_win}You quote the statutes back at the proctors until they let {FRIEND} go, and the law students start nodding to you in the halls."
             failText="{=loa_university_brawl_defend_fail}The proctors know their statutes better than you do. You both end up fined and lectured.">
       <Check skill="Leadership" difficulty="55" />
@@ -390,24 +390,24 @@
         <Effect type="add_activity_progress" value="-5" />
       </OnFailure>
     </Option>
-    <Option id="disown" text="{=loa_university_brawl_disown}Tell the proctors {FRIEND} is nothing to do with you.">
+    <Option id="disown" text="{=loa_university_brawl_disown}Say that {FRIEND} was acting alone.">
       <Effects><Effect type="change_relation" value="-4" scope="friend" /></Effects>
     </Option>
   </Event>
 
   <!-- Examinations -->
   <Event figures="player" id="loa:university_cram" trigger="activity" category="loa:university" weight="10" art="LOA/LoaArt/event/university_cram" fallbackArt="LOA/LoaArt/event/scene/campfire_night"
-         title="{=loa_university_cram_title}The Night Before"
-         text="{=loa_university_cram_text}The examinations are tomorrow. Your notes cover the table, and a student down the hall is quietly selling last year's questions.">
+         title="{=loa_university_cram_title}Tomorrow's Questions"
+         text="{=loa_university_cram_text}There is a knock so gentle you almost miss it. A student holds up a folded paper with what they swear are the questions from last year. The examinations begin tomorrow and your own notes are spread over every surface in the room.">
     <ShowIf><Condition type="activity_phase_is" value="examinations" /></ShowIf>
-    <Option id="cram" text="{=loa_university_cram_cram}Study through the night." trait="calculating" traitXp="10"
+    <Option id="cram" text="{=loa_university_cram_cram}Keep working through the night." trait="calculating" traitXp="10"
             resultText="{=loa_university_cram_cram_win}By dawn you could recite the set texts backwards."
             failText="{=loa_university_cram_cram_fail}You fall asleep at dawn and wake in the middle of the first paper.">
       <Check skill="Steward" difficulty="50" />
       <Effects><Effect type="add_activity_progress" value="18" /></Effects>
       <OnFailure><Effect type="add_activity_progress" value="-6" /></OnFailure>
     </Option>
-    <Option id="buy" text="{=loa_university_cram_buy}Buy last year's questions."
+    <Option id="buy" text="{=loa_university_cram_buy}Buy the paper and study the old questions."
             resultText="{=loa_university_cram_buy_win}Half of tomorrow's questions are on the sheet."
             failText="{=loa_university_cram_buy_fail}The questions are forgeries, and you spend the night learning the wrong answers.">
       <ValidIf><Condition type="gold_at_least" value="250" /></ValidIf>
@@ -421,21 +421,21 @@
         <Effect type="add_activity_progress" value="-10" />
       </OnFailure>
     </Option>
-    <Option id="sleep" text="{=loa_university_cram_sleep}Get a good night's sleep." />
+    <Option id="sleep" text="{=loa_university_cram_sleep}Go to bed and rest." />
   </Event>
 
   <Event figures="player" id="loa:university_examiner" trigger="activity" category="loa:university" weight="10" art="LOA/LoaArt/event/university_examiner" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
-         title="{=loa_university_examiner_title}The Examiner's Question"
-         text="{=loa_university_examiner_text}The examiner leans forward and asks something about {PURSUIT} that you are fairly sure was never taught.">
+         title="{=loa_university_examiner_title}Beyond the Set Text"
+         text="{=loa_university_examiner_text}The examiner lets his last question hang in the air. It concerns a part of {PURSUIT} you are fairly sure never came up in the lectures. He puts the pen down and looks expectantly at you.">
     <ShowIf><Condition type="activity_phase_is" value="examinations" /></ShowIf>
-    <Option id="bluff" text="{=loa_university_examiner_bluff}Answer with great confidence and hope for the best."
+    <Option id="bluff" text="{=loa_university_examiner_bluff}Answer with conviction and hope the reasoning holds."
             resultText="{=loa_university_examiner_bluff_win}The examiner nods slowly. Either you were right, or you sounded right."
             failText="{=loa_university_examiner_bluff_fail}The examiner's eyebrows rise higher with every sentence.">
       <Check skill="Charm" difficulty="65" />
       <Effects><Effect type="add_activity_progress" value="20" /></Effects>
       <OnFailure><Effect type="add_activity_progress" value="-12" /></OnFailure>
     </Option>
-    <Option id="reason" text="{=loa_university_examiner_reason}Work it out aloud from what you do know."
+    <Option id="reason" text="{=loa_university_examiner_reason}Work toward an answer aloud."
             resultText="{=loa_university_examiner_reason_win}You reach an answer, and the examiner looks pleased by how you got there."
             failText="{=loa_university_examiner_reason_fail}You lose the thread halfway and never find it again.">
       <Check skill="Steward" difficulty="60" />
@@ -447,7 +447,7 @@
   <!-- Endings, one per tier of the meter. -->
   <Event figures="player" id="loa:university_end_honours" trigger="followup" category="loa:university" art="LOA/LoaArt/event/university_end_honours" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_university_end_honours_title}{LEVEL}"
-         text="{=loa_university_end_honours_text}The masters of {GROUNDS} read out the results, and your name is first. The rector presents you with a bound copy of the course's great text, and says the university would be glad to have you back as a master.">
+         text="{=loa_university_end_honours_text}The rector of {GROUNDS} calls the results. At your name there is a surprised little cheer from among the students. He hands you a splendid copy of the great text and says there would be a place for you in the masters' company if you ever return.">
     <Option id="take" text="{=loa_university_end_honours_take}Take your book and your honours back to the company.">
       <Effects>
         <Effect type="give_activity_trophy" value="masterwork" />
@@ -460,7 +460,7 @@
 
   <Event figures="player" id="loa:university_end_distinction" trigger="followup" category="loa:university" art="LOA/LoaArt/event/university_end_distinction" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_university_end_distinction_title}{LEVEL}"
-         text="{=loa_university_end_distinction_text}You pass with distinction. A master who was impressed sells you his own copy of the set text for a fraction of what it is worth.">
+         text="{=loa_university_end_distinction_text}The masters have given you a distinction. One of them calls you back after the names are read and hands you his own copy of the set text. He offers it at the sort of price a student could actually afford.">
     <Option id="take" text="{=loa_university_end_distinction_take}Pack the book and ride back to the company.">
       <Effects>
         <Effect type="give_activity_trophy" value="common" />
@@ -472,7 +472,7 @@
 
   <Event figures="player" id="loa:university_end_merit" trigger="followup" category="loa:university" art="LOA/LoaArt/event/university_end_merit" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_university_end_merit_title}{LEVEL}"
-         text="{=loa_university_end_merit_text}You pass with merit. It was not the best term the university has seen, but you leave knowing a good deal more of {PURSUIT} than when you came.">
+         text="{=loa_university_end_merit_text}Your result is a pass with merit. One of the masters catches you on the way out and reminds you how the term began. Thinking back on it, you are rather pleased with how much of {PURSUIT} you now understand.">
     <Option id="take" text="{=loa_university_end_merit_take}Ride back to the company.">
       <Effects>
         <Effect type="add_activity_skill_xp" value="700" />
@@ -483,7 +483,7 @@
 
   <Event figures="player" id="loa:university_end_pass" trigger="followup" category="loa:university" art="LOA/LoaArt/event/university_end_pass" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_university_end_pass_title}{LEVEL}"
-         text="{=loa_university_end_pass_text}You scrape a pass. The examiners were not impressed, but you remember some of what you heard.">
+         text="{=loa_university_end_pass_text}There is your name, right near the bottom of the list. You read it twice to be sure. You have passed, and when one of the students mentions a lecture from the first week, you actually remember enough to discuss it.">
     <Option id="take" text="{=loa_university_end_pass_take}Ride back to the company.">
       <Effects><Effect type="add_activity_skill_xp" value="400" /></Effects>
     </Option>
@@ -491,7 +491,7 @@
 
   <Event figures="player" id="loa:university_end_fail" trigger="followup" category="loa:university" art="LOA/LoaArt/event/university_end_fail" fallbackArt="LOA/LoaArt/event/scene/road"
          title="{=loa_university_end_fail_title}{LEVEL}"
-         text="{=loa_university_end_fail_text}Your name is not on the list. The term is over, the fees are spent, and all you have to show for it is a few half-remembered lectures.">
+         text="{=loa_university_end_fail_text}The last name is read. You keep looking at the list until the clerk begins rolling it up. Your fees are gone and the term is over. At least the roads are full of places where a captain doesn't need to pass an examination.">
     <Option id="take" text="{=loa_university_end_fail_take}Leave {GROUNDS} and put it behind you.">
       <Effects><Effect type="add_activity_skill_xp" value="150" /></Effects>
     </Option>

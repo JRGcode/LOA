@@ -3,8 +3,8 @@
   <!-- A quarrel settled one against one in the arena. Its dilemma opens the duel and settles the contract. -->
   <Contract id="loa:blood_challenge" type="task" target="town" givers="lord notable" purposes="loa:mercenary" days="10" weight="10"
             title="{=loa_contract_blood_challenge_title}A Challenge at {TARGET}"
-            description="{=loa_contract_blood_challenge_description}A champion in {TARGET} has insulted {GIVER}. Go there and answer for them in the arena."
-            outcome="{=loa_contract_blood_challenge_outcome}Winning settles the quarrel in your client's favour.">
+            description="{=loa_contract_blood_challenge_description}A champion in {TARGET} has made an insult against {GIVER} in public. The patron wishes to answer it where everybody can see. Go to the arena and defeat the champion in a duel."
+            outcome="{=loa_contract_blood_challenge_outcome}Winning the bout settles the public quarrel in your client's favor.">
     <Post chance="0.15"><Condition type="event_available" event="loa:blood_challenge" /></Post>
     <Tier level="1" renown="0" gold="900" prestige="80" relation="6" failRelation="-4" />
     <Tier level="2" renown="150" gold="1800" prestige="160" relation="10" failRelation="-7" />

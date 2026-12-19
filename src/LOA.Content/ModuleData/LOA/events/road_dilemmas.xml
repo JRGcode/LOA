@@ -3,56 +3,56 @@
   <!-- A band offers to join at the camp price. Low weight and a long cooldown keep it rare. -->
   <Event figures="player" id="loa:road_band_offer" trigger="daily" weight="1" cooldownDays="150" category="loa:opportunity"
          art="LOA/LoaArt/event/road_band_offer" fallbackArt="LOA/LoaArt/event/scene/road" title="{=loa_band_offer_title}Swords for Hire"
-         text="{=loa_road_band_offer_text}A soldier steps out to meet your column. Behind the soldier wait {OFFERED_MEN} more, calling themselves {OFFERED}. They will march with you for {OFFERED_PRICE} denars.">
+         text="{=loa_road_band_offer_text}A soldier has been walking alongside your column for a little while, waiting for the chance to introduce {OFFERED}. There are {OFFERED_MEN} more behind the soldier, looking for a captain, and they would all come on for {OFFERED_PRICE} denars.">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Not><Condition type="at_sea" /></Not>
     </ShowIf>
     <Scope name="offered" pick="recruitable_band" />
-    <Option id="hire" text="{=loa_band_offer_hire}Pay the price and take them on."
-            resultText="{=loa_band_offer_hire_result}The soldier whistles, and the rest come up to make their marks.">
+    <Option id="hire" text="{=loa_band_offer_hire}Pay their price and take them into the company."
+            resultText="{=loa_band_offer_hire_result}The soldier whistles the rest over. They take up the places their captain shows them.">
       <ValidIf><Condition type="can_recruit_picked_band" scope="offered" /></ValidIf>
       <Effects><Effect type="recruit_picked_band" scope="offered" /></Effects>
     </Option>
-    <Option id="refuse" text="{=loa_band_offer_refuse}Send them on their way."
-            resultText="{=loa_band_offer_refuse_result}The soldier shrugs and goes to look for another paymaster." />
+    <Option id="refuse" text="{=loa_band_offer_refuse}Wish them luck in finding another captain."
+            resultText="{=loa_band_offer_refuse_result}The soldier signals to the others and they turn back toward the road." />
   </Event>
   <Event figures="player" id="loa:battle_band_offer" trigger="battle_won" weight="1" cooldownDays="150" category="loa:opportunity"
          art="LOA/LoaArt/event/battle_band_offer" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" title="{=loa_band_offer_title}Swords for Hire"
-         text="{=loa_battle_band_offer_text}A soldier who watched the fight walks up while your people strip the field. The soldier speaks for {OFFERED}, {OFFERED_MEN} strong, who would rather follow a winner. Their price is {OFFERED_PRICE} denars.">
+         text="{=loa_battle_band_offer_text}The soldier approaching you has been watching the fight closely. {OFFERED}, some {OFFERED_MEN} strong, have seen what your men can do and want to ride on the winning side. They'll ask {OFFERED_PRICE} denars to come under your banner.">
     <Scope name="offered" pick="recruitable_band" />
-    <Option id="hire" text="{=loa_band_offer_hire}Pay the price and take them on."
-            resultText="{=loa_band_offer_hire_result}The soldier whistles, and the rest come up to make their marks.">
+    <Option id="hire" text="{=loa_band_offer_hire}Pay their price and take them into the company."
+            resultText="{=loa_band_offer_hire_result}The soldier whistles the rest over. They take up the places their captain shows them.">
       <ValidIf><Condition type="can_recruit_picked_band" scope="offered" /></ValidIf>
       <Effects><Effect type="recruit_picked_band" scope="offered" /></Effects>
     </Option>
-    <Option id="refuse" text="{=loa_band_offer_refuse}Send them on their way."
-            resultText="{=loa_band_offer_refuse_result}The soldier shrugs and goes to look for another paymaster." />
+    <Option id="refuse" text="{=loa_band_offer_refuse}Wish them luck in finding another captain."
+            resultText="{=loa_band_offer_refuse_result}The soldier signals to the others and they turn back toward the road." />
   </Event>
 
   <!-- Kidnapped from camp at night, with a stealth escape. -->
   <Event figures="player" id="loa:road_kidnapping" trigger="road_night" weight="10" cooldownDays="200" category="loa:story"
          art="LOA/LoaArt/event/road_kidnapping" fallbackArt="LOA/LoaArt/event/scene/raid" title="{=loa_kidnap_title}Taken in the Night"
-         text="{=loa_kidnap_text}A sack over your head, a blow, and nothing more. You wake with your wrists tied in the back of a bandit farmstead. Your people cannot be far behind, but your captors talk of moving you at dawn.">
-    <Option id="sneak" text="{=loa_kidnap_sneak}Work the rope loose and sneak out."
-            resultText="{=loa_kidnap_sneak_result}The knot gives. Somewhere beyond the wall, a guard yawns.">
+         text="{=loa_kidnap_text}The first sound you can make out is a man discussing horses. The next is a key turning. There is a sack beside your head, your wrists are tied and you appear to be somewhere in a bandit farmstead. One of the men outside says they need to be away by dawn. You had better be back among your own people before then.">
+    <Option id="sneak" text="{=loa_kidnap_sneak}Work the knots loose and find a way out."
+            resultText="{=loa_kidnap_sneak_result}A length of rope slides across the floor. Somewhere on the other side of the door a guard gives an enormous yawn.">
       <ShowIf><Condition type="escape_available" /></ShowIf>
       <Effects><Effect type="start_escape" success="loa:road_kidnapping_escaped" failure="loa:road_kidnapping_recaptured" /></Effects>
     </Option>
-    <Option id="ransom" text="{=loa_kidnap_ransom}Bargain for your freedom."
+    <Option id="ransom" text="{=loa_kidnap_ransom}Ask the captors to name a ransom."
             resultText="{=loa_kidnap_ransom_result}They take your silver and leave you on the road to walk back.">
       <ValidIf><Condition type="gold_at_least" value="500" /></ValidIf>
       <Effects><Effect type="add_gold" value="-500" /></Effects>
     </Option>
-    <Option id="wait" text="{=loa_kidnap_wait}Wait for your company to find you."
+    <Option id="wait" text="{=loa_kidnap_wait}Wait for your people to trace you here."
             resultText="{=loa_kidnap_wait_result}They do, a long and anxious day later, and not without complaint.">
       <Effects><Effect type="add_modifier" stat="party_morale" value="-10" days="5" source="{=loa_kidnap_wait_src}Had to rescue the captain" /></Effects>
     </Option>
   </Event>
   <Event figures="player" id="loa:road_kidnapping_escaped" trigger="followup" category="loa:story"
          art="LOA/LoaArt/event/road_kidnapping_escaped" fallbackArt="LOA/LoaArt/event/scene/road" title="{=loa_kidnap_escaped_title}Back at the Fire"
-         text="{=loa_kidnap_escaped_text}You walk into your own camp before the search party has finished arguing about which way to go.">
-    <Option id="done" text="{=loa_kidnap_escaped_done}Tell them how it went.">
+         text="{=loa_kidnap_escaped_text}You approach the fire from behind the officers. The argument about which road to search is getting quite loud. One soldier spots you and starts laughing while his companions are still pointing at the map.">
+    <Option id="done" text="{=loa_kidnap_escaped_done}Tell them how you escaped.">
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="1500" />
         <Effect type="add_prestige" value="8" />
@@ -62,8 +62,8 @@
   </Event>
   <Event figures="player" id="loa:road_kidnapping_recaptured" trigger="followup" category="loa:story"
          art="LOA/LoaArt/event/road_kidnapping_recaptured" fallbackArt="LOA/LoaArt/event/scene/raid" title="{=loa_kidnap_recaptured_title}Caught at the Fence"
-         text="{=loa_kidnap_recaptured_text}They drag you back, beaten, and name a higher price. Your company pays it two days later.">
-    <Option id="done" text="{=loa_kidnap_recaptured_done}Get on your horse and say nothing.">
+         text="{=loa_kidnap_recaptured_text}The captors tighten your ropes after dragging you back over the fence. This time their price has gone up. Two days later the face that appears at the door belongs to one of your own riders, who isn't looking particularly amused.">
+    <Option id="done" text="{=loa_kidnap_recaptured_done}Get on your horse and spare yourself the explanation.">
       <Effects>
         <Effect type="add_gold" value="-750" />
         <Effect type="add_modifier" stat="party_morale" value="-8" days="5" source="{=loa_kidnap_recaptured_src}The captain was ransomed" />

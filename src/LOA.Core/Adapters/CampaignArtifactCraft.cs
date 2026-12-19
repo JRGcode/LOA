@@ -135,7 +135,7 @@ namespace LOA.Adapters
                 }
 
                 choices.Add((Leave, Text("{=loa_craft_leave}Thank the smith and leave."), null, true));
-                var body = new TextObject("{=loa_craft_group_body}The master smith of {TOWN} clears a space on the bench. \"Tell me what you want made and I'll tell you what it costs. Name every quality you want worked into it and the price climbs. Leave some to me and you pay less, but you get what I judge best.\"")
+                var body = new TextObject("{=loa_craft_group_body}The master smith of {TOWN} sets aside a half-finished piece and wipes the bench. \"Tell me what you have in mind. The finer the work, the dearer the materials. Every quality you insist upon costs extra. Let me choose a few and I can give you a better price.\"")
                     .SetTextVariable("TOWN", Town).ToString();
                 return ChoiceDilemma.Page(_context, Title, body, Art, choices, id =>
                 {
@@ -160,7 +160,7 @@ namespace LOA.Adapters
                                 .Select(roll => CampTexts.StatName(roll.Stat)))).ToString(), true))
                     .ToList();
                 choices.Add((Back, Text("{=loa_craft_back}Go back."), null, true));
-                var body = new TextObject("{=loa_craft_type_body}The smith lays out patterns and old pieces brought in for repair. \"{GROUP}, then. Which one?\"")
+                var body = new TextObject("{=loa_craft_type_body}The smith spreads out patterns alongside a few pieces brought for repair. \"{GROUP}? Have a look at these and show me what you want.\"")
                     .SetTextVariable("GROUP", GroupName(group)).ToString();
                 return ChoiceDilemma.Page(_context, Title, body, Art, choices, id =>
                 {
@@ -198,7 +198,7 @@ namespace LOA.Adapters
                     return (ArtifactRarities.Name(rarity), text, (string?)hint, price <= purse && slots > 0);
                 }).ToList();
                 choices.Add((Back, Text("{=loa_craft_back}Go back."), null, true));
-                var body = new TextObject("{=loa_craft_rarity_body}\"A {TYPE}. And how fine? A plain piece carries one quality. Each step up carries one more, and every quality comes out stronger. The materials cost what they cost.\"")
+                var body = new TextObject("{=loa_craft_rarity_body}\"A {TYPE}, then. I could keep it plain with one quality. Each grade above that gives another, and all of them will be stronger. How fine can you afford to make it?\"")
                     .SetTextVariable("TYPE", TypeName(type).ToLower(CultureInfo.CurrentCulture)).ToString();
                 return ChoiceDilemma.Page(_context, Title, body, Art, choices, id =>
                 {
@@ -238,7 +238,7 @@ namespace LOA.Adapters
 
                 var chosen = _picks.Count == 0 ? Text("{=loa_craft_chosen_none}nothing yet")
                     : string.Join(", ", _picks.Select(pick => pick == null ? Text("{=loa_craft_chosen_smith}the smith's choice") : CampTexts.StatName(pick)));
-                var body = new TextObject("{=loa_craft_bonus_body}Quality {NUMBER} of {COUNT} for your {RARITY} {TYPE}. \"Name it, or leave it to me.\"\n\nChosen so far: {CHOSEN}\nPrice so far: {GOLD} denars")
+                var body = new TextObject("{=loa_craft_bonus_body}Quality {NUMBER} of {COUNT} for your {RARITY} {TYPE}. \"Have you a particular quality in mind, or shall I choose this one?\"\n\nChosen so far: {CHOSEN}\nPrice so far: {GOLD} denars")
                     .SetTextVariable("NUMBER", _picks.Count + 1)
                     .SetTextVariable("COUNT", slots)
                     .SetTextVariable("RARITY", ArtifactTexts.RarityName(rarity).ToLower(CultureInfo.CurrentCulture))
@@ -275,7 +275,7 @@ namespace LOA.Adapters
                         ? Text("{=loa_craft_confirm_smith}A quality of the smith's choosing")
                         : Range(roll, rarity));
                 });
-                var body = new TextObject("{=loa_craft_confirm_body}The smith chalks your order on a board. \"A {RARITY} {TYPE}, worked with:\n\n{BONUSES}\n\nEach quality comes out somewhere in the range shown. {GOLD} denars, paid now. Shall I start?\"")
+                var body = new TextObject("{=loa_craft_confirm_body}The smith chalks the details onto a board and reads them back to you. \"A {RARITY} {TYPE}, with these qualities:\n\n{BONUSES}\n\nEach quality comes out somewhere in the range shown. {GOLD} denars, paid now. Shall I start?\"")
                     .SetTextVariable("RARITY", ArtifactTexts.RarityName(rarity).ToLower(CultureInfo.CurrentCulture))
                     .SetTextVariable("TYPE", TypeName(type).ToLower(CultureInfo.CurrentCulture))
                     .SetTextVariable("BONUSES", string.Join("\n", lines))
@@ -312,7 +312,7 @@ namespace LOA.Adapters
                 string text;
                 if (result.Artifact is ArtifactInstance artifact)
                 {
-                    text = new TextObject("{=loa_craft_done}You count out {GOLD} denars. The smith has a near-finished piece on the rack and works it to your order by evening. You leave with {NAME}, a {RARITY} artifact. Equip it from the camp screen's Artifacts tab.\n\n{BONUSES}")
+                    text = new TextObject("{=loa_craft_done}You count out {GOLD} denars. By evening the smith has finished the piece that was waiting on the rack. You collect {NAME}, a {RARITY} artifact, which you can equip from the camp screen's Artifacts tab.\n\n{BONUSES}")
                         .SetTextVariable("GOLD", Gold(result.Gold))
                         .SetTextVariable("NAME", _service.NameOf(artifact))
                         .SetTextVariable("RARITY", ArtifactTexts.RarityName(artifact.Rarity).ToLower(CultureInfo.CurrentCulture))
@@ -321,7 +321,7 @@ namespace LOA.Adapters
                 }
                 else
                 {
-                    text = Text("{=loa_craft_failed}The smith won't start without the full price, and the order comes to nothing.");
+                    text = Text("{=loa_craft_failed}The smith pushes the order back across the bench. You'll need to bring the full price before any work can begin.");
                     LoaLog.Warn(ArtifactService.SystemName, $"Crafting a {ArtifactRarities.Name(rarity)} {type.Id} failed: {result.Failure}");
                 }
 

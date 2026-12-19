@@ -77,7 +77,7 @@ namespace LOA.Integration
         /// <summary>Shows the prompt now. loa.purpose_prompt calls this to test it.</summary>
         public static void Show()
         {
-            var text = new TextObject("{=loa_camp_purpose_prompt_text}Your company has no purpose yet. A purpose sets the work your company seeks and gives it a bonus, and your first choice costs nothing.\n\nIf you wait, you can choose at any time on the Purpose tab of the camp screen ({KEY}).")
+            var text = new TextObject("{=loa_camp_purpose_prompt_text}When people see your banner, what would you like them to know you for? Choose a purpose to shape your company's bonuses and the contracts most likely to reach it. Your first choice is free.\n\nIf you need longer to decide, open the Purpose tab of your camp screen ({KEY}) whenever you are ready.")
                 .SetTextVariable("KEY", CampHotkey.Key.ToString());
             InformationManager.ShowInquiry(new InquiryData(
                 new TextObject("{=loa_camp_purpose_prompt_title}Choose your company's purpose").ToString(),

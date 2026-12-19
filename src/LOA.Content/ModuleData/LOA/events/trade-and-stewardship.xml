@@ -4,9 +4,9 @@
   <Event id="loa:price_survey_stop" trigger="followup" category="loa:story" waitForSettlement="stop" actor="local"
          art="LOA/LoaArt/event/price_survey_stop" fallbackArt="LOA/LoaArt/event/scene/market"
          title="{=loa_price_survey_stop_title}The Markets of {STOP}"
-         text="{=loa_price_survey_stop_text}The stalls of {STOP} are loud with prices called and refused. Writing down what things really sell for, not what the sellers shout, takes a sharp ear or an open purse.">
+         text="{=loa_price_survey_stop_text}A clerk in {STOP} catches you writing down a price and shakes his head. &quot;That's what he's asking.&quot; The seller promptly quotes the next customer half the sum. A useful market survey will take either local information or quite a lot of patient listening.">
     <Scope name="local" pick="notable_here" optional="true" />
-    <Option id="listen" text="{=loa_price_survey_stop_listen}Walk the stalls and work out the real prices from the haggling." resultText="{=loa_price_survey_stop_listen_win}By evening your ledger holds a page of honest prices for {STOP}." failText="{=loa_price_survey_stop_listen_fail}The sellers know a stranger with a ledger. You can try again later.">
+    <Option id="listen" text="{=loa_price_survey_stop_listen}Work the stalls and note what actually changes hands." resultText="{=loa_price_survey_stop_listen_win}By closing time your page of the real prices in {STOP} is full of corrections and usefully accurate." failText="{=loa_price_survey_stop_listen_fail}The sellers notice the stranger making notes. Their prices become remarkably inventive, and you'll need a fresh attempt later.">
       <Check skill="Trade" difficulty="60" />
       <Effects>
         <Effect type="add_skill_xp" skill="Trade" value="300" />
@@ -16,7 +16,7 @@
         <Effect type="contract_action" value="retry_stop" />
       </OnFailure>
     </Option>
-    <Option id="ask" text="{=loa_price_survey_stop_ask}Ask the market clerk to read you the tolls and weights." resultText="{=loa_price_survey_stop_ask_win}The clerk reads you the toll book and the town's weights, and your page fills fast." failText="{=loa_price_survey_stop_ask_fail}The clerk does not talk to strangers. You can try again later.">
+    <Option id="ask" text="{=loa_price_survey_stop_ask}Ask the clerk about tolls and weights." resultText="{=loa_price_survey_stop_ask_win}The clerk works through the toll book and the town weights with you. Your list fills quickly." failText="{=loa_price_survey_stop_ask_fail}The clerk closes his books when he realises who is asking. You'll have to try again another time.">
       <Check skill="Charm" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Charm" value="300" />
@@ -26,11 +26,11 @@
         <Effect type="contract_action" value="retry_stop" />
       </OnFailure>
     </Option>
-    <Option id="pay" text="{=loa_price_survey_stop_pay}Pay a broker 150 denars for his price list." resultText="{=loa_price_survey_stop_pay_win}The broker's list is neat, and close enough to the truth.">
+    <Option id="pay" text="{=loa_price_survey_stop_pay}Buy the broker's list for 150 denars." resultText="{=loa_price_survey_stop_pay_win}The broker's list gives a credible account of what things actually sell for.">
       <ValidIf><Condition type="gold_at_least" value="150" /></ValidIf>
       <Effects><Effect type="add_gold" value="-150" /><Effect type="contract_action" value="collect_stop" /></Effects>
     </Option>
-    <Option id="later" text="{=loa_price_survey_stop_later}Come back later." resultText="{=loa_price_survey_stop_later_win}You put the ledger away for now.">
+    <Option id="later" text="{=loa_price_survey_stop_later}Put the ledger away and return later." resultText="{=loa_price_survey_stop_later_win}You put the ledger away and leave the market survey unfinished.">
       <Effects><Effect type="contract_action" value="retry_stop" /></Effects>
     </Option>
   </Event>
@@ -38,9 +38,9 @@
   <Event id="loa:market_fair_haggle" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/market_fair_haggle" fallbackArt="LOA/LoaArt/event/scene/market"
          title="{=loa_market_fair_haggle_title}The Fair Price"
-         text="{=loa_market_fair_haggle_text}{GIVER}'s goods are stacked on a borrowed stall at the {TOWN} fair. The buyers are many, the prices low, and the day is short.">
+         text="{=loa_market_fair_haggle_text}{GIVER}'s stall in {TOWN} has a great stack of unsold goods and a crowd that seems much more interested in the cheap stall next door. You have the remainder of the fair to turn the load into money.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="haggle" text="{=loa_market_fair_haggle_haggle}Hold the price and haggle each buyer up." resultText="{=loa_market_fair_haggle_haggle_win}You sell the last bolt at sunset for more than {GIVER} hoped." failText="{=loa_market_fair_haggle_haggle_fail}You hold the price too long and the buyers move on to the next stall.">
+    <Option id="haggle" text="{=loa_market_fair_haggle_haggle}Stand by the price and bargain with buyers." resultText="{=loa_market_fair_haggle_haggle_win}The last bolt leaves the stall at sunset and the purse is heavier than {GIVER} expected." failText="{=loa_market_fair_haggle_haggle_fail}Several buyers take your prices down the row and buy elsewhere.">
       <Check skill="Trade" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Trade" value="450" />
@@ -52,7 +52,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="crier" text="{=loa_market_fair_haggle_crier}Hire a crier and sell cheap and fast to a crowd." resultText="{=loa_market_fair_haggle_crier_win}The crowd clears the stall by noon, and the volume makes up for the price." failText="{=loa_market_fair_haggle_crier_fail}The crier draws a crowd of idlers and thieves, not buyers.">
+    <Option id="crier" text="{=loa_market_fair_haggle_crier}Hire a good crier and sell the goods cheaper in volume." resultText="{=loa_market_fair_haggle_crier_win}The crier brings in so many small buyers that the whole load has sold by noon." failText="{=loa_market_fair_haggle_crier_fail}The crowd he brings has a keen interest in the goods and astonishingly little money to spend.">
       <Check skill="Charm" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Charm" value="450" />
@@ -63,17 +63,17 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
 
   <Event id="loa:market_bad_debt" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/market_bad_debt" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
-         title="{=loa_market_bad_debt_title}The Partner's Debt"
-         text="{=loa_market_bad_debt_text}A merchant who owes {GIVER} for a cargo of cloth sits in his counting house in {TOWN} and swears he has nothing. His new boots say otherwise.">
+         title="{=loa_market_bad_debt_title}Apparently Penniless"
+         text="{=loa_market_bad_debt_text}The merchant in the counting house at {TOWN} insists his business is bare. {GIVER} is owed a cargo of cloth, and the debtor is wearing a pair of enviably new boots while he explains that he hasn't seen a spare coin in weeks.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="books" text="{=loa_market_bad_debt_books}Go through his books and find where the money went." resultText="{=loa_market_bad_debt_books_win}His books show a second strongbox. He pays rather than face the guild." failText="{=loa_market_bad_debt_books_fail}The books are clean, or clean enough. He laughs you out of the house.">
+    <Option id="books" text="{=loa_market_bad_debt_books}Go through his books and find where the money went." resultText="{=loa_market_bad_debt_books_win}The books reveal another strongbox. Once you suggest bringing the guild into the matter, he finds the debt quite payable." failText="{=loa_market_bad_debt_books_fail}His accounts are convincing enough to defeat your argument and he laughs you out of his counting house.">
       <Check skill="Trade" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Trade" value="450" />
@@ -84,7 +84,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="press" text="{=loa_market_bad_debt_press}Lean on him with your company standing at the door." resultText="{=loa_market_bad_debt_press_win}He finds the money quickly with your men in his doorway." failText="{=loa_market_bad_debt_press_fail}He calls the watch. You leave before they arrive, with nothing.">
+    <Option id="press" text="{=loa_market_bad_debt_press}Lean on him with your company standing at the door." resultText="{=loa_market_bad_debt_press_win}With the company in his doorway, he remembers where he put the money." failText="{=loa_market_bad_debt_press_fail}He calls the watch and you have to leave the empty-handed meeting before they arrive.">
       <Check skill="Roguery" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="450" />
@@ -96,7 +96,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="goods" text="{=loa_market_bad_debt_goods}Take goods in place of coin and sell them yourself." resultText="{=loa_market_bad_debt_goods_win}The goods sell for nearly what he owed, and {GIVER} takes what can be got." failText="{=loa_market_bad_debt_goods_fail}The goods are worth less than he said. {GIVER} is out of pocket.">
+    <Option id="goods" text="{=loa_market_bad_debt_goods}Take goods in place of coin and sell them yourself." resultText="{=loa_market_bad_debt_goods_win}You get close to the debt in goods and sell them. {GIVER} accepts what can be recovered." failText="{=loa_market_bad_debt_goods_fail}The goods fetch much less than the debtor claimed. {GIVER} is out of pocket.">
       <Check skill="Trade" difficulty="60" />
       <Effects>
         <Effect type="add_skill_xp" skill="Trade" value="300" />
@@ -106,7 +106,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -114,9 +114,9 @@
   <Event id="loa:market_spoiled_cargo" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/market_spoiled_cargo" fallbackArt="LOA/LoaArt/event/scene/stores"
          title="{=loa_market_spoiled_cargo_title}The Spoiled Cargo"
-         text="{=loa_market_spoiled_cargo_text}Bales of wool lie steaming in {GIVER}'s yard after a river crossing went wrong. The carters blame the ford, the ferryman blames the carters.">
+         text="{=loa_market_spoiled_cargo_text}Steam comes off the wet wool in {GIVER}'s yard. The carter says the ferryman took the raft too deep. The ferryman has brought three people to say the carter overloaded it. Each wants the other to pay before anybody starts drying the bales.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="save" text="{=loa_market_spoiled_cargo_save}Sort the bales, dry what can be dried and sell the rest as seconds." resultText="{=loa_market_spoiled_cargo_save_win}Two bales in three are saved and sold. {GIVER} loses little." failText="{=loa_market_spoiled_cargo_save_fail}The damp spreads in the heap before you can sort it.">
+    <Option id="save" text="{=loa_market_spoiled_cargo_save}Sort the bales, dry what can be dried and sell the rest as seconds." resultText="{=loa_market_spoiled_cargo_save_win}You spread the bales before the damp gets farther. Two in three are sound enough to sell and {GIVER} loses relatively little." failText="{=loa_market_spoiled_cargo_save_fail}The damp reaches the good bales while you are working through the heap.">
       <Check skill="Trade" difficulty="60" />
       <Effects>
         <Effect type="add_skill_xp" skill="Trade" value="450" />
@@ -126,7 +126,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="blame" text="{=loa_market_spoiled_cargo_blame}Question the carters and the ferryman and find who is lying." resultText="{=loa_market_spoiled_cargo_blame_win}The ferryman overloaded his raft. His guild pays for the loss." failText="{=loa_market_spoiled_cargo_blame_fail}Every story agrees with every other, and nobody pays.">
+    <Option id="blame" text="{=loa_market_spoiled_cargo_blame}Question the carters and the ferryman and find who is lying." resultText="{=loa_market_spoiled_cargo_blame_win}The ferryman admits he took too great a load. His guild accepts the cost of the damage." failText="{=loa_market_spoiled_cargo_blame_fail}Every account matches the others suspiciously well. There is no one willing to accept the bill.">
       <Check skill="Charm" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Charm" value="450" />
@@ -137,7 +137,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -145,9 +145,9 @@
   <Event id="loa:market_guild_dispute" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/market_guild_dispute" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_market_guild_dispute_title}Two Guilds, One Street"
-         text="{=loa_market_guild_dispute_text}The weavers and the dyers of {TOWN} stand at either end of a street, each holding a charter. Both charters are real. Both claim the same stalls.">
+         text="{=loa_market_guild_dispute_text}The two ends of the street in {TOWN} are occupied by weavers and dyers waving their charters. Both documents have a perfectly good seal. If somebody doesn't come to an agreement, a very large crowd of customers will soon be going home.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="split" text="{=loa_market_guild_dispute_split}Split the street by days of the week and write it down." resultText="{=loa_market_guild_dispute_split_win}Both guilds grumble and both sign. The street is quiet by evening." failText="{=loa_market_guild_dispute_split_fail}Neither guild will give up a market day. The shouting starts again.">
+    <Option id="split" text="{=loa_market_guild_dispute_split}Split the street by days of the week and write it down." resultText="{=loa_market_guild_dispute_split_win}The guilds sign the schedule of alternating days after a deal of grumbling. Tonight the street is quiet for once." failText="{=loa_market_guild_dispute_split_fail}Neither master agrees to surrender a day. They go back to shouting across the street.">
       <Check skill="Steward" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Steward" value="450" />
@@ -159,7 +159,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="charm" text="{=loa_market_guild_dispute_charm}Take both masters for a drink and let them settle it." resultText="{=loa_market_guild_dispute_charm_win}By the third cup the masters are complaining together about the tax collector." failText="{=loa_market_guild_dispute_charm_fail}The weaver throws his cup. You leave before the dyer answers.">
+    <Option id="charm" text="{=loa_market_guild_dispute_charm}Take both masters for a drink and let them settle it." resultText="{=loa_market_guild_dispute_charm_win}A few cups in, both men discover how much more they dislike the taxman than one another." failText="{=loa_market_guild_dispute_charm_fail}The weaver throws his cup. You get out of the way before the dyer answers.">
       <Check skill="Charm" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Charm" value="450" />
@@ -170,7 +170,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -178,9 +178,9 @@
   <Event id="loa:market_price_ring" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/market_price_ring" fallbackArt="LOA/LoaArt/event/scene/market"
          title="{=loa_market_price_ring_title}The Price Ring"
-         text="{=loa_market_price_ring_text}Six grain sellers in {TOWN} ask the same high price, on the same morning, to the copper. {GIVER} wants to know who called the tune.">
+         text="{=loa_market_price_ring_text}Every grain seller in {TOWN} has named exactly the same price this morning. All have a different explanation, delivered suspiciously well. {GIVER} would like the ring broken before the townspeople empty their purses on bread.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="undercut" text="{=loa_market_price_ring_undercut}Bring in cheap grain and sell under them until the ring breaks." resultText="{=loa_market_price_ring_undercut_win}Your cheap grain breaks the ring by noon. Bread falls, and the town knows why." failText="{=loa_market_price_ring_undercut_fail}The ring buys your grain at your price and sells it at theirs.">
+    <Option id="undercut" text="{=loa_market_price_ring_undercut}Bring in cheap grain and sell under them until the ring breaks." resultText="{=loa_market_price_ring_undercut_win}The cheaper grain draws the buyers in by noon. Soon the other sellers are lowering their own figures in a panic." failText="{=loa_market_price_ring_undercut_fail}The ring buys all the cheap grain and puts it out again at the old price.">
       <Check skill="Trade" difficulty="100" />
       <Effects>
         <Effect type="add_skill_xp" skill="Trade" value="600" />
@@ -192,7 +192,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="find" text="{=loa_market_price_ring_find}Find the man who set the price and make an example of him." resultText="{=loa_market_price_ring_find_win}A broker in the river quarter set the price. He is fined and the ring scatters." failText="{=loa_market_price_ring_find_fail}The sellers close ranks. Nobody admits to anything.">
+    <Option id="find" text="{=loa_market_price_ring_find}Find the man who set the price and make an example of him." resultText="{=loa_market_price_ring_find_win}The broker who instructed the sellers gets a public fine and the frightened grain merchants lower their prices." failText="{=loa_market_price_ring_find_fail}The sellers refuse to name one another. Each insists their own price was decided quite independently.">
       <Check skill="Roguery" difficulty="90" />
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="600" />
@@ -203,7 +203,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -211,9 +211,9 @@
   <Event id="loa:steward_audit" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/steward_audit" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          title="{=loa_steward_audit_title}The Treasury Audit"
-         text="{=loa_steward_audit_text}The tax rolls of {TOWN} show more coin than the strongroom holds. The clerks are polite, careful, and very quick to fetch you wine.">
+         text="{=loa_steward_audit_text}The clerks of {TOWN} have fetched you three cups of wine before you have finished counting a single roll. The tax figures claim that the strongroom holds a good deal more coin than it actually does.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="count" text="{=loa_steward_audit_count}Count it all, roll by roll, until the hole shows." resultText="{=loa_steward_audit_count_win}A clerk has been paying himself a second wage. The coin comes back and the rolls are honest again." failText="{=loa_steward_audit_count_fail}After three days the sums still do not agree, and nobody can say why.">
+    <Option id="count" text="{=loa_steward_audit_count}Count it all, roll by roll, until the hole shows." resultText="{=loa_steward_audit_count_win}One clerk has given himself a second wage in the books. Confronted with the pages, he returns the coin." failText="{=loa_steward_audit_count_fail}Three days of counting leave the figures no nearer to agreeing.">
       <Check skill="Steward" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Steward" value="500" />
@@ -225,7 +225,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="scare" text="{=loa_steward_audit_scare}Tell the clerks you already know, and wait for one to run." resultText="{=loa_steward_audit_scare_win}The youngest clerk runs before supper. His purse is the missing coin." failText="{=loa_steward_audit_scare_fail}Nobody runs. You have frightened the honest ones and warned the thief.">
+    <Option id="scare" text="{=loa_steward_audit_scare}Tell the clerks you already know, and wait for one to run." resultText="{=loa_steward_audit_scare_win}The youngest clerk tries to leave before supper. A search of his purse accounts for the missing silver." failText="{=loa_steward_audit_scare_fail}Nobody runs. You have frightened every honest clerk, and the dishonest one knows you have no evidence.">
       <Check skill="Roguery" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="450" />
@@ -235,7 +235,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -243,9 +243,9 @@
   <Event id="loa:steward_billeting" trigger="followup" waitForSettlement="target" actor="giver" figures="player"
          art="LOA/LoaArt/event/steward_billeting" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          title="{=loa_steward_billeting_title}Billeting the Levy"
-         text="{=loa_steward_billeting_text}Two hundred levy men are a day from {TARGET}. The barracks hold sixty. The bakers say they can feed a hundred if they bake all night.">
+         text="{=loa_steward_billeting_text}The first of two hundred levy men will reach {TARGET} tomorrow. Sixty beds are available. The bakers begin calculating how many loaves they can produce without sleeping, and the steward would like you to tell him where everyone is going to lie down.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="plan" text="{=loa_steward_billeting_plan}Billet them in the barns and outbuildings, and order bread in shifts." resultText="{=loa_steward_billeting_plan_win}The levy arrives to straw beds and hot bread. Nobody steals a chicken." failText="{=loa_steward_billeting_plan_fail}The billets are too far apart. By night half the levy is lost and the other half is drunk.">
+    <Option id="plan" text="{=loa_steward_billeting_plan}Billet them in the barns and outbuildings, and order bread in shifts." resultText="{=loa_steward_billeting_plan_win}The levy comes into hot bread and straw beds spread through the buildings. In the morning the villagers report that nobody has lost a chicken." failText="{=loa_steward_billeting_plan_fail}The billets are scattered too far apart. Half the levy spends the evening trying to find the other half, which has found the ale.">
       <Check skill="Steward" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Steward" value="500" />
@@ -258,7 +258,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="drill" text="{=loa_steward_billeting_drill}Camp them outside the walls and keep them busy drilling." resultText="{=loa_steward_billeting_drill_win}The levy sleeps rough and drills hard, and is too tired for trouble." failText="{=loa_steward_billeting_drill_fail}Rain comes. The levy sleeps in the mud and blames the castle.">
+    <Option id="drill" text="{=loa_steward_billeting_drill}Camp them outside the walls and keep them busy drilling." resultText="{=loa_steward_billeting_drill_win}The men drill and eat in the outside camp. They are tired enough to sleep without causing much trouble." failText="{=loa_steward_billeting_drill_fail}Rain turns the outside camp to mud. The entire levy blames the castle.">
       <Check skill="Leadership" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Leadership" value="500" />
@@ -270,7 +270,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -278,9 +278,9 @@
   <Event id="loa:steward_market_day" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/steward_market_day" fallbackArt="LOA/LoaArt/event/scene/market"
          title="{=loa_steward_market_day_title}Market Day"
-         text="{=loa_steward_market_day_text}The square of {TOWN} fills at dawn. There are tolls to collect, stalls to place, a lost child, and a cart that will not move.">
+         text="{=loa_steward_market_day_text}By dawn the square of {TOWN} contains three people claiming one stall, a child looking for her father, several unpaid tolls and a wagon with its wheel caught. The market master's board is being waved at you.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="run" text="{=loa_steward_market_day_run}Take the market master's tally board and run the square." resultText="{=loa_steward_market_day_run_win}The tolls are counted, the child is found and the cart is moved. A good day." failText="{=loa_steward_market_day_run_fail}By noon the tolls are lost in a muddle and the stallholders are fighting over places.">
+    <Option id="run" text="{=loa_steward_market_day_run}Take the market master's tally board and run the square." resultText="{=loa_steward_market_day_run_win}The correct toll money ends up in the box, the child is found and men get the wagon moving. You can hand back the master's board with a clear square." failText="{=loa_steward_market_day_run_fail}The tally is a muddle by noon and the stallholders have stopped selling to fight about their pitches.">
       <Check skill="Steward" difficulty="60" />
       <Effects>
         <Effect type="add_skill_xp" skill="Steward" value="400" />
@@ -291,7 +291,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="watch" text="{=loa_steward_market_day_watch}Put your men on the corners and let the market run itself." resultText="{=loa_steward_market_day_watch_win}With your men on the corners the market runs itself, and nobody steals." failText="{=loa_steward_market_day_watch_fail}Your men look like trouble, and half the buyers stay home.">
+    <Option id="watch" text="{=loa_steward_market_day_watch}Put your men on the corners and let the market run itself." resultText="{=loa_steward_market_day_watch_win}With your people at the corners, the square fills without a single report of theft." failText="{=loa_steward_market_day_watch_fail}The unfamiliar soldiers look too much like trouble to passing customers. Many take their custom elsewhere.">
       <Check skill="Leadership" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Leadership" value="350" />
@@ -302,7 +302,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -310,9 +310,9 @@
   <Event id="loa:steward_feast" trigger="followup" waitForSettlement="target" actor="giver" figures="player"
          art="LOA/LoaArt/event/steward_feast" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          title="{=loa_steward_feast_title}The Lord's Feast"
-         text="{=loa_steward_feast_text}{GIVER}'s rivals will sit at the high table of {TARGET} in four days. The larder is half full and the cook has a temper.">
+         text="{=loa_steward_feast_text}The cook at {TARGET} would like an honest word with whoever promised {GIVER}'s rivals a magnificent feast. There are four days left, the larder is half full and he has been told that the arrangements are in your hands.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="plan" text="{=loa_steward_feast_plan}Plan a feast of what the castle has, served well." resultText="{=loa_steward_feast_plan_win}The rivals eat well and leave impressed, and {GIVER} did not pay for a single spice." failText="{=loa_steward_feast_plan_fail}The courses come out cold and late. The rivals smile politely.">
+    <Option id="plan" text="{=loa_steward_feast_plan}Plan a feast of what the castle has, served well." resultText="{=loa_steward_feast_plan_win}The courses arrive hot, the guests eat well and {GIVER} has paid for no extra spices." failText="{=loa_steward_feast_plan_fail}One course is cold, another comes late, and the guests compliment the host in a manner that fools nobody.">
       <Check skill="Steward" difficulty="100" />
       <Effects>
         <Effect type="add_skill_xp" skill="Steward" value="700" />
@@ -325,15 +325,15 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="lavish" text="{=loa_steward_feast_lavish}Spend 1,000 denars of your own on spices and wine." resultText="{=loa_steward_feast_lavish_win}The feast is talked about for a year. {GIVER} owes you, and knows it.">
+    <Option id="lavish" text="{=loa_steward_feast_lavish}Spend 1,000 denars of your own on spices and wine." resultText="{=loa_steward_feast_lavish_win}The feast will be spoken of for a year. {GIVER} sees exactly whose silver paid for it.">
       <ValidIf><Condition type="gold_at_least" value="1000" /></ValidIf>
       <Effects><Effect type="add_gold" value="-1000" /><Effect type="add_prestige" value="40" /><Effect type="end_contract" outcome="success" /></Effects>
     </Option>
-    <Option id="stores" text="{=loa_steward_feast_stores}Cart in 40 provisions from your company's stores so the cook has plenty." resultText="{=loa_steward_feast_stores_win}No spices, but more than enough of everything else. The rivals leave full, and {GIVER} notices whose wagons stood in the yard.">
+    <Option id="stores" text="{=loa_steward_feast_stores}Cart in 40 provisions from your company's stores so the cook has plenty." resultText="{=loa_steward_feast_stores_win}The cook has {GIVER}'s guests fed in abundance. The missing luxuries scarcely matter when you are able to send in so much from your wagons.">
       <ValidIf><Condition type="provisions_at_least" value="40" /></ValidIf>
       <Effects><Effect type="add_provisions" value="-40" /><Effect type="add_prestige" value="25" /><Effect type="end_contract" outcome="success" /></Effects>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -341,8 +341,8 @@
   <Event id="loa:steward_tithe_barn" trigger="followup" waitForSettlement="target" figures="player"
          art="LOA/LoaArt/event/steward_tithe_barn" fallbackArt="LOA/LoaArt/event/scene/village"
          title="{=loa_steward_tithe_barn_title}The Tithe Barn"
-         text="{=loa_steward_tithe_barn_text}The tithe barn at {TARGET} is half empty. The headman swears the harvest failed. The fields you rode past do not look like it.">
-    <Option id="fair" text="{=loa_steward_tithe_barn_fair}Walk the fields, count the stooks and set a fair tithe." resultText="{=loa_steward_tithe_barn_fair_win}The headman admits to a hidden store and agrees a fair share. The barn fills, and nobody starves." failText="{=loa_steward_tithe_barn_fair_fail}The headman is better at hiding grain than you are at finding it.">
+         text="{=loa_steward_tithe_barn_text}On your way into {TARGET}, you passed fields full of harvest stooks. Inside the half-empty tithe barn the headman begins explaining how badly the season went. The man helping him carry in sacks has stopped meeting your eye.">
+    <Option id="fair" text="{=loa_steward_tithe_barn_fair}Walk the fields, count the stooks and set a fair tithe." resultText="{=loa_steward_tithe_barn_fair_win}The headman eventually shows you a hidden store and agrees to a fair payment that leaves the village enough for itself." failText="{=loa_steward_tithe_barn_fair_fail}The extra grain stays hidden despite your account of the harvest.">
       <Check skill="Steward" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Steward" value="500" />
@@ -354,7 +354,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="search" text="{=loa_steward_tithe_barn_search}Search the barns and cellars for hidden grain." resultText="{=loa_steward_tithe_barn_search_win}You find the hidden grain and take the lord's share. The village sulks, but it pays." failText="{=loa_steward_tithe_barn_search_fail}You turn the village upside down and find nothing.">
+    <Option id="search" text="{=loa_steward_tithe_barn_search}Search the barns and cellars for hidden grain." resultText="{=loa_steward_tithe_barn_search_win}The unreported grain is found. The villagers hand over the lord's share without enthusiasm." failText="{=loa_steward_tithe_barn_search_fail}You search the village and its little cellars, but find nothing.">
       <Check skill="Scouting" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Scouting" value="450" />
@@ -366,7 +366,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -374,8 +374,8 @@
   <Event id="loa:steward_village_arrive" trigger="followup" waitForSettlement="target" figures="player"
          art="LOA/LoaArt/event/steward_village_arrive" fallbackArt="LOA/LoaArt/event/scene/village"
          title="{=loa_steward_village_arrive_title}Settling In at {TARGET}"
-         text="{=loa_steward_village_arrive_text}The headman of {TARGET} shows you the mill, the fields and the tally sticks. He watches you the way villagers watch every new master.">
-    <Option id="walk" text="{=loa_steward_village_arrive_walk}Walk every field and learn the village before giving an order." resultText="{=loa_steward_village_arrive_walk_win}By evening you know which fields are worked and which are idle. The headman nods slowly." failText="{=loa_steward_village_arrive_walk_fail}You spend the day lost between fields and come back no wiser.">
+         text="{=loa_steward_village_arrive_text}The headman of {TARGET} meets you by the mill with the village's tally sticks. The last person to have charge of this place evidently gave him quite a few reasons to be wary before getting to know the fields.">
+    <Option id="walk" text="{=loa_steward_village_arrive_walk}Walk every field and learn the village before giving an order." resultText="{=loa_steward_village_arrive_walk_win}You reach the end of the tour with a good idea of which fields are tended and which stand idle. The headman gives your questions some thought." failText="{=loa_steward_village_arrive_walk_fail}You spend the day losing your way between the fields and return no better informed.">
       <Check skill="Steward" difficulty="50" />
       <Effects>
         <Effect type="add_skill_xp" skill="Steward" value="400" />
@@ -386,7 +386,7 @@
         <Effect type="start_event" event="loa:steward_village_court" days="2" />
       </OnFailure>
     </Option>
-    <Option id="word" text="{=loa_steward_village_arrive_word}Call the village together and tell them how the week will run." resultText="{=loa_steward_village_arrive_word_win}The village listens. Nobody likes being told, but everybody knows where they stand." failText="{=loa_steward_village_arrive_word_fail}You speak too long and too grandly. The village goes back to work unconvinced.">
+    <Option id="word" text="{=loa_steward_village_arrive_word}Call the village together and tell them how the week will run." resultText="{=loa_steward_village_arrive_word_win}Nobody enjoys the lecture, although every household now understands what you expect for the week." failText="{=loa_steward_village_arrive_word_fail}Your speech carries on long after the village has heard what it needs. The people go about their work unconvinced.">
       <Check skill="Leadership" difficulty="60" />
       <Effects>
         <Effect type="add_skill_xp" skill="Leadership" value="350" />
@@ -396,7 +396,7 @@
         <Effect type="start_event" event="loa:steward_village_court" days="2" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -404,8 +404,8 @@
   <Event id="loa:steward_village_court" trigger="followup" waitForSettlement="target" figures="player"
          art="LOA/LoaArt/event/steward_village_court" fallbackArt="LOA/LoaArt/event/scene/village"
          title="{=loa_steward_village_court_title}The Mid-Week Court"
-         text="{=loa_steward_village_court_text}Three quarrels wait for you in the shade of the mill at {TARGET}: a boundary stone moved, a pig stolen, and a betrothal broken.">
-    <Option id="judge" text="{=loa_steward_village_court_judge}Hear each case and judge it fairly." resultText="{=loa_steward_village_court_judge_win}Your judgements are fair, and the village says so." failText="{=loa_steward_village_court_judge_fail}Your judgements please nobody, and the quarrels go on in the fields.">
+         text="{=loa_steward_village_court_text}At the mill in {TARGET}, a man is carrying a boundary stone rather than leaving it where it stood. Someone has brought an angry pig. Two more families want a broken betrothal settled. They have all been promised your judgment.">
+    <Option id="judge" text="{=loa_steward_village_court_judge}Hear each case and judge it fairly." resultText="{=loa_steward_village_court_judge_win}The cases are settled in turn. Several villagers thank you when it is over." failText="{=loa_steward_village_court_judge_fail}Each disputing household leaves convinced it was treated worse than the other.">
       <Check skill="Steward" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Steward" value="450" />
@@ -418,7 +418,7 @@
         <Effect type="start_event" event="loa:steward_village_reckoning" days="2" />
       </OnFailure>
     </Option>
-    <Option id="charm" text="{=loa_steward_village_court_charm}Talk them round until they settle among themselves." resultText="{=loa_steward_village_court_charm_win}By sunset the families have settled it among themselves, and drunk to it." failText="{=loa_steward_village_court_charm_fail}The families leave angrier than they came.">
+    <Option id="charm" text="{=loa_steward_village_court_charm}Talk them round until they settle among themselves." resultText="{=loa_steward_village_court_charm_win}The parties settle the cases themselves after much lively discussion, and share a drink by sunset." failText="{=loa_steward_village_court_charm_fail}They leave angrier than when they arrived.">
       <Check skill="Charm" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Charm" value="400" />
@@ -429,7 +429,7 @@
         <Effect type="start_event" event="loa:steward_village_reckoning" days="2" />
       </OnFailure>
     </Option>
-    <Option id="leave" text="{=loa_steward_village_court_leave}Leave the stewardship and hand back the keys." resultText="{=loa_steward_village_court_leave_win}You hand the keys to the headman. {GIVER} will hear of it.">
+    <Option id="leave" text="{=loa_steward_village_court_leave}Leave the stewardship and hand back the keys." resultText="{=loa_steward_village_court_leave_win}You return the keys to the headman. {GIVER} will hear that you have given up the stewardship.">
       <Effects><Effect type="end_contract" outcome="failure" /></Effects>
     </Option>
   </Event>
@@ -437,8 +437,8 @@
   <Event id="loa:steward_village_reckoning" trigger="followup" waitForSettlement="target" figures="player"
          art="LOA/LoaArt/event/steward_village_reckoning" fallbackArt="LOA/LoaArt/event/scene/village"
          title="{=loa_steward_village_reckoning_title}The Reckoning at {TARGET}"
-         text="{=loa_steward_village_reckoning_text}Your week at {TARGET} is done. The tally sticks are cut and the stores counted, and the headman waits to see what you will send to {GIVER}.">
-    <Option id="honest" text="{=loa_steward_village_reckoning_honest}Send an honest reckoning and leave the village its share." resultText="{=loa_steward_village_reckoning_honest_win}The reckoning is honest, and the village is better off than you found it." failText="{=loa_steward_village_reckoning_honest_fail}Your sums do not add up, and the reckoning looks like theft.">
+         text="{=loa_steward_village_reckoning_text}The week in {TARGET} ends with the stores in order and the tally sticks lined up. The headman knows how much work his people did. He is waiting to see what share of it you will claim for {GIVER}.">
+    <Option id="honest" text="{=loa_steward_village_reckoning_honest}Send an honest reckoning and leave the village its share." resultText="{=loa_steward_village_reckoning_honest_win}Your figures match the stores. The village has an honest share left over and is better off than it was when you arrived." failText="{=loa_steward_village_reckoning_honest_fail}The figures don't quite add up, which makes the village suspect you have been taking its money.">
       <Check skill="Steward" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Steward" value="600" />
@@ -451,7 +451,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="squeeze" text="{=loa_steward_village_reckoning_squeeze}Squeeze the village for a bigger share to impress {GIVER}." resultText="{=loa_steward_village_reckoning_squeeze_win}The reckoning is generous. {GIVER} is pleased. The village is not." failText="{=loa_steward_village_reckoning_squeeze_fail}The village hides what you tried to squeeze. The reckoning is short anyway.">
+    <Option id="squeeze" text="{=loa_steward_village_reckoning_squeeze}Squeeze the village for a bigger share to impress {GIVER}." resultText="{=loa_steward_village_reckoning_squeeze_win}{GIVER} receives a handsome reckoning. The headman is much less pleased with what the village has left." failText="{=loa_steward_village_reckoning_squeeze_fail}The villagers conceal whatever they can, and the reckoning is short despite the pressure.">
       <Check skill="Roguery" difficulty="60" />
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="400" />
@@ -469,9 +469,9 @@
   <Event id="loa:night_cutpurse_ring" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/night_cutpurse_ring" fallbackArt="LOA/LoaArt/event/town_night"
          title="{=loa_night_cutpurse_ring_title}The Cut-Purse Ring"
-         text="{=loa_night_cutpurse_ring_text}A boy with quick hands works the crowd at the {TOWN} market while two older ones watch for the watch. {GIVER} wants the whole crew, not just the boy.">
+         text="{=loa_night_cutpurse_ring_text}A boy brushes past one person in the {TOWN} market and his hands disappear into another man's coat. Two older boys are conspicuously uninterested in him. {GIVER} wants the people behind the whole operation.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="follow" text="{=loa_night_cutpurse_ring_follow}Let the boy run, and follow him home." resultText="{=loa_night_cutpurse_ring_follow_win}The boy leads you to a cellar full of purses. The crew learn whose market it is." failText="{=loa_night_cutpurse_ring_follow_fail}The boy loses you in the alleys before you have gone a street.">
+    <Option id="follow" text="{=loa_night_cutpurse_ring_follow}Let the boy run, and follow him home." resultText="{=loa_night_cutpurse_ring_follow_win}You follow the boy to a cellar already full of stolen purses. The crew discovers whose market it has been picking." failText="{=loa_night_cutpurse_ring_follow_fail}The boy disappears into side alleys before you reach the end of the street.">
       <Check skill="Scouting" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Scouting" value="450" />
@@ -483,7 +483,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="bait" text="{=loa_night_cutpurse_ring_bait}Walk the market with a fat purse and catch whoever takes it." resultText="{=loa_night_cutpurse_ring_bait_win}The second hand in your purse belongs to the crew's leader. The rest come quietly." failText="{=loa_night_cutpurse_ring_bait_fail}Your purse is gone, and you never felt it.">
+    <Option id="bait" text="{=loa_night_cutpurse_ring_bait}Walk the market with a fat purse and catch whoever takes it." resultText="{=loa_night_cutpurse_ring_bait_win}The second hand to enter your conspicuous purse belongs to the crew's leader. The others surrender when the trap is sprung." failText="{=loa_night_cutpurse_ring_bait_fail}You reach for your purse and find the string cut. The thief has already gone.">
       <Check skill="Roguery" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="450" />
@@ -494,7 +494,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -502,9 +502,9 @@
   <Event id="loa:night_forged_pass" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/night_forged_pass" fallbackArt="LOA/LoaArt/event/town_night"
          title="{=loa_night_forged_pass_title}The Forged Pass"
-         text="{=loa_night_forged_pass_text}A gate pass for {TOWN} needs the right seal, the right hand, and a sergeant who reads poorly. {GIVER} can get you the hand. The rest is up to you.">
+         text="{=loa_night_forged_pass_text}A blank for the {TOWN} gate lies on the bench. You know the guards expect the right wax and handwriting, and would prefer a sergeant who can't quite read. {GIVER} can find someone to copy the hand.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="forge" text="{=loa_night_forged_pass_forge}Copy the seal from wax, and have the pass written by lamplight." resultText="{=loa_night_forged_pass_forge_win}The pass fools the sergeant at the first gate, and the second." failText="{=loa_night_forged_pass_forge_fail}The wax tears. The pass is a poor thing, and {GIVER} knows it.">
+    <Option id="forge" text="{=loa_night_forged_pass_forge}Copy the seal from wax, and have the pass written by lamplight." resultText="{=loa_night_forged_pass_forge_win}Both gate sergeants recognise the seal and wave through the pass." failText="{=loa_night_forged_pass_forge_fail}The wax tears while you fit it to the paper. {GIVER} examines the poor seal with a frown.">
       <Check skill="Roguery" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="500" />
@@ -515,7 +515,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="bribe" text="{=loa_night_forged_pass_bribe}Find a clerk with debts and buy a real pass." resultText="{=loa_night_forged_pass_bribe_win}The clerk sells you a real pass and a list of the gate sergeants." failText="{=loa_night_forged_pass_bribe_fail}The clerk takes your coin and goes to the watch.">
+    <Option id="bribe" text="{=loa_night_forged_pass_bribe}Find a clerk with debts and buy a real pass." resultText="{=loa_night_forged_pass_bribe_win}The clerk puts an authentic pass and the sergeants' names in your hand in return for private payment." failText="{=loa_night_forged_pass_bribe_fail}Your former source accepts the silver and immediately goes looking for the watch.">
       <Check skill="Charm" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Charm" value="450" />
@@ -526,7 +526,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -534,9 +534,9 @@
   <Event id="loa:night_watch_rota" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/night_watch_rota" fallbackArt="LOA/LoaArt/event/town_night"
          title="{=loa_night_watch_rota_title}The Watch Rota"
-         text="{=loa_night_watch_rota_text}The night watch of {TOWN} walks the same streets every night, but never at the same hours. {GIVER} wants the pattern.">
+         text="{=loa_night_watch_rota_text}A lantern moves past the same window on the streets of {TOWN} each night, though never at precisely the same hour. {GIVER} needs to know when the watch leaves each lane unguarded.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="watch" text="{=loa_night_watch_rota_watch}Sit on a rooftop for three nights and write down every lantern." resultText="{=loa_night_watch_rota_watch_win}By the third night you could walk the town blind. {GIVER} has the rota." failText="{=loa_night_watch_rota_watch_fail}A watchman spots your lantern on the roof. You leave in a hurry.">
+    <Option id="watch" text="{=loa_night_watch_rota_watch}Sit on a rooftop for three nights and write down every lantern." resultText="{=loa_night_watch_rota_watch_win}Three nights later you can tell where the watch is going before you see a lantern. {GIVER} receives the finished rota." failText="{=loa_night_watch_rota_watch_fail}The watch catches sight of your light on the roof. You hurry away before they find out whose it is.">
       <Check skill="Scouting" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Scouting" value="500" />
@@ -547,7 +547,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="drink" text="{=loa_night_watch_rota_drink}Buy a watchman drinks until he talks." resultText="{=loa_night_watch_rota_drink_win}The watchman complains about the rota for an hour, hour by hour." failText="{=loa_night_watch_rota_drink_fail}The watchman drinks your wine and asks why you want to know.">
+    <Option id="drink" text="{=loa_night_watch_rota_drink}Buy a watchman drinks until he talks." resultText="{=loa_night_watch_rota_drink_win}The watchman complains about every hour of his duty over drinks, in exactly the order you need." failText="{=loa_night_watch_rota_drink_fail}The watchman happily accepts his wine, then asks what you're after instead of naming a single hour.">
       <Check skill="Charm" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Charm" value="450" />
@@ -557,7 +557,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -565,9 +565,9 @@
   <Event id="loa:night_smugglers_cellar" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/night_smugglers_cellar" fallbackArt="LOA/LoaArt/event/town_night"
          title="{=loa_night_smugglers_cellar_title}The Smugglers' Cellar"
-         text="{=loa_night_smugglers_cellar_text}Wine with no customs mark turns up in every tavern in {TOWN}. Somewhere under the walls is a door the guards do not know about.">
+         text="{=loa_night_smugglers_cellar_text}The customs clerk has sealed his last cask in {TOWN}, yet wine lacking any mark appears on the tavern boards every evening. Your patron wants the cellar behind the trade found. Somebody must be moving casks under the walls.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="find" text="{=loa_night_smugglers_cellar_find}Follow the casks back to the cellar." resultText="{=loa_night_smugglers_cellar_find_win}The trail ends at a cooper's cellar with a door into the moat. {GIVER} takes a share of every cask." failText="{=loa_night_smugglers_cellar_find_fail}The smugglers spot you and move their door elsewhere.">
+    <Option id="find" text="{=loa_night_smugglers_cellar_find}Follow the casks back to the cellar." resultText="{=loa_night_smugglers_cellar_find_win}The casks lead to a cooper's cellar with a way out to the moat. {GIVER} arranges a share of the continuing trade." failText="{=loa_night_smugglers_cellar_find_fail}Somebody spots your tail and the next delivery leads to a different door.">
       <Check skill="Scouting" difficulty="90" />
       <Effects>
         <Effect type="add_skill_xp" skill="Scouting" value="600" />
@@ -578,7 +578,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="report" text="{=loa_night_smugglers_cellar_report}Find the cellar and hand it to the town's customs men." resultText="{=loa_night_smugglers_cellar_report_win}The customs men seize the cellar and its casks. {GIVER} is paid in the town's thanks." failText="{=loa_night_smugglers_cellar_report_fail}The smugglers were paying the customs men too.">
+    <Option id="report" text="{=loa_night_smugglers_cellar_report}Find the cellar and hand it to the town's customs men." resultText="{=loa_night_smugglers_cellar_report_win}The customs men descend on the cellar and seize the casks. {GIVER} is thanked by the people who oversee the trade." failText="{=loa_night_smugglers_cellar_report_fail}The smugglers have been paying the customs people too. The door closes on your investigation.">
       <Check skill="Roguery" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="500" />
@@ -590,7 +590,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -598,9 +598,9 @@
   <Event id="loa:night_rooftop_letter" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/night_rooftop_letter" fallbackArt="LOA/LoaArt/event/town_night"
          title="{=loa_night_rooftop_letter_title}A Letter Over the Rooftops"
-         text="{=loa_night_rooftop_letter_text}The house in {TOWN} has a guard at the door and another at the gate. The window under the eaves is open, and three roofs away.">
+         text="{=loa_night_rooftop_letter_text}The recipient's house in {TOWN} has a guard at the front door and another at the gate. Three rooftops away, an eaves window is ajar. Behind you the maid is coming out for the laundry.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="roofs" text="{=loa_night_rooftop_letter_roofs}Go over the roofs and in at the window." resultText="{=loa_night_rooftop_letter_roofs_win}You leave the letter on the pillow and are three roofs away before anyone wakes." failText="{=loa_night_rooftop_letter_roofs_fail}A tile slips. The guard shouts, and you drop the letter running.">
+    <Option id="roofs" text="{=loa_night_rooftop_letter_roofs}Go over the roofs and in at the window." resultText="{=loa_night_rooftop_letter_roofs_win}The letter rests where the recipient will see it, and you are three roofs away before any guard looks up." failText="{=loa_night_rooftop_letter_roofs_fail}A tile slides loose. The guard shouts and you drop the letter as you run.">
       <Check skill="Athletics" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Athletics" value="500" />
@@ -611,7 +611,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="maid" text="{=loa_night_rooftop_letter_maid}Pay the maid to carry it in with the laundry." resultText="{=loa_night_rooftop_letter_maid_win}The letter goes in under the clean linen, and nobody looks twice." failText="{=loa_night_rooftop_letter_maid_fail}The maid takes the letter straight to her master's steward.">
+    <Option id="maid" text="{=loa_night_rooftop_letter_maid}Pay the maid to carry it in with the laundry." resultText="{=loa_night_rooftop_letter_maid_win}The folded letter reaches the room beneath a bundle of clean linen with nobody examining it." failText="{=loa_night_rooftop_letter_maid_fail}The maid gives the letter straight to her master's steward.">
       <Check skill="Roguery" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="450" />
@@ -621,7 +621,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You leave the matter with the person who posted the contract.">
+    <Option id="decline" text="{=loa_contract_town_decline}Decline the job." resultText="{=loa_contract_town_declined}You return the matter to your client.">
       <Effects><Effect type="end_contract" outcome="cancel" /></Effects>
     </Option>
   </Event>
@@ -630,9 +630,9 @@
   <Event id="loa:house_ledger_scene" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/house_ledger_scene" fallbackArt="LOA/LoaArt/event/town_night"
          title="{=loa_house_ledger_scene_title}Two Sets of Books"
-         text="{=loa_house_ledger_scene_text}The house is quiet but for a clerk bent over a writing desk. Two ledgers lie on it, and he keeps one hand flat on the thicker of them.">
+         text="{=loa_house_ledger_scene_text}The clerk looks up from the desk. His hand slides onto the thicker of the two ledgers before he asks your business. A few coins are scattered beside the inkpot. He is alone in the house as far as you can tell.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="lift" text="{=loa_house_ledger_scene_lift}Wait for him to doze, and lift the ledger." resultText="{=loa_house_ledger_scene_lift_win}The clerk never stirs. You are three streets away before he wakes to an empty desk." failText="{=loa_house_ledger_scene_lift_fail}He wakes with your hand on the book and shouts for the watch. You run with nothing.">
+    <Option id="lift" text="{=loa_house_ledger_scene_lift}Wait for him to doze, and lift the ledger." resultText="{=loa_house_ledger_scene_lift_win}The clerk is still asleep when you turn the corner three streets away with the ledger." failText="{=loa_house_ledger_scene_lift_fail}He wakes while your hand is on the book and shouts for the watch. You run without it.">
       <Check skill="Roguery" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="450" />
@@ -644,7 +644,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="talk" text="{=loa_house_ledger_scene_talk}Tell him his master is finished, and offer him a way out." resultText="{=loa_house_ledger_scene_talk_win}He has been afraid of this day for years. He hands you the book and asks only that {GIVER} forgets his name." failText="{=loa_house_ledger_scene_talk_fail}He is more afraid of his master than of you, and shows you the door.">
+    <Option id="talk" text="{=loa_house_ledger_scene_talk}Tell him his master is finished, and offer him a way out." resultText="{=loa_house_ledger_scene_talk_win}He finally lets go of the book. &quot;Just don't let {GIVER} hear my name.&quot;" failText="{=loa_house_ledger_scene_talk_fail}He knows what the master will do to him and is more frightened of that than he is of you.">
       <Check skill="Charm" difficulty="80" />
       <Effects>
         <Effect type="add_skill_xp" skill="Charm" value="450" />
@@ -655,7 +655,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="buy" text="{=loa_house_ledger_scene_buy}Put 400 denars on the desk beside the book." resultText="{=loa_house_ledger_scene_buy_win}The coins go into his sleeve and the ledger into your satchel without a word.">
+    <Option id="buy" text="{=loa_house_ledger_scene_buy}Put 400 denars on the desk beside the book." resultText="{=loa_house_ledger_scene_buy_win}The clerk slips the silver up a sleeve and pushes the real ledger across to you.">
       <ValidIf><Condition type="gold_at_least" value="400" /></ValidIf>
       <Effects><Effect type="add_gold" value="-400" /><Effect type="end_contract" outcome="success" /></Effects>
     </Option>
@@ -667,9 +667,9 @@
   <Event id="loa:house_debtor_scene" trigger="followup" waitForSettlement="town" actor="giver" figures="player"
          art="LOA/LoaArt/event/house_debtor_scene" fallbackArt="LOA/LoaArt/event/town_night"
          title="{=loa_house_debtor_scene_title}The Man Who Owes"
-         text="{=loa_house_debtor_scene_text}The debtor is home after all, sitting among half-packed chests. He looks at your sword before he looks at your face.">
+         text="{=loa_house_debtor_scene_text}The debtor is kneeling beside a chest with its straps undone. Half the house has been packed away. His eyes travel to your sword and back to the latch of the rear door. He knows perfectly well why you have come.">
     <Scope name="giver" pick="notable_here" optional="true" />
-    <Option id="press" text="{=loa_house_debtor_scene_press}Lean on him until he finds the money." resultText="{=loa_house_debtor_scene_press_win}A purse appears from under a floorboard. It is short, but {GIVER} will call it paid." failText="{=loa_house_debtor_scene_press_fail}He bolts through the back door and is gone over the rooftops.">
+    <Option id="press" text="{=loa_house_debtor_scene_press}Lean on him until he finds the money." resultText="{=loa_house_debtor_scene_press_win}The debtor pulls a purse from beneath the boards. It is short of the sum but {GIVER} agrees to accept it." failText="{=loa_house_debtor_scene_press_fail}He disappears through a rear door and over the roofs before your men can get hold of him.">
       <Check skill="Roguery" difficulty="60" />
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="400" />
@@ -680,7 +680,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="terms" text="{=loa_house_debtor_scene_terms}Work out what he can sell, and draw up terms he can keep." resultText="{=loa_house_debtor_scene_terms_win}By lamplight you price his chests and write a schedule of payments. {GIVER} gets more this way than by force." failText="{=loa_house_debtor_scene_terms_fail}There is nothing here worth the debt, and no terms he could keep.">
+    <Option id="terms" text="{=loa_house_debtor_scene_terms}Work out what he can sell, and draw up terms he can keep." resultText="{=loa_house_debtor_scene_terms_win}You work out the prices by lamplight and draw up a schedule he can meet. {GIVER} recovers more this way than force would have obtained." failText="{=loa_house_debtor_scene_terms_fail}The chests hold nothing worth the debt, and no proposed schedule is one he can keep.">
       <Check skill="Trade" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Trade" value="450" />
@@ -691,7 +691,7 @@
         <Effect type="end_contract" outcome="failure" />
       </OnFailure>
     </Option>
-    <Option id="cover" text="{=loa_house_debtor_scene_cover}Pay 500 denars of the debt yourself, and let him leave town." resultText="{=loa_house_debtor_scene_cover_win}{GIVER} is paid and never asks where it came from. The debtor's wagon is gone by morning.">
+    <Option id="cover" text="{=loa_house_debtor_scene_cover}Pay 500 denars of the debt yourself, and let him leave town." resultText="{=loa_house_debtor_scene_cover_win}{GIVER} receives the money without asking who paid it. The debtor's wagon has left by morning.">
       <ValidIf><Condition type="gold_at_least" value="500" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-500" />

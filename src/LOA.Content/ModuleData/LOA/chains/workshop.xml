@@ -5,41 +5,41 @@
 -->
 <Chains>
   <Chain id="loa:shuttered_workshop" journalTitle="{=loa_workshop_journal_title}The Shuttered Workshop" repeatable="true"
-         journalText="{=loa_workshop_journal_text}A failing workshop in {TOWN} could be yours for little, if you can set it right.">
+         journalText="{=loa_workshop_journal_text}A workshop in {TOWN} has shut its doors in the middle of a busy season. The owner might part with it cheaply, if someone can find what went wrong and get the place working again.">
     <Entry type="event_option" event="loa:workshop_rumour" option="look" />
 
-    <Stage id="books" days="30" text="{=loa_workshop_stage_books}Go through the books at the shuttered workshop in {TOWN}. Check back in at {TOWN} in a few days.">
-      <Objective type="event" event="loa:workshop_books" days="2" text="{=loa_workshop_objective_books}Go through the books at the shuttered workshop in {TOWN}." />
+    <Stage id="books" days="30" text="{=loa_workshop_stage_books}The owner has agreed to lay out the accounts. Return to the shuttered workshop in {TOWN} in a few days and find out what has been swallowing its money.">
+      <Objective type="event" event="loa:workshop_books" days="2" text="{=loa_workshop_objective_books}Examine the workshop's accounts in {TOWN}" />
       <Branch option="try" result="success" next="creditor" />
       <Branch option="try" result="failure" next="lost" />
       <Branch option="walk" next="lost" />
       <OnExpire next="lost" />
     </Stage>
 
-    <Stage id="creditor" days="30" text="{=loa_workshop_stage_creditor}Win over the creditor in {TOWN}. Check back in at {TOWN} in a few days.">
-      <Objective type="event" event="loa:workshop_creditor" days="2" text="{=loa_workshop_objective_creditor}Win over the creditor in {TOWN}." />
+    <Stage id="creditor" days="30" text="{=loa_workshop_stage_creditor}The debt still hangs over the business. Come back to {TOWN} in a few days to speak with its creditor and see whether the sale can be given time.">
+      <Objective type="event" event="loa:workshop_creditor" days="2" text="{=loa_workshop_objective_creditor}Negotiate with the creditor in {TOWN}" />
       <Branch option="try" result="success" next="hands" />
       <Branch option="try" result="failure" next="lost" />
       <Branch option="walk" next="lost" />
       <OnExpire next="lost" />
     </Stage>
 
-    <Stage id="hands" days="30" text="{=loa_workshop_stage_hands}Persuade the workers in {TOWN} to stay. Check back in at {TOWN} in a few days.">
-      <Objective type="event" event="loa:workshop_hands" days="2" text="{=loa_workshop_objective_hands}Persuade the workers in {TOWN} to stay." />
+    <Stage id="hands" days="30" text="{=loa_workshop_stage_hands}The workshop is worth little without its skilled workers. Return to {TOWN} in a few days and give the people owed wages a reason to remain at their benches.">
+      <Objective type="event" event="loa:workshop_hands" days="2" text="{=loa_workshop_objective_hands}Persuade the workers in {TOWN} to stay" />
       <Branch option="try" result="success" next="deed" />
       <Branch option="try" result="failure" next="lost" />
       <Branch option="walk" next="lost" />
       <OnExpire next="lost" />
     </Stage>
 
-    <Stage id="deed" days="30" text="{=loa_workshop_stage_deed}Return to {TOWN} and settle the price. Check back in at {TOWN} in a few days.">
-      <Objective type="event" event="loa:workshop_deed" days="1" text="{=loa_workshop_objective_deed}Settle the price in {TOWN}." />
+    <Stage id="deed" days="30" text="{=loa_workshop_stage_deed}With the accounts, debts and workers dealt with, only the ownership and price remain. Return to {TOWN} in a few days to settle the sale and receive the keys.">
+      <Objective type="event" event="loa:workshop_deed" days="1" text="{=loa_workshop_objective_deed}Complete the workshop purchase in {TOWN}" />
       <Branch option="sign" next="owned" />
       <Branch option="walk" next="lost" />
       <OnExpire next="lost" />
     </Stage>
 
-    <Stage id="owned" text="{=loa_workshop_owned}You bought the workshop in {TOWN} for a quarter of what it was worth." />
-    <Stage id="lost" text="{=loa_workshop_lost}The workshop in {TOWN} passed out of your reach." />
+    <Stage id="owned" text="{=loa_workshop_owned}There is smoke above the workshop again, and the people inside are back at their tools. The keys to your business in {TOWN} cost you a quarter of its sound value." />
+    <Stage id="lost" text="{=loa_workshop_lost}The workshop in {TOWN} has passed out of your reach. Someone else may eventually open its shutters, but there will be no place for your company in the business." />
   </Chain>
 </Chains>

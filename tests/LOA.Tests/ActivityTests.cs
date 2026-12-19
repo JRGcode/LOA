@@ -873,6 +873,28 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void PlanningAnActivityListsItsFeeAsAGoldCost()
+        {
+            var context = Context();
+            foreach (var (id, fee) in new[] { (Hunt, _service.Find(Hunt)!.Cost), (University, 25000), (Expedition, 1000) })
+            {
+                var lines = ScriptDescriber.Effects(new[] { _kit.Effect("<Effect type=\"start_activity\" value=\"" + id + "\"/>")! }, context);
+                Assert.Equal("{=loa_fx_start_activity}Choose where to hold it on the map", lines[0].Template);
+                Assert.False(lines[0].IsCost);
+                if (fee > 0)
+                {
+                    var cost = Assert.Single(lines, line => line.IsCost);
+                    Assert.Equal(ScriptResource.Gold, cost.Resource);
+                    Assert.Equal(-fee, cost.ResourceDelta);
+                }
+                else
+                {
+                    Assert.Single(lines);
+                }
+            }
+        }
+
+        [Fact]
         public void UniversityEndingsTeachTheCourseSkillsAndGiveFocus()
         {
             var context = Context();

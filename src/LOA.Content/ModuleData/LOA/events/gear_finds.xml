@@ -3,54 +3,54 @@
 <Events>
   <Event figures="player" id="loa:gear_find_broken_wagon" trigger="daily" weight="4" cooldownDays="60" category="loa:opportunity"
          art="LOA/LoaArt/event/gear_find_broken_wagon" fallbackArt="LOA/LoaArt/event/scene/road"
-         title="{=loa_gear_find_broken_wagon_title}The Overturned Wagon" text="{=loa_gear_find_broken_wagon_text}A wagon lies on its side in the ditch, its driver long gone. The crates are still roped down.">
+         title="{=loa_gear_find_broken_wagon_title}The Overturned Wagon" text="{=loa_gear_find_broken_wagon_text}A wagon has rolled into the ditch and lost its driver. The ropes around the crates are still holding everything neatly in place. Nobody answers you when you call along the road.">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Not><Condition type="at_sea" /></Not>
     </ShowIf>
-    <Option id="take" text="{=loa_gear_find_broken_wagon_take}Cut the ropes and take the best of it." resultText="{=loa_gear_find_broken_wagon_take_win}Under the straw is better steel than you carry." failText="{=loa_gear_find_broken_wagon_take_fail}The crates hold nails and sour wine.">
+    <Option id="take" text="{=loa_gear_find_broken_wagon_take}Cut the ropes and take the best of what you find." resultText="{=loa_gear_find_broken_wagon_take_win}You pull straw away from the top crate and uncover a piece of much finer steel than you carry." failText="{=loa_gear_find_broken_wagon_take_fail}Under the straw are nails and wine that has long since turned sour.">
       <Check skill="Scouting" difficulty="50" />
       <Effects><Effect type="give_gear" gear="weapon" tier="3" /></Effects>
     </Option>
-    <Option id="return" text="{=loa_gear_find_broken_wagon_return}Find the owner and hand it over." resultText="{=loa_gear_find_broken_wagon_return_win}The owner is grateful, and tells everyone who will listen." />
+    <Option id="return" text="{=loa_gear_find_broken_wagon_return}Find the driver and return the load." resultText="{=loa_gear_find_broken_wagon_return_win}The driver is extremely pleased to find his whole load again, and tells the next people he meets who returned it." />
   </Event>
   <Event figures="player" id="loa:gear_find_old_armourer" trigger="daily" weight="4" cooldownDays="60" category="loa:opportunity"
          art="LOA/LoaArt/event/gear_find_old_armourer" fallbackArt="LOA/LoaArt/event/scene/road"
-         title="{=loa_gear_find_old_armourer_title}The Old Armourer" text="{=loa_gear_find_old_armourer_text}An armourer is closing up a roadside forge for the last time. One piece still hangs on the wall.">
+         title="{=loa_gear_find_old_armourer_title}Put Your Back Into It" text="{=loa_gear_find_old_armourer_text}&quot;Thirty-seven years making armour for people who complain about the weight,&quot; says the armourer.&#10;&#10;His forge is packed up for the last time and the cart is still half empty.&#10;&#10;He notices you looking at his last piece of armour. &quot;Fancy that? Help me load this lot, then.&quot;">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Not><Condition type="at_sea" /></Not>
     </ShowIf>
-    <Option id="help" text="{=loa_gear_find_old_armourer_help}Help load the cart in exchange for it." resultText="{=loa_gear_find_old_armourer_help_win}The cart is loaded by noon and the piece is yours." failText="{=loa_gear_find_old_armourer_help_fail}You drop the anvil. The armourer keeps the piece.">
+    <Option id="help" text="{=loa_gear_find_old_armourer_help}Roll up your sleeves and make a start with the anvil." resultText="{=loa_gear_find_old_armourer_help_win}The cart is loaded by noon. He talks about his apprentices the entire time and hands the armour over with pride." failText="{=loa_gear_find_old_armourer_help_fail}The anvil lands with a tremendous thud. &quot;Thirty-seven years,&quot; he mutters. &quot;Never dropped the thing once.&quot; He keeps the armour.">
       <Check skill="Athletics" difficulty="60" />
       <Effects><Effect type="give_gear" gear="armour" tier="3" /></Effects>
     </Option>
-    <Option id="leave" text="{=loa_gear_find_old_armourer_leave}Wish the armourer well." resultText="{=loa_gear_find_old_armourer_leave_win}The armourer raises a hand without looking up." />
+    <Option id="leave" text="{=loa_gear_find_old_armourer_leave}Wish him a good retirement." resultText="{=loa_gear_find_old_armourer_leave_win}He raises a hand as he turns back to the cart. &quot;I've got a chicken house to build. Some retirement.&quot;" />
   </Event>
   <Event figures="player" id="loa:gear_find_unclaimed_horse" trigger="daily" weight="4" cooldownDays="60" category="loa:opportunity"
          art="LOA/LoaArt/event/gear_find_unclaimed_horse" fallbackArt="LOA/LoaArt/event/scene/road"
-         title="{=loa_gear_find_unclaimed_horse_title}The Riderless Horse" text="{=loa_gear_find_unclaimed_horse_text}A saddled horse grazes by the road. Nobody answers your calls.">
+         title="{=loa_gear_find_unclaimed_horse_title}Anybody's Horse?" text="{=loa_gear_find_unclaimed_horse_text}There is a saddled horse eating the roadside grass, complete with reins dragging behind it. You call once. Its ears swivel toward you and the horse goes back to its breakfast.">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Not><Condition type="at_sea" /></Not>
     </ShowIf>
-    <Option id="catch" text="{=loa_gear_find_unclaimed_horse_catch}Catch it before it bolts." resultText="{=loa_gear_find_unclaimed_horse_catch_win}It settles under your hand." failText="{=loa_gear_find_unclaimed_horse_catch_fail}It is over the hill before you are within reach.">
+    <Option id="catch" text="{=loa_gear_find_unclaimed_horse_catch}Approach it before it bolts." resultText="{=loa_gear_find_unclaimed_horse_catch_win}After a patient approach the animal lets you take the loose reins." failText="{=loa_gear_find_unclaimed_horse_catch_fail}It takes one look at you and is on the far hill before you've reached the place it was grazing.">
       <Check skill="Riding" difficulty="60" />
       <Effects><Effect type="give_gear" gear="horse" tier="3" /></Effects>
     </Option>
-    <Option id="leave" text="{=loa_gear_find_unclaimed_horse_leave}Leave it for whoever lost it." resultText="{=loa_gear_find_unclaimed_horse_leave_win}You ride on. It watches you go." />
+    <Option id="leave" text="{=loa_gear_find_unclaimed_horse_leave}Let it be found by its own rider." resultText="{=loa_gear_find_unclaimed_horse_leave_win}You let the reins trail where they are. The horse watches you pass without alarm." />
   </Event>
   <Event figures="player" id="loa:gear_find_shield_wager" trigger="daily" weight="4" cooldownDays="60" category="loa:opportunity"
          art="LOA/LoaArt/event/gear_find_shield_wager" fallbackArt="LOA/LoaArt/event/scene/road"
-         title="{=loa_gear_find_shield_wager_title}The Shield Wager" text="{=loa_gear_find_shield_wager_text}A mercenary sets a shield down in the road and offers it to anyone who can throw them.">
+         title="{=loa_gear_find_shield_wager_title}The Shield Wager" text="{=loa_gear_find_shield_wager_text}A mercenary puts a shield down in the road. &quot;Take it off me in a bout and it's yours.&quot; They slap their own thigh and ask which of you is feeling strong today.">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Not><Condition type="at_sea" /></Not>
     </ShowIf>
-    <Option id="wrestle" text="{=loa_gear_find_shield_wager_wrestle}Take the wager." resultText="{=loa_gear_find_shield_wager_wrestle_win}The mercenary lands hard, laughs, and slides the shield over." failText="{=loa_gear_find_shield_wager_wrestle_fail}You land hard. Your company finds it very funny.">
+    <Option id="wrestle" text="{=loa_gear_find_shield_wager_wrestle}Accept the throw for the shield." resultText="{=loa_gear_find_shield_wager_wrestle_win}The challenger lands hard, gets up grinning and slides the shield toward you." failText="{=loa_gear_find_shield_wager_wrestle_fail}You land flat on your back. The company's laughter is probably worth rather more to the mercenary than the shield.">
       <Check skill="Athletics" difficulty="80" />
       <Effects><Effect type="give_gear" gear="shield" tier="3" /></Effects>
     </Option>
-    <Option id="pass" text="{=loa_gear_find_shield_wager_pass}Walk around them." resultText="{=loa_gear_find_shield_wager_pass_win}The mercenary waits for someone bolder." />
+    <Option id="pass" text="{=loa_gear_find_shield_wager_pass}Walk around the challenger." resultText="{=loa_gear_find_shield_wager_pass_win}The challenger picks up their wager and waits for another taker." />
   </Event>
 </Events>

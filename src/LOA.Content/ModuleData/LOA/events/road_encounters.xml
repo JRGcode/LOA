@@ -3,15 +3,15 @@
   <Event id="loa:wanderer_duel" trigger="settlement_entered" category="loa:opportunity" weight="10" cooldownDays="35"
          actor="challenger" figures="player" art="LOA/LoaArt/event/wanderer_duel" fallbackArt="LOA/LoaArt/event/scene/tavern"
          title="{=loa_wanderer_duel_title}Terms at the Tavern"
-         text="{=loa_wanderer_duel_text}{CHALLENGER} has been looking for a company to ride with. Name the usual fee, they say, or face them in a friendly contest fought on their terms. Win, and they will take your oath in place of your coin.">
+         text="{=loa_wanderer_duel_text}{CHALLENGER} has been showing off a practice weapon at the tavern. They have watched your company come in and are happy to offer you a bargain. Pay their usual hiring fee, or prove yourself in a contest on their terms and obtain their oath for nothing.">
     <ShowIf>
       <Condition type="in_settlement" kind="town" />
       <Condition type="can_recruit_wanderer" scope="challenger" />
     </ShowIf>
     <Scope name="challenger" pick="wanderer_here" />
-    <Option id="duel" text="{=loa_wanderer_duel_accept}Agree to the contest."
-            resultText="{=loa_wanderer_duel_win}The onlookers call it in your favour. {CHALLENGER} keeps their word, puts away their practice weapon and asks where you muster."
-            failText="{=loa_wanderer_duel_loss}{CHALLENGER} wins cleanly. They offer you a hand up. It is the only offer they make.">
+    <Option id="duel" text="{=loa_wanderer_duel_accept}Accept their challenge."
+            resultText="{=loa_wanderer_duel_win}The people watching call the contest in your favour. {CHALLENGER} puts the practice weapon away and asks when your company musters."
+            failText="{=loa_wanderer_duel_loss}{CHALLENGER} wins and helps you up. You do not receive a second offer.">
       <ValidIf><Condition type="can_recruit_wanderer" scope="challenger" /></ValidIf>
       <Check skill="OneHanded TwoHanded Polearm Bow Crossbow Throwing" opponent="challenger" difficulty="55" />
       <Effects>
@@ -21,8 +21,8 @@
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="4" source="{=loa_wanderer_duel_loss_source}Lost the tavern contest" /></OnFailure>
     </Option>
-    <Option id="master_sword" text="{=loa_wanderer_duel_master_sword}Offer a bout with practice swords."
-            resultText="{=loa_wanderer_duel_master_sword_ok}{CHALLENGER} lowers their sword and accepts a place in your company.">
+    <Option id="master_sword" text="{=loa_wanderer_duel_master_sword}Offer a contest with practice swords."
+            resultText="{=loa_wanderer_duel_master_sword_ok}{CHALLENGER} lowers the practice sword and gives the promised oath to your company.">
       <ShowIf><Condition type="leveled_trait_at_least" trait="loa:blademaster" value="3" /></ShowIf>
       <ValidIf><Condition type="can_recruit_wanderer" scope="challenger" /></ValidIf>
       <Effects>
@@ -30,13 +30,13 @@
         <Effect type="add_prestige" value="8" />
       </Effects>
     </Option>
-    <Option id="pay" text="{=loa_wanderer_duel_pay}Pay the usual hiring fee."
-            resultText="{=loa_wanderer_duel_pay_result}{CHALLENGER} counts the denars into a purse and brings their kit to your company.">
+    <Option id="pay" text="{=loa_wanderer_duel_pay}Pay the usual fee."
+            resultText="{=loa_wanderer_duel_pay_result}{CHALLENGER} counts the hiring fee and carries their kit into your camp.">
       <ValidIf><Condition type="can_recruit_wanderer" scope="challenger" value="paid" /></ValidIf>
       <Effects><Effect type="recruit_wanderer" scope="challenger" value="paid" /></Effects>
     </Option>
-    <Option id="refuse" text="{=loa_wanderer_duel_refuse}Refuse both offers."
-            resultText="{=loa_wanderer_duel_refuse_result}Someone at the back asks what a captain is afraid to lose. By supper your company has heard about it.">
+    <Option id="refuse" text="{=loa_wanderer_duel_refuse}Refuse and leave them at the tavern."
+            resultText="{=loa_wanderer_duel_refuse_result}Someone asks what a captain with so many men is afraid of. Your company hears the question repeated at supper.">
       <Effects>
         <Effect type="add_prestige" value="-12" />
         <Effect type="add_modifier" stat="party_morale" value="-5" days="4" source="{=loa_wanderer_duel_refuse_source}Passed on the challenge" />
@@ -47,57 +47,57 @@
   <Event id="loa:mystery_wares" trigger="daily" category="loa:travel" weight="11" cooldownDays="36"
          figures="player" art="LOA/LoaArt/event/mystery_wares" fallbackArt="LOA/LoaArt/event/scene/road"
          title="{=loa_mystery_wares_title}Wax on Every Box"
-         text="{=loa_mystery_wares_text}A hawker overtakes your party at a watering place. Three boxes hang from the mule, all sealed with identical wax. For the same price you may have any one, but the hawker will not break a seal until the money changes hands.">
+         text="{=loa_mystery_wares_text}The hawker spreads three boxes across a mule's saddlebags, all wearing exactly the same wax seal. You may choose one for the same price as any of the others. When you reach for a lid, the hawker catches it. &quot;After you pay, captain.&quot;">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="terrain_is" value="plain forest ruralarea mountain desert" />
       <Condition type="artifacts_available" />
     </ShowIf>
-    <Option id="appraise" text="{=loa_mystery_wares_appraise}Judge by the weight and the packing before buying."
-            resultText="{=loa_mystery_wares_appraise_ok}The smallest box is heavy in the palm. Inside is finely worked silver, wrapped in the remnants of an old cloth."
-            failText="{=loa_mystery_wares_appraise_fail}The weight turns out to be the packing. There is a little charm at the centre, though its workmanship is ordinary.">
+    <Option id="appraise" text="{=loa_mystery_wares_appraise}Judge the weight and packing of the boxes."
+            resultText="{=loa_mystery_wares_appraise_ok}The heavy little box contains silver worked with a good deal of care, wrapped in the remains of cloth."
+            failText="{=loa_mystery_wares_appraise_fail}The weight turns out to be the packing around a rather ordinary charm.">
       <ValidIf><Condition type="gold_at_least" value="1250" /></ValidIf>
       <Check skill="Trade" difficulty="75" />
       <Effects><Effect type="add_gold" value="-1250" /><Effect type="give_artifact" artifact="loa:charm_masterwork" /></Effects>
       <OnFailure><Effect type="add_gold" value="-1250" /><Effect type="give_artifact" artifact="loa:charm_common" /></OnFailure>
     </Option>
     <Option id="bluff" text="{=loa_mystery_wares_bluff}Mention the old customs mark and watch which box the hawker protects."
-            resultText="{=loa_mystery_wares_bluff_ok}The hawker reaches for the far saddlebag without thinking. That box holds a blade wrapped in a soldier's cloak."
-            failText="{=loa_mystery_wares_bluff_fail}The hawker smiles, says they have never left the district, and sells you a plain charm.">
+            resultText="{=loa_mystery_wares_bluff_ok}As soon as you mention the mark, the hawker checks the far saddlebag. Your choice contains a blade wrapped in an old military cloak."
+            failText="{=loa_mystery_wares_bluff_fail}The hawker denies ever having left the district. When you open your box, it contains a plain little charm.">
       <ValidIf><Condition type="gold_at_least" value="1250" /></ValidIf>
       <Check skill="Roguery" difficulty="95" />
       <Effects><Effect type="add_gold" value="-1250" /><Effect type="give_artifact" artifact="loa:blade_masterwork" /></Effects>
       <OnFailure><Effect type="add_gold" value="-1250" /><Effect type="give_artifact" artifact="loa:charm_common" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_mystery_wares_pass}Keep your money and let the mule pass." />
+    <Option id="pass" text="{=loa_mystery_wares_pass}Keep your money and let the hawker pass." />
   </Event>
 
   <Event id="loa:mountain_missing_companion" trigger="daily" category="loa:travel" weight="12" cooldownDays="42"
          figures="player" art="LOA/LoaArt/event/mountain_missing_companion" fallbackArt="LOA/LoaArt/event/scene/mountain_pass"
          title="{=loa_mountain_missing_companion_title}Search for {MISSING}"
-         text="{=loa_mountain_missing_companion_text}At the next halt there is a gap where {MISSING}'s horse should be. Someone saw loose stone come down across the track. Now the cloud has closed over the pass.">
+         text="{=loa_mountain_missing_companion_text}At the halt someone asks when {MISSING} last rode past the baggage. There was a fall of loose stone in the pass, and a rider heard a horse whinny from the scree. Now the cloud has closed in and you cannot see very far up the track.">
     <ShowIf>
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="terrain_is" value="mountain" />
     </ShowIf>
     <Scope name="missing" pick="party_companion" />
-    <Option id="tracks" text="{=loa_mountain_missing_companion_tracks}Follow the broken shale before the mist lifts."
-            resultText="{=loa_mountain_missing_companion_tracks_ok}Above the fallen shale, {MISSING} is sheltering with their horse. You lead both down along the old path."
-            failText="{=loa_mountain_missing_companion_tracks_fail}The trail ends at a drop. When you circle back, you find {MISSING} limping below it.">
+    <Option id="tracks" text="{=loa_mountain_missing_companion_tracks}Follow the new shale before you lose the trail."
+            resultText="{=loa_mountain_missing_companion_tracks_ok}You spot {MISSING} beneath the shale with their horse. There is an old path down by which you lead both to camp."
+            failText="{=loa_mountain_missing_companion_tracks_fail}The trail leads to a drop. Going around it takes time, by which point {MISSING} has come limping back below you.">
       <Check skill="Scouting" difficulty="80" />
       <Effects><Effect type="add_leveled_trait_xp" trait="loa:roadwise" value="4" /></Effects>
       <OnFailure><Effect type="wound_companion" scope="missing" /></OnFailure>
     </Option>
-    <Option id="lines" text="{=loa_mountain_missing_companion_lines}Lead a roped party across the scree."
-            resultText="{=loa_mountain_missing_companion_lines_ok}From below a ledge you hear a shout. The line holds long enough to pull {MISSING} up."
-            failText="{=loa_mountain_missing_companion_lines_fail}Two of the searchers tumble when a boulder shifts. The others bring them back, with {MISSING} helping carry the last man.">
+    <Option id="lines" text="{=loa_mountain_missing_companion_lines}Lead a roped search party onto the slope."
+            resultText="{=loa_mountain_missing_companion_lines_ok}A shout comes from beneath a ledge. You can lower the rope and draw {MISSING} up."
+            failText="{=loa_mountain_missing_companion_lines_fail}A boulder shifts and puts two searchers on the rocks. The others bring everyone back, with {MISSING} helping the last injured man.">
       <ValidIf><Condition type="men_at_least" value="6" /></ValidIf>
       <Check skill="Athletics" difficulty="85" />
       <Effects><Effect type="add_prestige" value="8" /></Effects>
       <OnFailure><Effect type="wound_troops" share="0.10" /></OnFailure>
     </Option>
-    <Option id="fires" text="{=loa_mountain_missing_companion_fires}Light fires and wait for an answer."
-            resultText="{=loa_mountain_missing_companion_fires_ok}{MISSING} follows the firelight after dark, battered and unable to put weight on one leg.">
+    <Option id="fires" text="{=loa_mountain_missing_companion_fires}Light fires for the missing companion and wait."
+            resultText="{=loa_mountain_missing_companion_fires_ok}{MISSING} sees the light after dark and limps into camp with an injured leg.">
       <Effects><Effect type="wound_companion" scope="missing" /></Effects>
     </Option>
   </Event>

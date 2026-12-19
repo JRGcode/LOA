@@ -13,7 +13,7 @@
   <Decision id="loa:sword_sisters_charter" major="true" art="LOA/LoaArt/decision/sword_sisters_charter" icon="LOA/LoaArt/decision/shared/sisters" once="true" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_sisters_charter_title}Grant the Sword Sisters a charter"
-            text="{=loa_sisters_charter_text}The Sword Sisters will send recruits to your camp if you stand surety for their pay and put your name on their charter. Their captains took notice when a woman raised this company. Now they want to see whether it will stand behind them.">
+            text="{=loa_sisters_charter_text}The captains of the Sword Sisters heard who raised your company and have come with a proposal. Put your mark on their charter and stand surety for their pay. In return, the first bands of Sisters and their veterans will be available to recruit.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -35,7 +35,7 @@
   <Decision id="loa:sword_sisters_veterans" major="true" art="LOA/LoaArt/decision/sword_sisters_veterans" icon="LOA/LoaArt/decision/shared/sisters" once="true" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_sisters_veterans_title}Retain the Sword Sisters' finest"
-            text="{=loa_sisters_veterans_text}The Sisters' senior captains have served under your charter long enough to trust it. Guarantee horses for their riders and armour for their foot, and they'll let their best companies sign on.">
+            text="{=loa_sisters_veterans_text}The Sisters have served under your charter long enough for their senior captains to trust your word. Guarantee sound horses for the mounted companies and proper armour for those who fight on foot, and their finest bands will be available to recruit.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -58,7 +58,7 @@
   <Decision id="loa:hold_camp_feast" art="LOA/LoaArt/decision/hold_camp_feast" icon="LOA/LoaArt/decision/shared/feast" cooldownDays="60"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_hold_camp_feast_title}Hold a camp feast"
-            text="{=loa_hold_camp_feast_text}Roast an ox, broach the casks and let the company eat until they can't stand. A captain who feeds their men well is a captain they follow.">
+            text="{=loa_hold_camp_feast_text}Tell the cook to roast an ox and bring up the casks. For one evening the men can fill their plates and put the road, the weather and the next fight out of their minds. Their captain is standing them supper.">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>
     <ValidIf>
       <Condition type="gold_at_least" value="800" />
@@ -75,7 +75,7 @@
   <Decision id="loa:pay_bonus" art="LOA/LoaArt/decision/pay_bonus" icon="LOA/LoaArt/decision/shared/coin" cooldownDays="30"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_pay_bonus_title}Pay the men a bonus"
-            text="{=loa_pay_bonus_text}A purse of silver for every man in the company, for no reason but that they have earned it.">
+            text="{=loa_pay_bonus_text}Have the quartermaster put a little extra silver into the company pay. The men have earned it, and there is something agreeable about receiving good news when the only thing you expected was your ordinary wage.">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>
     <ValidIf><Condition type="gold_at_least" value="500" /></ValidIf>
     <Effects>
@@ -87,7 +87,7 @@
   <Decision id="loa:drill_company" art="LOA/LoaArt/decision/drill_company" icon="LOA/LoaArt/decision/shared/drill" cooldownDays="30"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_drill_company_title}Drill the company hard"
-            text="{=loa_drill_company_text}Dawn to dusk at the practice posts, with full kit and short rations. They'll hate you for a week and thank you in their next battle.">
+            text="{=loa_drill_company_text}The sergeants are to keep the practice posts busy from dawn to dusk. Full kit, hard exercises and fewer rations will make this an unpopular week. The company should come away better prepared to survive its next battle.">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>
     <ValidIf>
       <Condition type="men_at_least" value="10" />
@@ -103,7 +103,7 @@
   <Decision id="loa:seek_old_debts" art="LOA/LoaArt/decision/seek_old_debts" icon="LOA/LoaArt/decision/shared/coin" cooldownDays="30" setting="calradia"
             category="{=loa_decision_cat_story}Stories"
             title="{=loa_seek_old_debts_title}Put word out for old debts"
-            text="{=loa_seek_old_debts_text}Every tavern has someone who knows a lord's secret. Pay the right informants, and one of those secrets may be worth a fortune.">
+            text="{=loa_seek_old_debts_text}Place a little silver in the right hands and let the camp's informants listen to conversations that were meant to stay private. A lord's hidden debts or loyalties may prove worth hearing about.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Not><Condition type="chain_active" chain="loa:oathbreaker" /></Not>
@@ -122,7 +122,7 @@
   <Decision id="loa:found_realm" major="true" art="LOA/LoaArt/decision/found_realm" icon="LOA/LoaArt/decision/shared/crown" cooldownDays="30"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_found_realm_title}Found a realm"
-            text="{=loa_found_realm_text}You hold walls of your own now, and men who would follow your banner anywhere. Raise it over your lands, call yourself a ruler, and let the kingdoms around you decide what to make of you. A landed lord recruits from towns and villages again, but the free company's ways are over.">
+            text="{=loa_found_realm_text}You have walls, lands and people who will follow your banner. Proclaim a realm of your own and take a ruler's place among the kingdoms. The clan becomes landed and returns to recruiting through towns and villages. Your days leading an independent adventurer company come to an end.">
     <ShowIf>
       <Condition type="landing_enabled" />
       <Condition type="is_adventurer" />
@@ -144,7 +144,7 @@
   <Decision id="loa:abandon_realm" major="true" art="LOA/LoaArt/decision/abandon_realm" cooldownDays="365"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_abandon_realm_title}Abandon your realm"
-            text="{=loa_abandon_realm_text}Halls, petitions, taxes and quarrelling vassals. Give it all away and take to the road again with the men who still ride with you. Your towns and castles go to the realm's lords, or to the ruler of their own people.">
+            text="{=loa_abandon_realm_text}There comes a morning when another petition or tax roll is the last thing you wish to see. Give your realm away and return to the road with the people who will still ride beside you. Your towns and castles pass to your realm's lords, or to the ruler of their own people.">
     <ShowIf>
       <Condition type="landing_enabled" />
       <Not><Condition type="is_adventurer" /></Not>
@@ -158,7 +158,7 @@
   <Decision id="loa:name_heir" major="true" art="LOA/LoaArt/decision/name_heir" icon="LOA/LoaArt/decision/shared/crown" cooldownDays="7"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_name_heir_title}Name your heir"
-            text="{=loa_name_heir_text}A sellsword's luck runs out one day. Before it does, say before the whole camp who takes up the banner, the men and the debts. A companion you name swears an oath to your family and stands as kin.">
+            text="{=loa_name_heir_text}Settle the question of who will carry the banner, answer for the debts and keep your company together if you fall. Name your successor before the assembled camp. If you choose a companion, they swear themselves to your family and take their place as kin.">
     <ShowIf><Condition type="heirs_enabled" /></ShowIf>
     <ValidIf><Condition type="has_heir_candidates" /></ValidIf>
     <Effects>
@@ -170,7 +170,7 @@
   <Decision id="loa:sponsor_company" major="true" art="LOA/LoaArt/decision/sponsor_company" icon="LOA/LoaArt/decision/shared/crown" cooldownDays="30"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_sponsor_company_title}Sponsor a company"
-            text="{=loa_sponsor_company_text}One of your own has learned the trade at your side. Stake them a purse and a few bands, lend them your name, and let them carve out a company of their own. What they win on the road, your house wins too.">
+            text="{=loa_sponsor_company_text}One of your people has learned how to command from years at your side. Give them the means to set out under a banner of their own: a stake of silver, a few bands and the use of your good name. Their successes will also bring honor to your house.">
     <ShowIf><Condition type="npc_adventurers_enabled" /></ShowIf>
     <ValidIf><Condition type="can_sponsor_company" /></ValidIf>
     <Effects>
@@ -183,7 +183,7 @@
             cultureSection="{=loa_decision_section_empire}Empire"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_legion_drill_title}Drill in the legion's manner"
-            text="{=loa_legion_drill_text}An old centurion's manual, bought from a pawnbroker in Lycaron: marching order, the testudo, the long javelin throw. The men grumble at the Imperial fuss and fight better for it.">
+            text="{=loa_legion_drill_text}An old centurion's manual from Lycaron has found its way into your camp. Use its lessons in marching order, the testudo and the javelin throw to train the infantry. It will take patience to teach the old Imperial formations to a company used to its own ways.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="culture_is" value="empire" />
@@ -203,7 +203,7 @@
             cultureSection="{=loa_decision_section_sturgia}Sturgia"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_winter_oath_title}Swear the winter oath"
-            text="{=loa_winter_oath_text}Around the fire, every man drinks from the same horn and swears to hold the line until the thaw. A Sturgian shield wall that has sworn does not break.">
+            text="{=loa_winter_oath_text}In the Sturgian manner, pass the horn around the company fire and ask each man to pledge his place in the shield wall until the thaw. It is an old custom, and a promise made with every comrade listening carries weight in battle.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="culture_is" value="sturgia" />
@@ -223,7 +223,7 @@
             cultureSection="{=loa_decision_section_aserai}Aserai"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_caravan_guides_title}Hire caravan guides"
-            text="{=loa_caravan_guides_text}Banu guides know every well and shaded wadi between here and the next city. They are not cheap, and they never get lost.">
+            text="{=loa_caravan_guides_text}Hire Banu guides who can find water and shelter where a stranger sees nothing but sand. Their knowledge of the wells, wadis and stretches of cooler ground will help the company travel farther on its stores.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="culture_is" value="aserai" />
@@ -242,7 +242,7 @@
             cultureSection="{=loa_decision_section_vlandia}Vlandia"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_camp_tourney_title}Hold a tourney in camp"
-            text="{=loa_camp_tourney_text}Lances, a cleared field and a purse for the winner. Every rider in the company wants to unhorse a sergeant in front of the rest.">
+            text="{=loa_camp_tourney_text}Clear a field and put a fine purse aside for the riders who do best with their lances. A recruit who has spent months being unhorsed by his sergeant now has a chance to return the favor in front of the company.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="culture_is" value="vlandia" />
@@ -261,7 +261,7 @@
             cultureSection="{=loa_decision_section_battania}Battania"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_forest_ambush_drills_title}Drill forest ambushes"
-            text="{=loa_forest_ambush_drills_text}Up before dawn, into the trees, silent until the signal. The Battanian way of war is patience, then a storm of arrows.">
+            text="{=loa_forest_ambush_drills_text}Have the scouts lead drills among the trees. The archers will learn to disappear into cover, judge their shots and wait for a signal nobody outside their own line can hear. A hunter's eye is useful to any company traveling through unfamiliar woods.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="culture_is" value="battania" />
@@ -281,7 +281,7 @@
             cultureSection="{=loa_decision_section_khuzait}Khuzait"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_steppe_ride_title}Ride the steppe circuit"
-            text="{=loa_steppe_ride_text}A week of hard riding with the remounts, shooting at a gallop at hides staked across the grass. The horses come back lean and the riders come back deadly.">
+            text="{=loa_steppe_ride_text}Gather the remounts for a hard riding circuit in the Khuzait manner. Put hides out as targets and train the mounted archers to shoot without breaking pace. By the end of the circuit your riders and horses will know how to make better use of open ground.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="culture_is" value="khuzait" />
@@ -301,7 +301,7 @@
             cultureSection="{=loa_decision_section_nord}Nords"
             category="{=loa_decision_cat_customs}Customs"
             title="{=loa_raid_drill_title}Drill the Nord raid"
-            text="{=loa_raid_drill_text}A week of the old Nord drill: off the keel at a run, shields locked before the beach is crossed, axes swung at stakes until the arms burn. Then a feast, as the jarls always gave one.">
+            text="{=loa_raid_drill_text}Practice the old Nord landing drills until the infantry can form a shield wall almost as soon as their feet touch the beach. Give the men their axe exercises and finish the work with a feast fit for the crew.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="culture_is" value="nord" />
@@ -322,7 +322,7 @@
   <Decision id="loa:legacy_war_hall" major="true" art="LOA/LoaArt/decision/legacy_war_hall" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_war_hall_title}Raise a hall of war"
-            text="{=loa_legacy_war_hall_text}You have more gold than most kings. Spend a quarter of a million on a fortified hall that travels with the company: armourers, a treasury, a chapel, and room for the men who would follow such a captain.">
+            text="{=loa_legacy_war_hall_text}Commission a fortified hall worthy of the company, with space for armorers, a treasury, a chapel and room for the bands that have yet to join. Its cost is a quarter of a million. Few captains could afford a seat of command that travels when they do.">
     <ShowIf>
       <Condition type="gold_at_least" value="1000000" />
     </ShowIf>
@@ -337,7 +337,7 @@
   <Decision id="loa:legacy_captain" major="true" art="LOA/LoaArt/decision/legacy_captain" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_captain_title}Become a captain of legend"
-            text="{=loa_legacy_captain_text}Soldiers you have never met tell stories about you. Let them. Write down how you lead, and every sergeant in the company learns it.">
+            text="{=loa_legacy_captain_text}Your veterans have learned a great deal by watching you bring the company through danger. Set down the way you lead and have the sergeants teach it to those who have never fought at your side. Let your experience become something they can carry into battle.">
     <ShowIf>
       <Condition type="skill_at_least" skill="Leadership" value="275" />
     </ShowIf>
@@ -350,7 +350,7 @@
   <Decision id="loa:legacy_tactician" major="true" art="LOA/LoaArt/decision/legacy_tactician" icon="LOA/LoaArt/decision/shared/book" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_tactician_title}Write a book of war"
-            text="{=loa_legacy_tactician_text}You have won more battles than you can remember. Set down what you know, and the company fights by it long after.">
+            text="{=loa_legacy_tactician_text}Call for your maps, old battle reports and the officers who remember those fields. Write down what the victories and losses taught you, so that future fighters can learn some of those lessons without paying for them in blood.">
     <ShowIf>
       <Condition type="skill_at_least" skill="Tactics" value="275" />
     </ShowIf>
@@ -362,7 +362,7 @@
   <Decision id="loa:legacy_pathfinder" major="true" art="LOA/LoaArt/decision/legacy_pathfinder" icon="LOA/LoaArt/decision/shared/map" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_pathfinder_title}Map the roads of the world"
-            text="{=loa_legacy_pathfinder_text}There is no pass, ford or goat track you have not ridden. Your maps are better than any king's.">
+            text="{=loa_legacy_pathfinder_text}Collect the company's knowledge of the passes, tracks, hidden wells and crossings it has used over the years. Put the best maps into the scouts' hands and work out how to read their reports. Few companies can travel with such an intimate knowledge of the road.">
     <ShowIf>
       <Condition type="skill_at_least" skill="Scouting" value="275" />
     </ShowIf>
@@ -375,7 +375,7 @@
   <Decision id="loa:legacy_merchant_prince" major="true" art="LOA/LoaArt/decision/legacy_merchant_prince" icon="LOA/LoaArt/decision/shared/coin" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_merchant_prince_title}Open a trading house"
-            text="{=loa_legacy_merchant_prince_text}Your name is good for credit in every market. Put it on a house of your own, and let it buy and sell for the company.">
+            text="{=loa_legacy_merchant_prince_text}Your credit has survived bad journeys and difficult bargains. Found a trading house in your own name and let trusted merchants use it to buy provisions and negotiate better terms for the company's work.">
     <ShowIf>
       <Condition type="skill_at_least" skill="Trade" value="275" />
     </ShowIf>
@@ -388,7 +388,7 @@
   <Decision id="loa:legacy_living_legend" major="true" art="LOA/LoaArt/decision/legacy_living_legend" icon="LOA/LoaArt/decision/shared/song" once="true"
             category="{=loa_decision_cat_legacy}Legacy"
             title="{=loa_legacy_living_legend_title}Let the bards sing"
-            text="{=loa_legacy_living_legend_text}Every hall has a song about you, and most of them are true. Pay the bards well and they will make sure the world never forgets.">
+            text="{=loa_legacy_living_legend_text}There are already different versions of your adventures in half the taverns you visit. Give the bards the means to carry your name from hall to hall and from one generation of storytellers to the next.">
     <ShowIf>
       <Condition type="prestige_at_least" value="5000" />
       <Condition type="clan_tier_at_least" value="6" />

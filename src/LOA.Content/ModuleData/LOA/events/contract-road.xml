@@ -7,10 +7,10 @@
   <!-- Cunning: Scouting, Tactics, Roguery. -->
   <Event id="loa:contract_road_watchers" trigger="followup" category="loa:story" setting="calradia" figures="player" art="LOA/LoaArt/event/contract_road_watchers" fallbackArt="LOA/LoaArt/event/scene/road_danger"
          title="{=loa_road_watchers_title}Riders on the Ridge"
-         text="{=loa_road_watchers_text}Half a day out of {TOWN}, your outriders come back at a gallop. A band of armed riders has been keeping pace with you along the ridge since dawn, just out of bowshot. They are waiting for the road to narrow.">
-    <Option id="scout" text="{=loa_road_watchers_scout}Find a way off the road they won't be watching."
-            resultText="{=loa_road_watchers_scout_ok}A dry streambed takes you under the ridge and out of sight. By the time the riders work out where you went, you are a valley away."
-            failText="{=loa_road_watchers_scout_fail}The streambed ends in a rockfall. You are still turning the column around when the riders come down the slope.">
+         text="{=loa_road_watchers_text}Your outriders have spotted armed riders keeping pace along the ridge since you left {TOWN} this morning. They disappear behind a fold in the land, then reappear at almost the same distance. The road begins to narrow up ahead.">
+    <Option id="scout" text="{=loa_road_watchers_scout}Find an unseen way off the road."
+            resultText="{=loa_road_watchers_scout_ok}A dry streambed hides your march below the ridge. By the time the riders have understood what happened, the wagons are a valley away."
+            failText="{=loa_road_watchers_scout_fail}The streambed terminates in a fall of rock. The last wagon is still trying to turn when the riders come down.">
       <Check skill="Scouting" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Scouting" value="800" />
@@ -19,9 +19,9 @@
       </Effects>
       <OnFailure><Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" /></OnFailure>
     </Option>
-    <Option id="tactics" text="{=loa_road_watchers_tactics}Close up the column and show them a hard target."
-            resultText="{=loa_road_watchers_tactics_ok}You put your best fighters where the riders can count them and keep the wagons tight. Around noon the riders give it up and turn north."
-            failText="{=loa_road_watchers_tactics_fail}Your line looks thinner than you meant it to. The riders see the gap and charge.">
+    <Option id="tactics" text="{=loa_road_watchers_tactics}Close the column and put your best fighters in plain sight."
+            resultText="{=loa_road_watchers_tactics_ok}The riders have a long look at your tight column and its best fighters. Near noon they give up and head north."
+            failText="{=loa_road_watchers_tactics_fail}They find the weak section in your line before you close it and come charging for the gap.">
       <Check skill="Tactics" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Tactics" value="800" />
@@ -30,9 +30,9 @@
       </Effects>
       <OnFailure><Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" /></OnFailure>
     </Option>
-    <Option id="roguery" text="{=loa_road_watchers_roguery}Send someone up to talk to them in their own cant."
-            resultText="{=loa_road_watchers_roguery_ok}Your envoy talks about mutual friends and better pickings further down the road. The riders leave to look for an easier mark."
-            failText="{=loa_road_watchers_roguery_fail}Your envoy names the wrong friend. He comes back at a run with the whole band behind him.">
+    <Option id="roguery" text="{=loa_road_watchers_roguery}Send somebody who knows their cant to negotiate."
+            resultText="{=loa_road_watchers_roguery_ok}The envoy leaves them with an idea of easier pickings farther along and names the right common friends."
+            failText="{=loa_road_watchers_roguery_fail}He names somebody the riders despise and comes back at speed with the whole band after him.">
       <Check skill="Roguery" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Roguery" value="800" />
@@ -41,8 +41,8 @@
       </Effects>
       <OnFailure><Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" /></OnFailure>
     </Option>
-    <Option id="fight" text="{=loa_road_watchers_fight}Ride up the ridge and settle it now."
-            resultText="{=loa_road_watchers_fight_result}You choose the ground before they can. The riders turn to meet you.">
+    <Option id="fight" text="{=loa_road_watchers_fight}Ride up and meet them on your terms."
+            resultText="{=loa_road_watchers_fight_result}Your men are formed and ready before the riders turn to fight you.">
       <Effects>
         <Effect type="add_trait_xp" trait="valor" value="20" />
         <Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" />
@@ -53,10 +53,10 @@
   <!-- Social: Charm, Leadership, Trade. -->
   <Event id="loa:contract_road_toll" trigger="followup" category="loa:story" setting="calradia" figures="player" art="LOA/LoaArt/event/contract_road_toll" fallbackArt="LOA/LoaArt/event/scene/river_ford"
          title="{=loa_road_toll_title}Toll at the Ford"
-         text="{=loa_road_toll_text}A dozen armed men hold the only ford for miles. They say they collect a toll for the local lord, but none of them wears his colours, and their price goes up every time one of them looks over your wagons.">
-    <Option id="charm" text="{=loa_road_toll_charm}Share a drink and find out who they really answer to."
-            resultText="{=loa_road_toll_charm_ok}By the second skin of wine their leader is complaining about his own captain. He waves you across for the price of the wine."
-            failText="{=loa_road_toll_charm_fail}Your joke about their lord lands badly. Swords come out before the wine is open.">
+         text="{=loa_road_toll_text}&quot;Cost you more with that many wagons,&quot; the man at the ford says, counting your column again. The dozen riders behind him claim they serve the local lord. You can usually tell whose men those are from a considerable distance. None of these is wearing his colors.">
+    <Option id="charm" text="{=loa_road_toll_charm}Open a skin of wine and find out who they work for."
+            resultText="{=loa_road_toll_charm_ok}After two skins their leader is complaining openly about his own captain. He lets the wagons cross for the wine."
+            failText="{=loa_road_toll_charm_fail}The joke about their lord is badly received and the swords come out before the cork does.">
       <Check skill="Charm" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Charm" value="800" />
@@ -65,9 +65,9 @@
       </Effects>
       <OnFailure><Effect type="spawn_party" spawn="loa:dilemma_bandits" fallbackSpawn="loa:caravan_raiders" matchPlayer="true" days="3" attack="true" /></OnFailure>
     </Option>
-    <Option id="leadership" text="{=loa_road_toll_leadership}Tell them, in front of their own men, that you are crossing."
-            resultText="{=loa_road_toll_leadership_ok}You say it once, loud enough for the back rank to hear. The men at the back step aside first, and the rest follow."
-            failText="{=loa_road_toll_leadership_fail}Their leader cannot back down in front of his men now. He gives the order to attack.">
+    <Option id="leadership" text="{=loa_road_toll_leadership}Tell them the company is crossing, loud enough for their men to hear."
+            resultText="{=loa_road_toll_leadership_ok}The men at the back hear your demand, and they move first. Soon their leader has an open road behind him."
+            failText="{=loa_road_toll_leadership_fail}You've put the leader in a position where backing down would cost his authority. He orders an attack.">
       <Check skill="Leadership" difficulty="70" />
       <Effects>
         <Effect type="add_skill_xp" skill="Leadership" value="800" />
@@ -76,9 +76,9 @@
       </Effects>
       <OnFailure><Effect type="spawn_party" spawn="loa:dilemma_bandits" fallbackSpawn="loa:caravan_raiders" matchPlayer="true" days="3" attack="true" /></OnFailure>
     </Option>
-    <Option id="trade" text="{=loa_road_toll_trade}Haggle them down to a price both sides can live with."
-            resultText="{=loa_road_toll_trade_ok}You talk them down to a few coppers a wagon and a sack of salt. They count the coins twice and let you go."
-            failText="{=loa_road_toll_trade_fail}You haggle too hard. Their leader decides it is cheaper to take the whole cargo.">
+    <Option id="trade" text="{=loa_road_toll_trade}Agree a price they can accept without taking the whole cargo."
+            resultText="{=loa_road_toll_trade_ok}The toll comes down to a few coppers a wagon and a sack of salt. They let you cross."
+            failText="{=loa_road_toll_trade_fail}The leader has had enough bargaining and decides to collect the whole cargo instead.">
       <ValidIf><Condition type="gold_at_least" value="50" /></ValidIf>
       <Check skill="Trade" difficulty="65" />
       <Effects>
@@ -89,8 +89,8 @@
       </Effects>
       <OnFailure><Effect type="spawn_party" spawn="loa:dilemma_bandits" fallbackSpawn="loa:caravan_raiders" matchPlayer="true" days="3" attack="true" /></OnFailure>
     </Option>
-    <Option id="fight" text="{=loa_road_toll_fight}Refuse to pay and cross anyway."
-            resultText="{=loa_road_toll_fight_result}You put your horse into the water. The false tollmen reach for their weapons.">
+    <Option id="fight" text="{=loa_road_toll_fight}Put your horse in the ford and refuse to pay."
+            resultText="{=loa_road_toll_fight_result}Your horse steps into the water. Across the ford their weapons come out.">
       <Effects>
         <Effect type="add_trait_xp" trait="honor" value="15" />
         <Effect type="spawn_party" spawn="loa:dilemma_bandits" fallbackSpawn="loa:caravan_raiders" matchPlayer="true" days="3" attack="true" />
@@ -101,10 +101,10 @@
   <!-- Intelligence: Steward, Medicine, Engineering. -->
   <Event id="loa:contract_road_breakdown" trigger="followup" category="loa:story" setting="calradia" figures="player" art="LOA/LoaArt/event/contract_road_breakdown" fallbackArt="LOA/LoaArt/event/scene/mountain_pass"
          title="{=loa_road_breakdown_title}Stuck in the Pass"
-         text="{=loa_road_breakdown_text}In the narrowest part of the pass, a wagon wheel splits on a rock, and half the drovers are sick from bad water at the last spring. Behind you, someone has lit a signal fire. You don't have long before whoever lit it arrives.">
-    <Option id="engineering" text="{=loa_road_breakdown_engineering}Rig a skid from the tailboard and drag the wagon clear."
-            resultText="{=loa_road_breakdown_engineering_ok}Two ropes, a lever and a lot of shouting get the wagon moving on its skid. You are over the crest before the signal fire burns down."
-            failText="{=loa_road_breakdown_engineering_fail}The skid snaps on the first pull. The column is still stuck when riders come up the pass.">
+         text="{=loa_road_breakdown_text}The wheel breaks at the worst possible spot. Half the drovers serving the wagon are already sick from a bad spring. Somebody at the back calls for you. On a slope behind the column, smoke is rising from a little signal fire.">
+    <Option id="engineering" text="{=loa_road_breakdown_engineering}Rig a skid and get the broken wagon moving."
+            resultText="{=loa_road_breakdown_engineering_ok}Two ropes and the makeshift skid get the load up over the crest while the signal smoke is still visible."
+            failText="{=loa_road_breakdown_engineering_fail}The skid breaks under the first pull. Riders appear with your wagons still in the pass.">
       <Check skill="Engineering" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="Engineering" value="800" />
@@ -113,9 +113,9 @@
       </Effects>
       <OnFailure><Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" /></OnFailure>
     </Option>
-    <Option id="steward" text="{=loa_road_breakdown_steward}Spread the load across the other wagons and leave the broken one."
-            resultText="{=loa_road_breakdown_steward_ok}Every sack has a place by the time the last strap is tied. You leave an empty wagon in the pass and lose nothing that matters."
-            failText="{=loa_road_breakdown_steward_fail}The loads won't balance and an axle groans on the next wagon. You are still repacking when the riders reach you.">
+    <Option id="steward" text="{=loa_road_breakdown_steward}Move the load to the other wagons and leave this one."
+            resultText="{=loa_road_breakdown_steward_ok}You spread the load until the empty wagon can be left behind without anything essential in it."
+            failText="{=loa_road_breakdown_steward_fail}Another axle begins to complain under the badly balanced cargo. The riders arrive while you are shifting the load yet again.">
       <Check skill="Steward" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="Steward" value="800" />
@@ -124,9 +124,9 @@
       </Effects>
       <OnFailure><Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" /></OnFailure>
     </Option>
-    <Option id="medicine" text="{=loa_road_breakdown_medicine}Treat the sick drovers so there are hands to carry the load."
-            resultText="{=loa_road_breakdown_medicine_ok}Boiled water, salt and a bitter root from your kit put the drovers back on their feet. With every hand working, the load moves quickly."
-            failText="{=loa_road_breakdown_medicine_fail}Your remedy makes two of the drovers worse. You are still nursing them when the riders arrive.">
+    <Option id="medicine" text="{=loa_road_breakdown_medicine}Treat the drovers so you have the hands to carry the cargo."
+            resultText="{=loa_road_breakdown_medicine_ok}Boiled water and a little restorative food get the sick men back on their feet long enough to help shift the cargo."
+            failText="{=loa_road_breakdown_medicine_fail}Two of them get worse despite your treatment. The horsemen arrive while you're still attending them.">
       <Check skill="Medicine" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="Medicine" value="800" />
@@ -135,8 +135,8 @@
       </Effects>
       <OnFailure><Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" /></OnFailure>
     </Option>
-    <Option id="fight" text="{=loa_road_breakdown_fight}Leave the wagon, form a line and wait for them."
-            resultText="{=loa_road_breakdown_fight_result}You put your fighters across the pass and wait. Soon you hear hooves on the rocks.">
+    <Option id="fight" text="{=loa_road_breakdown_fight}Abandon the wagon and form up in the pass."
+            resultText="{=loa_road_breakdown_fight_result}The fighters take position across the narrow pass. Behind them the wagon is left where it broke.">
       <Effects>
         <Effect type="add_trait_xp" trait="valor" value="15" />
         <Effect type="spawn_party" spawn="loa:caravan_raiders" fallbackSpawn="loa:dilemma_bandits" matchPlayer="true" days="3" attack="true" />

@@ -355,8 +355,8 @@
        and the player has not named the company yet. -->
   <Purpose id="loa:mercenary" order="10" art="LOA/LoaArt/purpose/mercenary"
            name="{=loa_purpose_mercenary_name}Mercenary"
-           description="{=loa_purpose_mercenary_text}The company sells its swords. Bands know a paying employer when they see one."
-           contracts="{=loa_purpose_mercenary_contracts}Road and village defense, battles for hire, and garrison work">
+           description="{=loa_purpose_mercenary_text}Your banner is a promise of honest pay and work done well. Take the contracts that need a ready company, keep the ranks supplied and give good soldiers a reason to answer your muster."
+           contracts="{=loa_purpose_mercenary_contracts}Defending roads and villages, fighting battles for hire, and garrison work">
     <Modifier stat="band_recruit_cost" value="-0.15" />
     <Modifier stat="band_refill_cost" value="-0.15" />
     <OpensBands group="mercenary" />
@@ -374,7 +374,7 @@
 
   <Purpose id="loa:explorer" order="20" art="LOA/LoaArt/purpose/explorer"
            name="{=loa_purpose_explorer_name}Explorer"
-           description="{=loa_purpose_explorer_text}The company goes where the maps run out, travelling light and fast."
+           description="{=loa_purpose_explorer_text}Pack light and send the scouts ahead. There are forgotten crossings, distant markets and tracks unmarked on the best maps. Your company makes its living by knowing how to get there."
            contracts="{=loa_purpose_explorer_contracts}Surveys, bounty hunts, and caravan and courier work">
     <Modifier stat="party_speed" value="0.05" />
     <Modifier stat="provisions_use" value="-0.10" />
@@ -393,8 +393,8 @@
 
   <Purpose id="loa:freebooter" order="30" art="LOA/LoaArt/purpose/freebooter"
            name="{=loa_purpose_freebooter_name}Freebooter"
-           description="{=loa_purpose_freebooter_text}The company fights for what it can carry off the field."
-           contracts="{=loa_purpose_freebooter_contracts}Smuggling, gang disputes, and market work">
+           description="{=loa_purpose_freebooter_text}Every adventure carries the promise of a share of the spoils. Follow the rich cargoes, dangerous ventures and battles worth fighting. Fortune seekers and sailors will feel at home beneath your colors."
+           contracts="{=loa_purpose_freebooter_contracts}Smuggling, gang disputes and commissions in the markets">
     <Modifier stat="battle_loot" value="0.20" />
     <OpensBands group="sea" />
     <NameWord part="first" text="{=loa_camp_name_freebooter_first_free}Free" />
@@ -413,8 +413,8 @@
        bonuses that work today. The design's Path XP and Scheme power are gone with Paths and schemes. -->
   <Purpose id="loa:scholar" order="40" art="LOA/LoaArt/purpose/scholar"
            name="{=loa_purpose_scholar_name}Scholar"
-           description="{=loa_purpose_scholar_text}The company seeks old knowledge and the relics that hold it."
-           contracts="{=loa_purpose_scholar_contracts}Surveys, missives, and engineering and medical inquiries">
+           description="{=loa_purpose_scholar_text}A broken inscription or an old remedy can repay a long journey in ways a purse cannot. Bring learned hands along with the fighters, and make what you discover on the road useful to the people around you."
+           contracts="{=loa_purpose_scholar_contracts}Surveys, carrying missives, investigating engineering and medical problems">
     <Modifier stat="hero_skill_xp" value="0.10" />
     <Modifier stat="party_healing" value="0.15" />
     <OpensBands group="militia" />
@@ -432,8 +432,8 @@
 
   <Purpose id="loa:legitimist" order="50" art="LOA/LoaArt/purpose/legitimist"
            name="{=loa_purpose_legitimist_name}Legitimist"
-           description="{=loa_purpose_legitimist_text}The company serves a claim, and means to see it crowned."
-           contracts="{=loa_purpose_legitimist_contracts}Mediation, supplies, escorts, and service to lords">
+           description="{=loa_purpose_legitimist_text}There is a cause behind your banner. Every oath kept, lord won over and household helped brings its claim a little closer to recognition. One day people may remember whose sword helped put a rightful ruler on the throne."
+           contracts="{=loa_purpose_legitimist_contracts}Mediating disputes, delivering supplies, escorts and service to lords">
     <Modifier stat="prestige_gain" value="0.10" />
     <Modifier stat="contract_gold_missive" value="0.20" />
     <OpensBands group="noble" culture="own" />
@@ -451,8 +451,8 @@
 
   <Purpose id="loa:brigand" order="60" art="LOA/LoaArt/purpose/brigand"
            name="{=loa_purpose_brigand_name}Brigand"
-           description="{=loa_purpose_brigand_text}The company answers to no one, and the roads pay its way."
-           contracts="{=loa_purpose_brigand_contracts}Smuggling, gang disputes, bounty hunts, and raids">
+           description="{=loa_purpose_brigand_text}Forbidden cargoes, ransom bargains and dealings along the back roads keep your company in silver. You know which doors honest merchants pretend never to visit, and the people behind them are often willing to pay well."
+           contracts="{=loa_purpose_brigand_contracts}Smuggling, gang disputes, bounty hunts and raids">
     <Modifier stat="contract_gold_deliver" value="0.20" />
     <Modifier stat="ransom_value" value="0.15" />
     <OpensBands group="regional_bandits" culture="own" />

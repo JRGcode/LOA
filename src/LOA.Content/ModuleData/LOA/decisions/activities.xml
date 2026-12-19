@@ -7,21 +7,21 @@
 <Decisions>
   <Decision id="loa:plan_hunt" category="{=loa_decision_cat_activities}Activities" section="{=loa_decision_section_activities}Activities" art="LOA/LoaArt/decision/plan_hunt"
             title="{=loa_decision_plan_hunt_title}Plan a Hunt"
-            text="{=loa_decision_plan_hunt_text}Choose hunting grounds near a village and ride out after a trophy. Bigger quarry is harder to bring down but brings more fame.">
+            text="{=loa_decision_plan_hunt_text}Give the trackers leave to find good hunting grounds near a village. Choose a quarry and see what the company can bring home. Larger beasts are harder to bring down and earn more fame when you succeed.">
     <ShowIf><Condition type="activity_enabled" value="loa:hunt" /></ShowIf>
     <ValidIf><Condition type="activity_available" value="loa:hunt" /></ValidIf>
     <Effects><Effect type="start_activity" value="loa:hunt" /></Effects>
   </Decision>
   <Decision id="loa:plan_university" category="{=loa_decision_cat_activities}Activities" section="{=loa_decision_section_activities}Activities" art="LOA/LoaArt/decision/plan_university"
             title="{=loa_decision_plan_university_title}Enrol at a University"
-            text="{=loa_decision_plan_university_text}Choose a kingdom's capital and spend a term at its university. The harder the course, the more you can learn, and the best students leave with a book worth keeping.">
+            text="{=loa_decision_plan_university_text}There is only so much the road can teach you. Take a term at the university of a kingdom's capital and choose a field of study. More demanding courses offer the chance to learn much more.">
     <ShowIf><Condition type="activity_enabled" value="loa:university" /></ShowIf>
     <ValidIf><Condition type="activity_available" value="loa:university" /></ValidIf>
     <Effects><Effect type="start_activity" value="loa:university" /></Effects>
   </Decision>
   <Decision id="loa:plan_expedition" category="{=loa_decision_cat_activities}Activities" section="{=loa_decision_section_activities}Activities" art="LOA/LoaArt/decision/plan_expedition"
             title="{=loa_decision_plan_expedition_title}Plan a Ruin Expedition"
-            text="{=loa_decision_plan_expedition_text}Choose a ruin near a village and dig for what the dead left behind. Deeper ruins hold richer finds, and are more likely to cave in on your men.">
+            text="{=loa_decision_plan_expedition_text}There are old foundations beneath the hills around many villages. Choose a promising ruin and take a crew with spades and timber. The richest chambers may lie deep underground, where a careless excavation can put the whole crew in danger.">
     <ShowIf><Condition type="activity_enabled" value="loa:expedition" /></ShowIf>
     <ValidIf><Condition type="activity_available" value="loa:expedition" /></ValidIf>
     <Effects><Effect type="start_activity" value="loa:expedition" /></Effects>

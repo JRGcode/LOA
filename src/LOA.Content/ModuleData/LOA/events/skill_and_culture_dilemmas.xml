@@ -3,14 +3,14 @@
   <Event id="loa:vlandian_winches" art="LOA/LoaArt/event/vlandian_winches" fallbackArt="LOA/LoaArt/event/scene/drill_yard" figures="player" setting="calradia"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_vlandian_winches_title}The Bent Crank"
-         text="{=loa_vlandian_winches_text}A Vlandian crossbow crew has built a winch large enough to lift its heaviest pavise, but the crank folds whenever the line goes taut. They ask which part of the arrangement you would trust with your fingers.">
+         text="{=loa_vlandian_winches_text}The Vlandian crossbow crew has built a winch large enough to lift its heaviest pavise, and are remarkably proud of it. A new recruit goes to crank the handle. It folds beneath his weight. One of the crew turns to you. &quot;Well. Have you a stronger idea?&quot;">
     <ShowIf>
       <Condition type="culture_is" value="vlandia" />
       <Condition type="men_at_least" value="8" />
     </ShowIf>
     <Option id="crossbow" text="{=loa_vlandian_winches_crossbow}Test the weapon with its own spanning tool."
-            resultText="{=loa_vlandian_winches_crossbow_success}The proper hook fits where the crew's iron lever slipped. They go back to teaching the new hands."
-            failText="{=loa_vlandian_winches_crossbow_failure}The hook jumps the notch and takes a bowstring with it.">
+            resultText="{=loa_vlandian_winches_crossbow_success}The spanning hook fits the notch where their improvised lever slipped. The crew brings the recruits over to see the correct method."
+            failText="{=loa_vlandian_winches_crossbow_failure}The hook jumps and takes the string off with it. Somebody goes looking for a spare.">
       <Check skill="Crossbow" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="Crossbow" value="700" />
@@ -18,8 +18,8 @@
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
     <Option id="engineering" text="{=loa_vlandian_winches_engineering}Brace the frame and move the pivot."
-            resultText="{=loa_vlandian_winches_engineering_success}The new leverage makes the lift steady. A recruit can operate it without a second pair of hands."
-            failText="{=loa_vlandian_winches_engineering_failure}The brace splits along the grain. The carpenters salvage what they can.">
+            resultText="{=loa_vlandian_winches_engineering_success}A new recruit winds the load up steadily with one hand after you move the pivot."
+            failText="{=loa_vlandian_winches_engineering_failure}The timber splits along the grain and the carpenters pick through the useful pieces.">
       <Check skill="Engineering" difficulty="75" />
       <Effects>
         <Effect type="add_modifier" stat="party_healing" value="10%" days="5" source="{=loa_vlandian_winches_heal}Well tended on the road" />
@@ -27,28 +27,28 @@
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
     <Option id="steward" text="{=loa_vlandian_winches_steward}Stop the experiment and assign spares by squad."
-            resultText="{=loa_vlandian_winches_steward_success}The quartermaster locates enough reliable gear to drill every file in turn."
-            failText="{=loa_vlandian_winches_steward_failure}An entire crate on the ledger proves to be missing.">
+            resultText="{=loa_vlandian_winches_steward_success}The arms keeper produces enough working equipment for the recruits to take turns."
+            failText="{=loa_vlandian_winches_steward_failure}A promising crate on the roll turns out empty when the quartermaster opens it.">
       <Check skill="Steward" difficulty="85" />
       <Effects>
         <Effect type="add_provisions" value="3" />
       </Effects>
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_vlandian_winches_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_vlandian_winches_pass}Leave them to their experiment." />
   </Event>
 
   <Event id="loa:battanian_ash_branch" art="LOA/LoaArt/event/battanian_ash_branch" fallbackArt="LOA/LoaArt/event/scene/camp_day" figures="player" setting="calradia"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_battanian_ash_branch_title}A Bow from Living Ash"
-         text="{=loa_battanian_ash_branch_text}Two Battanian hands bring in a length of green ash and argue over whether it can be bent to a bow. The fire is going cold and the last straight billets are already spoken for.">
+         text="{=loa_battanian_ash_branch_text}Two Battanian hands have put a fresh ash stave over the dying fire and are arguing about whether to spend the last straight seasoned billets. They have a bent old bow to demonstrate their problem, and a rather optimistic idea of how much green wood bends.">
     <ShowIf>
       <Condition type="culture_is" value="battania" />
       <Condition type="men_at_least" value="8" />
     </ShowIf>
-    <Option id="bow" text="{=loa_battanian_ash_branch_bow}String the old stave and show where it twists."
-            resultText="{=loa_battanian_ash_branch_bow_success}The bend is easy to see under a light draw. They save the straight half of the new wood."
-            failText="{=loa_battanian_ash_branch_bow_failure}The old stave snaps before your point is made.">
+    <Option id="bow" text="{=loa_battanian_ash_branch_bow}Test the old stave under a light draw."
+            resultText="{=loa_battanian_ash_branch_bow_success}A light draw exposes the twist. They set aside the bent part and save the straight half of the new wood."
+            failText="{=loa_battanian_ash_branch_bow_failure}The old stave breaks in your hands before the demonstration can begin.">
       <Check skill="Bow" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="Bow" value="700" />
@@ -56,8 +56,8 @@
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
     <Option id="twohanded" text="{=loa_battanian_ash_branch_twohanded}Split the seasoned billet with one clean stroke."
-            resultText="{=loa_battanian_ash_branch_twohanded_success}The split runs true. The fletcher keeps both halves and makes practice blades from the offcuts."
-            failText="{=loa_battanian_ash_branch_twohanded_failure}The billet splinters through the middle.">
+            resultText="{=loa_battanian_ash_branch_twohanded_success}The seasoned billet parts cleanly. Even the offcuts will make usable practice blades."
+            failText="{=loa_battanian_ash_branch_twohanded_failure}The old dry wood splinters through the middle.">
       <Check skill="TwoHanded" difficulty="75" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_battanian_ash_branch_morale}A sound example" />
@@ -66,21 +66,21 @@
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
     <Option id="crafting" text="{=loa_battanian_ash_branch_crafting}Set the green piece aside and make a jig for it."
-            resultText="{=loa_battanian_ash_branch_crafting_success}The wood bends evenly as it dries and stays straight along the grip."
-            failText="{=loa_battanian_ash_branch_crafting_failure}Your new jig pinches the grain and spoils the stave.">
+            resultText="{=loa_battanian_ash_branch_crafting_success}The green piece dries evenly in the jig, saving the wood along the intended grip."
+            failText="{=loa_battanian_ash_branch_crafting_failure}The pressure of the new jig spoils the grain before it can dry.">
       <Check skill="Crafting" difficulty="85" />
       <Effects>
         <Effect type="add_gold" value="300" />
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_battanian_ash_branch_mood}Trouble on the road" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_battanian_ash_branch_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_battanian_ash_branch_pass}Let the fletcher settle it." />
   </Event>
 
   <Event id="loa:sturgian_river_doors" art="LOA/LoaArt/event/sturgian_river_doors" fallbackArt="LOA/LoaArt/event/scene/river_ford" figures="player" setting="calradia"
          trigger="daily" category="loa:travel" weight="7" cooldownDays="45"
          title="{=loa_sturgian_river_doors_title}Doors across the Ice"
-         text="{=loa_sturgian_river_doors_text}A Sturgian drover unhinges two doors from an empty wayhouse. The lads want to drag a hurt packer over the frozen stream before the light goes.">
+         text="{=loa_sturgian_river_doors_text}&quot;Mind his leg!&quot; The Sturgian drover has unhinged two doors from the wayhouse. The packer lies across one of them and is trying to help tie the ropes with stiff hands. The people by the frozen stream are losing daylight.">
     <ShowIf>
       <Condition type="culture_is" value="sturgia" />
       <Condition type="men_at_least" value="8" />
@@ -88,8 +88,8 @@
       <Condition type="terrain_is" value="plain forest ruralarea mountain desert snow" />
     </ShowIf>
     <Option id="twohanded" text="{=loa_sturgian_river_doors_twohanded}Cut a straight pull-bar from the nearest sapling."
-            resultText="{=loa_sturgian_river_doors_twohanded_success}You fell it across the snow. The sled moves without a lurch."
-            failText="{=loa_sturgian_river_doors_twohanded_failure}The bar splits when they take the first strain.">
+            resultText="{=loa_sturgian_river_doors_twohanded_success}The sapling makes a straight pull-bar. The improvised sled draws over the snow without jarring the injured man."
+            failText="{=loa_sturgian_river_doors_twohanded_failure}It splits as soon as the first group takes the strain.">
       <Check skill="TwoHanded" difficulty="65" />
       <Effects>
         <Effect type="add_modifier" stat="party_speed" value="3%" days="5" source="{=loa_sturgian_river_doors_pace}Better pace on the road" />
@@ -98,8 +98,8 @@
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
     <Option id="medicine" text="{=loa_sturgian_river_doors_medicine}Set the packer's leg before anyone pulls."
-            resultText="{=loa_sturgian_river_doors_medicine_success}The packer is pale but can talk all the way to the far bank."
-            failText="{=loa_sturgian_river_doors_medicine_failure}The splint slides when the sled tips. The others have to carry the packer the last stretch.">
+            resultText="{=loa_sturgian_river_doors_medicine_success}Once his leg is splinted, the packer manages to talk his friends through the crossing."
+            failText="{=loa_sturgian_river_doors_medicine_failure}The sled tilts and the splint comes loose. The others have to carry him the last stretch.">
       <Check skill="Medicine" difficulty="75" />
       <Effects>
         <Effect type="add_modifier" stat="party_healing" value="10%" days="5" source="{=loa_sturgian_river_doors_heal}Well tended on the road" />
@@ -107,28 +107,28 @@
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
     <Option id="engineering" text="{=loa_sturgian_river_doors_engineering}Lash the doors in a wide sled and test the weight."
-            resultText="{=loa_sturgian_river_doors_engineering_success}Both doors float on the crust. Even the heaviest kit crosses with them."
-            failText="{=loa_sturgian_river_doors_engineering_failure}The lashings slip and a sack of rations goes into the water.">
+            resultText="{=loa_sturgian_river_doors_engineering_success}The two doors spread the weight evenly and carry even the heaviest kit over the crust."
+            failText="{=loa_sturgian_river_doors_engineering_failure}One lashing works loose and a sack of rations goes into the stream.">
       <Check skill="Engineering" difficulty="85" />
       <Effects>
         <Effect type="add_provisions" value="3" />
       </Effects>
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_sturgian_river_doors_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_sturgian_river_doors_pass}Let the rescuers choose their own way across." />
   </Event>
 
   <Event id="loa:khuzait_remount_line" art="LOA/LoaArt/event/khuzait_remount_line" fallbackArt="LOA/LoaArt/event/scene/horse_lines" figures="player" setting="calradia"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
-         title="{=loa_khuzait_remount_line_title}The Remount Line"
-         text="{=loa_khuzait_remount_line_text}A Khuzait rider points out three horses nobody will take. Each has a different bad habit. Your outriders say they can work with any of them if you decide how to begin.">
+         title="{=loa_khuzait_remount_line_title}Three Troublesome Horses"
+         text="{=loa_khuzait_remount_line_text}The Khuzait rider points to three troublesome horses. One has been pulling against everybody's hands, another shies at any sound and the third simply refuses to ride beside the others. &quot;They'll be fine once we teach them. Which one would you start with?&quot;">
     <ShowIf>
       <Condition type="culture_is" value="khuzait" />
       <Condition type="men_at_least" value="8" />
     </ShowIf>
     <Option id="riding" text="{=loa_khuzait_remount_line_riding}Ride the nervous mare first and keep her on the turn."
-            resultText="{=loa_khuzait_remount_line_riding_success}Once the men see where she braces her neck, she goes round quietly."
-            failText="{=loa_khuzait_remount_line_riding_failure}She takes the bit and scatters half the remount line.">
+            resultText="{=loa_khuzait_remount_line_riding_success}The men see where the mare is bracing as you keep her turning. She settles and they take up the reins again."
+            failText="{=loa_khuzait_remount_line_riding_failure}She catches the bit and sends the remount line scattering.">
       <Check skill="Riding" difficulty="65" />
       <Effects>
         <Effect type="add_modifier" stat="party_speed" value="3%" days="5" source="{=loa_khuzait_remount_line_pace}Better pace on the road" />
@@ -137,8 +137,8 @@
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_khuzait_remount_line_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="bow" text="{=loa_khuzait_remount_line_bow}Demonstrate the drill from a calm horse before switching mounts."
-            resultText="{=loa_khuzait_remount_line_bow_success}The younger horses stop shying at the sound of the string."
-            failText="{=loa_khuzait_remount_line_bow_failure}A shot strikes a post behind the line. It takes an hour to catch the horses.">
+            resultText="{=loa_khuzait_remount_line_bow_success}The young horses follow the drill from a calm mount and stop shying at the string."
+            failText="{=loa_khuzait_remount_line_bow_failure}An arrow hits a post behind the horses. A good part of the morning goes to rounding them up.">
       <Check skill="Bow" difficulty="75" />
       <Effects>
         <Effect type="add_skill_xp" skill="Bow" value="700" />
@@ -146,8 +146,8 @@
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_khuzait_remount_line_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="tactics" text="{=loa_khuzait_remount_line_tactics}Split the outriders into pairs and stagger their practice."
-            resultText="{=loa_khuzait_remount_line_tactics_success}The timid horses follow the experienced ones. Every pair finishes the course."
-            failText="{=loa_khuzait_remount_line_tactics_failure}Two pairs meet head-on and lose the rest of the morning.">
+            resultText="{=loa_khuzait_remount_line_tactics_success}The quieter horses give the timid ones something to follow. All the pairs make it round."
+            failText="{=loa_khuzait_remount_line_tactics_failure}Two pairs meet head-on. Before they have sorted the horses out, the morning has gone.">
       <Check skill="Tactics" difficulty="85" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_khuzait_remount_line_morale}A sound example" />
@@ -155,13 +155,13 @@
       </Effects>
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_khuzait_remount_line_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_khuzait_remount_line_pass}Leave the riders to their remounts." />
   </Event>
 
   <Event id="loa:aserai_cistern" art="LOA/LoaArt/event/aserai_cistern" fallbackArt="LOA/LoaArt/event/town_aserai" figures="player" setting="calradia"
          trigger="daily" category="loa:travel" weight="7" cooldownDays="45"
-         title="{=loa_aserai_cistern_title}The Cistern Cup"
-         text="{=loa_aserai_cistern_text}An Aserai well keeper finds your party at an old cistern. The chain has fallen in, and no one can agree whether the cup is still attached. Water is moving at the bottom.">
+         title="{=loa_aserai_cistern_title}Something at the Bottom"
+         text="{=loa_aserai_cistern_text}Something clatters deep in the old Aserai cistern. The well keeper peers down, listening to water at the bottom. &quot;Chain's gone. Cup might still be on it. If anybody knows how to get it back, I'd be delighted to hear it.&quot;">
     <ShowIf>
       <Condition type="culture_is" value="aserai" />
       <Condition type="men_at_least" value="8" />
@@ -169,8 +169,8 @@
       <Condition type="terrain_is" value="plain forest ruralarea mountain desert snow" />
     </ShowIf>
     <Option id="steward" text="{=loa_aserai_cistern_steward}Count the skins and ration a draw before sending anyone down."
-            resultText="{=loa_aserai_cistern_steward_success}There is enough to get everyone to the next well with a reserve for stragglers."
-            failText="{=loa_aserai_cistern_steward_failure}Two skins that looked full leak dry on the stones.">
+            resultText="{=loa_aserai_cistern_steward_success}The skins and their draw allowance will get everyone to the next well, with some left for the slowest hands."
+            failText="{=loa_aserai_cistern_steward_failure}Two supposedly full skins prove to be leaking into the sand.">
       <Check skill="Steward" difficulty="65" />
       <Effects>
         <Effect type="add_provisions" value="3" />
@@ -178,8 +178,8 @@
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
     <Option id="engineering" text="{=loa_aserai_cistern_engineering}Make a small windlass from the saddle frame."
-            resultText="{=loa_aserai_cistern_engineering_success}The winding bar lifts the cup a span at a time without rubbing the rope raw."
-            failText="{=loa_aserai_cistern_engineering_failure}The rope wedges between the stones. You have to cut it free.">
+            resultText="{=loa_aserai_cistern_engineering_success}The cup comes up steadily on the winding bar without the rope cutting itself on the stones."
+            failText="{=loa_aserai_cistern_engineering_failure}The rope sticks between the stones. You never get it free without cutting it.">
       <Check skill="Engineering" difficulty="75" />
       <Effects>
         <Effect type="add_provisions" value="3" />
@@ -187,28 +187,28 @@
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
     <Option id="throwing" text="{=loa_aserai_cistern_throwing}Cast a weighted line through the ring below."
-            resultText="{=loa_aserai_cistern_throwing_success}It catches on the ring at the second throw. The well keeper pulls the chain to the light."
-            failText="{=loa_aserai_cistern_throwing_failure}The weight knocks the ring loose and you lose the borrowed line.">
+            resultText="{=loa_aserai_cistern_throwing_success}Your second throw catches the ring. The keeper pulls the chain and cup into the light."
+            failText="{=loa_aserai_cistern_throwing_failure}The weight knocks the ring loose, taking the borrowed line along with it.">
       <Check skill="Throwing" difficulty="85" />
       <Effects>
         <Effect type="add_skill_xp" skill="Throwing" value="700" />
       </Effects>
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_aserai_cistern_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_aserai_cistern_pass}Leave the keeper with the well." />
   </Event>
 
   <Event id="loa:imperial_watch" art="LOA/LoaArt/event/imperial_watch" fallbackArt="LOA/LoaArt/event/scene/walls_and_gate" figures="player" setting="calradia"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_imperial_watch_title}The Last Watch Bell"
-         text="{=loa_imperial_watch_text}A retired Imperial corporal carries the bell from an abandoned watch post. He wants to know if your company remembers how to hold a gate without leaving its own flanks open.">
+         text="{=loa_imperial_watch_text}A retired Imperial corporal holds his old watch bell under one arm. He has chalked out the approach to a gate for your recruits, and is already yelling at someone whose feet have crossed. &quot;Show me how you'd cover the flank, then.&quot;">
     <ShowIf>
       <Condition type="culture_is" value="empire" />
       <Condition type="men_at_least" value="8" />
     </ShowIf>
     <Option id="onehanded" text="{=loa_imperial_watch_onehanded}Take the corporal's shield and work through the opening drill."
-            resultText="{=loa_imperial_watch_onehanded_success}He lets you through at the third pass. The men try your change of footing after supper."
-            failText="{=loa_imperial_watch_onehanded_failure}You catch his shield rim in the jaw. He orders water for you and laughs.">
+            resultText="{=loa_imperial_watch_onehanded_success}At the third pass the corporal finally gives ground. The men try your change of footing after supper."
+            failText="{=loa_imperial_watch_onehanded_failure}The corporal gets the shield rim under your chin. He brings you water and enjoys telling the recruits about it.">
       <Check skill="OneHanded" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="OneHanded" value="700" />
@@ -216,8 +216,8 @@
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_imperial_watch_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="polearm" text="{=loa_imperial_watch_polearm}Set a spear across the approach and show the second rank where to stand."
-            resultText="{=loa_imperial_watch_polearm_success}The men learn to close the gate without crossing shafts."
-            failText="{=loa_imperial_watch_polearm_failure}Two shafts tangle and put their owners on the ground.">
+            resultText="{=loa_imperial_watch_polearm_success}The second rank comes into position without their spear shafts crossing."
+            failText="{=loa_imperial_watch_polearm_failure}Two men tangle their spears so badly they land on top of each other.">
       <Check skill="Polearm" difficulty="75" />
       <Effects>
         <Effect type="add_skill_xp" skill="Polearm" value="700" />
@@ -226,8 +226,8 @@
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
     <Option id="tactics" text="{=loa_imperial_watch_tactics}Post a reserve where it can watch both approaches."
-            resultText="{=loa_imperial_watch_tactics_success}The reserve reaches either opening before the first file breaks."
-            failText="{=loa_imperial_watch_tactics_failure}You post them out of sight of the signal. The corporal rings the bell by himself.">
+            resultText="{=loa_imperial_watch_tactics_success}The fresh file is in sight of both entrances and reaches either before the first file loses the gate."
+            failText="{=loa_imperial_watch_tactics_failure}The reserve never sees the signal. The corporal has to ring his own bell.">
       <Check skill="Tactics" difficulty="85" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_imperial_watch_morale}A sound example" />
@@ -235,20 +235,20 @@
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_imperial_watch_mood}Trouble on the road" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_imperial_watch_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_imperial_watch_pass}Leave the corporal to drill the men." />
   </Event>
 
   <Event id="loa:nord_shield_wall" art="LOA/LoaArt/event/nord_shield_wall" fallbackArt="LOA/LoaArt/event/scene/campfire_night" figures="player" setting="calradia"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
-         title="{=loa_nord_shield_wall_title}The Skald's Wager"
-         text="{=loa_nord_shield_wall_text}A grey Nord skald shares your fire for the price of a cup. Before the night is out she wagers that your company could not hold a shield wall against her two nephews and a barrel of ale.">
+         title="{=loa_nord_shield_wall_title}Worth a Barrel of Ale"
+         text="{=loa_nord_shield_wall_text}&quot;I've seen better shield walls behind a tavern table,&quot; declares the grey Nord skald. Her two nephews laugh. She sets a barrel of ale in the middle of the camp and offers it to anybody who will prove her wrong. The company is already fetching shields.">
     <ShowIf>
       <Condition type="culture_is" value="nord" />
       <Condition type="men_at_least" value="8" />
     </ShowIf>
     <Option id="twohanded" text="{=loa_nord_shield_wall_twohanded}Take a long axe and show the nephews how a wall is broken."
-            resultText="{=loa_nord_shield_wall_twohanded_success}You hook the first shield down and the second nephew sits in the mud. The skald pays up laughing."
-            failText="{=loa_nord_shield_wall_twohanded_failure}The axe haft finds your own shin. The nephews help you up, very politely.">
+            resultText="{=loa_nord_shield_wall_twohanded_success}You hook a shield down and put the other nephew in the mud. The skald pays the wager with a laugh."
+            failText="{=loa_nord_shield_wall_twohanded_failure}You strike your own shin with the axe haft. Her nephews are very courteous while helping you up.">
       <Check skill="TwoHanded" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="TwoHanded" value="700" />
@@ -257,8 +257,8 @@
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_nord_shield_wall_mood}Laughed at by a skald" /></OnFailure>
     </Option>
     <Option id="leadership" text="{=loa_nord_shield_wall_leadership}Lock the men's shields yourself and call the steps."
-            resultText="{=loa_nord_shield_wall_leadership_success}The wall leans in on your count and does not give an inch. The skald makes up a verse about it."
-            failText="{=loa_nord_shield_wall_leadership_failure}Half the wall steps on the call and half after it. The nephews walk through the gap.">
+            resultText="{=loa_nord_shield_wall_leadership_success}The wall moves exactly at your count and never opens. The skald begins fitting the drill into a verse."
+            failText="{=loa_nord_shield_wall_leadership_failure}One half of the wall takes a step before the other, and the laughing nephews walk down the gap.">
       <Check skill="Leadership" difficulty="75" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_nord_shield_wall_verse}A verse from the skald" />
@@ -267,8 +267,8 @@
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
     <Option id="charm" text="{=loa_nord_shield_wall_charm}Raise the stakes to her whole barrel and her best song."
-            resultText="{=loa_nord_shield_wall_charm_success}She laughs, gives you the barrel without a fight and sings until dawn."
-            failText="{=loa_nord_shield_wall_charm_failure}She takes the bet, wins it with a riddle, and leaves with two of your sacks.">
+            resultText="{=loa_nord_shield_wall_charm_success}The skald admires the offer of higher stakes, hands over the barrel and keeps her promise to sing until morning."
+            failText="{=loa_nord_shield_wall_charm_failure}She settles the wager with a riddle that catches you wrong-footed, then leaves with two sacks from your stores.">
       <Check skill="Charm" difficulty="85" />
       <Effects>
         <Effect type="add_provisions" value="3" />
@@ -276,19 +276,19 @@
       </Effects>
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_nord_shield_wall_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_nord_shield_wall_pass}Let somebody else accept her wager." />
   </Event>
 
   <Event id="loa:bent_tang" art="LOA/LoaArt/event/bent_tang" fallbackArt="LOA/LoaArt/event/scene/workbench" figures="player"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_bent_tang_title}A Bent Tang"
-         text="{=loa_bent_tang_text}A guard brings you a sword that turns in the hand. Its tang has bent inside the grip, and the armourer is about to hammer it straight over the cooking fire.">
+         text="{=loa_bent_tang_text}&quot;Feels like it's trying to escape,&quot; complains the guard, demonstrating a sword that twists in their hand. The armourer has the grip in one hand and is getting ready to hammer the bent tang over the cook's poor little fire.">
     <ShowIf>
       <Condition type="men_at_least" value="8" />
     </ShowIf>
     <Option id="crafting" text="{=loa_bent_tang_crafting}Strip the grip and work the tang over even heat."
-            resultText="{=loa_bent_tang_crafting_success}The restored blade sits straight on its new grip. The armourer saves the old fittings."
-            failText="{=loa_bent_tang_crafting_failure}You need a second set of rivets before the blade will sit straight.">
+            resultText="{=loa_bent_tang_crafting_success}The reworked grip sits straight. The armourer keeps the old fittings for another job."
+            failText="{=loa_bent_tang_crafting_failure}The first rivets fail the fitting and you have to replace them before the sword stays true.">
       <Check skill="Crafting" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="Crafting" value="700" />
@@ -296,8 +296,8 @@
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
     <Option id="onehanded" text="{=loa_bent_tang_onehanded}Try a replacement grip against a shield edge."
-            resultText="{=loa_bent_tang_onehanded_success}The balance is right. The guard stops twisting their wrist to compensate."
-            failText="{=loa_bent_tang_onehanded_failure}The first hit tears the leather and sends the guard back to the armourer.">
+            resultText="{=loa_bent_tang_onehanded_success}The guard puts down the balanced sword with a grin. At last the wrist no longer has to compensate for the bend."
+            failText="{=loa_bent_tang_onehanded_failure}The leather tears at the first strike and the guard goes back to the armourer's bench.">
       <Check skill="OneHanded" difficulty="75" />
       <Effects>
         <Effect type="add_skill_xp" skill="OneHanded" value="700" />
@@ -305,8 +305,8 @@
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_bent_tang_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="twohanded" text="{=loa_bent_tang_twohanded}Fit a practice haft and test the blade at full reach."
-            resultText="{=loa_bent_tang_twohanded_success}A narrow flex shows exactly where the tang needs to be trimmed."
-            failText="{=loa_bent_tang_twohanded_failure}The haft splits and the parts scatter under the wagons.">
+            resultText="{=loa_bent_tang_twohanded_success}At full reach you see exactly where the tang flexes and needs work."
+            failText="{=loa_bent_tang_twohanded_failure}The practice haft breaks up and sends the pieces rolling under the wagons.">
       <Check skill="TwoHanded" difficulty="85" />
       <Effects>
         <Effect type="add_skill_xp" skill="TwoHanded" value="700" />
@@ -314,21 +314,21 @@
       </Effects>
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_bent_tang_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_bent_tang_pass}Leave the repair to the armourer." />
   </Event>
 
   <Event id="loa:reeds_targets" art="LOA/LoaArt/event/reeds_targets" fallbackArt="LOA/LoaArt/event/scene/river_ford" figures="player"
          trigger="daily" category="loa:travel" weight="7" cooldownDays="45"
          title="{=loa_reeds_targets_title}Marks in the Reeds"
-         text="{=loa_reeds_targets_text}A squall has moved the reed beds over the practice marks. A few hands want a shoot before you break camp. All they can see now are wet stems and the piece of white cloth they tied to each target.">
+         text="{=loa_reeds_targets_text}The rain has stopped. The targets haven't. A squall blew the practice marks deep into the reeds and the men can only see tatters of white cloth flying from the wet stalks. They would very much like to finish their practice before supper.">
     <ShowIf>
       <Condition type="men_at_least" value="8" />
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="terrain_is" value="plain forest ruralarea mountain desert snow" />
     </ShowIf>
     <Option id="bow" text="{=loa_reeds_targets_bow}Shoot across the wind and let the next file correct from your first mark."
-            resultText="{=loa_reeds_targets_bow_success}Your arrow shows the drift. The rest recover most of theirs before you leave."
-            failText="{=loa_reeds_targets_bow_failure}The cloth was further downstream than it looked. The arrows are gone.">
+            resultText="{=loa_reeds_targets_bow_success}The first shot gives the men their drift. They recover most of their arrows before the company leaves."
+            failText="{=loa_reeds_targets_bow_failure}The cloth was farther into the reeds than you judged. The missing arrows are lost in the water and mud.">
       <Check skill="Bow" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="Bow" value="700" />
@@ -336,8 +336,8 @@
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_reeds_targets_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="crossbow" text="{=loa_reeds_targets_crossbow}Have the crossbows wait for a gap in the reeds."
-            resultText="{=loa_reeds_targets_crossbow_success}The marks show between gusts. Each shot lands while the wind is quiet."
-            failText="{=loa_reeds_targets_crossbow_failure}A soaked string frays as you span it. You finish the drill without it.">
+            resultText="{=loa_reeds_targets_crossbow_success}The crossbowmen wait for the wind to open a gap. They finish each shot between gusts."
+            failText="{=loa_reeds_targets_crossbow_failure}The soaked bowstring frays and has to be left out of the drill.">
       <Check skill="Crossbow" difficulty="75" />
       <Effects>
         <Effect type="add_skill_xp" skill="Crossbow" value="700" />
@@ -345,27 +345,27 @@
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
     <Option id="throwing" text="{=loa_reeds_targets_throwing}Judge the close marks with javelins from the bank."
-            resultText="{=loa_reeds_targets_throwing_success}The last throw pins a cloth to the reed mat so everyone can see it."
-            failText="{=loa_reeds_targets_throwing_failure}The throws dive into mud too soft to stand on.">
+            resultText="{=loa_reeds_targets_throwing_success}A javelin pins the target cloth against a reed mat where everybody can see it."
+            failText="{=loa_reeds_targets_throwing_failure}The thrown shafts sink into mud too soft for anyone to stand on.">
       <Check skill="Throwing" difficulty="85" />
       <Effects>
         <Effect type="add_skill_xp" skill="Throwing" value="700" />
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_reeds_targets_mood}Trouble on the road" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_reeds_targets_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_reeds_targets_pass}Let the men retrieve the marks." />
   </Event>
 
   <Event id="loa:quarantine_house" art="LOA/LoaArt/event/quarantine_house" fallbackArt="LOA/LoaArt/event/scene/sickroom" figures="player"
          trigger="settlement_entered" category="loa:opportunity" weight="7" cooldownDays="45"
          title="{=loa_quarantine_house_title}The House with the Closed Shutters"
-         text="{=loa_quarantine_house_text}A cook swears the cough behind a shutter is the same one that went through your camp last winter. A worried steward asks for help with food and linen before the watch gets involved.">
+         text="{=loa_quarantine_house_text}You can hear the cough from outside the house. The cook remembers it from a sickness in your camp last winter. A steward is busy trying to get clean linen past a watchman who does not want anyone getting near the shutters.">
     <ShowIf>
       <Condition type="in_settlement" kind="town" />
     </ShowIf>
     <Option id="medicine" text="{=loa_quarantine_house_medicine}Separate the feverish and show the cook where to boil water."
-            resultText="{=loa_quarantine_house_medicine_success}The worst patients rest undisturbed overnight. The cook comes out for broth in the morning."
-            failText="{=loa_quarantine_house_medicine_failure}You misjudge how many hands are sick. One carrier comes back unable to stand.">
+            resultText="{=loa_quarantine_house_medicine_success}The sick are separated and the worst get clean water and a quiet place through the night. The cook comes for broth the next morning."
+            failText="{=loa_quarantine_house_medicine_failure}You miscount the sick people in the house. One helper is too feeble to stand after returning from the last room.">
       <Check skill="Medicine" difficulty="65" />
       <Effects>
         <Effect type="add_modifier" stat="party_healing" value="10%" days="5" source="{=loa_quarantine_house_heal}Well tended on the road" />
@@ -373,8 +373,8 @@
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
     <Option id="steward" text="{=loa_quarantine_house_steward}Sort the sacks and issue separate rations at the door."
-            resultText="{=loa_quarantine_house_steward_success}Nobody needs to go inside for food, and enough supplies are left for the road."
-            failText="{=loa_quarantine_house_steward_failure}A bale of damp cloth spoils the flour it was stored with.">
+            resultText="{=loa_quarantine_house_steward_success}Food can be collected safely at the door, and the stores retain enough for your own journey."
+            failText="{=loa_quarantine_house_steward_failure}Damp linen spoils some of the flour that went into storage beside it.">
       <Check skill="Steward" difficulty="75" />
       <Effects>
         <Effect type="add_provisions" value="3" />
@@ -382,8 +382,8 @@
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
     <Option id="charm" text="{=loa_quarantine_house_charm}Get the watch and the neighbours to agree on a single delivery point."
-            resultText="{=loa_quarantine_house_charm_success}The shouting stops. A baker promises to bring yesterday's loaves after dark."
-            failText="{=loa_quarantine_house_charm_failure}The steward tries to enforce the arrangement before anyone has agreed.">
+            resultText="{=loa_quarantine_house_charm_success}A single delivery place gives the watch and households something they can agree on. A baker promises loaves for the evening."
+            failText="{=loa_quarantine_house_charm_failure}The steward tries to enforce the arrangement before the neighbors have agreed and the argument resumes.">
       <Check skill="Charm" difficulty="85" />
       <Effects>
         <Effect type="add_prestige" value="10" />
@@ -391,19 +391,19 @@
       </Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_quarantine_house_mood}Trouble on the road" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_quarantine_house_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_quarantine_house_pass}Let the town's people manage the deliveries." />
   </Event>
 
   <Event id="loa:wounded_team" art="LOA/LoaArt/event/wounded_team" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" figures="player"
          trigger="battle_won" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_wounded_team_title}A Litter under Fire"
-         text="{=loa_wounded_team_text}The fighting has moved on, but a teamster lies behind a loose horse and a half-loaded cart. You can have the horse turned, the litter carried, or the wound dressed where the teamster fell.">
+         text="{=loa_wounded_team_text}The teamster has been shouting from behind the cart since the fighting moved on. A loose horse is in the way, the rail is too low for the litter, and the helpers have been told to keep the injured leg still. Somebody asks you where to begin.">
     <ShowIf>
       <Condition type="men_at_least" value="8" />
     </ShowIf>
     <Option id="riding" text="{=loa_wounded_team_riding}Bring the loose horse round by its good side."
-            resultText="{=loa_wounded_team_riding_success}It lets you take the lead rope. The teamster rides out on the cleared cart."
-            failText="{=loa_wounded_team_riding_failure}It bolts through the traces and a helper goes down.">
+            resultText="{=loa_wounded_team_riding_success}The horse takes your lead without struggling, and the teamster gets away on the cart."
+            failText="{=loa_wounded_team_riding_failure}The horse bolts through the loose traces and knocks down a helper.">
       <Check skill="Riding" difficulty="65" />
       <Effects>
         <Effect type="add_modifier" stat="party_speed" value="3%" days="5" source="{=loa_wounded_team_pace}Better pace on the road" />
@@ -412,8 +412,8 @@
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
     <Option id="medicine" text="{=loa_wounded_team_medicine}Dress the wound before moving the teamster."
-            resultText="{=loa_wounded_team_medicine_success}By the time the cart is ready the bleeding has stopped."
-            failText="{=loa_wounded_team_medicine_failure}The teamster lives, but the delay leaves the rest of the wounded waiting.">
+            resultText="{=loa_wounded_team_medicine_success}The wound has stopped bleeding by the time the cart has been made ready."
+            failText="{=loa_wounded_team_medicine_failure}The teamster lives. Other injured people have had to wait for the men you kept attending him.">
       <Check skill="Medicine" difficulty="75" />
       <Effects>
         <Effect type="add_modifier" stat="party_healing" value="10%" days="5" source="{=loa_wounded_team_heal}Well tended on the road" />
@@ -421,8 +421,8 @@
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_wounded_team_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="polearm" text="{=loa_wounded_team_polearm}Use long shafts to lift the cart rail and slide a litter underneath."
-            resultText="{=loa_wounded_team_polearm_success}The rail rises clear. You carry the teamster without jolting the damaged leg."
-            failText="{=loa_wounded_team_polearm_failure}One pole bends and a carrier twists an ankle.">
+            resultText="{=loa_wounded_team_polearm_success}The shafts lift the rail high enough to carry the litter through without jarring the bad leg."
+            failText="{=loa_wounded_team_polearm_failure}A pole bends and one of the carriers twists an ankle.">
       <Check skill="Polearm" difficulty="85" />
       <Effects>
         <Effect type="add_skill_xp" skill="Polearm" value="700" />
@@ -430,19 +430,19 @@
       </Effects>
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_wounded_team_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_wounded_team_pass}Leave the rescue to the hands already there." />
   </Event>
 
   <Event id="loa:shield_files" art="LOA/LoaArt/event/shield_files" fallbackArt="LOA/LoaArt/event/scene/drill_yard" figures="player"
          trigger="daily" category="loa:camp" weight="7" cooldownDays="45"
          title="{=loa_shield_files_title}The Second File"
-         text="{=loa_shield_files_text}The shield drill keeps stopping at the same turn. The front file moves too early and the crossbows behind it see nothing but the backs of their own men.">
+         text="{=loa_shield_files_text}The rear rank has yet to loose a single bolt. Whenever the front file turns with its shields, somebody's head is right in the way. The sergeant stops the drill and asks you to watch the turn this time.">
     <ShowIf>
       <Condition type="men_at_least" value="8" />
     </ShowIf>
     <Option id="polearm" text="{=loa_shield_files_polearm}Set the front file's pace with spear shafts laid on the ground."
-            resultText="{=loa_shield_files_polearm_success}With fixed marks, both ranks step forward together."
-            failText="{=loa_shield_files_polearm_failure}The men watch their feet and miss the signal.">
+            resultText="{=loa_shield_files_polearm_success}With fixed marks both ranks take their step together, and the turn begins to work."
+            failText="{=loa_shield_files_polearm_failure}The front men concentrate on the ground and never see the next signal.">
       <Check skill="Polearm" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="Polearm" value="700" />
@@ -451,8 +451,8 @@
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_shield_files_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="tactics" text="{=loa_shield_files_tactics}Give the rear file its own turn and leave room for a reserve."
-            resultText="{=loa_shield_files_tactics_success}The shield line turns and the reserve is already moving to cover it."
-            failText="{=loa_shield_files_tactics_failure}The reserve meets the rear file in the gap you meant to clear.">
+            resultText="{=loa_shield_files_tactics_success}The gap stays clear for the reserve while the line turns."
+            failText="{=loa_shield_files_tactics_failure}The two rear movements collide in the gap meant for the reserve.">
       <Check skill="Tactics" difficulty="75" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="5" source="{=loa_shield_files_morale}A sound example" />
@@ -461,29 +461,29 @@
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_shield_files_mood}Trouble on the road" /></OnFailure>
     </Option>
     <Option id="crossbow" text="{=loa_shield_files_crossbow}Hold the rear file's shots until a shield is lifted on signal."
-            resultText="{=loa_shield_files_crossbow_success}The final volley hits only the forward targets. The drill can finally run at speed."
-            failText="{=loa_shield_files_crossbow_failure}A bolt hits the wrong practice shield and the sergeant calls a halt.">
+            resultText="{=loa_shield_files_crossbow_success}The shield signal releases a clean volley into the forward marks. At last the sergeant runs the drill at speed."
+            failText="{=loa_shield_files_crossbow_failure}A bolt strikes the wrong shield and puts an abrupt end to the exercise.">
       <Check skill="Crossbow" difficulty="85" />
       <Effects>
         <Effect type="add_skill_xp" skill="Crossbow" value="700" />
       </Effects>
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_shield_files_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_shield_files_pass}Let the sergeant finish his own drill." />
   </Event>
 
   <Event id="loa:stone_in_harness" art="LOA/LoaArt/event/stone_in_harness" fallbackArt="LOA/LoaArt/event/scene/road" figures="player"
          trigger="daily" category="loa:travel" weight="7" cooldownDays="45"
          title="{=loa_stone_in_harness_title}The Stone in the Harness"
-         text="{=loa_stone_in_harness_text}A small stone has cut through a cart's harness where the leather rubs. The cart has stopped on a slope with the off-side wheel swinging over a rut.">
+         text="{=loa_stone_in_harness_text}A loose stone has cut the harness of a cart on a slope. One wheel swings over a rut and the horse is straining against the shaft. The carter has told everyone to keep out of the way, although he would dearly like someone to get the cart upright.">
     <ShowIf>
       <Condition type="men_at_least" value="8" />
       <Not><Condition type="in_settlement" /></Not>
       <Condition type="terrain_is" value="plain forest ruralarea mountain desert snow" />
     </ShowIf>
     <Option id="throwing" text="{=loa_stone_in_harness_throwing}Throw a knotted rope over the pin, from clear of the wheel."
-            resultText="{=loa_stone_in_harness_throwing_success}It catches on the first attempt and the men pull the shaft straight."
-            failText="{=loa_stone_in_harness_throwing_failure}The knot pulls through and the first rope frays against the rut.">
+            resultText="{=loa_stone_in_harness_throwing_success}The rope catches the pin and the company brings the shaft back into line."
+            failText="{=loa_stone_in_harness_throwing_failure}The knot pulls through. You lose the first rope fraying it against the rut.">
       <Check skill="Throwing" difficulty="65" />
       <Effects>
         <Effect type="add_skill_xp" skill="Throwing" value="700" />
@@ -491,8 +491,8 @@
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
     <Option id="riding" text="{=loa_stone_in_harness_riding}Lead the team out one horse at a time."
-            resultText="{=loa_stone_in_harness_riding_success}Without a second horse pulling against them they come away smoothly."
-            failText="{=loa_stone_in_harness_riding_failure}A horse jerks the shaft loose and knocks a carrier down.">
+            resultText="{=loa_stone_in_harness_riding_success}Each horse comes away easily when the other is no longer pulling against it."
+            failText="{=loa_stone_in_harness_riding_failure}One animal jerks the shaft loose and knocks a carrier down.">
       <Check skill="Riding" difficulty="75" />
       <Effects>
         <Effect type="add_modifier" stat="party_speed" value="3%" days="5" source="{=loa_stone_in_harness_pace}Better pace on the road" />
@@ -501,14 +501,14 @@
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
     <Option id="crafting" text="{=loa_stone_in_harness_crafting}Punch a new hole and stitch the good leather back onto the ring."
-            resultText="{=loa_stone_in_harness_crafting_success}The spare strap holds with room to shorten it at the next halt."
-            failText="{=loa_stone_in_harness_crafting_failure}The old leather tears at the fresh stitch. You have to cut up a spare strap.">
+            resultText="{=loa_stone_in_harness_crafting_success}The new stitch holds, with enough length remaining to tighten it at the next halt."
+            failText="{=loa_stone_in_harness_crafting_failure}The old leather tears at your new seam. You have to cut up a spare strap.">
       <Check skill="Crafting" difficulty="85" />
       <Effects>
         <Effect type="add_skill_xp" skill="Crafting" value="700" />
       </Effects>
       <OnFailure><Effect type="add_provisions" value="-2" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_stone_in_harness_pass}Leave it to the people already there." />
+    <Option id="pass" text="{=loa_stone_in_harness_pass}Leave the carter and his helpers to it." />
   </Event>
 </Events>

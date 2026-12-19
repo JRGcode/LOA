@@ -14,27 +14,27 @@
 -->
 <EasyArtifacts>
   <Artifact id="loa:ferryman_lantern" art="LOA/LoaArt/artifact/unique/ferryman_lantern" name="The Ferryman's Lantern" slot="trinket" rarity="famed" culture="aserai" setting="calradia"
-            description="A pierced brass lantern that once hung over the river crossings below Quyaz. Its light carries a long way."
-            story="The ferryman who owned it never lost a passenger in forty years, or so the river towns say.">
+            description="Pierced brass casts points of light along the riverbank. This lantern hung over the crossings below Quyaz, where travelers could see its glow far downriver."
+            story="The ferryman who tended it carried passengers across for forty years without anybody being lost, according to the towns along the river.">
     <Bonus stat="map_sight" value="+10%" />
     <Bonus stat="party_speed" value="+3%" />
     <Bonus stat="party_morale" value="+4" />
   </Artifact>
 
   <Artifact id="loa:shield_wall_drum" art="LOA/LoaArt/artifact/unique/shield_wall_drum" name="The Shield-Wall Drum" slot="banner" rarity="famed" culture="sturgia" setting="calradia"
-            description="A war drum of stretched elk hide. When it beats, the line closes up."
-            story="It was beaten at every battle of the long war against the Khuzaits, and split only once.">
+            description="Elk hide is drawn tight over the frame of this war drum. Its low, steady beat would be easy to recognize through the shouting of men closing into a shield wall."
+            story="They beat it in battle after battle during the long war against the Khuzaits. Only once did the skin split, and the drummer had a fresh hide fitted without delay.">
     <Bonus stat="troop_damage_taken" value="-6%" />
     <Bonus stat="party_morale" value="+6" />
   </Artifact>
 
   <Artifact id="loa:moneylender_ledger" art="LOA/LoaArt/artifact/unique/moneylender_ledger" name="The Moneylender's Ledger" slot="war_table" rarity="masterwork" setting="calradia"
-            description="A fat book of debts, many of them owed by people who would rather you never read it.">
+            description="The thick ledger opens easily at the most-read pages. Some of its debts belong to people of considerable influence, especially those who hope nobody else can read the names.">
     <Bonus stat="contract_gold" value="+8%" />
     <Bonus stat="ransom_value" value="+10%" />
   </Artifact>
   <Artifact id="loa:one_ring_of_many" art="LOA/LoaArt/artifact/unique/one_ring_of_many" name="The One Ring of Many" slot="trinket" rarity="illustrious"
-            description="A plain golden ring with some scratched text around the ring, unreadable due to its many years of wear, but you feel more confident with it on.">
+            description="A plain gold ring with an inscription almost lost to wear. Its markings tell little of its origin, though anyone wearing it seems to find words with surprising confidence.">
     <Bonus stat="hero_skill_charm" value="+30" />
     <Bonus stat="persuasion_chance" value="+25%" />
     <Bonus stat="persuasion_critical_failure" value="-15%" />

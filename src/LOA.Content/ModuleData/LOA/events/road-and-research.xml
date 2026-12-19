@@ -1,40 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Events>
   <Event figures="player" id="loa:traveller_keep_cover" trigger="followup" category="loa:story" setting="calradia"
-         art="LOA/LoaArt/event/traveller_keep_cover" fallbackArt="LOA/LoaArt/event/scene/road_danger" title="{=loa_traveller_cover_title}A Name at the Gate"
-         text="{=loa_traveller_cover_text}Your traveller warns you that a bounty is out in their name. At the gate, a stranger asks where they are headed and how you know them. You have a moment to offer a convincing story.">
-    <Option id="cover" text="{=loa_traveller_cover_try}Pass the traveller off as a new member of the company."
+         art="LOA/LoaArt/event/traveller_keep_cover" fallbackArt="LOA/LoaArt/event/scene/road_danger" title="{=loa_traveller_cover_title}Where Are You Bound?"
+         text="{=loa_traveller_cover_text}You have almost ridden out of the gate when a stranger asks your traveller to stop and repeats a question about their name. Your charge has already warned you about the bounty. The stranger turns to you. &quot;Where's this one going with your company?&quot;">
+    <Option id="cover" text="{=loa_traveller_cover_try}Introduce the traveller as a new member of your company."
             resultText="{=loa_traveller_cover_win}The stranger loses interest. Your charge waits until you are on the road to thank you."
             failText="{=loa_traveller_cover_fail}The stranger catches a detail you missed. By the time you are ready to leave, bounty hunters are saddling their horses.">
       <Check skill="Roguery" difficulty="80" />
       <Effects><Effect type="add_skill_xp" skill="Roguery" value="800" /></Effects>
       <OnFailure><Effect type="contract_action" value="start_pursuit" /></OnFailure>
     </Option>
-    <Option id="refuse" text="{=loa_traveller_cover_refuse}Refuse to answer and take to the road."
+    <Option id="refuse" text="{=loa_traveller_cover_refuse}Decline to answer and take the road."
             resultText="{=loa_traveller_cover_refuse_result}The stranger follows you with their eyes, then signals to a group of riders.">
       <Effects><Effect type="contract_action" value="start_pursuit" /></Effects>
     </Option>
   </Event>
   <Event figures="player" id="loa:traveller_bounty_demand" trigger="followup" category="loa:story" setting="calradia"
-         art="LOA/LoaArt/event/traveller_bounty_demand" fallbackArt="LOA/LoaArt/event/scene/road_danger" title="{=loa_traveller_demand_title}The Price on Their Head"
-         text="{=loa_traveller_demand_text}Bounty hunters overtake you and block the road. Their captain names your traveller and gives you one chance to hand them over before the riders draw steel.">
-    <Option id="surrender" text="{=loa_traveller_demand_yield}Hand over the traveller."
+         art="LOA/LoaArt/event/traveller_bounty_demand" fallbackArt="LOA/LoaArt/event/scene/road_danger" title="{=loa_traveller_demand_title}Hand Them Over"
+         text="{=loa_traveller_demand_text}Armed riders spread across the road in front of you. Their captain names the traveller and calls the others back before they draw. &quot;One chance. Give me the one we're here for and the rest of you can cross.&quot;">
+    <Option id="surrender" text="{=loa_traveller_demand_yield}Surrender the traveller to them."
             resultText="{=loa_traveller_demand_yield_result}They take your charge and ride off. There will be nobody to deliver to {TARGET}.">
       <Effects><Effect type="end_contract" outcome="failure" /></Effects>
     </Option>
-    <Option id="fight" text="{=loa_traveller_demand_fight}Get behind us. Company, draw steel."
+    <Option id="fight" text="{=loa_traveller_demand_fight}&quot;Behind our line. Everyone else, draw!&quot;"
             resultText="{=loa_traveller_demand_fight_result}The riders lower their weapons. Win this fight and you can still reach {TARGET} with the traveller.">
       <Effects><Effect type="contract_action" value="fight_pursuit" /></Effects>
     </Option>
   </Event>
   <Event figures="player" id="loa:guard_reports_a_raid" trigger="followup" category="loa:story" setting="calradia"
          art="LOA/LoaArt/event/guard_reports_a_raid" fallbackArt="LOA/LoaArt/event/scene/raid" title="{=loa_guard_raid_title}Smoke from {TARGET}"
-         text="{=loa_guard_raid_text}A city guard meets you with soot on his sleeve. Raiders have reached {TARGET}, and the watch cannot spare enough hands. He points out the road and asks you to leave at once.">
-    <Option id="ride" text="{=loa_guard_raid_ride}Ride for {TARGET}." tooltip="{=loa_guard_raid_tip}Defeat the bandit party before the contract expires." />
+         text="{=loa_guard_raid_text}The guard's horse is blown and there is soot worked deep into his sleeve. Raiders have reached {TARGET}. He says the watch cannot send enough men in time and asks if your company can ride there straight away.">
+    <Option id="ride" text="{=loa_guard_raid_ride}Ride at once for {TARGET}." tooltip="{=loa_guard_raid_tip}Defeat the bandit party before the contract expires." />
   </Event>
   <Event id="loa:scholar_collect_keepsake" trigger="followup" category="loa:story" waitForSettlement="stop" actor="local"
          art="LOA/LoaArt/event/scholar_collect_keepsake" fallbackArt="LOA/LoaArt/event/scene/guild_hall" title="{=loa_scholar_stop_title}A Keepsake from {STOP}"
-         text="{=loa_scholar_stop_text}You ask about local customs in {STOP}. A resident shows you a piece their family has kept for years and explains what it means here. They are willing to part with it for 200 denars, or perhaps a promise that its story will be remembered.">
+         text="{=loa_scholar_stop_text}You ask a resident of {STOP} about the customs of the place. They bring out a piece the family has kept for years and tell you its story with an ease that suggests they've often had to explain it. They would accept 200 denars, or perhaps part with it if you can promise to have that story preserved.">
     <Scope name="local" pick="notable_here" optional="true" />
     <Option id="ask" text="{=loa_scholar_stop_ask}Explain the scholar's work and ask for the keepsake."
             resultText="{=loa_scholar_stop_ask_win}The local wraps the keepsake and asks you to repeat its story when you hand it over."
@@ -43,25 +43,19 @@
       <Effects><Effect type="contract_action" value="collect_stop" /></Effects>
       <OnFailure><Effect type="contract_action" value="retry_stop" /></OnFailure>
     </Option>
-    <Option id="pay" text="{=loa_scholar_stop_pay}Pay the full 200 denars."
+    <Option id="pay" text="{=loa_scholar_stop_pay}Pay the requested 200 denars."
             resultText="{=loa_scholar_stop_pay_result}You count out the price, wrap the keepsake for travel, and note the story that goes with it.">
       <ValidIf><Condition type="gold_at_least" value="200" /></ValidIf>
       <Effects><Effect type="add_gold" value="-200" /><Effect type="contract_action" value="collect_stop" /></Effects>
     </Option>
-    <Option id="later" text="{=loa_scholar_stop_later}Come back later.">
+    <Option id="later" text="{=loa_scholar_stop_later}Return when you can make a decision.">
       <Effects><Effect type="contract_action" value="retry_stop" /></Effects>
     </Option>
   </Event>
   <Event id="loa:scholar_reward" trigger="followup" category="loa:story" figures="player"
          art="LOA/LoaArt/event/scholar_reward" fallbackArt="LOA/LoaArt/event/scene/guild_hall"
          title="{=loa_scholar_reward_title}The Scholar's Thanks"
-         text="{=loa_scholar_reward_text}{SCHOLAR} lays out the three keepsakes and presents your reward.
-
-{ARTIFACT} Â· {RARITY}
-{DESCRIPTION}
-{BONUSES}
-
-The artifact is in your camp inventory.">
-    <Option id="continue" text="{=loa_scholar_reward_accept}Accept the scholar's thanks." />
+         text="{=loa_scholar_reward_text}{SCHOLAR} makes space for all three keepsakes on the desk and spends longer examining them than you expected. When the scholar eventually turns to your payment, you are offered a piece of your own.&#10;&#10;{ARTIFACT} · {RARITY}&#10;{DESCRIPTION}&#10;{BONUSES}&#10;&#10;The artifact is in your camp inventory.">
+    <Option id="continue" text="{=loa_scholar_reward_accept}Accept the reward." />
   </Event>
 </Events>

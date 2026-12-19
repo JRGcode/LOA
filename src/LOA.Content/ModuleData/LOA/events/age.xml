@@ -4,11 +4,11 @@
 
   <Event id="loa:age_someone_my_age" art="LOA/LoaArt/event/age_someone_my_age" fallbackArt="LOA/LoaArt/event/scene/camp_day" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_someone_my_age_title}Someone My Age"
-         text="{=loa_age_someone_my_age_text}You hear your name followed by the words 'still a child' from the doorway of a storehouse. A young carter the same age as you is inside, trying to be paid for a journey that took three days." figures="player">
+         text="{=loa_age_someone_my_age_text}&quot;Still a child,&quot; someone says from a storehouse doorway, followed by your name. Inside, a carter about your age is arguing to be paid for three days on the road. He thrusts a muddy tally into your hands. &quot;You look old enough to count, at least. Would you have a look?&quot;" figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="10" maxAge="19" /></ShowIf>
-    <Option id="first" text="{=loa_age_someone_my_age_first}Help the carter put the claim in order."
-            resultText="{=loa_age_someone_my_age_first_result}The carter gets paid and the storekeeper pays you for resolving a dispute that was holding up the next load."
-            failText="{=loa_age_someone_my_age_first_fail}The storekeeper finds fault with the tally. You help the carter find witnesses for another day.">
+    <Option id="first" text="{=loa_age_someone_my_age_first}&quot;Let's see what you were promised.&quot;"
+            resultText="{=loa_age_someone_my_age_first_result}The storekeeper counts out the carter's wages and a little payment for you as well. Finally the next load can leave."
+            failText="{=loa_age_someone_my_age_first_fail}The tally leaves room for an objection the carter cannot answer. You help him find someone who saw the journey.">
       <Check skill="Charm" difficulty="55" />
       <Effects>
         <Effect type="add_gold" value="400" />
@@ -18,7 +18,7 @@
       </OnFailure>
     </Option>
     <Option id="second" text="{=loa_age_someone_my_age_second}Put your name down as a witness."
-            resultText="{=loa_age_someone_my_age_second_result}If the carter comes back, the storekeeper will have to explain the delay to both of you.">
+            resultText="{=loa_age_someone_my_age_second_result}Your name goes on a witness list. The storekeeper looks rather less pleased at the prospect of a second meeting.">
       <Effects>
         <Effect type="add_trait_xp" trait="honor" value="35" />
       </Effects>
@@ -26,12 +26,12 @@
   </Event>
 
   <Event id="loa:age_the_first_wager" art="LOA/LoaArt/event/age_the_first_wager" fallbackArt="LOA/LoaArt/event/scene/road_danger" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
-         title="{=loa_age_the_first_wager_title}The First Wager"
-         text="{=loa_age_the_first_wager_text}During a halt, older riders make a small wager on whether you can keep up past the next marker. One quietly offers to split the pot if you take it." figures="player">
+         title="{=loa_age_the_first_wager_title}Keep Up, Captain!"
+         text="{=loa_age_the_first_wager_text}The older riders get suspiciously cheerful when you approach at a halt. A wager is going round on how far you will keep up with them. One rider sidles over. &quot;Half the pot for you if we make it to the marker first.&quot;" figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="10" maxAge="19" /></ShowIf>
-    <Option id="first" text="{=loa_age_the_first_wager_first}Take the wager and ride the marked stretch."
-            resultText="{=loa_age_the_first_wager_first_result}You pass the marker with two riders behind you and collect your half of the pot."
-            failText="{=loa_age_the_first_wager_first_fail}You finish last and owe your share of the wager.">
+    <Option id="first" text="{=loa_age_the_first_wager_first}&quot;Put me down for the ride.&quot;"
+            resultText="{=loa_age_the_first_wager_first_result}Two riders are still behind you when you reach the marker. Your partner pays you your half while the others complain."
+            failText="{=loa_age_the_first_wager_first_fail}You come in last. Your new partner looks at you over the saddle and asks for your share of the loss.">
       <ValidIf><Condition type="gold_at_least" value="60" /></ValidIf>
       <Check skill="Riding" difficulty="65" />
       <Effects>
@@ -42,8 +42,8 @@
         <Effect type="add_gold" value="-60" />
       </OnFailure>
     </Option>
-    <Option id="second" text="{=loa_age_the_first_wager_second}Offer to ride with whoever finishes last."
-            resultText="{=loa_age_the_first_wager_second_result}By the time the last rider reaches camp, two others have dropped back to join you.">
+    <Option id="second" text="{=loa_age_the_first_wager_second}Offer to keep the slowest rider company."
+            resultText="{=loa_age_the_first_wager_second_result}Several of the other riders give up their pace to join the slowest. The little group reaches camp together.">
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="3" days="3" source="{=loa_age_the_first_wager_second_effect_source}Company reflection" />
       </Effects>
@@ -52,11 +52,11 @@
 
   <Event id="loa:age_on_your_own_name" art="LOA/LoaArt/event/age_on_your_own_name" fallbackArt="LOA/LoaArt/event/scene/guild_hall" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_on_your_own_name_title}On Your Own Name"
-         text="{=loa_age_on_your_own_name_text}A broker still introduces you as someone's promising young acquaintance. When a job goes unclaimed, the broker gives you the chance to put your own name beside the price." figures="player">
+         text="{=loa_age_on_your_own_name_text}The broker begins his usual introduction, then catches himself. Your name has always come after somebody else's. &quot;Well,&quot; he says, turning the unclaimed job slip around. &quot;How much would you ask for it, then?&quot;" figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="20" maxAge="29" /></ShowIf>
-    <Option id="first" text="{=loa_age_on_your_own_name_first}Work out the price yourself."
-            resultText="{=loa_age_on_your_own_name_first_result}The broker pays what you asked and adds your name to the list of people to call again."
-            failText="{=loa_age_on_your_own_name_first_fail}The broker spots the cost you left out. It is an inexpensive lesson in doing the sums first.">
+    <Option id="first" text="{=loa_age_on_your_own_name_first}Name your own price and do the sums."
+            resultText="{=loa_age_on_your_own_name_first_result}The broker pays what you quoted and writes your name beside those of the others he hires regularly."
+            failText="{=loa_age_on_your_own_name_first_fail}He checks your calculation and points to a cost you left out. It is an awkward lesson, though at least it costs you little.">
       <Check skill="Trade" difficulty="80" />
       <Effects>
         <Effect type="add_gold" value="650" />
@@ -66,8 +66,8 @@
         <Effect type="add_trait_xp" trait="calculating" value="30" />
       </OnFailure>
     </Option>
-    <Option id="second" text="{=loa_age_on_your_own_name_second}Ask how the broker prices the jobs nobody wants."
-            resultText="{=loa_age_on_your_own_name_second_result}You learn which prices are high because a job is difficult and which are high because the broker is difficult.">
+    <Option id="second" text="{=loa_age_on_your_own_name_second}Ask how he prices the jobs everyone else turns down."
+            resultText="{=loa_age_on_your_own_name_second_result}You learn how to tell the price of an unpleasant job from the price of dealing with an unpleasant broker.">
       <Effects>
         <Effect type="add_trait_xp" trait="calculating" value="45" />
       </Effects>
@@ -75,19 +75,19 @@
   </Event>
 
   <Event id="loa:age_a_bed_for_the_winter" art="LOA/LoaArt/event/age_a_bed_for_the_winter" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
-         title="{=loa_age_a_bed_for_the_winter_title}A Bed for the Winter"
-         text="{=loa_age_a_bed_for_the_winter_text}Someone you travelled with when you first set out has taken a room for the winter. A letter offers you a key to the spare one. It has been a long time since you knew where you would sleep next month." figures="player">
+         title="{=loa_age_a_bed_for_the_winter_title}Somewhere to Come Back To"
+         text="{=loa_age_a_bed_for_the_winter_text}Your friend's letter is wrapped around a little iron key. There is a spare room to let in the building where they've taken winter quarters. The note ends with a question you haven't heard in a long time. What would you like the room to look like when you arrive?" figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="20" maxAge="29" /></ShowIf>
-    <Option id="first" text="{=loa_age_a_bed_for_the_winter_first}Buy supplies for both rooms and take the key."
-            resultText="{=loa_age_a_bed_for_the_winter_first_result}Your friend promises to keep the room ready, whether you reach it before the first frost or after.">
+    <Option id="first" text="{=loa_age_a_bed_for_the_winter_first}Buy winter supplies for the rooms and keep the key."
+            resultText="{=loa_age_a_bed_for_the_winter_first_result}Your friend writes that the room will be waiting, whether you make the journey before the snow or in the middle of it.">
       <ValidIf><Condition type="gold_at_least" value="250" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-250" />
         <Effect type="add_trait_xp" trait="generosity" value="35" />
       </Effects>
     </Option>
-    <Option id="second" text="{=loa_age_a_bed_for_the_winter_second}Send back the key with a letter about the road."
-            resultText="{=loa_age_a_bed_for_the_winter_second_result}Your friend writes again and asks you to keep sending the parts about the places nobody puts on a map.">
+    <Option id="second" text="{=loa_age_a_bed_for_the_winter_second}Send the key back with news of the road."
+            resultText="{=loa_age_a_bed_for_the_winter_second_result}The reply asks for more stories about the places nobody bothers marking on a map.">
       <Effects>
         <Effect type="add_trait_xp" trait="valor" value="35" />
       </Effects>
@@ -96,11 +96,11 @@
 
   <Event id="loa:age_two_appointments" art="LOA/LoaArt/event/age_two_appointments" fallbackArt="LOA/LoaArt/event/scene/camp_day" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_two_appointments_title}Two Appointments"
-         text="{=loa_age_two_appointments_text}A pay dispute and a long-standing promise come due on the same evening. Both people have heard you are old enough to keep your own calendar." figures="player">
+         text="{=loa_age_two_appointments_text}Two people come looking for you at the same hour. A company pay dispute has finally come to a head, while across town someone is preparing a meal you promised long ago to attend. Every person involved is certain you knew the date." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="30" maxAge="39" /></ShowIf>
-    <Option id="first" text="{=loa_age_two_appointments_first}Negotiate a settlement before the meeting."
-            resultText="{=loa_age_two_appointments_first_result}The men get their answer and you make it to the other engagement before the food goes cold."
-            failText="{=loa_age_two_appointments_first_fail}The dispute runs late and word travels that you missed your appointment.">
+    <Option id="first" text="{=loa_age_two_appointments_first}Try to settle the pay dispute before supper."
+            resultText="{=loa_age_two_appointments_first_result}The dispute is settled just in time. When you reach the second table, somebody is keeping your supper warm."
+            failText="{=loa_age_two_appointments_first_fail}The evening goes by in argument. Word of your absence has already reached the other household before you get there.">
       <Check skill="Leadership" difficulty="85" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="4" days="4" source="{=loa_age_two_appointments_first_effect_source}Company reflection" />
@@ -110,8 +110,8 @@
         <Effect type="add_prestige" value="-6" />
       </OnFailure>
     </Option>
-    <Option id="second" text="{=loa_age_two_appointments_second}Keep the old appointment and pay to replace your evening at camp."
-            resultText="{=loa_age_two_appointments_second_result}A trusted hand keeps the company business moving while you make good on your word.">
+    <Option id="second" text="{=loa_age_two_appointments_second}Keep your appointment and pay someone to cover your work."
+            resultText="{=loa_age_two_appointments_second_result}A trusted member of the company covers camp business, and you make it to the meal as promised.">
       <ValidIf><Condition type="gold_at_least" value="320" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-320" />
@@ -122,17 +122,17 @@
 
   <Event id="loa:age_whose_trick_is_that" art="LOA/LoaArt/event/age_whose_trick_is_that" fallbackArt="LOA/LoaArt/event/scene/drill_yard" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_whose_trick_is_that_title}Whose Trick Is That?"
-         text="{=loa_age_whose_trick_is_that_text}A new hand teaches recruits the shortcut you once worked out for raising a shelter in the rain. You were certain your company had forgotten where it came from." figures="player">
+         text="{=loa_age_whose_trick_is_that_text}A recruit says the trick for putting up the tent in the rain was taught to him by an old hand. You recognise the knot immediately. It took you a whole miserable night to work it out, years ago. Now he is doing something with the last rope you have never seen before." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="30" maxAge="39" /></ShowIf>
-    <Option id="first" text="{=loa_age_whose_trick_is_that_first}Ask the recruits what they have improved."
-            resultText="{=loa_age_whose_trick_is_that_first_result}They show you a faster way to tie off the last rope. The whole company practises it before sunset.">
+    <Option id="first" text="{=loa_age_whose_trick_is_that_first}Ask him to show you his improvement."
+            resultText="{=loa_age_whose_trick_is_that_first_result}You watch while the recruit ties off the last rope in half the time you used to spend doing it. You have the other tents trying his method by sundown.">
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="4" days="3" source="{=loa_age_whose_trick_is_that_first_effect_source}Company reflection" />
         <Effect type="add_trait_xp" trait="calculating" value="25" />
       </Effects>
     </Option>
-    <Option id="second" text="{=loa_age_whose_trick_is_that_second}Make the exercise part of the company's regular drill."
-            resultText="{=loa_age_whose_trick_is_that_second_result}The next time it rains, everyone knows exactly which rope to look for.">
+    <Option id="second" text="{=loa_age_whose_trick_is_that_second}Have the sergeants put the trick into drill."
+            resultText="{=loa_age_whose_trick_is_that_second_result}The next shower finds the tents going up with an unusual absence of swearing.">
       <Effects>
         <Effect type="add_renown" value="3" />
         <Effect type="add_trait_xp" trait="valor" value="30" />
@@ -141,12 +141,12 @@
   </Event>
 
   <Event id="loa:age_the_cost_of_a_good_name" art="LOA/LoaArt/event/age_the_cost_of_a_good_name" fallbackArt="LOA/LoaArt/event/scene/guild_hall" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
-         title="{=loa_age_the_cost_of_a_good_name_title}The Cost of a Good Name"
-         text="{=loa_age_the_cost_of_a_good_name_text}A trader you have never met offers you a cut from a business deal if you let your name appear on the papers. Your reputation seems to have arrived before you did." figures="player">
+         title="{=loa_age_the_cost_of_a_good_name_title}Your Name on the Papers"
+         text="{=loa_age_the_cost_of_a_good_name_text}The trader knows your name, your reputation and apparently the size of your purse. You've never seen the man. After a long account of his venture, he points to the one place your name needs to appear if you'd like a share." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="40" maxAge="49" /></ShowIf>
-    <Option id="first" text="{=loa_age_the_cost_of_a_good_name_first}Audit the accounts before signing."
-            resultText="{=loa_age_the_cost_of_a_good_name_first_result}You catch a hidden charge, settle the terms and earn an honest share of the fee."
-            failText="{=loa_age_the_cost_of_a_good_name_first_fail}The trader walks away while you are still checking the accounts. You pay the clerk for the time spent.">
+    <Option id="first" text="{=loa_age_the_cost_of_a_good_name_first}&quot;Before I sign, show me the books.&quot;"
+            resultText="{=loa_age_the_cost_of_a_good_name_first_result}There is a little hidden charge in the paperwork. You make him cross it out before agreeing to an honest share of the deal."
+            failText="{=loa_age_the_cost_of_a_good_name_first_fail}He withdraws while you are still checking the figures. The clerk has to be paid for the wasted work.">
       <ValidIf><Condition type="gold_at_least" value="120" /></ValidIf>
       <Check skill="Trade" difficulty="110" />
       <Effects>
@@ -156,8 +156,8 @@
         <Effect type="add_gold" value="-120" />
       </OnFailure>
     </Option>
-    <Option id="second" text="{=loa_age_the_cost_of_a_good_name_second}Decline and tell the other backers why."
-            resultText="{=loa_age_the_cost_of_a_good_name_second_result}The deal still goes ahead. Your name is spoken only by the backers who decided to read the fine print.">
+    <Option id="second" text="{=loa_age_the_cost_of_a_good_name_second}Refuse and warn the other backers."
+            resultText="{=loa_age_the_cost_of_a_good_name_second_result}The deal goes ahead. Several of the other backers thank you for giving them something to ask about first.">
       <Effects>
         <Effect type="add_prestige" value="4" />
         <Effect type="add_trait_xp" trait="honor" value="35" />
@@ -166,18 +166,18 @@
   </Event>
 
   <Event id="loa:age_the_old_company_roll" art="LOA/LoaArt/event/age_the_old_company_roll" fallbackArt="LOA/LoaArt/event/scene/letter" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
-         title="{=loa_age_the_old_company_roll_title}The Old Company Roll"
-         text="{=loa_age_the_old_company_roll_text}The quartermaster finds a roll from a much earlier muster. The company remembers the names at the top. You remember who carried the pack at the bottom." figures="player">
+         title="{=loa_age_the_old_company_roll_title}Who Carried the Pack"
+         text="{=loa_age_the_old_company_roll_text}The quartermaster almost throws away a yellowed muster roll. You recognise the handwriting and take it. There are people on this sheet who those around you remember only as names, and a pack carrier at the bottom whose face you can still picture." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="40" maxAge="49" /></ShowIf>
-    <Option id="first" text="{=loa_age_the_old_company_roll_first}Read every name aloud before the next muster."
-            resultText="{=loa_age_the_old_company_roll_first_result}Old hands add details about the people the recruits never met.">
+    <Option id="first" text="{=loa_age_the_old_company_roll_first}Read the old roll at muster and ask the veterans for their stories."
+            resultText="{=loa_age_the_old_company_roll_first_result}At muster, the veterans interrupt the roll with bits of stories as each name is called. The young hands begin asking questions about those they never knew.">
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="4" days="4" source="{=loa_age_the_old_company_roll_first_effect_source}Company reflection" />
         <Effect type="add_trait_xp" trait="honor" value="35" />
       </Effects>
     </Option>
-    <Option id="second" text="{=loa_age_the_old_company_roll_second}Pay a clerk to make copies for the old hands."
-            resultText="{=loa_age_the_old_company_roll_second_result}The copies leave camp folded small enough to slip inside a coat.">
+    <Option id="second" text="{=loa_age_the_old_company_roll_second}Have copies made for the old hands."
+            resultText="{=loa_age_the_old_company_roll_second_result}Several old soldiers fold their copies very carefully and put them inside their coats.">
       <ValidIf><Condition type="gold_at_least" value="240" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-240" />
@@ -187,12 +187,12 @@
   </Event>
 
   <Event id="loa:age_the_second_chair" art="LOA/LoaArt/event/age_the_second_chair" fallbackArt="LOA/LoaArt/event/scene/camp_day" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
-         title="{=loa_age_the_second_chair_title}The Second Chair"
-         text="{=loa_age_the_second_chair_text}When a recruit asks who gives the orders if you are away, three officers give different answers. You used to take that question as a challenge. Now you want to hear a good answer." figures="player">
+         title="{=loa_age_the_second_chair_title}Who's in Charge Tomorrow?"
+         text="{=loa_age_the_second_chair_text}&quot;Who gives the orders if you're away, captain?&quot; The recruit receives three answers from three officers before you have a chance to speak. Years ago you would have been offended by the question. Now the shouting that follows worries you more." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="50" maxAge="59" /></ShowIf>
-    <Option id="first" text="{=loa_age_the_second_chair_first}Let a deputy run the next drill under your eye."
-            resultText="{=loa_age_the_second_chair_first_result}The officers see who is expected to act and the recruits get a clear set of orders."
-            failText="{=loa_age_the_second_chair_first_fail}Conflicting orders turn the drill into an argument about authority.">
+    <Option id="first" text="{=loa_age_the_second_chair_first}Let your intended deputy run the next drill."
+            resultText="{=loa_age_the_second_chair_first_result}The deputy gets the exercise done, and by the end the officers all know whose instructions they are meant to follow."
+            failText="{=loa_age_the_second_chair_first_fail}Two officers start giving different directions again. The recruits finish their drill listening to the ensuing quarrel.">
       <Check skill="Leadership" difficulty="115" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_age_the_second_chair_first_effect_source}Company reflection" />
@@ -201,8 +201,8 @@
         <Effect type="add_modifier" stat="party_morale" value="-5" days="3" source="{=loa_age_the_second_chair_first_failure_source}A difficult lesson" />
       </OnFailure>
     </Option>
-    <Option id="second" text="{=loa_age_the_second_chair_second}Call the officers together and settle the order in writing."
-            resultText="{=loa_age_the_second_chair_second_result}Each officer leaves with a copy and a duty clearly marked.">
+    <Option id="second" text="{=loa_age_the_second_chair_second}Settle the order of command with the officers."
+            resultText="{=loa_age_the_second_chair_second_result}Each officer leaves the meeting with a written copy of the responsibilities you have agreed.">
       <Effects>
         <Effect type="add_trait_xp" trait="calculating" value="50" />
         <Effect type="add_modifier" stat="party_morale" value="2" days="4" source="{=loa_age_the_second_chair_second_effect_source}Company reflection" />
@@ -212,17 +212,17 @@
 
   <Event id="loa:age_splinters_in_the_old_shield" art="LOA/LoaArt/event/age_splinters_in_the_old_shield" fallbackArt="LOA/LoaArt/event/scene/workbench" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_splinters_in_the_old_shield_title}Splinters in the Old Shield"
-         text="{=loa_age_splinters_in_the_old_shield_text}The armourer finds a second crack in a shield you have carried since before half the company signed on. The seller who offers to replace it makes a fair price and an extravagant promise." figures="player">
+         text="{=loa_age_splinters_in_the_old_shield_text}The armourer puts a fingernail into a new split in your shield. &quot;You know, I can keep doing this, but at some point there'll be more of my work than there is of the shield.&quot; A replacement hangs behind him. You remember making the very first repair." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="50" maxAge="59" /></ShowIf>
-    <Option id="first" text="{=loa_age_splinters_in_the_old_shield_first}Make the old shield the armourer's teaching piece."
-            resultText="{=loa_age_splinters_in_the_old_shield_first_result}The recruits see exactly where the old repairs held and where they failed.">
+    <Option id="first" text="{=loa_age_splinters_in_the_old_shield_first}Give the old shield to the armourer for teaching recruits."
+            resultText="{=loa_age_splinters_in_the_old_shield_first_result}You find the armourer pointing out which of the repairs held and which were your less successful experiments. The recruits keep coming back to look.">
       <Effects>
         <Effect type="add_prestige" value="4" />
         <Effect type="add_trait_xp" trait="calculating" value="35" />
       </Effects>
     </Option>
-    <Option id="second" text="{=loa_age_splinters_in_the_old_shield_second}Pay for the sound replacement and give the old shield to the company."
-            resultText="{=loa_age_splinters_in_the_old_shield_second_result}The armourer keeps it over the workbench, where anyone can ask about one of the repairs.">
+    <Option id="second" text="{=loa_age_splinters_in_the_old_shield_second}Buy a new one and hang the old shield in the workshop."
+            resultText="{=loa_age_splinters_in_the_old_shield_second_result}The shield goes over the workbench. Anyone who wants it repaired properly can now ask how the old one was kept together.">
       <ValidIf><Condition type="gold_at_least" value="420" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-420" />
@@ -233,11 +233,11 @@
 
   <Event id="loa:age_an_ear_for_weather" art="LOA/LoaArt/event/age_an_ear_for_weather" fallbackArt="LOA/LoaArt/event/scene/road_danger" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_an_ear_for_weather_title}An Ear for Weather"
-         text="{=loa_age_an_ear_for_weather_text}A younger scout favours the route everyone used last spring. You remember a spring when the same clouds were sitting low over the hills and the first cart went in up to its axle." figures="player">
+         text="{=loa_age_an_ear_for_weather_text}The scout says the lower route is the one everybody took last spring. You pull him up short when you see clouds gathering over the far slope. Last time you saw weather settle like that, the company spent a morning trying to persuade a buried axle to move." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="60" maxAge="69" /></ShowIf>
-    <Option id="first" text="{=loa_age_an_ear_for_weather_first}Survey the upper road with the scout."
-            resultText="{=loa_age_an_ear_for_weather_first_result}The extra hour saves the company a long detour and the carters pay you for marking the firm road."
-            failText="{=loa_age_an_ear_for_weather_first_fail}The high road turns out worse. You spend provisions covering ground twice.">
+    <Option id="first" text="{=loa_age_an_ear_for_weather_first}Ride the upper road with the scout before choosing."
+            resultText="{=loa_age_an_ear_for_weather_first_result}The upper road proves firm. The carters pay you for marking the route and praise the hour you saved them looking for it."
+            failText="{=loa_age_an_ear_for_weather_first_fail}The upper track turns out worse than the old road. You retrace your steps and spend extra provisions on the double journey.">
       <Check skill="Scouting" difficulty="115" />
       <Effects>
         <Effect type="add_gold" value="680" />
@@ -246,8 +246,8 @@
         <Effect type="add_provisions" value="-3" />
       </OnFailure>
     </Option>
-    <Option id="second" text="{=loa_age_an_ear_for_weather_second}Have both routes checked before the wagons are sent on."
-            resultText="{=loa_age_an_ear_for_weather_second_result}The scout sees why you were wary. The company waits until the reports agree.">
+    <Option id="second" text="{=loa_age_an_ear_for_weather_second}Send scouts to both routes before committing the wagons."
+            resultText="{=loa_age_an_ear_for_weather_second_result}The scout checks his suggestion against the second report. This time the two parties agree before anybody moves a wagon.">
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="3" days="4" source="{=loa_age_an_ear_for_weather_second_effect_source}Company reflection" />
         <Effect type="add_trait_xp" trait="calculating" value="35" />
@@ -257,17 +257,17 @@
 
   <Event id="loa:age_a_place_by_the_fire" art="LOA/LoaArt/event/age_a_place_by_the_fire" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_a_place_by_the_fire_title}A Place by the Fire"
-         text="{=loa_age_a_place_by_the_fire_text}Someone leaves the best seat by the fire empty for you. The youngest hand keeps glancing at it from a spot where the wind comes under the canvas." figures="player">
+         text="{=loa_age_a_place_by_the_fire_text}You are beginning to find an empty stool wherever you go. At tonight's fire, somebody has put it right in front of the warmth. A young hand sits on a crate across from it, trying with very little success to stop the draught lifting their coat." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="60" maxAge="69" /></ShowIf>
-    <Option id="first" text="{=loa_age_a_place_by_the_fire_first}Invite the youngest hand over and ask about home."
-            resultText="{=loa_age_a_place_by_the_fire_first_result}Two other people move their stools. By midnight everyone has told the company where they first learned to work.">
+    <Option id="first" text="{=loa_age_a_place_by_the_fire_first}Invite the youngster into the warmth and ask where they grew up."
+            resultText="{=loa_age_a_place_by_the_fire_first_result}The recruit tells you about their home and someone else's stool scrapes closer. Before long the whole fire is trading stories about learning their first trade.">
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="4" days="4" source="{=loa_age_a_place_by_the_fire_first_effect_source}Company reflection" />
         <Effect type="add_trait_xp" trait="mercy" value="40" />
       </Effects>
     </Option>
-    <Option id="second" text="{=loa_age_a_place_by_the_fire_second}Take the seat and hear out the officers who have been waiting."
-            resultText="{=loa_age_a_place_by_the_fire_second_result}You settle two small grievances before either one turns into a feud.">
+    <Option id="second" text="{=loa_age_a_place_by_the_fire_second}Take the seat and hear out the waiting officers."
+            resultText="{=loa_age_a_place_by_the_fire_second_result}The officers stop their whispered arguments and bring their two small disputes to you to settle.">
       <Effects>
         <Effect type="add_trait_xp" trait="honor" value="35" />
         <Effect type="add_modifier" stat="party_morale" value="3" days="3" source="{=loa_age_a_place_by_the_fire_second_effect_source}Company reflection" />
@@ -277,11 +277,11 @@
 
   <Event id="loa:age_the_nearest_gate" art="LOA/LoaArt/event/age_the_nearest_gate" fallbackArt="LOA/LoaArt/event/scene/road" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_the_nearest_gate_title}The Nearest Gate"
-         text="{=loa_age_the_nearest_gate_text}A young captain asks which road to take into country you knew well decades ago. The gates have changed names, but you remember where the old road flooded and where the tollkeepers used to stand." figures="player">
+         text="{=loa_age_the_nearest_gate_text}The young captain opens a map and asks your advice on the best road into country you knew before their parents met. Names have changed and a ford has been given a bridge. You recognise the bend in the road where the old tollman used to sit." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="70" maxAge="79" /></ShowIf>
-    <Option id="first" text="{=loa_age_the_nearest_gate_first}Draw the old route and mark what must be checked."
-            resultText="{=loa_age_the_nearest_gate_first_result}The captain comes back with an amended map and a share of the guide's fee."
-            failText="{=loa_age_the_nearest_gate_first_fail}A bridge long since removed made the old route possible. The captain finds out in time but has to turn back.">
+    <Option id="first" text="{=loa_age_the_nearest_gate_first}Draw the route you remember and mark what needs checking."
+            resultText="{=loa_age_the_nearest_gate_first_result}The young captain returns with the route amended and your share of the fee. Several of your old marks were still worth using."
+            failText="{=loa_age_the_nearest_gate_first_fail}The bridge you remember has been dismantled. The captain finds out before attempting to cross but has to turn back.">
       <Check skill="Scouting" difficulty="100" />
       <Effects>
         <Effect type="add_gold" value="550" />
@@ -291,8 +291,8 @@
         <Effect type="add_prestige" value="-4" />
       </OnFailure>
     </Option>
-    <Option id="second" text="{=loa_age_the_nearest_gate_second}Send the captain to a carter who still travels there."
-            resultText="{=loa_age_the_nearest_gate_second_result}You give up the chance to lead the way and make sure the advice is current.">
+    <Option id="second" text="{=loa_age_the_nearest_gate_second}Send the captain to a carter who made the journey recently."
+            resultText="{=loa_age_the_nearest_gate_second_result}The carter goes through the maps and explains where the current road actually runs.">
       <Effects>
         <Effect type="add_trait_xp" trait="calculating" value="45" />
       </Effects>
@@ -301,17 +301,17 @@
 
   <Event id="loa:age_tell_it_with_their_names" art="LOA/LoaArt/event/age_tell_it_with_their_names" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_tell_it_with_their_names_title}Tell It with Their Names"
-         text="{=loa_age_tell_it_with_their_names_text}A song about your early campaigns reaches your fire. The singer has forgotten nearly everyone except you and the lord who paid for the supper." figures="player">
+         text="{=loa_age_tell_it_with_their_names_text}Someone at your fire asks for the song of your early campaigns. You listen as the singer gives all your old friends' deeds to either you or a wealthy lord at the table. The cook once told that story better, and he couldn't carry a tune." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="70" maxAge="79" /></ShowIf>
-    <Option id="first" text="{=loa_age_tell_it_with_their_names_first}Stop the song and put the company back into it."
-            resultText="{=loa_age_tell_it_with_their_names_first_result}The singer asks for every name twice and begins the verse again.">
+    <Option id="first" text="{=loa_age_tell_it_with_their_names_first}&quot;Wait. Let me tell you who was there.&quot;"
+            resultText="{=loa_age_tell_it_with_their_names_first_result}The singer asks for every name twice, then starts over. When he reaches the passage about the cook, a veteran at the table takes up the chorus.">
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_age_tell_it_with_their_names_first_effect_source}Company reflection" />
         <Effect type="add_trait_xp" trait="honor" value="45" />
       </Effects>
     </Option>
-    <Option id="second" text="{=loa_age_tell_it_with_their_names_second}Pay the singer to spend an evening taking down the older version."
-            resultText="{=loa_age_tell_it_with_their_names_second_result}The singer leaves with enough verses for the names and a spare one for the cook.">
+    <Option id="second" text="{=loa_age_tell_it_with_their_names_second}Pay for an evening with the singer to recover the older verses."
+            resultText="{=loa_age_tell_it_with_their_names_second_result}The singer leaves with enough verses to name the whole company and a little extra material about its cook.">
       <ValidIf><Condition type="gold_at_least" value="280" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-280" />
@@ -322,17 +322,17 @@
 
   <Event id="loa:age_what_the_box_can_hold" art="LOA/LoaArt/event/age_what_the_box_can_hold" fallbackArt="LOA/LoaArt/event/scene/guild_hall" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_what_the_box_can_hold_title}What the Box Can Hold"
-         text="{=loa_age_what_the_box_can_hold_text}A clerk asks which papers should go into a dry box if the camp has to pack in a hurry. The recent books are thick. The bundle you carried on your first journey could fit in a coat pocket." figures="player">
+         text="{=loa_age_what_the_box_can_hold_text}&quot;If we had to be away in an hour, which of these would you take?&quot; asks the clerk. Across the table lie a heap of recent pay books and a small bundle of letters. You carried the second bundle in your coat on the road long before there were clerks to carry anything." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="80" maxAge="89" /></ShowIf>
-    <Option id="first" text="{=loa_age_what_the_box_can_hold_first}Save the pay books and the letters that establish who is owed."
-            resultText="{=loa_age_what_the_box_can_hold_first_result}Your clerk copies the oldest debts first. Two people discover there is still money owed to them.">
+    <Option id="first" text="{=loa_age_what_the_box_can_hold_first}Save the pay books and proof of what people are owed."
+            resultText="{=loa_age_what_the_box_can_hold_first_result}The clerk copies the oldest debts first. Two people who had stopped expecting their money find that their claims are still recorded.">
       <Effects>
         <Effect type="add_prestige" value="5" />
         <Effect type="add_trait_xp" trait="honor" value="45" />
       </Effects>
     </Option>
-    <Option id="second" text="{=loa_age_what_the_box_can_hold_second}Pay for a second box and keep the early letters too."
-            resultText="{=loa_age_what_the_box_can_hold_second_result}The clerk reads the names on the earliest letters and realises how far the company has carried them.">
+    <Option id="second" text="{=loa_age_what_the_box_can_hold_second}Buy another dry box for the letters."
+            resultText="{=loa_age_what_the_box_can_hold_second_result}The second box takes the early bundle. The clerk gets distracted reading about how little the company owned when it first set out.">
       <ValidIf><Condition type="gold_at_least" value="300" /></ValidIf>
       <Effects>
         <Effect type="add_gold" value="-300" />
@@ -343,11 +343,11 @@
 
   <Event id="loa:age_one_more_muster" art="LOA/LoaArt/event/age_one_more_muster" fallbackArt="LOA/LoaArt/event/scene/drill_yard" trigger="daily" category="loa:age" weight="14" cooldownDays="100"
          title="{=loa_age_one_more_muster_title}One More Muster"
-         text="{=loa_age_one_more_muster_text}The officers ask whether you will walk the line at dawn. The drill can run without you, but tonight a new recruit asks how you always remember whose name comes next." figures="player">
+         text="{=loa_age_one_more_muster_text}The recruit has been practising the company roll for an hour. Every time he reaches the middle, he loses his place and starts from the beginning.&#10;&#10;Finally he brings the parchment to you. &quot;How do you remember them all?&quot;&#10;&#10;There are sons of men you once marched beside on that list." figures="player">
     <ShowIf><Condition type="hero_age_between" minAge="80" maxAge="89" /></ShowIf>
-    <Option id="first" text="{=loa_age_one_more_muster_first}Walk the line and let the recruit call the names with you."
-            resultText="{=loa_age_one_more_muster_first_result}By the far end of the line, the recruit no longer needs to look at the list."
-            failText="{=loa_age_one_more_muster_first_fail}You lose your place twice. The recruit keeps the roll steady and finishes it beside you.">
+    <Option id="first" text="{=loa_age_one_more_muster_first}&quot;Come with me tomorrow. I'll show you.&quot;"
+            resultText="{=loa_age_one_more_muster_first_result}You walk the line together. By the end he has put away the roll and is greeting people from memory."
+            failText="{=loa_age_one_more_muster_first_fail}Halfway down you cannot summon a familiar name. The recruit supplies it quietly and finishes the muster beside you.">
       <Check skill="Leadership" difficulty="110" />
       <Effects>
         <Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_age_one_more_muster_first_effect_source}Company reflection" />
@@ -358,8 +358,8 @@
         <Effect type="add_trait_xp" trait="mercy" value="35" />
       </OnFailure>
     </Option>
-    <Option id="second" text="{=loa_age_one_more_muster_second}Teach the recruit your way of reading the roll over supper."
-            resultText="{=loa_age_one_more_muster_second_result}The recruit calls the muster alone at dawn and remembers to leave time for every answer.">
+    <Option id="second" text="{=loa_age_one_more_muster_second}&quot;Bring your supper over. I'll teach you a trick.&quot;"
+            resultText="{=loa_age_one_more_muster_second_result}Next morning the calls reach your tent. He waits for every answer, just as you taught him.">
       <Effects>
         <Effect type="add_trait_xp" trait="generosity" value="45" />
         <Effect type="add_modifier" stat="party_morale" value="3" days="4" source="{=loa_age_one_more_muster_second_effect_source}Company reflection" />

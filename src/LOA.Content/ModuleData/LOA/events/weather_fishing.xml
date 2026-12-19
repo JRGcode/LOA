@@ -2,100 +2,100 @@
 <!-- Weather and fishing dilemmas at sea. The sea_travel category is declared in naval_dilemmas.xml. -->
 <Events>
   <Event figures="player" id="loa:squall_line" trigger="sea_travel" category="loa:sea_travel" weight="9" cooldownDays="30" art="LOA/LoaArt/event/squall_line" fallbackArt="LOA/LoaArt/event/scene/at_sea"
-         title="{=loa_squall_line_title}The Black Line" text="{=loa_squall_line_text}The horizon has turned the colour of slate and it is moving faster than you are.">
+         title="{=loa_squall_line_title}Hold Fast!" text="{=loa_squall_line_text}The lookout barely finishes his warning before the wind strikes. The sail cracks overhead, a bucket hurtles across the deck and the helmsman throws his weight against the steering oar.&#10;&#10;A wall of dark water is racing up astern.">
     <ShowIf><Condition type="at_sea" /><Condition type="weather_is" kind="storm" /></ShowIf>
-    <Option id="run" text="{=loa_squall_line_run}Run before it under a scrap of sail." resultText="{=loa_squall_line_run_win}The squall flings you along and spits you out ahead of schedule." failText="{=loa_squall_line_run_fail}A sheet parts and a yardarm comes down among the men.">
+    <Option id="run" text="{=loa_squall_line_run}&quot;Keep her moving! Enough sail to stay ahead of it!&quot;" resultText="{=loa_squall_line_run_win}The ship flies through the waves. When the weather clears, you have covered an astonishing stretch of water." failText="{=loa_squall_line_run_fail}The sheet parts with a tremendous crack. The yardarm falls and the crew scrambles to pull injured sailors away.">
       <Check skill="Shipmaster" difficulty="80" />
       <Effects><Effect type="add_skill_xp" skill="Shipmaster" value="900" /><Effect type="add_modifier" stat="party_morale" value="6" days="4" source="{=loa_squall_line_morale}Outran the storm" /></Effects>
       <OnFailure><Effect type="wound_troops" share="0.1" /></OnFailure>
     </Option>
-    <Option id="ride" text="{=loa_squall_line_ride}Reef everything and ride it out." resultText="{=loa_squall_line_ride_win}It is a long, sick night, and nothing goes over the side that should not." failText="{=loa_squall_line_ride_fail}Water finds the stores.">
+    <Option id="ride" text="{=loa_squall_line_ride}Get the canvas down and weather the storm." resultText="{=loa_squall_line_ride_win}It is a long night of sick sailors and soaked clothing. Come morning everything that matters is still aboard." failText="{=loa_squall_line_ride_fail}The cook opens the stores to find water sloshing around several sacks of provisions.">
       <Check skill="Mariner" difficulty="60" />
       <Effects><Effect type="add_skill_xp" skill="Mariner" value="700" /></Effects>
       <OnFailure><Effect type="add_provisions" value="-4" /></OnFailure>
     </Option>
   </Event>
   <Event figures="player" id="loa:lightning_mast" trigger="sea_travel" category="loa:sea_travel" weight="9" cooldownDays="30" art="LOA/LoaArt/event/lightning_mast" fallbackArt="LOA/LoaArt/event/scene/at_sea"
-         title="{=loa_lightning_mast_title}Fire on the Mast" text="{=loa_lightning_mast_text}Pale fire crawls along the masthead. Half the crew calls it a blessing and the other half wants to turn back.">
+         title="{=loa_lightning_mast_title}Fire on the Mast" text="{=loa_lightning_mast_text}Pale light has gathered around the masthead and seems to be creeping along the wood. Some of your crew are pointing at it in delight and others would very much like you to turn the ship around.">
     <ShowIf><Condition type="at_sea" /><Condition type="weather_is" kind="storm" /></ShowIf>
-    <Option id="omen" text="{=loa_lightning_mast_omen}Call it a good omen, loudly." resultText="{=loa_lightning_mast_omen_win}They want to believe you, and do." failText="{=loa_lightning_mast_omen_fail}A voice asks who the omen is good for.">
+    <Option id="omen" text="{=loa_lightning_mast_omen}Tell the crew it is a good omen." resultText="{=loa_lightning_mast_omen_win}The crew starts treating the light above them as something worth cheering." failText="{=loa_lightning_mast_omen_fail}Somebody at the mast asks which sailors it is supposed to be a blessing for.">
       <Check skill="Leadership" difficulty="70" />
       <Effects><Effect type="add_modifier" stat="party_morale" value="8" days="5" source="{=loa_lightning_mast_morale}A good omen" /></Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-6" days="4" source="{=loa_lightning_mast_dread}A bad omen" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_lightning_mast_pass}Say nothing and hold your course." />
+    <Option id="pass" text="{=loa_lightning_mast_pass}Keep your opinion to yourself and hold the course." />
   </Event>
   <Event figures="player" id="loa:cold_rain" trigger="sea_travel" category="loa:sea_travel" weight="9" cooldownDays="30" art="LOA/LoaArt/event/cold_rain" fallbackArt="LOA/LoaArt/event/scene/at_sea"
-         title="{=loa_cold_rain_title}Three Days of Rain" text="{=loa_cold_rain_text}Nothing aboard is dry. The bread is turning and tempers are turning faster.">
+         title="{=loa_cold_rain_title}Three Days of Rain" text="{=loa_cold_rain_text}The cook holds up a sodden piece of bread with an accusing look. Nothing on board has been dry since the rain began three days ago. The water casks are running low, even as the stuff falls freely past the sails.">
     <ShowIf><Condition type="at_sea" /><Condition type="weather_is" kind="rain" /></ShowIf>
-    <Option id="catch" text="{=loa_cold_rain_catch}Rig sailcloth to fill the water casks." resultText="{=loa_cold_rain_catch_win}By evening every cask is brimming with sweet water." failText="{=loa_cold_rain_catch_fail}The rig collapses on the cook.">
+    <Option id="catch" text="{=loa_cold_rain_catch}Rig sailcloth to catch fresh water." resultText="{=loa_cold_rain_catch_win}The makeshift catchment fills every sound cask with sweet rainwater." failText="{=loa_cold_rain_catch_fail}One edge of the rig gives, dumping the whole contraption on the cook.">
       <Check skill="Boatswain" difficulty="60" />
       <Effects><Effect type="add_provisions" value="3" /><Effect type="add_skill_xp" skill="Boatswain" value="600" /></Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-4" days="3" source="{=loa_cold_rain_morale}A soaked and sullen crew" /></OnFailure>
     </Option>
-    <Option id="ration" text="{=loa_cold_rain_ration}Issue a warming ration to all hands." resultText="{=loa_cold_rain_ration_win}It costs you stores and buys you goodwill.">
+    <Option id="ration" text="{=loa_cold_rain_ration}Issue something warming from the stores." resultText="{=loa_cold_rain_ration_win}The warming rations cost stores and make the watch considerably friendlier.">
       <ValidIf><Condition type="provisions_at_least" value="4" /></ValidIf>
       <Effects><Effect type="add_provisions" value="-4" /><Effect type="add_modifier" stat="party_morale" value="6" days="4" source="{=loa_cold_rain_ration}A warm ration" /></Effects>
     </Option>
-    <Option id="pass" text="{=loa_cold_rain_pass}Let them grumble." />
+    <Option id="pass" text="{=loa_cold_rain_pass}Let the crew complain." />
   </Event>
   <Event figures="player" id="loa:shoal_water" trigger="sea_travel" category="loa:sea_travel" weight="9" cooldownDays="30" art="LOA/LoaArt/event/shoal_water" fallbackArt="LOA/LoaArt/event/scene/at_sea"
-         title="{=loa_shoal_water_title}Silver in the Water" text="{=loa_shoal_water_text}The sea ahead is boiling with fish, and gulls are dropping into it like stones.">
+         title="{=loa_shoal_water_title}Silver in the Water" text="{=loa_shoal_water_text}The lookout points to a patch of boiling sea where gulls are dropping one by one like stones. Fish are everywhere. A man at the rail is shouting for somebody to fetch a net before they pass.">
     <ShowIf><Condition type="at_sea" /><Condition type="weather_is" kind="clear" /></ShowIf>
-    <Option id="net" text="{=loa_shoal_water_net}Heave to and put the nets over." resultText="{=loa_shoal_water_net_win}The deck is ankle deep in silver before the shoal moves on." failText="{=loa_shoal_water_net_fail}The net fouls the steering and you lose it cutting it free.">
+    <Option id="net" text="{=loa_shoal_water_net}Heave to and cast the nets." resultText="{=loa_shoal_water_net_win}Fish cover the deck by the time the shoal slips away." failText="{=loa_shoal_water_net_fail}The net fouls the steering and must be cut free.">
       <Check skill="Mariner" difficulty="50" />
       <Effects><Effect type="add_provisions" value="8" /><Effect type="add_skill_xp" skill="Mariner" value="600" /></Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-3" days="2" source="{=loa_shoal_water_morale}A lost net" /></OnFailure>
     </Option>
-    <Option id="lines" text="{=loa_shoal_water_lines}Let the men fish with lines for sport." resultText="{=loa_shoal_water_lines_win}A contest breaks out, and supper is the best in weeks." failText="{=loa_shoal_water_lines_fail}The lines tangle and two men come to blows.">
+    <Option id="lines" text="{=loa_shoal_water_lines}Let the men fish with their own lines." resultText="{=loa_shoal_water_lines_win}The fishing becomes a contest, and for supper the crew eats as well as it has in weeks." failText="{=loa_shoal_water_lines_fail}Two lines tangle and their furious owners end up fighting.">
       <Check skill="Boatswain" difficulty="40" />
       <Effects><Effect type="add_provisions" value="3" /><Effect type="add_modifier" stat="party_morale" value="6" days="4" source="{=loa_shoal_water_sport}A day of fishing" /></Effects>
       <OnFailure><Effect type="wound_troops" share="0.03" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_shoal_water_pass}Hold your course." />
+    <Option id="pass" text="{=loa_shoal_water_pass}Keep the ship on course." />
   </Event>
   <Event figures="player" id="loa:big_fish" trigger="sea_travel" category="loa:sea_travel" weight="9" cooldownDays="30" art="LOA/LoaArt/event/big_fish" fallbackArt="LOA/LoaArt/event/scene/at_sea"
-         title="{=loa_big_fish_title}The One on the Line" text="{=loa_big_fish_text}Something has taken the hand line and is towing the man holding it toward the rail.">
+         title="{=loa_big_fish_title}All Hands on the Line" text="{=loa_big_fish_text}The man with the fishing line is suddenly being pulled along the deck. His boots scrape toward the rail. &quot;Help me!&quot; Somewhere below the ship, a very large animal has taken an interest in his supper.">
     <ShowIf><Condition type="at_sea" /></ShowIf>
-    <Option id="haul" text="{=loa_big_fish_haul}Get hold and haul with him." resultText="{=loa_big_fish_haul_win}It takes four of you. The beast feeds the ship for days." failText="{=loa_big_fish_haul_fail}The line burns through your palms and is gone.">
+    <Option id="haul" text="{=loa_big_fish_haul}Grab the line and haul alongside him." resultText="{=loa_big_fish_haul_win}Four people finally get the creature over the rail. The cook can feed the ship from it for days." failText="{=loa_big_fish_haul_fail}The line burns through your palms and disappears into the sea.">
       <Check skill="Athletics" difficulty="80" />
       <Effects><Effect type="add_provisions" value="10" /><Effect type="add_skill_xp" skill="Athletics" value="800" /></Effects>
       <OnFailure><Effect type="add_modifier" stat="party_healing" value="-10%" days="3" source="{=loa_big_fish_heal}Rope burns" /></OnFailure>
     </Option>
-    <Option id="cut" text="{=loa_big_fish_cut}Cut the line." resultText="{=loa_big_fish_cut_win}The man keeps his arms and loses his supper." />
+    <Option id="cut" text="{=loa_big_fish_cut}Cut the line before it takes him." resultText="{=loa_big_fish_cut_win}Your knife frees the man before he goes over the rail. He spends the evening telling everybody how big the lost fish was." />
   </Event>
   <Event figures="player" id="loa:strange_catch" trigger="sea_travel" category="loa:sea_travel" weight="9" cooldownDays="30" art="LOA/LoaArt/event/strange_catch" fallbackArt="LOA/LoaArt/event/scene/at_sea"
-         title="{=loa_strange_catch_title}Something in the Net" text="{=loa_strange_catch_text}Among the flapping catch is a sealed jar, crusted with shell.">
+         title="{=loa_strange_catch_title}Something in the Net" text="{=loa_strange_catch_text}Something hard strikes the deck among the flopping fish. The net has brought up a little sealed jar with shell crusted around its neck.">
     <ShowIf><Condition type="at_sea" /></ShowIf>
-    <Option id="open" text="{=loa_strange_catch_open}Work the seal off without breaking it." resultText="{=loa_strange_catch_open_win}Old coins spill across the deck." failText="{=loa_strange_catch_open_fail}It shatters, and what was inside has long since spoiled.">
+    <Option id="open" text="{=loa_strange_catch_open}Clean and open the seal carefully." resultText="{=loa_strange_catch_open_win}The seal gives and a little shower of old coins spills into a pile of fish." failText="{=loa_strange_catch_open_fail}The jar breaks. What it once contained is beyond saving.">
       <Check skill="Engineering" difficulty="60" />
       <Effects><Effect type="add_gold" value="900" /><Effect type="add_skill_xp" skill="Engineering" value="500" /></Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-2" days="2" source="{=loa_strange_catch_morale}A foul smell aboard" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_strange_catch_pass}Throw it back." />
+    <Option id="pass" text="{=loa_strange_catch_pass}Toss it back into the water." />
   </Event>
   <Event figures="player" id="loa:becalmed_fishers" trigger="sea_travel" category="loa:sea_travel" weight="9" cooldownDays="30" art="LOA/LoaArt/event/becalmed_fishers" fallbackArt="LOA/LoaArt/event/scene/at_sea"
-         title="{=loa_becalmed_fishers_title}The Fishing Boat" text="{=loa_becalmed_fishers_text}A small boat hails you: nets full, mast broken, nobody in it strong enough to row home.">
+         title="{=loa_becalmed_fishers_title}A Tow Home" text="{=loa_becalmed_fishers_text}A fishing crew stands up in a small boat and waves both arms at you. Their mast is broken, their boat is full of fish and they have not the hands or strength to row the heavy load home.">
     <ShowIf><Condition type="at_sea" /></ShowIf>
-    <Option id="tow" text="{=loa_becalmed_fishers_tow}Take them in tow." resultText="{=loa_becalmed_fishers_tow_win}They pay in fish and will tell the story in every harbour.">
+    <Option id="tow" text="{=loa_becalmed_fishers_tow}Take them in tow." resultText="{=loa_becalmed_fishers_tow_win}The grateful crew pays you in a generous part of the catch and promises to tell others who brought them in.">
       <Effects><Effect type="add_provisions" value="5" /><Effect type="add_trait_xp" trait="mercy" value="15" /></Effects>
     </Option>
-    <Option id="trade" text="{=loa_becalmed_fishers_trade}Offer a tow for half the catch." resultText="{=loa_becalmed_fishers_trade_win}They agree, not happily, and the hold smells of herring." failText="{=loa_becalmed_fishers_trade_fail}They would rather drift than be robbed, and say so.">
+    <Option id="trade" text="{=loa_becalmed_fishers_trade}Offer a tow in exchange for half the fish." resultText="{=loa_becalmed_fishers_trade_win}They give up half the catch reluctantly. The smell of herring stays in your hold long afterwards." failText="{=loa_becalmed_fishers_trade_fail}The fishermen would sooner drift than give you that much of their living, and tell you so.">
       <Check skill="Trade" difficulty="55" />
       <Effects><Effect type="add_provisions" value="10" /><Effect type="add_trait_xp" trait="calculating" value="10" /></Effects>
       <OnFailure><Effect type="add_modifier" stat="party_morale" value="-2" days="2" source="{=loa_becalmed_fishers_morale}Hard words at sea" /></OnFailure>
     </Option>
-    <Option id="pass" text="{=loa_becalmed_fishers_pass}Sail past." />
+    <Option id="pass" text="{=loa_becalmed_fishers_pass}Leave them to find another ship." />
   </Event>
   <Event figures="player" id="loa:ice_on_rigging" trigger="sea_travel" category="loa:sea_travel" weight="9" cooldownDays="30" art="LOA/LoaArt/event/ice_on_rigging" fallbackArt="LOA/LoaArt/event/scene/at_sea"
-         title="{=loa_ice_on_rigging_title}Ice in the Rigging" text="{=loa_ice_on_rigging_text}The spray freezes where it lands, and the ship is growing heavy aloft.">
+         title="{=loa_ice_on_rigging_title}Ice in the Rigging" text="{=loa_ice_on_rigging_text}When one of the sailors tries to move a line, it cracks under his hands. Ice is forming across the upper rigging with every piece of spray. The ship is growing heavier while there is still water to cross.">
     <ShowIf><Condition type="at_sea" /><Condition type="weather_is" kind="snow" /></ShowIf>
-    <Option id="knock" text="{=loa_ice_on_rigging_knock}Send hands up with mallets." resultText="{=loa_ice_on_rigging_knock_win}The ice comes down in sheets and nobody comes down with it." failText="{=loa_ice_on_rigging_knock_fail}A man slips and takes the ratlines with him.">
+    <Option id="knock" text="{=loa_ice_on_rigging_knock}Send men up with mallets to clear the ice." resultText="{=loa_ice_on_rigging_knock_win}The mallets send down great sheets of ice. Every sailor who went up comes down on their own feet." failText="{=loa_ice_on_rigging_knock_fail}A man loses his footing and brings part of the ratlines down with him.">
       <Check skill="Boatswain" difficulty="75" />
       <Effects><Effect type="add_skill_xp" skill="Boatswain" value="800" /></Effects>
       <OnFailure><Effect type="wound_troops" share="0.08" /></OnFailure>
     </Option>
-    <Option id="course" text="{=loa_ice_on_rigging_course}Turn toward warmer water." resultText="{=loa_ice_on_rigging_course_win}You lose a day and keep your crew." failText="{=loa_ice_on_rigging_course_fail}You lose two days and eat through the stores.">
+    <Option id="course" text="{=loa_ice_on_rigging_course}Change course toward warmer seas." resultText="{=loa_ice_on_rigging_course_win}The warmer course costs a day. Your crew arrives whole." failText="{=loa_ice_on_rigging_course_fail}You spend two days turning out of the cold and eat through more of the stores.">
       <Check skill="Shipmaster" difficulty="70" />
       <Effects><Effect type="add_skill_xp" skill="Shipmaster" value="600" /></Effects>
       <OnFailure><Effect type="add_provisions" value="-6" /></OnFailure>

@@ -3,7 +3,7 @@
   <Decision id="loa:practice_at_arms" cooldownDays="21" art="LOA/LoaArt/decision/practice_at_arms" icon="LOA/LoaArt/decision/shared/drill"
             category="{=loa_decision_cat_character}Character"
             title="{=loa_decision_practice_at_arms_title}Practice at Arms"
-            text="{=loa_decision_practice_at_arms_text}Set a purse for the best sparring partner in camp. Take the practice blade yourself and see whether the old hands can still teach you something.">
+            text="{=loa_decision_practice_at_arms_text}Put a purse beside the practice ring and ask the best blade in camp to step forward. You may learn a thing or two by taking a turn yourself, or by watching how the experienced hands teach the younger ones.">
     <ValidIf>
       <Condition type="leveled_trait_at_least" trait="loa:arms_veteran" value="0" />
       <Condition type="event_available" event="loa:decision_practice_at_arms" />
@@ -18,7 +18,7 @@
   <Decision id="loa:survey_old_roads" cooldownDays="21" art="LOA/LoaArt/decision/survey_old_roads" icon="LOA/LoaArt/decision/shared/map"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_survey_old_roads_title}Survey the Old Roads"
-            text="{=loa_decision_survey_old_roads_text}Map an abandoned stretch of road between the old mileposts. What you learn could save the company a hard day's marching.">
+            text="{=loa_decision_survey_old_roads_text}Some of the old mileposts still stand where the road itself has vanished. Supply a surveying party and trace the forgotten route. A crossing nobody uses anymore might save your wagons a long day's march.">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>
     <ValidIf>
       <Condition type="leveled_trait_at_least" trait="loa:roadwise" value="0" />
@@ -34,7 +34,7 @@
   <Decision id="loa:settle_market_dispute" cooldownDays="21" art="LOA/LoaArt/decision/settle_market_dispute" icon="LOA/LoaArt/decision/shared/coin"
             category="{=loa_decision_cat_character}Character"
             title="{=loa_decision_settle_market_dispute_title}Settle a Market Dispute"
-            text="{=loa_decision_settle_market_dispute_text}Two market stalls claim the same delivery. Hear them both before the watch gets called in.">
+            text="{=loa_decision_settle_market_dispute_text}Two stallholders insist the mark on a delivery is theirs. The watch will settle it soon enough, probably to neither merchant's liking. Offer to hear the dispute while the goods and witnesses are still in the market.">
     <ValidIf>
       <Condition type="leveled_trait_at_least" trait="loa:silver_tongue" value="0" />
       <Condition type="event_available" event="loa:decision_settle_market_dispute" />
@@ -48,7 +48,7 @@
   <Decision id="loa:lead_vanguard" major="true" cooldownDays="90" art="LOA/LoaArt/decision/lead_vanguard" icon="LOA/LoaArt/decision/shared/drill"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_lead_vanguard_title}Lead the Vanguard"
-            text="{=loa_decision_lead_vanguard_text}Plan an exercise for a charge through narrow ground. You can put yourself in front or teach the sergeants to take the lead.">
+            text="{=loa_decision_lead_vanguard_text}Prepare an exercise in narrow ground, with real shields and enough men to make a proper charge. The first file will have to open a way for everyone behind it. Decide whether to lead that charge yourself or let the sergeants put their training to the test.">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>
     <ValidIf>
       <Condition type="leveled_trait_at_least" trait="loa:arms_veteran" value="2" />
@@ -68,7 +68,7 @@
   <Decision id="loa:publish_company_chronicle" major="true" once="true" art="LOA/LoaArt/decision/publish_company_chronicle" icon="LOA/LoaArt/decision/shared/book"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_publish_company_chronicle_title}Publish the Company Chronicle"
-            text="{=loa_decision_publish_company_chronicle_text}Have a clerk collect the routes and stories you have brought home. Decide whether the finished book belongs in the hands of scouts or patrons.">
+            text="{=loa_decision_publish_company_chronicle_text}Your clerks have collected route sketches, names, old accounts and tales from the company's travels. Commission a book. Its pages could teach your scouts how to find their way, or furnish your patrons with a good story to tell around their tables.">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>
     <ValidIf>
       <Condition type="leveled_trait_at_least" trait="loa:roadwise" value="2" />
@@ -87,7 +87,7 @@
   <Decision id="loa:convene_patron_council" major="true" once="true" art="LOA/LoaArt/decision/convene_patron_council" icon="LOA/LoaArt/decision/shared/feast"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_convene_patron_council_title}Convene the Patron Council"
-            text="{=loa_decision_convene_patron_council_text}Invite the patrons who take your word seriously. Ask them to agree on a fair rate for hard work, or to put the company's name before their peers.">
+            text="{=loa_decision_convene_patron_council_text}Bring the patrons who know your work to a private table. They understand what a hard job costs, and whose names carry weight in their circles. Decide what you would have them agree to on the company's behalf.">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>
     <ValidIf>
       <Condition type="leveled_trait_at_least" trait="loa:silver_tongue" value="2" />
@@ -107,7 +107,7 @@
   <Decision id="loa:forage_beyond_camp" cooldownDays="14" art="LOA/LoaArt/decision/forage_beyond_camp" icon="LOA/LoaArt/decision/shared/map"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_forage_beyond_camp_title}Forage Beyond Camp"
-            text="{=loa_decision_forage_beyond_camp_text}Send a few hands out to gather whatever the countryside can spare. Do this between settlements when the company is low on supplies.">
+            text="{=loa_decision_forage_beyond_camp_text}When food is running short between settlements, give a few trusted hands empty sacks and send them looking for edible roots, game or abandoned grain. Whatever they bring back goes into the company stores.">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>
     <ValidIf>
       <Not><Condition type="in_settlement" /></Not>
@@ -122,7 +122,7 @@
   <Decision id="loa:commission_company_ballad" cooldownDays="56" art="LOA/LoaArt/decision/commission_company_ballad" icon="LOA/LoaArt/decision/shared/song"
             category="{=loa_decision_cat_character}Character"
             title="{=loa_decision_commission_company_ballad_title}Commission a Company Ballad"
-            text="{=loa_decision_commission_company_ballad_text}Pay a singer to put one of your company's better stories to music. A good refrain goes further than a letter of introduction.">
+            text="{=loa_decision_commission_company_ballad_text}Choose a singer who can turn the company's exploits into something a roomful of strangers will remember. A chorus that follows travelers down the road could carry your name much farther than your own voice.">
     <ValidIf>
       <Condition type="in_settlement" kind="town" />
       <Condition type="gold_at_least" value="2200" />
@@ -136,7 +136,7 @@
   <Decision id="loa:hire_local_guide" cooldownDays="28" art="LOA/LoaArt/decision/hire_local_guide" icon="LOA/LoaArt/decision/shared/map"
             category="{=loa_decision_cat_character}Character"
             title="{=loa_decision_hire_local_guide_title}Hire a Local Guide"
-            text="{=loa_decision_hire_local_guide_text}Pay someone from the town to show your scouts the tracks waggons seldom take and the crossings merchants use in flood season.">
+            text="{=loa_decision_hire_local_guide_text}Hire someone who works the country beyond this town. They can show your scouts which wagon tracks have fallen out of use, where the bridges wash away and which shortcuts actually save time.">
     <ValidIf>
       <Condition type="in_settlement" kind="town" />
       <Condition type="gold_at_least" value="900" />
@@ -150,7 +150,7 @@
   <Decision id="loa:found_company_salon" major="true" once="true" art="LOA/LoaArt/decision/found_company_salon" icon="LOA/LoaArt/decision/shared/song"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_found_company_salon_title}Sponsor a Company Salon"
-            text="{=loa_decision_found_company_salon_text}Pay a regular purse to performers and scholars who travel with the company. Their gatherings give would-be patrons a reason to remember your name.">
+            text="{=loa_decision_found_company_salon_text}Set aside a purse for traveling poets, scholars and performers who can make the company fire a gathering place worth visiting. Their conversations and performances may draw valuable acquaintances, and give someone especially talented a permanent place among your people.">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>
     <ValidIf>
       <Condition type="in_settlement" kind="town" />
@@ -169,7 +169,7 @@
   <Decision id="loa:banner_for_outcasts" major="true" once="true" art="LOA/LoaArt/decision/banner_for_outcasts" icon="LOA/LoaArt/decision/shared/banner"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_banner_for_outcasts_title}Offer the Dispossessed a Banner"
-            text="{=loa_decision_banner_for_outcasts_text}Put your mark on a charter for soldiers without a home. The recruits will fill more places on your muster rolls, and you will be responsible for feeding them.">
+            text="{=loa_decision_banner_for_outcasts_text}There are capable soldiers looking for a captain willing to take responsibility for them. Give their recruits a charter under your banner and help keep the ranks supplied. More hands will make the company stronger, and every new hunger will be yours to feed.">
     <ShowIf><Condition type="is_adventurer" /></ShowIf>
     <ValidIf>
       <Condition type="clan_tier_at_least" value="3" />

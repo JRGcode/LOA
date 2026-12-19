@@ -9,7 +9,7 @@
 <Artifacts>
   <ArtifactType id="loa:trophy_antlers" value="0.6" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
                 name="{=loa_artifact_type_trophy_antlers}Antler trophy" noun="{=loa_artifact_noun_trophy_antlers}Antlers"
-                illustriousDescription="{=loa_artifact_illustrious_trophy_antlers}{ARTIFACT} spreads wider than a man's arms, the tines worn smooth where hunters have touched them for luck before riding out.">
+                illustriousDescription="{=loa_artifact_illustrious_trophy_antlers}The span of {ARTIFACT} is greater than a man's reach. Hunters passing the rack have rubbed the lower tines smooth, hoping for their own story of the chase.">
     <Roll stat="prestige_gain" min="0.03" max="0.06" />
     <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
     <Roll stat="hunting_check" min="3" max="5" kind="flat" />
@@ -17,7 +17,7 @@
   </ArtifactType>
   <ArtifactType id="loa:trophy_horns" value="0.6" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
                 name="{=loa_artifact_type_trophy_horns}Horn trophy" noun="{=loa_artifact_noun_trophy_horns}Horns"
-                illustriousDescription="{=loa_artifact_illustrious_trophy_horns}{ARTIFACT} curls back on itself in heavy ridges, one ring for every year the beast kept to the high ground and out of reach.">
+                illustriousDescription="{=loa_artifact_illustrious_trophy_horns}Count the heavy ridges of {ARTIFACT} and you count the years this beast kept to its high ground. There are a good many marks to reckon with.">
     <Roll stat="prestige_gain" min="0.03" max="0.06" />
     <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
     <Roll stat="hunting_check" min="3" max="5" kind="flat" />
@@ -25,7 +25,7 @@
   </ArtifactType>
   <ArtifactType id="loa:trophy_wolf_pelt" value="0.75" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
                 name="{=loa_artifact_type_trophy_wolf_pelt}Wolf pelt" noun="{=loa_artifact_noun_trophy_wolf_pelt}Pelt"
-                illustriousDescription="{=loa_artifact_illustrious_trophy_wolf_pelt}{ARTIFACT} is grey shot through with silver, and the hounds still raise their hackles when it is carried past the kennels.">
+                illustriousDescription="{=loa_artifact_illustrious_trophy_wolf_pelt}Silver threads run through the grey fur of {ARTIFACT}. Even the camp hounds lift their heads and raise their hackles when it is carried past.">
     <Roll stat="prestige_gain" min="0.03" max="0.06" />
     <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
     <Roll stat="hunting_check" min="3" max="5" kind="flat" />
@@ -33,7 +33,7 @@
   </ArtifactType>
   <ArtifactType id="loa:trophy_tusks" value="0.75" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
                 name="{=loa_artifact_type_trophy_tusks}Tusk trophy" noun="{=loa_artifact_noun_trophy_tusks}Tusks"
-                illustriousDescription="{=loa_artifact_illustrious_trophy_tusks}{ARTIFACT} is yellowed and chipped along one edge, where the boar broke a spear shaft before it fell.">
+                illustriousDescription="{=loa_artifact_illustrious_trophy_tusks}The old yellow ivory of {ARTIFACT} carries a chip where the boar shattered a hunter's spear. The mark is often the first thing visitors are shown.">
     <Roll stat="prestige_gain" min="0.03" max="0.06" />
     <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
     <Roll stat="hunting_check" min="3" max="5" kind="flat" />
@@ -41,7 +41,7 @@
   </ArtifactType>
   <ArtifactType id="loa:trophy_viper_skin" value="0.75" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
                 name="{=loa_artifact_type_trophy_viper_skin}Viper skin" noun="{=loa_artifact_noun_trophy_viper_skin}Skin"
-                illustriousDescription="{=loa_artifact_illustrious_trophy_viper_skin}{ARTIFACT} is stretched on a frame of tamarisk, its scales catching the light like hammered bronze.">
+                illustriousDescription="{=loa_artifact_illustrious_trophy_viper_skin}A tamarisk frame stretches {ARTIFACT} to its full length. When a lamp catches the little scales, the dry skin gleams like worked bronze.">
     <Roll stat="prestige_gain" min="0.03" max="0.06" />
     <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
     <Roll stat="hunting_check" min="3" max="5" kind="flat" />
@@ -49,7 +49,7 @@
   </ArtifactType>
   <ArtifactType id="loa:trophy_bear_pelt" value="1" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
                 name="{=loa_artifact_type_trophy_bear_pelt}Bear pelt" noun="{=loa_artifact_noun_trophy_bear_pelt}Pelt"
-                illustriousDescription="{=loa_artifact_illustrious_trophy_bear_pelt}{ARTIFACT} is heavy enough to need two men to lift, and the claws were left on so no one could doubt the tale.">
+                illustriousDescription="{=loa_artifact_illustrious_trophy_bear_pelt}It takes two people to lift {ARTIFACT} properly. The claws were kept with the fur, since a quarry of this size is worth seeing to believe.">
     <Roll stat="prestige_gain" min="0.03" max="0.06" />
     <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
     <Roll stat="hunting_check" min="3" max="5" kind="flat" />
@@ -57,7 +57,7 @@
   </ArtifactType>
   <ArtifactType id="loa:trophy_great_cat" value="1" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
                 name="{=loa_artifact_type_trophy_great_cat}Great cat pelt" noun="{=loa_artifact_noun_trophy_great_cat}Pelt"
-                illustriousDescription="{=loa_artifact_illustrious_trophy_great_cat}{ARTIFACT} still holds the shape of the shoulders that carried it, and visitors lower their voices when they pass it.">
+                illustriousDescription="{=loa_artifact_illustrious_trophy_great_cat}Even hung on the rack, {ARTIFACT} retains the broad shape of the beast's shoulders. The hunters tend to lower their voices when telling its story.">
     <Roll stat="prestige_gain" min="0.03" max="0.06" />
     <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
     <Roll stat="hunting_check" min="3" max="5" kind="flat" />
@@ -65,7 +65,7 @@
   </ArtifactType>
   <ArtifactType id="loa:trophy_aurochs_horns" value="1" slot="trophy_rack" randomFinds="false" art="LOA/LoaArt/artifact/trophy_rack"
                 name="{=loa_artifact_type_trophy_aurochs_horns}Aurochs horns" noun="{=loa_artifact_noun_trophy_aurochs_horns}Horns"
-                illustriousDescription="{=loa_artifact_illustrious_trophy_aurochs_horns}{ARTIFACT} is bound in bronze at the tips, wider from point to point than a cart, from a bull the old songs said was gone from the world.">
+                illustriousDescription="{=loa_artifact_illustrious_trophy_aurochs_horns}The bronze-capped points of {ARTIFACT} stand wider apart than a cart. Old songs speak of bulls this size that should have vanished from the world.">
     <Roll stat="prestige_gain" min="0.03" max="0.06" />
     <Roll stat="hunt_chance" min="2" max="4" kind="flat" />
     <Roll stat="hunting_check" min="3" max="5" kind="flat" />

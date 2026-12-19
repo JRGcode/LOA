@@ -39,8 +39,8 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string IntrigueHeaderText => new TextObject("{=loa_camp_screen_intrigue_header}Intrigue").ToString();
         [DataSourceProperty] public string SecretsHeaderText => new TextObject("{=loa_camp_screen_secrets_header}Secrets you know").ToString();
         [DataSourceProperty] public string FavoursHeaderText => new TextObject("{=loa_camp_screen_favours_header}Favours owed to you").ToString();
-        [DataSourceProperty] public string NoSecretsText => new TextObject("{=loa_camp_screen_secrets_none}You know no one's secrets. A spymaster in your camp will turn them up.").ToString();
-        [DataSourceProperty] public string NoFavoursText => new TextObject("{=loa_camp_screen_favours_none}No one owes you a favour. Do quests for lords and notables, or hold a secret over them.").ToString();
+        [DataSourceProperty] public string NoSecretsText => new TextObject("{=loa_camp_screen_secrets_none}No secrets have come to your attention yet. A spymaster in camp can help uncover them.").ToString();
+        [DataSourceProperty] public string NoFavoursText => new TextObject("{=loa_camp_screen_favours_none}Nobody owes you a favour yet. Help lords or notables with quests, or use what you know of their secrets as leverage.").ToString();
         [DataSourceProperty] public string IntrigueOffText => new TextObject("{=loa_camp_screen_intrigue_off}Intrigue is switched off in Mod Options.").ToString();
 
         public void ExecuteShowIntrigue() => ShowTab(IntrigueTab);
@@ -126,13 +126,13 @@ namespace LOA.UI.Camp
             CanAct = blocked == null;
             ExposeText = new TextObject("{=loa_camp_screen_secret_expose}Expose").ToString();
             var lines = ScriptDescriber.Effects(secret.OnExpose, intrigue.TargetContext("loa:intrigue:" + secret.Id, heroId));
-            ExposeHint = Hint(blocked ?? new TextObject("{=loa_camp_screen_secret_expose_tip}Make it public. {EFFECTS}")
+            ExposeHint = Hint(blocked ?? new TextObject("{=loa_camp_screen_secret_expose_tip}Reveal the secret publicly. {EFFECTS}")
                 .SetTextVariable("EFFECTS", lines.Count == 0 ? ScriptLineText.NothingHappens : ScriptLineText.RenderAll(lines, null, coloured: false)).ToString());
             HoldText = new TextObject("{=loa_camp_screen_secret_hold}Hold it over them").ToString();
             HoldHint = Hint(blocked ?? (secret.StrongFavour
-                ? new TextObject("{=loa_camp_screen_secret_hold_major}Keep quiet, for a price: {HERO} owes you a major favour, with bigger asks, that you can call in again every {DAYS} days.")
+                ? new TextObject("{=loa_camp_screen_secret_hold_major}Keep the secret quiet in return for a major favour from {HERO}. You can make larger requests and call this favour in again every {DAYS} days.")
                     .SetTextVariable("HERO", NameText).SetTextVariable("DAYS", IntrigueService.StrongFavourRestDays.ToString("0", CultureInfo.InvariantCulture)).ToString()
-                : new TextObject("{=loa_camp_screen_secret_hold_minor_expires}Keep quiet, for a price: {HERO} owes you one minor favour for {DAYS} days.")
+                : new TextObject("{=loa_camp_screen_secret_hold_minor_expires}Offer your silence in exchange for one minor favour from {HERO}. You have {DAYS} days to call it in.")
                     .SetTextVariable("HERO", NameText).SetTextVariable("DAYS", IntrigueService.MinorFavourDays).ToString()));
         }
 

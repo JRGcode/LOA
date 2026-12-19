@@ -2,9 +2,9 @@
 <Events>
   <Event id="loa:decision_practice_at_arms" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_practice_at_arms" fallbackArt="LOA/LoaArt/event/scene/drill_yard"
          title="{=loa_decision_event_practice_at_arms_title}A Blunted Blade"
-         text="{=loa_decision_event_practice_at_arms_text}The quartermaster buys an hour of the company's best swordsman's time. He pitches you a blunted blade, then points at the muddy end of the yard.">
+         text="{=loa_decision_event_practice_at_arms_text}The quartermaster tosses you a practice sword. The company's best swordsman has given you an hour of his time. He draws a line with his boot in the mud and asks how you prefer to begin.">
     <Pose who="player" pose="normal" face="convo_pondering" />
-    <Option id="spar" text="{=loa_decision_practice_at_arms_spar}Take him on at full speed."
+    <Option id="spar" text="{=loa_decision_practice_at_arms_spar}Take him at full speed."
             resultText="{=loa_decision_practice_at_arms_spar_result}You finally catch the turn of his wrist. On the next pass his blade strikes nothing but air."
             failText="{=loa_decision_practice_at_arms_spar_failure}You spend more time fishing your sword out of the mud than holding it.">
       <Check skill="OneHanded" difficulty="65" />
@@ -13,7 +13,7 @@
         <Effect type="add_skill_xp" skill="OneHanded TwoHanded Polearm Bow Crossbow Throwing" value="350" />
       </Effects>
     </Option>
-    <Option id="teach" text="{=loa_decision_practice_at_arms_teach}Make the apprentices show you their weakest guard."
+    <Option id="teach" text="{=loa_decision_practice_at_arms_teach}Have the apprentices demonstrate their worst guard."
             resultText="{=loa_decision_practice_at_arms_teach_result}You find a flaw all three share, and fix your own footwork while you show them theirs.">
       <ShowIf><Condition type="leveled_trait_at_least" trait="loa:arms_veteran" value="1" /></ShowIf>
       <Effects>
@@ -21,14 +21,14 @@
         <Effect type="add_skill_xp" skill="Leadership" value="250" />
       </Effects>
     </Option>
-    <Option id="watch" text="{=loa_decision_practice_at_arms_watch}Watch the bout from the fence."
+    <Option id="watch" text="{=loa_decision_practice_at_arms_watch}Study his technique from the fence."
             resultText="{=loa_decision_practice_at_arms_watch_result}You let another soldier take your place and study how the champion moves.">
     </Option>
   </Event>
 
   <Event id="loa:decision_survey_old_roads" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_survey_old_roads" fallbackArt="LOA/LoaArt/event/scene/road"
          title="{=loa_decision_event_survey_old_roads_title}The Last Milestone"
-         text="{=loa_decision_event_survey_old_roads_text}An old milestone leans above a washed-out cut in the hill. The guides disagree about whether the road once ran along the ridge or beneath it.">
+         text="{=loa_decision_event_survey_old_roads_text}The old milestone is nearly horizontal. One guide swears the road followed the ridge, the other points beneath the hill. They will be arguing until supper unless somebody finds where the builders laid the roadbed.">
     <Pose who="player" pose="normal" face="convo_pondering" />
     <Option id="ridge" text="{=loa_decision_survey_old_roads_ridge}Climb the ridge and look for the old roadbed."
             resultText="{=loa_decision_survey_old_roads_ridge_result}A line of dressed stone leads you to a crossing firm enough for wagons."
@@ -54,7 +54,7 @@
 
   <Event id="loa:decision_settle_market_dispute" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_settle_market_dispute" fallbackArt="LOA/LoaArt/event/scene/market"
          title="{=loa_decision_event_settle_market_dispute_title}Two Names on the Crate"
-         text="{=loa_decision_event_settle_market_dispute_text}The cooper swears the crate is his. The dyer has a receipt just as good. The watchman at the gate is already reaching for his staff.">
+         text="{=loa_decision_event_settle_market_dispute_text}&quot;Mine,&quot; says the cooper. The dyer puts down a receipt with the same claim on it. The watchman has been tapping his staff on the gate stones and would like a much shorter argument than the one the merchants have planned.">
     <Pose who="player" pose="normal" face="convo_pondering" />
     <Option id="hear" text="{=loa_decision_settle_market_dispute_hear}Hear them both and ask who witnessed the sale."
             resultText="{=loa_decision_settle_market_dispute_hear_result}You find the porter who switched the marks. Both merchants leave with what they paid for."
@@ -80,7 +80,7 @@
 
   <Event id="loa:decision_lead_vanguard" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_lead_vanguard" fallbackArt="LOA/LoaArt/event/scene/drill_yard"
          title="{=loa_decision_event_lead_vanguard_title}The First Rank"
-         text="{=loa_decision_event_lead_vanguard_text}The sergeants stack shields at the mouth of a narrow lane. The first file through must clear the way before the files behind it lose their footing.">
+         text="{=loa_decision_event_lead_vanguard_text}The lane is barely wide enough for a shield. When the sergeants run the first file through it, the men behind lose their footing and run into each other. The company has a choice about who should lead the next attempt.">
     <Pose who="player" pose="normal" face="convo_pondering" />
     <Option id="front" text="{=loa_decision_lead_vanguard_front}Take the first shield yourself."
             resultText="{=loa_decision_lead_vanguard_front_result}The men follow your pace. Once the first gap opens, the whole line knows when to push.">
@@ -107,7 +107,7 @@
 
   <Event id="loa:decision_publish_company_chronicle" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_publish_company_chronicle" fallbackArt="LOA/LoaArt/event/scene/letter"
          title="{=loa_decision_event_publish_company_chronicle_title}A Book With Two Uses"
-         text="{=loa_decision_event_publish_company_chronicle_text}The clerk has drawn routes in the margins of the company chronicle. The first copies will either travel in saddle bags or go to patrons who can read the story aloud at supper.">
+         text="{=loa_decision_event_publish_company_chronicle_text}The clerk sets the company chronicle beside a pile of copied maps. There is apparently enough material here to interest the scouts and the sort of patrons who enjoy stories over dinner. The question is who should get the first books.">
     <Pose who="player" pose="normal" face="convo_pondering" />
     <Option id="maps" text="{=loa_decision_publish_company_chronicle_maps}Put the maps in every scout's hands."
             resultText="{=loa_decision_publish_company_chronicle_maps_result}Soon every guide carries a copy, with corrections added at each new crossing.">
@@ -134,7 +134,7 @@
 
   <Event id="loa:decision_convene_patron_council" trigger="followup" category="loa:story" figures="player" art="LOA/LoaArt/event/decision_convene_patron_council" fallbackArt="LOA/LoaArt/event/scene/lords_hall"
          title="{=loa_decision_event_convene_patron_council_title}A Place at the Table"
-         text="{=loa_decision_event_convene_patron_council_text}The last patron arrives after dark. You have the room until the lamps burn down, and enough goodwill to persuade the council to back one proposal.">
+         text="{=loa_decision_event_convene_patron_council_text}The last patron takes a seat after dark. You have everyone's attention for the last few hours of lamplight, and a council that might agree to better pay for the company or give its name to people willing to hire it.">
     <Pose who="player" pose="normal" face="convo_pondering" />
     <Option id="rates" text="{=loa_decision_convene_patron_council_rates}Get them to sign a fair schedule of rates."
             resultText="{=loa_decision_convene_patron_council_rates_result}The signed schedule takes some of the haggling out of future work.">

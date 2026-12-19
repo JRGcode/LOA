@@ -172,7 +172,7 @@ namespace LOA.Systems.Activities
 
     /// <summary>Opens the planning map for an activity. The cost is paid when the plan is confirmed. &lt;Effect type="start_activity" value="loa:hunt"/&gt;</summary>
     [LoaEffect("start_activity")]
-    public sealed class StartActivityEffect : IEffect, IDescribedScript
+    public sealed class StartActivityEffect : IEffect, IDescribedScript, IDescribedLines
     {
         private readonly string _activity;
 
@@ -184,13 +184,22 @@ namespace LOA.Systems.Activities
         public EffectResult Apply(ScriptContext context) =>
             context.OpenActivityPlanning?.Invoke(_activity) == true ? EffectResult.Done("opened planning for " + _activity) : EffectResult.Skipped("activities are off");
 
-        public ScriptLine? Describe(ScriptContext context)
+        public ScriptLine? Describe(ScriptContext context) => new ScriptLine("{=loa_fx_start_activity}Choose where to hold it on the map", true);
+
+        /// <summary>The plan, then the fee as a gold cost, so the decision lists it under Cost with the coin.</summary>
+        public IEnumerable<ScriptLine> DescribeLines(ScriptContext context)
         {
+            yield return Describe(context)!;
             var template = context.Activities?.Find(_activity);
-            return template == null || template.Cost <= 0
-                ? new ScriptLine("{=loa_fx_start_activity}Choose where to hold it on the map", true)
-                : new ScriptLine("{=loa_fx_start_activity_cost}Choose where to hold it on the map, then pay {GOLD} denars", true,
-                    ("GOLD", template.Cost.ToString(CultureInfo.InvariantCulture)));
+            if (template != null && template.Cost > 0)
+            {
+                yield return new ScriptLine("{=loa_fx_start_activity_fee}{VALUE} gold, paid when you confirm the plan", false,
+                    ("VALUE", ScriptLine.Signed(-template.Cost)))
+                {
+                    Resource = ScriptResource.Gold,
+                    ResourceDelta = -template.Cost,
+                };
+            }
         }
     }
 

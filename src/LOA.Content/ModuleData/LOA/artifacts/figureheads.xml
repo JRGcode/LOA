@@ -3,7 +3,7 @@
 <Artifacts>
   <ArtifactType id="loa:figurehead" value="1.25" slot="figurehead" art="LOA/LoaArt/artifact/standard"
                 name="{=loa_artifact_type_figurehead}Figurehead" noun="{=loa_artifact_noun_figurehead}Figurehead"
-                illustriousDescription="{=loa_artifact_illustrious_figurehead}{ARTIFACT} is black with old salt and tar. Three different owners have recut the eyes, and every one of them cut them looking forward.">
+                illustriousDescription="{=loa_artifact_illustrious_figurehead}The tar on {ARTIFACT} has taken the color of the oldest wood. Three carvers have renewed its eyes over the years, always leaving the figure watching the way ahead.">
     <Roll stat="sea_speed" min="0.04" max="0.08" />
     <Roll stat="party_morale" min="2" max="4" kind="flat" />
     <Roll stat="map_sight" min="0.04" max="0.08" />
@@ -13,8 +13,8 @@
 
   <Artifact id="loa:figurehead_grey_gull" type="loa:figurehead" rarity="famed" art="LOA/LoaArt/artifact/unique/figurehead_grey_gull" fallbackArt="LOA/LoaArt/artifact/standard"
             name="{=loa_artifact_grey_gull_name}The Grey Gull"
-            description="{=loa_artifact_grey_gull_description}A weathered gull with outstretched wings, found in the hold of a ship nobody claimed."
-            story="{=loa_artifact_grey_gull_story}The yard swears it was not aboard when she was beached.">
+            description="{=loa_artifact_grey_gull_description}This gull spreads its weathered wooden wings as though the ship beneath it were still moving through wind and spray. It came from the hold of an unclaimed vessel."
+            story="{=loa_artifact_grey_gull_story}The men in the harbor yard insist they emptied the hold as soon as the ship was beached. Every one of them swears the gull was not there that day.">
     <Modifier stat="sea_speed" value="0.1" />
     <Modifier stat="party_morale" value="4" kind="flat" />
     <Modifier stat="map_sight" value="0.08" />

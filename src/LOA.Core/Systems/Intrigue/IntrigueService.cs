@@ -232,7 +232,7 @@ namespace LOA.Systems.Intrigue
             record.Known = true;
             var secret = FindSecret(record.SecretId);
             LoaLog.Info(SystemName, $"Learned {heroId}'s secret {record.SecretId}");
-            Notify(new ScriptLine("{=loa_intrigue_secret_learned}You learn a secret of {HERO}: {SECRET}.", true,
+            Notify(new ScriptLine("{=loa_intrigue_secret_learned}Word reaches you of what {HERO} has been keeping quiet: {SECRET}.", true,
                 ("HERO", "@hero:" + heroId), ("SECRET", secret?.Name ?? record.SecretId)));
             reason = string.Empty;
             return true;
@@ -269,7 +269,7 @@ namespace LOA.Systems.Intrigue
 
             record.Used = true;
             LoaLog.Info(SystemName, $"Exposed {heroId}'s secret {secret.Id}");
-            Notify(new ScriptLine("{=loa_intrigue_exposed}You expose {HERO}: {SECRET}.", true, ("HERO", "@hero:" + heroId), ("SECRET", secret.Name)));
+            Notify(new ScriptLine("{=loa_intrigue_exposed}You make {HERO}'s secret public: {SECRET}.", true, ("HERO", "@hero:" + heroId), ("SECRET", secret.Name)));
             EffectRunner.Run(secret.OnExpose, TargetContext("loa:intrigue:" + secret.Id, heroId), SystemName);
             return true;
         }

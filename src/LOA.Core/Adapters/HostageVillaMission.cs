@@ -126,14 +126,14 @@ namespace LOA.Adapters
         internal static void AddDialogue(CampaignGameStarter starter)
         {
             starter.AddDialogLine("loa_hostage_start", "start", "loa_hostage_answer",
-                "{=loa_hostage_talk}You're not one of them! Have you come to get me out?",
+                "{=loa_hostage_talk}You! Wait, keep your voice down. Are you here to get me out?",
                 () => Talking is { _freed: false }, null, 1000010);
             starter.AddPlayerLine("loa_hostage_follow", "loa_hostage_answer", "close_window",
-                "{=loa_hostage_talk_follow}I'll clear a way out. Follow when it's safe.", null, () => Talking?.Free());
+                "{=loa_hostage_talk_follow}Stay close. I'll get us through the far exit when it's clear.", null, () => Talking?.Free());
             starter.AddPlayerLine("loa_hostage_wait", "loa_hostage_answer", "close_window",
-                "{=loa_hostage_talk_wait}Quiet. Stay where you are a moment.", null, null);
+                "{=loa_hostage_talk_wait}Keep your head down. Wait here until I come back.", null, null);
             starter.AddDialogLine("loa_hostage_again", "start", "close_window",
-                "{=loa_hostage_talk_again}Go on! I'll be right behind you.",
+                "{=loa_hostage_talk_again}Go! I'll follow you.",
                 () => Talking is { _freed: true }, null, 1000010);
         }
 

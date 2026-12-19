@@ -11,16 +11,16 @@
 <Events>
   <Event id="loa:realm_lost" art="LOA/LoaArt/event/realm_lost" trigger="followup" category="loa:story"
          title="{=loa_realm_lost_title}Lands Lost"
-         text="{=loa_realm_lost_text}The last of your walls has fallen to other hands. Your steward has nothing left to steward, and your vassals have stopped writing. The men at the fire look at you and wait. Some of them remember the free company, and the road." figures="player">
+         text="{=loa_realm_lost_text}You receive the last report in camp. The remaining walls have been taken, and the stewards and vassals have stopped sending letters. After supper somebody begins packing a saddle bag in the old manner. Others look to the captain who led a company on the roads long before it held a town." figures="player">
     <Pose who="player" pose="weary" face="convo_beaten" />
-    <Option id="take_road" text="{=loa_realm_lost_take_road}Take to the road again. A company needs no walls."
+    <Option id="take_road" text="{=loa_realm_lost_take_road}&quot;Pack the wagons. We'll take to the road again.&quot;"
             tooltip="{=loa_realm_lost_take_road_tip}Your clan is an adventurer company again: gives up any kingdom you still hold, and men not in a band leave."
             resultText="{=loa_realm_lost_take_road_ok}By morning the banners are furled and the wagons loaded. It feels like coming home.">
       <Pose who="player" pose="confident" face="convo_focused_happy" reaction="positive" action="act_command_unarmed" />
       <ValidIf><Condition type="can_abandon_realm" /></ValidIf>
       <Effects><Effect type="abandon_realm" /></Effects>
     </Option>
-    <Option id="stay" text="{=loa_realm_lost_stay}Hold on. What was taken can be taken back."
+    <Option id="stay" text="{=loa_realm_lost_stay}Gather the men. There is land to retake."
             tooltip="{=loa_realm_lost_stay_tip}Your clan stays landed. You can still abandon your realm later from the Decisions tab."
             resultText="{=loa_realm_lost_stay_ok}You send the men to sharpen their blades. There will be a reckoning.">
       <Pose who="player" pose="warrior" face="convo_very_stern" />
@@ -29,16 +29,16 @@
 
   <Event id="loa:vassal_offer" art="LOA/LoaArt/event/vassal_offer" fallbackArt="LOA/LoaArt/event/scene/campfire_night" trigger="followup" category="loa:story" cooldownDays="60" figures="player"
          title="{=loa_vassal_offer_title}A Ruler's Seal"
-         text="{=loa_vassal_offer_text}A courier finds the camp at dusk, mud to the knees, bearing a letter under the seal of {RULER}. The company's name has reached the throne. If you would kneel and swear, there is a place for you among the lords of the realm: land in time, levies of your own, and a seat at the war councils. The men around the fire go quiet, waiting to hear what you will say.">
+         text="{=loa_vassal_offer_text}The courier puts {RULER}'s letter into your hands and waits while you read. Swear an oath at court and your company will have a place among the lords, with land in time, levies and a seat at war councils.&#10;&#10;Outside somebody has begun telling the men that their captain is going to be a lord. A friend catches your eye as you fold the letter. &quot;Is it true, then?&quot;">
     <Pose who="player" pose="normal" face="convo_thinking" />
-    <Option id="swear" text="{=loa_vassal_offer_swear}Ride to court and swear the oath."
+    <Option id="swear" text="{=loa_vassal_offer_swear}Ride to court and give your oath."
             tooltip="{=loa_vassal_offer_swear_tip}Your company becomes a vassal house of the realm. You keep your bands, companions, artifacts and gold; your camp is kept for the day you take to the road again."
             resultText="{=loa_vassal_offer_swear_ok}You kneel in a hall full of strangers, and rise a lord among them. Outside, the men are already arguing over which of them will be your first castellan.">
       <Pose who="player" pose="confident" face="convo_focused_happy" reaction="positive" action="act_command_unarmed" />
       <ValidIf><Condition type="can_swear_fealty" scope="ruler" /></ValidIf>
       <Effects><Effect type="swear_fealty" scope="ruler" /></Effects>
     </Option>
-    <Option id="decline" text="{=loa_vassal_offer_decline}Send the courier back with your thanks. The road is still yours."
+    <Option id="decline" text="{=loa_vassal_offer_decline}Send respectful thanks and keep the company on the road."
             tooltip="{=loa_vassal_offer_decline_tip}You stay a free company. No ruler will make another offer for some time."
             resultText="{=loa_vassal_offer_decline_ok}The courier rides off at first light. Some of the men look relieved; others watch him go for a long time.">
       <Pose who="player" pose="closed" face="convo_nonchalant" />

@@ -6,38 +6,38 @@
 <Dialogues>
   <Dialogue id="loa:court_companion" entry="companion" start="ask"
             title="{=loa_dlg_court_companion_title}Courting"
-            entryText="{=loa_dlg_court_companion_entry}Walk with me a while. Not about the company.">
+            entryText="{=loa_dlg_court_companion_entry}Walk with me a while. The company can manage without us until supper.">
     <EntryIf><Condition type="can_court" scope="target" kind="companion" /></EntryIf>
-    <Node id="ask" text="{=loa_dlg_court_companion_ask}Of course, captain. What is on your mind?">
-      <Option id="time" text="{=loa_dlg_court_time}Tell me about the life you had before this one." resultText="{=loa_dlg_court_time_ok}They talk until the fire is ash, and do not seem sorry for it." failText="{=loa_dlg_court_time_fail}You say the wrong thing about their past, and the evening cools." tooltip="{=loa_dlg_court_time_tip}Once a week. Draws you closer.">
+    <Node id="ask" text="{=loa_dlg_court_companion_ask}Gladly. What has been on your mind today?">
+      <Option id="time" text="{=loa_dlg_court_time}Was there somewhere you once thought you'd spend the rest of your life? Tell me about it." resultText="{=loa_dlg_court_time_ok}They begin with a small memory and end up telling you half their life story. When the conversation runs dry, the rest of the camp is asleep." failText="{=loa_dlg_court_time_fail}You press a subject they would have preferred to leave untouched. The answers grow shorter until they remember something that needs doing." tooltip="{=loa_dlg_court_time_tip}You can spend time together once a week. A successful conversation draws you closer.">
         <ShowIf><Not><Condition type="has_flag" flag="loa:courting_time" /></Not></ShowIf>
         <Check skill="Charm" difficulty="50" />
         <Effects><Effect type="change_relation" value="6" scope="target" /><Effect type="set_flag" flag="loa:courting_time" days="7" /></Effects>
         <OnFailure><Effect type="set_flag" flag="loa:courting_time" days="7" /></OnFailure>
       </Option>
-      <Option id="marry" text="{=loa_dlg_court_marry}Marry me." tooltip="{=loa_dlg_court_marry_tip}Needs relation 20." resultText="{=loa_dlg_court_marry_ok}Yes. Give me three days, and meet me in a town.">
+      <Option id="marry" text="{=loa_dlg_court_marry}We've shared the road this far. I'd like you beside me for the rest of it. Will you marry me?" tooltip="{=loa_dlg_court_marry_tip}Requires relation 20." resultText="{=loa_dlg_court_marry_ok}I hoped you'd ask. Yes. Give me three days to make myself ready, and meet me in a town.">
         <ValidIf><Condition type="relation_at_least" value="20" scope="target" /></ValidIf>
         <Effects><Effect type="start_event" event="loa:wedding_companion" days="3" /></Effects>
       </Option>
-      <Option id="later" text="{=loa_dlg_court_later}Another time." />
+      <Option id="later" text="{=loa_dlg_court_later}Perhaps another evening." />
     </Node>
   </Dialogue>
   <Dialogue id="loa:court_noble" entry="lord" start="ask"
             title="{=loa_dlg_court_noble_title}Courting"
-            entryText="{=loa_dlg_court_noble_entry}I would speak of us.">
+            entryText="{=loa_dlg_court_noble_entry}Could we speak for a moment, somewhere your household can't hear us?">
     <EntryIf><Condition type="can_court" scope="target" kind="noble" /></EntryIf>
-    <Node id="ask" text="{=loa_dlg_court_noble_ask}Would you? Choose your words with care. My family has ears.">
-      <Option id="dowry" text="{=loa_dlg_court_dowry}I will ask for your hand, and pay what your family asks." tooltip="{=loa_dlg_court_dowry_tip}Needs relation 30 and the dowry." resultText="{=loa_dlg_court_dowry_ok}Then they will hear you. Be in a town in three days.">
+    <Node id="ask" text="{=loa_dlg_court_noble_ask}There are few places like that in my family. But I'm listening.">
+      <Option id="dowry" text="{=loa_dlg_court_dowry}Let me ask your family to accept me. I'll pay the dowry they require." tooltip="{=loa_dlg_court_dowry_tip}Requires relation 30 and enough money for the dowry." resultText="{=loa_dlg_court_dowry_ok}That will give my family a reason to listen. I'll speak to them. Meet me in a town in three days.">
         <ValidIf><Condition type="relation_at_least" value="30" scope="target" /><Condition type="can_afford_bride" scope="target" /></ValidIf>
         <Effects><Effect type="start_event" event="loa:wedding_dowry" days="3" /></Effects>
       </Option>
-      <Option id="elope" text="{=loa_dlg_court_elope}Leave with me. They need not agree." resultText="{=loa_dlg_court_elope_ok}Silence, and then a nod. Three days. Be in a town." failText="{=loa_dlg_court_elope_fail}Do you think so little of my name? Do not ask that of me again soon." tooltip="{=loa_dlg_court_elope_tip}Needs relation 40 and means enough to keep them. Their clan will turn on you.">
+      <Option id="elope" text="{=loa_dlg_court_elope}Come away with me. We'll get married before your family knows we've gone." resultText="{=loa_dlg_court_elope_ok}You're asking me to leave a great deal behind. I'll come. Give me three days to prepare and meet me in a town." failText="{=loa_dlg_court_elope_fail}Have you thought about what that would cost me? I cannot throw my family's name away so easily. Please leave it for now." tooltip="{=loa_dlg_court_elope_tip}Requires relation 40 and enough money to support the marriage. Their clan will turn against you.">
         <ValidIf><Condition type="relation_at_least" value="40" scope="target" /><Condition type="can_afford_bride" scope="target" /></ValidIf>
         <Check skill="Charm" difficulty="120" />
         <Effects><Effect type="start_event" event="loa:wedding_elope" days="3" /></Effects>
         <OnFailure><Effect type="change_relation" value="-8" scope="target" /></OnFailure>
       </Option>
-      <Option id="later" text="{=loa_dlg_court_later}Another time." />
+      <Option id="later" text="{=loa_dlg_court_later}Perhaps another evening." />
     </Node>
   </Dialogue>
 </Dialogues>

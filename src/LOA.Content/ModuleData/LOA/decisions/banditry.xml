@@ -3,7 +3,7 @@
   <Decision id="loa:embrace_banditry" major="true" once="true" art="LOA/LoaArt/decision/embrace_banditry" icon="LOA/LoaArt/purpose/brigand"
             category="{=loa_decision_cat_adventurer}Adventurer"
             title="{=loa_decision_embrace_banditry_title}Embrace Banditry"
-            text="{=loa_decision_embrace_banditry_text}Leave the respectable contracts to the other companies. Raise a bandit banner and every faction will set its patrols against you.">
+            text="{=loa_decision_embrace_banditry_text}Trade your company's letters of hire for the banner of an outlaw. From this day you will have no protection from the laws of the realms, and every faction will set its patrols against you. The roads will become your living and its dangers your own.">
     <ShowIf>
       <Condition type="bands_enabled" />
       <Condition type="is_adventurer" />

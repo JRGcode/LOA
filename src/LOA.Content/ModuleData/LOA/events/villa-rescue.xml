@@ -3,8 +3,8 @@
   <Event id="loa:villa_hostage_clue" trigger="followup" waitForSettlement="stop" category="loa:story" setting="calradia"
          art="LOA/LoaArt/event/villa_hostage_clue" fallbackArt="LOA/LoaArt/event/scene/raid" figures="player"
          title="{=loa_villa_hostage_clue_title}A Door Left Unbarred"
-         text="{=loa_villa_hostage_clue_text}A villager in {STOP} shows you a low wall leading to the villa. The thugs are holding their hostage inside. Get past the guards, speak to the captive and use the far exit.">
-    <Option id="ready" text="{=loa_villa_hostage_clue_ready}I can make it from here."
+         text="{=loa_villa_hostage_clue_text}A villager in {STOP} points out a low wall at the villa and tells you where the captive is being kept. The front entrance is watched. &quot;Get inside without drawing the guards, speak to the hostage and take the far exit. I'll show you where to begin.&quot;">
+    <Option id="ready" text="{=loa_villa_hostage_clue_ready}&quot;I can take it from here.&quot;"
             tooltip="{=loa_villa_hostage_clue_tip}Open the stealth mission from the village menu after dark.">
       <Effects><Effect type="contract_action" value="learn_villa_entrance" /></Effects>
     </Option>

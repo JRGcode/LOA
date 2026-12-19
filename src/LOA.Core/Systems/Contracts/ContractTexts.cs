@@ -677,23 +677,23 @@ namespace LOA.Systems.Contracts
             switch (end.Outcome)
             {
                 case ContractOutcome.Succeeded when end.Exceptional:
-                    return new TextObject("{=loa_contract_succeeded_exceptional}Exceptional success: {TITLE}. Done with time to spare, {GIVER} pays you {GOLD} denars, and you gain {PRESTIGE} Prestige.")
+                    return new TextObject("{=loa_contract_succeeded_exceptional}Exceptional success — {TITLE}. Finished with time to spare. {GIVER} pays you {GOLD} denars and you gain {PRESTIGE} Prestige.")
                         .SetTextVariable("TITLE", title)
                         .SetTextVariable("GIVER", HeroName(end.Contract.GiverId))
                         .SetTextVariable("GOLD", end.Gold)
                         .SetTextVariable("PRESTIGE", ((int)end.Prestige).ToString(CultureInfo.InvariantCulture));
                 case ContractOutcome.Succeeded:
-                    return new TextObject("{=loa_contract_succeeded}Contract done: {TITLE}. {GIVER} pays you {GOLD} denars, and you gain {PRESTIGE} Prestige.")
+                    return new TextObject("{=loa_contract_succeeded}Contract complete — {TITLE}. Your part of the bargain is fulfilled. {GIVER} pays you {GOLD} denars and you gain {PRESTIGE} Prestige.")
                         .SetTextVariable("TITLE", title)
                         .SetTextVariable("GIVER", HeroName(end.Contract.GiverId))
                         .SetTextVariable("GOLD", end.Gold)
                         .SetTextVariable("PRESTIGE", ((int)end.Prestige).ToString(CultureInfo.InvariantCulture));
                 case ContractOutcome.Failed:
-                    return new TextObject("{=loa_contract_failed}Contract failed: {TITLE}. {GIVER} will remember it.")
+                    return new TextObject("{=loa_contract_failed}Contract failed — {TITLE}. {GIVER} will remember the unfinished agreement.")
                         .SetTextVariable("TITLE", title)
                         .SetTextVariable("GIVER", HeroName(end.Contract.GiverId));
                 default:
-                    return new TextObject("{=loa_contract_cancelled}Contract cancelled: {TITLE}. No one holds it against you.")
+                    return new TextObject("{=loa_contract_cancelled}Contract cancelled — {TITLE}. The agreement ends without penalty.")
                         .SetTextVariable("TITLE", title);
             }
         }
@@ -734,9 +734,9 @@ namespace LOA.Systems.Contracts
                 .SetTextVariable("DAYS", ((int)System.Math.Max(0, System.Math.Ceiling(contract.DueDay - now))).ToString(CultureInfo.InvariantCulture));
 
         /// <summary>The player's line to a lord they carry a missive for, with {GIVER} set by the condition.</summary>
-        public const string MissiveGiveLine = "{=loa_contract_missive_give}I carry a missive for you from {LOA_MISSIVE_GIVER}.";
+        public const string MissiveGiveLine = "{=loa_contract_missive_give}A letter for you, from {LOA_MISSIVE_GIVER}. I was asked to see it into your hands personally.";
 
-        public const string MissiveReplyLine = "{=loa_contract_missive_reply}A missive? Let me see it. ... Very well. Tell {LOA_MISSIVE_GIVER} it reached me, and take this for your trouble.";
+        public const string MissiveReplyLine = "{=loa_contract_missive_reply}Let me see the seal. Ah, yes. Tell {LOA_MISSIVE_GIVER} the letter reached my hand, and accept this for your journey.";
 
         public static TextObject DeliverOption(int count) =>
             new TextObject("{=loa_contract_deliver_option}Hand over contract goods ({COUNT})").SetTextVariable("COUNT", count);

@@ -225,8 +225,8 @@ namespace LOA.Systems.Chains
     /// <summary>Chain text for the player, with hero and settlement scopes filled in by name.</summary>
     internal static class ChainTexts
     {
-        public const string TalkLine = "{=loa_chain_talk_line}There is a matter we must speak of. ({LOA_CHAIN_TITLE})";
-        public const string TalkReply = "{=loa_chain_talk_reply}Very well. Speak.";
+        public const string TalkLine = "{=loa_chain_talk_line}May I have a word with you? ({LOA_CHAIN_TITLE})";
+        public const string TalkReply = "{=loa_chain_talk_reply}Of course. What is it?";
 
         public static string Started(string title) => new TextObject("{=loa_chain_started}New story: {TITLE}").SetTextVariable("TITLE", title).ToString();
 
@@ -236,9 +236,9 @@ namespace LOA.Systems.Chains
 
         public static string Stopped(string title) => new TextObject("{=loa_chain_stopped}Story abandoned: {TITLE}").SetTextVariable("TITLE", title).ToString();
 
-        public static string ExpiredText() => new TextObject("{=loa_chain_expired_text}You waited too long, and the moment has passed. Whatever might have come of it, you will never know.").ToString();
+        public static string ExpiredText() => new TextObject("{=loa_chain_expired_text}By the time you return to the matter, the opportunity has passed. You have only the story of how it began.").ToString();
 
-        public static string FailedText() => new TextObject("{=loa_chain_failed_text}It has come to nothing. The trail has gone cold.").ToString();
+        public static string FailedText() => new TextObject("{=loa_chain_failed_text}The trail has ended here. There is no further chance to finish what you began.").ToString();
 
         public static string Continue() => new TextObject("{=loa_chain_continue}Continue").ToString();
 

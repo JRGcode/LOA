@@ -15,8 +15,8 @@
             startEvent="loa:hunt_quarry" category="loa:hunt" minChance="5" maxChance="80" minHours="2" maxHours="4"
             venue="village"
             choosingName="{=loa_hunt_choosing_name}Choosing the quarry"
-            choosingText="{=loa_hunt_choosing_text}Your hunters scout the grounds for game worth the chase."
-            pursuingText="{=loa_hunt_pursuing_text}You are after {PURSUIT}. Time passes while your party works the grounds."
+            choosingText="{=loa_hunt_choosing_text}The hunters gather to compare fresh sign from the grounds. Choose the quarry worth following."
+            pursuingText="{=loa_hunt_pursuing_text}You are hunting {PURSUIT}. Your trackers work the grounds and return to camp with fresh news of the trail."
             pursuitLabel="{=loa_hunt_pursuit_label}Quarry"
             title="{=loa_activity_hunt_title}The Hunt"
             text="{=loa_activity_hunt_text}Ride out to the woods and fields near a village, choose your quarry, and bring home a trophy worth talking about.">

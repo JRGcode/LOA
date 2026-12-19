@@ -52,11 +52,11 @@ namespace LOA.Adapters
 
             string? chosen = null;
             var page = ChoiceDilemma.Page(context, "{=loa_pet_adopt_title}Adopt a Pet",
-                "{=loa_pet_adopt_body}An innkeeper has two stray animals in the yard. A small dog follows her from door to door. A cat has claimed the warmest patch of stone. She asks if you can give either a home.",
+                "{=loa_pet_adopt_body}The innkeeper beckons you into the yard. A small dog is shadowing her every step, while a cat occupies the warmest stone. \"I found them here and my kitchen has enough mouths already. Would one of them care to travel with you?\"",
                 Art, new (string, string, string?, bool)[]
                 {
-                    ("cat", "{=loa_pet_adopt_cat}Take the cat.", "{=loa_pet_adopt_cat_hint}Name the cat and bring it into camp.", true),
-                    ("dog", "{=loa_pet_adopt_dog}Take the dog.", "{=loa_pet_adopt_dog_hint}Name the dog and bring it into camp.", true),
+                    ("cat", "{=loa_pet_adopt_cat}Offer the cat a place in camp.", "{=loa_pet_adopt_cat_hint}Name the cat and bring it into camp.", true),
+                    ("dog", "{=loa_pet_adopt_dog}Call the dog over.", "{=loa_pet_adopt_dog_hint}Name the dog and bring it into camp.", true),
                     ("later", "{=loa_pet_adopt_later}Leave them with the innkeeper.", null, true),
                 }, id => chosen = id == "later" ? null : id);
             return EventScreenView.TryOpen(new EventWindowRequest(page.Pending, page.Options, page.Choose, CampScreenView.RefreshOpen, () =>

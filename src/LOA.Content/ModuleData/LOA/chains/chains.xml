@@ -9,7 +9,7 @@
 <Chains>
   <Chain id="loa:oathbreaker" setting="calradia"
          journalTitle="{=loa_ob_journal_title}The Oathbreaker's Debt"
-         journalText="{=loa_ob_journal_text}A stranger at the fire spoke of {OATHBREAKER}, a Vlandian lord who broke a sworn oath for gold.">
+         journalText="{=loa_ob_journal_text}Word has reached you of an oath once sworn by {OATHBREAKER}, a Vlandian lord. Gold changed hands, and men died for the betrayal. Someone who remembers that day may be willing to speak.">
     <Entry type="event_option" event="loa:stranger_at_camp" option="listen" />
     <Entry type="decision" decision="loa:seek_old_debts" />
 
@@ -19,14 +19,14 @@
     <SaveScope name="witness" pick="random_notable" />
 
     <Stage id="find_witness" days="30"
-           text="{=loa_ob_find_witness_text}There was a witness to {OATHBREAKER}'s oath: {WITNESS}. Find them and hear what they saw.">
+           text="{=loa_ob_find_witness_text}{WITNESS} saw {OATHBREAKER} swear the oath. Find the witness before the fear of what happened afterwards persuades them to keep the story buried.">
       <Objective type="talk_to" scope="witness" event="loa:ob_witness_talk" />
       <OnSuccess next="confront" />
       <OnExpire next="trail_gone_cold" />
     </Stage>
 
     <Stage id="confront" days="40"
-           text="{=loa_ob_confront_text}You know enough. Now find {OATHBREAKER} and call the debt in.">
+           text="{=loa_ob_confront_text}You have heard what happened. Now seek out {OATHBREAKER} and find out what the lord intends to do when someone finally names the betrayal.">
       <Objective type="talk_to" scope="oathbreaker" event="loa:ob_confrontation" />
       <Branch option="blackmail" next="blackmail_wait" />
       <Branch option="challenge" next="fight_retinue" />
@@ -35,16 +35,16 @@
     </Stage>
 
     <Stage id="blackmail_wait" days="15"
-           text="{=loa_ob_blackmail_wait_text}{OATHBREAKER} has agreed to pay for your silence. Keep your nerve and wait for the gold.">
-      <Objective type="event" event="loa:ob_payment" days="5" text="{=loa_ob_blackmail_wait_objective}Wait for the payment" />
+           text="{=loa_ob_blackmail_wait_text}{OATHBREAKER} has agreed to buy your silence. The payment is meant to reach your camp. Keep a watch for the messenger.">
+      <Objective type="event" event="loa:ob_payment" days="5" text="{=loa_ob_blackmail_wait_objective}Watch for the promised payment" />
       <Branch option="take" next="paid_off" />
       <Branch option="more" next="squeezed_dry" />
       <OnExpire next="trail_gone_cold" />
     </Stage>
 
     <Stage id="fight_retinue" days="20"
-           text="{=loa_ob_fight_retinue_text}{OATHBREAKER} would rather see you dead than answer for it. Hired blades are on your trail. Beat them.">
-      <Objective type="defeat_party" spawn="loa:outlaw_band" tier="3" text="{=loa_ob_fight_retinue_objective}Defeat the oathbreaker's hired blades" />
+           text="{=loa_ob_fight_retinue_text}Word has got back to {OATHBREAKER}. Hired blades are on your trail. Turn and face them before the lord can put an end to your questions.">
+      <Objective type="defeat_party" spawn="loa:outlaw_band" tier="3" text="{=loa_ob_fight_retinue_objective}Defeat the lord's hired blades" />
       <OnSuccess next="justice_done" />
       <OnExpire next="blades_escaped" />
       <OnFail next="blades_escaped" />
@@ -53,12 +53,12 @@
     <!-- Endings -->
 
     <Stage id="trail_gone_cold"
-           text="{=loa_ob_trail_gone_cold_text}Too much time has passed. The witness has gone quiet, the stranger has moved on, and {OATHBREAKER}'s secret stays buried.">
+           text="{=loa_ob_trail_gone_cold_text}The person who first told you the story has moved on. The witness has stopped answering questions, and people at court still speak well of {OATHBREAKER}. The old oath will remain forgotten a little longer.">
       <OnStart><Effect type="set_flag" flag="loa:oathbreaker_lost" /></OnStart>
     </Stage>
 
     <Stage id="exposed"
-           text="{=loa_ob_exposed_text}With the witness at your side, you told the truth of {OATHBREAKER}'s broken oath to every hall that would listen. They will not forgive you, but the realm knows your name as one who cannot be bought.">
+           text="{=loa_ob_exposed_text}The account of {OATHBREAKER}'s broken oath has passed through several halls in your hearing. No purchase of your silence ever took place. The lord will have to live with the story, and the witness knows your word was worth keeping.">
       <OnStart>
         <Effect type="add_prestige" value="40" />
         <Effect type="change_relation" value="-30" scope="oathbreaker" />
@@ -69,7 +69,7 @@
     </Stage>
 
     <Stage id="paid_off"
-           text="{=loa_ob_paid_off_text}{OATHBREAKER} paid, and you kept your word. The secret is yours to keep, and so is the gold. You have made a powerful enemy who will not forget.">
+           text="{=loa_ob_paid_off_text}The silver from {OATHBREAKER} is in your strongbox. You have kept your bargain and said no more of the oath. One of the lords of the realm now knows exactly how much your silence costs and has little cause to like you.">
       <OnStart>
         <Effect type="add_gold" value="2500" />
         <Effect type="change_relation" value="-20" scope="oathbreaker" />
@@ -78,7 +78,7 @@
     </Stage>
 
     <Stage id="squeezed_dry"
-           text="{=loa_ob_squeezed_dry_text}You took the gold and asked for more. {OATHBREAKER} will pay again, perhaps, but word of your greed has started to spread, and lords whisper about the adventurer who sells silence.">
+           text="{=loa_ob_squeezed_dry_text}The first payment from {OATHBREAKER} was meant to end the business. You demanded a second, and more gold has found its way into your purse. Unfortunately, word has also reached the halls of a captain prepared to sell the same silence twice.">
       <OnStart>
         <Effect type="add_gold" value="4000" />
         <Effect type="add_prestige" value="-50" />
@@ -88,7 +88,7 @@
     </Stage>
 
     <Stage id="justice_done"
-           text="{=loa_ob_justice_done_text}The hired blades lie dead, and with them {OATHBREAKER}'s hope of silencing you. The tale of how you answered a broken oath with steel is told in every tavern from Pravend to Sargot.">
+           text="{=loa_ob_justice_done_text}The hired blades have been defeated. When people ask about the fighting, they learn whose men rode after you and what oath began the quarrel. From Pravend to Sargot, {OATHBREAKER}'s name is now part of the tale told beside yours.">
       <OnStart>
         <Effect type="add_prestige" value="50" />
         <Effect type="add_gold" value="500" />
@@ -98,7 +98,7 @@
     </Stage>
 
     <Stage id="blades_escaped"
-           text="{=loa_ob_blades_escaped_text}The hired blades slipped away. {OATHBREAKER} sleeps easy, and you are left with a story nobody believes.">
+           text="{=loa_ob_blades_escaped_text}The hired blades slipped away. There is little for anyone to see of the lord's attempt to silence you. {OATHBREAKER} can still deny the whole account, and few at court will listen to yours.">
       <OnStart>
         <Effect type="add_prestige" value="-20" />
         <Effect type="set_flag" flag="loa:oathbreaker_lost" />

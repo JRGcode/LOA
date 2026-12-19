@@ -7,7 +7,7 @@
   <Decision id="loa:recruit_aserai_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_aserai_bands" icon="LOA/LoaArt/decision/shared/culture_aserai" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_aserai_bands_title}Recruit among the Aserai"
-            text="{=loa_recruit_aserai_bands_text}The emirs you have served speak well of your company in the markets of the Nahasa. Their tribesmen and mamluke sons would ride with a captain the emirs trust.">
+            text="{=loa_recruit_aserai_bands_text}Your dealings with the emirs have earned the company's mark a welcome along the caravan roads. With their backing and a contribution toward equipment, you can recruit Aserai bands, from tribal warriors to sons trained in the mamluke tradition.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -26,7 +26,7 @@
   <Decision id="loa:recruit_battania_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_battania_bands" icon="LOA/LoaArt/decision/shared/culture_battania" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_battania_bands_title}Recruit among the Battanians"
-            text="{=loa_recruit_battania_bands_text}The clan chiefs you have fought for remember you by name. Their highland warriors will follow a captain the chiefs have trusted with their quarrels.">
+            text="{=loa_recruit_battania_bands_text}A Battanian chief's recommendation carries farther than the silver in a stranger's purse. The chiefs you have served will speak for your company. Pay the cost of opening recruitment, and their highland fighters may take service with you.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -45,7 +45,7 @@
   <Decision id="loa:recruit_empire_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_empire_bands" icon="LOA/LoaArt/decision/shared/culture_empire" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_empire_bands_title}Recruit among the Empire"
-            text="{=loa_recruit_empire_bands_text}The senators and generals you have served have spread your name through the garrisons. Trained imperial soldiers are willing to take your pay.">
+            text="{=loa_recruit_empire_bands_text}Imperial officers remember the contracts you kept. That reputation can win you admission to the garrisons' recruiting circles. Pay for the opportunity to hire men schooled in their ranks and accustomed to a soldier's pay.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -64,7 +64,7 @@
   <Decision id="loa:recruit_khuzait_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_khuzait_bands" icon="LOA/LoaArt/decision/shared/culture_khuzait" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_khuzait_bands_title}Recruit among the Khuzaits"
-            text="{=loa_recruit_khuzait_bands_text}The noyans you have served send word across the steppe that your company keeps its bargains. Their riders will join a captain the khans’ men trust.">
+            text="{=loa_recruit_khuzait_bands_text}A Khuzait noyan can vouch for a captain wherever the clans travel. Those whose bargains you have kept are prepared to do so. Provide the recruitment purse and make room in your company for the steppe riders.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -83,7 +83,7 @@
   <Decision id="loa:recruit_nord_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_nord_bands" icon="LOA/LoaArt/decision/shared/culture_nord" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_nord_bands_title}Recruit among the Nords"
-            text="{=loa_recruit_nord_bands_text}The jarls you have served talk of your company at their feasts. Their warriors will sign on with a captain who has earned the jarls’ silver.">
+            text="{=loa_recruit_nord_bands_text}You have given the jarls reason to tell a good story about your service in their halls. Offer silver for recruitment under their word, and Nord warriors looking for their next campaign can join your company.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -102,7 +102,7 @@
   <Decision id="loa:recruit_sturgia_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_sturgia_bands" icon="LOA/LoaArt/decision/shared/culture_sturgia" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_sturgia_bands_title}Recruit among the Sturgians"
-            text="{=loa_recruit_sturgia_bands_text}The boyars you have served speak for your company in the northern halls. Their spearmen and axemen will march for a captain the boyars trust.">
+            text="{=loa_recruit_sturgia_bands_text}In the northern halls, a boyar's word can settle whether a captain should be trusted with a company of Sturgian warriors. You have earned that trust. Cover the recruitment cost and open your banner to their spearmen and axemen.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -121,7 +121,7 @@
   <Decision id="loa:recruit_vlandia_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_vlandia_bands" icon="LOA/LoaArt/decision/shared/culture_vlandia" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_vlandia_bands_title}Recruit among the Vlandians"
-            text="{=loa_recruit_vlandia_bands_text}The barons you have served have put your name about the tourneys and the muster fields. Vlandian soldiers will take the pay of a captain the barons trust.">
+            text="{=loa_recruit_vlandia_bands_text}The barons who have employed you have talked of your work among the musters and tourneys. Their recommendation can put your company before Vlandian fighters seeking an employer. Pay to arrange recruitment among them.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -140,7 +140,7 @@
   <Decision id="loa:recruit_ghilman_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_ghilman_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_ghilman_bands_title}Recruit from the Ghilman"
-            text="{=loa_recruit_ghilman_bands_text}The leader of the Ghilman counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_ghilman_bands_text}The Ghilman spend dearly on their mounts and gear, and expect a captain to understand why. Their leader trusts you enough to offer you access to their fighters. Contribute to their equipment and arrange terms for recruitment.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -160,7 +160,7 @@
   <Decision id="loa:recruit_legion_of_the_betrayed_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_legion_of_the_betrayed_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_legion_of_the_betrayed_bands_title}Recruit from the Legion of the Betrayed"
-            text="{=loa_recruit_legion_of_the_betrayed_bands_text}The leader of the Legion of the Betrayed counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_legion_of_the_betrayed_bands_text}The veterans of the Legion have kept their old formations and standards through many campaigns. You have earned their commander's respect. Help equip their companies, and the Legion will allow its soldiers to be recruited under your banner.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -180,7 +180,7 @@
   <Decision id="loa:recruit_skolderbrotva_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_skolderbrotva_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_skolderbrotva_bands_title}Recruit from the Skolderbroda"
-            text="{=loa_recruit_skolderbrotva_bands_text}The leader of the Skolderbroda counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_skolderbrotva_bands_text}A Shield Brother prizes the word of someone who has stood beside the order. The Skolderbroda's leader is willing to vouch for you. Pay toward their arms and armour, and open recruitment among their rigorously trained warriors.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -200,7 +200,7 @@
   <Decision id="loa:recruit_company_of_the_boar_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_company_of_the_boar_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_company_of_the_boar_bands_title}Recruit from the Company of the Golden Boar"
-            text="{=loa_recruit_company_of_the_boar_bands_text}The leader of the Company of the Golden Boar counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_company_of_the_boar_bands_text}The Golden Boar have little patience for an idle campaign, and their crossbowmen are valued by people who can pay for them. Their leader will recommend your company. Provide the equipment purse to recruit their bands.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -220,7 +220,7 @@
   <Decision id="loa:recruit_beni_zilal_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_beni_zilal_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_beni_zilal_bands_title}Recruit from the Beni Zilal"
-            text="{=loa_recruit_beni_zilal_bands_text}The leader of the Beni Zilal counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_beni_zilal_bands_text}A recommendation from the Beni Zilal is seldom spoken in a crowded market. Their leader is prepared to do business with you. Pay toward their fighters' equipment to secure the right to recruit from their ranks.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -240,7 +240,7 @@
   <Decision id="loa:recruit_wolfskins_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_wolfskins_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_wolfskins_bands_title}Recruit from the Wolfskins"
-            text="{=loa_recruit_wolfskins_bands_text}The leader of the Wolfskins counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_wolfskins_bands_text}The Wolfskins will endure a night in the cold woods for the sake of their reputation among the young Battanian warriors. Their leader has come to trust your company. Help furnish their gear before seeking recruits among them.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -260,7 +260,7 @@
   <Decision id="loa:recruit_brotherhood_of_woods_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_brotherhood_of_woods_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_brotherhood_of_woods_bands_title}Recruit from the Brotherhood of the Woods"
-            text="{=loa_recruit_brotherhood_of_woods_bands_text}The leader of the Brotherhood of the Woods counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_brotherhood_of_woods_bands_text}The Brotherhood knows roads that wagons and barons' patrols rarely use. You have secured the good regard of their leader. Contribute to their equipment, and the woodland fighters can be hired to serve your company.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -280,7 +280,7 @@
   <Decision id="loa:recruit_hidden_hand_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_hidden_hand_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_hidden_hand_bands_title}Recruit from the Hidden Hand"
-            text="{=loa_recruit_hidden_hand_bands_text}The leader of the Hidden Hand counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_hidden_hand_bands_text}The Hidden Hand can find armed people through traders and enforcers who would rather the arrangement stay out of public hearing. You have the leader's word and need only cover the fighters' gear to open recruitment.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -300,7 +300,7 @@
   <Decision id="loa:recruit_lakepike_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_lakepike_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_lakepike_bands_title}Recruit from the Lake Rats"
-            text="{=loa_recruit_lakepike_bands_text}The leader of the Lake Rats counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_lakepike_bands_text}The Lake Rats make their lives among marshes, wrecks and northern waters, far from the favor of most nobles. Their leader counts you welcome. Contribute to their equipment to recruit bands from the shore.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -320,7 +320,7 @@
   <Decision id="loa:recruit_embers_of_flame_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_embers_of_flame_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_embers_of_flame_bands_title}Recruit from the Embers of the Flame"
-            text="{=loa_recruit_embers_of_flame_bands_text}The leader of the Embers of the Flame counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_embers_of_flame_bands_text}The Embers have carried the memory of Darusos through generations of hardship. Their leader judges you a friend of the brotherhood. Pay to help equip their fighters, and they will permit your company to recruit from them.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -340,7 +340,7 @@
   <Decision id="loa:recruit_jawwal_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_jawwal_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_jawwal_bands_title}Recruit from the Jawwal"
-            text="{=loa_recruit_jawwal_bands_text}The leader of the Jawwal counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_jawwal_bands_text}The Jawwal take pride in the open desert, their tents and the songs of their riders. You have the friendship of their leader. Provide an equipment purse and arrange to recruit the warriors who wish to ride with you.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -360,7 +360,7 @@
   <Decision id="loa:recruit_karakhuzaits_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_karakhuzaits_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_karakhuzaits_bands_title}Recruit from the Karakhergit"
-            text="{=loa_recruit_karakhuzaits_bands_text}The leader of the Karakhergit counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_karakhuzaits_bands_text}The Karakhergit prefer the freedom of the grazing lands to a settled lord's demands. Their leader is prepared to let you seek recruits among their riders. Pay their equipment costs as the price of that agreement.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -380,7 +380,7 @@
   <Decision id="loa:recruit_forest_people_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_forest_people_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_forest_people_bands_title}Recruit from the Forest People"
-            text="{=loa_recruit_forest_people_bands_text}The leader of the Forest People counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_forest_people_bands_text}The Forest People have made their living far beyond the boyars' hearths and tax rolls. Their leader trusts you to approach the communities for warriors. Help furnish their equipment to recruit bands from the deep woods.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />
@@ -400,7 +400,7 @@
   <Decision id="loa:recruit_eleftheroi_bands" major="true" once="true" art="LOA/LoaArt/decision/recruit_eleftheroi_bands" icon="LOA/LoaArt/decision/shared/banner" setting="calradia"
             category="{=loa_decision_cat_company}Company"
             title="{=loa_recruit_eleftheroi_bands_title}Recruit from the Eleftheroi"
-            text="{=loa_recruit_eleftheroi_bands_text}The leader of the Eleftheroi counts you a true friend. Pay for their fighters’ gear and they will let their companies take service under your banner.">
+            text="{=loa_recruit_eleftheroi_bands_text}The Eleftheroi know the imperial frontier and its free settlements better than most garrisons. Their leader will give your recruiters permission to seek fighters among them. Help meet the cost of their gear to secure that agreement.">
     <ShowIf>
       <Condition type="is_adventurer" />
       <Condition type="bands_enabled" />

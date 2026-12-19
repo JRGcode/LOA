@@ -5,15 +5,15 @@
   <Event figures="player" id="loa:terrain_plains" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
          art="LOA/LoaArt/event/terrain_plains" fallbackArt="LOA/LoaArt/event/scene/battlefield_after"
          title="{=loa_terrain_plains_title}The Lie of the Field"
-         text="{=loa_terrain_plains_text}Walking the field afterwards, you see how a low fold in the ground decided the fight.">
+         text="{=loa_terrain_plains_text}From where your men started, the little fold in the land was almost invisible. From the enemy side it looks like the most important feature on the entire field. You have time to walk it while the fight is still fresh.">
     <ShowIf>
       <Condition type="terrain_is" value="plain ruralarea" />
     </ShowIf>
-    <Option id="learn" text="{=loa_terrain_plains_learn}Pace out the field while it is fresh in your mind."
+    <Option id="learn" text="{=loa_terrain_plains_learn}Pace the fold and mark the ground that mattered."
             resultText="{=loa_terrain_plains_learned}You mark where the ground helped you, and where it nearly did not.">
       <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_plains" value="6" /></Effects>
     </Option>
-    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+    <Option id="rest" text="{=loa_terrain_rest}Let the company rest and celebrate."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
       <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
     </Option>
@@ -21,15 +21,15 @@
   <Event figures="player" id="loa:terrain_forest" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
          art="LOA/LoaArt/event/terrain_forest" fallbackArt="LOA/LoaArt/event/scene/battlefield_after"
          title="{=loa_terrain_forest_title}Under the Branches"
-         text="{=loa_terrain_forest_text}Your people drift back through the trees one knot at a time. Some were never where you thought they were.">
+         text="{=loa_terrain_forest_text}A group of soldiers comes out of the woods and asks where the rest of the company is. They were following a shout from the left during the battle. You distinctly remember giving the signal from the right.">
     <ShowIf>
       <Condition type="terrain_is" value="forest" />
     </ShowIf>
-    <Option id="learn" text="{=loa_terrain_forest_learn}Walk the woods with your scouts and learn how the fight moved."
+    <Option id="learn" text="{=loa_terrain_forest_learn}Ask the scouts to retrace the fighting through the trees."
             resultText="{=loa_terrain_forest_learned}By dusk you know which calls carried and which the trees swallowed.">
       <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_forest" value="6" /></Effects>
     </Option>
-    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+    <Option id="rest" text="{=loa_terrain_rest}Let the company rest and celebrate."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
       <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
     </Option>
@@ -37,15 +37,15 @@
   <Event figures="player" id="loa:terrain_hills" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
          art="LOA/LoaArt/event/terrain_hills" fallbackArt="LOA/LoaArt/event/scene/mountain_pass"
          title="{=loa_terrain_hills_title}The High Ground"
-         text="{=loa_terrain_hills_text}From the ridge the whole fight is laid out below. The slope did half your work.">
+         text="{=loa_terrain_hills_text}The climb is much steeper from this side. You see the point where the enemy's charge slowed, and how easily another approach might have reached your line.">
     <ShowIf>
       <Condition type="terrain_is" value="mountain canyon cliff" />
     </ShowIf>
-    <Option id="learn" text="{=loa_terrain_hills_learn}Climb back over the slope and study each approach."
+    <Option id="learn" text="{=loa_terrain_hills_learn}Climb the slope again and study the approaches."
             resultText="{=loa_terrain_hills_learned}You learn which paths a tired man can take and which he cannot.">
       <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_hills" value="6" /></Effects>
     </Option>
-    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+    <Option id="rest" text="{=loa_terrain_rest}Let the company rest and celebrate."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
       <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
     </Option>
@@ -53,15 +53,15 @@
   <Event figures="player" id="loa:terrain_snow" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
          art="LOA/LoaArt/event/terrain_snow" fallbackArt="LOA/LoaArt/event/scene/battlefield_after"
          title="{=loa_terrain_snow_title}Tracks in the Snow"
-         text="{=loa_terrain_snow_text}The snow still shows every step of the fight: where men slid, where they sank, where they held.">
+         text="{=loa_terrain_snow_text}The snowfall has held off just long enough for the field to retain a record of the battle. You can trace the place where a line broke by the deep disorder of tracks in the snow.">
     <ShowIf>
       <Condition type="terrain_is" value="snow" />
     </ShowIf>
-    <Option id="learn" text="{=loa_terrain_snow_learn}Read the tracks before the next fall covers them."
+    <Option id="learn" text="{=loa_terrain_snow_learn}Follow the tracks before they are buried."
             resultText="{=loa_terrain_snow_learned}The snow tells you what no sergeant would.">
       <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_snow" value="6" /></Effects>
     </Option>
-    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+    <Option id="rest" text="{=loa_terrain_rest}Let the company rest and celebrate."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
       <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
     </Option>
@@ -69,15 +69,15 @@
   <Event figures="player" id="loa:terrain_desert" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
          art="LOA/LoaArt/event/terrain_desert" fallbackArt="LOA/LoaArt/event/scene/desert"
          title="{=loa_terrain_desert_title}Heat off the Sand"
-         text="{=loa_terrain_desert_text}Your people sit in what shade there is. Heat beat more of them than steel did.">
+         text="{=loa_terrain_desert_text}One of your men is pouring the last few drops of a skin into his cap. Others have collapsed into the sliver of shade beside the wagons. The battle taught you rather more about heat than most drills ever could.">
     <ShowIf>
       <Condition type="terrain_is" value="desert dune" />
     </ShowIf>
-    <Option id="learn" text="{=loa_terrain_desert_learn}Question your veterans about water, shade and footing."
+    <Option id="learn" text="{=loa_terrain_desert_learn}Question the veterans about how to fight and march in this heat."
             resultText="{=loa_terrain_desert_learned}You settle on when to drink, when to march and when to stand still.">
       <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_desert" value="6" /></Effects>
     </Option>
-    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+    <Option id="rest" text="{=loa_terrain_rest}Let the company rest and celebrate."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
       <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
     </Option>
@@ -85,15 +85,15 @@
   <Event figures="player" id="loa:terrain_steppe" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
          art="LOA/LoaArt/event/terrain_steppe" fallbackArt="LOA/LoaArt/event/scene/battlefield_after"
          title="{=loa_terrain_steppe_title}Far Horizons"
-         text="{=loa_terrain_steppe_text}On the grass the enemy seemed an hour away until they were upon you.">
+         text="{=loa_terrain_steppe_text}The enemy looked a comfortable distance away until the moment they were close enough to shoot at you. Looking out over the plain again, you still find it difficult to judge the size of the ground.">
     <ShowIf>
       <Condition type="terrain_is" value="steppe" />
     </ShowIf>
-    <Option id="learn" text="{=loa_terrain_steppe_learn}Ride the ground again and count the paces."
+    <Option id="learn" text="{=loa_terrain_steppe_learn}Ride back over the battlefield and count the distance."
             resultText="{=loa_terrain_steppe_learned}Distance on the steppe lies less to you now.">
       <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_steppe" value="6" /></Effects>
     </Option>
-    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+    <Option id="rest" text="{=loa_terrain_rest}Let the company rest and celebrate."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
       <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
     </Option>
@@ -101,15 +101,15 @@
   <Event figures="player" id="loa:terrain_swamp" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
          art="LOA/LoaArt/event/terrain_swamp" fallbackArt="LOA/LoaArt/event/scene/battlefield_after"
          title="{=loa_terrain_swamp_title}Mud to the Knees"
-         text="{=loa_terrain_swamp_text}Half the enemy never reached your line. The mire took them first.">
+         text="{=loa_terrain_swamp_text}A broken spear stands straight up in the field where somebody got stuck trying to advance. The enemy lost half its pace before reaching your line. There must be a better path through the mire.">
     <ShowIf>
       <Condition type="terrain_is" value="swamp" />
     </ShowIf>
-    <Option id="learn" text="{=loa_terrain_swamp_learn}Sound the marsh with spear butts and remember the firm paths."
+    <Option id="learn" text="{=loa_terrain_swamp_learn}Use spear butts to sound the firm routes."
             resultText="{=loa_terrain_swamp_learned}You learn the colour of ground that will hold.">
       <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_swamp" value="6" /></Effects>
     </Option>
-    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+    <Option id="rest" text="{=loa_terrain_rest}Let the company rest and celebrate."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
       <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
     </Option>
@@ -117,15 +117,15 @@
   <Event figures="player" id="loa:terrain_river" trigger="battle_won" category="loa:terrain_lessons" weight="8" cooldownDays="30"
          art="LOA/LoaArt/event/terrain_river" fallbackArt="LOA/LoaArt/event/scene/river_ford"
          title="{=loa_terrain_river_title}Water Still Running"
-         text="{=loa_terrain_river_text}The crossing is quiet again. Where the current was strongest, the enemy broke.">
+         text="{=loa_terrain_river_text}The water has scarcely changed since the fight. You find a mark where the men tried to cross against the strongest pull and a shallower stretch they never used.">
     <ShowIf>
       <Condition type="terrain_is" value="river fording bridge" />
     </ShowIf>
-    <Option id="learn" text="{=loa_terrain_river_learn}Wade the crossing and learn its depths."
+    <Option id="learn" text="{=loa_terrain_river_learn}Wade the crossing and learn where the footing holds."
             resultText="{=loa_terrain_river_learned}You know now where a man keeps his feet.">
       <Effects><Effect type="add_leveled_trait_xp" trait="loa:terrain_river" value="6" /></Effects>
     </Option>
-    <Option id="rest" text="{=loa_terrain_rest}Let your people rest and celebrate instead."
+    <Option id="rest" text="{=loa_terrain_rest}Let the company rest and celebrate."
             resultText="{=loa_terrain_rest_result}They are glad of it. The ground keeps its lessons.">
       <Effects><Effect type="add_modifier" stat="party_morale" value="5" days="4" source="{=loa_terrain_rest_src}Rest after victory" /></Effects>
     </Option>

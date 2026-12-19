@@ -236,7 +236,7 @@ namespace LOA.Systems.Artifacts
             var description = service.DescriptionOf(artifact);
             if (description == null && artifact.Rarity == ArtifactRarity.Illustrious)
             {
-                description = "{=loa_artifact_illustrious_description_default}{ARTIFACT} has been repaired with three different metals. Each owner left a mark in a place the next would have to look closely to find.";
+                description = "{=loa_artifact_illustrious_description_default}Few people can agree how {ARTIFACT} first earned such a name. The marks left by long use tell more than the claims made over it.";
             }
 
             return description == null ? Generic(artifact) : new TextObject(description)
@@ -244,8 +244,7 @@ namespace LOA.Systems.Artifacts
         }
 
         /// <summary>
-        /// The description of an artifact whose content gives none, as the common items a start gives (the notes
-        /// batch after C25): "A common helm."
+        /// A short description using the rarity and noun when an artifact has no written lore.
         /// </summary>
         public static string Generic(ArtifactInstance artifact)
         {
@@ -254,11 +253,11 @@ namespace LOA.Systems.Artifacts
             switch (artifact.Rarity)
             {
                 case ArtifactRarity.Masterwork:
-                    return new TextObject("{=loa_artifact_generic_masterwork}A masterwork {NOUN}.").SetTextVariable("NOUN", noun).ToString();
+                    return new TextObject("{=loa_artifact_generic_masterwork}Masterwork {NOUN}. Its quality is apparent on a closer look. Someone took care to preserve it.").SetTextVariable("NOUN", noun).ToString();
                 case ArtifactRarity.Famed:
-                    return new TextObject("{=loa_artifact_generic_famed}A famed {NOUN}.").SetTextVariable("NOUN", noun).ToString();
+                    return new TextObject("{=loa_artifact_generic_famed}Famed {NOUN}. The sort of piece people in camp ask to examine for themselves when word of it gets around.").SetTextVariable("NOUN", noun).ToString();
                 default:
-                    return new TextObject("{=loa_artifact_generic_common}A common {NOUN}.").SetTextVariable("NOUN", noun).ToString();
+                    return new TextObject("{=loa_artifact_generic_common}Common {NOUN}. An unassuming addition to the company's collection, with room for its own story.").SetTextVariable("NOUN", noun).ToString();
             }
         }
 

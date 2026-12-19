@@ -3,8 +3,8 @@
 <Contracts>
   <Contract id="loa:village_strayed_flock" type="task" target="village" givers="notable" purposes="loa:explorer loa:legitimist" days="8" weight="10"
             title="{=loa_contract_village_strayed_flock_title}The Strayed Flock"
-            description="{=loa_contract_village_strayed_flock_description}{GIVER} says a village flock has scattered into the hills, and the families cannot spare the hands to find it."
-            outcome="{=loa_contract_village_strayed_flock_outcome}The village keeps its winter wool and meat.">
+            description="{=loa_contract_village_strayed_flock_description}A flock has scattered into the hills, and the shepherd's family cannot spare enough hands to look along every trail. {GIVER} wants you to find the animals and bring them back to the village."
+            outcome="{=loa_contract_village_strayed_flock_outcome}Recovering the flock preserves the wool and meat the households depend on through winter.">
     <Post chance="0.03"><Condition type="event_available" event="loa:village_task_strayed_flock" /></Post>
     <Tier level="1" renown="0" gold="420" prestige="15" relation="4" failRelation="-2" />
     <Tier level="2" renown="150" gold="760" prestige="28" relation="6" failRelation="-3" />
@@ -12,8 +12,8 @@
   </Contract>
   <Contract id="loa:village_village_well" type="task" target="village" givers="notable" purposes="loa:explorer loa:legitimist" days="8" weight="10"
             title="{=loa_contract_village_village_well_title}The Fouled Well"
-            description="{=loa_contract_village_village_well_description}{GIVER} asks you to learn why a village well has turned foul before anyone else falls ill."
-            outcome="{=loa_contract_village_village_well_outcome}Clean water keeps the village working through the season.">
+            description="{=loa_contract_village_village_well_description}The village well has begun to smell foul, and there are people already sick from drinking it. {GIVER} asks you to find the cause before another household draws from the same water."
+            outcome="{=loa_contract_village_village_well_outcome}Finding a remedy for the well keeps the villagers healthy enough to work and tend their livelihoods.">
     <Post chance="0.03"><Condition type="event_available" event="loa:village_task_village_well" /></Post>
     <Tier level="1" renown="0" gold="420" prestige="15" relation="4" failRelation="-2" />
     <Tier level="2" renown="150" gold="760" prestige="28" relation="6" failRelation="-3" />
@@ -21,8 +21,8 @@
   </Contract>
   <Contract id="loa:village_millers_quarrel" type="task" target="village" givers="notable" purposes="loa:explorer loa:legitimist" days="8" weight="10"
             title="{=loa_contract_village_millers_quarrel_title}The Miller and the Harvest"
-            description="{=loa_contract_village_millers_quarrel_description}{GIVER} wants a quarrel over the village millstone settled before the harvest spoils."
-            outcome="{=loa_contract_village_millers_quarrel_outcome}The harvest is ground and sold on time.">
+            description="{=loa_contract_village_millers_quarrel_description}The harvest has come in and its sacks lie outside a mill whose owner refuses to turn the stone. {GIVER} wants the miller and farmers to reach an agreement before the grain spoils."
+            outcome="{=loa_contract_village_millers_quarrel_outcome}A settled toll or agreement gets the millstone turning and allows the harvest to be ground and sold.">
     <Post chance="0.03"><Condition type="event_available" event="loa:village_task_millers_quarrel" /></Post>
     <Tier level="1" renown="0" gold="420" prestige="15" relation="4" failRelation="-2" />
     <Tier level="2" renown="150" gold="760" prestige="28" relation="6" failRelation="-3" />
@@ -30,24 +30,24 @@
   </Contract>
   <Contract id="loa:tavern_wager" type="win_board_game" givers="notable lord criminal" purposes="loa:freebooter loa:scholar" days="12" weight="9"
             title="{=loa_contract_tavern_wager_title}A Wager in {TARGET}"
-            description="{=loa_contract_tavern_wager_description}{GIVER} has money riding on the game played in {TARGET}. Go to the tavern or the keep there and win a match."
-            outcome="{=loa_contract_tavern_wager_outcome}Your client collects on the wager.">
+            description="{=loa_contract_tavern_wager_description}{GIVER} has silver staked on the board game played in {TARGET}. Go to the town's tavern or keep, as appropriate, and win a match on the patron's behalf."
+            outcome="{=loa_contract_tavern_wager_outcome}Victorious play means your client can collect on the wager.">
     <Post chance="0.12"><Condition type="gold_at_least" value="0" /></Post>
     <Tier level="1" renown="0" gold="700" prestige="40" relation="5" failRelation="-3" />
     <Tier level="2" renown="150" gold="1400" prestige="90" relation="8" failRelation="-5" />
   </Contract>
   <Contract id="loa:alley_claim" type="take_alley" givers="criminal notable" purposes="loa:freebooter loa:brigand loa:mercenary" days="20" weight="6"
             title="{=loa_contract_alley_claim_title}The Alley in {TARGET}"
-            description="{=loa_contract_alley_claim_description}A gang has made an alley of {TARGET} its own. {GIVER} wants it in friendlier hands: yours."
-            outcome="{=loa_contract_alley_claim_outcome}You hold the alley, and your client has a neighbour they can do business with.">
+            description="{=loa_contract_alley_claim_description}A gang has claimed an alley in {TARGET}. {GIVER} would prefer to do business with a familiar company in its place. Take control of the alley for yourself."
+            outcome="{=loa_contract_alley_claim_outcome}The alley becomes yours, and your client gains a neighbor they know how to deal with.">
     <Post chance="0.04"><Condition type="gold_at_least" value="0" /></Post>
     <Tier level="3" renown="300" gold="4500" prestige="260" relation="12" failRelation="-6" />
     <Tier level="4" renown="600" gold="7500" prestige="420" relation="16" failRelation="-9" />
   </Contract>
   <Contract id="loa:smith_commission" type="smith_weapon" givers="notable lord" purposes="loa:scholar loa:mercenary" days="30" weight="10"
             title="{=loa_contract_smith_commission_title}A Commission for {TOWN}"
-            description="{=loa_contract_smith_commission_description}{GIVER} will pay well for a weapon forged by your own hand, to their specification."
-            outcome="{=loa_contract_smith_commission_outcome}Your work hangs in your client's hall, and your name travels with it.">
+            description="{=loa_contract_smith_commission_description}A client has heard about your workmanship at the forge. {GIVER} wants a weapon made to the required specification, by your own hand, and is prepared to pay for a fitting piece."
+            outcome="{=loa_contract_smith_commission_outcome}A finished weapon that satisfies the commission will earn payment and carry your reputation into the client's hall.">
     <Post chance="0.08"><Condition type="gold_at_least" value="0" /></Post>
     <Tier level="1" renown="0" gold="1200" prestige="50" relation="5" failRelation="-3" />
     <Tier level="2" renown="0" gold="3000" prestige="110" relation="8" failRelation="-4" />

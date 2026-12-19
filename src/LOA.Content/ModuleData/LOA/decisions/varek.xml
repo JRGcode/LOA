@@ -4,7 +4,7 @@
   <Decision id="loa:varek_rally_exiles" cooldownDays="14" art="LOA/LoaArt/decision/varek_rally_exiles" icon="LOA/LoaArt/decision/shared/banner"
             category="{=loa_decision_cat_adventurer}Adventurer" setting="calradia"
             title="{=loa_decision_varek_rally_exiles_title}Rally the Exiles"
-            text="{=loa_decision_varek_rally_exiles_text}Put word round the northern taverns that Varek of Tyal is buying the ale, and see who comes to hear his claim.">
+            text="{=loa_decision_varek_rally_exiles_text}There are people in the northern taverns who remember what the merchants' debts cost your clan. Put out word that Varek of Tyal is buying a round for the dispossessed, and find out who still wants to see the old banner raised.">
     <ShowIf><Condition type="chain_active" chain="loa:varek_reclaims_tyal" /></ShowIf>
     <ValidIf>
       <Condition type="event_available" event="loa:decision_varek_rally" />

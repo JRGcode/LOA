@@ -391,8 +391,8 @@ namespace LOA.Systems.Camp
             }
 
             var text = camp.State.PurposeId == null
-                ? new TextObject("{=loa_camp_purpose_text_first}What is your company for? It shapes the bonuses you keep and the contracts that find you. This first choice is free; after that, a change costs {GOLD} denars and can be made once a year.")
-                : new TextObject("{=loa_camp_purpose_text_change}A change of purpose costs {GOLD} denars, and your company can't change again for a year.");
+                ? new TextObject("{=loa_camp_purpose_text_first}What will the company gather beneath its banner to do? Its purpose determines its bonuses and the contracts most likely to reach you. The first choice is free. Later changes cost {GOLD} denars and can be made once a year.")
+                : new TextObject("{=loa_camp_purpose_text_change}Directing your company toward a new purpose costs {GOLD} denars. It must keep that purpose for a year before choosing another.");
             text.SetTextVariable("GOLD", CampService.PurposeChangeGold);
 
             MBInformationManager.ShowMultiSelectionInquiry(new MultiSelectionInquiryData(
@@ -431,7 +431,7 @@ namespace LOA.Systems.Camp
                 return;
             }
 
-            var text = new TextObject("{=loa_camp_purpose_confirm_text}Make your company {PURPOSE}? It costs {GOLD} denars, and your company can't change its purpose again for a year.")
+            var text = new TextObject("{=loa_camp_purpose_confirm_text}Adopt {PURPOSE} as the purpose of your company? This costs {GOLD} denars and commits your company to that purpose for a year.")
                 .SetTextVariable("PURPOSE", CampTexts.NameOf(purpose))
                 .SetTextVariable("GOLD", camp.PurposeCost);
             InformationManager.ShowInquiry(new InquiryData(
@@ -521,7 +521,7 @@ namespace LOA.Systems.Camp
             {
                 LoaLog.Info(SystemName, $"Purpose is now {id} (paid {result.Gold} gold)");
                 var purpose = camp.FindPurpose(id);
-                CampMenu.Message(new TextObject("{=loa_camp_purpose_chosen}Your company is now {PURPOSE}.")
+                CampMenu.Message(new TextObject("{=loa_camp_purpose_chosen}Your company has adopted the {PURPOSE} purpose.")
                     .SetTextVariable("PURPOSE", purpose == null ? id : CampTexts.NameOf(purpose)));
                 GiveThemedName(purpose);
             }

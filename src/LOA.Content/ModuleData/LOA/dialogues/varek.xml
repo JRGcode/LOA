@@ -6,17 +6,17 @@
 <Dialogues>
   <Dialogue id="loa:varek_lord_word" entry="lord" start="ask" setting="calradia"
             title="{=loa_dlg_varek_lord_title}The claim on Tyal"
-            entryText="{=loa_dlg_varek_lord_entry}My clan held Tyal before the debts. Will you speak for my claim?">
+            entryText="{=loa_dlg_varek_lord_entry}My father's house held Tyal. Will you listen to my claim?">
     <EntryIf>
       <Condition type="chain_active" chain="loa:varek_reclaims_tyal" />
       <Condition type="culture_is" value="sturgia" scope="target" />
       <Not><Condition type="has_flag" flag="loa:varek_lord_asked" /></Not>
     </EntryIf>
-    <Node id="ask" text="{=loa_dlg_varek_lord_ask}Tyal. I remember your father. What would you have me say, and to whom?">
-      <Option id="backing" text="{=loa_dlg_varek_lord_backing}Only the truth, to anyone who asks: the town was stolen."
-              tooltip="{=loa_dlg_varek_lord_backing_tip}Needs 30 prestige: no lord speaks for a nobody. A Charm check, easier if they value honour. They like you better if it works."
-              resultText="{=loa_dlg_varek_lord_backing_ok}That much is no more than the truth. I will say it."
-              failText="{=loa_dlg_varek_lord_backing_fail}Stolen, bought, lost at dice. Tyal is not my quarrel.">
+    <Node id="ask" text="{=loa_dlg_varek_lord_ask}I remember your father. A claim to Tyal brings a great many enemies with it. What do you expect of me, Varek?">
+      <Option id="backing" text="{=loa_dlg_varek_lord_backing}When the matter is raised, tell them how the town was taken from my family."
+              tooltip="{=loa_dlg_varek_lord_backing_tip}Requires 30 prestige and a Charm check. Lords who value honour are easier to convince. Success improves your relationship."
+              resultText="{=loa_dlg_varek_lord_backing_ok}Yes. I remember how it happened, and I can speak of it before the other lords."
+              failText="{=loa_dlg_varek_lord_backing_fail}I remember enough of the quarrel to know how much trouble it caused. You'll have to carry this claim without my word.">
         <ValidIf><Condition type="prestige_at_least" value="30" /></ValidIf>
         <Check skill="Charm" difficulty="40" target="target" />
         <Effects>
@@ -25,9 +25,9 @@
         </Effects>
         <OnFailure><Effect type="set_flag" flag="loa:varek_lord_asked" days="7" /></OnFailure>
       </Option>
-      <Option id="lean" text="{=loa_dlg_varek_lord_lean}You will, or the king hears what I know about you."
-              tooltip="{=loa_dlg_varek_lord_lean_tip}Shown when you know their secret. Holding it over them makes them owe you; they like you less."
-              resultText="{=loa_dlg_varek_lord_lean_ok}...Then I will speak for you. Once. And we will not talk of this again.">
+      <Option id="lean" text="{=loa_dlg_varek_lord_lean}Put your name to my claim, or the king will hear about the other affairs you've kept from him."
+              tooltip="{=loa_dlg_varek_lord_lean_tip}Available when you know their secret. Using it gains you a favour and damages the relationship."
+              resultText="{=loa_dlg_varek_lord_lean_ok}You'll have my word for Tyal. I expect you to keep the other matter out of the king's hall.">
         <ShowIf><Condition type="knows_secret" scope="target" /></ShowIf>
         <Effects>
           <Effect type="secret_to_favour" scope="target" />
@@ -35,12 +35,12 @@
           <Effect type="set_flag" flag="loa:varek_lord_asked" days="7" />
         </Effects>
       </Option>
-      <Option id="news" text="{=loa_dlg_varek_lord_news}Nothing yet. Only tell me who holds Tyal now."
-              resultText="{=loa_dlg_varek_lord_news_ok}Ask in Tyal itself. The townsfolk will tell you, and they will tell you who they would rather.">
+      <Option id="news" text="{=loa_dlg_varek_lord_news}Then at least tell me who holds Tyal now."
+              resultText="{=loa_dlg_varek_lord_news_ok}Go to Tyal and ask the people who live there. They know who has the keys and whose name they'd rather hear from the gate.">
         <Effects><Effect type="set_flag" flag="loa:varek_lord_asked" days="7" /></Effects>
       </Option>
-      <Option id="leave" text="{=loa_dlg_varek_lord_leave}Forget I asked."
-              resultText="{=loa_dlg_varek_lord_leave_ok}Already forgotten." />
+      <Option id="leave" text="{=loa_dlg_varek_lord_leave}Very well. We can leave the matter there."
+              resultText="{=loa_dlg_varek_lord_leave_ok}Then I wish you luck on your travels." />
     </Node>
   </Dialogue>
 </Dialogues>
