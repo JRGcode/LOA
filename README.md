@@ -6,7 +6,7 @@
 
 Your company grows through decisions and rewards, not by grinding villages for recruits. Every soldier, artifact and camp upgrade is something you chose or earned.
 
-**Version 1.2.0** · Bannerlord 1.5.7 · Single player
+**Version 1.3.0** · Bannerlord 1.5.7 · Single player
 
 ---
 
@@ -16,6 +16,7 @@ Your company grows through decisions and rewards, not by grinding villages for r
 - **Soldiers who matter.** Vanilla recruitment is off. Troops come in small bands, recruited from the camp or won through events, so every loss hurts. You start with your own culture's lowest two tiers; each Barracks level opens the next, and the top tier also needs clan tier 2. Serving a region's lords, befriending a minor faction, your company's purpose and rare offers on the road open other peoples' troops; a brigand company can recruit the bandit gangs of its leader's homeland.
 - **Contracts to take.** Town notables, lords and gang leaders post work on contract boards: escorts, bounties, hideouts, missives, war and transport jobs, smithing, board games and village troubles. Each one spawns its own parties on the map.
 - **Choices with consequences.** Pop-up dilemmas, camp decisions and multi-step story chains, with skill checks, trait-based options and risks.
+- **Outings worth the risk.** Hunt for trophies, study at a university or dig at an ancient ruin, each a run of dilemmas with a reward that depends on how it went.
 - **Artifacts with a history.** Helms, blades, charms, standards and more, each with a rarity and its own story of where it was found. They wear down, can be repaired and improved, and can be commissioned from a smith.
 - **One visible bonus stack.** Every bonus, from the camp, officers, artifacts, traits or a passing effect, shows by name in the game's own tooltips.
 - **Rivals on the road.** NPC adventurer companies roam Calradia. You can meet them and hire them.
@@ -97,6 +98,16 @@ A dilemma shows the odds and what is at stake before you choose, then what you g
 ![The same dilemma after a successful skill check](docs/screenshots/dilemmaskillchecksuccess.png)
 
 ![The Traits tab: a trait at its highest rank and the bonuses it gives](docs/screenshots/traits.png)
+
+---
+
+## Activities
+
+Activities are outings of several days, planned from the camp's Decisions tab. You pick where to hold one on the map, ride there and choose how much to risk. A run of dilemmas along the way raises or lowers your chance, and the ending pays out by how well it went.
+
+- **The Hunt.** Ride out after quarry near a village. Bigger game is harder to bring down, but its trophy brings more fame.
+- **The University.** Spend a term at a kingdom's capital. Harder courses teach more, and the best students leave with a book worth keeping.
+- **The Ruin Expedition.** Dig at a ruin chosen by the land's culture and terrain. Deeper sites hold richer finds, from torcs and legion eagles to the rare illustrious piece, but are more likely to cave in on your men.
 
 ---
 
