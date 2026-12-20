@@ -6,7 +6,7 @@
 
 Your company grows through decisions and rewards, not by grinding villages for recruits. Every soldier, artifact and camp upgrade is something you chose or earned.
 
-**Version 1.3.0** · Bannerlord 1.5.7 · Single player
+**Version 1.4.0** · Bannerlord 1.5.7 · Single player
 
 ---
 
@@ -21,6 +21,7 @@ Your company grows through decisions and rewards, not by grinding villages for r
 - **One visible bonus stack.** Every bonus, from the camp, officers, artifacts, traits or a passing effect, shows by name in the game's own tooltips.
 - **Rivals on the road.** NPC adventurer companies roam Calradia. You can meet them and hire them.
 - **From the road to a throne, and back.** Found a realm from a fief you hold, or give it all up and take to the road again.
+- **Ready to translate.** All text uses Bannerlord's standard language files, so a translation is a language folder dropped into `ModuleData/Languages`, with no code. See the [modding guide](docs/modding-guide.md#85-translating-loa).
 - **Built to be modded.** All content is XML in content packs, so other modders can add events, contracts, bands, artifacts and story chains without writing code, with [LOAEditor](#loaeditor) to help.
 
 ---
