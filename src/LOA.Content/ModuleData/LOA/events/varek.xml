@@ -205,7 +205,7 @@
   <Event id="loa:varek_jarl_audience" art="LOA/LoaArt/event/varek_jarl_audience" fallbackArt="LOA/LoaArt/event/varek_allies"
          trigger="followup" setting="calradia" category="loa:story" actor="jarl"
          title="{=loa_varek_jarl_audience_title}The King's Ear"
-         text="{=loa_varek_jarl_audience_text}{JARL} sets a cup within reach before giving you a chance to explain.&#10;&#10;&quot;Tyal. Your father's town, wasn't it? There are plenty of families that would like it now. Tell me why a king should hear your claim before theirs.&quot;">
+         text="{=loa_varek_jarl_audience_event_text}{JARL} sets a cup within reach before giving you a chance to explain.&#10;&#10;&quot;Tyal. Your father's town, wasn't it? There are plenty of families that would like it now. Tell me why a king should hear your claim before theirs.&quot;">
     <Scope name="jarl" pick="random_lord"><Condition type="culture_is" value="sturgia" /></Scope>
     <Scope name="sworn" pick="party_companion" optional="true" />
     <Pose who="actor" pose="closed" face="convo_nonchalant" />
@@ -298,7 +298,7 @@
   <Event id="loa:varek_sworn_oath" art="LOA/LoaArt/event/varek_sworn_oath" fallbackArt="LOA/LoaArt/event/varek_tyal_gates"
          trigger="followup" setting="calradia" category="loa:story" actor="sworn"
          title="{=loa_varek_sworn_oath_title}The Huntress's Oath"
-         text="{=loa_varek_sworn_oath_text}The square is empty late that night. {SWORN} is sitting on the well's edge with a bow resting across their knees.&#10;&#10;&quot;Do you remember that road out of Tyal? I followed you because I had nowhere else to go. I'd have a dozen places I could go now. I want to stay here.&quot;&#10;&#10;They ask you to hear the oath in front of the company.">
+         text="{=loa_varek_sworn_oath_event_text}The square is empty late that night. {SWORN} is sitting on the well's edge with a bow resting across their knees.&#10;&#10;&quot;Do you remember that road out of Tyal? I followed you because I had nowhere else to go. I'd have a dozen places I could go now. I want to stay here.&quot;&#10;&#10;They ask you to hear the oath in front of the company.">
     <Scope name="sworn" pick="party_companion" />
     <Pose who="actor" pose="demure" face="convo_calm_friendly" />
     <Option id="huscarl" text="{=loa_varek_sworn_oath_huscarl}Receive {SWORN}'s oath and give the old title, Huscarl of Tyal." trait="honor" traitXp="30"

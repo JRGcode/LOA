@@ -11,7 +11,7 @@ namespace LOA.Systems.Prestige
         public static string Line(PrestigeStore store, ModifierService modifiers)
         {
             var daily = PrestigeStore.Daily(modifiers);
-            var line = new TextObject("{=loa_prestige_line}Prestige: {PRESTIGE}").SetTextVariable("PRESTIGE", store.Whole).ToString();
+            var line = new TextObject("{=loa_prestige_line_short}Prestige: {PRESTIGE}").SetTextVariable("PRESTIGE", store.Whole).ToString();
             if (daily > 0f)
             {
                 line += " " + new TextObject("{=loa_prestige_line_daily}(+{DAILY} a day)")

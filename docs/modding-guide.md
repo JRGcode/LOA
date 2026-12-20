@@ -893,6 +893,21 @@ The code holds a few Calradian names. Each one does nothing harmful in another w
 | `loa.chains` | Lists running chains and their stages |
 | `loa.bonuses` | Lists every active bonus and its source |
 
+## 8.5 Translating LOA
+
+LOA uses Bannerlord's standard translation layout, so a translation is a language folder you drop in, with no code.
+
+1. Copy `Modules/LOA/ModuleData/Languages/EN/` to a folder named for the language, using the game's folder names (`FR`, `DE`, `SP`, `BR`, `IT`, `PL`, `RU`, `TR`, `JP`, `KO`, `CNs`, `CNt`).
+2. In `language_data.xml`, change `id`, `name`, `subtitle_extension` and `supported_iso` to match that language. Copy them from the same language's folder in `Modules/Native/ModuleData/Languages/`. Add `text_processor` too if that language has one there.
+3. Rename `loa_strings.xml` for the language (`loa_strings_fr.xml`), point `xml_path` at it, and translate the `text` of each `<string>`. Never change an `id`.
+4. Keep `{PLACEHOLDERS}` and `{NL}` exactly as they are. Strings you leave out show in English.
+
+Character Creator is translated the same way, from `Modules/LOA_CharacterCreator/ModuleData/Languages/EN/cc_strings.xml`.
+
+Your own pack's text works the same: write `{=mypack_thing}Text` in the XML and ship a `Languages/EN/` folder in your module.
+
+Developers: `tools/extract-strings.ps1` regenerates the English files from the `{=id}text` strings in the source. Run it after changing any text. A test fails if the files are out of date or if one id has two different texts.
+
 ## 9. Reference: stats, conditions and effects
 
 ### Stats

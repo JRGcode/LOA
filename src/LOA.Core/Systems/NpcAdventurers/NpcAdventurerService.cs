@@ -1174,7 +1174,7 @@ namespace LOA.Systems.NpcAdventurers
                 };
                 _world.SetProfile(company.HeroId, new NpcProfile
                 {
-                    GoalName = goal?.Name ?? "{=loa_npc_goal_unknown}Adventurer",
+                    GoalName = goal?.Name ?? "{=loa_npc_goal_unknown_name}Adventurer",
                     GoalDescription = goal?.Description ?? string.Empty,
                     Activity = activity,
                     TownId = company.TargetTownId.Length > 0 ? company.TargetTownId : _world.TownOf(company.PartyId),

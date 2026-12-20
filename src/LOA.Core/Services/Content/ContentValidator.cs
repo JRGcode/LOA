@@ -52,7 +52,9 @@ namespace LOA.Services.Content
         public IReadOnlyList<ContentIssue> ValidateDirectory(string directory, out int fileCount)
         {
             var files = Directory.Exists(directory)
-                ? Directory.GetFiles(directory, "*.xml", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal).ToList()
+                ? Directory.GetFiles(directory, "*.xml", SearchOption.AllDirectories)
+                    .Where(f => !IsLanguageFile(directory, f))
+                    .OrderBy(f => f, StringComparer.Ordinal).ToList()
                 : new List<string>();
             fileCount = files.Count;
 
@@ -63,6 +65,16 @@ namespace LOA.Services.Content
             }
 
             return issues;
+        }
+
+        /// <summary>
+        /// Files under ModuleData/Languages are the game's own translation format (language_data.xml and string files),
+        /// not LOA content, so they have no LOA schema and are skipped.
+        /// </summary>
+        private static bool IsLanguageFile(string directory, string file)
+        {
+            var relative = file.Substring(Path.GetFullPath(directory).TrimEnd('\\', '/').Length);
+            return relative.Split('\\', '/').Any(part => string.Equals(part, "Languages", StringComparison.OrdinalIgnoreCase));
         }
 
         /// <summary>Validates one content file.</summary>

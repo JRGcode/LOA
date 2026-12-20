@@ -114,7 +114,7 @@ Bannerlord has no official API docs, so the decompiled game code is the referenc
 | Services | Shared logic (modifiers, conditions, effects, registries, spawning) lives in services, reached through `LoaServices`. No other static mutable state |
 | Bonuses | Add a modifier with a stat key, value, source name and optional end date. Game models read it and add it to `ExplainedNumber` with the source name |
 | Saving | One `LoaSaveDefiner : SaveableTypeDefiner` with a fixed base id. Every saved class and field gets a number that is never reused. Record each new id in `State/SaveIds.md` |
-| Text | `new TextObject("{=loa_contract_escort_title}Escort the caravan")`. Ids are `loa_` + system + purpose and must be unique |
+| Text | `new TextObject("{=loa_contract_escort_title}Escort the caravan")`. Ids are `loa_` + system + purpose and must be unique. After changing any text, run `tools/extract-strings.ps1` to rebuild `ModuleData/Languages/EN`; a test fails if it is stale |
 | Settings | User-facing switches (system on or off, NPC adventurer cap) go in the MCM settings class. Every system has an on/off switch |
 | Randomness | Take an `IRandom` from the services so tests can seed it. Never call `MBRandom` directly in system logic |
 | Errors | Bad content is logged with the file and line and then skipped. LOA never throws into the game loop |

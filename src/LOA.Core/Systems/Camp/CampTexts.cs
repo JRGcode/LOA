@@ -205,7 +205,7 @@ namespace LOA.Systems.Camp
             [StatKeys.PartyHeroSkillThrowing] = "{=loa_stat_party_hero_skill_throwing}Party heroes' throwing skill in battle",
             [StatKeys.PartyHeroSkillRiding] = "{=loa_stat_party_hero_skill_riding}Party heroes' riding skill in battle",
             [StatKeys.PartyHeroSkillAthletics] = "{=loa_stat_party_hero_skill_athletics}Party heroes' athletics skill in battle",
-            [StatKeys.TroopHitPoints] = "{=loa_stat_troop_hit_points}Troop hit points in battle",
+            [StatKeys.TroopHitPoints] = "{=loa_stat_troop_hit_points_battle}Troop hit points in battle",
             [StatKeys.TroopHitPointsInfantry] = "{=loa_stat_troop_hit_points_infantry}Infantry hit points in battle",
             [StatKeys.TroopHitPointsArchers] = "{=loa_stat_troop_hit_points_archers}Archer hit points in battle",
             [StatKeys.TroopHitPointsCavalry] = "{=loa_stat_troop_hit_points_cavalry}Cavalry hit points in battle",

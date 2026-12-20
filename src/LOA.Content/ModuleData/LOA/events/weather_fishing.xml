@@ -35,7 +35,7 @@
     </Option>
     <Option id="ration" text="{=loa_cold_rain_ration}Issue something warming from the stores." resultText="{=loa_cold_rain_ration_win}The warming rations cost stores and make the watch considerably friendlier.">
       <ValidIf><Condition type="provisions_at_least" value="4" /></ValidIf>
-      <Effects><Effect type="add_provisions" value="-4" /><Effect type="add_modifier" stat="party_morale" value="6" days="4" source="{=loa_cold_rain_ration}A warm ration" /></Effects>
+      <Effects><Effect type="add_provisions" value="-4" /><Effect type="add_modifier" stat="party_morale" value="6" days="4" source="{=loa_cold_rain_ration_source}A warm ration" /></Effects>
     </Option>
     <Option id="pass" text="{=loa_cold_rain_pass}Let the crew complain." />
   </Event>
