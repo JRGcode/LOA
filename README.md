@@ -6,7 +6,7 @@
 
 Your company grows through decisions and rewards, not by grinding villages for recruits. Every soldier, artifact and camp upgrade is something you chose or earned.
 
-**Version 1.4.0** · Bannerlord 1.5.7 · Single player
+**Version 1.5.0** · Bannerlord 1.5.7 and 1.4.8 · Single player
 
 ---
 
@@ -177,7 +177,7 @@ LOA works without it: it falls back to vanilla's creation and then asks for its 
 
 ## Installing
 
-Needs Bannerlord **1.5.7** and these mods:
+Needs Bannerlord **1.5.7** or **1.4.8** (download the build for your version) and these mods:
 
 - Harmony
 - ButterLib
