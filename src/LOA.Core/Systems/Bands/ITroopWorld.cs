@@ -53,6 +53,18 @@ namespace LOA.Systems.Bands
         /// <summary>The game's price to recruit one of this troop for the player (PartyWageModel), 0 or more.</summary>
         int GetRecruitCost(string troopId);
 
+        /// <summary>The experience pooled in the party's roster for this troop type (shared by all its men), or 0.</summary>
+        int GetPartyXp(string troopId);
+
+        /// <summary>Sets the experience pooled for this troop type. Does nothing if the party has none of it.</summary>
+        void SetPartyXp(string troopId, int xp);
+
+        /// <summary>The troop types this one upgrades to, in the game's order. Empty at the end of a tree.</summary>
+        IReadOnlyList<string> UpgradeTargets(string troopId);
+
+        /// <summary>The experience one man needs to upgrade to the target (PartyTroopUpgradeModel), 0 or more.</summary>
+        int GetUpgradeXpCost(string troopId, string targetId);
+
         /// <summary>Everyone in the player's party, heroes and wounded included.</summary>
         int PartyMenCount { get; }
 

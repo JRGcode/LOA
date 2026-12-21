@@ -24,7 +24,11 @@ namespace LOA.Adapters
         /// <summary>The vanilla scenario chosen on the starting options screen when it placed the party, or null.</summary>
         public static string? VanillaPlacement()
         {
+#if GAME_1_4
+            string? type = null; // 1.4.x has no starting options screen that places the party
+#else
             var type = Campaign.Current?.AdvancedStartData?.GetStartType();
+#endif
             return type != null && PlacingStarts.Contains(type) ? type : null;
         }
 

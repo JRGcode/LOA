@@ -27,9 +27,9 @@ namespace LOA.Services.Modifiers
         }
 
         /// <summary>The hit points to add to one of the player's troops, never below 0.</summary>
-        public static float TroopHitPoints(ModifierService modifiers, bool mounted, bool ranged, int tier, float baseHitPoints = 0f)
+        public static float TroopHitPoints(ModifierService modifiers, bool mounted, bool ranged, int tier, float baseHitPoints = 0f, bool swornBand = false)
         {
-            var total = 0f;
+            var total = swornBand ? modifiers.Calculate(StatKeys.SwornBandHitPoints).FlatTotal : 0f;
             foreach (var key in TroopHitPointKeys(mounted, ranged, tier))
             {
                 var stat = modifiers.Calculate(key);

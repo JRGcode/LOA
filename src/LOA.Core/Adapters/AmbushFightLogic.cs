@@ -58,7 +58,9 @@ namespace LOA.Adapters
             }
 
             _spawned = true;
+#if !GAME_1_4
             Mission.OnInitialSpawnCompleted();
+#endif
             Mission.PlayerEnemyTeam.MasterOrderController.SelectAllFormations();
             Mission.PlayerEnemyTeam.MasterOrderController.SetOrder(OrderType.Charge);
         }

@@ -25,6 +25,8 @@ namespace LOA.Tests
 
         public int HealthyMen { get; set; } = 20;
 
+        public float Morale { get; set; } = 50f;
+
         public int WoundTroops(float share) => 0;
     }
 

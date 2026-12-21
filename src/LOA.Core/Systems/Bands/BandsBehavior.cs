@@ -9,6 +9,9 @@ using LOA.State;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.CampaignBehaviors;
 using TaleWorlds.CampaignSystem.Encounters;
+using TaleWorlds.CampaignSystem.MapEvents;
+using TaleWorlds.Core;
+using TaleWorlds.Library;
 
 namespace LOA.Systems.Bands
 {
@@ -38,8 +41,13 @@ namespace LOA.Systems.Bands
         {
             CampaignEvents.OnSessionLaunchedEvent.AddNonSerializedListener(this, OnSessionLaunched);
             CampaignEvents.OnAfterSessionLaunchedEvent.AddNonSerializedListener(this, OnAfterSessionLaunched);
+#if GAME_1_4
+            CampaignEvents.OnCharacterCreationIsOverEvent.AddNonSerializedListener(this, () => OnCharacterCreationIsOver(0));
+#else
             CampaignEvents.OnCharacterCreationIsOverEvent.AddNonSerializedListener(this, OnCharacterCreationIsOver);
+#endif
             CampaignEvents.HourlyTickEvent.AddNonSerializedListener(this, OnHourlyTick);
+            CampaignEvents.OnPlayerBattleEndEvent.AddNonSerializedListener(this, OnPlayerBattleEnd);
         }
 
         public override void SyncData(IDataStore dataStore)
@@ -116,13 +124,81 @@ namespace LOA.Systems.Bands
 
             _clanTierApplied = -1;
             ApplyClanTierCap();
+            ApplySwornBonus();
             RefreshPartySize("on load");
+        }
+
+        /// <summary>
+        /// Every band with men in the line gains a battle when the fight is a real one (BandBond.Counts): that is its bond,
+        /// and what a promotion asks for. Fired before the results are committed, so the men who fought are still counted.
+        /// </summary>
+        private static void OnPlayerBattleEnd(MapEvent mapEvent)
+        {
+            try
+            {
+                if (mapEvent == null || !LoaServices.IsReady || !LoaServices.Settings.BandsEnabled || !mapEvent.HasWinner)
+                {
+                    return;
+                }
+
+                var own = mapEvent.GetMapEventSide(mapEvent.PlayerSide).HealthyTroopCountAtMapEventStart;
+                var enemySide = mapEvent.PlayerSide == TaleWorlds.Core.BattleSideEnum.Attacker ? TaleWorlds.Core.BattleSideEnum.Defender : TaleWorlds.Core.BattleSideEnum.Attacker;
+                var enemy = mapEvent.GetMapEventSide(enemySide).HealthyTroopCountAtMapEventStart;
+                var crossed = new List<Band>();
+                var gained = LoaServices.Bands.RecordBattle(enemy, own, crossed);
+                if (gained > 0)
+                {
+                    LoaLog.Info(SystemName, $"{gained} band(s) fought a battle against {enemy} men");
+                }
+
+                if (crossed.Count > 0)
+                {
+                    ApplySwornBonus();
+                }
+
+                foreach (var band in crossed)
+                {
+                    InformationManager.DisplayMessage(new InformationMessage(new TaleWorlds.Localization.TextObject("{=loa_band_bond_grew}{BAND} has fought beside you long enough to be called {LEVEL}.")
+                        .SetTextVariable("BAND", BandTexts.NameOf(band)).SetTextVariable("LEVEL", BandTexts.BondName(BandBond.LevelOf(band))).ToString(), TaleWorlds.Library.Colors.White));
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(SystemName, "Failed to record a band's battle", ex);
+            }
         }
 
         private static void OnHourlyTick()
         {
             ApplyClanTierCap();
+            ApplySwornBonus();
             RefreshPartySize("hourly");
+        }
+
+        /// <summary>Keeps the sworn bands' hit points in the modifier stack (BandService.ApplySworn). Nothing with Bands off.</summary>
+        private static void ApplySwornBonus()
+        {
+            try
+            {
+                if (!LoaServices.IsReady)
+                {
+                    return;
+                }
+
+                var name = new TaleWorlds.Localization.TextObject("{=loa_bands_sworn_source}Sworn bands").ToString();
+                if (LoaServices.Settings.BandsEnabled)
+                {
+                    LoaServices.Bands.ApplySworn(name);
+                }
+                else
+                {
+                    LoaServices.Modifiers.RemoveSource(BandService.SwornSourceId);
+                }
+            }
+            catch (Exception ex)
+            {
+                LoaLog.Error(SystemName, "Failed to apply the sworn bands' hit points", ex);
+            }
         }
 
         private static int _clanTierApplied = -1;

@@ -214,6 +214,80 @@ namespace LOA.Integration.Console
                 : $"Could not recruit {args[0]}: {Describe(result.Failure)}.";
         });
 
+        /// <summary>
+        /// loa.promote &lt;band number&gt; [troop id] lists a band's promotions with their price and experience, or promotes the
+        /// whole band to the troop. loa.band_xp &lt;band number&gt; &lt;xp&gt; adds experience to the band's troop type for testing.
+        /// </summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("promote", "loa")]
+        public static string Promote(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count == 0 || !int.TryParse(args[0], out var number))
+            {
+                return "Usage: loa.promote <band number> [troop id]. Without a troop id it lists the promotions.";
+            }
+
+            var band = LoaServices.BandLedger.Find(number);
+            if (band == null)
+            {
+                return $"There is no band #{number}.";
+            }
+
+            var promotion = LoaServices.Promotion;
+            if (args.Count == 1)
+            {
+                var options = promotion.OptionsFor(band);
+                return options.Count == 0
+                    ? $"Band #{number} ({band.TroopId}) has no higher rank."
+                    : $"Band #{number} ({band.TroopId}), shared experience {promotion.PoolOf(band)}:\n" + string.Join("\n", options.Select(o =>
+                        $"  {o.TargetId}: {o.Men} men, {o.Gold} gold, {o.Prestige} Prestige, experience {o.XpPool}/{o.XpNeeded}, battles {o.Battles}/{o.BattlesNeeded}"
+                        + (o.CanPromote ? " (ready)" : $" ({Describe(o.Failure)})")));
+            }
+
+            var result = promotion.Promote(number, args[1]);
+            return result.Ok
+                ? $"Promoted band #{number} to {args[1]}: {result.Men} men for {result.Gold} gold."
+                : $"Could not promote band #{number}: {Describe(result.Failure)}.";
+        });
+
+        /// <summary>loa.band_battles &lt;band number&gt; &lt;battles&gt; adds battles to a band's bond and its rank, for testing.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("band_battles", "loa")]
+        public static string BandBattles(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count < 2 || !int.TryParse(args[0], out var number) || !int.TryParse(args[1], out var battles))
+            {
+                return "Usage: loa.band_battles <band number> <battles>. Adds battles to the band's bond and to its battles at its rank.";
+            }
+
+            var band = LoaServices.BandLedger.Find(number);
+            if (band == null)
+            {
+                return $"There is no band #{number}.";
+            }
+
+            band.Battles = Math.Max(0, band.Battles + battles);
+            band.RankBattles = Math.Max(0, band.RankBattles + battles);
+            return $"Band #{number}: {band.Battles} battles in all ({BandBond.LevelOf(band)}), {band.RankBattles} at this rank.";
+        });
+
+        [CommandLineFunctionality.CommandLineArgumentFunction("band_xp", "loa")]
+        public static string BandXp(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            if (args == null || args.Count < 2 || !int.TryParse(args[0], out var number) || !int.TryParse(args[1], out var xp))
+            {
+                return "Usage: loa.band_xp <band number> <xp>. Adds experience to the roster's pool for the band's troop type.";
+            }
+
+            var band = LoaServices.BandLedger.Find(number);
+            if (band == null)
+            {
+                return $"There is no band #{number}.";
+            }
+
+            var troops = LoaServices.Troops;
+            troops.SetPartyXp(band.TroopId, troops.GetPartyXp(band.TroopId) + xp);
+            return $"{band.TroopId} now holds {troops.GetPartyXp(band.TroopId)} experience in the roster.";
+        });
+
         /// <summary>loa.unlock_band [id] unlocks a band for camp recruitment, as the unlock_band effect does. No id lists the unlocks.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("unlock_band", "loa")]
         public static string UnlockBand(List<string> args) => ConsoleGuard.Run(SystemName, () =>
@@ -270,6 +344,7 @@ namespace LOA.Integration.Console
             switch (failure)
             {
                 case BandFailure.NoTroop: return "its troop doesn't exist in this game";
+                case BandFailure.NotBattleTested: return "not enough battles at its rank";
                 case BandFailure.NoMenAdded: return "no men could be added";
                 case BandFailure.NotFound: return "no band has that number";
                 case BandFailure.AlreadyFull: return "already full";

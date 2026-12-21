@@ -80,8 +80,23 @@ namespace LOA.Tests
             return true;
         }
 
-        public bool LeaveRealm(out int fiefsGiven, out string reason)
+        public System.Collections.Generic.IReadOnlyList<RealmSuccessor> Successors() =>
+            new[] { new RealmSuccessor("hero_1", "A companion", SuccessorKind.Companion) };
+
+        public string? LastSuccessor { get; private set; }
+
+        public int Asked { get; private set; }
+
+        public bool AskSuccessor(System.Collections.Generic.IReadOnlyList<RealmSuccessor> options, out string reason)
         {
+            Asked++;
+            reason = string.Empty;
+            return true;
+        }
+
+        public bool LeaveRealm(string? successorId, out int fiefsGiven, out string reason)
+        {
+            LastSuccessor = successorId;
             fiefsGiven = 0;
             if (FailWith != null)
             {
@@ -234,6 +249,78 @@ namespace LOA.Tests
         }
 
         [Fact]
+        public void AbandoningAsksWhoTakesTheRealmThenGivesItToThem()
+        {
+            _realm.Standing = RealmStanding.Ruler;
+            _realm.FiefCount = 2;
+
+            var result = Service().AskToAbandon();
+
+            Assert.True(result.Applied, result.Message);
+            Assert.Equal(1, _realm.Asked);
+            Assert.Equal(0, _realm.Left);
+        }
+
+        [Fact]
+        public void AnOptionOfTheDilemmaAbandonsToItsHero()
+        {
+            _realm.Standing = RealmStanding.Ruler;
+            var template = RealmHeirEvent.Build(RealmHeirEvent.Offered(_realm.Successors()));
+            var option = template.Options.First(o => o.Id == "heir_1");
+
+            var result = ((LOA.Services.Scripting.IEffect)option.Effects[0]).Apply(Context(Service()));
+
+            Assert.True(result.Applied, result.Message);
+            Assert.Equal("hero_1", _realm.LastSuccessor);
+            Assert.True(_kit.Adventurers.IsAdventurer("player_clan"));
+        }
+
+        [Fact]
+        public void TheDilemmaOffersAtMostThreeOfEachKindAndAlwaysAWayOut()
+        {
+            var everyone = Enumerable.Range(1, 5).Select(i => new RealmSuccessor("c" + i, "C" + i, SuccessorKind.Companion))
+                .Concat(Enumerable.Range(1, 5).Select(i => new RealmSuccessor("f" + i, "F" + i, SuccessorKind.Family)))
+                .Append(new RealmSuccessor(RealmSuccessor.NewHouseId, "Vlandians", SuccessorKind.NewHouse)).ToList();
+
+            var offered = RealmHeirEvent.Offered(everyone);
+            var template = RealmHeirEvent.Build(offered);
+
+            Assert.Equal(7, offered.Count);
+            Assert.Equal(new[] { "heir_1", "heir_2", "heir_3", "heir_4", "heir_5", "heir_6", "new_house", "lords", "keep" }, template.Options.Select(o => o.Id).ToArray());
+        }
+
+        [Fact]
+        public void GivingUpAdventuringLandsTheClanWithNoRealmAndAbandonTakesItBack()
+        {
+            Adventurer();
+            _realm.FiefCount = 0;
+            _realm.Standing = RealmStanding.Independent;
+
+            var gave = Service().GiveUpAdventuring();
+
+            Assert.True(gave.Applied, gave.Message);
+            Assert.False(_kit.Adventurers.IsAdventurer("player_clan"));
+            Assert.False(Service().GiveUpAdventuring().Applied);
+
+            // With nothing to hand over, abandoning skips the picker and goes straight back to the road.
+            var back = Service().AskToAbandon();
+
+            Assert.True(back.Applied, back.Message);
+            Assert.Equal(0, _realm.Asked);
+            Assert.True(_kit.Adventurers.IsAdventurer("player_clan"));
+        }
+
+        [Fact]
+        public void AbandoningToNoOneLeavesItToTheRealmsLords()
+        {
+            _realm.Standing = RealmStanding.Ruler;
+
+            Assert.True(Service().Abandon().Applied);
+
+            Assert.Null(_realm.LastSuccessor);
+        }
+
+        [Fact]
         public void AbandoningMakesTheClanAnAdventurerAndDismissesUnbandedMen()
         {
             var troops = new FakeTroopWorld().Troop("spear", 2, "vlandia").Troop("bow", 2, "vlandia");
@@ -302,8 +389,8 @@ namespace LOA.Tests
 
         [Theory]
         [InlineData(RealmStanding.Vassal, FiefGain.Granted, LandingReaction.Landed)]
-        [InlineData(RealmStanding.Vassal, FiefGain.Captured, LandingReaction.None)]
-        [InlineData(RealmStanding.Vassal, FiefGain.Other, LandingReaction.None)]
+        [InlineData(RealmStanding.Vassal, FiefGain.Captured, LandingReaction.Landed)]
+        [InlineData(RealmStanding.Vassal, FiefGain.Other, LandingReaction.Landed)]
         [InlineData(RealmStanding.Ruler, FiefGain.Captured, LandingReaction.Landed)]
         [InlineData(RealmStanding.Independent, FiefGain.Captured, LandingReaction.FoundHint)]
         [InlineData(RealmStanding.Independent, FiefGain.Granted, LandingReaction.FoundHint)]
@@ -354,6 +441,17 @@ namespace LOA.Tests
             _realm.Standing = RealmStanding.Mercenary;
             Assert.Equal(LandingReaction.None, Service().SettleOnLoad());
             Assert.True(_kit.Adventurers.IsAdventurer("player_clan"));
+        }
+
+        [Fact]
+        public void ACheckLandsAVassalStillFlaggedAsAnAdventurer()
+        {
+            Adventurer();
+            _realm.Standing = RealmStanding.Vassal;
+            _realm.FiefCount = 2;
+            Assert.Equal(LandingReaction.Landed, Service().Settle(false));
+            Assert.False(_kit.Adventurers.IsAdventurer("player_clan"));
+            Assert.Equal(LandingReaction.None, Service().Settle(false));
         }
 
         [Fact]
@@ -523,8 +621,12 @@ namespace LOA.Tests
             Assert.True(found.Applied, found.Message);
             Assert.False(_kit.Adventurers.IsAdventurer("player_clan"));
 
+            // The effect puts the "Who takes the realm?" dilemma up; its options do the abandoning.
             var abandon = _kit.Effect("<Effect type=\"abandon_realm\"/>")!.Apply(context);
             Assert.True(abandon.Applied, abandon.Message);
+            Assert.Equal(1, _realm.Asked);
+            Assert.False(_kit.Adventurers.IsAdventurer("player_clan"));
+            Assert.True(new AbandonRealmToEffect(null, string.Empty).Apply(context).Applied);
             Assert.True(_kit.Adventurers.IsAdventurer("player_clan"));
 
             Assert.False(_kit.Effect("<Effect type=\"found_realm\"/>")!.Apply(Context(null)).Applied);
@@ -583,7 +685,7 @@ namespace LOA.Tests
             var set = LoadShipped();
             var abandon = set.Decisions.Find("loa:abandon_realm")!;
             Assert.NotNull(abandon);
-            Assert.True(abandon.CooldownDays >= 365);
+            Assert.Equal(0, abandon.CooldownDays);
 
             var context = Context(Service());
             Assert.True(abandon.ShowIf!.Evaluate(context).Passed);

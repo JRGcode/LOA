@@ -141,10 +141,25 @@
     </Effects>
   </Decision>
 
-  <Decision id="loa:abandon_realm" major="true" art="LOA/LoaArt/decision/abandon_realm" cooldownDays="365"
+  <!-- Return to vanilla play without a realm: the clan is landed at once. Abandon your realm is the way back to the road. -->
+  <Decision id="loa:give_up_adventuring" major="true" art="LOA/LoaArt/decision/give_up_adventuring" icon="LOA/LoaArt/decision/shared/crown"
+            category="{=loa_decision_cat_realm}Realm"
+            title="{=loa_give_up_adventuring_title}Give up adventuring"
+            text="{=loa_give_up_adventuring_text}The road has been long. Settle your company into an ordinary lord's household, with levies from the towns and villages, real stores in the wagons and the old camp kept as a memory. You need no crown or castle to do it, and you can take to the road again by giving up your holdings, whenever you choose.">
+    <ShowIf>
+      <Condition type="landing_enabled" />
+      <Condition type="is_adventurer" />
+    </ShowIf>
+    <ValidIf><Condition type="can_give_up_adventuring" /></ValidIf>
+    <Effects>
+      <Effect type="give_up_adventuring" />
+    </Effects>
+  </Decision>
+
+  <Decision id="loa:abandon_realm" major="true" art="LOA/LoaArt/decision/abandon_realm"
             category="{=loa_decision_cat_realm}Realm"
             title="{=loa_abandon_realm_title}Abandon your realm"
-            text="{=loa_abandon_realm_text}There comes a morning when another petition or tax roll is the last thing you wish to see. Give your realm away and return to the road with the people who will still ride beside you. Your towns and castles pass to your realm's lords, or to the ruler of their own people.">
+            text="{=loa_abandon_realm_text}There comes a morning when another petition or tax roll is the last thing you wish to see. Give your realm away and return to the road with the people who will still ride beside you. You choose who takes the realm: a companion, one of your family, the heir of a fallen throne, a new house of your own people, or whoever your realm's lords would raise.">
     <ShowIf>
       <Condition type="landing_enabled" />
       <Not><Condition type="is_adventurer" /></Not>

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace LOA.Systems.Landing
@@ -29,6 +30,41 @@ namespace LOA.Systems.Landing
 
         /// <summary>Any other way, such as a clan leaving a kingdom.</summary>
         Other,
+    }
+
+    /// <summary>Who may take the realm when the player gives it up.</summary>
+    public enum SuccessorKind
+    {
+        /// <summary>One of the player's companions: sworn into a new house of their own.</summary>
+        Companion,
+
+        /// <summary>A grown member of the player's family: leaves the clan to found a house of their own.</summary>
+        Family,
+
+        /// <summary>The leader of a clan that once ruled a kingdom which has since fallen.</summary>
+        FormerRuler,
+
+        /// <summary>A new house, a lord generated from the player's own culture.</summary>
+        NewHouse,
+    }
+
+    /// <summary>One answer to "who gets the realm?": a hero's string id (or <see cref="NewHouseId"/>), their name and who they are.</summary>
+    public sealed class RealmSuccessor
+    {
+        public const string NewHouseId = "new_house";
+
+        public RealmSuccessor(string id, string name, SuccessorKind kind)
+        {
+            Id = id;
+            Name = name;
+            Kind = kind;
+        }
+
+        public string Id { get; }
+
+        public string Name { get; }
+
+        public SuccessorKind Kind { get; }
     }
 
     /// <summary>
@@ -67,10 +103,21 @@ namespace LOA.Systems.Landing
         void AskRealmName();
 
         /// <summary>
-        /// Gives up the throne if the player has one, leaves the kingdom, and gives away any town or castle still held.
+        /// Gives up the throne if the player has one, leaves the kingdom, and gives away any town or castle still held:
+        /// to <paramref name="successorId"/> (who takes the throne too) or, with none, to the realm's lords.
         /// <paramref name="fiefsGiven"/> counts the towns and castles given away after leaving. False, with a reason, if it can't.
         /// </summary>
-        bool LeaveRealm(out int fiefsGiven, out string reason);
+        bool LeaveRealm(string? successorId, out int fiefsGiven, out string reason);
+
+        /// <summary>Who could take the realm: companions, grown family, former rulers of fallen kingdoms and a new house.</summary>
+        IReadOnlyList<RealmSuccessor> Successors();
+
+        /// <summary>
+        /// Puts the "Who takes the realm?" dilemma up for the player (<see cref="RealmHeirEvent"/>). Each of its options
+        /// abandons the realm itself, so nothing comes back here. False, with a reason, if it can't be shown; does nothing
+        /// where there is no game.
+        /// </summary>
+        bool AskSuccessor(IReadOnlyList<RealmSuccessor> options, out string reason);
 
         /// <summary>The kingdom the player's clan is in (as a mercenary, a vassal or a ruler), or null.</summary>
         string? KingdomId { get; }

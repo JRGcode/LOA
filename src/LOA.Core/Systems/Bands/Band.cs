@@ -35,8 +35,11 @@ namespace LOA.Systems.Bands
         /// <summary>The template it was made from, e.g. "loa:imperial_legionaries".</summary>
         public string TemplateId { get; }
 
-        /// <summary>The game's troop id, copied from the template when the band was made.</summary>
-        public string TroopId { get; }
+        /// <summary>
+        /// The game's troop id, copied from the template when the band was made. A promotion (BandPromotion) moves the
+        /// whole band to the next troop type, so it can change; the template id stays as it was.
+        /// </summary>
+        public string TroopId { get; internal set; }
 
         /// <summary>
         /// How many men the band has when full: the base size when it was made, and one base size more each
@@ -55,6 +58,12 @@ namespace LOA.Systems.Bands
 
         /// <summary>Where it came from: "camp", "console", an event or reward id.</summary>
         public string Source { get; }
+
+        /// <summary>The battles the band has fought in your company, for good: its bond (<see cref="BandBond"/>).</summary>
+        public int Battles { get; internal set; }
+
+        /// <summary>The battles it has fought since it last changed rank. A promotion asks for enough of them and resets it.</summary>
+        public int RankBattles { get; internal set; }
 
         /// <summary>How many of its men are in the roster, as of the last reconcile. Not saved.</summary>
         public int Current { get; internal set; }

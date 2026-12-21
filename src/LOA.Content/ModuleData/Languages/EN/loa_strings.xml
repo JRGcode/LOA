@@ -12,7 +12,7 @@
     <string id="loa_a_sail_without_colours_text" text="The lookout reports a ship crossing your wake. Its colors are nowhere in sight. Once it is astern, it turns to follow again. At the helm one man suggests hailing it and the other asks for more room to maneuver." />
     <string id="loa_a_sail_without_colours_title" text="A Sail Without Colours" />
     <string id="loa_a_sail_without_colours_win" text="The strange ship sees your altered course and gradually falls back." />
-    <string id="loa_abandon_realm_text" text="There comes a morning when another petition or tax roll is the last thing you wish to see. Give your realm away and return to the road with the people who will still ride beside you. Your towns and castles pass to your realm's lords, or to the ruler of their own people." />
+    <string id="loa_abandon_realm_text" text="There comes a morning when another petition or tax roll is the last thing you wish to see. Give your realm away and return to the road with the people who will still ride beside you. You choose who takes the realm: a companion, one of your family, the heir of a fallen throne, a new house of your own people, or whoever your realm's lords would raise." />
     <string id="loa_abandon_realm_title" text="Abandon your realm" />
     <string id="loa_activity_abandon" text="Call off the outing" />
     <string id="loa_activity_abandon_no" text="Carry on" />
@@ -600,22 +600,35 @@
     <string id="loa_aserai_cistern_throwing_failure" text="The weight knocks the ring loose, taking the borrowed line along with it." />
     <string id="loa_aserai_cistern_throwing_success" text="Your second throw catches the ring. The keeper pulls the chain and cup into the light." />
     <string id="loa_aserai_cistern_title" text="Something at the Bottom" />
+    <string id="loa_band_bond_green" text="Green" />
+    <string id="loa_band_bond_grew" text="{BAND} has fought beside you long enough to be called {LEVEL}." />
+    <string id="loa_band_bond_line" text="{LEVEL}: {BATTLES} battles in your company" />
+    <string id="loa_band_bond_next_effect" text="At {NEXT} battles they bond further. At {SWORN} they are sworn: 10 more hit points each in battle, and they never walk out on their own." />
+    <string id="loa_band_bond_seasoned" text="Seasoned" />
+    <string id="loa_band_bond_sworn" text="Sworn" />
+    <string id="loa_band_bond_sworn_effect" text="They follow you, and fight with 10 more hit points each. Only you can send them away." />
+    <string id="loa_band_bond_veteran" text="Veteran" />
     <string id="loa_band_fail_base_size" text="This band is at its smallest size." />
+    <string id="loa_band_fail_battles" text="The band hasn't fought enough battles at its rank. Promotion is earned in the line, not bought with experience alone." />
     <string id="loa_band_fail_capacity" text="Your company can't hold another band. Disband one, or raise your band capacity." />
     <string id="loa_band_fail_full" text="The band is already at full strength." />
     <string id="loa_band_fail_gold" text="You don't have enough gold." />
     <string id="loa_band_fail_no_men" text="No men could join the party." />
+    <string id="loa_band_fail_no_promotion" text="This band has no higher rank to be promoted to." />
     <string id="loa_band_fail_no_provisions" text="Provisions are switched off." />
     <string id="loa_band_fail_no_troop" text="This band's troop doesn't exist in this game." />
     <string id="loa_band_fail_not_found" text="That band is no longer in your party." />
     <string id="loa_band_fail_not_recruitable" text="You can't recruit this band. Only your own people's bands, and bands won to your banner, march with you." />
     <string id="loa_band_fail_other" text="That can't be done right now." />
+    <string id="loa_band_fail_prestige" text="You don't have enough Prestige." />
     <string id="loa_band_fail_provisions" text="You don't have enough provisions." />
+    <string id="loa_band_fail_target_locked" text="You can't field that rank yet. Unlock its band, or raise the camp's tier ladder, first." />
     <string id="loa_band_fail_tier" text="Your company can't train troops this good yet. Upgrade the Barracks tents to recruit higher tiers." />
     <string id="loa_band_fail_tier_clan" text="These are tier {TIER} troops. Your Barracks tents could train them, but the finest troops follow only a clan of tier {CLAN} or higher." />
     <string id="loa_band_fail_tier_max" text="These are tier {TIER} troops, and your company can recruit up to tier {MAX}. Upgrade the Barracks tents to recruit higher tiers." />
     <string id="loa_band_fail_unit_cap" text="This band is at your unit cap. Camp upgrades such as the Barracks tents raise it." />
     <string id="loa_band_fail_unknown" text="No band with that id is loaded." />
+    <string id="loa_band_fail_xp" text="The band's shared experience isn't enough to promote every man in it yet." />
     <string id="loa_band_group_caravan" text="caravan guard bands of every people" />
     <string id="loa_band_group_forest" text="forest bandit bands" />
     <string id="loa_band_group_mercenary" text="mercenary bands" />
@@ -632,8 +645,39 @@
     <string id="loa_band_offer_refuse" text="Wish them luck in finding another captain." />
     <string id="loa_band_offer_refuse_result" text="The soldier signals to the others and they turn back toward the road." />
     <string id="loa_band_offer_title" text="Swords for Hire" />
+    <string id="loa_band_pool_line" text="Experience {POOL} / {NEEDED}, battles {BATTLES} / {BATTLES_NEEDED}" />
+    <string id="loa_band_promote_confirm" text="Promote" />
+    <string id="loa_band_promote_line" text="{TARGET} (tier {TIER}): {MEN} men, {GOLD} gold, {PRESTIGE} Prestige, experience {POOL} of {NEEDED}, battles {BATTLES} of {BATTLES_NEEDED}" />
+    <string id="loa_band_promote_ready" text="Promote the whole band. Experience beyond what it needs goes with the men." />
+    <string id="loa_band_promote_text" text="The whole band moves up at once. It costs the gold of the new rank for each man, and Prestige of 25 for each tier of it. Their shared experience pays for the training." />
+    <string id="loa_band_promote_title" text="Promote a band" />
+    <string id="loa_band_promoted" text="{BAND} is promoted: {MEN} men are now {TARGET}, for {GOLD}{GOLD_ICON}." />
     <string id="loa_band_size_line_plain" text="Full size {FULL} of {MAX} men" />
+    <string id="loa_band_wavers_defeat_pay" text="Pay the band a bonus for the dead." />
+    <string id="loa_band_wavers_defeat_pay_result" text="The silver goes round the fire one palm at a time. The sergeant counts it, then counts his men. They stay, though the money pays for little more than their silence." />
+    <string id="loa_band_wavers_defeat_pay_src" text="Blood money paid" />
+    <string id="loa_band_wavers_defeat_persuade" text="Stand with them at the fire and talk them round." />
+    <string id="loa_band_wavers_defeat_persuade_fail" text="They hear you out. The sergeant shakes his head at the end of it. At first light the band's tents are gone." />
+    <string id="loa_band_wavers_defeat_persuade_fail_src" text="A band walked out" />
+    <string id="loa_band_wavers_defeat_persuade_src" text="A captain who stayed at the fire" />
+    <string id="loa_band_wavers_defeat_persuade_win" text="You say the names of the fallen, and the sergeant says one more. He puts down his pack. The band stays, quieter than it was." />
+    <string id="loa_band_wavers_defeat_release" text="Release them from their service." />
+    <string id="loa_band_wavers_defeat_release_result" text="You shake the sergeant's hand and sign the band off the roll. They go down the road in the grey light. The remaining companies watch them go." />
+    <string id="loa_band_wavers_defeat_text" text="One of your bands came out of the fight with less than half its men. Its sergeant stands at the edge of the fire with the survivors behind him. &quot;We signed to fight for coin and a captain, not to be left to die. Give us one reason to stay, or pay us off and let us go.&quot;" />
+    <string id="loa_band_wavers_defeat_title" text="A Band Won't March" />
+    <string id="loa_band_wavers_morale_feast" text="Break out stores and drink for the whole company." />
+    <string id="loa_band_wavers_morale_feast_result" text="The cook empties the wagons and the camp eats well for a night. Nobody leaves, and nobody can say how long that will last." />
+    <string id="loa_band_wavers_morale_feast_src" text="A full camp supper" />
+    <string id="loa_band_wavers_morale_persuade" text="Walk the lines and give them a reason to stay." />
+    <string id="loa_band_wavers_morale_persuade_fail" text="You say what you can, and it is not enough. A band packs its kit in the night and is gone by dawn." />
+    <string id="loa_band_wavers_morale_persuade_src" text="A captain who listened" />
+    <string id="loa_band_wavers_morale_persuade_win" text="You eat with them and listen, and promise what you can keep. By the end of the night, someone has started a song." />
+    <string id="loa_band_wavers_morale_release" text="Let them go in peace." />
+    <string id="loa_band_wavers_morale_release_result" text="You release the band and give them what is left of their pay. The remaining companies stand a little straighter, though you cannot tell whether it is respect or a warning." />
+    <string id="loa_band_wavers_morale_text" text="Nobody has sung in days. A band's sergeant comes to your tent with his helmet under his arm and says that his men have been talking. They have pay owing, bad meals behind them and no good news ahead. He would sooner you heard it from him than found an empty camp." />
+    <string id="loa_band_wavers_morale_title" text="A Company Coming Apart" />
     <string id="loa_bands_clan_tier_source" text="Clan tier {TIER}" />
+    <string id="loa_bands_sworn_source" text="Sworn bands" />
     <string id="loa_battanian_ash_branch_bow" text="Test the old stave under a light draw." />
     <string id="loa_battanian_ash_branch_bow_failure" text="The old stave breaks in your hands before the demonstration can begin." />
     <string id="loa_battanian_ash_branch_bow_success" text="A light draw exposes the twist. They set aside the bent part and save the straight half of the new wood." />
@@ -800,6 +844,7 @@
     <string id="loa_camp_att_taken_down" text="{ATTACHMENT} is taken down. {GOLD} denars are returned to you." />
     <string id="loa_camp_att_veterans_mess_name" text="Veterans' mess" />
     <string id="loa_camp_att_veterans_mess_text" text="A tent of their own for the men who have survived the most, with better food and the young ones to fetch it." />
+    <string id="loa_camp_band_bonded" text="{BAND} ({LEVEL})" />
     <string id="loa_camp_band_line" text="#{NUMBER} {BAND}: {CURRENT}/{FULL}" />
     <string id="loa_camp_band_troop_tree" text="Open the troop tree" />
     <string id="loa_camp_barracks_tents_name" text="Barracks tents" />
@@ -1210,6 +1255,7 @@
     <string id="loa_camp_screen_intrigue_header" text="Intrigue" />
     <string id="loa_camp_screen_intrigue_off" text="Intrigue is switched off in Mod Options." />
     <string id="loa_camp_screen_intrigue_text" text="{SECRETS} secret(s) known, {FAVOURS} favour(s) owed. Call in a favour by talking to whoever owes it." />
+    <string id="loa_camp_screen_landed" text="You are sworn to a lord's duties, so the camp stands as it is: its bonuses hold at a quarter and nothing can be built or changed. Give up your holdings from the Decisions tab to take to the road, and the camp works whole again." />
     <string id="loa_camp_screen_level" text="Level {TIER}" />
     <string id="loa_camp_screen_locked_none" text="This slot is not open yet." />
     <string id="loa_camp_screen_locked_tip" text="Raise the {TENT} to level {TIER} to open this slot." />
@@ -1229,6 +1275,8 @@
     <string id="loa_camp_screen_personal_blocked_artifacts" text="Artifacts can't be changed now: {REASON}" />
     <string id="loa_camp_screen_personal_blocked_decisions" text="Decisions can't be taken now: {REASON}" />
     <string id="loa_camp_screen_personal_blocked_intrigue" text="Secrets can't be used now: {REASON}" />
+    <string id="loa_camp_screen_personal_landed" text="You are sworn to a lord's duties." />
+    <string id="loa_camp_screen_personal_landed_locked" text="You are sworn to a lord's duties, so decisions, secrets and artifacts are locked. Only giving up your holdings can still be decided, from the Decisions tab." />
     <string id="loa_camp_screen_personal_no_campaign" text="No campaign is running." />
     <string id="loa_camp_screen_personal_prisoner" text="You are a prisoner." />
     <string id="loa_camp_screen_pick_cost" text="{GOLD}{GOLD_ICON}   {DAYS} day(s)" />
@@ -1249,6 +1297,8 @@
     <string id="loa_camp_screen_posts_closed" text="Unavailable posts ({COUNT})" />
     <string id="loa_camp_screen_posts_open" text="Available posts ({COUNT})" />
     <string id="loa_camp_screen_prestige_tip" text="Prestige" />
+    <string id="loa_camp_screen_promote" text="Promote" />
+    <string id="loa_camp_screen_promote_tip" text="The band's men share one pool of experience. When it holds what every man needs, the whole band can move up a rank for gold and Prestige, once it has also fought enough battles at its rank." />
     <string id="loa_camp_screen_provisions" text="{ICON} {AMOUNT}" />
     <string id="loa_camp_screen_purpose_bonus" text="Bonus" />
     <string id="loa_camp_screen_purpose_contract_likelihood" text="Contract likelihood" />
@@ -1562,7 +1612,7 @@
     <string id="loa_company_name_bad_characters" text="The name can't hold braces or angle brackets." />
     <string id="loa_company_name_empty" text="Give your company a name." />
     <string id="loa_company_name_too_long" text="The name can be at most {MAX} letters long." />
-    <string id="loa_concept_adventurers_text" text="You lead a landless company of adventurers, not a clan of lords. Take contracts, make hard choices, win artifacts and build a name, then swear fealty, found a realm, or stay on the road.{newline}{newline}Camp: press X on the map to open the camp. Raise its six buildings and their attachments, appoint companions to officer posts, and choose the company's purpose: mercenary, explorer, freebooter, scholar, legitimist or brigand. Every bonus shows by name in the game's tooltips.{newline}{newline}Provisions: the company pays no daily wages and eats no food. It uses provisions as it travels instead. Seasoned troops eat more, and each town has only so many to sell before it restocks.{newline}{newline}Bands: villages and towns don't sell recruits. Troops come in bands, recruited from the camp or won in events. You start with the two lowest tiers of your culture, and each Barracks level opens the next; the highest tier also needs clan tier 2. Serving a region's lords, befriending a minor faction, the company's purpose and rare offers on the road open other peoples' troops.{newline}{newline}Contracts: town boards and map icons show work from notables, lords and gang leaders, one job each. The pay in gold, Prestige and favour is shown up front. Prestige opens harder contracts, and jobs of three stars or more add renown.{newline}{newline}Dilemmas and decisions: dilemmas come up on the road, in town and in camp, and show their odds and effects before you choose. The camp's Decisions tab holds actions with a cost and a cooldown, such as having an artifact made in a town, restoring a fallen culture or naming an heir. Story chains run over weeks of play.{newline}{newline}Traits: Valor, Mercy, Honor, Generosity and Calculating rise with your choices. Each level gives bonuses and opens options in dilemmas.{newline}{newline}Artifacts: equip blades, armour and charms, or display standards and relics in camp. They wear down and can be repaired, improved with Prestige, sold, or made to order by a smith.{newline}{newline}Intrigue: your spymaster uncovers secrets you can expose or hold over people. Favours from quests and secrets are called in through conversation for gold, backing or a clean slate.{newline}{newline}Rival companies: other adventurer companies roam with goals of their own and grow by their work. Meet one on the road and hire it to ride with you until your next contract is done. The Adventurers filter on the clan list shows only these companies.{newline}{newline}The road to fealty: after 50 contracts or 2,500 Prestige, realms offer mercenary work. At clan tier 3, with 100 contracts and more than 5,000 Prestige, a ruler may offer you fealty, and from clan tier 3 every band can grow larger. Once landed, provisions turn back into grain and the camp's bonuses fade over 30 days. Give up your lands and they return in full." />
+    <string id="loa_concept_adventurers_text" text="You lead a landless company of adventurers, not a clan of lords. Take contracts, make hard choices, win artifacts and build a name, then swear fealty, found a realm, or stay on the road.{newline}{newline}Camp: press X on the map to open the camp. Raise its six buildings and their attachments, appoint companions to officer posts, and choose the company's purpose: mercenary, explorer, freebooter, scholar, legitimist or brigand. Every bonus shows by name in the game's tooltips.{newline}{newline}Provisions: the company pays no daily wages and eats no food. It uses provisions as it travels instead. Seasoned troops eat more, and each town has only so many to sell before it restocks.{newline}{newline}Bands: villages and towns don't sell recruits. Troops come in bands, recruited from the camp or won in events. You start with the two lowest tiers of your culture, and each Barracks level opens the next; the highest tier also needs clan tier 2. Serving a region's lords, befriending a minor faction, the company's purpose and rare offers on the road open other peoples' troops.{newline}{newline}Contracts: town boards and map icons show work from notables, lords and gang leaders, one job each. The pay in gold, Prestige and favour is shown up front. Prestige opens harder contracts, and jobs of three stars or more add renown.{newline}{newline}Dilemmas and decisions: dilemmas come up on the road, in town and in camp, and show their odds and effects before you choose. The camp's Decisions tab holds actions with a cost and a cooldown, such as having an artifact made in a town, restoring a fallen culture or naming an heir. Story chains run over weeks of play.{newline}{newline}Traits: Valor, Mercy, Honor, Generosity and Calculating rise with your choices. Each level gives bonuses and opens options in dilemmas.{newline}{newline}Artifacts: equip blades, armour and charms, or display standards and relics in camp. They wear down and can be repaired, improved with Prestige, sold, or made to order by a smith.{newline}{newline}Intrigue: your spymaster uncovers secrets you can expose or hold over people. Favours from quests and secrets are called in through conversation for gold, backing or a clean slate.{newline}{newline}Rival companies: other adventurer companies roam with goals of their own and grow by their work. Meet one on the road and hire it to ride with you until your next contract is done. The Adventurers filter on the clan list shows only these companies.{newline}{newline}The road to fealty: after 50 contracts or 2,500 Prestige, realms offer mercenary work. At clan tier 3, with 100 contracts and more than 5,000 Prestige, a ruler may offer you fealty, and from clan tier 3 every band can grow larger. Once landed, provisions turn back into grain and the camp's bonuses ease to a quarter over 30 days. Give up your lands and they return in full." />
     <string id="loa_concept_adventurers_title" text="Life of Adventure" />
     <string id="loa_cond_artifact" text="Needs {ARTIFACT}" />
     <string id="loa_cond_artifact_equipped" text="Needs {ARTIFACT} equipped" />
@@ -1616,8 +1666,10 @@
     <string id="loa_cond_leveled_trait_rank" text="Requires {TRAIT} rank {RANK}" />
     <string id="loa_cond_leveled_traits_enabled" text="Requires trait progression in Mod Options" />
     <string id="loa_cond_lord_contracts_at_least" text="Contracts for {CULTURE} lords: {DONE} / {REQUIRED}" />
+    <string id="loa_cond_market_provisions" text="The market has {HAVE} provisions to spare, and needs at least {VALUE}" />
     <string id="loa_cond_men" text="Needs {VALUE} healthy men" />
     <string id="loa_cond_men_at_most" text="A small company of {VALUE} healthy men or fewer" />
+    <string id="loa_cond_morale_at_most" text="Needs morale of {VALUE} or less" />
     <string id="loa_cond_no_liege" text="Needs your clan sworn to no ruler, as a vassal or a mercenary, unless it rules its own realm" />
     <string id="loa_cond_npc_enabled" text="Needs NPC adventurers switched on" />
     <string id="loa_cond_outside_settlement" text="Be away from settlements" />
@@ -3084,7 +3136,7 @@
     <string id="loa_forge_picker_title" text="Commission a smith" />
     <string id="loa_found_realm_text" text="You have walls, lands and people who will follow your banner. Proclaim a realm of your own and take a ruler's place among the kingdoms. The clan becomes landed and returns to recruiting through towns and villages. Your days leading an independent adventurer company come to an end." />
     <string id="loa_found_realm_title" text="Found a realm" />
-    <string id="loa_fx_abandon_realm" text="Give up your lands and titles and take to the road. Men not in a band leave; artifacts, bands and companions stay" />
+    <string id="loa_fx_abandon_realm" text="Choose who takes your realm, then give up your lands and titles and take to the road. Men not in a band leave; artifacts, bands and companions stay" />
     <string id="loa_fx_activity_progress" text="{VALUE}% chance of success" />
     <string id="loa_fx_activity_rewards" text="+{PRESTIGE} prestige and +{RENOWN} renown" />
     <string id="loa_fx_activity_rewards_plain" text="Prestige and renown for the pursuit" />
@@ -3095,6 +3147,7 @@
     <string id="loa_fx_attribute_points" text="{HERO} gains {VALUE} attribute point(s)" />
     <string id="loa_fx_band" text="Unlocks the {BAND} band" />
     <string id="loa_fx_become_outlaw" text="All factions become hostile. Bandit bands replace culture bands in camp recruitment." />
+    <string id="loa_fx_buy_market_provisions" text="Up to {COUNT} provisions for {GOLD} gold, as many as the market can spare" />
     <string id="loa_fx_buy_workshop" text="{WORKSHOP} for {PRICE} denars, usually {FULL}" />
     <string id="loa_fx_choose_pursuit" text="Set out after it: {CHANCE}% chance to start with; {PRESTIGE} prestige and {RENOWN} renown on success" />
     <string id="loa_fx_choose_pursuit_plain" text="Set out after this pursuit" />
@@ -3117,15 +3170,17 @@
     <string id="loa_fx_forge_collect" text="Receive {ITEM} in the party inventory" />
     <string id="loa_fx_forge_quote" text="The smith quotes gold and time for each design before you pay" />
     <string id="loa_fx_form_caravan" text="A caravan for {PRICE} denars, usually {FULL}" />
-    <string id="loa_fx_found_realm" text="Found a kingdom of your own. Your company is landed: towns and villages raise men for you again, and the camp's bonuses fade over a month" />
+    <string id="loa_fx_found_realm" text="Found a kingdom of your own. Your company is landed: towns and villages raise men for you again, and the camp's bonuses ease to a quarter over a month" />
     <string id="loa_fx_give_gear" text="Gain a tier {TIER} {GEAR}" />
     <string id="loa_fx_give_item" text="Gain {VALUE} {ITEM}" />
     <string id="loa_fx_give_ship" text="A ship joins your fleet" />
+    <string id="loa_fx_give_up_adventuring" text="Return to the vanilla game. Towns and villages raise men for you again, provisions end and the camp's bonuses ease to a quarter over a month. Abandon your realm takes you back to the road" />
     <string id="loa_fx_gold" text="{VALUE} gold" />
     <string id="loa_fx_hire_npc" text="Hire their company to ride with you until your next contract is done" />
     <string id="loa_fx_hire_npc_free" text="Their company rides with you until your next contract is done" />
     <string id="loa_fx_leave_hideout" text="You leave; a contract to clear this hideout fails" />
     <string id="loa_fx_leveled_trait_xp" text="{TRAIT} XP {VALUE}" />
+    <string id="loa_fx_lose_band" text="Your weakest band leaves the company" />
     <string id="loa_fx_lose_gold_percent" text="Lose {PERCENT}% of your gold ({AMOUNT} denars)" />
     <string id="loa_fx_marry" text="Marry" />
     <string id="loa_fx_marry_dowry" text="Pay a dowry of {PRICE} denars and marry" />
@@ -3146,6 +3201,8 @@
     <string id="loa_fx_random_artifact" text="Gain a common artifact" />
     <string id="loa_fx_random_artifact_chance" text="Gain an artifact ({CHANCE} chance it is famed or better)" />
     <string id="loa_fx_random_skill_xp" text="{HERO} gains {VALUE} XP in a random skill" />
+    <string id="loa_fx_realm_to_heir" text="Give up your lands and titles to {WHO}. They take the crown and every town and castle" />
+    <string id="loa_fx_realm_to_lords" text="Give up your lands and titles. Your fiefs return to the rulers of their own people" />
     <string id="loa_fx_recruit_wanderer" text="Recruit the wanderer" />
     <string id="loa_fx_recruit_wanderer_paid" text="Recruit the wanderer for {PRICE} denars" />
     <string id="loa_fx_relation" text="{VALUE} relation with {HERO}" />
@@ -3165,7 +3222,7 @@
     <string id="loa_fx_start_ambush" text="Fight off the bandits" />
     <string id="loa_fx_start_duel" text="Fight a duel in the arena" />
     <string id="loa_fx_start_escape" text="Sneak out of the camp" />
-    <string id="loa_fx_swear_fealty" text="Swear fealty as a vassal. Your company is landed: towns and villages raise men for you again, and the camp's bonuses fade over a month. You receive the realm's vassal gifts of influence, men and gear" />
+    <string id="loa_fx_swear_fealty" text="Swear fealty as a vassal. Your company is landed: towns and villages raise men for you again, and the camp's bonuses ease to a quarter over a month. You receive the realm's vassal gifts of influence, men and gear" />
     <string id="loa_fx_town_crime" text="Adds {VALUE} crime rating with the faction that governs {TOWN}" />
     <string id="loa_fx_trait_deed" text="May advance a mystery trait" />
     <string id="loa_fx_trait_down" text="Seen as less {TRAIT}" />
@@ -3224,6 +3281,8 @@
     <string id="loa_gear_slot_thrown" text="throwing weapon" />
     <string id="loa_gear_slot_two_handed" text="two-handed weapon" />
     <string id="loa_gear_slot_weapon" text="weapon" />
+    <string id="loa_give_up_adventuring_text" text="The road has been long. Settle your company into an ordinary lord's household, with levies from the towns and villages, real stores in the wagons and the old camp kept as a memory. You need no crown or castle to do it, and you can take to the road again by giving up your holdings, whenever you choose." />
+    <string id="loa_give_up_adventuring_title" text="Give up adventuring" />
     <string id="loa_guard_raid_ride" text="Ride at once for {TARGET}." />
     <string id="loa_guard_raid_text" text="The guard's horse is blown and there is soot worked deep into his sleeve. Raiders have reached {TARGET}. He says the watch cannot send enough men in time and asks if your company can ride there straight away." />
     <string id="loa_guard_raid_tip" text="Defeat the bandit party before the contract expires." />
@@ -3614,14 +3673,15 @@
     <string id="loa_lamp_on_the_rocks_win" text="The lead comes back from safe water. You pass the two lights with room to spare beneath the keel." />
     <string id="loa_landing_abandoned" text="You give up your lands and titles and take to the road again. {MEN} men without a band leave the company." />
     <string id="loa_landing_found_hint" text="{SETTLEMENT} is yours. To rule it as a lord, found a realm from the Decisions tab of the camp screen." />
-    <string id="loa_landing_founded" text="{REALM} is founded and your company is landed. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses fading over a month." />
-    <string id="loa_landing_granted" text="With {SETTLEMENT} in your hands you are a landed lord. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses fading over a month." />
+    <string id="loa_landing_founded" text="{REALM} is founded and your company is landed. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses easing to a quarter over a month." />
+    <string id="loa_landing_gave_up" text="You give up the adventurer's road. Towns and villages raise men for you again and the company eats the vanilla way. The camp is kept, its bonuses easing to a quarter over a month. Abandon your realm, from the Decisions tab, takes you back to the road." />
+    <string id="loa_landing_granted" text="With {SETTLEMENT} in your hands you are a landed lord. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses easing to a quarter over a month." />
     <string id="loa_landing_loaded" text="You hold lands of your own, so your company counts as landed. Towns and villages raise men for you, and the adventurer's camp bonuses don't apply." />
     <string id="loa_landing_oath_accept" text="I understand. I am ready to swear." />
-    <string id="loa_landing_oath_accept_hint" text="Swearing fealty ends the adventure company. The contract board's adventurer work and the recruitment rules end, the camp is kept while its bonuses fade over a month, and you play as a vassal lord the vanilla way. You keep your bands, companions, artifacts and gold. To take to the road again, give up your holdings from the camp menu (the camp key)." />
+    <string id="loa_landing_oath_accept_hint" text="Swearing fealty ends the adventure company. The contract board's adventurer work and the recruitment rules end, the camp is kept while its bonuses ease to a quarter over a month, and you play as a vassal lord the vanilla way. You keep your bands, companions, artifacts and gold. To take to the road again, give up your holdings from the camp menu (the camp key)." />
     <string id="loa_landing_oath_back" text="Then I must think on it longer." />
     <string id="loa_landing_oath_warning" text="Hear me first. A sworn vassal is no free captain. Your company would be done with selling its swords from town to town: you would hold land, raise levies from your villages and ride when I summon you, as every lord of this realm does." />
-    <string id="loa_landing_sworn" text="You are sworn to {REALM}. Your free company is now a lord's household: towns and villages raise men for you again, and the adventurer's camp is kept, its bonuses fading over a month. To take to the road again, give up your holdings from the camp menu." />
+    <string id="loa_landing_sworn" text="You are sworn to {REALM}. Your free company is now a lord's household: towns and villages raise men for you again, and the adventurer's camp is kept, its bonuses easing to a quarter over a month. To take to the road again, give up your holdings from the camp menu." />
     <string id="loa_last_ladle_ration" text="Keep the watch's share ready and divide what's left." />
     <string id="loa_last_ladle_ration_result" text="The sentries eat the hot meal without taking their eyes off their bowls. The others save a small share of grain for tomorrow and go to sleep hungry." />
     <string id="loa_last_ladle_ration_result_source_1" text="Rations set aside" />
@@ -3754,7 +3814,7 @@
     <string id="loa_lord_camp_abandon_hint" text="Leave the kingdom and give away every town and castle. You play as an adventurer company again." />
     <string id="loa_lord_camp_abandon_title" text="Take to the road again" />
     <string id="loa_lord_camp_abandon_yes" text="Give it all up" />
-    <string id="loa_lord_camp_header" text="You hold lands and answer to a lord's duties now, and the adventurer's camp is behind you. If the halls and the summons weigh on you, you can give it all up: your towns and castles go to others, men without a band leave, and you ride on as an adventurer company with your bands, companions, artifacts and gold." />
+    <string id="loa_lord_camp_header" text="You answer to a lord's duties now, as a vassal or a ruler, and the adventurer's camp is behind you. If the halls and the summons weigh on you, you can give it all up: your towns and castles go to others, men without a band leave, and you ride on as an adventurer company with your bands, companions, artifacts and gold." />
     <string id="loa_lord_camp_leave" text="Leave" />
     <string id="loa_lord_camp_menu" text="{LOA_LORD_CAMP_TEXT}" />
     <string id="loa_map_sight_limit" text="Limit" />
@@ -3793,6 +3853,18 @@
     <string id="loa_market_price_ring_undercut" text="Bring in cheap grain and sell under them until the ring breaks." />
     <string id="loa_market_price_ring_undercut_fail" text="The ring buys all the cheap grain and puts it out again at the old price." />
     <string id="loa_market_price_ring_undercut_win" text="The cheaper grain draws the buyers in by noon. Soon the other sellers are lowering their own figures in a panic." />
+    <string id="loa_market_provisions_buy" text="Pay the slate price and have it loaded." />
+    <string id="loa_market_provisions_buy_result" text="The factor counts the coin twice and sends his boys to the wagons. It is an honest sale, if not a cheap one. The quartermaster checks every sack against her list as it goes aboard." />
+    <string id="loa_market_provisions_charm" text="Charm the stallholders into a better measure." />
+    <string id="loa_market_provisions_charm_fail" text="The seller smiles, nods along, and sells you the thinnest measure on the stall. You only notice when the sacks are on the wagons." />
+    <string id="loa_market_provisions_charm_win" text="Your good humour and an eye for her ledger win the grain seller over. She tips an extra sack onto the pile and tells you the best days to buy here." />
+    <string id="loa_market_provisions_leave" text="Make do with what the wagons hold." />
+    <string id="loa_market_provisions_leave_result" text="The quartermaster folds her paper and says nothing, in the manner of someone who intends to say a great deal later." />
+    <string id="loa_market_provisions_text" text="The quartermaster has done her sums on a scrap of paper and found them wanting. The grain sellers' stalls stand in a row along the market wall, their prices chalked on slates that all say about the same thing. &quot;We can pay what they ask,&quot; she says, &quot;or you can see what a captain's word is worth in a place like this.&quot;" />
+    <string id="loa_market_provisions_threaten" text="Let the stallholders know what a company of swords could do to their market." />
+    <string id="loa_market_provisions_threaten_fail" text="The seller does not flinch. She calls the watch instead, and you have to leave with your hands empty and the town's captain asking after your name." />
+    <string id="loa_market_provisions_threaten_win" text="Nobody raises a hand. A great deal of grain is found, and a very small price named. You leave knowing a few of the traders will speak of this to the watch." />
+    <string id="loa_market_provisions_title" text="Stores for the Road" />
     <string id="loa_market_spoiled_cargo_blame" text="Question the carters and the ferryman and find who is lying." />
     <string id="loa_market_spoiled_cargo_blame_fail" text="Every account matches the others suspiciously well. There is no one willing to accept the bill." />
     <string id="loa_market_spoiled_cargo_blame_win" text="The ferryman admits he took too great a load. His guild accepts the cost of the damage." />
@@ -4434,30 +4506,29 @@
     <string id="loa_price_tier_markup" text="Seasoned troops (tier {TIER}+): ×{FACTOR}" />
     <string id="loa_price_tooltip" text="{LINES}" />
     <string id="loa_price_total" text="Total: {TOTAL}" />
-    <string id="loa_provisions_buy_amount" text="{COUNT} provisions for {COST} denars" />
-    <string id="loa_provisions_buy_confirm" text="Buy" />
-    <string id="loa_provisions_buy_fill" text="As many as you can: {COUNT} for {COST} denars" />
     <string id="loa_provisions_buy_full" text="Your company can carry no more provisions." />
     <string id="loa_provisions_buy_gold" text="You can't afford any provisions here." />
     <string id="loa_provisions_buy_option" text="{LOA_BUY_PROVISIONS}" />
+    <string id="loa_provisions_buy_option_plain" text="Buy provisions" />
     <string id="loa_provisions_buy_sold_out" text="The market has no more provisions to spare. It restocks over the next week." />
-    <string id="loa_provisions_buy_stock" text="Buy provisions ({AMOUNT} of {CAPACITY}, {PRICE}{GOLD_ICON} each, {STOCK} for sale)" />
-    <string id="loa_provisions_buy_text_stock" text="Grain, salt meat and hard bread for the march, packed and salted at half again the town's grain price. {MARKET}&#xA;&#xA;{LINE}" />
-    <string id="loa_provisions_buy_title" text="Buy provisions" />
     <string id="loa_provisions_buy_tooltip" text="{LINES}" />
+    <string id="loa_provisions_buy_visited" text="You have already haggled in the markets today. Come back tomorrow." />
     <string id="loa_provisions_camp" text="Provisions: {AMOUNT} of {CAPACITY}, about {DAYS} days of marching." />
     <string id="loa_provisions_camp_empty" text="{LINE} Your men are starving: buy provisions in a town." />
     <string id="loa_provisions_camp_idle" text="Provisions: {AMOUNT} of {CAPACITY}." />
     <string id="loa_provisions_converted" text="Your company's food is pooled into provisions: {AMOUNT} provisions." />
     <string id="loa_provisions_ground" text="Roads cost less, forests, rivers and swamps more, mountains, deserts and snow the most." />
+    <string id="loa_provisions_header" text="{AMOUNT} ({DAYS} days)" />
     <string id="loa_provisions_low" text="Your provisions will last about {DAYS} more days of marching." />
     <string id="loa_provisions_market" text="The market can spare {STOCK} more provisions. It restocks over a week." />
     <string id="loa_provisions_market_empty" text="The market has no more provisions to spare. It restocks over a week." />
+    <string id="loa_provisions_market_unavailable" text="The market has nothing to say to you today." />
     <string id="loa_provisions_morale_shortage" text="Provisions running low" />
     <string id="loa_provisions_morale_starving" text="Out of provisions" />
     <string id="loa_provisions_morale_supplied" text="Provisions" />
     <string id="loa_provisions_returned" text="Your company no longer lives on provisions. What was left is stored as food again: {AMOUNT} grain." />
     <string id="loa_provisions_starved" text="Your company has no provisions. {COUNT} of your men starved to death." />
+    <string id="loa_provisions_steward" text="Keeping the stores teaches Steward: {XP} experience a day now, up to {MAX} with {FULL} days of supplies or more." />
     <string id="loa_provisions_tooltip_title" text="Provisions" />
     <string id="loa_provisions_use" text="Marching use: about {USE} a day for {MEN} men on open ground" />
     <string id="loa_provisions_veterans" text="Seasoned troops eat more: your tier 4 and higher men eat as much as {EXTRA} more recruits." />
@@ -4498,6 +4569,30 @@
     <string id="loa_raid_drill_text" text="Practice the old Nord landing drills until the infantry can form a shield wall almost as soon as their feet touch the beach. Give the men their axe exercises and finish the work with a feast fit for the crew." />
     <string id="loa_raid_drill_title" text="Drill the Nord raid" />
     <string id="loa_realm_default_name" text="Realm of {CLAN}" />
+    <string id="loa_realm_heir_companion" text="{NAME}, your companion" />
+    <string id="loa_realm_heir_companion_tip" text="They swear a house of their own and take your throne and lands. They leave your party." />
+    <string id="loa_realm_heir_family" text="{NAME}, of your family" />
+    <string id="loa_realm_heir_family_tip" text="They leave your clan to found a house of their own and take your throne and lands. They leave your party." />
+    <string id="loa_realm_heir_former" text="{NAME}, heir of a fallen throne" />
+    <string id="loa_realm_heir_former_tip" text="A line that lost its own throne is given yours." />
+    <string id="loa_realm_heir_keep_result" text="You send them away. The realm is still yours, for now." />
+    <string id="loa_realm_heir_new_house_tip" text="A new lord, a stranger of your own people, takes your throne and lands." />
+    <string id="loa_realm_heir_opt_keep" text="Keep the crown for now" />
+    <string id="loa_realm_heir_opt_lords" text="Let the realm's lords decide" />
+    <string id="loa_realm_heir_opt_lords_tip" text="You step down and the realm chooses for itself. Each fief returns to the ruler of its own people, or to a new house of its culture." />
+    <string id="loa_realm_heir_opt_new_house" text="Raise a new house of the {CULTURE}" />
+    <string id="loa_realm_heir_result" text="The crown changes hands. By nightfall your banner is down, and the road is open again." />
+    <string id="loa_realm_heir_slot_1" text="{HEIR_1}" />
+    <string id="loa_realm_heir_slot_2" text="{HEIR_2}" />
+    <string id="loa_realm_heir_slot_3" text="{HEIR_3}" />
+    <string id="loa_realm_heir_slot_4" text="{HEIR_4}" />
+    <string id="loa_realm_heir_slot_5" text="{HEIR_5}" />
+    <string id="loa_realm_heir_slot_6" text="{HEIR_6}" />
+    <string id="loa_realm_heir_slot_7" text="{HEIR_7}" />
+    <string id="loa_realm_heir_slot_8" text="{HEIR_8}" />
+    <string id="loa_realm_heir_text" text="The crown is heavy, and you have decided to set it down. The hall waits to hear who will wear it after you, and who will hold the towns and castles you have gathered. Whoever you name takes the throne and every fief. You take to the road with your company." />
+    <string id="loa_realm_heir_title" text="Who takes the realm?" />
+    <string id="loa_realm_house_name" text="House {NAME}" />
     <string id="loa_realm_lost_stay" text="Gather the men. There is land to retake." />
     <string id="loa_realm_lost_stay_ok" text="You send the men to sharpen their blades. There will be a reckoning." />
     <string id="loa_realm_lost_stay_tip" text="Your clan stays landed. You can still abandon your realm later from the Decisions tab." />
@@ -4506,6 +4601,10 @@
     <string id="loa_realm_lost_take_road_tip" text="Your clan is an adventurer company again: gives up any kingdom you still hold, and men not in a band leave." />
     <string id="loa_realm_lost_text" text="You receive the last report in camp. The remaining walls have been taken, and the stewards and vassals have stopped sending letters. After supper somebody begins packing a saddle bag in the old manner. Others look to the captain who led a company on the roads long before it held a town." />
     <string id="loa_realm_lost_title" text="Lands Lost" />
+    <string id="loa_realm_name_crown" text="Crown of {CULTURE}" />
+    <string id="loa_realm_name_kingdom" text="Kingdom of {CULTURE}" />
+    <string id="loa_realm_name_new" text="New {CULTURE}" />
+    <string id="loa_realm_name_realm" text="The {CULTURE} Realm" />
     <string id="loa_realm_name_text" text="Your banner flies over your own lands now. What will your realm be called?" />
     <string id="loa_realm_name_title" text="Name your realm" />
     <string id="loa_recruit_aserai_bands_text" text="Your dealings with the emirs have earned the company's mark a welcome along the caravan roads. With their backing and a contribution toward equipment, you can recruit Aserai bands, from tribal warriors to sons trained in the mamluke tradition." />
@@ -4915,7 +5014,7 @@
     <string id="loa_settings_intrigue" text="Intrigue" />
     <string id="loa_settings_intrigue_hint" text="Favours lords and notables owe you for their quests, the secrets your spymaster finds, and calling them in when you speak to them. Followed in the Intrigue tab of the camp screen. Off hides the tab and the favour lines; favours already owed wait until it is back on." />
     <string id="loa_settings_landing" text="Landing" />
-    <string id="loa_settings_landing_hint" text="Found a realm of your own from the camp's Decisions tab once you hold a town or castle, or become landed when a liege grants you one. Landed, towns and villages raise men for you again, and the camp is kept while its bonuses fade over a month. Abandon your realm to take to the road again and the camp's bonuses come back whole. Off hides the realm decisions and leaves your clan as it is." />
+    <string id="loa_settings_landing_hint" text="Found a realm of your own from the camp's Decisions tab once you hold a town or castle, or become landed when a liege grants you one. Landed, towns and villages raise men for you again, and the camp is kept while its bonuses ease to a quarter over a month. Abandon your realm to take to the road again and the camp's bonuses come back whole. Off hides the realm decisions and leaves your clan as it is." />
     <string id="loa_settings_lockdown" text="Recruitment lockdown" />
     <string id="loa_settings_lockdown_hint" text="Adventurers can't recruit volunteers or prisoners, so gold and rewards are the only ways to grow an army. AI lords recruit as normal. Off restores vanilla recruitment." />
     <string id="loa_settings_lockdown_prisoners" text="Also close prisoner recruitment" />
@@ -5393,6 +5492,7 @@
     <string id="loa_stat_swing_damage_polearm" text="Swing damage with polearms" />
     <string id="loa_stat_swing_damage_two_handed" text="Swing damage with two-handed weapons" />
     <string id="loa_stat_sword_damage" text="Personal sword damage" />
+    <string id="loa_stat_sworn_band_hit_points" text="Sworn band hit points in battle" />
     <string id="loa_stat_terrain_desert" text="Damage dealt in field battles (desert)" />
     <string id="loa_stat_terrain_forest" text="Damage dealt in field battles (forest)" />
     <string id="loa_stat_terrain_hills" text="Damage dealt in field battles (mountain)" />

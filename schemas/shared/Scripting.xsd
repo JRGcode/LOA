@@ -158,6 +158,18 @@
       <xs:enumeration value="men_at_least">
         <xs:annotation><xs:documentation>The player's party has at least this many healthy men (C15). Attributes: value.</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="morale_at_most">
+        <xs:annotation><xs:documentation>The party's morale is at most this (0 to 100). Attributes: value.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="band_strength_at_most">
+        <xs:annotation><xs:documentation>Some band is at this percent of its full size or less. Attributes: value (percent).</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="market_provisions_at_least">
+        <xs:annotation><xs:documentation>The scoped town's market can spare at least this many provisions. Attributes: value, [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="provisions_enabled">
+        <xs:annotation><xs:documentation>Provisions are switched on in Mod Options and the player's company lives on them. No attributes.</xs:documentation></xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="men_at_most">
         <xs:annotation><xs:documentation>The player's company has at most value healthy men. For discreet work a big company cannot do.</xs:documentation></xs:annotation>
       </xs:enumeration>
@@ -187,6 +199,9 @@
       </xs:enumeration>
       <xs:enumeration value="can_found_realm">
         <xs:annotation><xs:documentation>The player could found a realm now: Landing is on, the clan is an adventurer company sworn to no kingdom as a vassal (a mercenary contract is fine), and the player is free and not in a battle or siege (C24). The costs and the fief are separate conditions. No attributes.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="can_give_up_adventuring">
+        <xs:annotation><xs:documentation>The player could give up adventuring now: Landing is on, the clan is an adventurer company, and the player is free and not in a battle or siege. No attributes.</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="can_abandon_realm">
         <xs:annotation><xs:documentation>The player could abandon their realm now: Landing is on, the clan is landed, the player is free and not in a battle or siege, and a ruler's kingdom has no votes waiting (C24). No attributes.</xs:documentation></xs:annotation>
@@ -376,8 +391,14 @@
       <xs:enumeration value="change_relation">
         <xs:annotation><xs:documentation>Changes the player's relation with the scoped hero (C15). Attributes: value, scope.</xs:documentation></xs:annotation>
       </xs:enumeration>
+      <xs:enumeration value="buy_market_provisions">
+        <xs:annotation><xs:documentation>Buys up to count provisions from the scoped town's market, as many as it can spare and the company can carry, for gold in proportion (the full gold for the full count). Its stock drops by what was bought. Attributes: count, gold, [scope].</xs:documentation></xs:annotation>
+      </xs:enumeration>
       <xs:enumeration value="add_provisions">
         <xs:annotation><xs:documentation>Gives the player provisions up to what the camp carries, or takes them with a negative value (C15). Attributes: value.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="lose_band">
+        <xs:annotation><xs:documentation>The player's weakest band leaves the company: its men go and it is dropped. No attributes.</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="wound_troops">
         <xs:annotation><xs:documentation>Wounds a share of the player's healthy regular troops (C15). Attributes: share (0 to 1).</xs:documentation></xs:annotation>
@@ -411,6 +432,9 @@
       </xs:enumeration>
       <xs:enumeration value="found_realm">
         <xs:annotation><xs:documentation>Founds a kingdom ruled by the player's clan, which becomes landed, and asks the player to name it (C24). Put its costs in their own effects, guarded by can_found_realm. No attributes.</xs:documentation></xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="give_up_adventuring">
+        <xs:annotation><xs:documentation>The clan stops adventuring and plays the vanilla way with no realm needed: landed at once, the camp kept at a quarter. Abandon your realm is the way back. No attributes.</xs:documentation></xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="abandon_realm">
         <xs:annotation><xs:documentation>Gives up the player's throne, kingdom and every town and castle; regular men not in a band leave, and the clan is an adventurer company again (C24). No attributes.</xs:documentation></xs:annotation>
@@ -474,6 +498,7 @@
   <xs:attributeGroup name="ScriptAttributes">
     <xs:attribute name="value" type="xs:string" />
     <xs:attribute name="bonusStat" type="xs:string" />
+    <xs:attribute name="gold" type="xs:nonNegativeInteger"><xs:annotation><xs:documentation>The gold for the full count, for buy_market_provisions.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="distinctFrom" type="xs:string" />
     <xs:attribute name="deed" type="xs:string" />
     <xs:attribute name="minAge" type="xs:nonNegativeInteger" />
@@ -493,7 +518,7 @@
     <xs:attribute name="attribute" type="xs:string"><xs:annotation><xs:documentation>vigor, control, endurance, cunning, social or intelligence.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="item" type="xs:string"><xs:annotation><xs:documentation>The game's item id, for give_item.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="modifier" type="xs:string"><xs:annotation><xs:documentation>One of the game's item modifier ids, for give_item.</xs:documentation></xs:annotation></xs:attribute>
-    <xs:attribute name="count" type="xs:positiveInteger"><xs:annotation><xs:documentation>How many, for give_item.</xs:documentation></xs:annotation></xs:attribute>
+    <xs:attribute name="count" type="xs:positiveInteger"><xs:annotation><xs:documentation>How many, for give_item and buy_market_provisions.</xs:documentation></xs:annotation></xs:attribute>
     <xs:attribute name="stat" type="xs:string" />
     <xs:attribute name="days" type="xs:decimal" />
     <xs:attribute name="chance" type="xs:decimal" />

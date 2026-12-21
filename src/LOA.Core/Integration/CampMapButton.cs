@@ -200,7 +200,8 @@ namespace LOA.Integration
 
             // Only the camp screen opens inside a town or village menu; the camp menus need the open map.
             var lord = LoaServices.Settings.LandingEnabled && !GameClans.IsAdventurer(Clan.PlayerClan);
-            if (map.IsInMenu && (lord || !LoaServices.Settings.CampScreenEnabled))
+            var screen = LoaServices.Settings.CampScreenEnabled && LoaServices.Settings.BandsEnabled;
+            if (map.IsInMenu && ((lord && !screen) || !LoaServices.Settings.CampScreenEnabled))
             {
                 return new NavigationPermissionItem(false, new TextObject("{=loa_camp_button_leave_menu}Leave this menu to open the camp."));
             }

@@ -10,6 +10,7 @@ using TaleWorlds.CampaignSystem.Naval;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Core;
+using TaleWorlds.Library;
 using TaleWorlds.Localization;
 
 namespace LOA.Integration.Models
@@ -25,9 +26,15 @@ namespace LOA.Integration.Models
     {
         private bool _loggedFailure;
 
+#if GAME_1_4
+        public override ExplainedNumber SimulateHit(CharacterObject strikerTroop, CharacterObject struckTroop, PartyBase strikerParty, PartyBase struckParty, float strikerAdvantage, MapEvent battle, float strikerSideMorale, float struckSideMorale)
+        {
+            var result = BaseModel.SimulateHit(strikerTroop, struckTroop, strikerParty, struckParty, strikerAdvantage, battle, strikerSideMorale, struckSideMorale);
+#else
         public override ExplainedNumber SimulateHit(CharacterObject strikerTroop, CharacterObject struckTroop, PartyBase strikerParty, PartyBase struckParty, float strikerAdvantage, MapEvent battle, BattleEnvironment battleEnvironment, float strikerSideMorale, float struckSideMorale)
         {
             var result = BaseModel.SimulateHit(strikerTroop, struckTroop, strikerParty, struckParty, strikerAdvantage, battle, battleEnvironment, strikerSideMorale, struckSideMorale);
+#endif
             if (!LoaServices.IsReady)
             {
                 return result;
@@ -82,7 +89,7 @@ namespace LOA.Integration.Models
                     // MapEventSide compares damage with vanilla MaxHitPoints. Apply the extra HP as damage scaling.
                     var baseHitPoints = (float)struckTroop.MaxHitPoints();
                     var extraHitPoints = PartyCombat.TroopHitPoints(LoaServices.Modifiers, struckTroop.IsMounted,
-                        struckTroop.IsRanged, struckTroop.Tier, baseHitPoints);
+                        struckTroop.IsRanged, struckTroop.Tier, baseHitPoints, LoaServices.IsSwornBandTroop(struckTroop.StringId));
                     if (baseHitPoints > 0f && extraHitPoints > 0f)
                     {
                         result.AddFactor(factor * (baseHitPoints / (baseHitPoints + extraHitPoints) - 1f),
@@ -140,10 +147,15 @@ namespace LOA.Integration.Models
         public override int GetParticipatingTroopCount(MapEventSide side) =>
             BaseModel.GetParticipatingTroopCount(side);
 
+#if GAME_1_4
+        public override MBList<(Ship, MapEventParty)> GetSimulationShips(MapEvent mapEvent, MBList<MapEventParty> battleParties) =>
+            BaseModel.GetSimulationShips(mapEvent, battleParties);
+#else
         public override float GetShipCombatImportance(Ship ship) =>
             BaseModel.GetShipCombatImportance(ship);
 
         public override float GetShipCombatScore(Ship ship) =>
             BaseModel.GetShipCombatScore(ship);
+#endif
     }
 }

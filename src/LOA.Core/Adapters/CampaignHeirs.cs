@@ -80,7 +80,7 @@ namespace LOA.Adapters
                 var roles = party?.GetHeroPartyRoles(hero) ?? new List<PartyRole>();
                 if (hero.CompanionOf != null)
                 {
-                    RemoveCompanionAction.ApplyByByTurningToLord(hero.CompanionOf, hero);
+                    TurnToLord(hero.CompanionOf, hero);
                 }
 
                 if (hero.IsWanderer)
@@ -106,6 +106,55 @@ namespace LOA.Adapters
                 reason = ex.Message;
                 return false;
             }
+        }
+
+        /// <summary>
+        /// RemoveCompanionAction.ApplyByByTurningToLord, safely. The action clears the companion first and then tells
+        /// the game; the game's own notification (DefaultNotificationsCampaignBehavior.OnCompanionRemoved) reads the
+        /// player's kingdom, which is null for an independent clan, and throws. Left alone that strands the hero: no longer
+        /// a companion, not yet a lord, no clan. The companion is already removed when it throws, so the caller goes on.
+        /// </summary>
+        internal static void TurnToLord(Clan clan, Hero hero)
+        {
+            try
+            {
+                RemoveCompanionAction.ApplyByByTurningToLord(clan, hero);
+            }
+            catch (Exception ex) when (hero.CompanionOf == null)
+            {
+                LoaLog.Warn(SystemName, $"The game's notification for {hero.StringId} turning to lord failed ({ex.GetType().Name}); carrying on");
+            }
+        }
+
+        /// <summary>
+        /// Puts back a companion an earlier build stranded (see <see cref="TurnToLord"/>): a wanderer in the player's party
+        /// with no clan and no companion of. They are made the clan's companion again, so they show in the clan screen and
+        /// talk to the player again. Returns how many were restored.
+        /// </summary>
+        internal static int RepairStrandedCompanions()
+        {
+            var party = MobileParty.MainParty;
+            var clan = Clan.PlayerClan;
+            if (party == null || clan == null)
+            {
+                return 0;
+            }
+
+            var fixedCount = 0;
+            foreach (var element in party.MemberRoster.GetTroopRoster().ToList())
+            {
+                var hero = element.Character?.HeroObject;
+                if (hero == null || hero == Hero.MainHero || !hero.IsWanderer || hero.CompanionOf != null || hero.Clan != null || hero.IsPrisoner)
+                {
+                    continue;
+                }
+
+                AddCompanionAction.Apply(clan, hero);
+                fixedCount++;
+                LoaLog.Info(SystemName, $"Restored {hero.StringId} as a companion of the clan");
+            }
+
+            return fixedCount;
         }
 
         public bool JoinMainParty(string heroId, out string reason)

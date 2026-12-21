@@ -168,6 +168,9 @@ namespace LOA.Services
                 Intrigue = IntrigueOrNull,
                 PlayerParty = _playerParty,
                 Provisions = _provisionStore == null || _troops == null ? null : Provisions,
+                ProvisionsEnabled = _settings.ProvisionsEnabled,
+                TownProsperity = CampaignProvisions.TownProsperity,
+                Bands = _troops == null || !_settings.BandsEnabled ? null : Bands,
                 Landing = LandingOrNull,
                 Succession = SuccessionOrNull,
                 Restoration = RestorationOrNull,
@@ -206,6 +209,8 @@ namespace LOA.Services
         public static BandUnlocks BandUnlocks => _bandUnlocks ?? throw new InvalidOperationException("LoaServices has no band unlocks.");
 
         /// <summary>Band rules over the ledger and the roster. A new, stateless service each time.</summary>
+        public static BandPromotion Promotion => new BandPromotion(Bands, Recruitment, Troops, World, Prestige);
+
         public static BandService Bands => new BandService(BandLedger, Troops, World, Modifiers, Clock, _provisionStore);
 
         /// <summary>The player's provisions stockpile. Saved by ProvisionsBehavior.</summary>
@@ -230,6 +235,10 @@ namespace LOA.Services
 
         internal const string OutlawFlag = "loa:embraced_banditry";
         internal static bool PlayerIsOutlaw => IsReady && _settings.BandsEnabled && _flags?.Has(OutlawFlag, Clock.Now) == true;
+
+        /// <summary>True when a sworn band (BandBond) is made of this troop: its men fight with extra hit points.</summary>
+        internal static bool IsSwornBandTroop(string troopId) => IsReady && _settings.BandsEnabled && _bandLedger != null
+            && _bandLedger.Bands.Any(b => b.TroopId == troopId && BandBond.NeverWalksOut(b));
 
         internal static bool IsPlayerBanditTroop(string troopId, bool nativeBandit) => PlayerIsOutlaw
             && (nativeBandit || _banditTroops.Contains(troopId));

@@ -834,18 +834,24 @@ namespace LOA.Systems.Camp
 
         public static string OfficerSource(string postId) => SourcePrefix + "officer:" + postId;
 
-        /// <summary>Batch 7 note 4: once the company is landed, the camp's bonuses fade to nothing over this many days.</summary>
+        /// <summary>Batch 7 note 4: once the company is landed, the camp's bonuses fade over this many days, down to the permanent share.</summary>
         public const int FadeDays = 30;
 
         /// <summary>
         /// How much of the camp's bonuses still applies <paramref name="now"/>, for a company landed on
         /// <paramref name="landedDay"/>: 1 on the day it landed, falling evenly to 0 after <see cref="FadeDays"/> days.
         /// </summary>
-        public static float FadeShare(double landedDay, double now)
+        public static float FadeShare(double landedDay, double now, float floor = 0f)
         {
             var share = 1.0 - ((now - landedDay) / FadeDays);
-            return (float)Math.Max(0.0, Math.Min(1.0, share));
+            return (float)Math.Max(Math.Max(0f, floor), Math.Min(1.0, share));
         }
+
+        /// <summary>
+        /// The share of the camp's bonuses any clan that is no longer an adventurer company (a vassal, landed or not, or
+        /// a ruler) keeps for good once the fade ends.
+        /// </summary>
+        public const float PermanentShare = 0.25f;
 
         /// <summary>
         /// Puts the camp's bonuses in the modifier service to match the state: each built upgrade's tier, each

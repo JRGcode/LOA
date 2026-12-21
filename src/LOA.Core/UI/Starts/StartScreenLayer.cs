@@ -3,7 +3,9 @@ using LOA.Integration.Content;
 using LOA.Services;
 using LOA.Systems.Starts;
 using SandBox;
+#if !GAME_1_4
 using SandBox.AdvancedStartOptions;
+#endif
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Engine.GauntletUI;
 using TaleWorlds.InputSystem;
@@ -92,8 +94,12 @@ namespace LOA.UI.Starts
                 Close();
 
                 // Vanilla's Default/Advanced starting options are skipped: the game starts with their defaults.
+#if GAME_1_4
+                MBGameManager.StartNewGame(new SandBoxGameManager(() => new Campaign(CampaignGameMode.Campaign)));
+#else
                 var options = AdvancedStartOptionsManager.CreateCampaignStartOptions();
                 MBGameManager.StartNewGame(new SandBoxGameManager(() => new Campaign(CampaignGameMode.Campaign, options.GetChangedOptions())));
+#endif
             }
             catch (Exception ex)
             {

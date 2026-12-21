@@ -432,6 +432,13 @@ namespace LOA.Systems.Events
             return Prepare(template, settlementId, owner, heroes, settlements, random: false, out reason, force);
         }
 
+        /// <summary>
+        /// Prepares an event built in code for the save in play (a dilemma whose options depend on who is around), skipping
+        /// its conditions. It is not in the content set, so it can't be found or queued by id.
+        /// </summary>
+        public PendingEvent? PrepareAdHoc(EventTemplate template, string? settlementId, out string reason) =>
+            Prepare(template, settlementId, owner: null, heroes: null, settlements: null, random: false, out reason, force: true);
+
         public bool IsOffCooldown(EventTemplate template, double now)
         {
             if (now - _state.LastFired(template.Id) < template.CooldownDays)

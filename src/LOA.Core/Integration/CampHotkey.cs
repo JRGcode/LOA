@@ -38,8 +38,11 @@ namespace LOA.Integration
         /// </summary>
         public static string? Open(MapScreen map)
         {
+            // A landed lord sees the camp screen too, read-only (its buttons grey out), with the way back to the road
+            // on its Decisions tab. Only without the screen does the lord's small menu open instead.
             var lord = LoaServices.Settings.LandingEnabled && !GameClans.IsAdventurer(Clan.PlayerClan);
-            return lord
+            var screen = LoaServices.Settings.CampScreenEnabled && LoaServices.Settings.BandsEnabled;
+            return lord && !screen
                 ? map.IsInMenu ? null : LOA.Systems.Landing.LordCampMenu.TryOpen()
                 : LoaServices.Settings.CampScreenEnabled
                     ? CampScreenView.TryOpen()

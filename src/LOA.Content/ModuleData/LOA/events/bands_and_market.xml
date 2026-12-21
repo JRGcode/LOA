@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Two kinds of dilemma added after the first tester feedback. The market dilemma is how an adventurer restocks and
+  trains Steward: buy provisions, charm the stallholder, or lean on them (a crime). The band dilemmas are the cost of
+  a company that has been beaten or let go hungry: a band may walk, unless the captain talks it round. Same rules as
+  events.xml: a weight and a cooldown on each, and at least one option open to everyone.
+-->
+<Events>
+
+  <Event id="loa:market_provisions" art="LOA/LoaArt/event/market_provisions" fallbackArt="LOA/LoaArt/event/scene/market" figures="player"
+         trigger="followup" weight="9" cooldownDays="0"
+         title="{=loa_market_provisions_title}Stores for the Road"
+         text="{=loa_market_provisions_text}The quartermaster has done her sums on a scrap of paper and found them wanting. The grain sellers' stalls stand in a row along the market wall, their prices chalked on slates that all say about the same thing. &quot;We can pay what they ask,&quot; she says, &quot;or you can see what a captain's word is worth in a place like this.&quot;">
+    <ShowIf>
+      <Condition type="in_settlement" kind="town" />
+      <Condition type="is_adventurer" />
+      <Condition type="provisions_enabled" />
+    </ShowIf>
+    <Option id="buy" text="{=loa_market_provisions_buy}Pay the slate price and have it loaded."
+            resultText="{=loa_market_provisions_buy_result}The factor counts the coin twice and sends his boys to the wagons. It is an honest sale, if not a cheap one. The quartermaster checks every sack against her list as it goes aboard.">
+      <ValidIf>
+        <Condition type="gold_at_least" value="50" />
+        <Condition type="market_provisions_at_least" value="5" />
+      </ValidIf>
+      <Effects>
+        <Effect type="set_flag" flag="loa:market_visited_today" days="1" />
+        <Effect type="buy_market_provisions" count="25" gold="120" />
+        <Effect type="add_skill_xp" skill="Steward" value="180" />
+      </Effects>
+    </Option>
+    <Option id="charm" text="{=loa_market_provisions_charm}Charm the stallholders into a better measure."
+            resultText="{=loa_market_provisions_charm_win}Your good humour and an eye for her ledger win the grain seller over. She tips an extra sack onto the pile and tells you the best days to buy here."
+            failText="{=loa_market_provisions_charm_fail}The seller smiles, nods along, and sells you the thinnest measure on the stall. You only notice when the sacks are on the wagons.">
+      <ValidIf>
+        <Condition type="gold_at_least" value="50" />
+        <Condition type="market_provisions_at_least" value="5" />
+      </ValidIf>
+      <Check skill="Charm" difficulty="60" />
+      <Effects>
+        <Effect type="set_flag" flag="loa:market_visited_today" days="1" />
+        <Effect type="buy_market_provisions" count="40" gold="120" />
+        <Effect type="add_skill_xp" skill="Steward" value="300" />
+      </Effects>
+      <OnFailure>
+        <Effect type="set_flag" flag="loa:market_visited_today" days="1" />
+        <Effect type="buy_market_provisions" count="15" gold="120" />
+        <Effect type="add_skill_xp" skill="Steward" value="120" />
+      </OnFailure>
+    </Option>
+    <Option id="threaten" text="{=loa_market_provisions_threaten}Let the stallholders know what a company of swords could do to their market."
+            resultText="{=loa_market_provisions_threaten_win}Nobody raises a hand. A great deal of grain is found, and a very small price named. You leave knowing a few of the traders will speak of this to the watch."
+            failText="{=loa_market_provisions_threaten_fail}The seller does not flinch. She calls the watch instead, and you have to leave with your hands empty and the town's captain asking after your name.">
+      <ValidIf><Condition type="market_provisions_at_least" value="5" /></ValidIf>
+      <Check skill="Roguery" difficulty="65" />
+      <Effects>
+        <Effect type="set_flag" flag="loa:market_visited_today" days="1" />
+        <Effect type="buy_market_provisions" count="45" gold="40" />
+        <Effect type="add_skill_xp" skill="Roguery" value="260" />
+        <Effect type="add_town_crime" value="10" />
+        <Effect type="add_trait_xp" trait="mercy" value="-10" />
+      </Effects>
+      <OnFailure>
+        <Effect type="set_flag" flag="loa:market_visited_today" days="1" />
+        <Effect type="add_town_crime" value="25" />
+        <Effect type="add_trait_xp" trait="mercy" value="-10" />
+      </OnFailure>
+    </Option>
+    <Option id="leave" text="{=loa_market_provisions_leave}Make do with what the wagons hold."
+            resultText="{=loa_market_provisions_leave_result}The quartermaster folds her paper and says nothing, in the manner of someone who intends to say a great deal later.">
+      <Effects>
+        <Effect type="set_flag" flag="loa:market_visited_today" days="1" />
+        <Effect type="add_skill_xp" skill="Steward" value="40" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:band_wavers_defeat" art="LOA/LoaArt/event/band_wavers_defeat" fallbackArt="LOA/LoaArt/event/scene/battlefield_after" figures="player"
+         trigger="battle_lost" category="loa:camp" weight="12" cooldownDays="25"
+         title="{=loa_band_wavers_defeat_title}A Band Won't March"
+         text="{=loa_band_wavers_defeat_text}One of your bands came out of the fight with less than half its men. Its sergeant stands at the edge of the fire with the survivors behind him. &quot;We signed to fight for coin and a captain, not to be left to die. Give us one reason to stay, or pay us off and let us go.&quot;">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="band_strength_at_most" value="50" />
+    </ShowIf>
+    <Option id="persuade" text="{=loa_band_wavers_defeat_persuade}Stand with them at the fire and talk them round."
+            resultText="{=loa_band_wavers_defeat_persuade_win}You say the names of the fallen, and the sergeant says one more. He puts down his pack. The band stays, quieter than it was."
+            failText="{=loa_band_wavers_defeat_persuade_fail}They hear you out. The sergeant shakes his head at the end of it. At first light the band's tents are gone.">
+      <Check skill="Charm" difficulty="70" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Charm" value="300" />
+        <Effect type="add_modifier" stat="party_morale" value="6" days="7" source="{=loa_band_wavers_defeat_persuade_src}A captain who stayed at the fire" />
+      </Effects>
+      <OnFailure>
+        <Effect type="lose_band" />
+        <Effect type="add_modifier" stat="party_morale" value="-8" days="7" source="{=loa_band_wavers_defeat_persuade_fail_src}A band walked out" />
+      </OnFailure>
+    </Option>
+    <Option id="pay" text="{=loa_band_wavers_defeat_pay}Pay the band a bonus for the dead."
+            resultText="{=loa_band_wavers_defeat_pay_result}The silver goes round the fire one palm at a time. The sergeant counts it, then counts his men. They stay, though the money pays for little more than their silence.">
+      <ValidIf><Condition type="gold_at_least" value="300" /></ValidIf>
+      <Effects>
+        <Effect type="add_gold" value="-300" />
+        <Effect type="add_modifier" stat="party_morale" value="4" days="5" source="{=loa_band_wavers_defeat_pay_src}Blood money paid" />
+      </Effects>
+    </Option>
+    <Option id="release" text="{=loa_band_wavers_defeat_release}Release them from their service."
+            resultText="{=loa_band_wavers_defeat_release_result}You shake the sergeant's hand and sign the band off the roll. They go down the road in the grey light. The remaining companies watch them go.">
+      <Effects>
+        <Effect type="lose_band" />
+        <Effect type="add_trait_xp" trait="mercy" value="15" />
+      </Effects>
+    </Option>
+  </Event>
+
+  <Event id="loa:band_wavers_morale" art="LOA/LoaArt/event/band_wavers_morale" fallbackArt="LOA/LoaArt/event/scene/campfire_night" figures="player"
+         trigger="daily" category="loa:camp" weight="10" cooldownDays="20"
+         title="{=loa_band_wavers_morale_title}A Company Coming Apart"
+         text="{=loa_band_wavers_morale_text}Nobody has sung in days. A band's sergeant comes to your tent with his helmet under his arm and says that his men have been talking. They have pay owing, bad meals behind them and no good news ahead. He would sooner you heard it from him than found an empty camp.">
+    <ShowIf>
+      <Condition type="is_adventurer" />
+      <Condition type="bands_enabled" />
+      <Condition type="morale_at_most" value="20" />
+      <Condition type="band_strength_at_most" value="100" />
+    </ShowIf>
+    <Option id="persuade" text="{=loa_band_wavers_morale_persuade}Walk the lines and give them a reason to stay."
+            resultText="{=loa_band_wavers_morale_persuade_win}You eat with them and listen, and promise what you can keep. By the end of the night, someone has started a song."
+            failText="{=loa_band_wavers_morale_persuade_fail}You say what you can, and it is not enough. A band packs its kit in the night and is gone by dawn.">
+      <Check skill="Charm" difficulty="65" />
+      <Effects>
+        <Effect type="add_skill_xp" skill="Charm" value="250" />
+        <Effect type="add_modifier" stat="party_morale" value="8" days="7" source="{=loa_band_wavers_morale_persuade_src}A captain who listened" />
+      </Effects>
+      <OnFailure>
+        <Effect type="lose_band" />
+      </OnFailure>
+    </Option>
+    <Option id="feast" text="{=loa_band_wavers_morale_feast}Break out stores and drink for the whole company."
+            resultText="{=loa_band_wavers_morale_feast_result}The cook empties the wagons and the camp eats well for a night. Nobody leaves, and nobody can say how long that will last.">
+      <ValidIf><Condition type="provisions_at_least" value="20" /></ValidIf>
+      <Effects>
+        <Effect type="add_provisions" value="-20" />
+        <Effect type="add_modifier" stat="party_morale" value="10" days="5" source="{=loa_band_wavers_morale_feast_src}A full camp supper" />
+      </Effects>
+    </Option>
+    <Option id="release" text="{=loa_band_wavers_morale_release}Let them go in peace."
+            resultText="{=loa_band_wavers_morale_release_result}You release the band and give them what is left of their pay. The remaining companies stand a little straighter, though you cannot tell whether it is respect or a warning.">
+      <Effects>
+        <Effect type="lose_band" />
+        <Effect type="add_trait_xp" trait="mercy" value="15" />
+      </Effects>
+    </Option>
+  </Event>
+
+</Events>

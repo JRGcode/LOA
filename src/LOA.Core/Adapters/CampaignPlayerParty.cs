@@ -49,6 +49,8 @@ namespace LOA.Adapters
             }
         }
 
+        public float Morale => Party?.Morale ?? 50f;
+
         public int HealthyMen => Party?.MemberRoster?.TotalHealthyCount ?? 0;
 
         public int WoundTroops(float share)

@@ -92,13 +92,13 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void CapacityIsFiftyPlusThreePerManThenModifiers()
+        public void CapacityIsFiftySevenAndAHalfPlusThreeAndAHalfPerManThenModifiers()
         {
             var kit = Kit();
-            Assert.Equal(170, kit.Provisions.Capacity);
+            Assert.Equal(195, kit.Provisions.Capacity);
 
             kit.AddModifier(StatKeys.ProvisionsCapacity, 0.25f, ModifierKind.Percent, "test:camp_stores");
-            Assert.Equal(212, kit.Provisions.Capacity);
+            Assert.Equal(244, kit.Provisions.Capacity);
         }
 
         [Fact]
@@ -184,11 +184,11 @@ namespace LOA.Tests
         }
 
         [Theory]
-        [InlineData(0f, 15)]
-        [InlineData(1000f, 25)]
-        [InlineData(4000f, 55)]
-        [InlineData(9000f, 80)]
-        [InlineData(float.NaN, 15)]
+        [InlineData(0f, 17)]
+        [InlineData(1000f, 28)]
+        [InlineData(4000f, 63)]
+        [InlineData(9000f, 92)]
+        [InlineData(float.NaN, 17)]
         public void TownsSpareMoreProvisionsTheMoreProsperousTheyAre(float prosperity, int stock)
         {
             Assert.Equal(stock, ProvisionRules.TownStock(prosperity));
@@ -200,22 +200,22 @@ namespace LOA.Tests
             var kit = Kit();
             var provisions = kit.Provisions;
 
-            // 4000 prosperity: 55 for sale.
-            Assert.Equal(55, provisions.TownStockLeft("town_a", 4000f));
+            // 4000 prosperity: 63 for sale.
+            Assert.Equal(63, provisions.TownStockLeft("town_a", 4000f));
             provisions.SellFromTown("town_a", 50);
-            Assert.Equal(5, provisions.TownStockLeft("town_a", 4000f));
-            Assert.Equal(55, provisions.TownStockLeft("town_b", 4000f));
+            Assert.Equal(13, provisions.TownStockLeft("town_a", 4000f));
+            Assert.Equal(63, provisions.TownStockLeft("town_b", 4000f));
 
-            // A day gives back a seventh of 55.
+            // A day gives back a seventh of 63.
             provisions.RestockTowns(_ => 4000f);
-            Assert.Equal(12, provisions.TownStockLeft("town_a", 4000f));
+            Assert.Equal(22, provisions.TownStockLeft("town_a", 4000f));
 
             for (var day = 0; day < 6; day++)
             {
                 provisions.RestockTowns(_ => 4000f);
             }
 
-            Assert.Equal(55, provisions.TownStockLeft("town_a", 4000f));
+            Assert.Equal(63, provisions.TownStockLeft("town_a", 4000f));
             Assert.Empty(kit.Store.TownSold);
         }
 
@@ -250,14 +250,14 @@ namespace LOA.Tests
         public void AddStopsAtCapacityButRewardsMayGoPast()
         {
             var kit = Kit();
-            kit.Store.Amount = 165f;
+            kit.Store.Amount = 190f;
 
             Assert.Equal(5, kit.Provisions.Add(10));
-            Assert.Equal(170f, kit.Store.Amount);
+            Assert.Equal(195f, kit.Store.Amount);
             Assert.Equal(0, kit.Provisions.Room);
 
             kit.Provisions.AddOverCapacity(30f);
-            Assert.Equal(200f, kit.Store.Amount);
+            Assert.Equal(225f, kit.Store.Amount);
         }
 
         [Fact]
@@ -476,4 +476,20 @@ namespace LOA.Tests
             Assert.Equal(BandFailure.NoProvisions, service.Refill(band.Number, RefillPayment.Provisions).Failure);
         }
     }
+
+    public class StewardXpTests
+    {
+        [Theory]
+        [InlineData(0f, 0)]
+        [InlineData(-3f, 0)]
+        [InlineData(2.5f, 8)]
+        [InlineData(5f, 15)]
+        [InlineData(10f, 30)]
+        [InlineData(40f, 30)]
+        public void StewardXpGrowsWithTheDaysOfSuppliesUpToTheCap(float days, int expected)
+        {
+            Assert.Equal(expected, LOA.Systems.Provisions.ProvisionRules.StewardXpFor(days));
+        }
+    }
+
 }

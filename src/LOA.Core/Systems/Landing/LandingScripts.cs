@@ -108,6 +108,44 @@ namespace LOA.Systems.Landing
     }
 
     /// <summary>
+    /// Holds when the player could give up adventuring now: Landing is on, the clan is an adventurer company, and the
+    /// player is free and not in a battle or siege. &lt;Condition type="can_give_up_adventuring"/&gt;
+    /// </summary>
+    [LoaCondition("can_give_up_adventuring")]
+    public sealed class CanGiveUpAdventuringCondition : ICondition, IDescribedScript
+    {
+        public CanGiveUpAdventuringCondition(ScriptArgs args)
+        {
+        }
+
+        public ConditionResult Evaluate(ScriptContext context)
+        {
+            var block = context.Landing?.CanFound() ?? LandingBlock.NoGame;
+            return ConditionResult.Of(block == LandingBlock.None, LandingService.Explain(block));
+        }
+
+        public ScriptLine? Describe(ScriptContext context) => LandingService.Line(context.Landing?.CanFound() ?? LandingBlock.NoGame);
+    }
+
+    /// <summary>
+    /// The clan stops adventuring and plays the vanilla way, with no realm needed: landed at once, recruiting through
+    /// towns and villages, the camp kept at a quarter. &lt;Effect type="give_up_adventuring"/&gt;
+    /// </summary>
+    [LoaEffect("give_up_adventuring")]
+    public sealed class GiveUpAdventuringEffect : IEffect, IDescribedScript
+    {
+        public GiveUpAdventuringEffect(ScriptArgs args)
+        {
+        }
+
+        public EffectResult Apply(ScriptContext context) =>
+            context.Landing?.GiveUpAdventuring() ?? EffectResult.Skipped("landing is not set up in this context");
+
+        public ScriptLine? Describe(ScriptContext context) =>
+            new ScriptLine("{=loa_fx_give_up_adventuring}Return to the vanilla game. Towns and villages raise men for you again, provisions end and the camp's bonuses ease to a quarter over a month. Abandon your realm takes you back to the road", false);
+    }
+
+    /// <summary>
     /// Holds when the player could abandon their realm now (C24): Landing is on, the clan is landed, the player is free
     /// and not in a battle or a siege, and a ruler's kingdom has no votes waiting.
     /// &lt;Condition type="can_abandon_realm"/&gt;
@@ -144,7 +182,7 @@ namespace LOA.Systems.Landing
             context.Landing?.Found() ?? EffectResult.Skipped("landing is not set up in this context");
 
         public ScriptLine? Describe(ScriptContext context) =>
-            new ScriptLine("{=loa_fx_found_realm}Found a kingdom of your own. Your company is landed: towns and villages raise men for you again, and the camp's bonuses fade over a month", true);
+            new ScriptLine("{=loa_fx_found_realm}Found a kingdom of your own. Your company is landed: towns and villages raise men for you again, and the camp's bonuses ease to a quarter over a month", true);
     }
 
     /// <summary>
@@ -160,10 +198,10 @@ namespace LOA.Systems.Landing
         }
 
         public EffectResult Apply(ScriptContext context) =>
-            context.Landing?.Abandon() ?? EffectResult.Skipped("landing is not set up in this context");
+            context.Landing?.AskToAbandon() ?? EffectResult.Skipped("landing is not set up in this context");
 
         public ScriptLine? Describe(ScriptContext context) =>
-            new ScriptLine("{=loa_fx_abandon_realm}Give up your lands and titles and take to the road. Men not in a band leave; artifacts, bands and companions stay", false);
+            new ScriptLine("{=loa_fx_abandon_realm}Choose who takes your realm, then give up your lands and titles and take to the road. Men not in a band leave; artifacts, bands and companions stay", false);
     }
 
     /// <summary>
@@ -235,7 +273,7 @@ namespace LOA.Systems.Landing
         }
 
         public ScriptLine? Describe(ScriptContext context) =>
-            new ScriptLine("{=loa_fx_swear_fealty}Swear fealty as a vassal. Your company is landed: towns and villages raise men for you again, and the camp's bonuses fade over a month. You receive the realm's vassal gifts of influence, men and gear", true);
+            new ScriptLine("{=loa_fx_swear_fealty}Swear fealty as a vassal. Your company is landed: towns and villages raise men for you again, and the camp's bonuses ease to a quarter over a month. You receive the realm's vassal gifts of influence, men and gear", true);
     }
 
     /// <summary>

@@ -110,14 +110,17 @@ namespace LOA.UI.Camp
         // ---- Actions ----
 
         /// <summary>Why artifacts can't be changed now, or null.</summary>
-        internal string? PersonalBlocked => _personalBlocked();
+        internal string? PersonalBlocked => _personalBlocked() ?? CampScreenView.WhyLandedLocked();
+
+        /// <summary>Like <see cref="PersonalBlocked"/>, but for the one thing a landed lord may still do: give up their holdings.</summary>
+        internal string? PersonalBlockedForAbandon => _personalBlocked();
 
         private bool IsPersonalTab => _tab == ArtifactsTab || _tab == DecisionsTab || _tab == StoriesTab || _tab == IntrigueTab;
 
         /// <summary>Runs an artifact action if the adventurer is free, then rebuilds the screen.</summary>
-        internal void ActPersonal(Action action)
+        internal void ActPersonal(Action action, bool allowLanded = false)
         {
-            var reason = PersonalBlocked;
+            var reason = allowLanded ? PersonalBlockedForAbandon : PersonalBlocked;
             if (reason != null)
             {
                 LoaLog.Info("Camp", $"Camp screen action refused: {reason}");
@@ -159,7 +162,9 @@ namespace LOA.UI.Camp
             {
                 var personal = PersonalBlocked;
                 IsBlocked = personal != null;
+                var landed = CampScreenView.WhyLandedLocked() != null && PersonalBlockedForAbandon == null;
                 BlockedText = personal == null || _tab == StoriesTab ? string.Empty
+                    : landed ? new TextObject("{=loa_camp_screen_personal_landed_locked}You are sworn to a lord's duties, so decisions, secrets and artifacts are locked. Only giving up your holdings can still be decided, from the Decisions tab.").ToString()
                     : _tab == DecisionsTab ? new TextObject("{=loa_camp_screen_personal_blocked_decisions}Decisions can't be taken now: {REASON}").SetTextVariable("REASON", personal).ToString()
                     : _tab == IntrigueTab ? new TextObject("{=loa_camp_screen_personal_blocked_intrigue}Secrets can't be used now: {REASON}").SetTextVariable("REASON", personal).ToString()
                     : new TextObject("{=loa_camp_screen_personal_blocked_artifacts}Artifacts can't be changed now: {REASON}").SetTextVariable("REASON", personal).ToString();
@@ -169,6 +174,13 @@ namespace LOA.UI.Camp
 
             var blocked = Blocked;
             IsBlocked = blocked != null;
+            if (blocked == CampMenu.NotAdventurer)
+            {
+                // A vassal (landed or not) or a ruler: the camp is kept for show, at a quarter of its bonuses.
+                BlockedText = new TextObject("{=loa_camp_screen_landed}You are sworn to a lord's duties, so the camp stands as it is: its bonuses hold at a quarter and nothing can be built or changed. Give up your holdings from the Decisions tab to take to the road, and the camp works whole again.").ToString();
+                return;
+            }
+
             BlockedText = blocked == null ? string.Empty : new TextObject("{=loa_camp_screen_blocked}The camp can't be worked on now: {REASON}").SetTextVariable("REASON", blocked).ToString();
         }
 

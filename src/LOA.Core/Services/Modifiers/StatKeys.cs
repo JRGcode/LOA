@@ -50,7 +50,7 @@ namespace LOA.Services.Modifiers
         public const string RosterCapacity = "roster_capacity";
 
         /// <summary>Stats that count whole things (bands, men), so their flat bonuses are always whole numbers.</summary>
-        public static bool IsWholeNumber(string stat) => stat == RosterCapacity || stat == BandUnitCap || stat == BandMaxTier
+        public static bool IsWholeNumber(string stat) => stat == RosterCapacity || stat == BandUnitCap || stat == BandMaxTier || stat == SwornBandHitPoints
             || stat == PersonalAmmunition
             || (stat.StartsWith("artifact_", System.StringComparison.Ordinal) && stat.EndsWith("_skill", System.StringComparison.Ordinal));
 
@@ -303,6 +303,9 @@ namespace LOA.Services.Modifiers
 
         // Combat officers: troop hit points in field battles (LoaAgentStatModel). Flat. The plain key is every troop
         // of the player's party; the others add for one kind and, from tier 4, veterans. Heroes get none of it.
+        /// <summary>Extra hit points for the men of a sworn band (BandBond), flat. Read with the troop hit points stats.</summary>
+        public const string SwornBandHitPoints = "sworn_band_hit_points";
+
         public const string TroopHitPoints = "troop_hit_points";
         public const string TroopHitPointsInfantry = "troop_hit_points_infantry";
         public const string TroopHitPointsArchers = "troop_hit_points_archers";
@@ -613,6 +616,7 @@ namespace LOA.Services.Modifiers
             new StatDefinition(StatKeys.PartyHeroSkillThrowing, 0.50f),
             new StatDefinition(StatKeys.PartyHeroSkillRiding, 0.50f),
             new StatDefinition(StatKeys.PartyHeroSkillAthletics, 0.50f),
+            new StatDefinition(StatKeys.SwornBandHitPoints, null),
             new StatDefinition(StatKeys.TroopHitPoints, null),
             new StatDefinition(StatKeys.TroopHitPointsInfantry, null),
             new StatDefinition(StatKeys.TroopHitPointsArchers, null),

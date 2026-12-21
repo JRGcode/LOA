@@ -46,6 +46,7 @@ namespace LOA.UI.Camp
         public const string TierNext = "LOA/LoaArt/ui/tier_next";
         public const string LabelIcon = "LOA/LoaArt/ui/label_icon";
         public const string PrestigeIcon = "LOA/LoaArt/ui/prestige";
+        public const string ProvisionsIcon = "LOA/LoaArt/ui/provisions";
         public const string Plate = "LOA/LoaArt/ui/plate";
         public const string TabCamp = "LOA/LoaArt/ui/tab_camp";
         public const string TabBands = "LOA/LoaArt/ui/tab_bands";
@@ -186,6 +187,7 @@ namespace LOA.UI.Camp
         private string _yourBandsText = string.Empty;
         private HintViewModel _bandsHint = new HintViewModel();
         private bool _showProvisions;
+        private string _headerProvisionsText = string.Empty;
         private string _provisionsText = string.Empty;
         private HintViewModel _provisionsHint = new HintViewModel();
         private bool _hasBands;
@@ -356,6 +358,8 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public HintViewModel PrestigeHint => Hint(new TextObject("{=loa_camp_screen_prestige_tip}Prestige").ToString() + "\n" + LOA.Systems.Prestige.PrestigeTexts.Hint());
         [DataSourceProperty] public HintViewModel GoldHint => Hint(new TextObject("{=loa_camp_screen_gold_tip}Your purse").ToString());
         [DataSourceProperty] public string PrestigeIconArt => CampArt.PrestigeIcon;
+        [DataSourceProperty] public string ProvisionsIconArt => CampArt.ProvisionsIcon;
+        [DataSourceProperty] public string HeaderProvisionsText { get => _headerProvisionsText; set => Set(ref _headerProvisionsText, value, nameof(HeaderProvisionsText)); }
         [DataSourceProperty] public string SlotsText { get => _slotsText; set => Set(ref _slotsText, value, nameof(SlotsText)); }
         [DataSourceProperty] public HintViewModel SlotsHint { get => _slotsHint; set => Set(ref _slotsHint, value, nameof(SlotsHint)); }
         [DataSourceProperty] public string RenameText => new TextObject("{=loa_camp_screen_rename}Rename").ToString();
@@ -667,7 +671,7 @@ namespace LOA.UI.Camp
                 RefreshTraits();
                 RefreshIntrigue();
                 RaiseStoriesTabPlace();
-                HasCamp = CampUpgradeMenu.Applies();
+                HasCamp = CampUpgradeMenu.Applies() || CampUpgradeMenu.Fades();
                 if (HasCamp)
                 {
                     NoCampText = string.Empty;
@@ -731,12 +735,15 @@ namespace LOA.UI.Camp
                 var store = LoaServices.Provisions;
                 ProvisionsText = new TextObject("{=loa_camp_screen_provisions}{ICON} {AMOUNT}")
                     .SetTextVariable("ICON", BandTexts.ProvisionsIcon).SetTextVariable("AMOUNT", LoaServices.ProvisionStore.Whole).ToString();
-                ProvisionsHint = Hint(ProvisionTexts.CampLine(store) + "\n\n" + ProvisionTexts.UseLines(store));
+                ProvisionsHint = Hint(ProvisionTexts.CampLine(store) + "\n\n" + ProvisionTexts.UseLines(store)
+                    + "\n\n" + ProvisionTexts.StewardLine(store));
+                HeaderProvisionsText = ProvisionTexts.HeaderAmount(store);
             }
             else
             {
                 ProvisionsText = string.Empty;
                 ProvisionsHint = new HintViewModel();
+                HeaderProvisionsText = string.Empty;
             }
 
             HasBands = ledger.Count > 0;
@@ -1870,7 +1877,8 @@ namespace LOA.UI.Camp
             var unitCap = service.UnitCap;
             LevelText = new TextObject("{=loa_camp_screen_band_level}{LEVEL}/{CAP}").SetTextVariable("LEVEL", band.SizeLevel).SetTextVariable("CAP", unitCap).ToString();
             TroopTreeHint = Hint(new TextObject("{=loa_camp_band_troop_tree}Open the troop tree").ToString()
-                + "\n" + BandTexts.SizeLine(band, maxSize, unitCap));
+                + "\n" + BandTexts.SizeLine(band, maxSize, unitCap)
+                + "\n" + BandTexts.BondLine(band));
             var canGrowInSize = service.CanGrowInSize(band);
             var growQuote = canGrowInSize ? service.QuoteGrow(band) : null;
             CanGrow = blocked == null && growQuote != null && gold >= growQuote.Total;
@@ -1883,12 +1891,24 @@ namespace LOA.UI.Camp
                 : BandTexts.Failure(BandFailure.AtBaseSize).ToString()));
 
             Bonuses = new MBBindingList<CampBonusVM>();
-            foreach (var bonus in BandBonuses.For(LoaServices.Modifiers, troop))
+            foreach (var bonus in BandBonuses.For(LoaServices.Modifiers, troop, BandBond.NeverWalksOut(band)))
             {
                 Bonuses.Add(new CampBonusVM(bonus));
             }
 
             NoBonusesText = new TextObject("{=loa_camp_screen_no_bonuses}No bonuses yet.").ToString();
+
+            var promotions = LoaServices.Promotion.OptionsFor(band);
+            var firstOption = promotions.OrderBy(o => o.XpNeeded).FirstOrDefault();
+            ShowPromote = promotions.Count > 0;
+            CanPromote = blocked == null && promotions.Any(o => o.CanPromote);
+            PoolText = BandTexts.PoolLine(firstOption);
+            PromoteText = new TextObject("{=loa_camp_screen_promote}Promote").ToString();
+            PromoteHint = Hint(blocked ?? (promotions.Count == 0
+                ? BandTexts.Failure(BandFailure.NoPromotion).ToString()
+                : new TextObject("{=loa_camp_screen_promote_tip}The band's men share one pool of experience. When it holds what every man needs, the whole band can move up a rank for gold and Prestige, once it has also fought enough battles at its rank.").ToString()
+                    + "\n" + BandTexts.BondLine(band)
+                    + "\n" + string.Join("\n", promotions.Select(BandTexts.PromotionLine))));
 
             CanDisband = blocked == null;
             DisbandText = new TextObject("{=loa_camp_disband_pick}Disband").ToString();
@@ -1927,6 +1947,11 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public MBBindingList<CampBonusVM> Bonuses { get; }
         [DataSourceProperty] public bool HasBonuses => Bonuses.Count > 0;
         [DataSourceProperty] public string NoBonusesText { get; }
+        [DataSourceProperty] public bool ShowPromote { get; }
+        [DataSourceProperty] public bool CanPromote { get; }
+        [DataSourceProperty] public string PoolText { get; }
+        [DataSourceProperty] public string PromoteText { get; }
+        [DataSourceProperty] public HintViewModel PromoteHint { get; }
         [DataSourceProperty] public bool CanDisband { get; }
         [DataSourceProperty] public string DisbandText { get; }
         [DataSourceProperty] public HintViewModel DisbandHint { get; }
@@ -1936,6 +1961,14 @@ namespace LOA.UI.Camp
         public void ExecuteRefillGold() => _screen.Act(() => CampMenu.RefillBand(Number, RefillPayment.Gold));
 
         public void ExecuteRefillProvisions() => _screen.Act(() => CampMenu.RefillBand(Number, RefillPayment.Provisions));
+
+        public void ExecutePromote()
+        {
+            if (_screen.Blocked == null)
+            {
+                CampMenu.Guard(() => CampMenu.PromoteBand(Number, _screen.Refresh));
+            }
+        }
 
         public void ExecuteGrow() => _screen.Act(() => CampMenu.GrowBand(Number));
 

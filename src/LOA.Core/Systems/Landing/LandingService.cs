@@ -171,17 +171,39 @@ namespace LOA.Systems.Landing
 
             LoaLog.Info(SystemName, $"Founded {name}; {clan} is landed");
             _notify?.Invoke(new ScriptLine(
-                "{=loa_landing_founded}{REALM} is founded and your company is landed. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses fading over a month.",
+                "{=loa_landing_founded}{REALM} is founded and your company is landed. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses easing to a quarter over a month.",
                 true, ("REALM", name)));
             _realm.AskRealmName();
             return EffectResult.Done($"Founded {name}; the clan is landed");
         }
 
         /// <summary>
+        /// Gives up adventuring without taking a realm: the clan becomes landed at once and plays the vanilla way, recruiting
+        /// through towns and villages and eating real food, with the camp kept at a quarter. Needs no fief or kingdom. Abandon
+        /// your realm is the way back to the road.
+        /// </summary>
+        public EffectResult GiveUpAdventuring()
+        {
+            var block = CanFound();
+            if (block != LandingBlock.None)
+            {
+                return EffectResult.Skipped(Explain(block));
+            }
+
+            var clan = _realm.PlayerClanId!;
+            _adventurers.Set(clan, false);
+            LoaLog.Info(SystemName, $"{clan} gave up adventuring; landed");
+            _notify?.Invoke(new ScriptLine(
+                "{=loa_landing_gave_up}You give up the adventurer's road. Towns and villages raise men for you again and the company eats the vanilla way. The camp is kept, its bonuses easing to a quarter over a month. Abandon your realm, from the Decisions tab, takes you back to the road.",
+                true));
+            return EffectResult.Done($"{clan} gave up adventuring; the clan is landed");
+        }
+
+        /// <summary>
         /// Gives up the realm: the throne, the kingdom and every town and castle. Men not in a band leave, and the clan is
         /// an adventurer company again. The flag is set first, so losing the fiefs on the way doesn't offer realm_lost.
         /// </summary>
-        public EffectResult Abandon()
+        public EffectResult Abandon(string? successorId = null)
         {
             var block = CanAbandon();
             if (block != LandingBlock.None)
@@ -192,7 +214,7 @@ namespace LOA.Systems.Landing
             var clan = _realm.PlayerClanId!;
             var realm = _realm.RealmName;
             _adventurers.Set(clan, true);
-            if (!_realm.LeaveRealm(out var given, out var reason))
+            if (!_realm.LeaveRealm(successorId, out var given, out var reason))
             {
                 _adventurers.Set(clan, false);
                 return EffectResult.Skipped(reason);
@@ -204,6 +226,26 @@ namespace LOA.Systems.Landing
                 "{=loa_landing_abandoned}You give up your lands and titles and take to the road again. {MEN} men without a band leave the company.",
                 false, ("MEN", left.ToString(System.Globalization.CultureInfo.InvariantCulture))));
             return EffectResult.Done($"Abandoned {realm ?? "the clan's lands"}; {left} unbanded men left; the clan is an adventurer");
+        }
+
+        /// <summary>Puts the "Who takes the realm?" dilemma up. Its options abandon the realm to the one chosen, through <see cref="Abandon"/>.</summary>
+        public EffectResult AskToAbandon()
+        {
+            var block = CanAbandon();
+            if (block != LandingBlock.None)
+            {
+                return EffectResult.Skipped(Explain(block));
+            }
+
+            // Nothing to hand over (no crown, no towns): a clan that only gave up adventuring goes back to the road at once.
+            if (_realm.FiefCount == 0 && _realm.Standing != RealmStanding.Ruler)
+            {
+                return Abandon();
+            }
+
+            return _realm.AskSuccessor(_realm.Successors(), out var reason)
+                ? EffectResult.Done("Asked the player who gets the realm")
+                : EffectResult.Skipped(reason);
         }
 
         /// <summary>
@@ -254,14 +296,15 @@ namespace LOA.Systems.Landing
             _adventurers.Set(_realm.PlayerClanId, false);
             LoaLog.Info(SystemName, $"The game founded {realmName} for the player; {_realm.PlayerClanId} is landed");
             _notify?.Invoke(new ScriptLine(
-                "{=loa_landing_founded}{REALM} is founded and your company is landed. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses fading over a month.",
+                "{=loa_landing_founded}{REALM} is founded and your company is landed. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses easing to a quarter over a month.",
                 true, ("REALM", realmName)));
             return LandingReaction.Landed;
         }
 
         /// <summary>
-        /// The player's clan gained a town or castle. A vassal granted one becomes landed. An independent company (or a
-        /// mercenary) that holds one stays an adventurer and is pointed at Found a realm.
+        /// The player's clan gained a town or castle. A vassal who gains one, granted or captured, becomes landed (a
+        /// vassal holding a fief can't be a free company). An independent company (or a mercenary) that holds one stays
+        /// an adventurer and is pointed at Found a realm.
         /// </summary>
         public LandingReaction OnFiefGained(FiefGain how, string settlementName)
         {
@@ -272,12 +315,12 @@ namespace LOA.Systems.Landing
 
             switch (_realm.Standing)
             {
-                case RealmStanding.Vassal when how == FiefGain.Granted:
+                case RealmStanding.Vassal:
                 case RealmStanding.Ruler:
                     _adventurers.Set(_realm.PlayerClanId, false);
                     LoaLog.Info(SystemName, $"{_realm.PlayerClanId} holds {settlementName} as a vassal; landed");
                     _notify?.Invoke(new ScriptLine(
-                        "{=loa_landing_granted}With {SETTLEMENT} in your hands you are a landed lord. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses fading over a month.",
+                        "{=loa_landing_granted}With {SETTLEMENT} in your hands you are a landed lord. Towns and villages will raise men for you again, and the adventurer's camp is kept, its bonuses easing to a quarter over a month.",
                         true, ("SETTLEMENT", settlementName)));
                     return LandingReaction.Landed;
                 case RealmStanding.Independent:
@@ -307,7 +350,7 @@ namespace LOA.Systems.Landing
             _adventurers.Set(_realm.PlayerClanId, false);
             LoaLog.Info(SystemName, $"{_realm.PlayerClanId} swore fealty to {realmName}; landed");
             _notify?.Invoke(new ScriptLine(
-                "{=loa_landing_sworn}You are sworn to {REALM}. Your free company is now a lord's household: towns and villages raise men for you again, and the adventurer's camp is kept, its bonuses fading over a month. To take to the road again, give up your holdings from the camp menu.",
+                "{=loa_landing_sworn}You are sworn to {REALM}. Your free company is now a lord's household: towns and villages raise men for you again, and the adventurer's camp is kept, its bonuses easing to a quarter over a month. To take to the road again, give up your holdings from the camp menu.",
                 true, ("REALM", realmName)));
             return LandingReaction.Landed;
         }
@@ -317,7 +360,14 @@ namespace LOA.Systems.Landing
         /// vassal, is landed. This settles saves from before LOA or from before C24, where the flag was set regardless,
         /// and (batch 4) saves where the player swore fealty while still an adventurer.
         /// </summary>
-        public LandingReaction SettleOnLoad()
+        public LandingReaction SettleOnLoad() => Settle(true);
+
+        /// <summary>
+        /// Lands a clan still flagged as an adventurer that rules a kingdom or is sworn to one as a vassal. Run on load,
+        /// when the player joins or founds a kingdom, and each day, so a route the events above miss (an oath that
+        /// raised no event, a fief taken some other way) can't leave a vassal locked out of recruiting.
+        /// </summary>
+        public LandingReaction Settle(bool onLoad)
         {
             if (!Enabled || _realm.PlayerClanId == null || !IsAdventurer)
             {
@@ -331,7 +381,7 @@ namespace LOA.Systems.Landing
             }
 
             _adventurers.Set(_realm.PlayerClanId, false);
-            LoaLog.Info(SystemName, $"{_realm.PlayerClanId} is a {standing.ToString().ToLowerInvariant()} with {_realm.FiefCount} fief(s); landed on load");
+            LoaLog.Info(SystemName, $"{_realm.PlayerClanId} is a {standing.ToString().ToLowerInvariant()} with {_realm.FiefCount} fief(s); landed{(onLoad ? " on load" : " on a check")}");
             _notify?.Invoke(new ScriptLine(
                 "{=loa_landing_loaded}You hold lands of your own, so your company counts as landed. Towns and villages raise men for you, and the adventurer's camp bonuses don't apply.",
                 true));

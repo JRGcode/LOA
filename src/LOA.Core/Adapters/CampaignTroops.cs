@@ -119,6 +119,51 @@ namespace LOA.Adapters
             return Math.Max(0, model.GetTroopRecruitmentCost(troop, Hero.MainHero, false).RoundedResultNumber);
         }
 
+        public int GetPartyXp(string troopId)
+        {
+            var troop = Find(troopId);
+            var roster = Roster;
+            return troop == null || roster == null ? 0 : Math.Max(0, roster.GetElementXp(troop));
+        }
+
+        public void SetPartyXp(string troopId, int xp)
+        {
+            var troop = Find(troopId);
+            var roster = Roster;
+            var index = troop == null || roster == null ? -1 : roster.FindIndexOfTroop(troop);
+            if (index >= 0)
+            {
+                roster!.SetElementXp(index, Math.Max(0, xp));
+            }
+        }
+
+        public IReadOnlyList<string> UpgradeTargets(string troopId)
+        {
+            var list = new List<string>();
+            var targets = Find(troopId)?.UpgradeTargets;
+            if (targets != null)
+            {
+                foreach (var target in targets)
+                {
+                    if (target != null && !target.IsHero && !string.IsNullOrEmpty(target.StringId))
+                    {
+                        list.Add(target.StringId);
+                    }
+                }
+            }
+
+            return list;
+        }
+
+        public int GetUpgradeXpCost(string troopId, string targetId)
+        {
+            var troop = Find(troopId);
+            var target = Find(targetId);
+            var party = MobileParty.MainParty?.Party;
+            var model = Campaign.Current?.Models?.PartyTroopUpgradeModel;
+            return troop == null || target == null || party == null || model == null ? 0 : Math.Max(0, model.GetXpCostForUpgrade(party, troop, target));
+        }
+
         public int PartyMenCount => Roster?.TotalManCount ?? 0;
 
         public IReadOnlyList<KeyValuePair<string, int>> PartyTroops()

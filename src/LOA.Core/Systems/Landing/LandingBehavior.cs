@@ -165,7 +165,11 @@ namespace LOA.Systems.Landing
             {
                 if (AdventurerAndLandingOn)
                 {
-                    OfferVassalage(false, out _);
+                    // A vassal or ruler still flagged as an adventurer is landed first; only a free company gets an offer.
+                    if (LoaServices.LandingOrNull?.Settle(false) != LandingReaction.Landed)
+                    {
+                        OfferVassalage(false, out _);
+                    }
                 }
             }
             catch (Exception ex)
@@ -199,7 +203,7 @@ namespace LOA.Systems.Landing
         private static bool OathAcceptHint(out TextObject explanation)
         {
             explanation = new TextObject(
-                "{=loa_landing_oath_accept_hint}Swearing fealty ends the adventure company. The contract board's adventurer work and the recruitment rules end, the camp is kept while its bonuses fade over a month, and you play as a vassal lord the vanilla way. You keep your bands, companions, artifacts and gold. To take to the road again, give up your holdings from the camp menu (the camp key).");
+                "{=loa_landing_oath_accept_hint}Swearing fealty ends the adventure company. The contract board's adventurer work and the recruitment rules end, the camp is kept while its bonuses ease to a quarter over a month, and you play as a vassal lord the vanilla way. You keep your bands, companions, artifacts and gold. To take to the road again, give up your holdings from the camp menu (the camp key).");
             return true;
         }
 
@@ -241,6 +245,10 @@ namespace LOA.Systems.Landing
                 if (detail == ChangeKingdomAction.ChangeKingdomActionDetail.JoinKingdom || detail == ChangeKingdomAction.ChangeKingdomActionDetail.JoinKingdomByDefection)
                 {
                     LoaServices.LandingOrNull?.OnSworeFealty(newKingdom.Name?.ToString() ?? newKingdom.StringId);
+                }
+                else if (detail == ChangeKingdomAction.ChangeKingdomActionDetail.CreateKingdom)
+                {
+                    LoaServices.LandingOrNull?.Settle(false);
                 }
             }
             catch (Exception ex)

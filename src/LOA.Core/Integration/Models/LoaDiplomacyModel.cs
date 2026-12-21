@@ -86,7 +86,11 @@ namespace LOA.Integration.Models
         public override int GiftingCastleRelationshipBonus => BaseModel.GiftingCastleRelationshipBonus;
         public override float WarDeclarationScorePenaltyAgainstTradePartners => BaseModel.WarDeclarationScorePenaltyAgainstTradePartners;
         public override float GetStrengthThresholdForNonMutualWarsToBeIgnoredToJoinKingdom(Kingdom kingdomToJoin) => BaseModel.GetStrengthThresholdForNonMutualWarsToBeIgnoredToJoinKingdom(kingdomToJoin);
+#if GAME_1_4
+        public override float GetRelationIncreaseFactor(Hero hero1, Hero hero2, float relationValue) => BaseModel.GetRelationIncreaseFactor(hero1, hero2, relationValue);
+#else
         public override int GetEffectiveRelationChange(Hero originalHero, Hero originalGainedRelationWith, int relationChange) => BaseModel.GetEffectiveRelationChange(originalHero, originalGainedRelationWith, relationChange);
+#endif
         public override int GetInfluenceAwardForSettlementCapturer(Settlement settlement) => BaseModel.GetInfluenceAwardForSettlementCapturer(settlement);
         public override float GetHourlyInfluenceAwardForRaidingEnemyVillage(MobileParty mobileParty) => BaseModel.GetHourlyInfluenceAwardForRaidingEnemyVillage(mobileParty);
         public override float GetHourlyInfluenceAwardForBesiegingEnemyFortification(MobileParty mobileParty) => BaseModel.GetHourlyInfluenceAwardForBesiegingEnemyFortification(mobileParty);

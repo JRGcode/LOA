@@ -31,9 +31,8 @@ namespace LOA.Systems.Provisions
         private const string TownSoldKey = "loa_provisions_town_sold";
         private const string TownMenuId = "town";
         private const int LowWarningDays = 3;
-        private const int BuyFill = -1;
-
-        private static readonly int[] BuyAmounts = { 10, 25, 50 };
+        private const string MarketEventId = "loa:market_provisions";
+        private const string MarketVisitFlag = "loa:market_visited_today";
 
         private float _savedAmount;
         private bool _savedConverted;
@@ -173,6 +172,13 @@ namespace LOA.Systems.Provisions
                     return;
                 }
 
+                // Keeping the stores teaches the captain Steward, in proportion to the days of supplies left.
+                var steward = ProvisionRules.StewardXpFor(service.DaysOfSupply);
+                if (steward > 0 && LoaServices.World.MainHeroId is string captain)
+                {
+                    LoaServices.World.TryAddSkillXp(captain, "Steward", steward);
+                }
+
                 var days = service.DaysLeft;
                 if (days >= 0 && days <= LowWarningDays && party.CurrentSettlement == null)
                 {
@@ -257,13 +263,13 @@ namespace LOA.Systems.Provisions
             var service = LoaServices.Provisions;
             var price = CampaignProvisions.PricePerProvision(town);
             var stock = StockLeft(town);
-            MBTextManager.SetTextVariable("LOA_BUY_PROVISIONS", new TextObject("{=loa_provisions_buy_stock}Buy provisions ({AMOUNT} of {CAPACITY}, {PRICE}{GOLD_ICON} each, {STOCK} for sale)")
-                .SetTextVariable("AMOUNT", service.Store.Whole)
-                .SetTextVariable("CAPACITY", service.Capacity)
-                .SetTextVariable("PRICE", price)
-                .SetTextVariable("STOCK", stock)
-                .SetTextVariable("GOLD_ICON", BandTexts.GoldIcon));
-            if (service.Room <= 0)
+            MBTextManager.SetTextVariable("LOA_BUY_PROVISIONS", new TextObject("{=loa_provisions_buy_option_plain}Buy provisions"));
+            if (LoaServices.Flags.Has(MarketVisitFlag, LoaServices.Clock.Now))
+            {
+                args.IsEnabled = false;
+                args.Tooltip = new TextObject("{=loa_provisions_buy_visited}You have already haggled in the markets today. Come back tomorrow.");
+            }
+            else if (service.Room <= 0)
             {
                 args.IsEnabled = false;
                 args.Tooltip = new TextObject("{=loa_provisions_buy_full}Your company can carry no more provisions.");
@@ -293,6 +299,10 @@ namespace LOA.Systems.Provisions
             return true;
         }
 
+        /// <summary>
+        /// "Buy provisions" opens the market dilemma (loa:market_provisions): pay the slate price, charm the stallholders
+        /// or lean on them. The event takes what it sells out of the town's stock.
+        /// </summary>
         private static void ShowBuyList()
         {
             if (CurrentTown() is not Town town)
@@ -300,59 +310,18 @@ namespace LOA.Systems.Provisions
                 return;
             }
 
-            var service = LoaServices.Provisions;
-            var price = CampaignProvisions.PricePerProvision(town);
-            var affordable = Hero.MainHero.Gold / price;
-            var stock = StockLeft(town);
-            var elements = new List<InquiryElement>();
-            foreach (var amount in BuyAmounts.Concat(new[] { BuyFill }))
+            var behavior = LOA.Systems.Events.EventsBehavior.Current;
+            if (behavior == null)
             {
-                var count = amount == BuyFill ? Math.Min(stock, Math.Min(service.Room, affordable)) : amount;
-                var title = amount == BuyFill
-                    ? new TextObject("{=loa_provisions_buy_fill}As many as you can: {COUNT} for {COST} denars")
-                    : new TextObject("{=loa_provisions_buy_amount}{COUNT} provisions for {COST} denars");
-                title.SetTextVariable("COUNT", count).SetTextVariable("COST", count * price);
-                var enabled = count > 0 && count <= service.Room && count <= affordable && count <= stock;
-                elements.Add(new InquiryElement(amount, title.ToString(), null, enabled, string.Empty));
-            }
-
-            MBInformationManager.ShowMultiSelectionInquiry(new MultiSelectionInquiryData(
-                new TextObject("{=loa_provisions_buy_title}Buy provisions").ToString(),
-                new TextObject("{=loa_provisions_buy_text_stock}Grain, salt meat and hard bread for the march, packed and salted at half again the town's grain price. {MARKET}\n\n{LINE}")
-                    .SetTextVariable("MARKET", ProvisionTexts.MarketLine(stock))
-                    .SetTextVariable("LINE", ProvisionTexts.CampLine(service)).ToString(),
-                elements,
-                isExitShown: true,
-                minSelectableOptionCount: 1,
-                maxSelectableOptionCount: 1,
-                affirmativeText: new TextObject("{=loa_provisions_buy_confirm}Buy").ToString(),
-                negativeText: new TextObject("{=loa_camp_cancel}Cancel").ToString(),
-                affirmativeAction: selected => Guard(() => Buy(selected)),
-                negativeAction: _ => { }));
-        }
-
-        private static void Buy(List<InquiryElement> selected)
-        {
-            if (selected.FirstOrDefault()?.Identifier is not int amount || CurrentTown() is not Town town)
-            {
+                Message(new TextObject("{=loa_provisions_market_unavailable}The market has nothing to say to you today."), Colors.Yellow);
                 return;
             }
 
-            var service = LoaServices.Provisions;
-            var price = CampaignProvisions.PricePerProvision(town);
-            var count = Math.Min(Math.Min(amount == BuyFill ? service.Room : amount, Hero.MainHero.Gold / price), StockLeft(town));
-            var added = service.Add(count);
-            if (added <= 0)
+            var pending = LoaServices.Events.PrepareById(MarketEventId, town.Settlement.StringId, owner: null, heroes: null, settlements: null, force: false, out var reason);
+            if (pending == null || !behavior.Offer(pending, out reason))
             {
-                return;
-            }
-
-            service.SellFromTown(town.Settlement.StringId, added);
-            CampaignProvisions.PayTown(town.Settlement, added * price);
-            LoaLog.Info(SystemName, $"Bought {added} provisions in {town.Settlement.StringId} for {added * price} gold");
-            if (Campaign.Current?.CurrentMenuContext?.GameMenu?.StringId == TownMenuId)
-            {
-                GameMenu.SwitchToMenu(TownMenuId);
+                LoaLog.Warn(SystemName, $"The market dilemma did not open: {reason}");
+                Message(new TextObject("{=loa_provisions_market_unavailable}The market has nothing to say to you today."), Colors.Yellow);
             }
         }
 

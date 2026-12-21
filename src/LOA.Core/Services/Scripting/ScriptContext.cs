@@ -100,6 +100,15 @@ namespace LOA.Services.Scripting
         /// <summary>The player's provisions (C15), for add_provisions and provisions_at_least, or null.</summary>
         public LOA.Systems.Provisions.ProvisionService? Provisions { get; set; }
 
+        /// <summary>A town's prosperity by settlement id, or null for none. Sets what its market can spare in provisions.</summary>
+        public Func<string, float?>? TownProsperity { get; set; }
+
+        /// <summary>True while the Provisions switch is on in Mod Options. Tests leave it on.</summary>
+        public bool ProvisionsEnabled { get; set; } = true;
+
+        /// <summary>The player's bands, or null when Bands are off or not set up. For effects that lose a band.</summary>
+        public LOA.Systems.Bands.BandService? Bands { get; set; }
+
         /// <summary>Founding and abandoning a realm (C24), or null where landing isn't set up.</summary>
         public LOA.Systems.Landing.LandingService? Landing { get; set; }
 

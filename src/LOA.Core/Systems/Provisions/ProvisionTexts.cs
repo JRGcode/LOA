@@ -26,6 +26,23 @@ namespace LOA.Systems.Provisions
             return line;
         }
 
+        /// <summary>"120 (15 days)" beside the apple in the camp header.</summary>
+        public static string HeaderAmount(ProvisionService service)
+        {
+            var days = service.DaysLeft;
+            return days < 0
+                ? service.Store.Whole.ToString(CultureInfo.CurrentCulture)
+                : new TextObject("{=loa_provisions_header}{AMOUNT} ({DAYS} days)")
+                    .SetTextVariable("AMOUNT", service.Store.Whole).SetTextVariable("DAYS", days).ToString();
+        }
+
+        /// <summary>What the stores teach the captain, for the header tooltip.</summary>
+        public static string StewardLine(ProvisionService service) =>
+            new TextObject("{=loa_provisions_steward}Keeping the stores teaches Steward: {XP} experience a day now, up to {MAX} with {FULL} days of supplies or more.")
+                .SetTextVariable("XP", ProvisionRules.StewardXpFor(service.DaysOfSupply))
+                .SetTextVariable("MAX", ProvisionRules.StewardXpPerDay)
+                .SetTextVariable("FULL", (int)ProvisionRules.StewardFullDays).ToString();
+
         /// <summary>The daily use and the sources that change it, one per line, for a tooltip.</summary>
         public static string UseLines(ProvisionService service)
         {

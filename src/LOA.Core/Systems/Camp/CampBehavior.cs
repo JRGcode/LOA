@@ -249,7 +249,8 @@ namespace LOA.Systems.Camp
         /// <summary>
         /// Puts the camp's bonuses in, or takes them out, when whether the camp applies has changed. Batch 7 note 4: a
         /// company that is landed keeps its camp, whose bonuses fade to nothing over <see cref="CampService.FadeDays"/>
-        /// days from the day it landed, and come back whole if it takes to the road again.
+        /// days from the day it landed, down to a permanent quarter, and come back
+        /// whole if it takes to the road again.
         /// </summary>
         private void Sync(bool force)
         {
@@ -263,7 +264,7 @@ namespace LOA.Systems.Camp
             else if (fades && state.LandedDay == null && _applied == true)
             {
                 // Seen to land this session: the fade starts now. A clan already landed when the save loaded has no day,
-                // so its camp gives nothing.
+                // so its camp gives only the permanent share.
                 state.LandedDay = LoaServices.Clock.Now;
                 LoaLog.Info(SystemName, $"The company is landed; the camp's bonuses fade over {CampService.FadeDays} days");
             }
@@ -279,9 +280,11 @@ namespace LOA.Systems.Camp
             {
                 camp.ApplyModifiers();
             }
-            else if (fades && state.LandedDay is double landed)
+            else if (fades)
             {
-                camp.ApplyModifiers(CampService.FadeShare(landed, LoaServices.Clock.Now), FadingName);
+                var floor = CampService.PermanentShare;
+                var share = state.LandedDay is double landed ? CampService.FadeShare(landed, LoaServices.Clock.Now, floor) : floor;
+                camp.ApplyModifiers(share, FadingName);
             }
             else
             {

@@ -26,9 +26,15 @@ namespace LOA.Integration.Models
 
         public override int MinimumNumberOfVillagersAtVillagerParty => BaseModel.MinimumNumberOfVillagersAtVillagerParty;
 
+#if GAME_1_4
+        public override ExplainedNumber GetPartyMemberSizeLimit(PartyBase party, bool includeDescriptions = false)
+        {
+            var result = BaseModel.GetPartyMemberSizeLimit(party, includeDescriptions);
+#else
         public override ExplainedNumber GetPartyMemberSizeLimit(PartyBase party, bool isCurrentlyAtSea, bool includeDescriptions = false)
         {
             var result = BaseModel.GetPartyMemberSizeLimit(party, isCurrentlyAtSea, includeDescriptions);
+#endif
             try
             {
                 if (party != null && Upkeep.BandsShape(party.MobileParty))

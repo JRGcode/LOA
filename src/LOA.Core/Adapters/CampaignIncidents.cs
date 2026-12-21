@@ -11,6 +11,7 @@ using LOA.UI.Events;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Incidents;
 using TaleWorlds.CampaignSystem.Party;
+using TaleWorlds.Localization;
 
 namespace LOA.Adapters
 {
@@ -71,12 +72,18 @@ namespace LOA.Adapters
                     var option = new EventOptionTemplate(i.ToString(), incident.GetOptionText(i).ToString(), null, null, null,
                         null, null, null, Array.Empty<TraitTag>(), 0, Array.Empty<IEffect>(), Array.Empty<IEffect>());
                     options.Add(option);
+#if GAME_1_4
+                    // 1.4.x gives an option's hint as a flat list of lines, not the 1.5 tree.
+                    var effects = (incident.GetOptionHint(i) ?? new List<TextObject>()).Where(t => t != null)
+                        .Select(t => new ScriptLine(Escape(t.ToString()), true)).ToList();
+#else
                     var effects = IncidentHintLines.Flatten(ToNode(incident.GetOptionHint(i)))
                         .Select(line => new ScriptLine(Escape(line), true)).ToList();
+#endif
                     views.Add(new EventOptionView(option, true, Array.Empty<ScriptLine>(), effects, null));
                 }
 
-                var art = SceneArt + (ArtByType.TryGetValue(incident.TypeId ?? string.Empty, out var scene) ? scene
+                var art = SceneArt + (ArtByType.TryGetValue(IncidentTypeName(incident), out var scene) ? scene
                     : MobileParty.MainParty?.IsCurrentlyAtSea == true ? "at_sea" : "road");
                 var context = LoaServices.NewScriptContext("loa:incident_" + incident.StringId);
                 var template = new EventTemplate(context.SourceId, null, EventTriggers.Followup, 0, 0, Escape(incident.Title.ToString()),
@@ -117,8 +124,17 @@ namespace LOA.Adapters
                 new Dictionary<string, string>(), new Dictionary<string, string>());
         }
 
+#if !GAME_1_4
         private static HintNode? ToNode(IncidentHint? hint) => hint == null ? null
             : new HintNode(hint.Text?.ToString(), (HintKind)(int)hint.Type, hint.Chance, hint.Children?.Select(ToNode).Where(n => n != null).Select(n => n!).ToList());
+#endif
+
+        private static string IncidentTypeName(Incident incident) =>
+#if GAME_1_4
+            incident.Type.ToString();
+#else
+            incident.TypeId ?? string.Empty;
+#endif
 
         // The game's text is already filled in. Braces left in it must not be read as a LOA variable or text id.
         private static string Escape(string text) => text.Replace("{", "(").Replace("}", ")");

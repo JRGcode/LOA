@@ -104,6 +104,7 @@ namespace LOA.Tests
             ["ExposeHint"] = "HintViewModel",
             ["HoldHint"] = "HintViewModel",
             ["RowHint"] = "HintViewModel",
+            ["PromoteHint"] = "HintViewModel",
         };
 
         /// <summary>The members of the game's own view models that the prefab uses (refs/1.5.7 TaleWorlds.Core.ViewModelCollection).</summary>

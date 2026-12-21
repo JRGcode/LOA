@@ -27,6 +27,10 @@ namespace LOA.Integration.Models
 
         public override int GetSkillXpFromHealingTroop(PartyBase party) => BaseModel.GetSkillXpFromHealingTroop(party);
 
+#if GAME_1_4
+        public override int GetHeroesEffectedHealingAmount(Hero hero, float healingRate) => BaseModel.GetHeroesEffectedHealingAmount(hero, healingRate);
+#endif
+
         public override float GetSiegeBombardmentHitSurgeryChance(PartyBase party) => BaseModel.GetSiegeBombardmentHitSurgeryChance(party);
 
         public override ExplainedNumber GetBattleEndHealingAmount(PartyBase partyBase, Hero hero) => BaseModel.GetBattleEndHealingAmount(partyBase, hero);

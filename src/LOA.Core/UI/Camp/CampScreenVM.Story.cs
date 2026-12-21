@@ -117,7 +117,7 @@ namespace LOA.UI.Camp
                 var section = new CampDecisionSectionVM(title, group.Key, !_closedDecisionSections.Contains(group.Key), ToggleDecisionSection);
                 foreach (var view in group.Items)
                 {
-                    var row = new CampDecisionVM(this, view, blocked);
+                    var row = new CampDecisionVM(this, view, view.Template.Id == CampScreenView.AbandonRealmDecisionId ? PersonalBlockedForAbandon : blocked);
                     section.Rows.Add(row);
                     if (row.Id == DecisionDetail?.Id)
                     {
@@ -177,7 +177,7 @@ namespace LOA.UI.Camp
         internal void TakeDecision(string id, string title)
         {
             var pendingBefore = EventsBehavior.Current?.Pending;
-            ActPersonal(() =>
+            ActPersonal(allowLanded: id == CampScreenView.AbandonRealmDecisionId, action: () =>
             {
                 if (LoaServices.Decisions.Take(id, false, out var message, out _))
                 {

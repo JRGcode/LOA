@@ -75,7 +75,7 @@ namespace LOA.Systems.Bands
         internal const string OtherMenuOpen = "Another menu is open. Leave it first.";
 
         /// <summary>WhyClosed's reason for a landed clan, which opens the lord's camp instead when Landing is on (batch 4).</summary>
-        internal const string NotAdventurer = "Only adventurers make camp.";
+        internal const string NotAdventurer = "Your company is landed. The camp is kept as it stands and can't be changed.";
 
         /// <summary>Why the camp can't open now, or null if it can: on the map, free, with Bands on.</summary>
 
@@ -387,6 +387,75 @@ namespace LOA.Systems.Bands
                     .SetTextVariable("BAND", name)
                     .SetTextVariable("FULL", result.Band.FullSize)
                     .SetTextVariable("MEN", result.Men)
+                    .SetTextVariable("GOLD", result.Gold)
+                    .SetTextVariable("GOLD_ICON", BandTexts.GoldIcon));
+            }
+            else
+            {
+                Message(BandTexts.Failure(result.Failure));
+            }
+
+            Refresh();
+        }
+
+        /// <summary>
+        /// Asks which rank to promote a band to (a list, as the upgrade list is), then promotes the whole band. The
+        /// shared experience pool, gold and Prestige are in each line; ranks that can't be afforded are greyed out.
+        /// </summary>
+        internal static void PromoteBand(int number, Action? after = null)
+        {
+            var band = LoaServices.BandLedger.Find(number);
+            if (band == null)
+            {
+                Message(BandTexts.Failure(BandFailure.NotFound));
+                after?.Invoke();
+                return;
+            }
+
+            var options = LoaServices.Promotion.OptionsFor(band);
+            if (options.Count == 0)
+            {
+                Message(BandTexts.Failure(BandFailure.NoPromotion));
+                after?.Invoke();
+                return;
+            }
+
+            var elements = options.Select(o => new InquiryElement(o.TargetId, BandTexts.PromotionLine(o), CampaignTroops.ImageOf(o.TargetId), o.CanPromote,
+                o.CanPromote ? new TextObject("{=loa_band_promote_ready}Promote the whole band. Experience beyond what it needs goes with the men.").ToString() : BandTexts.Failure(o.Failure).ToString())).ToList();
+            MBInformationManager.ShowMultiSelectionInquiry(new MultiSelectionInquiryData(
+                new TextObject("{=loa_band_promote_title}Promote a band").ToString(),
+                new TextObject("{=loa_band_promote_text}The whole band moves up at once. It costs the gold of the new rank for each man, and Prestige of 25 for each tier of it. Their shared experience pays for the training.").ToString(),
+                elements,
+                isExitShown: true,
+                minSelectableOptionCount: 1,
+                maxSelectableOptionCount: 1,
+                affirmativeText: new TextObject("{=loa_band_promote_confirm}Promote").ToString(),
+                negativeText: new TextObject("{=loa_camp_cancel}Cancel").ToString(),
+                affirmativeAction: selected => Guard(() =>
+                {
+                    if (selected != null && selected.Count > 0 && selected[0].Identifier is string target)
+                    {
+                        Promote(number, target);
+                    }
+
+                    after?.Invoke();
+                }),
+                negativeAction: _ => { }));
+        }
+
+        /// <summary>Promotes a band to a troop type, with the message and log line. The console calls it too.</summary>
+        internal static void Promote(int number, string targetId)
+        {
+            var band = LoaServices.BandLedger.Find(number);
+            var name = band == null ? string.Empty : BandTexts.NameOf(band);
+            var result = LoaServices.Promotion.Promote(number, targetId);
+            if (result.Ok)
+            {
+                LoaLog.Info(SystemName, $"Promoted band #{number} to {targetId}: {result.Men} men, {result.Gold} gold");
+                Message(new TextObject("{=loa_band_promoted}{BAND} is promoted: {MEN} men are now {TARGET}, for {GOLD}{GOLD_ICON}.")
+                    .SetTextVariable("BAND", name)
+                    .SetTextVariable("MEN", result.Men)
+                    .SetTextVariable("TARGET", LoaServices.Troops.GetTroop(targetId)?.Name ?? targetId)
                     .SetTextVariable("GOLD", result.Gold)
                     .SetTextVariable("GOLD_ICON", BandTexts.GoldIcon));
             }

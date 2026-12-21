@@ -95,6 +95,19 @@ namespace LOA.UI.Camp
             return null;
         }
 
+        /// <summary>The one decision a landed lord can still take: giving up their holdings.</summary>
+        internal const string AbandonRealmDecisionId = "loa:abandon_realm";
+
+        /// <summary>
+        /// Why a landed lord (a vassal, with fiefs or without, or a ruler) can't use the personal tabs, or null for an
+        /// adventurer company. Decisions, secrets and artifacts are the road's own, so they lock with the camp; only
+        /// <see cref="AbandonRealmDecisionId"/> stays open, as the way back to the road.
+        /// </summary>
+        public static string? WhyLandedLocked() =>
+            LoaServices.IsReady && LoaServices.LandingOrNull is { Enabled: true, IsAdventurer: false }
+                ? new TextObject("{=loa_camp_screen_personal_landed}You are sworn to a lord's duties.").ToString()
+                : null;
+
         /// <summary>True while the screen is open.</summary>
         public static bool IsOpen => (ScreenManager.TopScreen as MapScreen)?.GetMapView<CampScreenView>() != null;
 

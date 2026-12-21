@@ -23,6 +23,11 @@ namespace LOA.Adapters
     internal sealed partial class CampaignContracts : IContractFieldTargets
     {
         private const float PirateRange = 80f;
+#if GAME_1_4
+        // 1.4.x has no IsTalkedWithPrisoner; it is the opposite of the private first-phase flag.
+        private static readonly System.Reflection.FieldInfo FirstPhase =
+            AccessTools.Field(typeof(PrisonBreakMissionController), "_isFirstPhase");
+#endif
         private static readonly System.Reflection.FieldInfo PrisonerCharacter =
             AccessTools.Field(typeof(PrisonBreakMissionController), "_prisonerCharacter");
 
@@ -115,7 +120,11 @@ namespace LOA.Adapters
         {
             var controller = (mission as Mission)?.GetMissionBehavior<PrisonBreakMissionController>();
             return controller == null ? (null, false) : ((PrisonerCharacter?.GetValue(controller) as CharacterObject)?.HeroObject?.StringId,
+#if GAME_1_4
+                !((FirstPhase?.GetValue(controller) as bool?) ?? true));
+#else
                 controller.IsTalkedWithPrisoner);
+#endif
         }
     }
 }

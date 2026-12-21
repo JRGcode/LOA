@@ -29,6 +29,20 @@ namespace LOA.Systems.Bands
 
         /// <summary>The band's troops are above the tier the camp can recruit (CampRecruitment.MaxTierNow).</summary>
         TierLocked,
+
+        /// <summary>The band's troop type has nothing to upgrade to.</summary>
+        NoPromotion,
+
+        /// <summary>The band's pooled experience is short of what its men need to upgrade.</summary>
+        NotEnoughXp,
+
+        /// <summary>The band hasn't fought enough battles at its rank to be promoted (BandBond.BattlesForTier).</summary>
+        NotBattleTested,
+
+        NotEnoughPrestige,
+
+        /// <summary>No band of the troop it would upgrade to is open to the player: unlock it first.</summary>
+        TargetLocked,
     }
 
     /// <summary>What a refill is paid with. Design: lost men are refilled "for gold or provisions; the player picks".</summary>
@@ -90,6 +104,9 @@ namespace LOA.Systems.Bands
 
         /// <summary>The modifier source for the band unit cap the clan's tier gives.</summary>
         public const string ClanTierSourceId = "loa_clan_tier";
+
+        /// <summary>The modifier source of the sworn bands' hit points.</summary>
+        public const string SwornSourceId = "loa_sworn_bands";
 
         /// <summary>The first clan tier that raises the band unit cap; each tier from it adds one more.</summary>
         public const int ClanTierCapFrom = 3;
@@ -160,6 +177,22 @@ namespace LOA.Systems.Bands
         /// Puts in the band unit cap the clan's tier gives (<see cref="ClanTierUnitCap"/>), under one source named
         /// sourceName, replacing what was there. Returns the bonus, 0 when the tier gives none.
         /// </summary>
+        /// <summary>
+        /// Keeps the sworn bands' hit points in the modifier stack: <see cref="BandBond.SwornHitPoints"/> while any band is
+        /// sworn, named for the tooltip, and gone when none is. The battle models give them to the men of the sworn bands only.
+        /// </summary>
+        public bool ApplySworn(string sourceName)
+        {
+            _modifiers.RemoveSource(SwornSourceId);
+            var any = _ledger.Bands.Any(BandBond.NeverWalksOut);
+            if (any)
+            {
+                _modifiers.Add(new Modifier(StatKeys.SwornBandHitPoints, BandBond.SwornHitPoints, ModifierKind.Flat, SwornSourceId, sourceName));
+            }
+
+            return any;
+        }
+
         public int ApplyClanTier(int tier, string sourceName)
         {
             _modifiers.RemoveSource(ClanTierSourceId);
@@ -304,6 +337,55 @@ namespace LOA.Systems.Bands
             var band = _ledger.Add(template.Id, template.TroopId, template.Size, _clock.Now, source, added);
             Reconcile();
             return BandResult.Done(band, added, 0, _ledger.Count > Capacity);
+        }
+
+        /// <summary>
+        /// The weakest band that could walk out: the smallest share of its full size in the roster, the newest of equals.
+        /// Sworn bands (BandBond) never walk out, so they are never picked. Null with no such band.
+        /// </summary>
+        public static Band? WeakestBand(BandLedger ledger) =>
+            (ledger ?? throw new ArgumentNullException(nameof(ledger))).Bands
+                .Where(b => !BandBond.NeverWalksOut(b))
+                .OrderBy(b => (float)b.Current / Math.Max(1, b.FullSize)).ThenByDescending(b => b.Number).FirstOrDefault();
+
+        /// <summary>How full the weakest band is, 0 to 1, or null with no bands.</summary>
+        public static float? WeakestShare(BandLedger ledger)
+        {
+            var band = WeakestBand(ledger);
+            return band == null ? (float?)null : (float)band.Current / Math.Max(1, band.FullSize);
+        }
+
+        /// <summary>
+        /// A battle is over: every band with men in the line fights it, if it counts (BandBond.Counts). Returns how many
+        /// bands gained a battle, and the bands that crossed into a new bond level.
+        /// </summary>
+        public int RecordBattle(int enemyMen, int ownMen, List<Band>? bonded = null)
+        {
+            if (!BandBond.Counts(enemyMen, ownMen))
+            {
+                return 0;
+            }
+
+            Reconcile();
+            var gained = 0;
+            foreach (var band in _ledger.Bands)
+            {
+                if (band.Current <= 0)
+                {
+                    continue;
+                }
+
+                var before = BandBond.LevelOf(band);
+                band.Battles++;
+                band.RankBattles++;
+                gained++;
+                if (BandBond.LevelOf(band) != before)
+                {
+                    bonded?.Add(band);
+                }
+            }
+
+            return gained;
         }
 
         /// <summary>Sends a band's men away and drops it from the ledger.</summary>

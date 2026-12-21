@@ -124,7 +124,7 @@ namespace LOA.Adapters
             if (kind == "companion")
             {
                 // A companion becomes family: they stay in the party but stop counting as a hired hand.
-                RemoveCompanionAction.ApplyByByTurningToLord(Clan.PlayerClan, hero);
+                CampaignHeirs.TurnToLord(Clan.PlayerClan, hero);
                 hero.SetNewOccupation(Occupation.Lord);
                 hero.Clan = Clan.PlayerClan;
             }
@@ -171,7 +171,11 @@ namespace LOA.Adapters
             ChangeShipOwnerAction.ApplyByLooting(PartyBase.MainParty, new Ship(hull));
             if (!MobileParty.MainParty.IsCurrentlyAtSea && !MobileParty.MainParty.Anchor.IsValid)
             {
+#if GAME_1_4
+                MobileParty.MainParty.Anchor.SetSettlement(town);
+#else
                 MobileParty.MainParty.Anchor.Settlement = town;
+#endif
             }
 
             return true;

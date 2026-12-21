@@ -445,6 +445,38 @@ namespace LOA.Systems.Bands
             return offered ? BandOpening.Offer : (BandOpening?)null;
         }
 
+        /// <summary>
+        /// True when a band of this troop type is open to the player now: a template with this troop that the
+        /// player's culture, unlocks, purpose or marriage open, and whose tier is within the ladder. Capacity and gold
+        /// are not asked. A promotion's target must pass this ("a band must be unlocked for it to be upgraded").
+        /// </summary>
+        public bool IsTroopOpen(string troopId)
+        {
+            if (_templates == null || string.IsNullOrEmpty(troopId))
+            {
+                return false;
+            }
+
+            var culture = HeroCultureId;
+            var alliedCulture = _alliedCulture?.Invoke();
+            var maxTier = MaxTierNow;
+            foreach (var entry in _templates.Entries)
+            {
+                var template = entry.Value;
+                if (!string.Equals(template.TroopId, troopId, StringComparison.Ordinal) || _troops.GetTroop(troopId) is not TroopInfo troop)
+                {
+                    continue;
+                }
+
+                if (troop.Tier <= maxTier && OpeningFor(template, troop, culture, alliedCulture, false) != null)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private int Gold() => _world.MainHeroId is string hero ? _world.GetGold(hero) : 0;
     }
 }

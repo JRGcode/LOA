@@ -27,12 +27,25 @@ namespace LOA.Integration.Models
             return result;
         }
 
+#if GAME_1_4
+        public override ExplainedNumber GetRaidLootMultiplier(PartyBase receivingParty)
+        {
+            var result = BaseModel.GetRaidLootMultiplier(receivingParty);
+            if (receivingParty?.MobileParty?.IsMainParty == true && IsPlayerRaid(receivingParty.MobileParty.MapEvent?.AttackerSide))
+            {
+                LoaExplained.AddTo(ref result, LoaServices.Modifiers.Calculate(StatKeys.RaidLoot));
+            }
+
+            return result;
+        }
+#else
         public override float GetRaidLootMultiplier(PartyBase receivingParty)
         {
             var value = BaseModel.GetRaidLootMultiplier(receivingParty);
             return receivingParty?.MobileParty?.IsMainParty == true && IsPlayerRaid(receivingParty.MobileParty.MapEvent?.AttackerSide)
                 ? LoaServices.Modifiers.Calculate(StatKeys.RaidLoot).ApplyTo(value) : value;
         }
+#endif
 
         private static bool IsPlayerRaid(MapEventSide? attacker) => LoaServices.IsReady
             && attacker?.LeaderParty?.MobileParty?.IsMainParty == true && attacker.MapFaction != null

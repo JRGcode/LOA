@@ -31,6 +31,9 @@ namespace LOA.Services.Scripting
         /// <summary>Healthy men in the party, heroes included.</summary>
         int HealthyMen { get; }
 
+        /// <summary>The party's morale, 0 to 100.</summary>
+        float Morale { get; }
+
         /// <summary>Wounds about this share of the healthy regular troops. Returns how many were wounded.</summary>
         int WoundTroops(float share);
     }

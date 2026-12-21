@@ -31,7 +31,9 @@ namespace LOA.Integration.Models
         public override ExplainedNumber CalculateBaseSpeed(MobileParty party, bool includeDescriptions = false, int additionalTroopOnFootCount = 0, int additionalTroopOnHorseCount = 0)
             => BaseModel.CalculateBaseSpeed(party, includeDescriptions, additionalTroopOnFootCount, additionalTroopOnHorseCount);
 
+#if !GAME_1_4
         public override int GetSkeletalCrewCount(MobileParty party) => BaseModel.GetSkeletalCrewCount(party);
+#endif
 
         public override ExplainedNumber CalculateFinalSpeed(MobileParty mobileParty, ExplainedNumber finalSpeed)
         {

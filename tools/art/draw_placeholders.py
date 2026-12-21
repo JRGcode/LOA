@@ -344,6 +344,18 @@ def icon_intrigue(d):
     d.ellipse(p(25, 29, 39, 43), fill=RED, outline=INK, width=2 * S)
 
 
+def apple_icon():
+    # The provisions icon beside Prestige and gold in the camp header: a red apple with a stem and a leaf, as in CK3.
+    img, d = new(64, 64)
+    d.ellipse(p(10, 16, 34, 56), fill=(186, 58, 44, 255), outline=INK, width=2 * S)
+    d.ellipse(p(30, 16, 54, 56), fill=(186, 58, 44, 255), outline=INK, width=2 * S)
+    d.ellipse(p(11, 18, 53, 56), fill=(186, 58, 44, 255))
+    d.arc(p(16, 22, 30, 40), 200, 290, fill=(236, 140, 120, 255), width=3 * S)
+    d.line(p(32, 20, 33, 8), fill=WOOD_DARK, width=3 * S)
+    poly(d, [(34, 12), (48, 6), (52, 14), (40, 18)], GREEN, width=2)
+    save(img, UI, "provisions")
+
+
 def plate(w=300, h=44):
     img, d = new(w, h)
     poly(d, [(14, 4), (w - 6, 4), (w - 6, h - 4), (14, h - 4)], (232, 220, 186, 240), outline=INK, width=2)
@@ -445,6 +457,7 @@ def draw_ui():
     tab_icon("tab_officers", icon_officers)
     tab_icon("tab_artifacts", icon_artifacts)
     tab_icon("tab_intrigue", icon_intrigue)
+    apple_icon()
     plate()
 
 

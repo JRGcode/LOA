@@ -1,3 +1,4 @@
+#if !GAME_1_4
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
@@ -125,3 +126,4 @@ namespace LOA.Integration.Patches
             new TextObject("{=loa_incident_bands_hold}Your bands hold their ranks: the company's troops are unchanged.");
     }
 }
+#endif

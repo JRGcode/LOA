@@ -106,7 +106,7 @@ namespace LOA.Systems.Landing
         private static void SetText()
         {
             MBTextManager.SetTextVariable("LOA_LORD_CAMP_TEXT", new TextObject(
-                "{=loa_lord_camp_header}You hold lands and answer to a lord's duties now, and the adventurer's camp is behind you. If the halls and the summons weigh on you, you can give it all up: your towns and castles go to others, men without a band leave, and you ride on as an adventurer company with your bands, companions, artifacts and gold.").ToString());
+                "{=loa_lord_camp_header}You answer to a lord's duties now, as a vassal or a ruler, and the adventurer's camp is behind you. If the halls and the summons weigh on you, you can give it all up: your towns and castles go to others, men without a band leave, and you ride on as an adventurer company with your bands, companions, artifacts and gold.").ToString());
         }
 
         private static bool AbandonCondition(MenuCallbackArgs args)

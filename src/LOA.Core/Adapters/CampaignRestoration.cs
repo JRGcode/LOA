@@ -111,7 +111,12 @@ namespace LOA.Adapters
                 }
 
                 var name = new TextObject(realmName);
+#if GAME_1_4
+                manager.CreateKingdom(name, name, cultureObject, clan, cultureObject.DefaultPolicyList);
+                var kingdom = clan.Kingdom;
+#else
                 var kingdom = manager.CreateKingdom(name, name, cultureObject, clan, cultureObject.DefaultPolicyList);
+#endif
                 if (kingdom == null)
                 {
                     reason = "the game did not create the kingdom";

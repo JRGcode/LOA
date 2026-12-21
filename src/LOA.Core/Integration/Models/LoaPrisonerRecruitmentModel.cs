@@ -19,7 +19,11 @@ namespace LOA.Integration.Models
         public override ExplainedNumber GetConformityChangePerHour(PartyBase party, CharacterObject character)
             => BaseModel.GetConformityChangePerHour(party, character);
 
+#if GAME_1_4
+        public override int GetPrisonerRecruitmentMoraleEffect(PartyBase party, CharacterObject character, int num)
+#else
         public override float GetPrisonerRecruitmentMoraleEffect(PartyBase party, CharacterObject character, int num)
+#endif
             => BaseModel.GetPrisonerRecruitmentMoraleEffect(party, character, num);
 
         public override bool IsPrisonerRecruitable(PartyBase party, CharacterObject character, out int conformityNeeded)

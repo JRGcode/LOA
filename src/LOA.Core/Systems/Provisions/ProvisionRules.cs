@@ -45,10 +45,10 @@ namespace LOA.Systems.Provisions
         /// <summary>Hourly moves longer than this are teleports (loading, escaping captivity) and cost nothing.</summary>
         public const float MaxHourlyDistance = 30f;
 
-        /// <summary>The stockpile before men and camp upgrades: 50 plus 3 per man.</summary>
-        public const float BaseCapacity = 50f;
+        /// <summary>The stockpile before men and camp upgrades: 57.5 plus 3.45 per man (the original 50 and 3, raised 15%).</summary>
+        public const float BaseCapacity = 57.5f;
 
-        public const float CapacityPerMan = 3f;
+        public const float CapacityPerMan = 3.45f;
 
         /// <summary>The share of regular men lost each day the camp has no provisions, at least one.</summary>
         public const float StarvationDeathShare = 0.04f;
@@ -60,13 +60,13 @@ namespace LOA.Systems.Provisions
         public const float TownPriceMarkup = 1.5f;
 
         /// <summary>The fewest provisions any town can spare at once.</summary>
-        public const int MinTownStock = 15;
+        public const int MinTownStock = 17;
 
         /// <summary>The most provisions any town can spare at once.</summary>
-        public const int MaxTownStock = 80;
+        public const int MaxTownStock = 92;
 
-        /// <summary>A town spares 15 provisions plus one for each 100 prosperity, up to 80.</summary>
-        public const float TownStockPerProsperity = 0.01f;
+        /// <summary>A town spares 17 provisions plus about one for each 87 prosperity, up to 92 (the original 15, 100 and 80, raised 15%).</summary>
+        public const float TownStockPerProsperity = 0.0115f;
 
         /// <summary>A town sold out refills its stock over this many days.</summary>
         public const float TownRestockDays = 7f;
@@ -100,6 +100,26 @@ namespace LOA.Systems.Provisions
                 4 => 1.25f,
                 _ => 1f,
             };
+        }
+
+        /// <summary>The Steward experience a well-stocked company's captain gains each day.</summary>
+        public const int StewardXpPerDay = 30;
+
+        /// <summary>Days of marching supplies that give the whole <see cref="StewardXpPerDay"/>; fewer days give a proportional share.</summary>
+        public const float StewardFullDays = 10f;
+
+        /// <summary>
+        /// Steward experience for a day with this many days of supplies left: proportional to the days, up to
+        /// <see cref="StewardFullDays"/>, and nothing with no supplies. Keeping the stores is how a captain learns to keep them.
+        /// </summary>
+        public static int StewardXpFor(float daysLeft)
+        {
+            if (float.IsNaN(daysLeft) || daysLeft <= 0f)
+            {
+                return 0;
+            }
+
+            return (int)Math.Round(StewardXpPerDay * Math.Min(1f, daysLeft / StewardFullDays));
         }
 
         /// <summary>Provisions one food item turns into when an adventurer's food is converted.</summary>

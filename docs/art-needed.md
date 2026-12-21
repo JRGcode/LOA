@@ -274,6 +274,7 @@ The 924 × 626 detail panel displays the selected decision's square art at 96 ×
 | 97 | ~~Put word out for old debts (`loa:seek_old_debts`)~~ | `LoaArt/decision/seek_old_debts.png` | 128 x 128 | A messenger with sealed letters |
 | 115 | ~~Found a realm (`loa:found_realm`, C24)~~ | `LoaArt/decision/found_realm.png` | 128 x 128 | A new banner raised over a keep's walls |
 | 116 | ~~Abandon your realm (`loa:abandon_realm`, C24)~~ | `LoaArt/decision/abandon_realm.png` | 128 x 128 | A crown left on an empty throne |
+| 150 | Give up adventuring (`loa:give_up_adventuring`) | `LoaArt/decision/give_up_adventuring.png` | 128 x 128 | Placeholder: a copy of the abandon art. A pack mule unloaded outside a farmhouse door, the road behind |
 | 148 | ~~Drill in the legion's manner (`loa:legion_drill`, batch 2)~~ | `LoaArt/decision/legion_drill.png` | 128 x 128 | Infantry in a tight testudo on a dusty drill field |
 | 149 | ~~Swear the winter oath (`loa:winter_oath`, batch 2)~~ | `LoaArt/decision/winter_oath.png` | 128 x 128 | Sturgian warriors passing a drinking horn by a fire in the snow |
 | 150 | ~~Hire caravan guides (`loa:caravan_guides`, batch 2)~~ | `LoaArt/decision/caravan_guides.png` | 128 x 128 | A robed guide pointing across dunes to a distant well |
@@ -434,6 +435,7 @@ Rows 117 to 120 are in `LOA_Art_Pass_117-120.zip`. Extract it at the repository 
 | # | Piece | File | Size | Notes |
 | --- | --- | --- | --- | --- |
 | 117 | ~~Prestige icon~~ | `LoaArt/ui/prestige.png` | 64 x 64, shown at 28 x 28 | Painted gold laurel. Shown beside Prestige in the camp header, next to the vanilla gold icon. |
+| 121 | Provisions icon (apple) | `LoaArt/ui/provisions.png` | 64 x 64, shown at 28 x 28 | Placeholder drawn. Painted red apple with a stem and a leaf, as in CK3. Shown beside the provisions total and days left, under the purse in the camp header. |
 | 118 | ~~Tier star, lit~~ | `LoaArt/ui/star_on.png` | 64 x 64, shown at 18 to 28 | Painted gold star based on the map badge star (row 19b). Lit through the contract's tier. |
 | 119 | ~~Tier star, dim~~ | `LoaArt/ui/star_off.png` | 64 x 64, shown at 18 to 28 | Matching unlit star with a muted bronze rim and dark inset centre. |
 

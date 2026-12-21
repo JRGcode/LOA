@@ -11,7 +11,7 @@ Rules:
 | Number | Type | System | Added in | Status |
 | --- | --- | --- | --- | --- |
 | 1 | `SavedModifier` (fields 1 to 7) | Modifiers | F04 | live |
-| 2 | `SavedBand` (fields 1 to 7; field 7, the base size, added in U01) | Bands | C01 | live |
+| 2 | `SavedBand` (fields 1 to 9; field 7, the base size, added in U01; fields 8 and 9, the band's lifetime battles and its battles since its last promotion, added with band bond. Older saves load with 0) | Bands | C01 | live |
 | 3 | `SavedMarketOffer` (fields 1 to 5) | Bands (market) | C02 | retired in C03, still registered so C02 saves load |
 | 4 | `LoaContractQuest` (a `QuestBase`; its own fields 1 `_contractId`, 2 `_title`, 3 `_progressLog`) | Contracts | C07 | live |
 

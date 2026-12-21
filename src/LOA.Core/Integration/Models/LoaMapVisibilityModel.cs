@@ -28,6 +28,7 @@ namespace LOA.Integration.Models
 
         public override float GetHideoutSpottingDistance() => BaseModel.GetHideoutSpottingDistance();
 
+#if !GAME_1_4
         public override void GetMobilePartyVisibilityAndInspectedState(MobileParty mobileParty, Vec2[] points, float seeingRange, out bool isVisible, out bool isInspected)
             => BaseModel.GetMobilePartyVisibilityAndInspectedState(mobileParty, points, seeingRange, out isVisible, out isInspected);
 
@@ -35,6 +36,7 @@ namespace LOA.Integration.Models
             => BaseModel.GetSettlementInspectedState(settlement, points, seeingRange, out isInspected, out isDistanceDependent);
 
         public override bool IsVisibilityPersistent(MobileParty mobileParty) => BaseModel.IsVisibilityPersistent(mobileParty);
+#endif
 
         public override ExplainedNumber GetPartySpottingRange(MobileParty party, bool includeDescriptions = false)
         {

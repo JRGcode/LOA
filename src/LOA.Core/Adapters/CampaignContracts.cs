@@ -466,7 +466,11 @@ namespace LOA.Adapters
             var kingdom = FindKingdom(factionId);
             if (kingdom != null && Clan.PlayerClan != null && Clan.PlayerClan.Kingdom == null && !Clan.PlayerClan.IsAtWarWith(kingdom))
             {
+#if GAME_1_4
+                DeclareWarAction.ApplyByDefault(Clan.PlayerClan, kingdom);
+#else
                 DeclareWarAction.ApplyByQuest(Clan.PlayerClan, kingdom);
+#endif
             }
         }
 

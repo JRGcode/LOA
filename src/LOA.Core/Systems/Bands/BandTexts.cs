@@ -37,7 +37,9 @@ namespace LOA.Systems.Bands
         public static TextObject BandLine(Band band) =>
             new TextObject("{=loa_camp_band_line}#{NUMBER} {BAND}: {CURRENT}/{FULL}")
                 .SetTextVariable("NUMBER", band.Number)
-                .SetTextVariable("BAND", NameOf(band))
+                .SetTextVariable("BAND", BandBond.LevelOf(band) == BondLevel.Green
+                    ? NameOf(band)
+                    : new TextObject("{=loa_camp_band_bonded}{BAND} ({LEVEL})").SetTextVariable("BAND", NameOf(band)).SetTextVariable("LEVEL", BondName(BandBond.LevelOf(band))).ToString())
                 .SetTextVariable("CURRENT", band.Current)
                 .SetTextVariable("FULL", band.FullSize);
 
@@ -47,6 +49,56 @@ namespace LOA.Systems.Bands
                 .SetTextVariable("BANDS", bands)
                 .SetTextVariable("MEN", fullSize)
                 .SetTextVariable("FACTOR", Factor(factor));
+
+        /// <summary>One promotion in the list: where it leads, the men and what it takes, with the experience and battles as held/needed.</summary>
+        public static string PromotionLine(PromotionOption option) =>
+            new TextObject("{=loa_band_promote_line}{TARGET} (tier {TIER}): {MEN} men, {GOLD} gold, {PRESTIGE} Prestige, experience {POOL} of {NEEDED}, battles {BATTLES} of {BATTLES_NEEDED}")
+                .SetTextVariable("BATTLES", option.Battles)
+                .SetTextVariable("BATTLES_NEEDED", option.BattlesNeeded)
+                .SetTextVariable("TARGET", option.TargetName)
+                .SetTextVariable("TIER", option.TargetTier)
+                .SetTextVariable("MEN", option.Men)
+                .SetTextVariable("GOLD", option.Gold)
+                .SetTextVariable("PRESTIGE", option.Prestige)
+                .SetTextVariable("POOL", option.XpPool)
+                .SetTextVariable("NEEDED", option.XpNeeded).ToString();
+
+        /// <summary>The line on a band's card: its shared experience against what the first promotion needs, or empty at the top of a tree.</summary>
+        public static string PoolLine(PromotionOption? option) => option == null
+            ? string.Empty
+            : new TextObject("{=loa_band_pool_line}Experience {POOL} / {NEEDED}, battles {BATTLES} / {BATTLES_NEEDED}")
+                .SetTextVariable("POOL", option.XpPool).SetTextVariable("NEEDED", option.XpNeeded)
+                .SetTextVariable("BATTLES", option.Battles).SetTextVariable("BATTLES_NEEDED", option.BattlesNeeded).ToString();
+
+        /// <summary>The name of a bond level.</summary>
+        public static string BondName(BondLevel level)
+        {
+            switch (level)
+            {
+                case BondLevel.Seasoned:
+                    return new TextObject("{=loa_band_bond_seasoned}Seasoned").ToString();
+                case BondLevel.Veteran:
+                    return new TextObject("{=loa_band_bond_veteran}Veteran").ToString();
+                case BondLevel.Sworn:
+                    return new TextObject("{=loa_band_bond_sworn}Sworn").ToString();
+                default:
+                    return new TextObject("{=loa_band_bond_green}Green").ToString();
+            }
+        }
+
+        /// <summary>The bond line on a band's card and in its tooltip: the level, its battles and what the next level brings.</summary>
+        public static string BondLine(Band band)
+        {
+            var level = BandBond.LevelOf(band);
+            var text = new TextObject("{=loa_band_bond_line}{LEVEL}: {BATTLES} battles in your company")
+                .SetTextVariable("LEVEL", BondName(level)).SetTextVariable("BATTLES", band.Battles).ToString();
+            var effect = level == BondLevel.Sworn
+                ? new TextObject("{=loa_band_bond_sworn_effect}They follow you, and fight with 10 more hit points each. Only you can send them away.")
+                : new TextObject("{=loa_band_bond_next_effect}At {NEXT} battles they bond further. At {SWORN} they are sworn: 10 more hit points each in battle, and they never walk out on their own.")
+                    .SetTextVariable("NEXT", level == BondLevel.Green ? BandBond.SeasonedAt : level == BondLevel.Seasoned ? BandBond.VeteranAt : BandBond.SwornAt)
+                    .SetTextVariable("SWORN", BandBond.SwornAt);
+            return text + "\n" + effect;
+        }
 
         public static TextObject Failure(BandFailure failure)
         {
@@ -76,6 +128,16 @@ namespace LOA.Systems.Bands
                     return new TextObject("{=loa_band_fail_base_size}This band is at its smallest size.");
                 case BandFailure.TierLocked:
                     return new TextObject("{=loa_band_fail_tier}Your company can't train troops this good yet. Upgrade the Barracks tents to recruit higher tiers.");
+                case BandFailure.NoPromotion:
+                    return new TextObject("{=loa_band_fail_no_promotion}This band has no higher rank to be promoted to.");
+                case BandFailure.NotBattleTested:
+                    return new TextObject("{=loa_band_fail_battles}The band hasn't fought enough battles at its rank. Promotion is earned in the line, not bought with experience alone.");
+                case BandFailure.NotEnoughXp:
+                    return new TextObject("{=loa_band_fail_xp}The band's shared experience isn't enough to promote every man in it yet.");
+                case BandFailure.NotEnoughPrestige:
+                    return new TextObject("{=loa_band_fail_prestige}You don't have enough Prestige.");
+                case BandFailure.TargetLocked:
+                    return new TextObject("{=loa_band_fail_target_locked}You can't field that rank yet. Unlock its band, or raise the camp's tier ladder, first.");
                 case BandFailure.NotRecruitable:
                     return new TextObject("{=loa_band_fail_not_recruitable}You can't recruit this band. Only your own people's bands, and bands won to your banner, march with you.");
                 default:

@@ -43,7 +43,8 @@ namespace LOA.Systems.Bands
             (TroopStat.BattleXp, @"General\Icons\Party@2x", true),
         };
 
-        public static IReadOnlyList<BandBonus> For(ModifierService modifiers, TroopInfo? troop)
+        /// <param name="swornBand">True for a sworn band (BandBond): its men also get the sworn bands' hit points.</param>
+        public static IReadOnlyList<BandBonus> For(ModifierService modifiers, TroopInfo? troop, bool swornBand = false)
         {
             if (troop == null)
             {
@@ -53,7 +54,13 @@ namespace LOA.Systems.Bands
             var list = new List<BandBonus>();
             foreach (var (family, icon, higherIsBetter) in Families)
             {
-                foreach (var stat in StatKeys.TroopClassKeys(family, troop.IsMounted, troop.IsRanged, troop.Tier))
+                var stats = StatKeys.TroopClassKeys(family, troop.IsMounted, troop.IsRanged, troop.Tier);
+                if (swornBand && family == TroopStat.HitPoints)
+                {
+                    stats = stats.Concat(new[] { StatKeys.SwornBandHitPoints });
+                }
+
+                foreach (var stat in stats)
                 {
                     var breakdown = modifiers.Calculate(stat);
                     foreach (var group in breakdown.Modifiers.Where(m => m.Value != 0f).GroupBy(m => m.Kind))

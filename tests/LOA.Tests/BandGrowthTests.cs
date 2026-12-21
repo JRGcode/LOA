@@ -159,14 +159,14 @@ namespace LOA.Tests
         }
 
         [Fact]
-        public void SavedBandKeepsItsSevenNumberedFields()
+        public void SavedBandKeepsItsNineNumberedFields()
         {
             // The game's save assembly can't load in tests, so this reads the source, as CampScreenPrefabTests does.
             var source = File.ReadAllText(Path.Combine(ShippedContent.LoaPack, "..", "..", "..", "LOA.Core", "State", "SavedBand.cs"));
             var ids = Regex.Matches(source, @"\[SaveableField\((\d+)\)\]").Cast<Match>().Select(m => int.Parse(m.Groups[1].Value)).ToArray();
 
-            Assert.Equal(new[] { 1, 2, 3, 4, 5, 6, 7 }, ids);
-            Assert.Equal(7, typeof(SavedBand).GetFields(BindingFlags.Instance | BindingFlags.NonPublic).Length);
+            Assert.Equal(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, ids);
+            Assert.Equal(9, typeof(SavedBand).GetFields(BindingFlags.Instance | BindingFlags.NonPublic).Length);
         }
     }
 }

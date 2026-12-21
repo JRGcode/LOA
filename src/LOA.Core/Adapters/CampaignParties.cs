@@ -314,7 +314,7 @@ namespace LOA.Adapters
                 {
                     // A faction patrol is there to fight bandits, so only bandit parties are left alone by the AI.
                     party.IgnoreByOtherPartiesTill(CampaignTime.DaysFromNow((float)Math.Max(0, order.IgnoredUntilDay - CampaignTime.Now.ToDays)));
-                    party.InitializePartyTrade(QuestHelper.CalculateInitialGoldForBanditQuestParty(party));
+                    party.InitializePartyTrade(BanditQuestGold(party));
                 }
 
                 switch (order.Behaviour)
@@ -465,6 +465,14 @@ namespace LOA.Adapters
 
         private static Settlement? FindSettlement(string settlementId) =>
             Campaign.Current == null || string.IsNullOrEmpty(settlementId) ? null : Settlement.Find(settlementId);
+
+        // QuestHelper.CalculateInitialGoldForBanditQuestParty is gone in 1.4.x; this is its 1.5 formula.
+        private static int BanditQuestGold(MobileParty party) =>
+#if GAME_1_4
+            (int)(1f * TaleWorlds.Core.MBRandom.RandomFloat * 20f * party.Party.CalculateCurrentStrength() + 50f);
+#else
+            QuestHelper.CalculateInitialGoldForBanditQuestParty(party);
+#endif
 
         private static MapPoint ToPoint(CampaignVec2 position)
         {

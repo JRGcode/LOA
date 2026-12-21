@@ -65,6 +65,15 @@
               </Children>
             </Widget>
 
+            <!-- Provisions as an apple under the purse: the stores and the days they last (adventurers living on provisions only) -->
+            <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="300" SuggestedHeight="30" MarginLeft="26" MarginTop="90" IsVisible="@ShowProvisions">
+              <Children>
+                <LoaArtWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="28" SuggestedHeight="28" VerticalAlignment="Center" ImagePath="@ProvisionsIconArt" />
+                <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="StretchToParent" SuggestedWidth="262" MarginLeft="36" Brush="Popup.Description.Text" Brush.TextHorizontalAlignment="Left" Text="@HeaderProvisionsText" />
+                <HintWidget DataSource="{ProvisionsHint}" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+              </Children>
+            </Widget>
+
             <!-- Why the camp can't act now (the slot count left the header in the notes batch after C25; the tent's tooltip shows it) -->
             <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="760" SuggestedHeight="34" HorizontalAlignment="Center" MarginTop="82" Brush="Popup.Description.Text" Brush.FontColor="#E06A4BFF" Text="@BlockedText" IsVisible="@IsBlocked" />
 
@@ -694,6 +703,19 @@
                               </Widget>
                               <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="250" SuggestedHeight="30" MarginLeft="174" MarginTop="18" Brush="Popup.Tuple.Text" Brush.FontSize="20" Brush.TextHorizontalAlignment="Left" Text="@NameText" />
                               <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="250" SuggestedHeight="26" MarginLeft="174" MarginTop="54" Brush="Popup.Description.Text" Brush.FontSize="17" Brush.TextHorizontalAlignment="Left" Text="@StrengthText" />
+                              <!-- The band's shared experience pool and its promote button -->
+                              <TextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="150" SuggestedHeight="24" MarginLeft="174" MarginTop="82" Brush="Popup.Description.Text" Brush.FontSize="15" Brush.TextHorizontalAlignment="Left" Text="@PoolText" IsVisible="@ShowPromote" />
+                              <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="96" SuggestedHeight="26" MarginLeft="330" MarginTop="80" IsVisible="@ShowPromote">
+                                <Children>
+                                  <ButtonWidget DoNotPassEventsToChildren="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Done.Button.NineGrid" IsEnabled="@CanPromote" Command.Click="ExecutePromote">
+                                    <Children>
+                                      <TextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Button.Text" Brush.FontSize="15" Text="@PromoteText" />
+                                      <HintWidget DataSource="{PromoteHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                    </Children>
+                                  </ButtonWidget>
+                                  <HintWidget DataSource="{PromoteHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
+                                </Children>
+                              </Widget>
 
                               <!-- The bonuses that bear on the band, in a scroll box: icon, value, stat; the hint names the source -->
                               <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="250" SuggestedHeight="94" MarginLeft="432" MarginTop="8" Sprite="BlankWhiteSquare_9" Color="#00000066">

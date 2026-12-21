@@ -56,6 +56,26 @@ namespace LOA.Tests
             return removed;
         }
 
+        public Dictionary<string, int> Xp { get; } = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        public Dictionary<string, string[]> Upgrades { get; } = new Dictionary<string, string[]>(StringComparer.Ordinal);
+
+        public int XpCost { get; set; } = 100;
+
+        public int GetPartyXp(string troopId) => Xp.TryGetValue(troopId, out var xp) ? xp : 0;
+
+        public void SetPartyXp(string troopId, int xp)
+        {
+            if (GetPartyCount(troopId) > 0)
+            {
+                Xp[troopId] = Math.Max(0, xp);
+            }
+        }
+
+        public IReadOnlyList<string> UpgradeTargets(string troopId) => Upgrades.TryGetValue(troopId, out var targets) ? targets : new string[0];
+
+        public int GetUpgradeXpCost(string troopId, string targetId) => XpCost;
+
         public int GetRecruitCost(string troopId) => RecruitCost.TryGetValue(troopId, out var cost) ? cost : 0;
 
         public int PartyMenCount => Heroes + Party.Values.Sum();

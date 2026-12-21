@@ -68,7 +68,7 @@ namespace LOA.Systems.Provisions
         /// <summary>The provisions_terrain_cost modifiers: they scale only the extra cost of rough and hard ground.</summary>
         public StatBreakdown TerrainBreakdown => _modifiers.Calculate(StatKeys.ProvisionsTerrainCost);
 
-        /// <summary>How many provisions the party can carry: 50 + 3 per man, then provisions_capacity.</summary>
+        /// <summary>How many provisions the party can carry: 57.5 + 3.45 per man, then provisions_capacity.</summary>
         public int Capacity
         {
             get
@@ -169,6 +169,16 @@ namespace LOA.Systems.Provisions
                 {
                     _store.TownSold[townId] = left;
                 }
+            }
+        }
+
+        /// <summary>The stockpile in days of marching on open ground, with the fraction, or 0 if nothing is used.</summary>
+        public float DaysOfSupply
+        {
+            get
+            {
+                var daily = DailyMarchCost;
+                return daily <= 0f ? 0f : _store.Amount / daily;
             }
         }
 

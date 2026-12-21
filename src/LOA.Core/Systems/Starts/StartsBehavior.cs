@@ -83,7 +83,12 @@ namespace LOA.Systems.Starts
         {
             _current = new WeakReference<StartsBehavior>(this);
             CampaignEvents.OnCharacterCreationInitializedEvent.AddNonSerializedListener(this, OnCreationInitialized);
+#if GAME_1_4
+            // 1.4.x fires the event once, with no index.
+            CampaignEvents.OnCharacterCreationIsOverEvent.AddNonSerializedListener(this, () => OnCreationIsOver(CreationOverIndex));
+#else
             CampaignEvents.OnCharacterCreationIsOverEvent.AddNonSerializedListener(this, OnCreationIsOver);
+#endif
         }
 
         public override void SyncData(IDataStore dataStore)

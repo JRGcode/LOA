@@ -70,6 +70,12 @@ namespace LOA.Systems.Succession
             {
                 LoaServices.SuccessionState.Load(_saved);
                 _saved = null;
+                var restored = LOA.Adapters.CampaignHeirs.RepairStrandedCompanions();
+                if (restored > 0)
+                {
+                    LoaLog.Info(SystemName, $"Restored {restored} companion(s) a failed oath had left outside the clan");
+                }
+
                 var heir = LoaServices.SuccessionOrNull?.NamedHeir;
                 LoaLog.Info(SystemName, heir == null
                     ? $"No heir named{(LoaServices.SuccessionState.NamedHeirId != null ? $" ({LoaServices.SuccessionState.NamedHeirId} can no longer inherit)" : string.Empty)}"

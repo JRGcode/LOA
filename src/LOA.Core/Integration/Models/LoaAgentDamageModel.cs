@@ -181,8 +181,13 @@ namespace LOA.Integration.Models
         public override float CalculateAlternativeAttackDamage(in AttackInformation attackInformation, in AttackCollisionData collisionData, WeaponComponentData weapon) =>
             BaseModel.CalculateAlternativeAttackDamage(in attackInformation, in collisionData, weapon);
 
+#if GAME_1_4
+        public override float CalculatePassiveAttackDamage(BasicCharacterObject attackerCharacter, in AttackCollisionData collisionData, float baseDamage) =>
+            BaseModel.CalculatePassiveAttackDamage(attackerCharacter, in collisionData, baseDamage);
+#else
         public override float CalculatePassiveAttackDamage(in AttackInformation attackInformation, in AttackCollisionData collisionData, float baseDamage) =>
             BaseModel.CalculatePassiveAttackDamage(in attackInformation, in collisionData, baseDamage);
+#endif
 
         public override MeleeCollisionReaction DecidePassiveAttackCollisionReaction(Agent attacker, Agent defender, bool isFatalHit) =>
             BaseModel.DecidePassiveAttackCollisionReaction(attacker, defender, isFatalHit);

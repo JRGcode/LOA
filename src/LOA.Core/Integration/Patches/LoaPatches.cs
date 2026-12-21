@@ -38,7 +38,10 @@ namespace LOA.Integration.Patches
             ApplyOne("SpawnedPartyNameplatePatch", () => SpawnedPartyNameplatePatch.Apply(harmony));
             ApplyOne("NpcSettlementRecruitmentPatch", () => NpcSettlementRecruitmentPatch.Apply(harmony));
             ApplyOne("PartyHeroSkillPatch", () => PartyHeroSkillPatch.Apply(harmony));
+#if !GAME_1_4
+            // 1.4.x has no incident hint tree to patch, so the troop-effects patch is a 1.5 feature.
             ApplyOne("IncidentTroopEffectsPatch", () => IncidentTroopEffectsPatch.Apply(harmony));
+#endif
             ApplyOne("MapIncidentWindowPatch", () => MapIncidentWindowPatch.Apply(harmony));
         }
 

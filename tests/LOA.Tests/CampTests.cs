@@ -532,6 +532,23 @@ namespace LOA.Tests
         }
 
         [Theory]
+        [InlineData(10, 10, 0.25f, 1f)]
+        [InlineData(10, 25, 0.25f, 0.5f)]
+        [InlineData(10, 38, 0.25f, 0.25f)]
+        [InlineData(10, 400, 0.25f, 0.25f)]
+        [InlineData(10, 20, 0.25f, 0.667f)]
+        public void TheFadeStopsAtThePermanentShare(double landed, double now, float floor, float expected)
+        {
+            Assert.Equal(expected, CampService.FadeShare(landed, now, floor), 3);
+        }
+
+        [Fact]
+        public void AnyNonAdventurerKeepsAQuarterOfTheCamp()
+        {
+            Assert.Equal(0.25f, CampService.PermanentShare);
+        }
+
+        [Theory]
         [InlineData(0.9f, 0f, 0.9f)]
         [InlineData(0.9f, -0.5f, 0.95f)]
         [InlineData(0.9f, -1f, 1f)]

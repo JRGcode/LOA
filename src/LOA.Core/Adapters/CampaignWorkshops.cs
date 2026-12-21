@@ -36,7 +36,11 @@ namespace LOA.Adapters
             }
 
             var seller = workshop.Owner;
+#if GAME_1_4
+            ChangeOwnerOfWorkshopAction.ApplyByBankruptcy(workshop, player, workshop.WorkshopType, Campaign.Current.Models.WorkshopModel.InitialCapital);
+#else
             ChangeOwnerOfWorkshopAction.ApplyByFree(workshop, player);
+#endif
             GiveGoldAction.ApplyBetweenCharacters(player, seller, price);
             return true;
         }

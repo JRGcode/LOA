@@ -387,7 +387,7 @@ namespace LOA.Tests
 
         [Theory]
         [InlineData(EventTriggers.ProvisionsLow, 5)]
-        [InlineData(EventTriggers.BattleLost, 5)]
+        [InlineData(EventTriggers.BattleLost, 6)]
         [InlineData(EventTriggers.BattleWon, 14)]
         public void EachHardshipAndBattleTriggerHasItsDilemmas(string trigger, int count)
         {
