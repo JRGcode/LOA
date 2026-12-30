@@ -470,106 +470,106 @@
 
   <!-- Officer posts (U01): a hero in the party fills one, and its bonus scales with their aptitude.
        An attachment that names a post opens it; the chronicler is opened by the command tent's tier 2. -->
-  <Officer id="loa:captain_of_the_guard" order="10" skill="Leadership" second_skill="Tactics" traits="Valor" art="LOA/LoaArt/officer/captain_of_the_guard"
+  <Officer id="loa:captain_of_the_guard" xp="50" second_xp="25" drill_skill="OneHanded" drill_xp="25" order="10" skill="Leadership" second_skill="Tactics" traits="Valor" art="LOA/LoaArt/officer/captain_of_the_guard"
            name="{=loa_officer_captain_of_the_guard_name}Captain of the guard"
            description="{=loa_officer_captain_of_the_guard_text}Keeps the watch and the peace in camp: the men are steadier and bands cost less to bring back to strength.">
     <Modifier stat="band_refill_cost" min="-0.02" max="-0.20" />
     <Modifier stat="party_morale" min="1" max="10" kind="flat" />
   </Officer>
-  <Officer id="loa:master_at_arms" order="20" skill="Leadership" second_skill="Athletics" traits="Valor" art="LOA/LoaArt/officer/master_at_arms"
+  <Officer id="loa:master_at_arms" xp="50" second_xp="25" drill_skill="Polearm" drill_xp="25" order="20" skill="Leadership" second_skill="Athletics" traits="Valor" art="LOA/LoaArt/officer/master_at_arms"
            name="{=loa_officer_master_at_arms_name}Master-at-arms"
            description="{=loa_officer_master_at_arms_text}Drills the men every morning: fewer of them die in battle.">
     <Modifier stat="battle_deaths" min="-0.02" max="-0.20" />
   </Officer>
-  <Officer id="loa:chief_forager" order="30" skill="Steward" second_skill="Scouting" traits="Generosity" art="LOA/LoaArt/officer/chief_forager"
+  <Officer id="loa:chief_forager" xp="50" second_xp="25" order="30" skill="Steward" second_skill="Scouting" traits="Generosity" art="LOA/LoaArt/officer/chief_forager"
            name="{=loa_officer_chief_forager_name}Chief forager"
            description="{=loa_officer_chief_forager_text}Finds food where others see none, and shares it fairly: the company eats less on the march.">
     <Modifier stat="provisions_use" min="-0.02" max="-0.20" />
   </Officer>
-  <Officer id="loa:physician" order="40" skill="Medicine" second_skill="Steward" traits="Mercy" art="LOA/LoaArt/officer/physician"
+  <Officer id="loa:physician" xp="50" second_xp="25" order="40" skill="Medicine" second_skill="Steward" traits="Mercy" art="LOA/LoaArt/officer/physician"
            name="{=loa_officer_physician_name}Physician"
            description="{=loa_officer_physician_text}Tends the struck down: fewer of them die of their wounds.">
     <Modifier stat="battle_deaths" min="-0.02" max="-0.25" />
   </Officer>
-  <Officer id="loa:huntsman" order="50" skill="Scouting" second_skill="Bow" art="LOA/LoaArt/officer/huntsman"
+  <Officer id="loa:huntsman" xp="50" second_xp="25" order="50" skill="Scouting" second_skill="Bow" art="LOA/LoaArt/officer/huntsman"
            name="{=loa_officer_huntsman_name}Huntsman"
            description="{=loa_officer_huntsman_text}Knows the wild places: rough ground costs the company less.">
     <Modifier stat="provisions_terrain_cost" min="-0.02" max="-0.25" />
   </Officer>
-  <Officer id="loa:paymaster" order="60" skill="Trade" second_skill="Steward" traits="Calculating" art="LOA/LoaArt/officer/paymaster"
+  <Officer id="loa:paymaster" xp="50" second_xp="25" order="60" skill="Trade" second_skill="Steward" traits="Calculating" art="LOA/LoaArt/officer/paymaster"
            name="{=loa_officer_paymaster_name}Paymaster"
            description="{=loa_officer_paymaster_text}Haggles every contract up before the company signs it.">
     <Modifier stat="contract_gold" min="0.02" max="0.15" />
   </Officer>
-  <Officer id="loa:man_haggler" order="70" skill="Roguery" second_skill="Charm" art="LOA/LoaArt/officer/man_haggler"
+  <Officer id="loa:man_haggler" xp="50" second_xp="25" order="70" skill="Roguery" second_skill="Charm" art="LOA/LoaArt/officer/man_haggler"
            name="{=loa_officer_man_haggler_name}Man-haggler"
            description="{=loa_officer_man_haggler_text}Sells prisoners for the best price the market will bear.">
     <Modifier stat="ransom_value" min="0.05" max="0.40" />
   </Officer>
-  <Officer id="loa:chronicler" order="80" skill="Charm" second_skill="Leadership" traits="Honor" upgrade="loa:command_tent" tier="2" art="LOA/LoaArt/officer/chronicler"
+  <Officer id="loa:chronicler" xp="50" second_xp="25" order="80" skill="Charm" second_skill="Leadership" traits="Honor" upgrade="loa:command_tent" tier="2" art="LOA/LoaArt/officer/chronicler"
            name="{=loa_officer_chronicler_name}Chronicler"
            description="{=loa_officer_chronicler_text}Writes down the company's deeds and makes sure the right people read them. Opened by the command tent's second tier.">
     <Modifier stat="contract_prestige" min="0.02" max="0.25" />
   </Officer>
-  <Officer id="loa:spymaster" order="90" skill="Roguery" second_skill="Charm" traits="Calculating" upgrade="loa:command_tent" tier="2" art="LOA/LoaArt/officer/spymaster"
+  <Officer id="loa:spymaster" xp="50" second_xp="25" order="90" skill="Roguery" second_skill="Charm" traits="Calculating" upgrade="loa:command_tent" tier="2" art="LOA/LoaArt/officer/spymaster"
            name="{=loa_officer_spymaster_name}Spymaster"
            description="{=loa_officer_spymaster_text}Runs the company's eyes and ears: the secrets of the great come to light.">
     <Modifier stat="secret_reveal" min="1" max="10" kind="flat" />
   </Officer>
-  <Officer id="loa:messenger" order="100" skill="Charm" second_skill="Riding" upgrade="loa:command_tent" tier="1" messenger="true"
+  <Officer id="loa:messenger" xp="50" second_xp="25" order="100" skill="Charm" second_skill="Riding" upgrade="loa:command_tent" tier="1" messenger="true"
            art="LOA/LoaArt/contracts/missive" name="{=loa_officer_messenger_name}Messenger"
            description="{=loa_officer_messenger_text}Carries your letters to notables and arranges an audience. Assign a hero from your party to send a message." />
   <!-- Combat officers (batch 5): bonuses in field battles for the heroes in the party, the troops and the horses.
        Some only serve a company with the right purpose. Simulated battles don't use them. -->
-  <Officer id="loa:sword_master" upgrade="loa:barracks_tents" tier="2" order="110" skill="OneHanded" second_skill="Athletics" traits="Valor" art="LOA/LoaArt/officer/sword_master"
+  <Officer id="loa:sword_master" xp="50" second_xp="25" upgrade="loa:barracks_tents" tier="2" order="110" skill="OneHanded" second_skill="Athletics" traits="Valor" art="LOA/LoaArt/officer/sword_master"
            name="{=loa_officer_sword_master_name}Sword master"
            description="{=loa_officer_sword_master_text}Spars with every hero in the company until their blades move without thought: better one-handed skill and harder sword cuts.">
     <Modifier stat="party_hero_skill_one_handed" min="0.02" max="0.20" />
     <Modifier stat="swing_damage_one_handed" min="0.02" max="0.10" />
   </Officer>
-  <Officer id="loa:champion" order="120" skill="TwoHanded" second_skill="Athletics" traits="Valor" purpose="loa:freebooter loa:brigand" art="LOA/LoaArt/officer/champion"
+  <Officer id="loa:champion" xp="50" second_xp="25" order="120" skill="TwoHanded" second_skill="Athletics" traits="Valor" purpose="loa:freebooter loa:brigand" art="LOA/LoaArt/officer/champion"
            name="{=loa_officer_champion_name}Champion"
            description="{=loa_officer_champion_text}The company's biggest brawler teaches its heroes to swing the great blade: better two-handed skill and heavier two-handed blows.">
     <Modifier stat="party_hero_skill_two_handed" min="0.02" max="0.20" />
     <Modifier stat="swing_damage_two_handed" min="0.02" max="0.12" />
   </Officer>
-  <Officer id="loa:bodyguard_captain" upgrade="loa:barracks_tents" tier="4" order="130" skill="Athletics" second_skill="OneHanded" traits="Honor" purpose="loa:legitimist loa:mercenary" art="LOA/LoaArt/officer/bodyguard_captain"
+  <Officer id="loa:bodyguard_captain" xp="50" second_xp="25" upgrade="loa:barracks_tents" tier="4" order="130" skill="Athletics" second_skill="OneHanded" traits="Honor" purpose="loa:legitimist loa:mercenary" art="LOA/LoaArt/officer/bodyguard_captain"
            name="{=loa_officer_bodyguard_captain_name}Bodyguard captain"
            description="{=loa_officer_bodyguard_captain_text}Keeps a ring of shields around the company's heroes: every hero in the party has more health.">
     <Modifier stat="party_hero_hit_points" min="5" max="40" kind="flat" />
   </Officer>
-  <Officer id="loa:shield_sergeant" order="140" skill="Leadership" second_skill="OneHanded" traits="Valor" purpose="loa:mercenary loa:legitimist" art="LOA/LoaArt/officer/shield_sergeant"
+  <Officer id="loa:shield_sergeant" xp="50" second_xp="25" order="140" skill="Leadership" second_skill="OneHanded" traits="Valor" purpose="loa:mercenary loa:legitimist" art="LOA/LoaArt/officer/shield_sergeant"
            name="{=loa_officer_shield_sergeant_name}Shield sergeant"
            description="{=loa_officer_shield_sergeant_text}Hardens the foot soldiers in the line: infantry troops have more health.">
     <Modifier stat="troop_hit_points_infantry" min="2" max="20" kind="flat" />
   </Officer>
-  <Officer id="loa:pike_master" upgrade="loa:barracks_tents" tier="3" order="150" skill="Polearm" second_skill="Leadership" purpose="loa:mercenary" art="LOA/LoaArt/officer/pike_master"
+  <Officer id="loa:pike_master" xp="50" second_xp="25" upgrade="loa:barracks_tents" tier="3" order="150" skill="Polearm" second_skill="Leadership" purpose="loa:mercenary" art="LOA/LoaArt/officer/pike_master"
            name="{=loa_officer_pike_master_name}Pike master"
            description="{=loa_officer_pike_master_text}Drills the pike square until it moves as one: polearms thrust and sweep harder, and the heroes handle them better.">
     <Modifier stat="thrust_damage_polearm" min="0.02" max="0.15" />
     <Modifier stat="swing_damage_polearm" min="0.02" max="0.10" />
     <Modifier stat="party_hero_skill_polearm" min="0.02" max="0.15" />
   </Officer>
-  <Officer id="loa:master_of_horse" order="160" skill="Riding" second_skill="Leadership" purpose="loa:explorer loa:legitimist" art="LOA/LoaArt/officer/master_of_horse"
+  <Officer id="loa:master_of_horse" xp="50" second_xp="25" order="160" skill="Riding" second_skill="Leadership" purpose="loa:explorer loa:legitimist" art="LOA/LoaArt/officer/master_of_horse"
            name="{=loa_officer_master_of_horse_name}Master of horse"
            description="{=loa_officer_master_of_horse_text}Picks, shoes and trains the company's horses: faster mounts, sturdier riders and heroes who ride better.">
     <Modifier stat="cavalry_mount_speed" min="0.01" max="0.10" />
     <Modifier stat="party_hero_skill_riding" min="0.02" max="0.15" />
     <Modifier stat="troop_hit_points_cavalry" min="1" max="10" kind="flat" />
   </Officer>
-  <Officer id="loa:master_bowman" order="170" skill="Bow" second_skill="Scouting" purpose="loa:explorer loa:brigand" art="LOA/LoaArt/officer/master_bowman"
+  <Officer id="loa:master_bowman" xp="50" second_xp="25" order="170" skill="Bow" second_skill="Scouting" purpose="loa:explorer loa:brigand" art="LOA/LoaArt/officer/master_bowman"
            name="{=loa_officer_master_bowman_name}Master bowman"
            description="{=loa_officer_master_bowman_text}Sets up the butts every evening: heroes shoot better and the archers hit harder.">
     <Modifier stat="party_hero_skill_bow" min="0.02" max="0.20" />
     <Modifier stat="troop_damage_archers" min="0.02" max="0.10" />
   </Officer>
-  <Officer id="loa:marine_captain" upgrade="loa:barracks_tents" tier="2" order="180" skill="Boatswain" second_skill="OneHanded" traits="Valor" art="LOA/LoaArt/officer/marine_captain"
+  <Officer id="loa:marine_captain" xp="50" second_xp="25" upgrade="loa:barracks_tents" tier="2" order="180" skill="Boatswain" second_skill="OneHanded" traits="Valor" art="LOA/LoaArt/officer/marine_captain"
            name="{=loa_officer_marine_captain_name}Marine captain"
            description="{=loa_officer_marine_captain_text}Drills the company to fight on a pitching deck, with grapnels, boarding planks and a shield wall that holds on wet planks: the men hit harder and take less when the battle is at sea. Needs War Sails.">
     <Modifier stat="naval_troop_damage" min="0.02" max="0.15" />
     <Modifier stat="naval_troop_damage_taken" min="-0.02" max="-0.15" />
   </Officer>
-  <Officer id="loa:sailing_master" upgrade="loa:quartermasters_wagons" tier="2" order="190" skill="Shipmaster" second_skill="Mariner" traits="Calculating" art="LOA/LoaArt/officer/sailing_master"
+  <Officer id="loa:sailing_master" xp="50" second_xp="25" upgrade="loa:quartermasters_wagons" tier="2" order="190" skill="Shipmaster" second_skill="Mariner" traits="Calculating" art="LOA/LoaArt/officer/sailing_master"
            name="{=loa_officer_sailing_master_name}Sailing master"
            description="{=loa_officer_sailing_master_text}Trims the sails, watches the hull and has the carpenters patch every leak: the ships sail faster and take less damage from rams and the open sea. Needs War Sails.">
     <Modifier stat="sea_speed" min="0.01" max="0.10" />

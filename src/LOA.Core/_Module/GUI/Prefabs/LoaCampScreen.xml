@@ -1121,6 +1121,7 @@
                                     <HintWidget DataSource="{MessageHint}" DoNotAcceptEvents="true" WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Command.HoverBegin="ExecuteBeginHint" Command.HoverEnd="ExecuteEndHint" />
                                   </Children>
                                 </Widget>
+                                <RichTextWidget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="560" SuggestedHeight="24" MarginLeft="20" MarginTop="198" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.FontColor="#CFC2A8FF" Brush.TextHorizontalAlignment="Left" Text="@LearnsText" />
                                 <Widget WidthSizePolicy="Fixed" HeightSizePolicy="Fixed" SuggestedWidth="760" SuggestedHeight="24" MarginLeft="20" MarginTop="198" IsVisible="@IsClosed">
                                   <Children>
                                     <RichTextWidget WidthSizePolicy="StretchToParent" HeightSizePolicy="StretchToParent" Brush="Popup.Description.Text" Brush.FontSize="16" Brush.FontColor="#C9A27AFF" Brush.TextHorizontalAlignment="Left" Text="@ClosedText" />

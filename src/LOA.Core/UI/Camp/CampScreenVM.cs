@@ -1714,6 +1714,7 @@ namespace LOA.UI.Camp
 
             var open = camp.IsPostOpen(post);
             IsClosed = !open;
+            LearnsText = open && camp.OfficersApply ? CampTexts.OfficerLessons(post, camp) : string.Empty;
             ClosedText = open ? string.Empty : CampTexts.PostOpener(post, camp).ToString();
 
             var hero = camp.OfficerOf(post.Id);
@@ -1741,6 +1742,7 @@ namespace LOA.UI.Camp
         [DataSourceProperty] public string DescriptionText { get; }
         [DataSourceProperty] public string RangeText { get; }
         [DataSourceProperty] public string AptitudeText { get; }
+        [DataSourceProperty] public string LearnsText { get; }
         [DataSourceProperty] public bool IsClosed { get; }
         [DataSourceProperty] public string ClosedText { get; }
         [DataSourceProperty] public bool ShowRemove { get; }

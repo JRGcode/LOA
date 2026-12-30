@@ -44,6 +44,18 @@ namespace LOA.Tests
 
         public string TraitName(string traitId) => traitId;
 
+        public HashSet<string> NoSuchSkills { get; } = new HashSet<string>();
+
+        public bool HasSkill(string skillId) => skillId.Length > 0 && !NoSuchSkills.Contains(skillId);
+
+        public List<string> Trained { get; } = new List<string>();
+
+        public bool TrainSkill(string heroId, string skillId, int xp)
+        {
+            Trained.Add($"{heroId} {skillId} {xp}");
+            return true;
+        }
+
         public string SourceName(string postName, string heroId) => postName + ": " + NameOf(heroId);
     }
 
@@ -63,7 +75,7 @@ namespace LOA.Tests
             + "</Upgrade>\n"
             + "<Purpose id=\"a:brigand\" order=\"1\" name=\"{=a_b}Brigand\"><Modifier stat=\"party_speed\" value=\"0.01\"/></Purpose>\n"
             + "<Purpose id=\"a:explorer\" order=\"2\" name=\"{=a_e}Explorer\"><Modifier stat=\"party_speed\" value=\"0.01\"/></Purpose>\n"
-            + "<Officer id=\"a:paymaster\" order=\"10\" skill=\"Trade\" second_skill=\"Steward\" traits=\"Calculating,-Generosity\" name=\"{=a_pm}Paymaster\">\n"
+            + "<Officer id=\"a:paymaster\" order=\"10\" xp=\"30\" second_xp=\"15\" drill_skill=\"Polearm\" drill_xp=\"5\" skill=\"Trade\" second_skill=\"Steward\" traits=\"Calculating,-Generosity\" name=\"{=a_pm}Paymaster\">\n"
             + "  <Modifier stat=\"contract_gold\" min=\"0.02\" max=\"0.12\"/>\n"
             + "</Officer>\n"
             + "<Officer id=\"a:forager\" order=\"20\" skill=\"Steward\" second_skill=\"Scouting\" traits=\"Generosity\" name=\"{=a_fo}Forager\">\n"
@@ -103,6 +115,40 @@ namespace LOA.Tests
         private CampService Service(bool officersEnabled, IPartyHeroes? heroes = null) =>
             new CampService(_state, _set.CampUpgrades, _set.CampPurposes, _kit.World, _kit.Modifiers, _kit.Clock, Year,
                 _set.CampOfficers, heroes ?? _heroes, officersEnabled);
+
+        [Fact]
+        public void OpenPostsTeachTheirHolder()
+        {
+            _camp.AssignOfficer("a:paymaster", "ulric");
+            _camp.AssignOfficer("a:haggler", "ira");
+
+            _camp.TrainOfficers(2);
+
+            // The haggler's post is closed until its attachment is built.
+            Assert.Equal(new[] { "ulric Trade 60", "ulric Steward 30", "ulric Polearm 10" }, _heroes.Trained);
+        }
+
+        [Fact]
+        public void NoTrainingWhenSwitchedOffOrAway()
+        {
+            _camp.AssignOfficer("a:paymaster", "ulric");
+
+            Assert.Empty(Service(officersEnabled: false).TrainOfficers());
+            _heroes.Away.Add("ulric");
+            Assert.Empty(_camp.TrainOfficers());
+            Assert.Empty(_heroes.Trained);
+        }
+
+        [Fact]
+        public void SkillsTheGameLacksAreNotTaught()
+        {
+            _heroes.NoSuchSkills.Add("Trade");
+            _camp.AssignOfficer("a:paymaster", "ulric");
+
+            _camp.TrainOfficers();
+
+            Assert.Equal(new[] { "ulric Steward 15", "ulric Polearm 5" }, _heroes.Trained);
+        }
 
         private float Percent(string stat) => _kit.Modifiers.Calculate(stat).PercentTotal;
 

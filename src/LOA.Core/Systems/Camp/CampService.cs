@@ -741,6 +741,43 @@ namespace LOA.Systems.Camp
             return gone;
         }
 
+        /// <summary>What a post teaches its holder each day, leaving out skills this game doesn't have.</summary>
+        public IReadOnlyList<KeyValuePair<string, int>> Lessons(CampOfficerTemplate post) =>
+            new[] { new KeyValuePair<string, int>(post.Skill, post.Xp), new KeyValuePair<string, int>(post.SecondSkill ?? string.Empty, post.SecondXp), new KeyValuePair<string, int>(post.DrillSkill ?? string.Empty, post.DrillXp) }
+                .Where(l => l.Value > 0 && _heroes?.HasSkill(l.Key) == true).ToList();
+
+        /// <summary>
+        /// Gives the holders of open posts their XP for a number of days. The caller checks the camp applies at all.
+        /// Returns what was given.
+        /// </summary>
+        public IReadOnlyList<OfficerTraining> TrainOfficers(int days = 1)
+        {
+            var given = new List<OfficerTraining>();
+            if (!OfficersApply || days <= 0)
+            {
+                return given;
+            }
+
+            foreach (var post in Officers)
+            {
+                var hero = _state.OfficerOf(post.Id);
+                if (hero == null || !IsPostOpen(post) || !_heroes!.IsAvailable(hero))
+                {
+                    continue;
+                }
+
+                foreach (var lesson in Lessons(post))
+                {
+                    if (_heroes!.TrainSkill(hero, lesson.Key, lesson.Value * days))
+                    {
+                        given.Add(new OfficerTraining(post.Id, hero, lesson.Key, lesson.Value * days));
+                    }
+                }
+            }
+
+            return given;
+        }
+
         /// <summary>Empties the posts nothing built opens any more. A post whose content is gone keeps its holder, in case it comes back.</summary>
         private void DropUnopenedOfficers()
         {

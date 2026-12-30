@@ -81,6 +81,22 @@ namespace LOA.Adapters
 
         public string SkillName(string skillId) => Skill(skillId)?.Name?.ToString() ?? skillId;
 
+        public bool HasSkill(string skillId) => Skill(skillId) != null;
+
+        // refs/1.5.7 Hero.AddSkillXp: applies the focus and attribute learning rate, as vanilla party roles do.
+        public bool TrainSkill(string heroId, string skillId, int xp)
+        {
+            var hero = Find(heroId);
+            var skill = Skill(skillId);
+            if (hero == null || skill == null)
+            {
+                return false;
+            }
+
+            hero.AddSkillXp(skill, xp);
+            return true;
+        }
+
         public string TraitName(string traitId) => Trait(traitId)?.Name?.ToString() ?? traitId;
 
         public string SourceName(string postName, string heroId) =>

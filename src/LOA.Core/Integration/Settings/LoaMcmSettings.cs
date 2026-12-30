@@ -55,7 +55,7 @@ namespace LOA.Integration.Settings
         public bool CampScreenEnabled { get; set; } = true;
 
         [SettingPropertyBool("{=loa_settings_officers}Camp officers", Order = 2, RequireRestart = false,
-            HintText = "{=loa_settings_officers_hint}Companions and family in your party can hold camp posts, such as Paymaster or Physician, and give a bonus that grows with their aptitude. Off stops the bonuses; who holds each post is kept.")]
+            HintText = "{=loa_settings_officers_hint}Companions and family in your party can hold camp posts, such as Paymaster or Physician, and give a bonus that grows with their aptitude, learning its skills each day. Off stops the bonuses and the learning; who holds each post is kept.")]
         [SettingPropertyGroup("{=loa_settings_group_bands}Bands", GroupOrder = 2)]
         public bool OfficersEnabled { get; set; } = true;
 

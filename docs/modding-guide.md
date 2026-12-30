@@ -539,6 +539,8 @@ Camp buildings are upgrades in a `<Camp>` file. Each building has up to five tie
 
 An `<Officer messenger="true">` grants access to the notable picker when the post is open and held by an available party member. A messenger post can omit `<Modifier>` entries. Use `upgrade` and `tier` to decide when the post opens.
 
+An open post can also train whoever holds it. `xp` and `second_xp` are the XP gained each day in `skill` and `second_skill`. `drill_skill` with `drill_xp` adds a third skill, such as a weapon, that is taught but does not count towards aptitude; it must differ from the other two. All default to 0.
+
 The camp has a limited number of building slots, set by the command tent's level, so players choose between buildings. Every bonus shows in tooltips with your building's name as its source. To change one of LOA's buildings, give a building with the same id (such as `loa:surgeons_tent`) in your pack; it replaces the whole building, attachments included.
 
 A `<Purpose>` can hold `<OpensBands group="mercenary"/>` to let companies with that purpose recruit every band in that group, up to the Barracks tier limit. Add `culture="own"` to open only the hero's own culture's bands in the group: those whose `cultures` name it, or, with no `cultures`, whose troop is of that culture. LOA's Brigand purpose uses this to open the bandit gangs of the hero's homeland: each regional gang in `bands/bandits.xml` is `group="regional_bandits"` with `cultures` naming the peoples whose lands it haunts (steppe bandits for the Khuzaits, desert bandits for the Aserai, forest bandits for Battania, mountain bandits for Vlandia and the Empire, sea raiders for Sturgia and the Nords). A locked band's `cultures` opens it nowhere else.

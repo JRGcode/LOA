@@ -1093,7 +1093,9 @@
     <string id="loa_camp_name_scholar_second_seekers" text="Seekers" />
     <string id="loa_camp_not_building" text="Nothing is being built." />
     <string id="loa_camp_officer_assigned" text="{HERO} is now your {POST} (aptitude {APTITUDE})." />
+    <string id="loa_camp_officer_learns" text="Learns each day: {LESSONS}" />
     <string id="loa_camp_officer_left" text="{HERO} can no longer serve as {POST}, and the post is empty." />
+    <string id="loa_camp_officer_lesson" text="{SKILL} +{XP} XP" />
     <string id="loa_camp_officer_opener" text="Opened by {LIST}." />
     <string id="loa_camp_officer_opener_att" text="{ATTACHMENT} ({UPGRADE})" />
     <string id="loa_camp_officer_opener_purpose" text="{TEXT} {ATTACHMENT} works only under the {PURPOSE} purpose." />
@@ -5024,7 +5026,7 @@
     <string id="loa_settings_npc_adventurers" text="NPC adventurers" />
     <string id="loa_settings_npc_adventurers_hint" text="Other adventurer companies ride the map, take contracts from the same boards you use, and can be met and hired for a while. Off stops new companies from appearing and leaves the ones there are where they stand." />
     <string id="loa_settings_officers" text="Camp officers" />
-    <string id="loa_settings_officers_hint" text="Companions and family in your party can hold camp posts, such as Paymaster or Physician, and give a bonus that grows with their aptitude. Off stops the bonuses; who holds each post is kept." />
+    <string id="loa_settings_officers_hint" text="Companions and family in your party can hold camp posts, such as Paymaster or Physician, and give a bonus that grows with their aptitude, learning its skills each day. Off stops the bonuses and the learning; who holds each post is kept." />
     <string id="loa_settings_provisions" text="Provisions replace food" />
     <string id="loa_settings_provisions_hint" text="Your company lives on provisions, bought in towns and used up on the march: more on hard ground, less on roads. At zero your men starve and die. Off brings vanilla food back; your stockpile is kept for when you switch it on again." />
     <string id="loa_settings_restoration" text="Culture restorations" />
@@ -6403,6 +6405,7 @@
     <string id="loa_victory_speech_purse_src" text="A bounty on the field" />
     <string id="loa_victory_speech_text" text="One of your men is laughing so hard he cannot get his breath. Another is sitting on a shield, watching a pair of enemies run over the far rise. The survivors turn toward you when someone starts calling your name." />
     <string id="loa_victory_speech_title" text="The Field is Ours" />
+    <string id="loa_villa_fall_back" text="You find a handhold and scramble back up." />
     <string id="loa_villa_hostage_clue_ready" text="&quot;I can take it from here.&quot;" />
     <string id="loa_villa_hostage_clue_text" text="A villager in {STOP} points out a low wall at the villa and tells you where the captive is being kept. The front entrance is watched. &quot;Get inside without drawing the guards, speak to the hostage and take the far exit. I'll show you where to begin.&quot;" />
     <string id="loa_villa_hostage_clue_tip" text="Open the stealth mission from the village menu after dark." />

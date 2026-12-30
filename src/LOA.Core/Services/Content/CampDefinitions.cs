@@ -84,7 +84,7 @@ namespace LOA.Services.Content
 
         private static readonly HashSet<string> OfficerAttributes = new HashSet<string>(StringComparer.Ordinal)
         {
-            "id", "mode", "name", "description", "skill", "second_skill", "traits", "upgrade", "tier", "order", "art", "setting", "messenger", "purpose",
+            "id", "mode", "name", "description", "skill", "second_skill", "xp", "second_xp", "drill_skill", "drill_xp", "traits", "upgrade", "tier", "order", "art", "setting", "messenger", "purpose",
         };
 
         /// <summary>The game's skill ids in 1.5.7 (TaleWorlds.Core DefaultSkills).</summary>
@@ -340,6 +340,15 @@ namespace LOA.Services.Content
                 }
             }
 
+            var xp = Attr(element, "xp") == null ? 0 : ReadInt(element, "xp", 0, 1000, label, file, line, issues);
+            var secondXp = Attr(element, "second_xp") == null ? 0 : ReadInt(element, "second_xp", 0, 1000, label, file, line, issues);
+            var drill = ReadSkill(element, "drill_skill", label, file, line, issues);
+            var drillXp = Attr(element, "drill_xp") == null ? 0 : ReadInt(element, "drill_xp", 0, 1000, label, file, line, issues);
+            if (drill != null && (drill == skill || drill == second))
+            {
+                issues.Add(new ContentIssue(file, line, $"{label}: drill_skill=\"{drill}\" is already taught through skill or second_skill"));
+            }
+
             var modifiers = ReadOfficerModifiers(element, label, file, issues);
             var messenger = Attr(element, "messenger");
             var sendsMessages = messenger == "true" || messenger == "1";
@@ -363,7 +372,7 @@ namespace LOA.Services.Content
             }
 
             return new CampOfficerTemplate(id, name, description, skill ?? string.Empty, second, traits, upgrade, tier, order, modifiers, art,
-                Attr(element, "setting"), file, line, sendsMessages, purposes);
+                Attr(element, "setting"), file, line, sendsMessages, purposes, xp, secondXp, drill, drillXp);
         }
 
         /// <summary>A skill id. An unknown one is kept with a warning, as it then counts as 0.</summary>

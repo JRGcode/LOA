@@ -223,6 +223,8 @@ namespace LOA.Systems.Camp
                     }
                 }
 
+                camp.TrainOfficers();
+
                 // Also picks up names and tiers after loa.reload.
                 camp.ApplyModifiers();
                 _applied = true;

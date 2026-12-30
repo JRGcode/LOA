@@ -332,8 +332,13 @@ namespace LOA.Services.Content
     {
         public CampOfficerTemplate(string id, string? name, string? description, string skill, string? secondSkill, IReadOnlyList<CampOfficerTrait> traits,
             string? upgradeId, int tier, int order, IReadOnlyList<CampOfficerModifier> modifiers, string? art, string? setting, string file, int line, bool sendsMessages = false,
-            IReadOnlyList<string>? purposes = null)
+            IReadOnlyList<string>? purposes = null, int xp = 0, int secondXp = 0,
+            string? drillSkill = null, int drillXp = 0)
         {
+            DrillSkill = drillSkill;
+            DrillXp = drillXp;
+            Xp = xp;
+            SecondXp = secondXp;
             Purposes = purposes ?? Array.Empty<string>();
             Id = id;
             Name = name;
@@ -351,6 +356,18 @@ namespace LOA.Services.Content
             File = file;
             Line = line;
         }
+
+        /// <summary>XP the holder gains in the main skill each day.</summary>
+        public int Xp { get; }
+
+        /// <summary>XP the holder gains in the second skill each day.</summary>
+        public int SecondXp { get; }
+
+        /// <summary>A skill taught on top of the two that decide aptitude.</summary>
+        public string? DrillSkill { get; }
+
+        /// <summary>XP the holder gains in the drill skill each day.</summary>
+        public int DrillXp { get; }
 
         public string Id { get; }
 

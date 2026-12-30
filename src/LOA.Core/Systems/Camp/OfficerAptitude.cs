@@ -116,11 +116,37 @@ namespace LOA.Systems.Camp
         /// <summary>The skill's display name, or the id.</summary>
         string SkillName(string skillId);
 
+        /// <summary>True if the game has the skill. The War Sails skills need the DLC.</summary>
+        bool HasSkill(string skillId);
+
+        /// <summary>Gives a hero XP in a skill, scaled by their focus and attributes. False if there is no such hero or skill.</summary>
+        bool TrainSkill(string heroId, string skillId, int xp);
+
         /// <summary>The trait's display name, or the id.</summary>
         string TraitName(string traitId);
 
         /// <summary>The bonus's source name for tooltips, "Paymaster: Ulric". postName is a localizable string.</summary>
         string SourceName(string postName, string heroId);
+    }
+
+    /// <summary>XP one post gave its holder in one skill.</summary>
+    public sealed class OfficerTraining
+    {
+        public OfficerTraining(string postId, string heroId, string skillId, int xp)
+        {
+            PostId = postId;
+            HeroId = heroId;
+            SkillId = skillId;
+            Xp = xp;
+        }
+
+        public string PostId { get; }
+
+        public string HeroId { get; }
+
+        public string SkillId { get; }
+
+        public int Xp { get; }
     }
 
     /// <summary>One hero as the officer list offers them for a post.</summary>

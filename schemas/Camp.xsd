@@ -237,6 +237,18 @@
               <xs:annotation><xs:documentation>The main skill, the game's id: OneHanded, TwoHanded, Polearm, Bow, Crossbow, Throwing, Riding, Athletics, Crafting, Tactics, Scouting, Roguery, Charm, Trade, Leadership, Steward, Medicine or Engineering, or with War Sails Mariner, Boatswain or Shipmaster (a game without it counts them as 0). Needed unless mode="remove".</xs:documentation></xs:annotation>
             </xs:attribute>
             <xs:attribute name="second_skill" type="xs:string" />
+            <xs:attribute name="xp" type="xs:nonNegativeInteger">
+              <xs:annotation><xs:documentation>XP the holder gains in skill each day the post is open. Focus points and attributes apply. Default 0.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="second_xp" type="xs:nonNegativeInteger">
+              <xs:annotation><xs:documentation>The same for second_skill. Default 0.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="drill_skill" type="xs:string">
+              <xs:annotation><xs:documentation>A third skill the post teaches, such as a weapon. It doesn't count towards aptitude. Must differ from skill and second_skill.</xs:documentation></xs:annotation>
+            </xs:attribute>
+            <xs:attribute name="drill_xp" type="xs:nonNegativeInteger">
+              <xs:annotation><xs:documentation>The XP for drill_skill each day. Default 0.</xs:documentation></xs:annotation>
+            </xs:attribute>
             <xs:attribute name="messenger" type="xs:boolean" />
             <xs:attribute name="traits" type="xs:string">
               <xs:annotation><xs:documentation>Comma-separated traits that count: Mercy, Valor, Honor, Generosity, Calculating. A "-" in front makes one count against the post.</xs:documentation></xs:annotation>

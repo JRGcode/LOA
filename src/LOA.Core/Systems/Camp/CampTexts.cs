@@ -328,6 +328,17 @@ namespace LOA.Systems.Camp
         public static string OfficerEffects(CampOfficerTemplate post, int aptitude) =>
             Effects(post.Modifiers.Select(m => new CampModifier(m.Stat, m.At(aptitude), m.Kind)));
 
+        /// <summary>"Learns each day: Steward +30 XP, Scouting +15 XP", or empty if the post teaches nothing.</summary>
+        public static string OfficerLessons(CampOfficerTemplate post, CampService camp)
+        {
+            var lessons = string.Join(", ", camp.Lessons(post).Select(l => new TextObject("{=loa_camp_officer_lesson}{SKILL} +{XP} XP")
+                .SetTextVariable("SKILL", camp.Heroes?.SkillName(l.Key) ?? l.Key)
+                .SetTextVariable("XP", l.Value).ToString()));
+            return lessons.Length == 0
+                ? string.Empty
+                : new TextObject("{=loa_camp_officer_learns}Learns each day: {LESSONS}").SetTextVariable("LESSONS", lessons).ToString();
+        }
+
         private static string Value(float value, ModifierKind kind) => kind == ModifierKind.Percent
             ? (value * 100f).ToString("+0.#;-0.#;0", CultureInfo.InvariantCulture) + "%"
             : value.ToString("+0.##;-0.##;0", CultureInfo.InvariantCulture);

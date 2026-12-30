@@ -30,6 +30,13 @@ namespace LOA.Integration.Console
                     + (LoaServices.Flags.Has(LocationVisits.Flag(l.Id, hero), LoaServices.Clock.Now) ? "visited" : "not visited")));
         });
 
+        /// <summary>loa.villa_fall drops the player off the walls during a villa escape or rescue.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("villa_fall", "loa")]
+        public static string VillaFall(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+            HostageVillaMission.ForceFall()
+                ? "Dropped you below the walls. Close the console: you should be moved back within two seconds."
+                : "Use this inside a villa escape or rescue mission.");
+
         [CommandLineFunctionality.CommandLineArgumentFunction("fire_event", "loa")]
         public static string FireEvent(List<string> args) => ConsoleGuard.Run(SystemName, () =>
         {

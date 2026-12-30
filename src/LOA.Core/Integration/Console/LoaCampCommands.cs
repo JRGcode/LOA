@@ -107,6 +107,37 @@ namespace LOA.Integration.Console
             return text.ToString();
         });
 
+        /// <summary>loa.officer_train [days] gives the officers their XP for that many days now.</summary>
+        [CommandLineFunctionality.CommandLineArgumentFunction("officer_train", "loa")]
+        public static string OfficerTrain(List<string> args) => ConsoleGuard.Run(SystemName, () =>
+        {
+            var days = 1;
+            if (args != null && args.Count > 0 && (!int.TryParse(args[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out days) || days < 1 || days > 365))
+            {
+                return "Usage: loa.officer_train [days], 1 to 365.";
+            }
+
+            var camp = LoaServices.Camp;
+            var heroes = camp.Heroes;
+            if (!CampUpgradeMenu.Applies() || heroes == null || !camp.OfficersApply)
+            {
+                return "Officers don't learn now: the camp or the Camp officers switch is off, or the company has landed.";
+            }
+
+            var before = camp.State.Officers.ToDictionary(o => o.Value, o => camp.FindOfficer(o.Key) is LOA.Services.Content.CampOfficerTemplate post
+                ? camp.Lessons(post).ToDictionary(l => l.Key, l => heroes.SkillOf(o.Value, l.Key))
+                : new Dictionary<string, int>());
+            var given = camp.TrainOfficers(days);
+            camp.ApplyModifiers();
+            var text = new StringBuilder($"{days} day(s) of officer training: {given.Count} lesson(s)");
+            foreach (var t in given)
+            {
+                text.Append('\n').Append($"  {t.PostId}: {heroes.NameOf(t.HeroId)} {t.SkillId} +{t.Xp} XP before focus, level {before[t.HeroId][t.SkillId]} -> {heroes.SkillOf(t.HeroId, t.SkillId)}");
+            }
+
+            return text.ToString();
+        });
+
         /// <summary>loa.assign_officer &lt;post&gt; &lt;hero id or name&gt; puts a hero in a post.</summary>
         [CommandLineFunctionality.CommandLineArgumentFunction("assign_officer", "loa")]
         public static string AssignOfficer(List<string> args) => ConsoleGuard.Run(SystemName, () =>

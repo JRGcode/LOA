@@ -10,6 +10,7 @@ using StoryMode.Missions;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.Core;
 using TaleWorlds.Engine;
+using TaleWorlds.Library;
 using TaleWorlds.Localization;
 using TaleWorlds.MountAndBlade;
 using TaleWorlds.ObjectSystem;
@@ -33,6 +34,8 @@ namespace LOA.Adapters
         private bool _freed;
         private bool _escaped;
         private bool _failed;
+        private Vec3 _captiveSpot;
+        private FallRecovery? _fall;
 
         private HostageVillaMission(CharacterObject? captive, Action<bool> finish)
         {
@@ -77,6 +80,8 @@ namespace LOA.Adapters
                 SpawnGuards.Invoke(this, null);
                 InitializeTriggers.Invoke(this, null);
                 var marker = Mission.Scene.FindEntityWithTag("sp_captive");
+                _captiveSpot = marker.GlobalPosition;
+                _fall = new FallRecovery(_captiveSpot.z);
                 if (_captive == null)
                 {
                     Agent.Main.TeleportToPosition(marker.GlobalPosition);
@@ -113,6 +118,28 @@ namespace LOA.Adapters
             }
 
             base.OnMissionTick(dt);
+
+            // The villa has no way back up from the ground outside, so the mission would never end.
+            var player = Agent.Main;
+            if (player != null && player.IsActive() && _fall?.Tick(player.Position.z, dt) == true)
+            {
+                LoaLog.Info("Events", $"The player fell off the villa route at {player.Position}; moving them back");
+                player.TeleportToPosition(_captiveSpot);
+                MBInformationManager.AddQuickInformation(new TextObject("{=loa_villa_fall_back}You find a handhold and scramble back up."));
+            }
+        }
+
+        /// <summary>Drops the player to the ground below the walls, for testing the way back.</summary>
+        internal static bool ForceFall()
+        {
+            if (Mission.Current?.GetMissionBehavior<HostageVillaMission>() == null || Agent.Main == null)
+            {
+                return false;
+            }
+
+            // Open ground east of the walls: the scene's end_trigger_darkness box.
+            Agent.Main.TeleportToPosition(new Vec3(340.9f, 375.8f, 21.5f));
+            return true;
         }
 
         /// <summary>The running rescue whose captive is the one being spoken to, or null.</summary>
