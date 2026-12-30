@@ -6,7 +6,7 @@
 
 Your company grows through decisions and rewards, not by grinding villages for recruits. Every soldier, artifact and camp upgrade is something you chose or earned.
 
-**Version 1.5.0** · Bannerlord 1.5.7 and 1.4.8 · Single player
+**Version 1.6.0** · Bannerlord 1.5.7 and 1.4.8 · Single player
 
 ---
 
@@ -48,7 +48,7 @@ Press **X** on the map, or use the **Camp** button on the map bar, to open the c
 | **Camp** | Raise buildings on the camp scene: the command tent, quartermaster's wagons, barracks, surgeon's tent, scouts' lodge and war chest. Each is built up level by level, with more than 30 attachments between them that give bonuses to troop classes |
 | **Bands** | Recruit, grow, shrink and refill your bands, with every bonus that applies listed by its source |
 | **Purpose** | Choose what your company is: mercenary, explorer, freebooter, scholar, legitimist or brigand. Each has its own bonuses, favoured contracts and company name |
-| **Officers** | Appoint companions to 17 posts by aptitude, from camp roles to combat officers who raise hero skills, troop health, weapon damage and horse speed in battle |
+| **Officers** | Appoint companions to 17 posts by aptitude, from camp roles to combat officers who raise hero skills, troop health, weapon damage and horse speed in battle. Officers also gain XP each day in their post's skills |
 | **Artifacts** | Equip, store, repair, improve and sell artifacts, in carried slots and camp slots |
 | **Decisions** | Actions the company can take, each with a cost, requirements and cooldown, including hidden one-time Legacy decisions |
 | **Stories** | The journal of running story chains, with objectives, days left and where to find the people you need |
